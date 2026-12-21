@@ -280,10 +280,7 @@ internal static class PruneMessagesSupport
 
     internal static IReadOnlyDictionary<string, JsonElement> ItemId(string itemId)
     {
-        return new Dictionary<string, JsonElement>
-        {
-            ["openai"] = JsonSerializer.SerializeToElement(new { itemId }),
-        };
+        return new SharedProviderOptions { { "openai", new { itemId } } };
     }
 
     private static JsonObject WithProviderOptions(JsonObject node, AssistantContentPart part)

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream.ToolSearch;
 using static Vercel.AI.Tests.Upstream.ToolSearch.ToolSearchSupport;
 using Prepare = Vercel.AI.Operations.PrepareToolSearch;
@@ -181,10 +182,7 @@ public sealed class DeferredToolSearchTests
     }
 
     private static IReadOnlyDictionary<string, JsonElement> CapabilityContext() =>
-        new Dictionary<string, JsonElement>
-        {
-            ["getWeather"] = JsonSerializer.SerializeToElement(new { capability = "Meteorology" }),
-        };
+        new SharedProviderOptions { { "getWeather", new { capability = "Meteorology" } } };
 
     [Fact]
     [UpstreamTest(

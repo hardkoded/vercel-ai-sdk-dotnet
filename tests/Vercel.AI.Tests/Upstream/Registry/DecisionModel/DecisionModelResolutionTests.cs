@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Gateway;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.DecisionFixtures;
 using static Vercel.AI.Tests.Upstream.Registry.DecisionModel.DecisionModelSupport;
@@ -243,10 +244,7 @@ public sealed class DecisionModelResolutionTests : DecisionDefaultProviderFixtur
                 State = S(new Dictionary<string, object?> { ["message"] = "Charged twice" }),
                 Questions = questions,
                 Headers = new Dictionary<string, string> { ["x-test"] = "header" },
-                ProviderOptions = new Dictionary<string, JsonElement>
-                {
-                    ["test"] = JsonSerializer.SerializeToElement(new { flag = true }),
-                },
+                ProviderOptions = new SharedProviderOptions { { "test", new { flag = true } } },
                 CancellationToken = source.Token,
             }
         );

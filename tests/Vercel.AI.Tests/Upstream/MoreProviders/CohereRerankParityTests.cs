@@ -109,11 +109,9 @@ public sealed class CohereRerankParityTests
                 ["sunny day at the beach", "rainy day in the city"],
                 2,
                 CancellationToken.None,
-                providerOptions: new Dictionary<string, JsonElement>
+                providerOptions: new SharedProviderOptions
                 {
-                    ["cohere"] = JsonSerializer.SerializeToElement(
-                        new { maxTokensPerDoc = 1000, priority = 1 }
-                    ),
+                    { "cohere", new { maxTokensPerDoc = 1000, priority = 1 } },
                 }
             )
             .ConfigureAwait(false);

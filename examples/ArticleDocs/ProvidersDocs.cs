@@ -126,9 +126,10 @@ internal static class ProvidersDocs
             fileName: null
         )
         {
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new SharedProviderOptions
             {
-                ["google"] = JsonSerializer.SerializeToElement(
+                {
+                    "google",
                     new
                     {
                         videoMetadata = new GoogleVideoMetadata
@@ -138,7 +139,7 @@ internal static class ProvidersDocs
                             Fps = 1,
                         },
                     }
-                ),
+                },
             },
         };
 
@@ -390,11 +391,9 @@ internal static class ProvidersDocs
             {
                 Model = gateway.ImageModel("bfl/flux-kontext-pro"),
                 Text = "A mountain lake at sunrise",
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["gateway"] = JsonSerializer.SerializeToElement(
-                        new { experimental_streamingImageDecoding = true }
-                    ),
+                    { "gateway", new { experimental_streamingImageDecoding = true } },
                 },
             }
         );
@@ -474,9 +473,10 @@ internal static class ProvidersDocs
                 Model = heygen.VideoModel("heygen-video-1"),
                 Prompt = "The product in <Picture 1> rotates slowly on a table. No music.",
                 AspectRatio = "16:9",
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["heygen"] = JsonSerializer.SerializeToElement(
+                    {
+                        "heygen",
                         new
                         {
                             resolution = "1080p",
@@ -486,7 +486,7 @@ internal static class ProvidersDocs
                                 new { type = "asset_id", assetId = "YOUR_ASSET_ID" },
                             },
                         }
-                    ),
+                    },
                 },
             }
         );
@@ -614,10 +614,7 @@ internal static class ProvidersDocs
                 Prompt = "A chicken flying into the sunset in the style of 90s anime.",
                 AspectRatio = "16:9",
                 Duration = 5,
-                ProviderOptions = new Dictionary<string, JsonElement>
-                {
-                    ["klingai"] = JsonSerializer.SerializeToElement(new { mode = "std" }),
-                },
+                ProviderOptions = new SharedProviderOptions { { "klingai", new { mode = "std" } } },
             }
         );
         #endregion
@@ -635,11 +632,12 @@ internal static class ProvidersDocs
                     "https://example.com/start-frame.png"
                 ),
                 Duration = 5,
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["klingai"] = JsonSerializer.SerializeToElement(
+                    {
+                        "klingai",
                         new { mode = "pro", imageTail = "https://example.com/end-frame.png" }
-                    ),
+                    },
                 },
             }
         );
@@ -656,9 +654,10 @@ internal static class ProvidersDocs
                 Prompt = "",
                 AspectRatio = "16:9",
                 Duration = 10,
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["klingai"] = JsonSerializer.SerializeToElement(
+                    {
+                        "klingai",
                         new
                         {
                             mode = "pro",
@@ -687,7 +686,7 @@ internal static class ProvidersDocs
                             },
                             sound = "on",
                         }
-                    ),
+                    },
                 },
             }
         );
@@ -725,9 +724,10 @@ internal static class ProvidersDocs
                     "The character performs a smooth dance move",
                     "https://example.com/character.png"
                 ),
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["klingai"] = JsonSerializer.SerializeToElement(
+                    {
+                        "klingai",
                         new
                         {
                             videoUrl = "https://example.com/reference-motion.mp4",
@@ -735,7 +735,7 @@ internal static class ProvidersDocs
                             mode = "std",
                             elementList = new[] { new { element_id = 829836802793406551 } },
                         }
-                    ),
+                    },
                 },
             }
         );
@@ -779,9 +779,9 @@ internal static class ProvidersDocs
                 Prompt =
                     "shot 1, 3, a wide shot of a lighthouse at dawn; shot 2, 3, a close-up of the lighthouse lamp turning;",
                 Duration = 6,
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["tencent"] = JsonSerializer.SerializeToElement(new { multiShot = true }),
+                    { "tencent", new { multiShot = true } },
                 },
             }
         );
@@ -877,11 +877,9 @@ internal static class ProvidersDocs
                 Prompt = "A yorkie among dandelions at Crissy Field in San Francisco.",
                 AspectRatio = "16:9",
                 Duration = 5,
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["xai"] = JsonSerializer.SerializeToElement(
-                        new { user = "user-123", pollTimeoutMs = 600000 }
-                    ),
+                    { "xai", new { user = "user-123", pollTimeoutMs = 600000 } },
                 },
             }
         );
@@ -896,14 +894,15 @@ internal static class ProvidersDocs
             {
                 Model = xai.Video("grok-imagine-video-1.5"),
                 Prompt = "A blue ball rolls across a white surface.",
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["xai"] = JsonSerializer.SerializeToElement(
+                    {
+                        "xai",
                         new JsonObject
                         {
                             ["output"] = new JsonObject { ["uploadUrl"] = signedPutUrl },
                         }
-                    ),
+                    },
                 },
             }
         );
@@ -1096,11 +1095,9 @@ internal static class ProvidersDocs
                 Model = model,
                 System = "Keep replies brief.",
                 Prompt = "Remember that my favorite color is cobalt blue.",
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["anthropic"] = JsonSerializer.SerializeToElement(
-                        new { thread = new { type = "create" } }
-                    ),
+                    { "anthropic", new { thread = new { type = "create" } } },
                 },
             }
         );
@@ -1110,9 +1107,10 @@ internal static class ProvidersDocs
             {
                 Model = model,
                 Prompt = "What is my favorite color?",
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["anthropic"] = JsonSerializer.SerializeToElement(
+                    {
+                        "anthropic",
                         new
                         {
                             thread = new
@@ -1121,7 +1119,7 @@ internal static class ProvidersDocs
                                 previousMessageId = first.Response.Id,
                             },
                         }
-                    ),
+                    },
                 },
             }
         );
@@ -1325,9 +1323,10 @@ internal static class ProvidersDocs
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("ink-2"),
                 Audio = audio,
                 InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["cartesia"] = JsonSerializer.SerializeToElement(
+                    {
+                        "cartesia",
                         new
                         {
                             language = "en",
@@ -1337,7 +1336,7 @@ internal static class ProvidersDocs
                                 turnEndTimeoutMs = 800,
                             },
                         }
-                    ),
+                    },
                 },
             }
         );
@@ -1355,15 +1354,16 @@ internal static class ProvidersDocs
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3"),
                 Audio = audio,
                 InputAudioFormat = new AudioFormat("audio/pcm", 16000),
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["deepgram"] = JsonSerializer.SerializeToElement(
+                    {
+                        "deepgram",
                         new
                         {
                             language = "en",
                             streaming = new { interimResults = true, endpointing = 300 },
                         }
-                    ),
+                    },
                 },
             }
         );
@@ -1391,16 +1391,17 @@ internal static class ProvidersDocs
             {
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("gpt-transcribe"),
                 Audio = wavBytes,
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["openai"] = JsonSerializer.SerializeToElement(
+                    {
+                        "openai",
                         new
                         {
                             languages = new[] { "en", "fr" },
                             keywords = new[] { "premium plan", "AC-42" },
                             prompt = "A customer support call.",
                         }
-                    ),
+                    },
                 },
             }
         );
@@ -1417,11 +1418,9 @@ internal static class ProvidersDocs
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("gpt-realtime-whisper"),
                 Audio = audio,
                 InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["openai"] = JsonSerializer.SerializeToElement(
-                        new { language = "en", streaming = new { delay = "low" } }
-                    ),
+                    { "openai", new { language = "en", streaming = new { delay = "low" } } },
                 },
             }
         );
@@ -1575,11 +1574,9 @@ internal static class ProvidersDocs
             {
                 Model = (ITranscriptionCaller)provider.Transcription("mai-transcribe-2"),
                 Audio = wavBytes,
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["azure"] = JsonSerializer.SerializeToElement(
-                        new { timestamps = "word", diarization = new { enabled = true } }
-                    ),
+                    { "azure", new { timestamps = "word", diarization = new { enabled = true } } },
                 },
             }
         );

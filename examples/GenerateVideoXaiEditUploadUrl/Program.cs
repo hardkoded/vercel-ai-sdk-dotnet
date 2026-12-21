@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
@@ -31,16 +32,17 @@ try
         {
             Model = xai.Video("grok-imagine-video-1.5"),
             Prompt = "Make the scene look like a watercolor painting.",
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new SharedProviderOptions
             {
-                ["xai"] = JsonSerializer.SerializeToElement(
+                {
+                    "xai",
                     new JsonObject
                     {
                         ["mode"] = "edit-video",
                         ["videoUrl"] = videoUrl,
                         ["output"] = new JsonObject { ["uploadUrl"] = uploadUrl },
                     }
-                ),
+                },
             },
         }
     );

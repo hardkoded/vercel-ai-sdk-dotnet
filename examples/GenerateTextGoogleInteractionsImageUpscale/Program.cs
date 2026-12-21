@@ -33,15 +33,16 @@ var result = await Ai.GenerateTextAsync(
                 ),
             ]),
         ],
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["google"] = JsonSerializer.SerializeToElement(
+            {
+                "google",
                 new
                 {
                     imageTask = "upscale",
                     responseFormat = new[] { new { type = "image", imageSize = "2K" } },
                 }
-            ),
+            },
         },
     }
 );

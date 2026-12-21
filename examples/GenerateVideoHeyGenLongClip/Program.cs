@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.HeyGen;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HEYGEN_API_KEY")))
 {
@@ -21,11 +22,9 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "A potter slowly shapes a clay bowl on a wheel in a sunlit studio. One continuous shot with soft workshop sounds.",
         Duration = 30,
         AspectRatio = "16:9",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["heygen"] = JsonSerializer.SerializeToElement(
-                new { resolution = "768p", promptEnhancement = "quality" }
-            ),
+            { "heygen", new { resolution = "768p", promptEnhancement = "quality" } },
         },
     }
 );

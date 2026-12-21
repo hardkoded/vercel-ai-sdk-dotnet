@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream.Telemetry;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.DecisionFixtures;
@@ -66,9 +67,9 @@ public sealed class DecideTests
                     Questions = questions,
                     CancellationToken = source.Token,
                     Headers = new Dictionary<string, string> { ["custom"] = "value" },
-                    ProviderOptions = new Dictionary<string, JsonElement>
+                    ProviderOptions = new SharedProviderOptions
                     {
-                        ["test"] = JsonSerializer.SerializeToElement(new { option = true }),
+                        { "test", new { option = true } },
                     },
                 }
             );

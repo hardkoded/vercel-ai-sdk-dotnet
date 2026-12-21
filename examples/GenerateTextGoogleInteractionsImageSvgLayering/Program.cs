@@ -23,9 +23,10 @@ var result = await Ai.GenerateTextAsync(
         Model = google.Interactions("gemini-nano-banana-3"),
         Prompt =
             "A minimalist mid-century modern poster for a jazz festival in Paris, bold geometric saxophone silhouette, warm terracotta, navy, and cream palette, clean title 'PARIS JAZZ'.",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["google"] = JsonSerializer.SerializeToElement(
+            {
+                "google",
                 new
                 {
                     imageTask = "svg_layering",
@@ -39,7 +40,7 @@ var result = await Ai.GenerateTextAsync(
                         },
                     },
                 }
-            ),
+            },
         },
     }
 );

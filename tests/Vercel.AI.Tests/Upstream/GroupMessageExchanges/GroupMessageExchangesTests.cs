@@ -29,10 +29,7 @@ public sealed class GroupMessageExchangesTests
             Assistant(
                 new AssistantCustomPart(
                     "openai.compaction",
-                    new Dictionary<string, JsonElement>
-                    {
-                        ["openai"] = JsonSerializer.SerializeToElement(new { itemId = "cmp_1" }),
-                    }
+                    new SharedProviderOptions { { "openai", new { itemId = "cmp_1" } } }
                 )
             ),
             new UserModelMessage("Inspect a.ts"),

@@ -47,12 +47,7 @@ var result = await model.DoRerankAsync(
     documents,
     topN: 3,
     CancellationToken.None,
-    providerOptions: new Dictionary<string, JsonElement>
-    {
-        ["cohere"] = JsonSerializer.SerializeToElement(
-            new { relevantSpans = new { threshold = 0.1, maxSpans = 3 } }
-        ),
-    }
+    providerOptions: new SharedProviderOptions { { "cohere", new { relevantSpans = new { threshold = 0.1, maxSpans = 3 } } } }
 );
 
 var metadata = CohereRerankingProviderMetadata.From(result.ProviderMetadata);
@@ -87,12 +82,7 @@ var result = await Ai.GenerateTextAsync(
     {
         Model = CohereProvider.Create().LanguageModel("command-r-08-2024"),
         Prompt = "Write a vegetarian lasagna recipe for 4 people.",
-        ProviderOptions = new Dictionary<string, JsonElement>
-        {
-            ["cohere"] = JsonSerializer.SerializeToElement(
-                new { safetyMode = "STRICT", priority = 1 }
-            ),
-        },
+        ProviderOptions = new SharedProviderOptions { { "cohere", new { safetyMode = "STRICT", priority = 1 } } },
     }
 );
 ```
@@ -140,10 +130,7 @@ Embed v3.0 and newer models can embed images. Pass the images with the `content`
 var model = CohereProvider.Create().EmbeddingModel("embed-v4.0");
 var result = await model.DoEmbedAsync(
     ["A drawing of a cat"],
-    new Dictionary<string, JsonElement>
-    {
-        ["cohere"] = JsonSerializer.SerializeToElement(
-            new
+    new SharedProviderOptions { { "cohere", new
             {
                 inputType = "search_document",
                 content = new[]
@@ -157,9 +144,7 @@ var result = await model.DoEmbedAsync(
                         },
                     },
                 },
-            }
-        ),
-    },
+            } } },
     CancellationToken.None
 );
 ```
@@ -240,12 +225,7 @@ var result = await Transcribe.TranscribeAsync(
         Audio = await File.ReadAllBytesAsync(audioPath),
         // transcriptMode "clean" removes filler words and repetitions from the transcript.
         // language "en" skips automatic language detection.
-        ProviderOptions = new Dictionary<string, JsonElement>
-        {
-            ["cohere"] = JsonSerializer.SerializeToElement(
-                new { transcriptMode = "clean", language = "en" }
-            ),
-        },
+        ProviderOptions = new SharedProviderOptions { { "cohere", new { transcriptMode = "clean", language = "en" } } },
     }
 );
 
@@ -254,7 +234,7 @@ Console.WriteLine("Duration: " + result.DurationInSeconds);
 Console.WriteLine("Language: " + result.Language);
 Console.WriteLine("Warnings: " + result.Warnings.Count);
 ```
-<sup><a href='/examples/TranscribeCohereTranscriptMode/Program.cs#L22-L45' title='Snippet source file'>snippet source</a> | <a href='#snippet-transcribe-cohere-transcript-mode' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/TranscribeCohereTranscriptMode/Program.cs#L22-L40' title='Snippet source file'>snippet source</a> | <a href='#snippet-transcribe-cohere-transcript-mode' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Transcribe 2 models always request the `verbose_json` response format, so `DurationInSeconds` is set. The first-generation models reject that format and never get it. For a model id that the catalog does not list, the format is requested only for word timestamps. The `file` part is always the last multipart field, because Cohere rejects form fields after it.

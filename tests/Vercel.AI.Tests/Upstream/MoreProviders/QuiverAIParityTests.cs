@@ -149,11 +149,9 @@ public sealed class QuiverAIParityTests
                             "Make the icon blue.",
                             new object?[] { Encoding.UTF8.GetBytes("<svg><g></svg>") }
                         ),
-                        ProviderOptions = new Dictionary<string, JsonElement>
+                        ProviderOptions = new SharedProviderOptions
                         {
-                            ["quiverai"] = JsonSerializer.SerializeToElement(
-                                new { operation = "edit" }
-                            ),
+                            { "quiverai", new { operation = "edit" } },
                         },
                     }
                 )
@@ -186,11 +184,9 @@ public sealed class QuiverAIParityTests
                             }
                         ),
                         N = 2,
-                        ProviderOptions = new Dictionary<string, JsonElement>
+                        ProviderOptions = new SharedProviderOptions
                         {
-                            ["quiverai"] = JsonSerializer.SerializeToElement(
-                                new { operation = "edit" }
-                            ),
+                            { "quiverai", new { operation = "edit" } },
                         },
                     }
                 )
@@ -218,9 +214,9 @@ public sealed class QuiverAIParityTests
     {
         const string source = "<svg><rect width=\"10\" height=\"10\"/></svg>";
         var handler = Handler();
-        var providerOptions = new Dictionary<string, JsonElement>
+        var providerOptions = new SharedProviderOptions
         {
-            ["quiverai"] = JsonSerializer.SerializeToElement(new { operation = "edit" }),
+            { "quiverai", new { operation = "edit" } },
         };
         IImageModel model = Model(handler, modelId);
         var editingModel = useMiddleware
@@ -709,11 +705,9 @@ public sealed class QuiverAIParityTests
                         null,
                         new object?[] { dataUrl ? "data:image/svg+xml;base64," + base64 : base64 }
                     ),
-                    ProviderOptions = new Dictionary<string, JsonElement>
+                    ProviderOptions = new SharedProviderOptions
                     {
-                        ["quiverai"] = JsonSerializer.SerializeToElement(
-                            new { operation = "animate" }
-                        ),
+                        { "quiverai", new { operation = "animate" } },
                     },
                 }
             )
@@ -973,11 +967,9 @@ public sealed class QuiverAIParityTests
                 {
                     Model = Model(handler, "arrow-2"),
                     Prompt = new ImagePrompt("Add a blue background.", new object?[] { base64 }),
-                    ProviderOptions = new Dictionary<string, JsonElement>
+                    ProviderOptions = new SharedProviderOptions
                     {
-                        ["quiverai"] = JsonSerializer.SerializeToElement(
-                            new { operation = "edit" }
-                        ),
+                        { "quiverai", new { operation = "edit" } },
                     },
                 }
             )

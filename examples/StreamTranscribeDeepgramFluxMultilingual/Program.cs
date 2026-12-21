@@ -27,10 +27,7 @@ var speech = await GenerateSpeech.GenerateSpeechAsync(
         Language = "es",
         Text = "¡Hola! Esta es una prueba de transcripción multilingüe con Flux.",
         OutputFormat = "pcm",
-        ProviderOptions = new Dictionary<string, JsonElement>
-        {
-            ["deepgram"] = JsonSerializer.SerializeToElement(new { sampleRate = 16000 }),
-        },
+        ProviderOptions = new SharedProviderOptions { { "deepgram", new { sampleRate = 16000 } } },
     },
     CancellationToken.None
 );
@@ -60,11 +57,9 @@ var result = StreamTranscribe.Start(
         Model = (ITranscriptionCaller)provider.TranscriptionModel("flux-general-multi"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 16000),
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["deepgram"] = JsonSerializer.SerializeToElement(
-                new { streaming = new { languageHints = new[] { "en", "es" } } }
-            ),
+            { "deepgram", new { streaming = new { languageHints = new[] { "en", "es" } } } },
         },
         CancellationToken = timeout.Token,
     }

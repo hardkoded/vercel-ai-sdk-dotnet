@@ -119,9 +119,9 @@ internal static class TypeSafeAiDocs
                 Model = provider.DecisionModel("jev-latest"),
                 State = state,
                 Questions = questions,
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["typesafe"] = JsonSerializer.SerializeToElement(new { longContext = true }),
+                    { "typesafe", new { longContext = true } },
                 },
             }
         );

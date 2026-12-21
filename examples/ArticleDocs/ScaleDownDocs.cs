@@ -113,9 +113,9 @@ internal static class ScaleDownDocs
                         Items = "text",
                     },
                 },
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["scaledown"] = JsonSerializer.SerializeToElement(new { threshold = 0.5 }),
+                    { "scaledown", new { threshold = 0.5 } },
                 },
             }
         );

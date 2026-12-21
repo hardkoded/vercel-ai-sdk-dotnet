@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests;
 
@@ -35,9 +36,9 @@ public sealed class GenerateImageTests
                 Size = "1024x1024",
                 AspectRatio = "16:9",
                 Seed = 12345,
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["mock-provider"] = JsonSerializer.SerializeToElement(new { style = "vivid" }),
+                    { "mock-provider", new { style = "vivid" } },
                 },
                 Headers = new Dictionary<string, string>
                 {

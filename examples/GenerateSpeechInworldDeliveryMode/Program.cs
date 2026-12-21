@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Inworld;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("INWORLD_API_KEY")))
 {
@@ -23,9 +24,10 @@ var result = await GenerateSpeech.GenerateSpeechAsync(
         Language = "en-US",
         OutputFormat = "opus",
         Speed = 1.05,
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["inworld"] = JsonSerializer.SerializeToElement(
+            {
+                "inworld",
                 new
                 {
                     deliveryMode = "CREATIVE",
@@ -33,7 +35,7 @@ var result = await GenerateSpeech.GenerateSpeechAsync(
                     applyTextNormalization = "ON",
                     lipsyncConfig = new { visemeSet = "OPENXR" },
                 }
-            ),
+            },
         },
     }
 );

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
@@ -22,11 +23,9 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt = "A glowing crystal-powered rocket launching from the red dunes of Mars.",
         AspectRatio = "16:9",
         Duration = 8,
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["xai"] = JsonSerializer.SerializeToElement(
-                new { resolution = "1080p", pollTimeoutMs = 600000 }
-            ),
+            { "xai", new { resolution = "1080p", pollTimeoutMs = 600000 } },
         },
     }
 );

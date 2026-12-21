@@ -33,15 +33,16 @@ async Task<GenerateTextResult> GenerateWithCachedPrefix(string question) =>
             ModelId = "openai/gpt-6-sol",
             Reasoning = "none",
             MaxOutputTokens = 80,
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new SharedProviderOptions
             {
-                ["openai"] = JsonSerializer.SerializeToElement(
+                {
+                    "openai",
                     new
                     {
                         promptCacheKey,
                         promptCacheOptions = new { mode = "explicit", ttl = "30m" },
                     }
-                ),
+                },
             },
             Messages =
             [
@@ -50,11 +51,12 @@ async Task<GenerateTextResult> GenerateWithCachedPrefix(string question) =>
                     {
                         new TextContentPart(stablePrefix)
                         {
-                            ProviderOptions = new Dictionary<string, JsonElement>
+                            ProviderOptions = new SharedProviderOptions
                             {
-                                ["openai"] = JsonSerializer.SerializeToElement(
+                                {
+                                    "openai",
                                     new { promptCacheBreakpoint = new { mode = "explicit" } }
-                                ),
+                                },
                             },
                         },
                         new TextContentPart(question),

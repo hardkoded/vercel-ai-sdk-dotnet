@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Vercel.AI.ElevenLabs;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ELEVENLABS_API_KEY")))
 {
@@ -23,11 +24,9 @@ var result = StreamSpeech.Start(
     {
         Model = (IStreamingSpeechCaller)ElevenLabsProvider.Create().SpeechModel(modelId),
         TextStream = Script(),
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["elevenlabs"] = JsonSerializer.SerializeToElement(
-                new { dialogue = new { voices = new[] { alice, bob } } }
-            ),
+            { "elevenlabs", new { dialogue = new { voices = new[] { alice, bob } } } },
         },
     }
 );

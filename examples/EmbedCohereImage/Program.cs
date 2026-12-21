@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Cohere;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("COHERE_API_KEY")))
 {
@@ -21,9 +22,10 @@ var result = await Embed.EmbedAsync(
     {
         Model = (IEmbeddingCaller)CohereProvider.Create().EmbeddingModel("embed-v4.0"),
         Value = "A drawing of a cat",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["cohere"] = JsonSerializer.SerializeToElement(
+            {
+                "cohere",
                 new
                 {
                     inputType = "search_document",
@@ -39,7 +41,7 @@ var result = await Embed.EmbedAsync(
                         },
                     },
                 }
-            ),
+            },
         },
     }
 );

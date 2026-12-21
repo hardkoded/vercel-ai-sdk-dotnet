@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.Provider;
 using static Vercel.AI.Tests.Upstream.GenerateObject.StreamObject.StreamObjectTestSupport;
 
 namespace Vercel.AI.Tests.Upstream.GenerateObject.StreamObject;
@@ -22,9 +23,9 @@ public sealed class OutputObjectOptionsProviderOptionsTests
     {
         var model = Model(TextStream("{ \"content\": \"provider metadata test\" }"));
         var options = ObjectOptions(model);
-        options.ProviderOptions = new Dictionary<string, JsonElement>
+        options.ProviderOptions = new SharedProviderOptions
         {
-            ["aProvider"] = JsonSerializer.SerializeToElement(new { someKey = "someValue" }),
+            { "aProvider", new { someKey = "someValue" } },
         };
 
         var result = Client().StreamObjectAsync(options);

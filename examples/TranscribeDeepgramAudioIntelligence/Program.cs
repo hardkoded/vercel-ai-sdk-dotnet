@@ -6,6 +6,7 @@ using System.Text.Json;
 using Vercel.AI.Deepgram;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DEEPGRAM_API_KEY")))
 {
@@ -32,9 +33,10 @@ var result = await Transcribe.TranscribeAsync(
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3"),
         Audio = speech.Audio.Data,
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["deepgram"] = JsonSerializer.SerializeToElement(
+            {
+                "deepgram",
                 new
                 {
                     summarize = "v2",
@@ -44,7 +46,7 @@ var result = await Transcribe.TranscribeAsync(
                     detectEntities = true,
                     diarize = true,
                 }
-            ),
+            },
         },
     }
 );

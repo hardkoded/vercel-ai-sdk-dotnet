@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Gateway;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 // generate-image/gateway/streaming-image-decoding.ts
 // Requires AI_GATEWAY_API_KEY (or a Vercel OIDC token).
@@ -22,11 +23,9 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = gateway.ImageModel("bfl/flux-kontext-pro"),
         Text = "A mountain lake at sunrise",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["gateway"] = JsonSerializer.SerializeToElement(
-                new { experimental_streamingImageDecoding = true }
-            ),
+            { "gateway", new { experimental_streamingImageDecoding = true } },
         },
     }
 );

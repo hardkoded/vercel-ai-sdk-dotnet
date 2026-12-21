@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
@@ -27,10 +28,7 @@ var source = await GenerateVideo.GenerateVideoAsync(
         Prompt = "A cat sitting on a sunlit windowsill, tail gently swishing.",
         Duration = 5,
         AspectRatio = "16:9",
-        ProviderOptions = new Dictionary<string, JsonElement>
-        {
-            ["xai"] = JsonSerializer.SerializeToElement(new { pollTimeoutMs = 600000 }),
-        },
+        ProviderOptions = new SharedProviderOptions { { "xai", new { pollTimeoutMs = 600000 } } },
     }
 );
 
@@ -49,16 +47,17 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt =
             "The cat slowly turns its head, notices a butterfly, and leaps off the windowsill.",
         Duration = 6,
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["xai"] = JsonSerializer.SerializeToElement(
+            {
+                "xai",
                 new JsonObject
                 {
                     ["mode"] = "extend-video",
                     ["videoUrl"] = sourceUrl,
                     ["pollTimeoutMs"] = 600000,
                 }
-            ),
+            },
         },
     }
 );

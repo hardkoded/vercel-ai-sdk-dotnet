@@ -23,9 +23,10 @@ var result = await Ai.GenerateTextAsync(
         Model = google.Interactions("gemini-nano-banana-3"),
         Prompt =
             "A brass steampunk compass game icon with crisp silhouette edges, isolated on a transparent background.",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["google"] = JsonSerializer.SerializeToElement(
+            {
+                "google",
                 new
                 {
                     responseFormat = new[]
@@ -38,7 +39,7 @@ var result = await Ai.GenerateTextAsync(
                         },
                     },
                 }
-            ),
+            },
         },
     }
 );

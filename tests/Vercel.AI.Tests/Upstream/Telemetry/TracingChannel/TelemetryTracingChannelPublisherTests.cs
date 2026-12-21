@@ -163,11 +163,9 @@ public sealed class TelemetryTracingChannelPublisherTests
         {
             ["authorization"] = "Bearer secret-token",
         };
-        request.ProviderOptions = new Dictionary<string, JsonElement>
+        request.ProviderOptions = new SharedProviderOptions
         {
-            ["gateway"] = JsonSerializer.SerializeToElement(
-                new { byok = new { openai = new[] { new { apiKey = "secret-key" } } } }
-            ),
+            { "gateway", new { byok = new { openai = new[] { new { apiKey = "secret-key" } } } } },
         };
 
         var messages = await CollectStartMessages("trace-extract-headers", () =>

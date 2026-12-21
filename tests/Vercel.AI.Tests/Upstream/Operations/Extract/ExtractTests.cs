@@ -63,9 +63,9 @@ public sealed class ExtractTests
                     Reasoning = "low",
                     CancellationToken = abort.Token,
                     Headers = new Dictionary<string, string> { ["custom"] = "value" },
-                    ProviderOptions = new Dictionary<string, JsonElement>
+                    ProviderOptions = new SharedProviderOptions
                     {
-                        ["test"] = JsonSerializer.SerializeToElement(new { option = true }),
+                        { "test", new { option = true } },
                     },
                 }
             );

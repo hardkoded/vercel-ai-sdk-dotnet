@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests;
 
@@ -148,9 +149,9 @@ public sealed class GenerateVideoTests
                 Fps = 24,
                 Seed = 7,
                 GenerateAudio = true,
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["p"] = JsonSerializer.SerializeToElement(new { style = "cinematic" }),
+                    { "p", new { style = "cinematic" } },
                 },
                 Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
             }

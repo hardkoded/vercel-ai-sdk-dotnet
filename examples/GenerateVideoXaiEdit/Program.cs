@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
@@ -20,16 +21,17 @@ var result = await GenerateVideo.GenerateVideoAsync(
     {
         Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = "Render this cat as a dog in the style of 90s anime.",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["xai"] = JsonSerializer.SerializeToElement(
+            {
+                "xai",
                 new
                 {
                     mode = "edit-video",
                     videoUrl = "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/prudence.mp4",
                     pollTimeoutMs = 600000,
                 }
-            ),
+            },
         },
     }
 );

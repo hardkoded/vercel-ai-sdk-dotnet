@@ -128,9 +128,10 @@ internal static class SpeechDocs
                 TextStream = textDeltas, // an IAsyncEnumerable<SpeechTextPart>
                 Voice = "21m00Tcm4TlvDq8ikWAM",
                 OutputFormat = new SpeechAudioFormat("audio/pcm", 24000),
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["elevenlabs"] = JsonSerializer.SerializeToElement(
+                    {
+                        "elevenlabs",
                         new
                         {
                             streaming = new
@@ -139,7 +140,7 @@ internal static class SpeechDocs
                                 syncAlignment = true,
                             },
                         }
-                    ),
+                    },
                 },
             }
         );
@@ -159,9 +160,10 @@ internal static class SpeechDocs
                     new SpeechTextPart("Did you hear we can stream dialogue now? ", voice: alice),
                     new SpeechTextPart("Over one socket? That is neat.", voice: bob),
                 },
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["elevenlabs"] = JsonSerializer.SerializeToElement(
+                    {
+                        "elevenlabs",
                         new
                         {
                             dialogue = new
@@ -170,7 +172,7 @@ internal static class SpeechDocs
                                 voiceSettings = new { stability = 0.5 },
                             },
                         }
-                    ),
+                    },
                 },
             }
         );

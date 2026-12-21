@@ -6,6 +6,7 @@ using System.Text.Json;
 using Vercel.AI.ElevenLabs;
 using Vercel.AI.Gateway;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.StreamSpeechElevenLabs;
 
@@ -57,11 +58,9 @@ public sealed class StreamSpeechElevenLabsTests
                 CancellationToken = timeout.Token,
                 Model = Model(modelId),
                 TextStream = Script(),
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["elevenlabs"] = JsonSerializer.SerializeToElement(
-                        new { dialogue = new { voices = new[] { Alice, Bob } } }
-                    ),
+                    { "elevenlabs", new { dialogue = new { voices = new[] { Alice, Bob } } } },
                 },
             }
         );

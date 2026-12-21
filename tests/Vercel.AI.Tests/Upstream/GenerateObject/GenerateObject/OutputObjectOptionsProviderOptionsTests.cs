@@ -26,9 +26,9 @@ public sealed class OutputObjectOptionsProviderOptionsTests
     )]
     public async Task Should_pass_provider_options_to_model()
     {
-        var providerOptions = new Dictionary<string, JsonElement>
+        var providerOptions = new SharedProviderOptions
         {
-            ["aProvider"] = JsonSerializer.SerializeToElement(new { someKey = "someValue" }),
+            { "aProvider", new { someKey = "someValue" } },
         };
         var model = new GenerateObjectTestModel
         {

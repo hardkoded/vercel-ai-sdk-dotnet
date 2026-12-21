@@ -6,6 +6,7 @@ using System.Text.Json;
 using Vercel.AI.Google;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
+using Vercel.AI.Provider;
 
 if (
     string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GOOGLE_VERTEX_PROJECT"))
@@ -45,11 +46,9 @@ var result = await Decide.DecideAsync(
                 )
             )
             {
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SharedProviderOptions
                 {
-                    ["googleVertex"] = JsonSerializer.SerializeToElement(
-                        new { resolution = "low" }
-                    ),
+                    { "googleVertex", new { resolution = "low" } },
                 },
             },
         ]),

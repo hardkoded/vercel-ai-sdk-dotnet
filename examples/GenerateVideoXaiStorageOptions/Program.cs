@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
@@ -23,9 +24,10 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "A tiny paper airplane glides through a bright modern library, cinematic tracking shot.",
         Duration = 5,
         AspectRatio = "16:9",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["xai"] = JsonSerializer.SerializeToElement(
+            {
+                "xai",
                 new
                 {
                     storageOptions = new
@@ -36,7 +38,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
                     },
                     pollTimeoutMs = 600000,
                 }
-            ),
+            },
         },
     }
 );

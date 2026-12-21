@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Meta;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("META_API_KEY")))
 {
@@ -27,16 +28,17 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = MetaProvider.Create().Image("muse-image-1.0"),
         Prompt = new ImagePrompt(prompt, [await File.ReadAllBytesAsync(args[0])]),
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["meta"] = JsonSerializer.SerializeToElement(
+            {
+                "meta",
                 new
                 {
                     outputFormat = "png",
                     reasoningStrength = "low",
                     user = "ai-sdk-example",
                 }
-            ),
+            },
         },
     }
 );

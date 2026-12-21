@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream.Telemetry;
 
 namespace Vercel.AI.Tests;
@@ -181,10 +182,7 @@ public sealed class EmbedTests
     public async Task Passes_provider_options()
     {
         var model = new EmbedFake();
-        var options = new Dictionary<string, JsonElement>
-        {
-            ["aProvider"] = JsonSerializer.SerializeToElement(new { someKey = "someValue" }),
-        };
+        var options = new SharedProviderOptions { { "aProvider", new { someKey = "someValue" } } };
         await Embed.EmbedAsync(
             new EmbedRequest
             {
@@ -464,10 +462,7 @@ public sealed class EmbedTests
     public async Task Includes_options_and_headers_on_start()
     {
         EmbedStartEvent? seen = null;
-        var options = new Dictionary<string, JsonElement>
-        {
-            ["p"] = JsonSerializer.SerializeToElement(new { k = 1 }),
-        };
+        var options = new SharedProviderOptions { { "p", new { k = 1 } } };
         await Embed.EmbedAsync(
             new EmbedRequest
             {
@@ -1199,10 +1194,7 @@ public sealed class EmbedTests
             {
                 Model = model,
                 Values = new[] { "a" },
-                ProviderOptions = new Dictionary<string, JsonElement>
-                {
-                    ["p"] = JsonSerializer.SerializeToElement(new { k = true }),
-                },
+                ProviderOptions = new SharedProviderOptions { { "p", new { k = true } } },
             }
         );
         Assert.True(

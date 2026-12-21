@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 // generate-image/xai/storage-options.ts
@@ -21,9 +22,10 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = xai.ImageModel("grok-imagine-image"),
         Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["xai"] = JsonSerializer.SerializeToElement(
+            {
+                "xai",
                 new
                 {
                     storageOptions = new
@@ -33,7 +35,7 @@ var result = await GenerateImage.GenerateImageAsync(
                         publicUrl = new { expiresAfter = 3600 },
                     },
                 }
-            ),
+            },
         },
     }
 );

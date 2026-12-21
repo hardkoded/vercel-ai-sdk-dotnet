@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Perplexity;
+using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PERPLEXITY_API_KEY")))
 {
@@ -22,11 +23,9 @@ var result = await Decide.DecideAsync(
         {
             ["launched"] = new("boolean", "Did Webb launch in December 2021?"),
         },
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["perplexity"] = JsonSerializer.SerializeToElement(
-                new { mode = "web_grounding", maxStaleness = 86400 }
-            ),
+            { "perplexity", new { mode = "web_grounding", maxStaleness = 86400 } },
         },
     }
 );

@@ -104,11 +104,9 @@ var second = await Ai.GenerateTextAsync(
             ),
             new UserModelMessage("Please refund order 12345."),
         },
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["google"] = JsonSerializer.SerializeToElement(
-                new { previousInteractionId = interactionId }
-            ),
+            { "google", new { previousInteractionId = interactionId } },
         },
     }
 );

@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Meta;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("META_API_KEY")))
 {
@@ -22,11 +23,9 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Duration = 4,
         AspectRatio = "16:9",
         // Meta recommends an end-user identifier and requires one for some accounts.
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["meta"] = JsonSerializer.SerializeToElement(
-                new { safetyIdentifier = "ai-sdk-example" }
-            ),
+            { "meta", new { safetyIdentifier = "ai-sdk-example" } },
         },
     }
 );

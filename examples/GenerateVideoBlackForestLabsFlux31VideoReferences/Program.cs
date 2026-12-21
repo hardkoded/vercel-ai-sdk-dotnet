@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.BlackForestLabs;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("BFL_API_KEY")))
@@ -31,11 +32,9 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ],
         Duration = 8,
         Download = Download.CreateDownload(),
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["blackForestLabs"] = JsonSerializer.SerializeToElement(
-                new { pollTimeoutMillis = 600000 }
-            ),
+            { "blackForestLabs", new { pollTimeoutMillis = 600000 } },
         },
     }
 );

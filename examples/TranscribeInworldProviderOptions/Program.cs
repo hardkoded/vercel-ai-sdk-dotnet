@@ -26,9 +26,10 @@ var result = await Transcribe.TranscribeAsync(
     {
         Model = model,
         Audio = await File.ReadAllBytesAsync(audioPath),
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["inworld"] = JsonSerializer.SerializeToElement(
+            {
+                "inworld",
                 new
                 {
                     language = "en",
@@ -36,7 +37,7 @@ var result = await Transcribe.TranscribeAsync(
                     includeWordTimestamps = true,
                     voiceProfile = new { enableVoiceProfile = true, topN = 5 },
                 }
-            ),
+            },
         },
     }
 );

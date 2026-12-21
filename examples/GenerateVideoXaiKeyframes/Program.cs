@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
@@ -24,9 +25,10 @@ var result = await GenerateVideo.GenerateVideoAsync(
             + "all in the same sunlit room.",
         Duration = 6,
         AspectRatio = "16:9",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["xai"] = JsonSerializer.SerializeToElement(
+            {
+                "xai",
                 new
                 {
                     keyframes = new[]
@@ -49,7 +51,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
                     },
                     pollTimeoutMs = 600000,
                 }
-            ),
+            },
         },
     }
 );

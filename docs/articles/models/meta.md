@@ -298,12 +298,7 @@ var nextShot = await GenerateVideo.GenerateVideoAsync(
         Prompt =
             "Continue from the previous video. The paper boat drifts past a mossy stone as a golden leaf lands on the water.",
         Duration = 4,
-        ProviderOptions = new Dictionary<string, JsonElement>
-        {
-            ["meta"] = JsonSerializer.SerializeToElement(
-                new { previousVideo = new { videoId = "video_abc123" } }
-            ),
-        },
+        ProviderOptions = new SharedProviderOptions { { "meta", new { previousVideo = new { videoId = "video_abc123" } } } },
     }
 );
 ```

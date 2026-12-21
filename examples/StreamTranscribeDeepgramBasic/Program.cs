@@ -7,6 +7,7 @@ using Vercel.AI;
 using Vercel.AI.Deepgram;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 if (
     string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OPENAI_API_KEY"))
@@ -54,11 +55,9 @@ var result = StreamTranscribe.Start(
             DeepgramProvider.Create().TranscriptionModel("nova-3"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["deepgram"] = JsonSerializer.SerializeToElement(
-                new { language = "en", streaming = new { interimResults = true } }
-            ),
+            { "deepgram", new { language = "en", streaming = new { interimResults = true } } },
         },
         CancellationToken = timeout.Token,
     }

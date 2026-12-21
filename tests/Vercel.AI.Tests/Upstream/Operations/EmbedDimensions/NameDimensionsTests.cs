@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream.Telemetry;
 using static Vercel.AI.Tests.Upstream.Operations.EmbedDimensions.EmbedDimensionsSupport;
 
@@ -28,10 +29,7 @@ public sealed class NameDimensionsTests
     public async Task Forwards_dimensions_and_leaves_provider_options_unchanged(string name)
     {
         var model = CreateModel(name);
-        var providerOptions = new Dictionary<string, JsonElement>
-        {
-            ["test"] = JsonSerializer.SerializeToElement(new { dimensions = 2 }),
-        };
+        var providerOptions = new SharedProviderOptions { { "test", new { dimensions = 2 } } };
         var starts = new List<EmbedStartEvent>();
         var telemetryStarts = new List<EmbedStartEvent>();
         var embedStarts = new List<EmbeddingModelCallStartEvent>();

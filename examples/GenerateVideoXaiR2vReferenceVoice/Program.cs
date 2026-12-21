@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
@@ -25,9 +26,10 @@ var result = await GenerateVideo.GenerateVideoAsync(
             + "Handheld vertical shot, warm afternoon light.",
         AspectRatio = "9:16",
         Duration = 10,
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["xai"] = JsonSerializer.SerializeToElement(
+            {
+                "xai",
                 new
                 {
                     mode = "reference-to-video",
@@ -40,7 +42,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
                     resolution = "720p",
                     pollTimeoutMs = 600000,
                 }
-            ),
+            },
         },
     }
 );

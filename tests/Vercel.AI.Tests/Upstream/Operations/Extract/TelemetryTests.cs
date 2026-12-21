@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream.Telemetry;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.DecisionFixtures;
@@ -228,11 +229,9 @@ public sealed class TelemetryTests
     {
         var seen = new List<ExtractStartEvent>();
         var headers = new Dictionary<string, string> { ["authorization"] = "Bearer secret-token" };
-        var providerOptions = new Dictionary<string, JsonElement>
+        var providerOptions = new SharedProviderOptions
         {
-            ["gateway"] = JsonSerializer.SerializeToElement(
-                new { byok = new { openai = new[] { new { apiKey = "secret-key" } } } }
-            ),
+            { "gateway", new { byok = new { openai = new[] { new { apiKey = "secret-key" } } } } },
         };
         ExtractStartEvent? userStart = null;
         Task Collect(ExtractStartEvent item, CancellationToken _)

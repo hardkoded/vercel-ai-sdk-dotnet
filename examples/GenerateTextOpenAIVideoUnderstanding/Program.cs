@@ -82,11 +82,9 @@ try
             Model = model,
             Tools = tools,
             Prompt = "Referring back to the same video, what stands out most near the end?",
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new SharedProviderOptions
             {
-                ["openai"] = JsonSerializer.SerializeToElement(
-                    new { previousResponseId = firstTurn.FinalStep.Response.Id }
-                ),
+                { "openai", new { previousResponseId = firstTurn.FinalStep.Response.Id } },
             },
         }
     );

@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Azure;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 // generate-image/azure/mai-image-2-7-transparent.ts
 // Requires a Foundry resource with an MAI-Image-2.7 deployment.
@@ -30,11 +31,9 @@ var result = await GenerateImage.GenerateImageAsync(
         Model = azure.Image("MAI-Image-2.7"), // Use your own deployment
         Text = "A red apple sticker",
         // `api: "mai"` keeps custom deployment names on the MAI image API.
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SharedProviderOptions
         {
-            ["azure"] = JsonSerializer.SerializeToElement(
-                new { api = "mai", background = "transparent" }
-            ),
+            { "azure", new { api = "mai", background = "transparent" } },
         },
     }
 );
