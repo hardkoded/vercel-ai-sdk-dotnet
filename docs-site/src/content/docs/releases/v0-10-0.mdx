@@ -34,8 +34,8 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ),
         Duration = 4,
         AspectRatio = "16:9",
-        ProviderOptions = OperationJson.Parse(
-            """{ "meta": { "safetyIdentifier": "user-1234" } }"""
+        ProviderOptions = JsonSerializer.SerializeToElement(
+            new MetaVideoModelOptions { SafetyIdentifier = "user-1234" }.ToProviderOptions()
         ),
     }
 );
@@ -43,7 +43,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
 await File.WriteAllBytesAsync("boat.mp4", result.Video.Data);
 ```
 
-Name reference media in the prompt as `@Image1`, `@Video1`, or `@Audio1`, and pass them under `providerOptions.meta` (`referenceImages`, `referenceVideos`, `referenceAudios`). `previousVideo` continues from the last frame of an earlier clip: pass the job `id` from `providerMetadata.meta` as `{ "videoId": ... }`. A clip that rendered but couldn't be downloaded throws `MetaVideoContentDeliveryError` with its `VideoId` and job metadata, so it isn't mistaken for a failed render. See the [Meta model page](/models/meta/#video-models).
+Name reference media in the prompt as `@Image1`, `@Video1`, or `@Audio1`, and pass them in `MetaVideoModelOptions` (`ReferenceImages`, `ReferenceVideos`, `ReferenceAudios`, built with `MetaVideoReference.FromImageUrl` and its siblings). `PreviousVideo` continues from the last frame of an earlier clip: pass the job `id` from `providerMetadata.meta` with `MetaVideoReference.FromVideoId`. A clip that rendered but couldn't be downloaded throws `MetaVideoContentDeliveryError` with its `VideoId` and job metadata, so it isn't mistaken for a failed render. See the [Meta model page](/models/meta/#video-models).
 
 ## Meta Muse Realtime Voice
 
@@ -194,10 +194,7 @@ Video parts accept `GoogleFilePartOptions.MediaProcessing` ([#2796](https://gith
 ```csharp
 var video = new FileContentPart("video/mp4", videoUrl, null, null)
 {
-    ProviderOptions = new Dictionary<string, JsonElement>
-    {
-        ["google"] = JsonSerializer.SerializeToElement(new { mediaProcessing = "AUTO" }),
-    },
+    ProviderOptions = new GoogleFilePartOptions { MediaProcessing = "AUTO" }.ToProviderOptions(),
 };
 ```
 
@@ -214,14 +211,14 @@ var draft = await GenerateVideo.GenerateVideoAsync(
         Model = (IVideoCaller)KlingAIProvider.Create().VideoModel("kling-4.5-preview"),
         Prompt = new VideoPrompt("A ceramic teapot pouring steam in warm morning sunlight."),
         Duration = 15,
-        ProviderOptions = OperationJson.Parse(
-            """{ "klingai": { "resolution": "480p", "promptMode": "director" } }"""
+        ProviderOptions = JsonSerializer.SerializeToElement(
+            new KlingAIVideoModelOptions { Resolution = "480p", PromptMode = "director" }.ToProviderOptions()
         ),
     }
 );
 ```
 
-When the draft looks right, send its id (`providerMetadata.klingai.videos[0].id`) as `draftId` before its `expiresAt`, and Kling renders the final `1080p` video from the same prompt and inputs. See the [Kling AI model page](/models/kling-ai/).
+When the draft looks right, send its id (`providerMetadata.klingai.videos[0].id`) as `DraftId` before its `expiresAt`, and Kling renders the final `1080p` video from the same prompt and inputs. See the [Kling AI model page](/models/kling-ai/).
 
 **Seedance 2.6 and 2.5** ([#2870](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2870)). ByteDance's Seedance 2.6 (`dreamina-seedance-2-6-261215`), 2.5, 2.5 Flash, and 2.0 Mini models are in the catalog. The `bytedance` provider options add `outputFormat` (`mp4` or `mov`; MOV comes back as `video/quicktime`) and `omniReferenceTaskType` (`auto`, `reference`, `edit`, or `extend`), and `resolution` maps `3840x2160` to `4k`. Seedance 2.5 and 2.6 take up to 10 reference videos and 10 reference audio clips. See the [ByteDance model page](/models/bytedance/#video-options).
 
@@ -237,8 +234,8 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = OpenAIProvider.Create().ImageModel("gpt-image-2.6-flare"),
         Text = "A cute baby sea otter",
-        ProviderOptions = OperationJson.Parse(
-            """{ "openai": { "outputFormat": "svg" } }"""
+        ProviderOptions = JsonSerializer.SerializeToElement(
+            new OpenAIImageModelOptions { OutputFormat = "svg" }.ToProviderOptions()
         ),
     }
 );
@@ -246,7 +243,7 @@ var result = await GenerateImage.GenerateImageAsync(
 await File.WriteAllTextAsync("otter.svg", result.Image.Text);
 ```
 
-The `svg` option picks the SVG author model and its reasoning effort, when your project has SVG model selection enabled. OpenAI returns one SVG per request, so `N` above 1 with `svg` throws before a request. The SVG author's token usage comes back as `svgUsage` in `providerMetadata.openai.images`. `OpenAIModelCapabilitiesLookup.Get(id)` lists the output formats each image model supports.
+`OpenAIImageModelOptions.Svg` picks the SVG author model and its reasoning effort, when your project has SVG model selection enabled. OpenAI returns one SVG per request, so `N` above 1 with `svg` throws before a request. The SVG author's token usage comes back as `svgUsage` in `providerMetadata.openai.images`. `OpenAIModelCapabilitiesLookup.Get(id)` lists the output formats each image model supports.
 
 `GeneratedFile` also takes a base64 string (`new GeneratedFile(base64, mediaType)`) and exposes both `Data` and `Base64`, converting on first read ([#2839](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2839)). SVGs that come through the AI Gateway or a batch are now labeled `image/svg+xml` instead of `image/png` ([#2801](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2801)).
 
@@ -279,7 +276,7 @@ Gateway requests to the default `https://ai-gateway.vercel.sh` origin now also s
 
 ## Prompt caching
 
-- **Google and Vertex**: `providerOptions.google.cacheControl` set to `{ "mode": "OFF" }` keeps one request out of implicit context cache writes ([#2847](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2847)).
+- **Google and Vertex**: `providerOptions.google.cacheControl` set to `{ "mode": "OFF" }` (`new GoogleLanguageModelOptions { CacheControl = new() }.ToProviderOptions()`) keeps one request out of implicit context cache writes ([#2847](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2847)).
 - **OpenAI**: models before GPT-5.6 reject prompt cache breakpoints, so the provider now leaves them out and returns an `unsupported` warning instead of failing the request ([#2805](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2805)).
 - **Azure OpenAI**: `promptCacheBreakpoint` is read under both `azure` and `openai`, and `azure` wins ([#2802](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2802)).
 
