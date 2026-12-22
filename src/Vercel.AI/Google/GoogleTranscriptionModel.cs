@@ -492,9 +492,17 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
                     OnClose = OnClose,
                 }
             );
+            bool finished;
             lock (_gate)
             {
                 _connection = connection;
+                finished = _finished;
+            }
+
+            // The session can end before Connect returns, when cleanup has no connection to close yet.
+            if (finished)
+            {
+                connection.Close(null);
             }
         }
 
@@ -702,21 +710,18 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
             socket.Send(new JsonObject { ["setup"] = _setup.DeepClone() }.ToJsonString());
 
             // Audio may only be sent after the server acknowledged the setup.
-            _ = Task.Run(async () =>
-            {
-                try
+            _ = WebSocketUtils.FailOnSendErrorAsync(
+                Task.Run(async () =>
                 {
                     await _setupComplete.Task.ConfigureAwait(false);
                     if (!IsFinished)
                     {
                         await SendAudioAsync(socket).ConfigureAwait(false);
                     }
-                }
-                catch (Exception error)
-                {
-                    FinishWithError(error);
-                }
-            });
+                }),
+                FinishWithError,
+                _call.CancellationToken
+            );
         }
 
         private async Task SendAudioAsync(IWebSocketLike socket)
@@ -776,10 +781,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
 
                     // Backpressure: pause reads while the socket buffer is full.
                     await WebSocketUtils
-                        .WaitForWebSocketBufferDrainAsync(
-                            socket,
-                            cancellationToken: _call.CancellationToken
-                        )
+                        .WaitForWebSocketBufferDrainAsync(socket)
                         .ConfigureAwait(false);
                 }
             }

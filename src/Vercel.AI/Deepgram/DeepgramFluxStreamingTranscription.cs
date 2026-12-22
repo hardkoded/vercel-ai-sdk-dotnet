@@ -565,11 +565,11 @@ internal static class DeepgramFluxStreamingTranscription
         {
             Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
             ScheduleKeepalive(socket);
-            _ = SendAudioAsync(socket)
-                .ContinueWith(
-                    task => Fail(task.Exception!.GetBaseException()),
-                    TaskContinuationOptions.OnlyOnFaulted
-                );
+            _ = WebSocketUtils.FailOnSendErrorAsync(
+                SendAudioAsync(socket),
+                Fail,
+                _options.CancellationToken
+            );
         }
 
         private async Task SendAudioAsync(IWebSocketLike socket)

@@ -539,10 +539,7 @@ internal static class ElevenLabsRealtimeTranscription
 
                     // Backpressure: pause reads while the socket buffer is full.
                     await WebSocketUtils
-                        .WaitForWebSocketBufferDrainAsync(
-                            socket,
-                            cancellationToken: _call.CancellationToken
-                        )
+                        .WaitForWebSocketBufferDrainAsync(socket)
                         .ConfigureAwait(false);
                 }
             }
@@ -692,11 +689,11 @@ internal static class ElevenLabsRealtimeTranscription
                 return;
             }
 
-            _ = SendAudioAsync(socket)
-                .ContinueWith(
-                    task => FinishWithError(task.Exception!.GetBaseException()),
-                    TaskContinuationOptions.OnlyOnFaulted
-                );
+            _ = WebSocketUtils.FailOnSendErrorAsync(
+                SendAudioAsync(socket),
+                FinishWithError,
+                _call.CancellationToken
+            );
         }
 
         private void OnCommitted(JsonElement raw, string messageType)

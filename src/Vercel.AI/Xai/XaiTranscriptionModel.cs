@@ -627,7 +627,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
             WebSocketFactory? webSocket
         )
         {
-            _connection = ConnectToWebSocket.Connect(
+            var connection = ConnectToWebSocket.Connect(
                 new ConnectToWebSocketOptions
                 {
                     Url = url,
@@ -662,6 +662,18 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
                     },
                 }
             );
+            bool finished;
+            lock (_gate)
+            {
+                _connection = connection;
+                finished = _finished;
+            }
+
+            // The session can end before Connect returns, when cleanup has no connection to close yet.
+            if (finished)
+            {
+                connection.Close(null);
+            }
         }
 
         public void Cancel()
@@ -793,10 +805,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
 
                     // Backpressure: pause reads while the socket buffer is full.
                     await WebSocketUtils
-                        .WaitForWebSocketBufferDrainAsync(
-                            socket,
-                            cancellationToken: _call.CancellationToken
-                        )
+                        .WaitForWebSocketBufferDrainAsync(socket)
                         .ConfigureAwait(false);
                 }
             }
@@ -852,11 +861,11 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
                         break;
                     }
 
-                    _ = SendAudioAsync(socket)
-                        .ContinueWith(
-                            task => FinishWithError(task.Exception!.GetBaseException()),
-                            TaskContinuationOptions.OnlyOnFaulted
-                        );
+                    _ = WebSocketUtils.FailOnSendErrorAsync(
+                        SendAudioAsync(socket),
+                        FinishWithError,
+                        _call.CancellationToken
+                    );
                     break;
 
                 case "transcript.partial":

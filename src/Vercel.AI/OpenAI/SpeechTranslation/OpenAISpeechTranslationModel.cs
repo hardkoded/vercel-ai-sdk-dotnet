@@ -436,11 +436,11 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
         {
             Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
             socket.Send(_sessionUpdate.ToJsonString());
-            _ = SendAudioAsync(socket)
-                .ContinueWith(
-                    task => FinishWithError(task.Exception!.GetBaseException()),
-                    TaskContinuationOptions.OnlyOnFaulted
-                );
+            _ = WebSocketUtils.FailOnSendErrorAsync(
+                SendAudioAsync(socket),
+                FinishWithError,
+                _call.CancellationToken
+            );
         }
 
         private async Task SendAudioAsync(IWebSocketLike socket)
@@ -473,10 +473,7 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
 
                     // Backpressure: pause reads while the socket buffer is full.
                     await WebSocketUtils
-                        .WaitForWebSocketBufferDrainAsync(
-                            socket,
-                            cancellationToken: _call.CancellationToken
-                        )
+                        .WaitForWebSocketBufferDrainAsync(socket)
                         .ConfigureAwait(false);
                 }
             }

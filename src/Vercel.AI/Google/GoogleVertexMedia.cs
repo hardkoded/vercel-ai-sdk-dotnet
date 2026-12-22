@@ -1476,21 +1476,18 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             }
 
             // Audio may only be sent after the server acknowledged the setup.
-            _ = Task.Run(async () =>
-            {
-                try
+            _ = WebSocketUtils.FailOnSendErrorAsync(
+                Task.Run(async () =>
                 {
                     await _setupComplete.Task.ConfigureAwait(false);
                     if (!IsFinished)
                     {
                         await SendAudioAsync(socket).ConfigureAwait(false);
                     }
-                }
-                catch (Exception error)
-                {
-                    FinishWithError(error);
-                }
-            });
+                }),
+                FinishWithError,
+                _call.CancellationToken
+            );
         }
 
         private async Task SendAudioAsync(IWebSocketLike socket)
@@ -1530,10 +1527,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
                     );
                     // Backpressure: pause reads while the socket buffer is full.
                     await WebSocketUtils
-                        .WaitForWebSocketBufferDrainAsync(
-                            socket,
-                            cancellationToken: _call.CancellationToken
-                        )
+                        .WaitForWebSocketBufferDrainAsync(socket)
                         .ConfigureAwait(false);
                 }
             }

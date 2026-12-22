@@ -234,7 +234,7 @@ internal static class AssemblyAITranscriptionStream
             WebSocketFactory? webSocket
         )
         {
-            _connection = ConnectToWebSocket.Connect(
+            var connection = ConnectToWebSocket.Connect(
                 new ConnectToWebSocketOptions
                 {
                     Url = url,
@@ -254,6 +254,18 @@ internal static class AssemblyAITranscriptionStream
                         ),
                 }
             );
+            bool finished;
+            lock (_gate)
+            {
+                _connection = connection;
+                finished = _finished;
+            }
+
+            // The session can end before Connect returns, when cleanup has no connection to close yet.
+            if (finished)
+            {
+                connection.Close(null);
+            }
         }
 
         public void Cancel()
@@ -484,12 +496,7 @@ internal static class AssemblyAITranscriptionStream
         {
             socket.Send(bytes);
             Interlocked.Add(ref _audioBytesSent, audioBytes);
-            await WebSocketUtils
-                .WaitForWebSocketBufferDrainAsync(
-                    socket,
-                    cancellationToken: _options.CancellationToken
-                )
-                .ConfigureAwait(false);
+            await WebSocketUtils.WaitForWebSocketBufferDrainAsync(socket).ConfigureAwait(false);
         }
 
         private Task OnMessageTextAsync(string text)
@@ -563,11 +570,11 @@ internal static class AssemblyAITranscriptionStream
                 return;
             }
 
-            _ = SendAudioAsync(socket)
-                .ContinueWith(
-                    task => FinishWithError(task.Exception!.GetBaseException()),
-                    TaskContinuationOptions.OnlyOnFaulted
-                );
+            _ = WebSocketUtils.FailOnSendErrorAsync(
+                SendAudioAsync(socket),
+                FinishWithError,
+                _options.CancellationToken
+            );
         }
 
         private void HandleTurn(JsonElement root)

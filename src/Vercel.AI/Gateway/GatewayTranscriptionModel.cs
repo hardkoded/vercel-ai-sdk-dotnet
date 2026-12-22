@@ -697,10 +697,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
                         Buffer.BlockCopy(bytes, offset, frame, 0, length);
                         socket.Send(frame);
                         await WebSocketUtils
-                            .WaitForWebSocketBufferDrainAsync(
-                                socket,
-                                cancellationToken: _call.CancellationToken
-                            )
+                            .WaitForWebSocketBufferDrainAsync(socket)
                             .ConfigureAwait(false);
                     }
                 }
