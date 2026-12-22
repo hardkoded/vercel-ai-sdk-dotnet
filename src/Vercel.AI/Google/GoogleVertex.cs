@@ -150,7 +150,7 @@ public static class GoogleVertexEndpoints
     /// <summary>True when the model id addresses a deployed endpoint.</summary>
     public static bool IsEndpointModel(string modelId)
     {
-        return modelId != null && modelId.StartsWith("endpoints/", StringComparison.Ordinal);
+        return GoogleVertexModelMatrix.GetGoogleVertexRequestConfig(modelId).Language!.Endpoint;
     }
 
     /// <summary>Rejects a location that is not one DNS label.</summary>
@@ -436,7 +436,8 @@ public sealed class GoogleVertexProvider : GoogleProvider
     /// <summary>Chirp speech models use Cloud Text-to-Speech. Gemini speech models use generateContent.</summary>
     public override ISpeechModel SpeechModel(string modelId)
     {
-        if (modelId != null && modelId.StartsWith("chirp", StringComparison.Ordinal))
+        var config = GoogleVertexModelMatrix.GetGoogleVertexRequestConfig(modelId);
+        if (config.Speech!.Api == GoogleVertexModelApi.CloudTts)
         {
             if (Vertex.UpstreamRoutes && Options.ApiKey is not null)
             {
@@ -461,10 +462,11 @@ public sealed class GoogleVertexProvider : GoogleProvider
             );
         }
 
-        var gemini = modelId != null && modelId.StartsWith("gemini", StringComparison.Ordinal);
+        var config = GoogleVertexModelMatrix.GetGoogleVertexRequestConfig(modelId!).Transcription!;
+        var gemini = config.Api == GoogleVertexModelApi.Gemini;
 
         // Speech-to-Text and the Live API use a separate regional host, so the location is validated even with a custom base URL.
-        if (!gemini || GoogleTranscriptionModel.IsLive(modelId!))
+        if (!gemini || config.Live)
         {
             GoogleVertexEndpoints.RequireLabel(Vertex.Region, "location");
         }
