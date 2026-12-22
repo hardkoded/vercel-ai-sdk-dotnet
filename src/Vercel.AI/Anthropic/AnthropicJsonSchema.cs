@@ -89,8 +89,16 @@ public static class AnthropicJsonSchema
         Copy(schema, result, "$id");
         Copy(schema, result, "title");
         Copy(schema, result, "description");
-        Copy(schema, result, "default");
-        Copy(schema, result, "const");
+        // `default` and `const` keep an explicit null: it is a value, not a missing keyword.
+        if (schema.TryGetProperty("default", out var defaultValue))
+        {
+            result["default"] = JsonNode.Parse(defaultValue.GetRawText());
+        }
+
+        if (schema.TryGetProperty("const", out var constValue))
+        {
+            result["const"] = JsonNode.Parse(constValue.GetRawText());
+        }
         Copy(schema, result, "enum");
         Copy(schema, result, "type");
 
