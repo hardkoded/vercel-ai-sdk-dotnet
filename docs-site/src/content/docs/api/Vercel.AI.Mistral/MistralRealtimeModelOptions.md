@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.Mistral](/api/Vercel.AI.Mistral/)
 
 
 ```csharp
-public sealed class MistralRealtimeModelOptions
+public sealed class MistralRealtimeModelOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
 Mistral voice agent options. Maps to `mistralRealtimeModelOptions`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
+
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L87)
 
@@ -42,7 +44,7 @@ Saved agent whose configuration is overridden for this session. Maps to `agentId
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L207)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_AgentVersion_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_AgentVersion"></a>
@@ -59,7 +61,24 @@ Version of the saved agent. Omit to use its latest version. Maps to `agentVersio
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L210)
+
+<a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_Entries_"></a>
+<a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L90)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_Stt_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_Stt"></a>
@@ -76,7 +95,7 @@ Speech recognition settings. Maps to `stt`.
 
 **Value:** [MistralRealtimeSttOptions](/api/Vercel.AI.Mistral/MistralRealtimeSttOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L195)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_Tts_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_Tts"></a>
@@ -93,7 +112,7 @@ Speech synthesis settings. Maps to `tts`.
 
 **Value:** [MistralRealtimeTtsOptions](/api/Vercel.AI.Mistral/MistralRealtimeTtsOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L198)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_Turn_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_Turn"></a>
@@ -110,7 +129,7 @@ Interruptions and reminders. Maps to `turn`.
 
 **Value:** [MistralRealtimeTurnOptions](/api/Vercel.AI.Mistral/MistralRealtimeTurnOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L201)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_WelcomeMessage_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_WelcomeMessage"></a>
@@ -127,7 +146,7 @@ Text spoken when the session connects. Maps to `welcomeMessage`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L204)
 
 ## Methods
 
@@ -162,7 +181,7 @@ Maps to `buildMistralRealtimeSessionConfig`.
 | [UnsupportedFunctionalityException](/api/Vercel.AI.Operations/UnsupportedFunctionalityException/) | A setting the managed voice agent cannot honor. |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | A provider option is invalid. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L246)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_Parse_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModelOptions_Parse_System_Text_Json_JsonElement_"></a>
@@ -192,4 +211,4 @@ Maps to `parseProviderOptions` with `mistralRealtimeModelOptions`.
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has the wrong shape or is out of range. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L217)

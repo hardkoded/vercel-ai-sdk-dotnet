@@ -21,7 +21,7 @@ public enum OpenAIRealtimeModelLiveSpeechEagerness
 
 How readily a Live model starts a reply during a pause. Maps to the `speechEagerness` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L39)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 2
 
 **Value:** [OpenAIRealtimeModelLiveSpeechEagerness](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L48)
 
 <a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveSpeechEagerness_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 0
 
 **Value:** [OpenAIRealtimeModelLiveSpeechEagerness](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L42)
 
 <a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveSpeechEagerness_Medium"></a>
 
@@ -71,4 +71,4 @@ Medium = 1
 
 **Value:** [OpenAIRealtimeModelLiveSpeechEagerness](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L45)

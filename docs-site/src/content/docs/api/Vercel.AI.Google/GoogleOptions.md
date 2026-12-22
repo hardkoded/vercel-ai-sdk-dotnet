@@ -104,15 +104,15 @@ Settings for downloading JSON Lines batch results.
 
 
 ```csharp
-public JsonElement? EmbeddingProviderOptions { get; set; }
+public GoogleEmbeddingModelOptions? EmbeddingProviderOptions { get; set; }
 ```
 
 
-Embedding provider options read by [GoogleEmbeddingModel](/api/Vercel.AI.Google/GoogleEmbeddingModel/).
+Embedding options [GoogleEmbeddingModel](/api/Vercel.AI.Google/GoogleEmbeddingModel/) uses when a call has no `google` options.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [GoogleEmbeddingModelOptions](/api/Vercel.AI.Google/GoogleEmbeddingModelOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L54)
 
 <a id="Vercel_AI_Google_GoogleOptions_GenerateId_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_GenerateId"></a>

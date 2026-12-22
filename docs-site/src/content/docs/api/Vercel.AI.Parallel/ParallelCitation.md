@@ -23,7 +23,7 @@ One piece of shared evidence of a Parallel decision.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L41)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Evidence excerpts.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L50)
 
 <a id="Vercel_AI_Parallel_ParallelCitation_Title_"></a>
 <a id="Vercel_AI_Parallel_ParallelCitation_Title"></a>
@@ -59,7 +59,7 @@ Page title, when Parallel supplies one.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L47)
 
 <a id="Vercel_AI_Parallel_ParallelCitation_Url_"></a>
 <a id="Vercel_AI_Parallel_ParallelCitation_Url"></a>
@@ -76,4 +76,4 @@ Source URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L44)

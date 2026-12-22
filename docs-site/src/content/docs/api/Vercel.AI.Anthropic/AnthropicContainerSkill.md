@@ -23,7 +23,7 @@ An Agent Skill of a container. Maps to an entry of `container.skills`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L329)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L340)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The provider references of a custom skill. Required for [Custom](/api/Vercel.AI.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L338)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L349)
 
 <a id="Vercel_AI_Anthropic_AnthropicContainerSkill_SkillId_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicContainerSkill_SkillId"></a>
@@ -59,7 +59,7 @@ The id of an Anthropic skill, such as `pptx`. Required for [Anthropic](/api/Verc
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L335)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L346)
 
 <a id="Vercel_AI_Anthropic_AnthropicContainerSkill_Type_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicContainerSkill_Type"></a>
@@ -76,7 +76,7 @@ Whether the skill is provided by Anthropic or custom.
 
 **Value:** [AnthropicSkillType](/api/Vercel.AI.Anthropic/AnthropicSkillType/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L332)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L343)
 
 <a id="Vercel_AI_Anthropic_AnthropicContainerSkill_Version_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicContainerSkill_Version"></a>
@@ -93,4 +93,4 @@ The version of the skill.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L341)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L352)

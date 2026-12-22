@@ -24,7 +24,7 @@ Second argument of `google.experimental_realtime(modelId, options)`. Maps to `Go
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L25)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Selects the realtime API. Defaults to [Live](/api/Vercel.AI.Google/GoogleRealtim
 
 **Value:** `GoogleRealtimeApi?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L28)
 
 <a id="Vercel_AI_Google_GoogleRealtimeOptions_Conversation_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeOptions_Conversation"></a>
@@ -61,4 +61,4 @@ Conversation semantics for the Gemini Live Interactions API. Defaults to
 
 **Value:** `GoogleInteractionsRealtimeConversation?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L34)

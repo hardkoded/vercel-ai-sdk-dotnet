@@ -424,7 +424,6 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                                     cancellationToken
                                 )
                                 .ConfigureAwait(false);
-                            language = ReadString(job, "language") ?? language;
                             status = ReadString(job, "status");
                             if (string.Equals(status, "failed", StringComparison.Ordinal))
                             {

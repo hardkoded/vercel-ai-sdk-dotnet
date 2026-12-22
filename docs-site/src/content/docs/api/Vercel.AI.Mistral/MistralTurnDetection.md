@@ -23,7 +23,7 @@ Mistral transcription turn detection settings. Maps to the `turnDetection` optio
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L12)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Upstream `eagerEndThreshold`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L18)
 
 <a id="Vercel_AI_Mistral_MistralTurnDetection_EndThreshold_"></a>
 <a id="Vercel_AI_Mistral_MistralTurnDetection_EndThreshold"></a>
@@ -59,7 +59,7 @@ Upstream `endThreshold`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L21)
 
 <a id="Vercel_AI_Mistral_MistralTurnDetection_EndTimeoutMs_"></a>
 <a id="Vercel_AI_Mistral_MistralTurnDetection_EndTimeoutMs"></a>
@@ -76,7 +76,7 @@ Upstream `endTimeoutMs`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L27)
 
 <a id="Vercel_AI_Mistral_MistralTurnDetection_MinSilenceMs_"></a>
 <a id="Vercel_AI_Mistral_MistralTurnDetection_MinSilenceMs"></a>
@@ -93,7 +93,7 @@ Upstream `minSilenceMs`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L24)
 
 <a id="Vercel_AI_Mistral_MistralTurnDetection_StartThreshold_"></a>
 <a id="Vercel_AI_Mistral_MistralTurnDetection_StartThreshold"></a>
@@ -110,4 +110,4 @@ Upstream `startThreshold`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L15)

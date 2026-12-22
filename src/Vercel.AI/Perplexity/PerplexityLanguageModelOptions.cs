@@ -11,6 +11,9 @@ namespace Vercel.AI.Perplexity;
 /// <summary>A native Agent API tool. Maps to <c>nativeToolSchema</c>.</summary>
 public abstract class PerplexityNativeTool
 {
+    /// <summary>Other keys, sent as they are. A typed property wins over a key of the same name.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? AdditionalProperties { get; set; }
+
     private protected PerplexityNativeTool() { }
 
     internal abstract JsonObject ToJson();
@@ -51,6 +54,9 @@ public enum PerplexitySearchContextSize
 /// <summary>Filters of the Perplexity web search tool.</summary>
 public sealed class PerplexityWebSearchFilters
 {
+    /// <summary>Other keys, sent as they are. A typed property wins over a key of the same name.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? AdditionalProperties { get; set; }
+
     /// <summary>Domains to include or exclude. Maps to <c>search_domain_filter</c>.</summary>
     public IReadOnlyList<string>? SearchDomainFilter { get; set; }
 
@@ -71,7 +77,7 @@ public sealed class PerplexityWebSearchFilters
 
     internal JsonObject ToJson()
     {
-        var json = new JsonObject();
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
         if (SearchDomainFilter is { } domains)
         {
             json["search_domain_filter"] = ProviderOptionsJson.Strings(domains);
@@ -93,6 +99,9 @@ public sealed class PerplexityWebSearchFilters
 /// <summary>Approximate location of the user of the Perplexity web search tool.</summary>
 public sealed class PerplexityUserLocation
 {
+    /// <summary>Other keys, sent as they are. A typed property wins over a key of the same name.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? AdditionalProperties { get; set; }
+
     /// <summary>Latitude.</summary>
     public double? Latitude { get; set; }
 
@@ -110,7 +119,7 @@ public sealed class PerplexityUserLocation
 
     internal JsonObject ToJson()
     {
-        var json = new JsonObject();
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
         ProviderOptionsJson.Set(json, "latitude", Latitude);
         ProviderOptionsJson.Set(json, "longitude", Longitude);
         ProviderOptionsJson.Set(json, "country", Country);
@@ -143,7 +152,8 @@ public sealed class PerplexityWebSearchTool : PerplexityNativeTool
 
     internal override JsonObject ToJson()
     {
-        var json = new JsonObject { ["type"] = "web_search" };
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
+        json["type"] = "web_search";
         ProviderOptionsJson.Set(json, "filters", Filters?.ToJson());
         ProviderOptionsJson.Set(json, "max_results", MaxResults);
         if (MaxTokens is { } maxTokens)
@@ -174,7 +184,8 @@ public sealed class PerplexityFetchUrlTool : PerplexityNativeTool
 
     internal override JsonObject ToJson()
     {
-        var json = new JsonObject { ["type"] = "fetch_url" };
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
+        json["type"] = "fetch_url";
         if (MaxUrls is { } maxUrls)
         {
             json["max_urls"] = ProviderOptionsJson.Number(maxUrls);
@@ -189,7 +200,9 @@ public sealed class PerplexityPeopleSearchTool : PerplexityNativeTool
 {
     internal override JsonObject ToJson()
     {
-        return new JsonObject { ["type"] = "people_search" };
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
+        json["type"] = "people_search";
+        return json;
     }
 }
 
@@ -198,7 +211,9 @@ public sealed class PerplexityFinanceSearchTool : PerplexityNativeTool
 {
     internal override JsonObject ToJson()
     {
-        return new JsonObject { ["type"] = "finance_search" };
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
+        json["type"] = "finance_search";
+        return json;
     }
 }
 
@@ -207,7 +222,9 @@ public sealed class PerplexitySandboxTool : PerplexityNativeTool
 {
     internal override JsonObject ToJson()
     {
-        return new JsonObject { ["type"] = "sandbox" };
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
+        json["type"] = "sandbox";
+        return json;
     }
 }
 
@@ -234,7 +251,8 @@ public sealed class PerplexityMcpTool : PerplexityNativeTool
 
     internal override JsonObject ToJson()
     {
-        var json = new JsonObject { ["type"] = "mcp" };
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
+        json["type"] = "mcp";
         json["server_label"] = ServerLabel;
         json["server_url"] = ServerUrl;
         if (AllowedTools is { } allowedToolsValue)
@@ -270,7 +288,8 @@ public sealed class PerplexityConnectorTool : PerplexityNativeTool
 
     internal override JsonObject ToJson()
     {
-        var json = new JsonObject { ["type"] = "connector" };
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
+        json["type"] = "connector";
         json["id"] = Id;
         json["server_label"] = ServerLabel;
         ProviderOptionsJson.Set(json, "server_description", ServerDescription);
@@ -286,6 +305,9 @@ public sealed class PerplexityConnectorTool : PerplexityNativeTool
 /// <summary>An Agent API skill.</summary>
 public abstract class PerplexitySkill
 {
+    /// <summary>Other keys, sent as they are. A typed property wins over a key of the same name.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? AdditionalProperties { get; set; }
+
     private protected PerplexitySkill() { }
 
     internal abstract JsonObject ToJson();
@@ -318,7 +340,8 @@ public sealed class PerplexityBuiltinSkill : PerplexitySkill
 
     internal override JsonObject ToJson()
     {
-        var json = new JsonObject { ["type"] = "builtin" };
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
+        json["type"] = "builtin";
         json["name"] = Name switch
         {
             PerplexityBuiltinSkillName.OfficeDocx => "office/docx",
@@ -345,7 +368,8 @@ public sealed class PerplexityInlineSkill : PerplexitySkill
 
     internal override JsonObject ToJson()
     {
-        var json = new JsonObject { ["type"] = "inline" };
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
+        json["type"] = "inline";
         json["name"] = Name;
         json["description"] = Description;
         json["instructions"] = Instructions;
@@ -375,6 +399,9 @@ public enum PerplexityReasoningEffort
 /// <summary>Agent API reasoning configuration.</summary>
 public sealed class PerplexityReasoningOptions
 {
+    /// <summary>Other keys, sent as they are. A typed property wins over a key of the same name.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? AdditionalProperties { get; set; }
+
     /// <summary>Reasoning effort.</summary>
     public PerplexityReasoningEffort? Effort { get; set; }
 }
@@ -385,6 +412,9 @@ public sealed class PerplexityReasoningOptions
 /// </summary>
 public sealed class PerplexityLanguageModelOptions : SharedProviderOptions
 {
+    /// <summary>Other keys, sent as they are. A typed property wins over a key of the same name.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? AdditionalProperties { get; set; }
+
     /// <inheritdoc />
     protected override IReadOnlyDictionary<string, JsonElement> Entries =>
         ProviderOptionsJson.Wrap(PerplexityProvider.ProviderId, ToJson());
@@ -421,7 +451,7 @@ public sealed class PerplexityLanguageModelOptions : SharedProviderOptions
 
     private JsonObject ToJson()
     {
-        var json = new JsonObject();
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
         if (Instructions is { } instructionsValue)
         {
             json["instructions"] = instructionsValue;
@@ -464,7 +494,9 @@ public sealed class PerplexityLanguageModelOptions : SharedProviderOptions
 
         if (Reasoning is { } reasoning)
         {
-            var reasoningJson = new JsonObject();
+            var reasoningJson = PassthroughProviderOptionsJson.Start(
+                reasoning.AdditionalProperties
+            );
             if (reasoning.Effort is { } effort)
             {
                 reasoningJson["effort"] = ProviderOptionsJson.Lower(effort);

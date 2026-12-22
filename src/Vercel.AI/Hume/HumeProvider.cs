@@ -339,6 +339,11 @@ public sealed class HumeProvider : OpenAICompatibleProvider
                     : options
                         .Headers.Where(pair => pair.Value != null)
                         .ToDictionary(pair => pair.Key, pair => pair.Value!),
+                Context = options.ProviderOptions is null
+                    ? null
+                    : HumeSpeechModelOptions.ReadContext(
+                        System.Text.Json.JsonSerializer.SerializeToElement(options.ProviderOptions)
+                    ),
             };
             var result = await GenerateAsync(request, cancellationToken).ConfigureAwait(false);
             return new SpeechResult(result.Audio, result.MediaType);

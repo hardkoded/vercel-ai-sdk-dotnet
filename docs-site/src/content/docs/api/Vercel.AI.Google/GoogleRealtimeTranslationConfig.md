@@ -23,7 +23,7 @@ Gemini Live Translation configuration. Maps to `translationConfig` of `GoogleRea
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L38)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Whether input audio already in the target language should be echoed instead of p
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L44)
 
 <a id="Vercel_AI_Google_GoogleRealtimeTranslationConfig_TargetLanguageCode_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeTranslationConfig_TargetLanguageCode"></a>
@@ -59,4 +59,4 @@ BCP-47 language code of the language to translate into. Defaults to `en` in the 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L41)

@@ -31,6 +31,7 @@ Anthropic Messages provider.
 | [AnthropicBlockBindingThinking](/api/Vercel.AI.Anthropic/AnthropicBlockBindingThinking/) | Controls only how thinking blocks are bound to an existing thinking prefix. Maps to the { blockBinding } member of thinking. |
 | [AnthropicCacheControl](/api/Vercel.AI.Anthropic/AnthropicCacheControl/) | A cache breakpoint. Maps to the cacheControl option of AnthropicLanguageModelOptions. |
 | [AnthropicCacheControlValidator](/api/Vercel.AI.Anthropic/AnthropicCacheControlValidator/) | Reads cachecontrol and enforces Anthropic's four-breakpoint limit. |
+| [AnthropicCitationsOptions](/api/Vercel.AI.Anthropic/AnthropicCitationsOptions/) | Citation settings of a document. Maps to citations. |
 | [AnthropicClearThinkingEdit](/api/Vercel.AI.Anthropic/AnthropicClearThinkingEdit/) | Clears old thinking blocks. Maps to the clearthinking20251015 edit. |
 | [AnthropicClearToolUsesEdit](/api/Vercel.AI.Anthropic/AnthropicClearToolUsesEdit/) | Clears old tool uses. Maps to the cleartooluses20250919 edit. |
 | [AnthropicCompactEdit](/api/Vercel.AI.Anthropic/AnthropicCompactEdit/) | Compacts the conversation. Maps to the compact20260112 edit. |
@@ -54,6 +55,7 @@ Anthropic Messages provider.
 | [AnthropicFallbacks](/api/Vercel.AI.Anthropic/AnthropicFallbacks/) | Server-side fallback configuration: when the safety classifiers of the primary model block a turn, the API retries it on a fallback model. Maps to the fallbacks option. Set either UseDefault or Models. |
 | [AnthropicFileDeleteResult](/api/Vercel.AI.Anthropic/AnthropicFileDeleteResult/) | Result of deleting an Anthropic file. |
 | [AnthropicFileDownload](/api/Vercel.AI.Anthropic/AnthropicFileDownload/) | Downloaded Anthropic file bytes. |
+| [AnthropicFilePartProviderOptions](/api/Vercel.AI.Anthropic/AnthropicFilePartProviderOptions/) | Provider options of a file part. Assign it to ProviderOptions of a file part as it is. Maps to AnthropicFilePartProviderOptions. |
 | [AnthropicFiles](/api/Vercel.AI.Anthropic/AnthropicFiles/) | Anthropic Files API upload. |
 | [AnthropicInlineToolResult](/api/Vercel.AI.Anthropic/AnthropicInlineToolResult/) | The Anthropic form of a tool that a mid-conversation tool change defines by value. |
 | [AnthropicJsonSchema](/api/Vercel.AI.Anthropic/AnthropicJsonSchema/) | Relaxes a JSON Schema so it can be sent as Anthropic outputconfig.format.schema. The caller's original schema is not modified. |
@@ -86,13 +88,16 @@ Anthropic Messages provider.
 | [AnthropicStopReason](/api/Vercel.AI.Anthropic/AnthropicStopReason/) | Maps an Anthropic stopreason onto the SDK finish reason. |
 | [AnthropicStream](/api/Vercel.AI.Anthropic/AnthropicStream/) | Turns Anthropic SSE JSON events into SDK stream parts. |
 | [AnthropicStreamError](/api/Vercel.AI.Anthropic/AnthropicStreamError/) | HTTP status implied by an Anthropic stream error type. |
+| [AnthropicSystemMessageProviderOptions](/api/Vercel.AI.Anthropic/AnthropicSystemMessageProviderOptions/) | Provider options of a system message. Assign it to ProviderOptions of a system message as it is. Maps to AnthropicSystemMessageProviderOptions. |
 | [AnthropicTaskBudget](/api/Vercel.AI.Anthropic/AnthropicTaskBudget/) | A token budget for agentic turns. Advisory only. Maps to the taskBudget option. |
 | [AnthropicText](/api/Vercel.AI.Anthropic/AnthropicText/) | Generated text that also carries Anthropic provider metadata, such as citations. |
 | [AnthropicThinkingOption](/api/Vercel.AI.Anthropic/AnthropicThinkingOption/) | Configuration of Claude's extended thinking. Maps to the thinking union of AnthropicLanguageModelOptions. |
 | [AnthropicThread](/api/Vercel.AI.Anthropic/AnthropicThread/) | A short-lived server-side message thread. Maps to the thread option. |
 | [AnthropicToolCapabilities](/api/Vercel.AI.Anthropic/AnthropicToolCapabilities/) | Maps to the tools section of AnthropicLanguageCapabilities. |
+| [AnthropicToolChange](/api/Vercel.AI.Anthropic/AnthropicToolChange/) | A change of the conversation's tool set: Add(string), Add(Tool) or Remove(string). Maps to an entry of toolChanges. |
 | [AnthropicToolDefinition](/api/Vercel.AI.Anthropic/AnthropicToolDefinition/) | A function or provider tool passed to AnthropicToolPreparer. |
 | [AnthropicToolPreparer](/api/Vercel.AI.Anthropic/AnthropicToolPreparer/) | Builds the Anthropic tools and toolchoice fields. |
+| [AnthropicToolResultProviderOptions](/api/Vercel.AI.Anthropic/AnthropicToolResultProviderOptions/) | Provider options of a tool result. Assign it to ProviderOptions of a tool result part as it is. Maps to AnthropicToolResultProviderOptions. |
 | [AnthropicTools](/api/Vercel.AI.Anthropic/AnthropicTools/) | Factories of the Anthropic provider-defined tools. Maps to anthropic.tools. |
 | [AnthropicUploadedFile](/api/Vercel.AI.Anthropic/AnthropicUploadedFile/) | Files API upload or metadata result. |
 | [AnthropicUsage](/api/Vercel.AI.Anthropic/AnthropicUsage/) | Converts an Anthropic usage object into SDK token counts. |
@@ -113,8 +118,11 @@ Anthropic Messages provider.
 | [AnthropicSkillType](/api/Vercel.AI.Anthropic/AnthropicSkillType/) | Kind of an Agent Skill. Maps to the container.skills[].type enum. |
 | [AnthropicSpeed](/api/Vercel.AI.Anthropic/AnthropicSpeed/) | Inference speed. Maps to the speed enum. |
 | [AnthropicStructuredOutputMode](/api/Vercel.AI.Anthropic/AnthropicStructuredOutputMode/) | How structured outputs are generated. Maps to the structuredOutputMode enum. |
+| [AnthropicSystemMessageClearAt](/api/Vercel.AI.Anthropic/AnthropicSystemMessageClearAt/) | When an ephemeral system message is cleared. Maps to the clearAt enum. |
+| [AnthropicSystemMessageEffort](/api/Vercel.AI.Anthropic/AnthropicSystemMessageEffort/) | Effort set by a system message. Maps to the effort enum. |
 | [AnthropicThinkingDisplay](/api/Vercel.AI.Anthropic/AnthropicThinkingDisplay/) | Whether thinking content is included in the response. Maps to the thinking.display enum. |
 | [AnthropicThreadType](/api/Vercel.AI.Anthropic/AnthropicThreadType/) | Whether a request creates or continues a server-side message thread. Maps to thread.type. |
+| [AnthropicToolResultStatus](/api/Vercel.AI.Anthropic/AnthropicToolResultStatus/) | State of a client tool call. Maps to the status enum of a tool result. |
 
 ## Delegates
 

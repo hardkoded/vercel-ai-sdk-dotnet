@@ -14,6 +14,9 @@ namespace Vercel.AI.TogetherAI;
 /// </summary>
 public sealed class TogetherAIImageModelOptions : SharedProviderOptions
 {
+    /// <summary>Other keys, sent as they are. A typed property wins over a key of the same name.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? AdditionalProperties { get; set; }
+
     /// <inheritdoc />
     protected override IReadOnlyDictionary<string, JsonElement> Entries =>
         ProviderOptionsJson.Wrap(TogetherAIProvider.ProviderId, ToJson());
@@ -32,7 +35,7 @@ public sealed class TogetherAIImageModelOptions : SharedProviderOptions
 
     private JsonObject ToJson()
     {
-        var json = new JsonObject();
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
         if (Steps is { } stepsValue)
         {
             json["steps"] = ProviderOptionsJson.Number(stepsValue);

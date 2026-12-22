@@ -23,7 +23,7 @@ Gemini Live thinking configuration. Maps to `thinkingConfig` of `GoogleRealtimeM
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L48)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Whether thought summaries should be included in the response.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L61)
 
 <a id="Vercel_AI_Google_GoogleRealtimeThinkingConfig_ThinkingBudget_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeThinkingConfig_ThinkingBudget"></a>
@@ -59,7 +59,7 @@ Token budget for background thinking. Mutually exclusive with [ThinkingLevel](#V
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L58)
 
 <a id="Vercel_AI_Google_GoogleRealtimeThinkingConfig_ThinkingLevel_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeThinkingConfig_ThinkingLevel"></a>
@@ -78,4 +78,4 @@ one of [ThinkingLevel](#Vercel_AI_Google_GoogleRealtimeThinkingConfig_ThinkingLe
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L55)

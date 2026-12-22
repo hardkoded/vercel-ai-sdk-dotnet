@@ -19,6 +19,7 @@ Public types in the `Vercel.AI.Cohere` namespace.
 | [CohereEmbeddingContentPart](/api/Vercel.AI.Cohere/CohereEmbeddingContentPart/) | A part of the content of one embedding value: an image or text. |
 | [CohereEmbeddingModel](/api/Vercel.AI.Cohere/CohereEmbeddingModel/) | Cohere embedding model. |
 | [CohereEmbeddingModelOptions](/api/Vercel.AI.Cohere/CohereEmbeddingModelOptions/) | Cohere embedding options. Assign it to ProviderOptions as it is. Maps to CohereEmbeddingModelOptions of cohere-embedding-options.ts. |
+| [CohereImagePartProviderOptions](/api/Vercel.AI.Cohere/CohereImagePartProviderOptions/) | Options of an image part. Assign it to ProviderOptions of an image file part as it is. Maps to CohereImagePartProviderOptions. |
 | [CohereLanguageModel](/api/Vercel.AI.Cohere/CohereLanguageModel/) | Cohere v2 chat model. |
 | [CohereLanguageModelChatOptions](/api/Vercel.AI.Cohere/CohereLanguageModelChatOptions/) | Cohere chat options. Assign it to ProviderOptions as it is. Maps to CohereLanguageModelChatOptions of cohere-chat-options.ts. |
 | [CohereLanguageModelChatProviderMetadata](/api/Vercel.AI.Cohere/CohereLanguageModelChatProviderMetadata/) | Typed view of providerMetadata.cohere of a chat result. Maps to CohereLanguageModelChatProviderMetadata in cohere-chat-provider-metadata.ts. |
@@ -50,6 +51,7 @@ Public types in the `Vercel.AI.Cohere` namespace.
 | --- | --- |
 | [CohereCitationMode](/api/Vercel.AI.Cohere/CohereCitationMode/) | Citation mode. Maps to the citationOptions.mode enum. |
 | [CohereEmbeddingType](/api/Vercel.AI.Cohere/CohereEmbeddingType/) | The format of the returned embeddings. Maps to the embeddingType enum. |
+| [CohereImageDetail](/api/Vercel.AI.Cohere/CohereImageDetail/) | Image fidelity level. Maps to the detail enum. |
 | [CohereInputType](/api/Vercel.AI.Cohere/CohereInputType/) | Intended use of the embeddings. Maps to the inputType enum. |
 | [CohereSafetyMode](/api/Vercel.AI.Cohere/CohereSafetyMode/) | Safety instruction inserted into the prompt. Maps to the safetyMode enum. |
 | [CohereTranscriptMode](/api/Vercel.AI.Cohere/CohereTranscriptMode/) | Whether the transcript keeps disfluencies. Maps to the transcriptMode enum. |
