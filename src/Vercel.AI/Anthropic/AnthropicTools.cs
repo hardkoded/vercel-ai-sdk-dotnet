@@ -82,7 +82,8 @@ public static class AnthropicToolPreparer
         bool supportsStrictTools = false,
         bool defaultEagerInputStreaming = false,
         bool rejectsForcedToolUse = false,
-        bool hasInlineTools = false
+        bool hasInlineTools = false,
+        bool strictSchemaEnforcement = false
     )
     {
         var warnings = new List<AnthropicWarning>();
@@ -145,8 +146,11 @@ public static class AnthropicToolPreparer
 
             var node = new JsonObject { ["name"] = tool.Name };
             AnthropicJson.Set(node, "description", tool.Description);
+            // Strict tools take the same schema restrictions as native output.
             node["input_schema"] = tool.InputSchema is { } schema
-                ? AnthropicJson.Node(schema)
+                ? strictSchemaEnforcement && supportsStrictTools && tool.Strict == true
+                    ? AnthropicJsonSchema.Sanitize(schema)
+                    : AnthropicJson.Node(schema)
                 : new JsonObject();
             AnthropicJson.Set(node, "cache_control", cache);
             if (eager)

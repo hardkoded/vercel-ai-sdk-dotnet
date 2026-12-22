@@ -26,6 +26,7 @@ internal static class AnthropicResponseSchema
     private static readonly Rule NullableString = Nullable(String);
 
     private static readonly Rule NullishString = Nullish(String);
+    private static readonly Rule NullishNumber = Nullish(Number);
 
     private static readonly Rule NullableNumber = Nullable(Number);
 
@@ -564,7 +565,10 @@ internal static class AnthropicResponseSchema
                     Union(
                         ("input_json_delta", Object(("partial_json", String))),
                         ("text_delta", Object(("text", String))),
-                        ("thinking_delta", Object(("thinking", String))),
+                        (
+                            "thinking_delta",
+                            Object(("thinking", String), ("estimated_tokens", NullishNumber))
+                        ),
                         ("signature_delta", Object(("signature", String))),
                         ("compaction_delta", Object(("content", NullishString))),
                         ("citations_delta", Object(("citation", Citation)))

@@ -102,6 +102,12 @@ internal sealed record AnthropicLanguageModelRow
     /// <summary>Whether the id belongs to a known model family.</summary>
     public bool KnownModel { get; init; }
 
+    /// <summary>Recovery policy for models that enforce preserved thinking prefixes.</summary>
+    public AnthropicPrefixMismatchBehavior? DefaultPrefixMismatchBehavior { get; init; }
+
+    /// <summary>Strict tools share native schema restrictions and can fail at message end.</summary>
+    public bool StrictSchemaEnforcement { get; init; }
+
     /// <summary>Native structured output.</summary>
     public bool NativeStructuredOutput { get; init; }
 
@@ -160,6 +166,12 @@ internal sealed class AnthropicLanguageModelEntry
 
     /// <summary>Upstream <c>requestConfig.language.knownModel</c>.</summary>
     public bool KnownModel { get; init; }
+
+    /// <summary>Upstream <c>requestConfig.language.defaultPrefixMismatchBehavior</c>.</summary>
+    public AnthropicPrefixMismatchBehavior? DefaultPrefixMismatchBehavior { get; init; }
+
+    /// <summary>Upstream <c>requestConfig.language.strictSchemaEnforcement</c>.</summary>
+    public bool StrictSchemaEnforcement { get; init; }
 }
 
 /// <summary>Maps to <c>AnthropicLanguageCapabilities</c>.</summary>
@@ -293,6 +305,28 @@ internal static class AnthropicModelCatalog
     private static readonly Dictionary<string, AnthropicLanguageModelRow> LanguageModelDefinitions =
         new(StringComparer.Ordinal)
         {
+            ["claude-opus-5-6"] = new()
+            {
+                Documented = true,
+                MaxOutputTokens = 128000,
+                KnownModel = true,
+                NativeStructuredOutput = true,
+                Thinking = new(["adaptive"], AnthropicCanBeDisabled.None),
+                ReasoningEfforts = ["low", "medium", "high", "xhigh", "max"],
+                DefaultPrefixMismatchBehavior = AnthropicPrefixMismatchBehavior.DropBlock,
+                StrictSchemaEnforcement = true,
+                Sampling = Cap.No,
+                ForcedToolUse = false,
+                ComputerUse = Cap.ComputerToolsetOnly,
+                ToolSearch = Cap.Yes,
+                Compaction = Cap.Yes,
+                ContextManagement = Cap.Yes,
+                MidConversationSystemMessages = Cap.Yes,
+                InferenceGeo = Cap.Yes,
+                Effort = Cap.Yes,
+                Speed = Cap.Yes,
+                TaskBudget = Cap.Unknown,
+            },
             ["claude-opus-5-5"] = new()
             {
                 Documented = true,
@@ -331,6 +365,28 @@ internal static class AnthropicModelCatalog
                 InferenceGeo = Cap.Yes,
                 Effort = Cap.Yes,
                 Speed = Cap.Yes,
+                TaskBudget = Cap.Unknown,
+            },
+            ["claude-sonnet-5-6"] = new()
+            {
+                Documented = true,
+                MaxOutputTokens = 128000,
+                KnownModel = true,
+                NativeStructuredOutput = true,
+                Thinking = new(["adaptive"], AnthropicCanBeDisabled.None),
+                ReasoningEfforts = ["low", "medium", "high", "xhigh", "max"],
+                DefaultPrefixMismatchBehavior = AnthropicPrefixMismatchBehavior.DropBlock,
+                StrictSchemaEnforcement = true,
+                Sampling = Cap.No,
+                ForcedToolUse = false,
+                ComputerUse = Cap.ComputerToolsetOnly,
+                ToolSearch = Cap.Yes,
+                Compaction = Cap.Yes,
+                ContextManagement = Cap.Yes,
+                MidConversationSystemMessages = Cap.Yes,
+                InferenceGeo = Cap.Yes,
+                Effort = Cap.Yes,
+                Speed = Cap.No,
                 TaskBudget = Cap.Unknown,
             },
             ["claude-sonnet-5-5"] = new()
@@ -827,7 +883,9 @@ internal static class AnthropicModelCatalog
         AnthropicLanguageModelRow Row
     )[] UnlistedModelFamilies =
     [
+        (Has("claude-sonnet-5-6"), LanguageModelDefinitions["claude-sonnet-5-6"]),
         (Has("claude-sonnet-5-5"), LanguageModelDefinitions["claude-sonnet-5-5"]),
+        (Has("claude-opus-5-6"), LanguageModelDefinitions["claude-opus-5-6"]),
         (Has("claude-opus-5-5"), LanguageModelDefinitions["claude-opus-5-5"]),
         (Has("claude-haiku-5-5"), LanguageModelDefinitions["claude-haiku-5-5"]),
         (Has("claude-opus-5"), LanguageModelDefinitions["claude-opus-5"]),
@@ -902,7 +960,9 @@ internal static class AnthropicModelCatalog
             !language.Reasoning.Budget,
             !language.Tools.ForcedChoice,
             entry.KnownModel,
-            language.Reasoning.BetweenTools
+            language.Reasoning.BetweenTools,
+            entry.DefaultPrefixMismatchBehavior,
+            entry.StrictSchemaEnforcement
         );
     }
 
@@ -975,6 +1035,8 @@ internal static class AnthropicModelCatalog
 
         return new AnthropicLanguageModelEntry
         {
+            DefaultPrefixMismatchBehavior = row.DefaultPrefixMismatchBehavior,
+            StrictSchemaEnforcement = row.StrictSchemaEnforcement,
             Capabilities = new AnthropicLanguageCapabilities
             {
                 Inputs = new LanguageInputCapabilities

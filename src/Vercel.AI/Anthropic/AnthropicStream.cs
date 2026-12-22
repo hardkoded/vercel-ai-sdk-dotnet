@@ -45,6 +45,9 @@ public sealed class AnthropicStream
     private bool _hasWebSearchResults;
     private readonly List<JsonElement> _fallbackWebCitations = [];
     private readonly Dictionary<string, string> _serverToolCalls = [];
+
+    // Inputs keep streaming, but calls wait for the stop reason to rule out a schema failure.
+    private readonly List<ToolCallStreamPart> _pendingToolCalls = [];
     private readonly Dictionary<string, (string ToolName, JsonElement? Metadata)> _mcpToolCalls =
     [];
     private List<CitationDocument>? _citationDocuments;
@@ -109,6 +112,12 @@ public sealed class AnthropicStream
         return _toolNames.TryGetValue(apiName, out var mapped) ? mapped : apiName;
     }
 
+    /// <summary>
+    /// True when client tool calls are held until the stop reason is known. They are released for tool calls,
+    /// and for <c>max_tokens</c> so that a truncated input is validated.
+    /// </summary>
+    internal bool DeferToolCalls { get; init; }
+
     /// <summary>Reads one SSE data payload.</summary>
     public IEnumerable<LanguageModelStreamPart> Push(string json)
     {
@@ -121,6 +130,18 @@ public sealed class AnthropicStream
                     _hasOutput = false;
                     break;
                 case FinishStreamPart finish:
+                    if (
+                        finish.FinishReason == FinishReason.ToolCalls
+                        || finish.RawFinishReason == "max_tokens"
+                    )
+                    {
+                        foreach (var call in _pendingToolCalls)
+                        {
+                            yield return call;
+                        }
+                    }
+
+                    _pendingToolCalls.Clear();
                     _hasOutput = false;
                     _lastFinish = finish;
                     break;
@@ -130,8 +151,16 @@ public sealed class AnthropicStream
                 case TextDeltaStreamPart { Delta.Length: > 0 }:
                 case ReasoningDeltaStreamPart { Delta.Length: > 0 }:
                 case ToolInputDeltaStreamPart { Delta.Length: > 0 }:
-                case ToolCallStreamPart:
                     _hasOutput = true;
+                    break;
+                case ToolCallStreamPart call:
+                    _hasOutput = true;
+                    if (DeferToolCalls && !call.ProviderExecuted)
+                    {
+                        _pendingToolCalls.Add(call);
+                        continue;
+                    }
+
                     break;
             }
 
@@ -1062,9 +1091,21 @@ public sealed class AnthropicStream
         }
         else if (deltaType == "thinking_delta" && block.Kind == "reasoning")
         {
+            // An incremental estimate for this delta, separate from billed usage.
             yield return new ReasoningDeltaStreamPart(
                 block.Id,
-                Text(delta["thinking"]) ?? string.Empty
+                Text(delta["thinking"]) ?? string.Empty,
+                delta["estimated_tokens"] is { } estimatedTokens
+                    ? ParseElement(
+                        new JsonObject
+                        {
+                            ["anthropic"] = new JsonObject
+                            {
+                                ["estimatedTokens"] = estimatedTokens.DeepClone(),
+                            },
+                        }.ToJsonString()
+                    )
+                    : null
             );
         }
         else if (deltaType == "signature_delta" && block.Kind == "reasoning")

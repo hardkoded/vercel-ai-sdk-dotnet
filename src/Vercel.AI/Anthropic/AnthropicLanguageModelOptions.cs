@@ -38,11 +38,16 @@ public enum AnthropicThinkingDisplay
     /// <summary><c>omitted</c>: thinking blocks are present but their text is empty.</summary>
     Omitted,
 
-    /// <summary><c>summarized</c>: thinking content is returned.</summary>
+    /// <summary>
+    /// <c>summarized</c>: thinking content is returned. Opus and Sonnet 5.6 return each summary at the end of its block.
+    /// </summary>
     Summarized,
 
     /// <summary><c>updates</c>: thinking updates are returned between tool calls.</summary>
     Updates,
+
+    /// <summary><c>titles</c>: streams short titles and estimated token counts on Opus and Sonnet 5.6.</summary>
+    Titles,
 }
 
 /// <summary>What happens when a thinking block does not match the existing prefix. Maps to the <c>blockBinding.prefixMismatchBehavior</c> enum.</summary>
@@ -191,7 +196,10 @@ public sealed class AnthropicAdaptiveThinking : AnthropicThinkingOption
     /// <summary>Whether thinking content is included in the response.</summary>
     public AnthropicThinkingDisplay? Display { get; set; }
 
-    /// <summary>How thinking blocks are bound to an existing thinking prefix. Requires the <c>thinking-binding-controls-2026-08-01</c> beta.</summary>
+    /// <summary>
+    /// How thinking blocks are bound to an existing thinking prefix. Defaults to <c>drop_block</c> on Opus and
+    /// Sonnet 5.6. The provider adds the required beta.
+    /// </summary>
     public AnthropicBlockBinding? BlockBinding { get; set; }
 
     internal override JsonObject ToJson()
@@ -673,13 +681,19 @@ public sealed class AnthropicLanguageModelOptions : SharedProviderOptions
     /// <summary>Whether to stream the inputs of function tool calls eagerly. The default is true.</summary>
     public bool? ToolStreaming { get; set; }
 
-    /// <summary>How much effort the model spends on thinking, text responses and tool calls.</summary>
+    /// <summary>
+    /// How much effort the model spends on thinking, text responses and tool calls. The API default is <c>high</c>
+    /// for most models and <c>medium</c> for <c>claude-opus-5-5</c> and <c>claude-sonnet-5-6</c>.
+    /// </summary>
     public AnthropicEffort? Effort { get; set; }
 
     /// <summary>The token budget for agentic turns.</summary>
     public AnthropicTaskBudget? TaskBudget { get; set; }
 
-    /// <summary>Enables fast mode for faster inference.</summary>
+    /// <summary>
+    /// Enables fast mode for faster inference. Supported with <c>claude-opus-4-6</c>, <c>claude-opus-4-8</c>,
+    /// <c>claude-opus-5</c>, <c>claude-opus-5-5</c>, <c>claude-opus-5-6</c>, and <c>claude-fable-5-2</c>.
+    /// </summary>
     public AnthropicSpeed? Speed { get; set; }
 
     /// <summary>The request admission tier.</summary>
