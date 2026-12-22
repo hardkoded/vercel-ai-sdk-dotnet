@@ -361,6 +361,10 @@ internal sealed class AzureMaiTranscriptionModel
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _call.CancellationToken.IsCancellationRequested;
+
         private bool TryFinish()
         {
             lock (_gate)
@@ -452,7 +456,7 @@ internal sealed class AzureMaiTranscriptionModel
                     var bytes = await reader
                         .ReadAsync(_call.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes == null || IsFinished)
+                    if (bytes == null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -484,7 +488,7 @@ internal sealed class AzureMaiTranscriptionModel
                 }
             }
 
-            if (IsFinished)
+            if (IsFinishedOrCancelled)
             {
                 return;
             }
@@ -531,7 +535,11 @@ internal sealed class AzureMaiTranscriptionModel
             switch (ReadString(root, "type"))
             {
                 case "session.created":
-                    socket?.Send(_sessionUpdate.ToJsonString());
+                    if (!IsFinishedOrCancelled)
+                    {
+                        socket?.Send(_sessionUpdate.ToJsonString());
+                    }
+
                     break;
 
                 // Settings are locked after the first append, so audio waits for the server to acknowledge the session configuration.

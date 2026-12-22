@@ -498,6 +498,10 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _call.CancellationToken.IsCancellationRequested;
+
         private bool TryFinish()
         {
             lock (_gate)
@@ -706,7 +710,10 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
         private void OnOpen(IWebSocketLike socket)
         {
             Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
-            socket.Send(_setup.ToJsonString());
+            if (!IsFinishedOrCancelled)
+            {
+                socket.Send(_setup.ToJsonString());
+            }
 
             // Audio may only be sent after the server acknowledged the setup.
             _ = WebSocketUtils.FailOnSendErrorAsync(
@@ -740,7 +747,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
                     var bytes = await reader
                         .ReadAsync(_call.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes == null || IsFinished)
+                    if (bytes == null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -776,7 +783,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
                 }
             }
 
-            if (IsFinished)
+            if (IsFinishedOrCancelled)
             {
                 return;
             }

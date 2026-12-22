@@ -698,6 +698,10 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _call.CancellationToken.IsCancellationRequested;
+
         private bool TryFinish()
         {
             lock (_gate)
@@ -796,7 +800,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
                     var bytes = await reader
                         .ReadAsync(_call.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes is null || IsFinished)
+                    if (bytes is null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -819,7 +823,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
                 }
             }
 
-            if (!IsFinished)
+            if (!IsFinishedOrCancelled)
             {
                 socket.Send(new JsonObject { ["type"] = "audio.done" }.ToJsonString());
             }

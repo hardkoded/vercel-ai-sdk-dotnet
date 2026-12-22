@@ -386,7 +386,11 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                     OnProcessingError = FinishWithError,
                     OnOpen = socket =>
                     {
-                        socket.Send(startFrame);
+                        if (!IsFinishedOrCancelled)
+                        {
+                            socket.Send(startFrame);
+                        }
+
                         _ = SendTextOrFailAsync(socket);
                     },
                     // Server frames are envelope-serialized stream parts; the codec handles parsing, unknown-part
@@ -500,6 +504,10 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                 }
             }
         }
+
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _call.CancellationToken.IsCancellationRequested;
 
         private bool IsTextStopped
         {
@@ -655,7 +663,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                 {
                     if (
                         !await enumerator.MoveNextAsync().ConfigureAwait(false)
-                        || IsFinished
+                        || IsFinishedOrCancelled
                         || IsTextStopped
                     )
                     {
@@ -676,7 +684,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
 
                     foreach (var delta in pieces)
                     {
-                        if (IsFinished || IsTextStopped)
+                        if (IsFinishedOrCancelled || IsTextStopped)
                         {
                             break;
                         }
@@ -720,7 +728,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                 await DisposeTextEnumeratorAsync(enumerator).ConfigureAwait(false);
             }
 
-            if (!IsFinished && !IsTextStopped)
+            if (!IsFinishedOrCancelled && !IsTextStopped)
             {
                 socket.Send(
                     new JsonObject

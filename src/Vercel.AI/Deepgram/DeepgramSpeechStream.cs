@@ -532,6 +532,9 @@ internal static class DeepgramSpeechStream
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled => IsFinished || _abort.IsCancellationRequested;
+
         public void Start(
             Uri url,
             IReadOnlyList<string>? protocols,
@@ -812,6 +815,11 @@ internal static class DeepgramSpeechStream
         {
             lock (_sendGate)
             {
+                if (IsFinishedOrCancelled)
+                {
+                    return;
+                }
+
                 socket.Send(message);
                 ScheduleKeepalive(socket);
             }

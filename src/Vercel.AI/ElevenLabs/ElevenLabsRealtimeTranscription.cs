@@ -383,6 +383,10 @@ internal static class ElevenLabsRealtimeTranscription
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _call.CancellationToken.IsCancellationRequested;
+
         private void Cleanup(int? closeCode)
         {
             AudioChunkReader? reader;
@@ -517,7 +521,7 @@ internal static class ElevenLabsRealtimeTranscription
                     var bytes = await reader
                         .ReadAsync(_call.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes is null || IsFinished)
+                    if (bytes is null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -556,7 +560,7 @@ internal static class ElevenLabsRealtimeTranscription
             bool send;
             lock (_gate)
             {
-                send = !_finished;
+                send = !IsFinishedOrCancelled;
                 if (send)
                 {
                     _committedEventsAtEndOfInput = _committedEventCount;

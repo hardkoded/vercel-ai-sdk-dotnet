@@ -1090,6 +1090,10 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _call.CancellationToken.IsCancellationRequested;
+
         private bool TryFinish()
         {
             lock (_gate)
@@ -1180,7 +1184,11 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
         private void OnOpen(IWebSocketLike socket)
         {
             Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
-            socket.Send(_sessionUpdate.ToJsonString());
+            if (!IsFinishedOrCancelled)
+            {
+                socket.Send(_sessionUpdate.ToJsonString());
+            }
+
             _ = WebSocketUtils.FailOnSendErrorAsync(
                 SendAudioAsync(socket),
                 FinishWithError,
@@ -1203,7 +1211,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
                     var bytes = await reader
                         .ReadAsync(_call.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes == null || IsFinished)
+                    if (bytes == null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -1233,7 +1241,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
                 }
             }
 
-            if (!IsFinished)
+            if (!IsFinishedOrCancelled)
             {
                 socket.Send(
                     new JsonObject { ["type"] = "input_audio_buffer.commit" }.ToJsonString()

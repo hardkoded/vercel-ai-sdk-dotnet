@@ -359,6 +359,10 @@ internal static class DeepgramFluxStreamingTranscription
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _options.CancellationToken.IsCancellationRequested;
+
         public void Start(
             Uri url,
             IReadOnlyList<string>? protocols,
@@ -545,7 +549,7 @@ internal static class DeepgramFluxStreamingTranscription
                 // The check and the send share the gate, so no silence follows `CloseStream`.
                 lock (_gate)
                 {
-                    if (_finished || _inputEnded)
+                    if (IsFinishedOrCancelled || _inputEnded)
                     {
                         return;
                     }
@@ -584,7 +588,7 @@ internal static class DeepgramFluxStreamingTranscription
             {
                 while (true)
                 {
-                    if (IsFinished)
+                    if (IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -592,7 +596,7 @@ internal static class DeepgramFluxStreamingTranscription
                     var bytes = await reader
                         .ReadAsync(_options.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes is null || IsFinished)
+                    if (bytes is null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -629,7 +633,7 @@ internal static class DeepgramFluxStreamingTranscription
             var ended = false;
             lock (_gate)
             {
-                if (!_finished)
+                if (!IsFinishedOrCancelled)
                 {
                     _inputEnded = true;
                     _keepaliveTimer?.Dispose();
