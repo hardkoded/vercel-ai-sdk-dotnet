@@ -2,7 +2,9 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
 
@@ -61,11 +63,16 @@ public sealed class GoogleRealtimeThinkingConfig
 
 /// <summary>
 /// Google realtime provider options, read from <c>providerOptions.google</c>. Maps to
-/// <c>GoogleRealtimeModelOptions</c> of <c>google-realtime-model-options.ts</c>. Put <see cref="ToJsonObject"/> under the
-/// <c>google</c> key of <see cref="Provider.RealtimeModelV4SessionConfig.ProviderOptions"/>.
+/// <c>GoogleRealtimeModelOptions</c> of <c>google-realtime-model-options.ts</c>. Assign it to
+/// <see cref="Provider.RealtimeModelV4SessionConfig.ProviderOptions"/> as it is, or put <see cref="ToJsonObject"/> under
+/// its <c>google</c> key.
 /// </summary>
-public sealed class GoogleRealtimeModelOptions
+public sealed class GoogleRealtimeModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries =>
+        ProviderOptionsJson.Wrap(GoogleProvider.ProviderName, ToJsonObject());
+
     /// <summary>
     /// Gemini Live Translation configuration. Required for <c>gemini-3.5-live-translate-preview</c> when translating
     /// speech to a target language.

@@ -447,12 +447,14 @@ public sealed class GoogleRetrievalConfig
 /// Provider options of Gemini GenerateContent. Assign it to <c>ProviderOptions</c> as it is. Maps to
 /// <c>GoogleLanguageModelOptions</c> of <c>google-language-model-options.ts</c>.
 /// </summary>
-public sealed class GoogleLanguageModelOptions : SharedProviderOptions
+public class GoogleLanguageModelOptions : SharedProviderOptions
 {
     private static readonly Dictionary<string, GoogleSchema> s_schema = CreateSchema();
 
     /// <inheritdoc />
     protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
+    private protected virtual void AddOptions(JsonObject json) { }
 
     /// <summary>The output modalities of the response.</summary>
     public IReadOnlyList<GoogleResponseModality>? ResponseModalities { get; set; }
@@ -633,6 +635,7 @@ public sealed class GoogleLanguageModelOptions : SharedProviderOptions
             json["requestType"] = ProviderOptionsJson.Lower(requestType);
         }
 
+        AddOptions(json);
         IReadOnlyDictionary<string, JsonElement> result;
         try
         {

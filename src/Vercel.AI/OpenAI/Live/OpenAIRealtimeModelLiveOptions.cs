@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.OpenAI;
 
@@ -49,10 +50,15 @@ public enum OpenAIRealtimeModelLiveSpeechEagerness
 
 /// <summary>
 /// Experimental Live options under <c>sessionConfig.providerOptions.openai</c>. Maps to
-/// <c>OpenAIRealtimeModelLiveOptions</c>. <see cref="ToJsonObject"/> builds the provider options value.
+/// <c>OpenAIRealtimeModelLiveOptions</c>. Assign it to <c>ProviderOptions</c> as it is;
+/// <see cref="ToJsonObject"/> builds the value under <c>openai</c>.
 /// </summary>
-public sealed class OpenAIRealtimeModelLiveOptions
+public sealed class OpenAIRealtimeModelLiveOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries =>
+        ProviderOptionsJson.Wrap("openai", ToJsonObject());
+
     /// <summary>Client permissions; valid for WebRTC startup only. Maps to <c>client.dataChannel</c>.</summary>
     public OpenAIRealtimeModelLiveDataChannel? Client { get; set; }
 

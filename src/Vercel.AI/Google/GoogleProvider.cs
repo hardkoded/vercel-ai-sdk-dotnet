@@ -48,8 +48,10 @@ public class GoogleOptions
     /// <summary>Quiet window after the input audio ends before a live transcription finishes. Maps to <c>_internal.finishGraceMs</c>.</summary>
     internal int? FinishGraceMs { get; set; }
 
-    /// <summary>Embedding provider options read by <see cref="GoogleEmbeddingModel"/>.</summary>
-    public JsonElement? EmbeddingProviderOptions { get; set; }
+    /// <summary>
+    /// Embedding options <see cref="GoogleEmbeddingModel"/> uses when a call has no <c>google</c> options.
+    /// </summary>
+    public GoogleEmbeddingModelOptions? EmbeddingProviderOptions { get; set; }
 }
 
 /// <summary>Google Gemini provider.</summary>

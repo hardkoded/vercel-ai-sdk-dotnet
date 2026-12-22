@@ -394,15 +394,6 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
         return value.GetDouble();
     }
 
-    private sealed class GoogleFilesUploadOptions
-    {
-        public string? DisplayName { get; set; }
-
-        public double? PollIntervalMs { get; set; }
-
-        public double? PollTimeoutMs { get; set; }
-    }
-
     // Maps to GoogleFileResource and googleFileResponseSchema.
     private sealed class GoogleFileResource
     {

@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
 
@@ -21,8 +23,11 @@ public sealed class GoogleVideoModelReferenceImage
 }
 
 /// <summary>Provider options for Google video generation, read from <c>providerOptions.google</c>. Upstream <c>GoogleVideoModelOptions</c>.</summary>
-public sealed class GoogleVideoModelOptions
+public sealed class GoogleVideoModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     private static readonly string[] PersonGenerations = ["dont_allow", "allow_adult", "allow_all"];
 
     /// <summary>Polling interval in milliseconds. Must be positive.</summary>
@@ -43,6 +48,42 @@ public sealed class GoogleVideoModelOptions
     /// <summary>Any other option. It is copied into the request <c>parameters</c>. Upstream <c>[key: string]: unknown</c>.</summary>
     public Dictionary<string, JsonElement> AdditionalProperties { get; } =
         new(StringComparer.Ordinal);
+
+    /// <summary>Builds the provider options entry. Options that are not set are omitted.</summary>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = new JsonObject();
+        foreach (var pair in AdditionalProperties)
+        {
+            json[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+        }
+
+        ProviderOptionsJson.Set(json, "pollIntervalMs", PollIntervalMs);
+        ProviderOptionsJson.Set(json, "pollTimeoutMs", PollTimeoutMs);
+        ProviderOptionsJson.Set(json, "personGeneration", PersonGeneration);
+        ProviderOptionsJson.Set(json, "negativePrompt", NegativePrompt);
+        if (ReferenceImages is { } images)
+        {
+            json["referenceImages"] = ProviderOptionsJson.Array(images, image =>
+            {
+                if (
+                    image.BytesBase64Encoded is null
+                    && image.GcsUri is null
+                    && image.Raw.ValueKind == JsonValueKind.Object
+                )
+                {
+                    return JsonNode.Parse(image.Raw.GetRawText());
+                }
+
+                var node = new JsonObject();
+                ProviderOptionsJson.Set(node, "bytesBase64Encoded", image.BytesBase64Encoded);
+                ProviderOptionsJson.Set(node, "gcsUri", image.GcsUri);
+                return node;
+            });
+        }
+
+        return ProviderOptionsJson.Wrap(GoogleProvider.ProviderName, json);
+    }
 
     /// <summary>Reads <c>providerOptions.google</c>. Returns null when it is absent. Maps to <c>parseProviderOptions</c> with <c>googleVideoModelOptionsSchema</c>.</summary>
     public static GoogleVideoModelOptions? Parse(JsonElement providerOptions)

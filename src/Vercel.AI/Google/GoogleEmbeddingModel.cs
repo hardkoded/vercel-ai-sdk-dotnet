@@ -84,7 +84,7 @@ public sealed class GoogleEmbeddingModel : IEmbeddingModel
         }
 
         var callOptions = CallEmbeddingOptions(providerOptions)
-            ?? _provider.Options.EmbeddingProviderOptions;
+            ?? DefaultEmbeddingOptions(_provider.Options);
         var multimodalContent = ReadMultimodalContent(callOptions);
         ValidateMultimodalContentLength(multimodalContent, inputs.Count);
 
@@ -275,9 +275,9 @@ public sealed class GoogleEmbeddingModel : IEmbeddingModel
         GoogleJson.Set(body, "taskType", task);
     }
 
-    private static JsonElement? EmbeddingOptions(GoogleOptions options)
+    private static JsonElement? DefaultEmbeddingOptions(GoogleOptions options)
     {
-        return options.EmbeddingProviderOptions;
+        return options.EmbeddingProviderOptions?.ToProviderOptions()[GoogleProvider.ProviderName];
     }
 
     private static float[] ReadVector(JsonElement values)
