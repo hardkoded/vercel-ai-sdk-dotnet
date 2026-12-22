@@ -36,13 +36,10 @@ public sealed class Claude56ModelTests
     [MemberData(nameof(Models))]
     [UpstreamTest(
         Suite + "exposes adaptive-only thinking and defaults to prefix recovery",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = Claude56Support.Commit,
-        Note = "tools.async is not ported; see issue #2909"
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Claude56Support.Commit
     )]
-    public async Task Exposes_adaptive_only_thinking_without_async_tools_and_defaults_to_prefix_recovery(
-        string modelId
-    )
+    public async Task Exposes_adaptive_only_thinking_and_defaults_to_prefix_recovery(string modelId)
     {
         var capabilities = AnthropicModelCatalog
             .GetAnthropicLanguageModelEntry(modelId)
@@ -53,8 +50,8 @@ public sealed class Claude56ModelTests
         Assert.False(capabilities.Reasoning.CanDisable);
         Assert.Equal(["low", "medium", "high", "xhigh", "max"], capabilities.Reasoning.Efforts!);
         Assert.False(capabilities.Tools.ForcedChoice);
+        Assert.Equal(ModelCapability.Supported, capabilities.Tools.Async);
         Assert.True(capabilities.NativeStructuredOutput);
-        // Upstream also reports `tools.async`, which the port's capabilities do not have (issue #2909).
 
         var handler = Respond();
         var result = await Generate(handler, modelId);
