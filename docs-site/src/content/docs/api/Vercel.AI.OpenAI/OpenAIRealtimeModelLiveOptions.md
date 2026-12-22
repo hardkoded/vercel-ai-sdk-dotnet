@@ -24,7 +24,7 @@ Experimental Live options under `sessionConfig.providerOptions.openai`. Maps to
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L54)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Client permissions; valid for WebRTC startup only. Maps to `client.dataChannel`.
 
 **Value:** [OpenAIRealtimeModelLiveDataChannel](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLiveDataChannel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L57)
 
 <a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveOptions_ClientDelegation_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveOptions_ClientDelegation"></a>
@@ -60,7 +60,7 @@ True for `delegation: { type: 'client' }`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L60)
 
 <a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveOptions_DisableDelegation_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveOptions_DisableDelegation"></a>
@@ -77,7 +77,7 @@ True for an explicit `delegation: null`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L63)
 
 <a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveOptions_Input_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveOptions_Input"></a>
@@ -94,7 +94,25 @@ Startup history messages (at most 128).
 
 **Value:** [IReadOnlyList&lt;JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L66)
+
+<a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveOptions_SpeechEagerness_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveOptions_SpeechEagerness"></a>
+
+### SpeechEagerness
+
+
+```csharp
+public OpenAIRealtimeModelLiveSpeechEagerness? SpeechEagerness { get; set; }
+```
+
+
+How readily the model starts a reply during a pause. OpenAI defaults to
+[Medium](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLiveSpeechEagerness/#Vercel_AI_OpenAI_OpenAIRealtimeModelLiveSpeechEagerness_Medium). Maps to `speechEagerness`.
+
+**Value:** `OpenAIRealtimeModelLiveSpeechEagerness?`
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L72)
 
 <a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveOptions_Store_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveOptions_Store"></a>
@@ -111,7 +129,7 @@ Whether the provider stores the session.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L75)
 
 <a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveOptions_VoiceId_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIRealtimeModelLiveOptions_VoiceId"></a>
@@ -128,7 +146,7 @@ Custom voice id. Maps to `voice: { id }`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L78)
 
 ## Methods
 
@@ -147,4 +165,4 @@ Builds the JSON value for `providerOptions.openai`.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Live/OpenAIRealtimeModelLiveOptions.cs#L81)

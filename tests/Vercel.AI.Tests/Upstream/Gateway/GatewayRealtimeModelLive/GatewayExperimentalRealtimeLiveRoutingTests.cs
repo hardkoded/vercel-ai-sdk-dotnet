@@ -22,6 +22,7 @@ public sealed class GatewayExperimentalRealtimeLiveRoutingTests
     [Theory]
     [InlineData("openai/gpt-live-1")]
     [InlineData("openai/gpt-live-1.1")]
+    [InlineData("openai/gpt-live-1.2")]
     [UpstreamTest(
         Prefix + "creates a Live model for %s",
         Coverage = UpstreamCoverage.Covered,

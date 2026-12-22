@@ -216,7 +216,7 @@ The user-agent suffix is appended after that, and per-call headers override the 
 
 **Returns:** [Task&lt;Dictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L296)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L297)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_DecisionModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_DecisionModel_System_String_"></a>
@@ -335,7 +335,7 @@ Mints a short-lived client secret for a Realtime model. A Live model is rejected
 
 **Returns:** [Task&lt;OpenAIRealtimeClientSecret&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L274)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L275)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ExtractionModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ExtractionModel_System_String_"></a>
@@ -456,7 +456,8 @@ public IRealtimeModel RealtimeModel(string modelId, OpenAIRealtimeOptions? optio
 ```
 
 
-Creates a realtime model. `gpt-live-1` routes to [OpenAIRealtimeModelLive](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLive/) and every other id to
+Creates a realtime model. `gpt-live-1`, `gpt-live-1.1` and `gpt-live-1.2` route to
+[OpenAIRealtimeModelLive](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLive/) and every other id to
 [OpenAIRealtimeModel](/api/Vercel.AI.OpenAI/OpenAIRealtimeModel/), unless [Api](/api/Vercel.AI.OpenAI/OpenAIRealtimeOptions/#Vercel_AI_OpenAI_OpenAIRealtimeOptions_Api) overrides it.
 Maps to `experimental_realtime`.
 
@@ -469,7 +470,7 @@ Maps to `experimental_realtime`.
 
 **Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L265)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L266)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ResponsesModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ResponsesModel_System_String_"></a>

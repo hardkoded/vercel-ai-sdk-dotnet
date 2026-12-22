@@ -23,7 +23,7 @@ Public metadata of a Gateway catalog model. Maps to the result of `gatewayModelC
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4311)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4312)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates the result.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `endpoints` | [IReadOnlyDictionary&lt;string, GatewayModelEndpointCapabilities&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4314)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4315)
 
 ## Properties
 
@@ -66,7 +66,7 @@ Endpoint metadata keyed by the operation name, such as `language`.
 
 **Value:** [IReadOnlyDictionary&lt;string, GatewayModelEndpointCapabilities&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4330)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4331)
 
 <a id="Vercel_AI_Gateway_GatewayModelCapabilitiesResult_ModelId_"></a>
 <a id="Vercel_AI_Gateway_GatewayModelCapabilitiesResult_ModelId"></a>
@@ -83,7 +83,7 @@ The model id that was looked up.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4327)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4328)
 
 <a id="Vercel_AI_Gateway_GatewayModelCapabilitiesResult_Provider_"></a>
 <a id="Vercel_AI_Gateway_GatewayModelCapabilitiesResult_Provider"></a>
@@ -100,4 +100,4 @@ Always `gateway`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4324)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4325)

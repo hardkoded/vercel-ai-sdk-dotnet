@@ -27,6 +27,9 @@ public static class GatewayRealtimeModelId
     /// <summary><c>openai/gpt-live-1.1</c>.</summary>
     public const string OpenaiGptLive11 = "openai/gpt-live-1.1";
 
+    /// <summary><c>openai/gpt-live-1.2</c>.</summary>
+    public const string OpenaiGptLive12 = "openai/gpt-live-1.2";
+
     /// <summary><c>openai/gpt-realtime-1.5</c>.</summary>
     public const string OpenaiGptRealtime15 = "openai/gpt-realtime-1.5";
 
@@ -52,7 +55,11 @@ public static class GatewayKnownLiveModelId
 {
     /// <summary>Maps to <c>gatewayLiveModelIds</c>.</summary>
     public static IReadOnlyList<string> GatewayLiveModelIds { get; } =
-    [GatewayRealtimeModelId.OpenaiGptLive1, GatewayRealtimeModelId.OpenaiGptLive11];
+    [
+        GatewayRealtimeModelId.OpenaiGptLive1,
+        GatewayRealtimeModelId.OpenaiGptLive11,
+        GatewayRealtimeModelId.OpenaiGptLive12,
+    ];
 }
 
 /// <summary>The Gateway API a realtime model id is routed to. Maps to <c>GatewayRealtimeOptions.api</c>.</summary>

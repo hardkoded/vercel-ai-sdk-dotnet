@@ -29,7 +29,7 @@ Async queue used to hand stream parts to one consumer.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L490)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L492)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ public PartQueue()
 
 Creates an unbounded queue.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L502)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L504)
 
 <a id="Vercel_AI_Operations_PartQueue_1__ctor_System_Int32_"></a>
 
@@ -66,7 +66,7 @@ Creates a queue. A `capacity` above zero bounds `CancellationToken)`; zero is un
 | --- | --- | --- |
 | `capacity` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L506)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L508)
 
 ## Methods
 
@@ -89,7 +89,7 @@ Completes the queue, optionally with an error.
 | --- | --- | --- |
 | `error` | [Exception](https://learn.microsoft.com/dotnet/api/system.exception) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L595)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L597)
 
 <a id="Vercel_AI_Operations_PartQueue_1_Dequeue_"></a>
 <a id="Vercel_AI_Operations_PartQueue_1_Dequeue"></a>
@@ -106,7 +106,7 @@ Removes the next part. Call after `CancellationToken)` returns true.
 
 **Returns:** `T`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L667)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L669)
 
 <a id="Vercel_AI_Operations_PartQueue_1_Enqueue_"></a>
 <a id="Vercel_AI_Operations_PartQueue_1_Enqueue__0_"></a>
@@ -127,7 +127,7 @@ Adds a part.
 | --- | --- | --- |
 | `item` | `T` |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L574)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L576)
 
 <a id="Vercel_AI_Operations_PartQueue_1_EnqueueAsync_"></a>
 <a id="Vercel_AI_Operations_PartQueue_1_EnqueueAsync__0_System_Threading_CancellationToken_"></a>
@@ -152,7 +152,7 @@ Returns when the part was added, or when the queue completed.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L515)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L517)
 
 <a id="Vercel_AI_Operations_PartQueue_1_WaitAsync_"></a>
 <a id="Vercel_AI_Operations_PartQueue_1_WaitAsync_System_Threading_CancellationToken_"></a>
@@ -175,4 +175,4 @@ Reads the next part. Returns false when the queue is complete.
 
 **Returns:** [Task&lt;bool&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L620)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L622)

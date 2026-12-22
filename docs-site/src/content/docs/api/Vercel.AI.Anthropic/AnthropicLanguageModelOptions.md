@@ -26,7 +26,7 @@ as it is. Maps to `AnthropicLanguageModelOptions` of `anthropic-language-model-o
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L635)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L676)
 
 ## Properties
 
@@ -45,7 +45,7 @@ The beta features to enable.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L695)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L736)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_CacheControl_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_CacheControl"></a>
@@ -62,7 +62,7 @@ The cache breakpoint of this message.
 
 **Value:** [AnthropicCacheControl](/api/Vercel.AI.Anthropic/AnthropicCacheControl/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L662)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L703)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Compaction_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Compaction"></a>
@@ -79,7 +79,7 @@ Requests an on-demand summary of the conversation. It cannot be combined with [C
 
 **Value:** [AnthropicCompaction](/api/Vercel.AI.Anthropic/AnthropicCompaction/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L701)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L742)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Container_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Container"></a>
@@ -96,7 +96,7 @@ The code execution container, including its Agent Skills.
 
 **Value:** [AnthropicContainerOptions](/api/Vercel.AI.Anthropic/AnthropicContainerOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L671)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L712)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_ContextManagement_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_ContextManagement"></a>
@@ -113,7 +113,7 @@ The edits of the context of the request.
 
 **Value:** [IReadOnlyList&lt;AnthropicContextEdit&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L704)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L745)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_DisableParallelToolUse_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_DisableParallelToolUse"></a>
@@ -130,7 +130,7 @@ Whether to disable parallel function calling during tool use. When true, Claude 
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L659)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L700)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Effort_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Effort"></a>
@@ -147,7 +147,7 @@ How much effort the model spends on thinking, text responses and tool calls.
 
 **Value:** `AnthropicEffort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L677)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L718)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Entries_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Entries"></a>
@@ -164,7 +164,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L638)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L679)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Fallbacks_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Fallbacks"></a>
@@ -181,7 +181,7 @@ Server-side fallback configuration.
 
 **Value:** [AnthropicFallbacks](/api/Vercel.AI.Anthropic/AnthropicFallbacks/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L692)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L733)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_IncludePings_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_IncludePings"></a>
@@ -198,7 +198,7 @@ Emits typed streaming heartbeat parts. Disabled by default.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L650)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L691)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_InferenceGeo_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_InferenceGeo"></a>
@@ -215,7 +215,7 @@ Where model inference runs.
 
 **Value:** `AnthropicInferenceGeo?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L689)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L730)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_McpServers_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_McpServers"></a>
@@ -232,7 +232,7 @@ The MCP servers to use in this request.
 
 **Value:** [IReadOnlyList&lt;AnthropicMcpServer&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L668)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L709)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_MetadataUserId_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_MetadataUserId"></a>
@@ -249,7 +249,7 @@ The `user_id` of the request metadata: an opaque identifier of the user, such as
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L665)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L706)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_MidConversationSystemMessages_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_MidConversationSystemMessages"></a>
@@ -266,7 +266,7 @@ Keeps a system message that follows user or assistant messages in the `messages`
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L653)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L694)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Safeguards_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Safeguards"></a>
@@ -283,7 +283,7 @@ The server-side safeguards to run as part of the request.
 
 **Value:** [IReadOnlyList&lt;AnthropicDangerousToolUseSafeguard&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L698)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L739)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_SendReasoning_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_SendReasoning"></a>
@@ -300,7 +300,7 @@ Whether to send reasoning to the model. Set it to false for models that do not s
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L644)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L685)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_ServiceTier_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_ServiceTier"></a>
@@ -317,7 +317,7 @@ The request admission tier.
 
 **Value:** `AnthropicServiceTier?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L686)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L727)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Speed_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Speed"></a>
@@ -334,7 +334,7 @@ Enables fast mode for faster inference.
 
 **Value:** `AnthropicSpeed?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L683)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L724)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_StructuredOutputMode_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_StructuredOutputMode"></a>
@@ -351,7 +351,7 @@ How structured outputs are generated.
 
 **Value:** `AnthropicStructuredOutputMode?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L647)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L688)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_TaskBudget_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_TaskBudget"></a>
@@ -368,7 +368,7 @@ The token budget for agentic turns.
 
 **Value:** [AnthropicTaskBudget](/api/Vercel.AI.Anthropic/AnthropicTaskBudget/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L680)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L721)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Thinking_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Thinking"></a>
@@ -385,7 +385,7 @@ Configures Claude's extended thinking.
 
 **Value:** [AnthropicThinkingOption](/api/Vercel.AI.Anthropic/AnthropicThinkingOption/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L656)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L697)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Thread_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_Thread"></a>
@@ -402,7 +402,7 @@ Creates or continues a short-lived server-side message thread.
 
 **Value:** [AnthropicThread](/api/Vercel.AI.Anthropic/AnthropicThread/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L641)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L682)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_ToolStreaming_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModelOptions_ToolStreaming"></a>
@@ -419,7 +419,7 @@ Whether to stream the inputs of function tool calls eagerly. The default is true
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L674)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L715)
 
 ## Methods
 
@@ -451,4 +451,4 @@ Validates the options and builds the provider options entry under `providerOptio
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value Anthropic does not accept. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L711)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L752)

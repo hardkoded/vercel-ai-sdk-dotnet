@@ -19,7 +19,7 @@ var silence = Convert.ToBase64String(new byte[960]);
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
 await using var session = await ConnectRealtime.ConnectAsync(
     new ConnectRealtimeOptions(
-        GatewayProvider.Create().ExperimentalRealtime("openai/gpt-live-1.1", null)
+        GatewayProvider.Create().ExperimentalRealtime("openai/gpt-live-1.2", null)
     )
     {
         SessionConfig = new RealtimeModelV4SessionConfig
@@ -29,6 +29,11 @@ await using var session = await ConnectRealtime.ConnectAsync(
             InputAudioFormatRate = 24000,
             OutputAudioFormatType = "audio/pcm",
             OutputAudioFormatRate = 24000,
+            // Reply sooner when the caller pauses: "low", "medium" (default) or "high".
+            ProviderOptions = new SharedProviderOptions
+            {
+                { "openai", new { speechEagerness = "high" } },
+            },
         },
         AbortSignal = timeout.Token,
     }
@@ -61,9 +66,22 @@ try
                 {
                     while (!audio.IsCancellationRequested)
                     {
-                        await session.SendAsync(
-                            new RealtimeModelV4ClientEvent("input-audio-append") { Audio = silence }
-                        );
+                        try
+                        {
+                            await session.SendAsync(
+                                new RealtimeModelV4ClientEvent("input-audio-append")
+                                {
+                                    Audio = silence,
+                                }
+                            );
+                        }
+                        catch (InvalidOperationException)
+                        {
+                            // A failed send aborts the session. The event loop reports why it ended.
+                            await timeout.CancelAsync();
+                            return;
+                        }
+
                         await Task.Delay(20, audio.Token);
                     }
                 });

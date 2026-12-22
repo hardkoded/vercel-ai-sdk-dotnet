@@ -1349,9 +1349,11 @@ public static class GatewayModelCatalogOptions
             {
                 ["openai"] = new OptionMap
                 {
-                    ["client"] = Yes,
+                    // WebRTC data-channel permissions; Gateway Live is WebSocket-only.
+                    ["client"] = No,
                     ["delegation"] = Yes,
                     ["input"] = Yes,
+                    ["speechEagerness"] = Yes,
                     ["store"] = GatewayConditions.StoreForcedFalse,
                     ["voice"] = Yes,
                 },

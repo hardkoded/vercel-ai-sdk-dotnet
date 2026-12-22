@@ -55,4 +55,4 @@ Converts SDK prompt messages. Maps to `convertToAnthropicPrompt`.
 
 **Returns:** [AnthropicPromptResult](/api/Vercel.AI.Anthropic/AnthropicPromptResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicPrompt.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicPrompt.cs#L91)

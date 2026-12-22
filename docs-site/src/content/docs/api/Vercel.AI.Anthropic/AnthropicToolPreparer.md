@@ -23,7 +23,7 @@ Builds the Anthropic `tools` and `tool_choice` fields.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.cs#L76)
 
 ## Methods
 
@@ -57,4 +57,4 @@ Prepares tools. An empty list omits both tools and tool choice.
 
 **Returns:** [AnthropicPreparedTools](/api/Vercel.AI.Anthropic/AnthropicPreparedTools/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.cs#L79)

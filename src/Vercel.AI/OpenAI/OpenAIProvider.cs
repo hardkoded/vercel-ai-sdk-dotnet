@@ -258,7 +258,8 @@ public sealed class OpenAIProvider
     }
 
     /// <summary>
-    /// Creates a realtime model. <c>gpt-live-1</c> routes to <see cref="OpenAIRealtimeModelLive"/> and every other id to
+    /// Creates a realtime model. <c>gpt-live-1</c>, <c>gpt-live-1.1</c> and <c>gpt-live-1.2</c> route to
+    /// <see cref="OpenAIRealtimeModelLive"/> and every other id to
     /// <see cref="OpenAIRealtimeModel"/>, unless <see cref="OpenAIRealtimeOptions.Api"/> overrides it.
     /// Maps to <c>experimental_realtime</c>.
     /// </summary>

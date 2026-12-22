@@ -171,6 +171,21 @@ public sealed class NonObviousNamespacesAliasesAndModalitySpecificRulesTests
         Assert.False(live.ProviderOptions["gateway"].ContainsKey("only"));
         AssertTrue(Option(live, "gateway", "inferenceRegion"));
         AssertCondition(Option(live, "openai", "store"), "Forced to false");
+        AssertTrue(Option(live, "openai", "speechEagerness"));
+        // Every advertised OpenAI Live option is one Gateway's validator accepts.
+        Assert.Equal(
+            ["delegation", "input", "speechEagerness", "store", "voice"],
+            live.ProviderOptions["openai"]
+                .Where(pair =>
+                    pair.Value.IsSupported || pair.Value.IsUnknown || pair.Value.Condition != null
+                )
+                .Select(pair => pair.Key)
+                .OrderBy(key => key, StringComparer.Ordinal)
+        );
+
+        var live12 = Entry("openai/gpt-live-1.2");
+        Assert.Equal(["openai"], live12.Providers);
+        Assert.Equal(live.ProviderOptions["openai"], live12.ProviderOptions["openai"]);
 
         var geminiLive = Entry("google/gemini-3.8-live");
         AssertFalse(Option(geminiLive, "google", "thinkingConfig"));

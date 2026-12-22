@@ -23,9 +23,26 @@ Maps to the `tools` section of `AnthropicLanguageCapabilities`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [LanguageToolCapabilities](/api/Vercel.AI/LanguageToolCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L224)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L227)
 
 ## Properties
+
+<a id="Vercel_AI_Anthropic_AnthropicToolCapabilities_Async_"></a>
+<a id="Vercel_AI_Anthropic_AnthropicToolCapabilities_Async"></a>
+
+### Async
+
+
+```csharp
+public ModelCapability Async { get; init; }
+```
+
+
+Upstream `async`: async client tools and the wait tool.
+
+**Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L239)
 
 <a id="Vercel_AI_Anthropic_AnthropicToolCapabilities_ComputerUse_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicToolCapabilities_ComputerUse"></a>
@@ -42,7 +59,7 @@ Upstream `computerUse`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L230)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L233)
 
 <a id="Vercel_AI_Anthropic_AnthropicToolCapabilities_ForcedChoice_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicToolCapabilities_ForcedChoice"></a>
@@ -59,7 +76,7 @@ Upstream `forcedChoice`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L227)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L230)
 
 <a id="Vercel_AI_Anthropic_AnthropicToolCapabilities_ToolSearch_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicToolCapabilities_ToolSearch"></a>
@@ -76,7 +93,7 @@ Upstream `toolSearch`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L236)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L242)
 
 <a id="Vercel_AI_Anthropic_AnthropicToolCapabilities_WebSearch_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicToolCapabilities_WebSearch"></a>
@@ -93,4 +110,4 @@ Upstream `webSearch`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L233)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L236)

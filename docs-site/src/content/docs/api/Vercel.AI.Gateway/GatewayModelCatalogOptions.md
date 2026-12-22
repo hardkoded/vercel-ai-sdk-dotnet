@@ -53,4 +53,4 @@ with every serving or reconciled upstream provider namespace and applying per-mo
 
 **Returns:** [GatewayModelCatalogEntry](/api/Vercel.AI.Gateway/GatewayModelCatalogEntry/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogOptions.cs#L1733)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogOptions.cs#L1735)

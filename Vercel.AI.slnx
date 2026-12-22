@@ -153,6 +153,7 @@
         <Project Path="examples/McpNotificationsAndCancellation/McpNotificationsAndCancellation.csproj" />
         <Project Path="examples/McpSubscriptions/McpSubscriptions.csproj" />
         <Project Path="examples/OpenResponsesBareExtension/OpenResponsesBareExtension.csproj" />
+        <Project Path="examples/OpenAIRealtimeLive/OpenAIRealtimeLive.csproj" />
         <Project Path="examples/OpenAIRealtimeServer/OpenAIRealtimeServer.csproj" />
         <Project Path="examples/RealtimeMetaBasic/RealtimeMetaBasic.csproj" />
         <Project Path="examples/Providers/Providers.csproj" />

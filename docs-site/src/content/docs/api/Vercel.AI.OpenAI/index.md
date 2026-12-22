@@ -183,6 +183,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIPromptCacheMode](/api/Vercel.AI.OpenAI/OpenAIPromptCacheMode/) | Whether OpenAI also places an implicit prompt cache breakpoint. Maps to the promptCacheOptions.mode enum. |
 | [OpenAIPromptCacheRetention](/api/Vercel.AI.OpenAI/OpenAIPromptCacheRetention/) | Retention policy of the prompt cache. Maps to the promptCacheRetention enum. |
 | [OpenAIPromptCacheTtl](/api/Vercel.AI.OpenAI/OpenAIPromptCacheTtl/) | Minimum lifetime of a prompt cache entry. Maps to the promptCacheOptions.ttl enum. |
+| [OpenAIRealtimeModelLiveSpeechEagerness](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLiveSpeechEagerness/) | How readily a Live model starts a reply during a pause. Maps to the speechEagerness enum. |
 | [OpenAIReasoningContext](/api/Vercel.AI.OpenAI/OpenAIReasoningContext/) | Which available reasoning items GPT-5.6 can use. Maps to the reasoningContext enum. |
 | [OpenAIReasoningEffort](/api/Vercel.AI.OpenAI/OpenAIReasoningEffort/) | Reasoning effort of a request. Maps to the reasoningEffort enum of the Chat options and to reasoningEffortUpdate of the Responses options. |
 | [OpenAIReasoningMode](/api/Vercel.AI.OpenAI/OpenAIReasoningMode/) | How much model work GPT-5.6 performs before it returns a final answer. Maps to the reasoningMode enum. |
