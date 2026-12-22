@@ -278,7 +278,7 @@ public sealed class ToUIMessageChunkTests
     [UpstreamTest(
         Prefix + "maps custom and lifecycle parts",
         Coverage = UpstreamCoverage.Covered,
-        Commit = Commit
+        Commit = "c3e7b1f5833d72e39493e5acd38c077b9a153af2"
     )]
     public void Maps_custom_and_lifecycle_parts()
     {
@@ -330,6 +330,11 @@ public sealed class ToUIMessageChunkTests
         AssertJson(
             """{"type":"start-step"}""",
             UIMessageStreamConverter.ToUIMessageChunk(new StartStepPart())
+        );
+
+        AssertJson(
+            """{"type":"reset-step"}""",
+            UIMessageStreamConverter.ToUIMessageChunk(new ResetStepPart())
         );
 
         var finishStep = new StepFinishPart(

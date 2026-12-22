@@ -664,6 +664,76 @@ public sealed class ToUIMessageStreamTests
         Assert.Equal(0, onFinishCalls);
     }
 
+    [Fact]
+    [UpstreamTest(
+        Prefix + "maps reset-step parts to reset-step chunks and drops retracted parts from onEnd",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "c3e7b1f5833d72e39493e5acd38c077b9a153af2"
+    )]
+    public async Task Maps_reset_step_parts_to_reset_step_chunks_and_drops_retracted_parts_from_onEnd()
+    {
+        var onEndEvents = new List<UIMessageStreamOnEndEvent>();
+
+        var chunks = await Convert(
+            [
+                new StartPart(),
+                new StartStepPart(),
+                new TextStartPart("text-1"),
+                new TextDeltaPart("text-1", "Kept"),
+                new TextEndPart("text-1"),
+                new TextStartPart("text-2"),
+                new TextDeltaPart("text-2", "Retracted"),
+                new ResetStepPart(),
+                new TextStartPart("text-1"),
+                new TextDeltaPart("text-1", "Kept"),
+                new TextEndPart("text-1"),
+                new TextStartPart("text-3"),
+                new TextDeltaPart("text-3", " Retried"),
+                new TextEndPart("text-3"),
+                TestStep,
+                new FinishPart(FinishReason.Stop, new LanguageModelUsage(1, 2, 3)),
+            ],
+            new UIMessageStreamOptions { OnEnd = Record(onEndEvents) }
+        );
+
+        Assert.Equal(
+            [
+                "start",
+                "start-step",
+                "text-start",
+                "text-delta",
+                "text-end",
+                "text-start",
+                "text-delta",
+                "reset-step",
+                "text-start",
+                "text-delta",
+                "text-end",
+                "text-start",
+                "text-delta",
+                "text-end",
+                "finish-step",
+                "finish",
+            ],
+            chunks.Select(chunk => (string?)chunk!["type"])
+        );
+
+        var parts = Assert.Single(onEndEvents).ResponseMessage.Parts;
+        Assert.Collection(
+            parts,
+            part => Assert.IsType<StepStartUIPart>(part),
+            part => AssertDoneText("Kept", part),
+            part => AssertDoneText(" Retried", part)
+        );
+    }
+
+    private static void AssertDoneText(string expected, UIMessagePart part)
+    {
+        var text = Assert.IsType<TextUIPart>(part);
+        Assert.Equal(expected, text.Text);
+        Assert.Equal("done", text.State);
+    }
+
     private static readonly TextStreamPart FinishStop = new FinishPart(
         FinishReason.Stop,
         new LanguageModelUsage(1, 1, 2)
