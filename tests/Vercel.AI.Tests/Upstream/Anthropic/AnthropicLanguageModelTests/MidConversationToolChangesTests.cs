@@ -185,13 +185,23 @@ public sealed class MidConversationToolChangesTests
         Assert.DoesNotContain("eager_input_streaming", streamBody["messages"]!.ToJsonString());
     }
 
-    [Fact]
-    [UpstreamTest(
-        Prefix + "should warn and ignore computer tools added by value",
-        Coverage = UpstreamCoverage.Covered,
-        Commit = "457dc40d069f65ef489e9b4002d2e6d799ac46d8"
+    [Theory]
+    [InlineData(
+        "anthropic.computer_20251124",
+        "computer",
+        "{\"displayWidthPx\":1024,\"displayHeightPx\":768}"
     )]
-    public async Task Should_warn_and_ignore_computer_tools_added_by_value()
+    [InlineData("anthropic.wait_20261101", "wait", "{}")]
+    [UpstreamTest(
+        Prefix + "should warn and ignore $name added by value",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "98d8322c7394946f01e5ad718896f9ce4bd139b3"
+    )]
+    public async Task Should_warn_and_ignore_name_added_by_value(
+        string id,
+        string name,
+        string args
+    )
     {
         var handler = AnthropicParity.Ok();
         var options = new LanguageModelCallOptions
@@ -200,7 +210,13 @@ public sealed class MidConversationToolChangesTests
             {
                 new UserModelMessage("Say OK."),
                 ToolChange(
-                    "[{\"type\":\"tool_addition\",\"tool\":{\"type\":\"provider\",\"id\":\"anthropic.computer_20251124\",\"name\":\"computer\",\"args\":{\"displayWidthPx\":1024,\"displayHeightPx\":768}}}]"
+                    "[{\"type\":\"tool_addition\",\"tool\":{\"type\":\"provider\",\"id\":\""
+                        + id
+                        + "\",\"name\":\""
+                        + name
+                        + "\",\"args\":"
+                        + args
+                        + "}}]"
                 ),
             },
         };

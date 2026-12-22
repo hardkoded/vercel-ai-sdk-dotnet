@@ -104,6 +104,7 @@ public class AnthropicProvider
     public static IReadOnlyList<string> Tools { get; } =
         new[]
         {
+            "anthropic.wait_20261101",
             "anthropic.advisor_20260301",
             "anthropic.bash_20241022",
             "anthropic.bash_20250124",

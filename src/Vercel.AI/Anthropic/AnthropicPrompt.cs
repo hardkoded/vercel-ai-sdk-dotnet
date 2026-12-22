@@ -79,6 +79,14 @@ public delegate AnthropicInlineToolResult AnthropicInlineToolConverter(JsonEleme
 /// <summary>Converts SDK prompt messages into Anthropic message blocks.</summary>
 public static class AnthropicPrompt
 {
+    // Maps to `anthropicToolResultProviderOptions`.
+    private static readonly Dictionary<string, OptionValidator> ToolResultProviderOptions = new(
+        StringComparer.Ordinal
+    )
+    {
+        ["status"] = ProviderOptionShape.Enum("running", "completed", "failed"),
+    };
+
     /// <summary>Converts SDK prompt messages. Maps to <c>convertToAnthropicPrompt</c>.</summary>
     public static AnthropicPromptResult Convert(
         IReadOnlyList<ModelMessage> prompt,
@@ -362,7 +370,7 @@ public static class AnthropicPrompt
                             );
                         }
 
-                        if (IsComputerTool(inlineTool))
+                        if (RequiresToolReference(inlineTool))
                         {
                             warnings.Add(
                                 new AnthropicWarning(
@@ -584,14 +592,14 @@ public static class AnthropicPrompt
         }
     }
 
-    private static bool IsComputerTool(JsonElement tool)
+    private static bool RequiresToolReference(JsonElement tool)
     {
-        // The computer use tools cannot be defined in a message (the API rejects
-        // them), they must be declared in `tools` and added by reference.
+        // Computer use and wait must be declared in `tools` and added by reference.
+        var id = AnthropicJson.String(tool, "id") ?? string.Empty;
         return AnthropicJson.String(tool, "type") == "provider"
-            && (AnthropicJson.String(tool, "id") ?? string.Empty).StartsWith(
-                "anthropic.computer_",
-                StringComparison.Ordinal
+            && (
+                id.StartsWith("anthropic.computer_", StringComparison.Ordinal)
+                || id == "anthropic.wait_20261101"
             );
     }
 
@@ -630,7 +638,7 @@ public static class AnthropicPrompt
                 if (
                     change.ValueKind == JsonValueKind.Object
                     && change.TryGetProperty("tool", out var tool)
-                    && !IsComputerTool(tool)
+                    && !RequiresToolReference(tool)
                 )
                 {
                     tools.Add(tool);
@@ -800,7 +808,14 @@ public static class AnthropicPrompt
             if (part.TryGetProperty("output", out var body))
             {
                 var outputType = AnthropicJson.String(body, "type");
-                if (outputType == "error-json" || outputType == "error-text")
+                var isError = outputType == "error-json" || outputType == "error-text";
+
+                // The API rejects status and is_error together, even is_error: false.
+                if (ToolResultStatus(part) is { } status)
+                {
+                    result["status"] = isError ? "failed" : status;
+                }
+                else if (isError)
                 {
                     result["is_error"] = true;
                 }
@@ -834,6 +849,26 @@ public static class AnthropicPrompt
             AnthropicJson.Set(result, "cache_control", cache);
             content.Add(result);
         }
+    }
+
+    private static string? ToolResultStatus(JsonElement part)
+    {
+        if (Provider(part) is not { } options || options.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        var error = ProviderOptionShape.Validate(options, ToolResultProviderOptions, strict: false);
+        if (error != null)
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                options,
+                "invalid anthropic provider options: " + error
+            );
+        }
+
+        return AnthropicJson.String(options, "status");
     }
 
     private static string ResolveAnthropicReference(JsonElement data)
@@ -2438,11 +2473,7 @@ public static class AnthropicPrompt
                     ["toolCallId"] = tool.ToolCallId,
                     ["output"] = output,
                 };
-                AnthropicJson.Set(
-                    result,
-                    "providerOptions",
-                    tool.ProviderMetadata is { } metadata ? AnthropicJson.Node(metadata) : null
-                );
+                AnthropicJson.Set(result, "providerOptions", ToolResultOptions(tool));
                 messages.Add(
                     new JsonObject
                     {
@@ -2455,6 +2486,37 @@ public static class AnthropicPrompt
 
         using var document = JsonDocument.Parse(messages.ToJsonString());
         return document.RootElement.Clone();
+    }
+
+    // The options the caller set win over the metadata that the call carried, per provider.
+    private static JsonNode? ToolResultOptions(ToolModelMessage tool)
+    {
+        var metadata = tool.ProviderMetadata is { } value ? AnthropicJson.Node(value) : null;
+        if (tool.ProviderOptions is not { Count: > 0 } options)
+        {
+            return metadata;
+        }
+
+        var merged = metadata as JsonObject ?? new JsonObject();
+        foreach (var provider in options)
+        {
+            if (
+                merged[provider.Key] is JsonObject existing
+                && provider.Value.ValueKind == JsonValueKind.Object
+            )
+            {
+                foreach (var property in provider.Value.EnumerateObject())
+                {
+                    existing[property.Name] = AnthropicJson.Node(property.Value);
+                }
+            }
+            else
+            {
+                merged[provider.Key] = AnthropicJson.Node(provider.Value);
+            }
+        }
+
+        return merged;
     }
 
     private static JsonObject ToolOutput(ToolModelMessage tool)
