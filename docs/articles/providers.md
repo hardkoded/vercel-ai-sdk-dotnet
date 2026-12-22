@@ -1619,12 +1619,12 @@ Kling AI sends progress notifications (`submitted` and `processing`) as well as 
 
 #### Provider options
 
-Set the options under the `klingai` key of `ProviderOptions`. An option of the wrong type or with an unknown enum value throws an `InvalidArgumentException`. Keys that are not listed are sent to the API as is.
+Set the options under the `klingai` key of `ProviderOptions`. An option of the wrong type or with an unknown enum value throws an `InvalidArgumentException`, also for a field inside `cameraControl`, `multiPrompt`, `elementList`, `voiceList`, or `dynamicMasks`. Keys that are not listed are sent to the API as is, but unknown keys inside those five options are dropped.
 
 Common options:
 
 - **mode** _"std" | "pro"_: `std` is cost-effective. `pro` has higher quality and takes longer.
-- **pollIntervalMs** _number_ and **pollTimeoutMs** _number_: Accepted and not sent to the API. Pass `PollIntervalMs` and `PollTimeoutMs` to `GenerateVideoRequest` instead.
+- **pollIntervalMs** _number_ and **pollTimeoutMs** _number_: Positive numbers, accepted and not sent to the API. Pass `PollIntervalMs` and `PollTimeoutMs` to `GenerateVideoRequest` instead.
 - **watermarkEnabled** _boolean_: Also generate a watermarked result.
 
 Text-to-video and image-to-video options:
