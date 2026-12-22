@@ -161,6 +161,12 @@ public static class WebSocketUtils
             throw new ArgumentNullException(nameof(socket));
         }
 
+        // An infinite delay would never poll again, and the token does not cut a delay short.
+        if (pollIntervalMs < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(pollIntervalMs));
+        }
+
         while (socket.ReadyState == OpenState && (socket.BufferedAmount ?? 0) > highWaterMark)
         {
             if (cancellationToken.IsCancellationRequested)

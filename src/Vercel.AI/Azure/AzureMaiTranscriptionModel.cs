@@ -262,7 +262,7 @@ internal sealed class AzureMaiTranscriptionModel
             WebSocketFactory? webSocket
         )
         {
-            _connection = ConnectToWebSocket.Connect(
+            var connection = ConnectToWebSocket.Connect(
                 new ConnectToWebSocketOptions
                 {
                     Url = url,
@@ -301,6 +301,18 @@ internal sealed class AzureMaiTranscriptionModel
                         ),
                 }
             );
+            bool finished;
+            lock (_gate)
+            {
+                _connection = connection;
+                finished = _finished;
+            }
+
+            // The session can end before Connect returns, when cleanup has no connection to close yet.
+            if (finished)
+            {
+                connection.Close(null);
+            }
         }
 
         // The key can travel in the WebSocket URL, so error text from the socket or the server must not echo it.

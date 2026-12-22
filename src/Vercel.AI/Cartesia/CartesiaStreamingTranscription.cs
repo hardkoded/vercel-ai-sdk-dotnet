@@ -407,7 +407,7 @@ internal static class CartesiaStreamingTranscription
 
         public void Start(Uri url, WebSocketFactory? webSocket)
         {
-            _connection = ConnectToWebSocket.Connect(
+            var connection = ConnectToWebSocket.Connect(
                 new ConnectToWebSocketOptions
                 {
                     Url = url,
@@ -429,6 +429,18 @@ internal static class CartesiaStreamingTranscription
                     },
                 }
             );
+            bool finished;
+            lock (_gate)
+            {
+                _connection = connection;
+                finished = _finished;
+            }
+
+            // The session can end before Connect returns, when cleanup has no connection to close yet.
+            if (finished)
+            {
+                connection.Close(null);
+            }
         }
 
         public void Cancel()
