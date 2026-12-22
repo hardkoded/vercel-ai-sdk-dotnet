@@ -2984,6 +2984,17 @@ public sealed class StartStepPart : TextStreamPart
     public IReadOnlyList<CallWarning> Warnings { get; }
 }
 
+/// <summary>
+/// Discards the parts received since the most recent <see cref="StartStepPart"/>. It comes before the replacement output of
+/// an interrupted step attempt. Maps to <c>TextStreamResetStepPart</c>.
+/// </summary>
+public sealed class ResetStepPart : TextStreamPart
+{
+    /// <summary>Creates a reset-step part.</summary>
+    public ResetStepPart()
+        : base("reset-step") { }
+}
+
 /// <summary>A raw chunk of the provider stream. It appears only when <see cref="StreamTextInclude.RawChunks"/> is set.</summary>
 public sealed class RawPart : TextStreamPart
 {

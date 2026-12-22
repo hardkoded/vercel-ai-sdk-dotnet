@@ -6002,12 +6002,29 @@ public class StreamTextResult
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
+        var transformer = new ToTextStreamTransformer();
+        var chunks = new List<string>();
         await foreach (var part in _buffer.Read(cancellationToken).ConfigureAwait(false))
         {
-            if (part is TextDeltaPart delta)
+            var (id, text) = part switch
             {
-                yield return delta.Text;
+                TextDeltaPart delta => (delta.Id, delta.Text),
+                TextEndPart end => (end.Id, null),
+                _ => ((string?)null, (string?)null),
+            };
+            transformer.Transform(part.Type, id, text, chunks);
+            foreach (var chunk in chunks)
+            {
+                yield return chunk;
             }
+
+            chunks.Clear();
+        }
+
+        transformer.Flush(chunks);
+        foreach (var chunk in chunks)
+        {
+            yield return chunk;
         }
     }
 

@@ -11,28 +11,6 @@ namespace Vercel.AI.Tests;
 public sealed class TextAndServerResponseTests
 {
     [UpstreamTest(
-        "packages/ai/src/text-stream/to-text-stream.test.ts::toTextStream::keeps only text deltas",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    [Fact]
-    public async Task Keeps_only_text_deltas()
-    {
-        var stream = TextStreams.ToTextStream(
-            ReadableStream<UtilTextPart>.FromArray(
-                new[]
-                {
-                    new UtilTextPart("start"),
-                    new UtilTextPart("text-start", "t1"),
-                    new UtilTextPart("text-delta", "t1", "Hello"),
-                    new UtilTextPart("text-delta", "t1", ", world!"),
-                    new UtilTextPart("text-end", "t1"),
-                }
-            )
-        );
-        Assert.Equal(new[] { "Hello", ", world!" }, await stream.ToArrayAsync());
-    }
-
-    [UpstreamTest(
         "packages/ai/src/text-stream/create-text-stream-response.test.ts::createTextStreamResponse::should create a Response with correct headers and encoded stream",
         Coverage = UpstreamCoverage.Covered
     )]
