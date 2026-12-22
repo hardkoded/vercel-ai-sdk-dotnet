@@ -23,7 +23,7 @@ Image generation settings. Maps to the `imageConfig` object of `GoogleLanguageMo
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L326)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L327)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The aspect ratio of generated images.
 
 **Value:** `GoogleImageAspectRatio?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L329)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L330)
 
 <a id="Vercel_AI_Google_GoogleImageConfig_Background_"></a>
 <a id="Vercel_AI_Google_GoogleImageConfig_Background"></a>
@@ -59,7 +59,7 @@ Alpha handling of generated images.
 
 **Value:** `GoogleImageBackground?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L335)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L336)
 
 <a id="Vercel_AI_Google_GoogleImageConfig_ImageOutputOptions_"></a>
 <a id="Vercel_AI_Google_GoogleImageConfig_ImageOutputOptions"></a>
@@ -76,7 +76,7 @@ The image output format. Vertex AI only.
 
 **Value:** [GoogleImageOutputOptions](/api/Vercel.AI.Google/GoogleImageOutputOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L347)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L348)
 
 <a id="Vercel_AI_Google_GoogleImageConfig_ImageSize_"></a>
 <a id="Vercel_AI_Google_GoogleImageConfig_ImageSize"></a>
@@ -93,7 +93,7 @@ The size of generated images.
 
 **Value:** `GoogleImageSize?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L332)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L333)
 
 <a id="Vercel_AI_Google_GoogleImageConfig_PersonGeneration_"></a>
 <a id="Vercel_AI_Google_GoogleImageConfig_PersonGeneration"></a>
@@ -110,7 +110,7 @@ Whether people may be generated. Vertex AI only.
 
 **Value:** `GooglePersonGeneration?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L341)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L342)
 
 <a id="Vercel_AI_Google_GoogleImageConfig_ProminentPeople_"></a>
 <a id="Vercel_AI_Google_GoogleImageConfig_ProminentPeople"></a>
@@ -127,7 +127,7 @@ Whether prominent people may be generated. [PersonGeneration](#Vercel_AI_Google_
 
 **Value:** `GoogleProminentPeople?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L344)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L345)
 
 <a id="Vercel_AI_Google_GoogleImageConfig_Task_"></a>
 <a id="Vercel_AI_Google_GoogleImageConfig_Task"></a>
@@ -144,4 +144,4 @@ The image task.
 
 **Value:** `GoogleImageTask?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L338)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L339)

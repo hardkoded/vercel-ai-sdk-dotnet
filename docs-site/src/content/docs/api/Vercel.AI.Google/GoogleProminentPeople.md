@@ -21,7 +21,7 @@ public enum GoogleProminentPeople
 
 Whether prominent people may be generated. Vertex AI only. Maps to the `imageConfig.prominentPeople` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L230)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L231)
 
 ## Fields
 
@@ -39,7 +39,7 @@ AllowProminentPeople = 1
 
 **Value:** [GoogleProminentPeople](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L236)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L237)
 
 <a id="Vercel_AI_Google_GoogleProminentPeople_BlockProminentPeople"></a>
 
@@ -55,7 +55,7 @@ BlockProminentPeople = 2
 
 **Value:** [GoogleProminentPeople](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L239)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L240)
 
 <a id="Vercel_AI_Google_GoogleProminentPeople_Unspecified"></a>
 
@@ -71,4 +71,4 @@ Unspecified = 0
 
 **Value:** [GoogleProminentPeople](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L233)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L234)

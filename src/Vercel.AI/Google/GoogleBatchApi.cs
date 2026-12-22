@@ -615,7 +615,8 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             options.TryGetProperty("providerOptions", out var providerOptions)
             && providerOptions.ValueKind == JsonValueKind.Object
             && providerOptions.TryGetProperty("google", out var google)
-            && google.ValueKind == JsonValueKind.Object
+            // Upstream validates the user options before it overrides responseModalities and imageConfig.
+            && GoogleLanguageModelOptions.Parse("google", google).ValueKind == JsonValueKind.Object
         )
         {
             foreach (var property in google.EnumerateObject())

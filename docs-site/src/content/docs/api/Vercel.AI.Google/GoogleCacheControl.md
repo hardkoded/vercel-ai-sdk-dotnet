@@ -23,7 +23,7 @@ Request-level context caching control of Gemini GenerateContent. Maps to the `ca
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L286)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L287)
 
 ## Properties
 
@@ -42,4 +42,4 @@ The only mode is [Off](/api/Vercel.AI.Google/GoogleCacheControlMode/#Vercel_AI_G
 
 **Value:** [GoogleCacheControlMode](/api/Vercel.AI.Google/GoogleCacheControlMode/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L289)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L290)

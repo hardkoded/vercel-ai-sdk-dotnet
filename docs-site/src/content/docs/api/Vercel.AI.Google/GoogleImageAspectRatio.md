@@ -21,7 +21,7 @@ public enum GoogleImageAspectRatio
 
 Aspect ratio of a generated image. Maps to the `imageConfig.aspectRatio` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L127)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Ratio16x9 = 8
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L153)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L154)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio1x1"></a>
 
@@ -55,7 +55,7 @@ Ratio1x1 = 0
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L130)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio1x4"></a>
 
@@ -71,7 +71,7 @@ Ratio1x4 = 12
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L165)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L166)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio1x8"></a>
 
@@ -87,7 +87,7 @@ Ratio1x8 = 10
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L159)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L160)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio21x9"></a>
 
@@ -103,7 +103,7 @@ Ratio21x9 = 9
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L156)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L157)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio2x3"></a>
 
@@ -119,7 +119,7 @@ Ratio2x3 = 1
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L133)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio3x2"></a>
 
@@ -135,7 +135,7 @@ Ratio3x2 = 2
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L136)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio3x4"></a>
 
@@ -151,7 +151,7 @@ Ratio3x4 = 3
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L139)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio4x1"></a>
 
@@ -167,7 +167,7 @@ Ratio4x1 = 13
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L169)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio4x3"></a>
 
@@ -183,7 +183,7 @@ Ratio4x3 = 4
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L142)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio4x5"></a>
 
@@ -199,7 +199,7 @@ Ratio4x5 = 5
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L145)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio5x4"></a>
 
@@ -215,7 +215,7 @@ Ratio5x4 = 6
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L148)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio8x1"></a>
 
@@ -231,7 +231,7 @@ Ratio8x1 = 11
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L162)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L163)
 
 <a id="Vercel_AI_Google_GoogleImageAspectRatio_Ratio9x16"></a>
 
@@ -247,4 +247,4 @@ Ratio9x16 = 7
 
 **Value:** [GoogleImageAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L151)

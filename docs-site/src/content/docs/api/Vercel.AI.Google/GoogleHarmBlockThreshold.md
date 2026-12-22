@@ -21,7 +21,7 @@ public enum GoogleHarmBlockThreshold
 
 Block threshold of a safety setting. Maps to the `threshold` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L89)
 
 ## Fields
 
@@ -39,7 +39,7 @@ BlockLowAndAbove = 1
 
 **Value:** [GoogleHarmBlockThreshold](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L95)
 
 <a id="Vercel_AI_Google_GoogleHarmBlockThreshold_BlockMediumAndAbove"></a>
 
@@ -55,7 +55,7 @@ BlockMediumAndAbove = 2
 
 **Value:** [GoogleHarmBlockThreshold](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L98)
 
 <a id="Vercel_AI_Google_GoogleHarmBlockThreshold_BlockNone"></a>
 
@@ -71,7 +71,7 @@ BlockNone = 4
 
 **Value:** [GoogleHarmBlockThreshold](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L104)
 
 <a id="Vercel_AI_Google_GoogleHarmBlockThreshold_BlockOnlyHigh"></a>
 
@@ -87,7 +87,7 @@ BlockOnlyHigh = 3
 
 **Value:** [GoogleHarmBlockThreshold](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L101)
 
 <a id="Vercel_AI_Google_GoogleHarmBlockThreshold_Off"></a>
 
@@ -103,7 +103,7 @@ Off = 5
 
 **Value:** [GoogleHarmBlockThreshold](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L107)
 
 <a id="Vercel_AI_Google_GoogleHarmBlockThreshold_Unspecified"></a>
 
@@ -119,4 +119,4 @@ Unspecified = 0
 
 **Value:** [GoogleHarmBlockThreshold](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L92)

@@ -13,7 +13,8 @@ namespace Vercel.AI.Google;
 internal readonly record struct GoogleSchemaResult(bool Success, JsonNode? Data);
 
 /// <summary>
-/// A small structural validator for Google response metadata. Mirrors the zod schemas of <c>google-language-model.ts</c>:
+/// A small structural validator for Google response metadata and language model options. Mirrors the zod schemas of
+/// <c>google-language-model.ts</c> and <c>google-language-model-options.ts</c>:
 /// objects drop keys they do not know, <c>nullish</c> accepts a missing key or <c>null</c>, and unions try each member in order.
 /// </summary>
 internal sealed class GoogleSchema
@@ -35,6 +36,55 @@ internal sealed class GoogleSchema
                 ? (true, JsonNode.Parse(value.GetRawText()))
                 : (false, null)
         );
+
+    internal static GoogleSchema Boolean { get; } =
+        new(value =>
+            value.ValueKind is JsonValueKind.True or JsonValueKind.False
+                ? (true, JsonValue.Create(value.GetBoolean()))
+                : (false, null)
+        );
+
+    // z.number() rejects infinity. 1e999 reads as infinity, or does not read at all on .NET Framework.
+    internal static GoogleSchema FiniteNumber { get; } =
+        new(value =>
+            value.ValueKind == JsonValueKind.Number
+            && value.TryGetDouble(out var number)
+            && !double.IsInfinity(number)
+                ? (true, JsonNode.Parse(value.GetRawText()))
+                : (false, null)
+        );
+
+    /// <summary>Mirrors <c>z.enum(values)</c>.</summary>
+    internal static GoogleSchema Enum(params string[] values) =>
+        new(value =>
+            value.ValueKind == JsonValueKind.String && values.Contains(value.GetString())
+                ? (true, JsonValue.Create(value.GetString()))
+                : (false, null)
+        );
+
+    /// <summary>Mirrors <c>z.record(z.string(), item)</c>.</summary>
+    internal static GoogleSchema Record(GoogleSchema item) =>
+        new(value =>
+        {
+            if (value.ValueKind != JsonValueKind.Object)
+            {
+                return (false, null);
+            }
+
+            var result = new JsonObject();
+            foreach (var property in value.EnumerateObject())
+            {
+                var (ok, parsed) = item._parse(property.Value);
+                if (!ok)
+                {
+                    return (false, null);
+                }
+
+                result[property.Name] = parsed;
+            }
+
+            return (true, result);
+        });
 
     /// <summary>Mirrors <c>z.array(item)</c>.</summary>
     internal static GoogleSchema Array(GoogleSchema item) =>
