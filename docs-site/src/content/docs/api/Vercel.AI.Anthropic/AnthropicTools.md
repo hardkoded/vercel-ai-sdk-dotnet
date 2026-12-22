@@ -79,6 +79,8 @@ public static Tool ComputerToolset20260801(IReadOnlyDictionary<string, Anthropic
 Creates the computer toolset tool (`anthropic.computer_toolset_20260801`). Its local input schema drops
 the members that `configs` disables from the `action` enum.
 Members you omit keep their defaults (all members enabled, including `zoom`). Maps to `computerToolset_20260801`.
+Required for Claude Opus and Sonnet 5.5 and 5.6, and Fable 5.2. Also supported on Opus 5, Sonnet 5, Fable 5,
+Fable 5.1, and Opus 4.8.
 
 **Parameters**
 
@@ -89,7 +91,7 @@ Members you omit keep their defaults (all members enabled, including `zoom`). Ma
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L38)
 
 <a id="Vercel_AI_Anthropic_AnthropicTools_Wait20261101_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicTools_Wait20261101_System_Nullable_System_Int32__System_String_"></a>

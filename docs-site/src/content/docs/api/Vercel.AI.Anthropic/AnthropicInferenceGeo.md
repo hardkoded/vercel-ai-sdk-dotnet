@@ -21,7 +21,7 @@ public enum AnthropicInferenceGeo
 
 Where model inference runs. Maps to the `inferenceGeo` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L129)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Global = 1
 
 **Value:** [AnthropicInferenceGeo](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L135)
 
 <a id="Vercel_AI_Anthropic_AnthropicInferenceGeo_Us"></a>
 
@@ -55,4 +55,4 @@ Us = 0
 
 **Value:** [AnthropicInferenceGeo](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L132)

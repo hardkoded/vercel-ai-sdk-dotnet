@@ -23,7 +23,7 @@ Adaptive thinking, for Sonnet 4.6, Opus 4.6 and newer models. Maps to the `{ typ
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [AnthropicThinkingOption](/api/Vercel.AI.Anthropic/AnthropicThinkingOption/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L189)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L194)
 
 ## Properties
 
@@ -38,11 +38,12 @@ public AnthropicBlockBinding? BlockBinding { get; set; }
 ```
 
 
-How thinking blocks are bound to an existing thinking prefix. Requires the `thinking-binding-controls-2026-08-01` beta.
+How thinking blocks are bound to an existing thinking prefix. Defaults to `drop_block` on Opus and
+Sonnet 5.6. The provider adds the required beta.
 
 **Value:** [AnthropicBlockBinding](/api/Vercel.AI.Anthropic/AnthropicBlockBinding/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L195)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L203)
 
 <a id="Vercel_AI_Anthropic_AnthropicAdaptiveThinking_Display_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicAdaptiveThinking_Display"></a>
@@ -59,4 +60,4 @@ Whether thinking content is included in the response.
 
 **Value:** `AnthropicThinkingDisplay?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L192)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L197)

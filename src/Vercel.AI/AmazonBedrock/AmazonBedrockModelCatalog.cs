@@ -407,7 +407,9 @@ internal static class AmazonBedrockModelCatalog
         ["claude-opus-4-8"] = NoStrictToolsOrNativeOutput,
         ["claude-opus-5"] = StrictToolsAndNativeOutput,
         ["claude-sonnet-5"] = StrictToolsAndNativeOutput,
+        ["claude-opus-5-6"] = StrictToolsAndNativeOutput,
         ["claude-opus-5-5"] = StrictToolsAndNativeOutput,
+        ["claude-sonnet-5-6"] = StrictToolsAndNativeOutput,
         ["claude-sonnet-5-5"] = StrictToolsAndNativeOutput,
         ["claude-haiku-5-5"] = StrictToolsAndNativeOutput,
         ["claude-fable-5"] = NoStrictToolsOrNativeOutput,
@@ -476,6 +478,15 @@ internal static class AmazonBedrockModelCatalog
             true,
             true
         ),
+        ["anthropic.claude-sonnet-5-6"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-sonnet-5-6",
+            true,
+            true,
+            true
+        ),
         ["anthropic.claude-sonnet-5-5"] = Claude(
             Unk,
             Unk,
@@ -526,6 +537,15 @@ internal static class AmazonBedrockModelCatalog
             Unk,
             FunctionTools.Unknown,
             "claude-opus-5",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-opus-5-6"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-5-6",
             true,
             true,
             true
@@ -956,6 +976,15 @@ internal static class AmazonBedrockModelCatalog
             true,
             true
         ),
+        ["us.anthropic.claude-sonnet-5-6"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-sonnet-5-6",
+            true,
+            true,
+            true
+        ),
         ["us.anthropic.claude-sonnet-5-5"] = Claude(
             Unk,
             Unk,
@@ -1006,6 +1035,15 @@ internal static class AmazonBedrockModelCatalog
             Unk,
             FunctionTools.Unknown,
             "claude-opus-5",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-opus-5-6"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-5-6",
             true,
             true,
             true
@@ -1704,6 +1742,7 @@ internal static class AmazonBedrockModelCatalog
         ["us.anthropic.claude-fable-5-1"] = new(true, Yes, Yes),
         ["us.anthropic.claude-fable-5-2"] = new(true, Yes, Yes),
         ["us.anthropic.claude-sonnet-5-5"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-sonnet-5-6"] = new(true, Yes, Yes),
         ["us.anthropic.claude-sonnet-5"] = new(true, Yes, Yes),
         ["us.anthropic.claude-haiku-5-5"] = new(true, Yes, Yes),
         ["us.anthropic.claude-fable-5"] = new(true, Yes, Yes),
@@ -1736,11 +1775,13 @@ internal static class AmazonBedrockModelCatalog
         ["anthropic.claude-opus-4-7"] = new(false, Unk, Unk),
         ["anthropic.claude-opus-4-8"] = new(false, Unk, Unk),
         ["anthropic.claude-opus-5"] = new(false, Unk, Unk),
+        ["anthropic.claude-opus-5-6"] = new(false, Unk, Unk),
         ["anthropic.claude-opus-5-5"] = new(false, Unk, Unk),
         ["anthropic.claude-sonnet-4-20250514-v1:0"] = new(false, Unk, Unk),
         ["anthropic.claude-sonnet-4-5-20250929-v1:0"] = new(false, Unk, Unk),
         ["anthropic.claude-sonnet-4-6-v1"] = new(false, Unk, Unk),
         ["anthropic.claude-sonnet-5"] = new(false, Unk, Unk),
+        ["anthropic.claude-sonnet-5-6"] = new(false, Unk, Unk),
         ["anthropic.claude-sonnet-5-5"] = new(false, Unk, Unk),
         ["global.anthropic.claude-fable-5-1"] = new(false, Unk, Unk),
         ["global.anthropic.claude-fable-5-2"] = new(false, Unk, Unk),
@@ -1751,6 +1792,7 @@ internal static class AmazonBedrockModelCatalog
         ["us.anthropic.claude-3-opus-20240229-v1:0"] = new(false, Unk, Unk),
         ["us.anthropic.claude-3-sonnet-20240229-v1:0"] = new(false, Unk, Unk),
         ["us.anthropic.claude-opus-5"] = new(false, Unk, Unk),
+        ["us.anthropic.claude-opus-5-6"] = new(false, Unk, Unk),
         ["us.anthropic.claude-opus-5-5"] = new(false, Unk, Unk),
         ["us.anthropic.claude-sonnet-4-6-v1"] = new(false, Unk, Unk),
     };

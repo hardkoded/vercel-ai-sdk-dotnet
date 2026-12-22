@@ -67,6 +67,11 @@ public sealed class AnthropicPreparedRequest
     /// <summary>Provider-options key derived from the provider name.</summary>
     public string ProviderOptionsName { get; }
 
+    /// <summary>
+    /// True when streamed client tool calls wait for the stop reason, which can report that a strict schema failed.
+    /// </summary>
+    internal bool DeferToolCalls { get; set; }
+
     /// <summary>True when a custom provider-options key was present.</summary>
     public bool UsedCustomProviderKey { get; }
 
@@ -343,7 +348,11 @@ public static class AnthropicMessagesRequest
                     null,
                     validator,
                     usesJsonTool ? false : supportsStructured,
-                    supportsStrictTools && capabilities.SupportsStructuredOutput
+                    supportsStrictTools && capabilities.SupportsStructuredOutput,
+                    false,
+                    false,
+                    false,
+                    capabilities.StrictSchemaEnforcement
                 );
                 // No stream-dependent defaults (eager input streaming): the definition is replayed on
                 // every request and has to stay identical between streaming and non-streaming calls to keep the cache.
@@ -468,6 +477,7 @@ public static class AnthropicMessagesRequest
             blockBinding = BlockBinding(anthropic!.Value);
         }
 
+        var thinkingRemoved = false;
         if (
             capabilities.RejectsThinkingDisabled
             && capabilities.SupportsBetweenToolsThinking
@@ -486,6 +496,24 @@ public static class AnthropicMessagesRequest
             thinkingType = "between_tools";
             budget = null;
         }
+        else if (
+            capabilities.RejectsThinkingDisabled
+            && !capabilities.SupportsBetweenToolsThinking
+            && thinkingType == "between_tools"
+        )
+        {
+            warnings.Add(
+                new AnthropicWarning(
+                    "unsupported",
+                    "providerOptions.anthropic.thinking",
+                    "'between_tools' thinking is not supported by "
+                        + modelId
+                        + ". Using adaptive thinking instead."
+                )
+            );
+            thinkingType = "adaptive";
+            budget = null;
+        }
         else if (capabilities.RejectsThinkingDisabled && thinkingType == "disabled")
         {
             warnings.Add(
@@ -499,6 +527,7 @@ public static class AnthropicMessagesRequest
             );
             thinkingType = null;
             budget = null;
+            thinkingRemoved = true;
         }
         else if (capabilities.RejectsBudgetThinking && thinkingType == "enabled")
         {
@@ -554,11 +583,28 @@ public static class AnthropicMessagesRequest
             effort = "high";
         }
 
+        // Apply prefix recovery even when the caller relies on default thinking.
+        var defaultPrefixMismatch = capabilities.DefaultPrefixMismatchBehavior;
+        if (
+            defaultPrefixMismatch != null
+            && thinkingType == null
+            && (thinkingRemoved || !HasThinking(anthropic))
+        )
+        {
+            thinkingType = "adaptive";
+        }
+
+        var prefixMismatchBehavior = (
+            blockBinding == null
+                ? null
+                : AnthropicJson.String(blockBinding.Value, "prefixMismatchBehavior")
+        ) ?? (defaultPrefixMismatch is { } fallback ? ProviderOptionsJson.Lower(fallback) : null);
         var isThinking =
             thinkingType == "enabled"
             || thinkingType == "adaptive"
             || thinkingType == "between_tools";
-        var sendThinking = isThinking || thinkingType == "disabled" || blockBinding != null;
+        var sendThinking =
+            isThinking || thinkingType == "disabled" || prefixMismatchBehavior != null;
         var maxTokens = options.MaxOutputTokens ?? capabilities.MaxOutputTokens;
         if (isThinking && thinkingType == "enabled" && budget == null)
         {
@@ -695,7 +741,8 @@ public static class AnthropicMessagesRequest
             eagerDefault,
             capabilities.RejectsForcedToolUse || thinkingType == "enabled",
             // tool changes can add tools when `tools` is empty, so the tool choice and parallel tool use settings still apply
-            inlineTools.Count > 0
+            inlineTools.Count > 0,
+            capabilities.StrictSchemaEnforcement
         );
         warnings.AddRange(preparedTools.Warnings);
         betas.AddRange(preparedTools.Betas);
@@ -770,7 +817,14 @@ public static class AnthropicMessagesRequest
             betas.Add("thinking-display-updates-2026-08-18");
         }
 
-        if (blockBinding != null)
+        if (thinkingType == "adaptive" && display == "titles")
+        {
+            betas.Add("thinking-display-titles-2026-12-01");
+            // Titles can pause while thinking continues.
+            betas.Add("thinking-token-count-2026-05-13");
+        }
+
+        if (prefixMismatchBehavior != null)
         {
             betas.Add("thinking-binding-controls-2026-08-01");
         }
@@ -857,14 +911,11 @@ public static class AnthropicMessagesRequest
                 AnthropicJson.Set(thinking, "display", display);
             }
 
-            if (blockBinding != null)
+            if (prefixMismatchBehavior != null)
             {
                 thinking["block_binding"] = new JsonObject
                 {
-                    ["prefix_mismatch_behavior"] = AnthropicJson.String(
-                        blockBinding.Value,
-                        "prefixMismatchBehavior"
-                    ),
+                    ["prefix_mismatch_behavior"] = prefixMismatchBehavior,
                 };
             }
 
@@ -1030,6 +1081,15 @@ public static class AnthropicMessagesRequest
         )
         {
             ToolNames = ResponseToolNames(options, inlineTools),
+            DeferToolCalls =
+                capabilities.StrictSchemaEnforcement
+                && (
+                    options.JsonResponse
+                    || options.JsonSchema != null
+                    || options.JsonSchemaName != null
+                    || declaredTools.Any(tool => tool.Strict == true)
+                    || inlineTools.Any(IsStrictTool)
+                ),
         };
     }
 
@@ -1958,6 +2018,9 @@ public static class AnthropicMessagesRequest
         using var document = JsonDocument.Parse(merged.ToJsonString());
         return document.RootElement.Clone();
     }
+
+    private static bool IsStrictTool(JsonElement tool) =>
+        tool.TryGetProperty("strict", out var strict) && strict.ValueKind == JsonValueKind.True;
 
     private static bool HasThinking(JsonElement? anthropic)
     {

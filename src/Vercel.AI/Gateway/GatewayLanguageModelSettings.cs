@@ -173,6 +173,9 @@ public static class GatewayModelId
     /// <summary><c>anthropic/claude-opus-5.5-fast</c>.</summary>
     public const string AnthropicClaudeOpus55Fast = "anthropic/claude-opus-5.5-fast";
 
+    /// <summary><c>anthropic/claude-opus-5.6</c>.</summary>
+    public const string AnthropicClaudeOpus56 = "anthropic/claude-opus-5.6";
+
     /// <summary><c>anthropic/claude-sonnet-4.5</c>.</summary>
     public const string AnthropicClaudeSonnet45 = "anthropic/claude-sonnet-4.5";
 
@@ -193,6 +196,9 @@ public static class GatewayModelId
 
     /// <summary><c>anthropic/claude-sonnet-5.5-batch</c>.</summary>
     public const string AnthropicClaudeSonnet55Batch = "anthropic/claude-sonnet-5.5-batch";
+
+    /// <summary><c>anthropic/claude-sonnet-5.6</c>.</summary>
+    public const string AnthropicClaudeSonnet56 = "anthropic/claude-sonnet-5.6";
 
     /// <summary><c>bytedance/seed-2.1-turbo</c>.</summary>
     public const string BytedanceSeed21Turbo = "bytedance/seed-2.1-turbo";

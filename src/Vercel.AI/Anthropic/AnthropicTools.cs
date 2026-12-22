@@ -87,6 +87,37 @@ public static class AnthropicToolPreparer
         bool defaultEagerInputStreaming = false,
         bool rejectsForcedToolUse = false,
         bool hasInlineTools = false
+    ) =>
+        Prepare(
+            tools,
+            toolChoiceType,
+            toolName,
+            disableParallelToolUse,
+            cacheControl,
+            supportsStructuredOutput,
+            supportsStrictTools,
+            defaultEagerInputStreaming,
+            rejectsForcedToolUse,
+            hasInlineTools,
+            strictSchemaEnforcement: false
+        );
+
+    /// <summary>
+    /// Prepares tools. With <paramref name="strictSchemaEnforcement"/>, strict tool schemas take the same
+    /// restrictions as native structured output.
+    /// </summary>
+    public static AnthropicPreparedTools Prepare(
+        IReadOnlyList<AnthropicToolDefinition>? tools,
+        string? toolChoiceType,
+        string? toolName,
+        bool? disableParallelToolUse,
+        AnthropicCacheControlValidator? cacheControl,
+        bool supportsStructuredOutput,
+        bool supportsStrictTools,
+        bool defaultEagerInputStreaming,
+        bool rejectsForcedToolUse,
+        bool hasInlineTools,
+        bool strictSchemaEnforcement
     )
     {
         var warnings = new List<AnthropicWarning>();
@@ -149,8 +180,11 @@ public static class AnthropicToolPreparer
 
             var node = new JsonObject { ["name"] = tool.Name };
             AnthropicJson.Set(node, "description", tool.Description);
+            // Strict tools take the same schema restrictions as native output.
             node["input_schema"] = tool.InputSchema is { } schema
-                ? AnthropicJson.Node(schema)
+                ? strictSchemaEnforcement && supportsStrictTools && tool.Strict == true
+                    ? AnthropicJsonSchema.Sanitize(schema)
+                    : AnthropicJson.Node(schema)
                 : new JsonObject();
             AnthropicJson.Set(node, "cache_control", cache);
             if (eager)

@@ -26,7 +26,15 @@ public sealed class StructuredOutputsForModelsThatRejectForcedToolUseTests
         "{\"type\":\"object\",\"properties\":{\"root\":{\"$ref\":\"#/$defs/node\"}},\"required\":[\"root\"],\"additionalProperties\":false,\"$defs\":{\"node\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"children\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/node\"}}},\"required\":[\"name\",\"children\"],\"additionalProperties\":false}}}";
 
     public static TheoryData<string> RejectingModels =>
-        new() { "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1", "claude-fable-5-2" };
+        new()
+        {
+            "claude-sonnet-5-6",
+            "claude-opus-5-6",
+            "claude-sonnet-5-5",
+            "claude-opus-5-5",
+            "claude-fable-5-1",
+            "claude-fable-5-2",
+        };
 
     [Theory]
     [MemberData(nameof(RejectingModels))]

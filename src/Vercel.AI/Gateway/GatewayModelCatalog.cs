@@ -642,6 +642,25 @@ internal static class GatewayModelCatalog
                     },
                 },
             },
+            ["anthropic/claude-opus-5.6"] = new()
+            {
+                Providers = ["anthropic", "bedrock", "claudeaws", "vertex"],
+                Reasoning = true,
+                Fast = true,
+                AutoCache = AutoCacheKind.Anthropic,
+                BedrockAnthropic = true,
+                VertexAnthropic = true,
+                Overrides = new Dictionary<string, IReadOnlyDictionary<string, ModelCapability>>
+                {
+                    ["anthropic"] = new Dictionary<string, ModelCapability>
+                    {
+                        ["structuredOutputMode"] = ModelCapability.When(
+                            "Use auto or outputFormat; jsonTool is converted to outputFormat."
+                        ),
+                        ["taskBudget"] = ModelCapability.Unknown,
+                    },
+                },
+            },
             ["anthropic/claude-sonnet-4.5"] = new()
             {
                 Providers = ["bedrock"],
@@ -760,6 +779,26 @@ internal static class GatewayModelCatalog
                         ["structuredOutputMode"] = ModelCapability.When(
                             "Use auto or outputFormat; jsonTool is converted to outputFormat."
                         ),
+                        ["taskBudget"] = ModelCapability.Unknown,
+                        ["speed"] = ModelCapability.Unsupported,
+                    },
+                },
+            },
+            ["anthropic/claude-sonnet-5.6"] = new()
+            {
+                Providers = ["anthropic", "bedrock", "claudeaws", "vertex"],
+                Reasoning = true,
+                AutoCache = AutoCacheKind.Anthropic,
+                BedrockAnthropic = true,
+                VertexAnthropic = true,
+                Overrides = new Dictionary<string, IReadOnlyDictionary<string, ModelCapability>>
+                {
+                    ["anthropic"] = new Dictionary<string, ModelCapability>
+                    {
+                        ["structuredOutputMode"] = ModelCapability.When(
+                            "Use auto or outputFormat; jsonTool is converted to outputFormat."
+                        ),
+                        ["fallbacks"] = ModelCapability.Unsupported,
                         ["taskBudget"] = ModelCapability.Unknown,
                         ["speed"] = ModelCapability.Unsupported,
                     },

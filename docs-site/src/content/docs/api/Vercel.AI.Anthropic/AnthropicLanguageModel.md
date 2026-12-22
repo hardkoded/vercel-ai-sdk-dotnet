@@ -218,7 +218,7 @@ Warnings added to `warnings` are reported after the request's own warnings.
 
 **Returns:** [LanguageModelCallOptions](/api/Vercel.AI.Provider/LanguageModelCallOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1027)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1028)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModel_SupportsUrl_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModel_SupportsUrl_System_String_System_String_"></a>

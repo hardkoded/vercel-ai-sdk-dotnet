@@ -42,6 +42,8 @@ public sealed class DoGenerateModelsThatRejectForcedToolUseTests
         );
 
     [Theory]
+    [InlineData("anthropic.claude-opus-5-6")]
+    [InlineData("us.anthropic.claude-sonnet-5-6")]
     [InlineData("anthropic.claude-opus-5-5")]
     [InlineData("us.anthropic.claude-opus-5-5")]
     [InlineData("global.anthropic.claude-opus-5-5")]
@@ -133,5 +135,34 @@ public sealed class DoGenerateModelsThatRejectForcedToolUseTests
 
         AssertEqual("{\"any\":{}}", body.GetProperty("toolConfig").GetProperty("toolChoice"));
         Assert.Empty(result.Warnings);
+    }
+
+    [Theory]
+    [InlineData("us.anthropic.claude-opus-5-6")]
+    [InlineData("anthropic.claude-sonnet-5-6")]
+    [UpstreamTest(
+        Prefix + "uses adaptive thinking and prefix recovery on %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5d67eaacd453af1d726813e642761b46e748281b"
+    )]
+    public async Task Uses_adaptive_thinking_and_prefix_recovery_on_model(string modelId)
+    {
+        var (_, body) = await Run(
+            modelId,
+            DoneResponse,
+            new LanguageModelCallOptions
+            {
+                Prompt = TestPrompt,
+                ProviderOptions = Options(
+                    "{\"amazonBedrock\":{\"reasoningConfig\":{\"type\":\"enabled\",\"budgetTokens\":2048},\"anthropicBeta\":[\"other-beta\"]}}"
+                ),
+            }
+        );
+
+        AssertEqual(
+            "{\"thinking\":{\"type\":\"adaptive\",\"block_binding\":{\"prefix_mismatch_behavior\":\"drop_block\"}},"
+                + "\"anthropic_beta\":[\"other-beta\",\"thinking-binding-controls-2026-08-01\"]}",
+            body.GetProperty("additionalModelRequestFields")
+        );
     }
 }

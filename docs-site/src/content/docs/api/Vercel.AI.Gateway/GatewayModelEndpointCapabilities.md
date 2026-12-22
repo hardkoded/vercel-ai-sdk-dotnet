@@ -23,7 +23,7 @@ Metadata of one endpoint of a Gateway model. Maps to the value type of `gatewayM
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4284)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4323)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates the endpoint metadata.
 | `capabilities` | [GatewayPublicModelCapabilities](/api/Vercel.AI.Gateway/GatewayPublicModelCapabilities/) |  |
 | `providerOptions` | [IReadOnlyDictionary&lt;string, IReadOnlyDictionary&lt;string, ModelCapability&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4287)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4326)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Serving providers, variant, reasoning, fast mode and service tiers of the model.
 
 **Value:** [GatewayPublicModelCapabilities](/api/Vercel.AI.Gateway/GatewayPublicModelCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4302)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4341)
 
 <a id="Vercel_AI_Gateway_GatewayModelEndpointCapabilities_Operation_"></a>
 <a id="Vercel_AI_Gateway_GatewayModelEndpointCapabilities_Operation"></a>
@@ -84,7 +84,7 @@ The operation the endpoint serves.
 
 **Value:** [GatewayModelType](/api/Vercel.AI.Gateway/GatewayModelType/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4299)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4338)
 
 <a id="Vercel_AI_Gateway_GatewayModelEndpointCapabilities_ProviderOptions_"></a>
 <a id="Vercel_AI_Gateway_GatewayModelEndpointCapabilities_ProviderOptions"></a>
@@ -101,4 +101,4 @@ Supported `providerOptions` grouped by top-level namespace.
 
 **Value:** [IReadOnlyDictionary&lt;string, IReadOnlyDictionary&lt;string, ModelCapability&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4305)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4344)
