@@ -282,7 +282,7 @@ public sealed class AmazonBedrockRerankTests
                     documents,
                     "rainy day",
                     2,
-                    Options(),
+                    Vercel.AI.Operations.OperationJson.ToDictionary(Options()),
                     headers,
                     CancellationToken.None
                 ),

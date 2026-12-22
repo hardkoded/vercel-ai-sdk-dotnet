@@ -65,7 +65,7 @@ internal static class ExtractionLanguageModelSupport
                     }
             ),
             fields ?? Fields(),
-            document.RootElement.Clone(),
+            OperationJson.ToDictionary(document.RootElement.Clone()),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             referenceDate,

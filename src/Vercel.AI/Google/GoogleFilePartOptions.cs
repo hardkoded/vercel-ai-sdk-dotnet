@@ -10,12 +10,75 @@ using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
 
+/// <summary>How Gemini processes a video file part. Maps to the <c>mediaProcessing</c> enum.</summary>
+public enum GoogleMediaProcessing
+{
+    /// <summary><c>AUTO</c>.</summary>
+    Auto,
+
+    /// <summary><c>AGENTIC</c>.</summary>
+    Agentic,
+
+    /// <summary><c>STATIC</c>.</summary>
+    Static,
+}
+
+/// <summary>Content layer of a document. Maps to <c>documentMetadata.contentLayers</c>.</summary>
+public enum GoogleDocumentContentLayer
+{
+    /// <summary><c>PAGE_IMAGE</c>.</summary>
+    PageImage,
+
+    /// <summary><c>PAGE_TEXT</c>.</summary>
+    PageText,
+}
+
+/// <summary>Content layer of a spreadsheet. Maps to <c>spreadsheetMetadata.contentLayers</c>.</summary>
+public enum GoogleSpreadsheetContentLayer
+{
+    /// <summary><c>DATA</c>.</summary>
+    Data,
+
+    /// <summary><c>FORMULAS</c>.</summary>
+    Formulas,
+
+    /// <summary><c>VISUAL</c>.</summary>
+    Visual,
+}
+
+/// <summary>Content layer of a video. Maps to <c>videoMetadata.contentLayers</c>.</summary>
+public enum GoogleVideoContentLayer
+{
+    /// <summary><c>FRAMES</c>.</summary>
+    Frames,
+
+    /// <summary><c>AUDIO</c>.</summary>
+    Audio,
+
+    /// <summary><c>TRANSCRIPT</c>.</summary>
+    Transcript,
+}
+
+/// <summary>Role of an input image in a mask-constrained edit. Maps to the <c>imageMetadata.referenceType</c> enum.</summary>
+public enum GoogleImageReferenceType
+{
+    /// <summary><c>BASE_IMAGE</c>.</summary>
+    BaseImage,
+
+    /// <summary><c>MASK</c>.</summary>
+    Mask,
+}
+
 /// <summary>Rendering resolution for one file. Maps to <c>mediaResolution</c>.</summary>
 public sealed class GoogleMediaResolution
 {
-    /// <summary><c>MEDIA_RESOLUTION_LOW</c>, <c>MEDIA_RESOLUTION_MEDIUM</c>, or <c>MEDIA_RESOLUTION_HIGH</c>.</summary>
+    /// <summary>
+    /// <see cref="GoogleMediaResolutionLevel.Low"/>, <see cref="GoogleMediaResolutionLevel.Medium"/> or
+    /// <see cref="GoogleMediaResolutionLevel.High"/>. A file part does not take <c>Unspecified</c>.
+    /// </summary>
     [JsonPropertyName("level")]
-    public string Level { get; set; } = string.Empty;
+    [JsonConverter(typeof(GoogleMediaResolutionConverter))]
+    public GoogleMediaResolutionLevel Level { get; set; }
 }
 
 /// <summary>Page selection for document file parts. Maps to <c>documentMetadata</c>.</summary>
@@ -31,10 +94,11 @@ public sealed class GoogleDocumentMetadata
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? EndPage { get; set; }
 
-    /// <summary><c>PAGE_IMAGE</c> and <c>PAGE_TEXT</c>.</summary>
+    /// <summary>The layers to include.</summary>
     [JsonPropertyName("contentLayers")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IReadOnlyList<string>? ContentLayers { get; set; }
+    [JsonConverter(typeof(GoogleUpperSnakeListConverter<GoogleDocumentContentLayer>))]
+    public IReadOnlyList<GoogleDocumentContentLayer>? ContentLayers { get; set; }
 }
 
 /// <summary>Sheet selection for spreadsheet file parts. Maps to <c>spreadsheetMetadata</c>.</summary>
@@ -50,10 +114,11 @@ public sealed class GoogleSpreadsheetMetadata
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? VisibleCells { get; set; }
 
-    /// <summary><c>DATA</c>, <c>FORMULAS</c>, and <c>VISUAL</c>.</summary>
+    /// <summary>The layers to include.</summary>
     [JsonPropertyName("contentLayers")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IReadOnlyList<string>? ContentLayers { get; set; }
+    [JsonConverter(typeof(GoogleUpperSnakeListConverter<GoogleSpreadsheetContentLayer>))]
+    public IReadOnlyList<GoogleSpreadsheetContentLayer>? ContentLayers { get; set; }
 }
 
 /// <summary>Clip selection for audio file parts. Maps to <c>audioMetadata</c>.</summary>
@@ -73,9 +138,105 @@ public sealed class GoogleAudioMetadata
 /// <summary>Role of an input image in a mask-constrained edit. Maps to <c>imageMetadata</c>.</summary>
 public sealed class GoogleImageMetadata
 {
-    /// <summary><c>BASE_IMAGE</c> or <c>MASK</c>.</summary>
+    /// <summary>The role of the image. Defaults to <see cref="GoogleImageReferenceType.BaseImage"/>.</summary>
     [JsonPropertyName("referenceType")]
-    public string ReferenceType { get; set; } = "BASE_IMAGE";
+    [JsonConverter(typeof(GoogleUpperSnakeConverter<GoogleImageReferenceType>))]
+    public GoogleImageReferenceType ReferenceType { get; set; }
+}
+
+/// <summary>Writes an enum member as its <c>UPPER_SNAKE_CASE</c> wire value.</summary>
+internal sealed class GoogleUpperSnakeConverter<T> : JsonConverter<T>
+    where T : struct, Enum
+{
+    public override T Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
+    {
+        var text = reader.GetString();
+        foreach (T value in Enum.GetValues(typeof(T)))
+        {
+            if (ProviderOptionsJson.Upper(value) == text)
+            {
+                return value;
+            }
+        }
+
+        throw new JsonException($"Unknown {typeof(T).Name} value.");
+    }
+
+    public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>
+        writer.WriteStringValue(ProviderOptionsJson.Upper(value));
+}
+
+/// <summary>Writes a level as its <c>MEDIA_RESOLUTION_*</c> wire value.</summary>
+internal sealed class GoogleMediaResolutionConverter : JsonConverter<GoogleMediaResolutionLevel>
+{
+    private const string Prefix = "MEDIA_RESOLUTION_";
+
+    public override GoogleMediaResolutionLevel Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
+    {
+        var text = reader.GetString();
+        foreach (
+            GoogleMediaResolutionLevel value in Enum.GetValues(typeof(GoogleMediaResolutionLevel))
+        )
+        {
+            if (Prefix + ProviderOptionsJson.Upper(value) == text)
+            {
+                return value;
+            }
+        }
+
+        throw new JsonException("Unknown GoogleMediaResolutionLevel value.");
+    }
+
+    public override void Write(
+        Utf8JsonWriter writer,
+        GoogleMediaResolutionLevel value,
+        JsonSerializerOptions options
+    ) => writer.WriteStringValue(Prefix + ProviderOptionsJson.Upper(value));
+}
+
+/// <summary>Writes a list of enum members as their <c>UPPER_SNAKE_CASE</c> wire values.</summary>
+internal sealed class GoogleUpperSnakeListConverter<T> : JsonConverter<IReadOnlyList<T>>
+    where T : struct, Enum
+{
+    private static readonly GoogleUpperSnakeConverter<T> Item = new();
+
+    public override IReadOnlyList<T> Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
+    {
+        var values = new List<T>();
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+        {
+            values.Add(Item.Read(ref reader, typeof(T), options));
+        }
+
+        return values;
+    }
+
+    public override void Write(
+        Utf8JsonWriter writer,
+        IReadOnlyList<T> value,
+        JsonSerializerOptions options
+    )
+    {
+        writer.WriteStartArray();
+        foreach (var item in value)
+        {
+            Item.Write(writer, item, options);
+        }
+
+        writer.WriteEndArray();
+    }
 }
 
 /// <summary>Per-file options for Gemini GenerateContent, including tool-result files. Maps to <c>GoogleFilePartOptions</c>.</summary>
@@ -85,44 +246,30 @@ public sealed class GoogleFilePartOptions : SharedProviderOptions
     protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
 
     /// <summary>Rendering resolution for this file, including tool-result files.</summary>
-    [JsonPropertyName("mediaResolution")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoogleMediaResolution? MediaResolution { get; set; }
 
     /// <summary>
     /// How Gemini processes a video file part: <c>AUTO</c> uses static processing for short videos and agentic processing for long ones, <c>AGENTIC</c> lets the model navigate the video timeline on demand,
     /// <c>STATIC</c> samples frames at a fixed rate.
     /// </summary>
-    [JsonPropertyName("mediaProcessing")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? MediaProcessing { get; set; }
+    public GoogleMediaProcessing? MediaProcessing { get; set; }
 
     /// <summary>Page selection for documents.</summary>
-    [JsonPropertyName("documentMetadata")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoogleDocumentMetadata? DocumentMetadata { get; set; }
 
     /// <summary>Sheet selection for spreadsheets.</summary>
-    [JsonPropertyName("spreadsheetMetadata")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoogleSpreadsheetMetadata? SpreadsheetMetadata { get; set; }
 
     /// <summary>Clip selection for audio.</summary>
-    [JsonPropertyName("audioMetadata")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoogleAudioMetadata? AudioMetadata { get; set; }
 
     /// <summary>Clip selection for video.</summary>
-    [JsonPropertyName("videoMetadata")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoogleVideoMetadata? VideoMetadata { get; set; }
 
     /// <summary>
     /// Role of an input image in a mask-constrained edit: the editable <c>BASE_IMAGE</c>, or the binary PNG <c>MASK</c>
     /// whose white pixels may change. Image parts only.
     /// </summary>
-    [JsonPropertyName("imageMetadata")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoogleImageMetadata? ImageMetadata { get; set; }
 
     /// <summary>
@@ -131,7 +278,20 @@ public sealed class GoogleFilePartOptions : SharedProviderOptions
     /// <exception cref="InvalidArgumentException">An option does not match the Google file part options schema.</exception>
     public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
     {
-        var element = JsonSerializer.SerializeToElement(this);
+        // The class is itself a dictionary of these entries, so serializing it here would recurse.
+        var json = new JsonObject();
+        ProviderOptionsJson.Set(json, "mediaResolution", Node(MediaResolution));
+        if (MediaProcessing is { } mediaProcessing)
+        {
+            json["mediaProcessing"] = ProviderOptionsJson.Upper(mediaProcessing);
+        }
+
+        ProviderOptionsJson.Set(json, "documentMetadata", Node(DocumentMetadata));
+        ProviderOptionsJson.Set(json, "spreadsheetMetadata", Node(SpreadsheetMetadata));
+        ProviderOptionsJson.Set(json, "audioMetadata", Node(AudioMetadata));
+        ProviderOptionsJson.Set(json, "videoMetadata", Node(VideoMetadata));
+        ProviderOptionsJson.Set(json, "imageMetadata", Node(ImageMetadata));
+        var element = JsonSerializer.SerializeToElement(json);
         Get(element);
         return new Dictionary<string, JsonElement> { [GoogleProvider.ProviderName] = element };
     }
@@ -229,6 +389,9 @@ public sealed class GoogleFilePartOptions : SharedProviderOptions
 
         return result;
     }
+
+    private static JsonNode? Node<T>(T? value)
+        where T : class => value is null ? null : JsonSerializer.SerializeToNode(value);
 
     private static JsonNode Str(JsonElement value) =>
         value.ValueKind == JsonValueKind.String

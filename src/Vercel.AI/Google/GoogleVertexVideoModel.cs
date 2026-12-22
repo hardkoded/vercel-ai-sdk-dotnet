@@ -316,7 +316,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
     ) BuildRequest(VideoModelCall call)
     {
         var warnings = new List<OperationWarning>();
-        var googleVertexOptions = GoogleVertexVideoModelOptions.Parse(call.ProviderOptions);
+        var googleVertexOptions = GoogleVertexVideoModelOptions.Parse(call.ProviderOptionsElement);
 
         var instance = new JsonObject();
         if (call.Prompt != null)

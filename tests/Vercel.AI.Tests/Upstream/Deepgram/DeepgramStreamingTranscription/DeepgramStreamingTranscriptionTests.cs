@@ -893,7 +893,7 @@ public sealed class DeepgramStreamingTranscriptionTests
         var call = new TranscriptionStreamCall(
             audio,
             format,
-            OperationJson.Parse(providerOptions ?? "{}"),
+            OperationJson.ToDictionary(OperationJson.Parse(providerOptions ?? "{}")),
             (IReadOnlyDictionary<string, string?>?)headers ?? new Dictionary<string, string?>(),
             includeRawChunks,
             cancellationToken,

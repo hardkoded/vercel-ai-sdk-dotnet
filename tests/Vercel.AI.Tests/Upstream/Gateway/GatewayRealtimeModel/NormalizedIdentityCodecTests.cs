@@ -87,14 +87,16 @@ public sealed class NormalizedIdentityCodecTests
             Config = new RealtimeModelV4SessionConfig
             {
                 Instructions = "be concise",
-                ProviderOptions = new JsonObject
-                {
-                    ["gateway"] = new JsonObject
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    new JsonObject
                     {
-                        ["tags"] = new JsonArray("demo"),
-                        ["user"] = "user-1",
-                    },
-                },
+                        ["gateway"] = new JsonObject
+                        {
+                            ["tags"] = new JsonArray("demo"),
+                            ["user"] = "user-1",
+                        },
+                    }
+                ),
             },
         };
         Assert.Same(@event, CreateTestModel().SerializeClientEvent(@event));

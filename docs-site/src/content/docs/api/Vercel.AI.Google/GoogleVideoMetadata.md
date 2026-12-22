@@ -36,13 +36,14 @@ Metadata for preprocessing video file parts.
 ```csharp
 [JsonPropertyName("contentLayers")]
 [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-public IReadOnlyList<string>? ContentLayers { get; set; }
+[JsonConverter(typeof(GoogleUpperSnakeListConverter<GoogleVideoContentLayer>))]
+public IReadOnlyList<GoogleVideoContentLayer>? ContentLayers { get; set; }
 ```
 
 
-`FRAMES`, `AUDIO`, and `TRANSCRIPT`.
+The layers to include.
 
-**Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+**Value:** [IReadOnlyList&lt;GoogleVideoContentLayer&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L35)
 

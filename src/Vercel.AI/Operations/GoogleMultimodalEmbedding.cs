@@ -121,7 +121,7 @@ public sealed class GoogleMultimodalEmbedding : IEmbeddingCaller
         CancellationToken cancellationToken
     )
     {
-        var google = GoogleOptions(call.ProviderOptions);
+        var google = GoogleOptions(call.ProviderOptionsElement);
         var content = google == null ? null : ContentProperty(google.Value);
         if (content != null && content.Value.GetArrayLength() != call.Values.Count)
         {

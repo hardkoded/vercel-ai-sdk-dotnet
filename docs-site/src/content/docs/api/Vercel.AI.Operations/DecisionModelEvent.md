@@ -25,7 +25,7 @@ Model-call telemetry event.
 
 **Derived:** [EvaluateModelEvent](/api/Vercel.AI.Operations/EvaluateModelEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L368)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L374)
 
 ## Constructors
 
@@ -62,7 +62,7 @@ Creates a model event.
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `response` | [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L371)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L377)
 
 ## Properties
 
@@ -81,7 +81,7 @@ The version of the AI SDK that emitted this event. Present only on telemetry eve
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L443)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L449)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_Answers_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_Answers"></a>
@@ -98,7 +98,7 @@ Answers after the model returns.
 
 **Value:** [IReadOnlyDictionary&lt;string, DecisionAnswer&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L425)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L431)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_CallId_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_CallId"></a>
@@ -115,7 +115,7 @@ Call id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L407)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L413)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_FunctionId_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_FunctionId"></a>
@@ -132,7 +132,7 @@ Telemetry function id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L452)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L458)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_ModelId_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_ModelId"></a>
@@ -149,7 +149,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L416)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L422)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_OperationId_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_OperationId"></a>
@@ -166,7 +166,7 @@ public string OperationId { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L410)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L416)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_Provider_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_Provider"></a>
@@ -183,7 +183,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L413)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L419)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_ProviderMetadata"></a>
@@ -200,7 +200,7 @@ Provider-specific metadata. Present on the end event.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L437)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L443)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_Questions_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_Questions"></a>
@@ -217,7 +217,7 @@ Questions.
 
 **Value:** [IReadOnlyDictionary&lt;string, DecisionQuestion&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L422)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L428)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_RecordInputs_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_RecordInputs"></a>
@@ -234,7 +234,7 @@ Telemetry input recording flag.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L446)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L452)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_RecordOutputs_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_RecordOutputs"></a>
@@ -251,7 +251,7 @@ Telemetry output recording flag.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L449)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L455)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_Response_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_Response"></a>
@@ -268,7 +268,7 @@ Raw response metadata from the provider. Present on the end event.
 
 **Value:** [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L440)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L446)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_Rounding_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_Rounding"></a>
@@ -285,7 +285,7 @@ Provider-declared decimal precision. Present on the end event.
 
 **Value:** [DecisionRounding](/api/Vercel.AI.Operations/DecisionRounding/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L434)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L440)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_State_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_State"></a>
@@ -302,7 +302,7 @@ The normalized list of state parts the model receives.
 
 **Value:** [IReadOnlyList&lt;DecisionModelStatePart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L419)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L425)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_Usage_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_Usage"></a>
@@ -319,7 +319,7 @@ Provider usage before total tokens are derived.
 
 **Value:** [OperationUsage](/api/Vercel.AI.Operations/OperationUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L428)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L434)
 
 <a id="Vercel_AI_Operations_DecisionModelEvent_Warnings_"></a>
 <a id="Vercel_AI_Operations_DecisionModelEvent_Warnings"></a>
@@ -336,4 +336,4 @@ Warnings from the decision model. Present on the end event.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L431)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L437)

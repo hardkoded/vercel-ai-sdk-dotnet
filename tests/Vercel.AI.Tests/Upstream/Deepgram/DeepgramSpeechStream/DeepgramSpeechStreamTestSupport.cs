@@ -82,7 +82,9 @@ internal static class SpeechStreamSupport
                 instructions,
                 speed,
                 language,
-                JsonDocument.Parse(providerOptions ?? "{}").RootElement.Clone(),
+                OperationJson.ToDictionary(
+                    JsonDocument.Parse(providerOptions ?? "{}").RootElement.Clone()
+                ),
                 headers ?? new Dictionary<string, string>(),
                 includeRawChunks,
                 abortSignal,

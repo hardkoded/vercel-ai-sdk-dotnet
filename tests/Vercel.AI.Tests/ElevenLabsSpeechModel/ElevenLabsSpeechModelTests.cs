@@ -35,7 +35,7 @@ public sealed class ElevenLabsSpeechModelTests
                     null,
                     null,
                     null,
-                    JsonDocument.Parse("{}").RootElement.Clone(),
+                    OperationJson.ToDictionary(JsonDocument.Parse("{}").RootElement.Clone()),
                     new Dictionary<string, string>(),
                     null,
                     CancellationToken.None

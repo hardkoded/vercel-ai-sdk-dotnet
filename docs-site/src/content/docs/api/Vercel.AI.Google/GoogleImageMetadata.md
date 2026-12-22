@@ -23,7 +23,7 @@ Role of an input image in a mask-constrained edit. Maps to `imageMetadata`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L139)
 
 ## Properties
 
@@ -35,12 +35,13 @@ Role of an input image in a mask-constrained edit. Maps to `imageMetadata`.
 
 ```csharp
 [JsonPropertyName("referenceType")]
-public string ReferenceType { get; set; }
+[JsonConverter(typeof(GoogleUpperSnakeConverter<GoogleImageReferenceType>))]
+public GoogleImageReferenceType ReferenceType { get; set; }
 ```
 
 
-`BASE_IMAGE` or `MASK`.
+The role of the image. Defaults to [BaseImage](/api/Vercel.AI.Google/GoogleImageReferenceType/#Vercel_AI_Google_GoogleImageReferenceType_BaseImage).
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** [GoogleImageReferenceType](/api/Vercel.AI.Google/GoogleImageReferenceType/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L142)

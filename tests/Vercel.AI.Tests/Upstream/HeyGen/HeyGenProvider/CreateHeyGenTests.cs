@@ -142,7 +142,7 @@ public sealed class CreateHeyGenTests
             null,
             null,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None,
             operation: OperationJson.Parse(

@@ -847,7 +847,7 @@ public sealed class BatchOperationCall
     /// <summary>Creates a call.</summary>
     public BatchOperationCall(
         string? batchId,
-        JsonElement? providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string> headers,
         CancellationToken cancellationToken,
         int? limit = null,
@@ -858,6 +858,7 @@ public sealed class BatchOperationCall
     {
         BatchId = batchId;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
         Headers = headers;
         CancellationToken = cancellationToken;
         Limit = limit;
@@ -870,7 +871,9 @@ public sealed class BatchOperationCall
     public string? BatchId { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 
     /// <summary>Headers including the user-agent suffix.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
@@ -1785,7 +1788,7 @@ public static class Batch
     {
         return new BatchOperationCall(
             batchId,
-            OperationJson.ToElement(request.ProviderOptions),
+            OperationJson.ToDictionary(OperationJson.ToElement(request.ProviderOptions)),
             OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent),
             cancellationToken,
             request.Limit,

@@ -32,7 +32,7 @@ public sealed class WhenAProviderExecutedToolApprovalIsDeniedTests
         Assert.Equal(
             "mcp-approval-1",
             denied
-                .OutputProviderOptions!.Value.GetProperty("openai")
+                .OutputProviderOptionsElement!.Value.GetProperty("openai")
                 .GetProperty("approvalId")
                 .GetString()
         );

@@ -513,7 +513,7 @@ public sealed class DoStreamTests
                     new TranscriptionModelCall(
                         new byte[] { 1, 2, 3, 4 },
                         "audio/wav",
-                        JsonDocument.Parse("{}").RootElement,
+                        OperationJson.ToDictionary(JsonDocument.Parse("{}").RootElement),
                         new Dictionary<string, string>(),
                         CancellationToken.None
                     ),
@@ -562,7 +562,7 @@ public sealed class DoStreamTests
         var call = new TranscriptionStreamCall(
             audio,
             format,
-            OperationJson.Parse(providerOptions ?? "{}"),
+            OperationJson.ToDictionary(OperationJson.Parse(providerOptions ?? "{}")),
             (IReadOnlyDictionary<string, string?>?)headers ?? new Dictionary<string, string?>(),
             null,
             cancellationToken,

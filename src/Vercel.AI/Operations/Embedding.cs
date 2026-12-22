@@ -50,7 +50,7 @@ public sealed class EmbeddingModelCall
     public EmbeddingModelCall(
         IReadOnlyList<string> values,
         IReadOnlyDictionary<string, string> headers,
-        JsonElement? providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         CancellationToken cancellationToken,
         int? dimensions = null
     )
@@ -58,6 +58,7 @@ public sealed class EmbeddingModelCall
         Values = values ?? Array.Empty<string>();
         Headers = headers ?? new Dictionary<string, string>();
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
         CancellationToken = cancellationToken;
         Dimensions = dimensions;
     }
@@ -72,7 +73,9 @@ public sealed class EmbeddingModelCall
     public IReadOnlyDictionary<string, string> Headers { get; }
 
     /// <summary>Provider options for this chunk.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 
     /// <summary>Cancellation token.</summary>
     public CancellationToken CancellationToken { get; }
@@ -128,7 +131,7 @@ public sealed class EmbedStartEvent : IOperationStartEvent
         EmbedEventValue<string, IReadOnlyList<string>> value,
         int maxRetries,
         IReadOnlyDictionary<string, string> headers,
-        JsonElement? providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         int? dimensions = null
     )
     {
@@ -142,6 +145,7 @@ public sealed class EmbedStartEvent : IOperationStartEvent
         MaxRetries = maxRetries;
         Headers = headers;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
     }
 
     /// <summary>Correlates start and end.</summary>
@@ -172,7 +176,9 @@ public sealed class EmbedStartEvent : IOperationStartEvent
     public IReadOnlyDictionary<string, string> Headers { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 
     /// <summary>The version of the SDK that emitted the event. Set only on events sent to telemetry integrations. Maps to <c>aiVersion</c>.</summary>
     public string? AiVersion { get; init; }
@@ -532,7 +538,7 @@ public static class Embed
             EmbedEventValue<string, IReadOnlyList<string>>.FromOne(request.Value),
             maxRetries,
             headers,
-            request.ProviderOptionsElement,
+            OperationJson.ToDictionary(request.ProviderOptionsElement),
             request.Dimensions
         );
         return await telemetryDispatcher
@@ -571,7 +577,9 @@ public static class Embed
                                         new EmbeddingModelCall(
                                             values,
                                             headers,
-                                            request.ProviderOptionsElement,
+                                            OperationJson.ToDictionary(
+                                                request.ProviderOptionsElement
+                                            ),
                                             ct,
                                             request.Dimensions
                                         ),
@@ -745,7 +753,7 @@ public static class EmbedMany
             EmbedEventValue<string, IReadOnlyList<string>>.FromMany(values),
             maxRetries,
             headers,
-            request.ProviderOptionsElement,
+            OperationJson.ToDictionary(request.ProviderOptionsElement),
             request.Dimensions
         );
         return await telemetryDispatcher
@@ -998,7 +1006,13 @@ public static class EmbedMany
 
                 var response = await model
                     .DoEmbedAsync(
-                        new EmbeddingModelCall(values, headers, providerOptions, ct, dimensions),
+                        new EmbeddingModelCall(
+                            values,
+                            headers,
+                            OperationJson.ToDictionary(providerOptions),
+                            ct,
+                            dimensions
+                        ),
                         ct
                     )
                     .ConfigureAwait(false);

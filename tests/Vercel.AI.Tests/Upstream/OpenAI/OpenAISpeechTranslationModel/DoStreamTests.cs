@@ -617,7 +617,7 @@ public sealed class DoStreamTests
             "es",
             sourceLanguage,
             outputAudioFormat,
-            JsonSerializer.Deserialize<JsonElement>("{}"),
+            OperationJson.ToDictionary(JsonSerializer.Deserialize<JsonElement>("{}")),
             new Dictionary<string, string>(),
             includeRawChunks,
             cancellationToken,

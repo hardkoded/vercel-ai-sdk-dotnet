@@ -89,7 +89,9 @@ public sealed class DoGenerateTests
             new LumaImageRequest(LumaFixture.Prompt)
             {
                 AspectRatio = "16:9",
-                ProviderOptions = Options("{\"additional_param\":\"value\"}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"additional_param\":\"value\"}")
+                ),
             }
         );
         JsonAssert.Equal(
@@ -151,8 +153,10 @@ public sealed class DoGenerateTests
             new LumaImageRequest(LumaFixture.Prompt)
             {
                 AspectRatio = "16:9",
-                ProviderOptions = Options(
-                    "{\"pollIntervalMillis\":1000,\"maxPollAttempts\":5,\"additional_param\":\"value\"}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options(
+                        "{\"pollIntervalMillis\":1000,\"maxPollAttempts\":5,\"additional_param\":\"value\"}"
+                    )
                 ),
             }
         );

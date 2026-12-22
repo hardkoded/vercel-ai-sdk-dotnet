@@ -58,7 +58,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
 
         AnthropicBatch.ValidateRequestIds(requests.Select(request => request.Id));
 
-        var explicitBetas = GetAnthropicBatchProviderBetas(call.ProviderOptions);
+        var explicitBetas = GetAnthropicBatchProviderBetas(call.ProviderOptionsElement);
         var batchBetas = new List<string>(explicitBetas);
         var warnings = new List<BatchRequestWarning>();
         if (call.WebhookUrl != null)

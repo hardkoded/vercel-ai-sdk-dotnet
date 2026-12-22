@@ -176,9 +176,11 @@ public sealed class UploadFileTests
                 null,
                 CancellationToken.None,
                 null,
-                System
-                    .Text.Json.JsonDocument.Parse("{\"openai\":{\"purpose\":\"assistants\"}}")
-                    .RootElement.Clone()
+                OperationJson.ToDictionary(
+                    System
+                        .Text.Json.JsonDocument.Parse("{\"openai\":{\"purpose\":\"assistants\"}}")
+                        .RootElement.Clone()
+                )
             ),
             CancellationToken.None
         );

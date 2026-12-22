@@ -667,7 +667,7 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
                 new TranscriptionModelCall(
                     new byte[] { 1 },
                     "audio/wav",
-                    default,
+                    null,
                     new Dictionary<string, string>(),
                     default
                 ),
@@ -708,7 +708,7 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
         var call = new TranscriptionStreamCall(
             audio,
             format,
-            OperationJson.Parse(providerOptions ?? "{}"),
+            OperationJson.ToDictionary(OperationJson.Parse(providerOptions ?? "{}")),
             (IReadOnlyDictionary<string, string?>?)headers ?? new Dictionary<string, string?>(),
             includeRawChunks,
             cancellationToken,

@@ -92,7 +92,7 @@ public sealed class AzureTranscriptionModel : ITranscriptionModel, ITranscriptio
         var call = new TranscriptionModelCall(
             audio.Data,
             string.IsNullOrEmpty(audio.MediaType) ? "audio/wav" : audio.MediaType,
-            OpenAIJson.Parse("{}"),
+            OperationJson.ToDictionary(OpenAIJson.Parse("{}")),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -107,7 +107,7 @@ public sealed class AzureTranscriptionModel : ITranscriptionModel, ITranscriptio
     )
     {
         call = call ?? throw new ArgumentNullException(nameof(call));
-        var options = GetOptions(call.ProviderOptions);
+        var options = GetOptions(call.ProviderOptionsElement);
         if (options.Api == "mai")
         {
             return await _mai.DoGenerateAsync().ConfigureAwait(false);
@@ -134,9 +134,11 @@ public sealed class AzureTranscriptionModel : ITranscriptionModel, ITranscriptio
             .TranscribeAsync(
                 new OpenAITranscriptionCall(new AudioInput(call.Audio, call.MediaType, null))
                 {
-                    ProviderOptions = AzureProviderOptions.WithAzureOptionsForOpenAI(
-                        call.ProviderOptions,
-                        options.OpenAIOptions
+                    ProviderOptions = OperationJson.ToDictionary(
+                        AzureProviderOptions.WithAzureOptionsForOpenAI(
+                            call.ProviderOptionsElement,
+                            options.OpenAIOptions
+                        )
                     ),
                     Headers = call.Headers.ToDictionary(
                         pair => pair.Key,
@@ -174,7 +176,7 @@ public sealed class AzureTranscriptionModel : ITranscriptionModel, ITranscriptio
     )
     {
         call = call ?? throw new ArgumentNullException(nameof(call));
-        var options = GetOptions(call.ProviderOptions);
+        var options = GetOptions(call.ProviderOptionsElement);
         if (options.Api == "speech")
         {
             throw new UnsupportedFunctionalityException(
@@ -200,9 +202,11 @@ public sealed class AzureTranscriptionModel : ITranscriptionModel, ITranscriptio
                 new TranscriptionStreamCall(
                     call.Audio,
                     call.InputAudioFormat,
-                    AzureProviderOptions.WithAzureOptionsForOpenAI(
-                        call.ProviderOptions,
-                        options.OpenAIOptions
+                    OperationJson.ToDictionary(
+                        AzureProviderOptions.WithAzureOptionsForOpenAI(
+                            call.ProviderOptionsElement,
+                            options.OpenAIOptions
+                        )
                     ) ?? call.ProviderOptions,
                     call.Headers,
                     call.IncludeRawChunks,

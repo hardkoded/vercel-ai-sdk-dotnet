@@ -178,7 +178,10 @@ public sealed class CustomToolCallsTests
                         providerMetadata: placement == "tool-result" ? Breakpoint : null
                     )
                     {
-                        OutputProviderOptions = placement == "output" ? Breakpoint : null,
+                        OutputProviderOptions =
+                            placement == "output"
+                                ? Vercel.AI.Operations.OperationJson.ToDictionary(Breakpoint)
+                                : null,
                     }
                 );
                 expected.Add(

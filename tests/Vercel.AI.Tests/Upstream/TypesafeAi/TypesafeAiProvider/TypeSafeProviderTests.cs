@@ -174,7 +174,7 @@ public sealed class TypeSafeProviderTests
                 new DecisionModelCall(
                     P(state),
                     questions,
-                    options.RootElement.Clone(),
+                    OperationJson.ToDictionary(options.RootElement.Clone()),
                     new Dictionary<string, string>(),
                     CancellationToken.None
                 ),

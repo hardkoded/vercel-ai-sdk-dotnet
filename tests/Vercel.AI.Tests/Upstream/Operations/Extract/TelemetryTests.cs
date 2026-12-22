@@ -272,14 +272,14 @@ public sealed class TelemetryTests
         foreach (var item in seen)
         {
             Assert.Null(item.Headers);
-            Assert.Equal("{}", item.ProviderOptions.GetRawText());
+            Assert.Equal("{}", item.ProviderOptionsElement.GetRawText());
             Assert.DoesNotContain("secret", JsonSerializer.Serialize(item.State));
         }
 
         Assert.Same(headers, userStart!.Headers);
         Assert.Equal(
             OperationJson.Serialize(providerOptions).GetRawText(),
-            userStart.ProviderOptions.GetRawText()
+            userStart.ProviderOptionsElement.GetRawText()
         );
     }
 

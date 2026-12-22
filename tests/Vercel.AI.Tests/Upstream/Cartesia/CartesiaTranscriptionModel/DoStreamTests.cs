@@ -38,7 +38,7 @@ public sealed class DoStreamTests
         var call = new TranscriptionModelCall(
             Array.Empty<byte>(),
             "audio/wav",
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             new Dictionary<string, string>(),
             CancellationToken.None
         );
@@ -486,7 +486,7 @@ public sealed class DoStreamTests
         var call = new TranscriptionModelCall(
             Array.Empty<byte>(),
             "audio/wav",
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             new Dictionary<string, string>(),
             CancellationToken.None
         );
@@ -576,7 +576,7 @@ public sealed class DoStreamTests
         var call = new TranscriptionStreamCall(
             audio,
             format,
-            OperationJson.Parse(providerOptions ?? "{}"),
+            OperationJson.ToDictionary(OperationJson.Parse(providerOptions ?? "{}")),
             new Dictionary<string, string?>(),
             null,
             CancellationToken.None

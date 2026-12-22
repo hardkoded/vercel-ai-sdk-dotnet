@@ -45,7 +45,9 @@ public sealed class OpenAIChatPromptMessage
     public string? ToolOutputType { get; set; }
 
     /// <summary>Provider options for this message. The <c>openai</c> object is read.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement => OperationJson.ToElement(ProviderOptions);
 
     /// <summary>
     /// Message-level provider options of a tool message, where <c>openai.name</c> is read and then dropped with a warning.
@@ -91,7 +93,9 @@ public sealed class OpenAIChatPromptPart
     public string? FileName { get; set; }
 
     /// <summary>Provider options for this part.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement => OperationJson.ToElement(ProviderOptions);
 }
 
 /// <summary>Chat Completions messages and the warnings produced while converting them.</summary>
@@ -133,7 +137,9 @@ public static class OpenAIChatMessages
                         new OpenAIChatPromptMessage("system")
                         {
                             Text = system.Content,
-                            ProviderOptions = Options(system.ProviderOptions),
+                            ProviderOptions = OperationJson.ToDictionary(
+                                Options(system.ProviderOptions)
+                            ),
                         }
                     );
                     break;
@@ -142,7 +148,9 @@ public static class OpenAIChatMessages
                         new OpenAIChatPromptMessage("user")
                         {
                             Parts = Parts(user),
-                            ProviderOptions = Options(user.ProviderOptions),
+                            ProviderOptions = OperationJson.ToDictionary(
+                                Options(user.ProviderOptions)
+                            ),
                         }
                     );
                     break;
@@ -153,7 +161,9 @@ public static class OpenAIChatMessages
                             Text = assistant.Text,
                             Parts = AssistantParts(assistant),
                             ToolCalls = assistant.ToolCalls,
-                            ProviderOptions = Options(assistant.ProviderOptions),
+                            ProviderOptions = OperationJson.ToDictionary(
+                                Options(assistant.ProviderOptions)
+                            ),
                         }
                     );
                     break;
@@ -171,7 +181,9 @@ public static class OpenAIChatMessages
                                         ? result.ExecutionDeniedReason
                                         : result.OutputJson,
                                 ToolOutputType = result.OutputType,
-                                ProviderOptions = ToolOptions(result, namespaces),
+                                ProviderOptions = OperationJson.ToDictionary(
+                                    ToolOptions(result, namespaces)
+                                ),
                                 MessageProviderOptions = first ? tool.MessageProviderOptions : null,
                             }
                         );
@@ -264,7 +276,7 @@ public static class OpenAIChatMessages
             case "system":
             case "developer":
                 var breakpoint = OpenAIJson.PromptCacheBreakpoint(
-                    message.ProviderOptions,
+                    message.ProviderOptionsElement,
                     namespaces
                 );
                 JsonNode content =
@@ -292,7 +304,7 @@ public static class OpenAIChatMessages
         if (
             parts.Count == 1
             && parts[0].Type == "text"
-            && OpenAIJson.PromptCacheBreakpoint(parts[0].ProviderOptions, namespaces) == null
+            && OpenAIJson.PromptCacheBreakpoint(parts[0].ProviderOptionsElement, namespaces) == null
         )
         {
             return new JsonObject
@@ -317,7 +329,7 @@ public static class OpenAIChatMessages
         IReadOnlyList<string> namespaces
     )
     {
-        var breakpoint = OpenAIJson.PromptCacheBreakpoint(part.ProviderOptions, namespaces);
+        var breakpoint = OpenAIJson.PromptCacheBreakpoint(part.ProviderOptionsElement, namespaces);
         if (part.Type == "text")
         {
             return TextBlock(part.Text ?? string.Empty, breakpoint);
@@ -371,7 +383,7 @@ public static class OpenAIChatMessages
                 ["image_url"] = new JsonObject { ["url"] = url },
             };
             var detail = OpenAIJson.GetProviderOption(
-                part.ProviderOptions,
+                part.ProviderOptionsElement,
                 namespaces,
                 "imageDetail"
             );
@@ -472,7 +484,10 @@ public static class OpenAIChatMessages
 
                 var partText = part.Text ?? string.Empty;
                 builder.Append(partText);
-                var breakpoint = OpenAIJson.PromptCacheBreakpoint(part.ProviderOptions, namespaces);
+                var breakpoint = OpenAIJson.PromptCacheBreakpoint(
+                    part.ProviderOptionsElement,
+                    namespaces
+                );
                 if (breakpoint != null)
                 {
                     hasBreakpoint = true;
@@ -548,7 +563,10 @@ public static class OpenAIChatMessages
         IReadOnlyList<string> namespaces
     )
     {
-        var breakpoint = OpenAIJson.PromptCacheBreakpoint(message.ProviderOptions, namespaces);
+        var breakpoint = OpenAIJson.PromptCacheBreakpoint(
+            message.ProviderOptionsElement,
+            namespaces
+        );
         var text = OpenAIJson.ToolOutputText(message.ToolOutputType, message.ToolOutput);
         JsonNode content =
             breakpoint == null
@@ -674,7 +692,7 @@ public static class OpenAIChatMessages
                     new OpenAIChatPromptPart("text")
                     {
                         Text = text.Text,
-                        ProviderOptions = Options(text.ProviderOptions),
+                        ProviderOptions = OperationJson.ToDictionary(Options(text.ProviderOptions)),
                     }
                 );
             }
@@ -688,7 +706,7 @@ public static class OpenAIChatMessages
                         Data = file.Data,
                         FileName = file.FileName,
                         ProviderReference = file.ProviderReference,
-                        ProviderOptions = Options(file.ProviderOptions),
+                        ProviderOptions = OperationJson.ToDictionary(Options(file.ProviderOptions)),
                     }
                 );
             }
@@ -713,7 +731,7 @@ public static class OpenAIChatMessages
                     new OpenAIChatPromptPart("text")
                     {
                         Text = text.Text,
-                        ProviderOptions = Options(text.ProviderOptions),
+                        ProviderOptions = OperationJson.ToDictionary(Options(text.ProviderOptions)),
                     }
                 );
             }
@@ -728,9 +746,12 @@ public static class OpenAIChatMessages
         IReadOnlyList<string> namespaces
     )
     {
-        if (OpenAIJson.PromptCacheBreakpoint(result.OutputProviderOptions, namespaces) != null)
+        if (
+            OpenAIJson.PromptCacheBreakpoint(result.OutputProviderOptionsElement, namespaces)
+            != null
+        )
         {
-            return result.OutputProviderOptions;
+            return result.OutputProviderOptionsElement;
         }
 
         var own = Options(result.ProviderOptions);

@@ -65,7 +65,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         var call = new TranscriptionModelCall(
             audio.Data,
             audio.MediaType,
-            default,
+            new Dictionary<string, JsonElement>(),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -96,7 +96,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         var body = BuildRequest(
             ModelId,
             new AudioInput(call.Audio, call.MediaType, null),
-            TranscriptionConfig(call.ProviderOptions)
+            TranscriptionConfig(call.ProviderOptionsElement)
         );
         var headers = await _provider.HeadersAsync(cancellationToken).ConfigureAwait(false);
         foreach (var header in call.Headers)
@@ -249,7 +249,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
             )
             .ToDictionary(pair => pair.Key, pair => pair.Value);
 
-        var options = call.ProviderOptions;
+        var options = call.ProviderOptionsElement;
         var manualActivityDetection =
             GoogleJson.TryObject(options, "google", out var google)
             && GoogleJson.TryObject(google, "streaming", out var streaming)

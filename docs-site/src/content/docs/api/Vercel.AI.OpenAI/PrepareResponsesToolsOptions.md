@@ -23,7 +23,7 @@ Options of `PrepareResponsesToolsOptions)` besides the tools and the tool choice
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L49)
 
 ## Properties
 
@@ -42,7 +42,7 @@ When set, replaces `toolChoice` with an `allowed_tools` choice.
 
 **Value:** [OpenAIResponsesAllowedTools](/api/Vercel.AI.OpenAI/OpenAIResponsesAllowedTools/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L52)
 
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_CustomProviderToolNames_"></a>
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_CustomProviderToolNames"></a>
@@ -59,7 +59,7 @@ Receives the names of the `openai.custom` tools.
 
 **Value:** [ISet&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iset-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L58)
 
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_OutputSchemaToolNames_"></a>
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_OutputSchemaToolNames"></a>
@@ -76,7 +76,7 @@ Receives the names of the function tools that declare an output schema.
 
 **Value:** [ISet&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iset-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L61)
 
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_ProviderOptionsName_"></a>
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_ProviderOptionsName"></a>
@@ -93,7 +93,7 @@ Provider options name of the model, such as `azure`. Tool options under it win o
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L70)
 
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_SupportsAsyncToolCalling_"></a>
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_SupportsAsyncToolCalling"></a>
@@ -110,7 +110,7 @@ Whether the model accepts `async` tools. When false, the option is dropped with 
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L64)
 
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_SupportsVideoUnderstanding_"></a>
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_SupportsVideoUnderstanding"></a>
@@ -127,7 +127,7 @@ Whether the model accepts the `video_read` tool. Default false.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L67)
 
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_ToolNameMapping_"></a>
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_ToolNameMapping"></a>
@@ -144,4 +144,4 @@ Maps tool names of the request to provider tool names such as `web_search`.
 
 **Value:** [ToolNameMapping](/api/Vercel.AI.ProviderUtils/ToolNameMapping/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L55)

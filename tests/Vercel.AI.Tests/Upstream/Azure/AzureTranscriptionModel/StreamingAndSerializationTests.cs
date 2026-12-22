@@ -38,7 +38,7 @@ public sealed class StreamingAndSerializationTests
         var call = new TranscriptionStreamCall(
             audio,
             new AudioFormat("audio/pcm", 24000),
-            providerOptions,
+            OperationJson.ToDictionary(providerOptions),
             new Dictionary<string, string?>(),
             null,
             CancellationToken.None
@@ -50,7 +50,7 @@ public sealed class StreamingAndSerializationTests
         Assert.Same(audio, received.Audio);
         Assert.Equal(call.InputAudioFormat.Type, received.InputAudioFormat.Type);
         Assert.Equal(call.InputAudioFormat.Rate, received.InputAudioFormat.Rate);
-        Assert.Equal(providerOptions.GetRawText(), received.ProviderOptions.GetRawText());
+        Assert.Equal(providerOptions.GetRawText(), received.ProviderOptionsElement.GetRawText());
         Assert.Same(call.Headers, received.Headers);
         Assert.Equal(call.IncludeRawChunks, received.IncludeRawChunks);
         Assert.Equal(call.CancellationToken, received.CancellationToken);
@@ -95,7 +95,7 @@ public sealed class StreamingAndSerializationTests
         var call = new TranscriptionStreamCall(
             new AudioChunkStream(),
             new AudioFormat("audio/pcm", 24000),
-            JsonSerializer.Deserialize<JsonElement>("{}"),
+            OperationJson.ToDictionary(JsonSerializer.Deserialize<JsonElement>("{}")),
             new Dictionary<string, string?>(),
             null,
             CancellationToken.None

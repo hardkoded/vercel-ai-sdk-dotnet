@@ -39,7 +39,7 @@ internal static class CohereTranscriptionTestSupport
         new(
             audio ?? AudioData,
             mediaType,
-            CohereTestSupport.Json(providerOptions),
+            OperationJson.ToDictionary(CohereTestSupport.Json(providerOptions)),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         )

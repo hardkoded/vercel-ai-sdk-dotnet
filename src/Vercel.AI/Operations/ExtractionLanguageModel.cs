@@ -576,9 +576,9 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
         }
 
         var providerOptions = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-        if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+        if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
-            foreach (var property in call.ProviderOptions.EnumerateObject())
+            foreach (var property in call.ProviderOptionsElement.EnumerateObject())
             {
                 providerOptions[property.Name] = property.Value.Clone();
             }

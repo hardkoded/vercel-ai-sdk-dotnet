@@ -15,15 +15,17 @@ Namespace: [Vercel.AI.OpenAI](/api/Vercel.AI.OpenAI/)
 
 
 ```csharp
-public sealed class OpenAIToolOptions
+public sealed class OpenAIToolOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
 The `openai` options of a tool. Maps to `OpenAIToolOptions` in `openai-responses-prepare-tools.ts`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L11)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L12)
 
 ## Properties
 
@@ -42,7 +44,7 @@ Who may call the tool: `direct` and/or `programmatic`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L18)
 
 <a id="Vercel_AI_OpenAI_OpenAIToolOptions_Async_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIToolOptions_Async"></a>
@@ -59,7 +61,7 @@ Whether the model can continue generating after calling this tool without waitin
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L21)
 
 <a id="Vercel_AI_OpenAI_OpenAIToolOptions_DeferLoading_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIToolOptions_DeferLoading"></a>
@@ -76,7 +78,24 @@ Defers loading the tool.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L24)
+
+<a id="Vercel_AI_OpenAI_OpenAIToolOptions_Entries_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIToolOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L15)
 
 <a id="Vercel_AI_OpenAI_OpenAIToolOptions_Namespace_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIToolOptions_Namespace"></a>
@@ -93,7 +112,7 @@ The namespace the tool belongs to.
 
 **Value:** [OpenAIToolNamespace](/api/Vercel.AI.OpenAI/OpenAIToolNamespace/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L36)
 
 <a id="Vercel_AI_OpenAI_OpenAIToolOptions_OmitFromRequestTools_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIToolOptions_OmitFromRequestTools"></a>
@@ -111,7 +130,7 @@ through `additionalTools`. The tool stays active in the SDK so its calls can sti
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L30)
 
 <a id="Vercel_AI_OpenAI_OpenAIToolOptions_OutputSchema_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIToolOptions_OutputSchema"></a>
@@ -128,7 +147,7 @@ The JSON Schema of the tool output, an object.
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L33)
 
 ## Methods
 
@@ -139,7 +158,7 @@ The JSON Schema of the tool output, an object.
 
 
 ```csharp
-public JsonElement ToProviderOptions(string providerOptionsName = "openai")
+public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(string providerOptionsName = "openai")
 ```
 
 
@@ -152,6 +171,6 @@ default), ready for `Tool.ProviderOptions`.
 | --- | --- | --- |
 | `providerOptionsName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-**Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L42)

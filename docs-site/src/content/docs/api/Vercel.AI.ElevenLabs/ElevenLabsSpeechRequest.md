@@ -83,7 +83,7 @@ Headers merged over the provider headers.
 
 **Value:** [IDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L568)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L570)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechRequest_Instructions_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechRequest_Instructions"></a>
@@ -143,13 +143,13 @@ Output format, such as `mp3` or `pcm_44100`. Sent as the `output_format` query p
 
 
 ```csharp
-public JsonElement? ProviderOptions { get; set; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 ```
 
 
 Provider options. The `elevenlabs` object is read.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L565)
 

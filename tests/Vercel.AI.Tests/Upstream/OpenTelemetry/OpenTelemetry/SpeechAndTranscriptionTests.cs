@@ -95,7 +95,7 @@ public sealed class SpeechAndTranscriptionTests
                 null,
                 2,
                 null,
-                Json("{}")
+                OperationJson.ToDictionary(Json("{}"))
             )
             {
                 RecordInputs = recordInputs,
@@ -176,7 +176,7 @@ public sealed class SpeechAndTranscriptionTests
                 audio,
                 2,
                 null,
-                Json("{}"),
+                OperationJson.ToDictionary(Json("{}")),
                 null,
                 null,
                 recordInputs,
@@ -251,7 +251,7 @@ public sealed class SpeechAndTranscriptionTests
                 new AudioFormat("audio/pcm", 24000),
                 null,
                 null,
-                Json("{}")
+                OperationJson.ToDictionary(Json("{}"))
             )
             {
                 RecordInputs = recordInputs,

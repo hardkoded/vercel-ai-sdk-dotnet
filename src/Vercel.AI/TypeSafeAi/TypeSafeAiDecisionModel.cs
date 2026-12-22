@@ -221,8 +221,8 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
 
         var longContext = false;
         if (
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty("typesafe", out var options)
+            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+            && call.ProviderOptionsElement.TryGetProperty("typesafe", out var options)
             && options.ValueKind == JsonValueKind.Object
         )
         {

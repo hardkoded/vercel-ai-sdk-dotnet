@@ -65,7 +65,7 @@ internal static class GatewayExtractionModelSupport
         return new ExtractionModelCall(
             state ?? TestState,
             TestFields(),
-            options,
+            OperationJson.ToDictionary(options),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None,
             referenceDate,

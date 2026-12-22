@@ -78,7 +78,7 @@ public sealed class RerankModelCall
         RerankModelDocuments documents,
         string query,
         int? topN,
-        JsonElement? providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string>? headers,
         CancellationToken cancellationToken
     )
@@ -87,6 +87,7 @@ public sealed class RerankModelCall
         Query = query ?? string.Empty;
         TopN = topN;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
         Headers = headers;
         CancellationToken = cancellationToken;
     }
@@ -101,7 +102,9 @@ public sealed class RerankModelCall
     public int? TopN { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 
     /// <summary>Request headers. Rerank does not append a user-agent.</summary>
     public IReadOnlyDictionary<string, string>? Headers { get; }
@@ -250,7 +253,7 @@ public sealed class RerankStartEvent : IOperationStartEvent
         int? topN,
         int maxRetries,
         IReadOnlyDictionary<string, string>? headers,
-        JsonElement? providerOptions
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
     )
     {
         CallId = callId;
@@ -264,6 +267,7 @@ public sealed class RerankStartEvent : IOperationStartEvent
         MaxRetries = maxRetries;
         Headers = headers;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
     }
 
     /// <summary>Call id.</summary>
@@ -297,7 +301,9 @@ public sealed class RerankStartEvent : IOperationStartEvent
     public IReadOnlyDictionary<string, string>? Headers { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 
     /// <summary>The version of the SDK that emitted the event. Set only on events sent to telemetry integrations. Maps to <c>aiVersion</c>.</summary>
     public string? AiVersion { get; init; }
@@ -579,7 +585,7 @@ public static class Rerank
                 request.TopN,
                 emptyRetries,
                 request.Headers,
-                request.ProviderOptionsElement
+                OperationJson.ToDictionary(request.ProviderOptionsElement)
             );
             await NotifyStartAsync(emptyStart, onStart, telemetryDispatcher, token)
                 .ConfigureAwait(false);
@@ -616,7 +622,7 @@ public static class Rerank
             request.TopN,
             maxRetries,
             request.Headers,
-            request.ProviderOptionsElement
+            OperationJson.ToDictionary(request.ProviderOptionsElement)
         );
         return await telemetryDispatcher
             .RunInTracingChannelSpan(TelemetryTracingEventType.Rerank, start, async () =>
@@ -654,7 +660,9 @@ public static class Rerank
                                             sent,
                                             request.Query,
                                             request.TopN,
-                                            request.ProviderOptionsElement,
+                                            OperationJson.ToDictionary(
+                                                request.ProviderOptionsElement
+                                            ),
                                             request.Headers,
                                             ct
                                         ),

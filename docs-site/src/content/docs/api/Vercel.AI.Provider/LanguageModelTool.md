@@ -179,14 +179,14 @@ JSON Schema for the tool result. OpenAI Responses parses the result as JSON, so 
 
 
 ```csharp
-public JsonElement? ProviderOptions { get; init; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
 ```
 
 
 Provider options of the tool, keyed by provider name, such as `{ "openai": { "omitFromRequestTools": true } }`.
 Maps to the tool's `providerOptions`.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L788)
 

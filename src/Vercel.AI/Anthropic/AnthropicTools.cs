@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 
 namespace Vercel.AI.Anthropic;
 
@@ -32,7 +33,9 @@ public sealed class AnthropicToolDefinition
     public JsonElement? Args { get; set; }
 
     /// <summary>Provider options, including Anthropic cache control and tool options.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement => OperationJson.ToElement(ProviderOptions);
 
     /// <summary>Example inputs. Each item is an object with an <c>input</c> property, or the input itself.</summary>
     public JsonElement? InputExamples { get; set; }
@@ -108,8 +111,8 @@ public static class AnthropicToolPreparer
                 continue;
             }
 
-            var anthropicOptions = AnthropicJson.Anthropic(tool.ProviderOptions);
-            var cache = validator.Get(tool.ProviderOptions, "tool definition", true);
+            var anthropicOptions = AnthropicJson.Anthropic(tool.ProviderOptionsElement);
+            var cache = validator.Get(tool.ProviderOptionsElement, "tool definition", true);
             var eager =
                 anthropicOptions == null
                     ? defaultEagerInputStreaming

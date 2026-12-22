@@ -169,10 +169,14 @@ Vercel AI Gateway provider.
 | Type | Summary |
 | --- | --- |
 | [AutoCacheKind](/api/Vercel.AI.Gateway/AutoCacheKind/) | Auto-caching strategy. Maps to AutoCacheKind. |
+| [GatewayCaching](/api/Vercel.AI.Gateway/GatewayCaching/) | Automatic caching behavior. Maps to the caching enum. |
 | [GatewayCredentialType](/api/Vercel.AI.Gateway/GatewayCredentialType/) | The kind of credentials a request used. |
 | [GatewayModelType](/api/Vercel.AI.Gateway/GatewayModelType/) | Modality of a Gateway catalog model. Maps to GatewayModelType. |
 | [GatewayModelVariant](/api/Vercel.AI.Gateway/GatewayModelVariant/) | Synthesized variant suffix. Maps to GatewayModelVariant. |
 | [GatewayRealtimeApi](/api/Vercel.AI.Gateway/GatewayRealtimeApi/) | The Gateway API a realtime model id is routed to. Maps to GatewayRealtimeOptions.api. |
+| [GatewayServiceTier](/api/Vercel.AI.Gateway/GatewayServiceTier/) | Unified service tier intent. Maps to the serviceTier enum. |
+| [GatewaySort](/api/Vercel.AI.Gateway/GatewaySort/) | Metric the Gateway sorts providers by. Maps to the sort enum. |
+| [GatewaySpeed](/api/Vercel.AI.Gateway/GatewaySpeed/) | Serving path of a request. Maps to the speed enum. |
 | [GatewaySpendReportDatePart](/api/Vercel.AI.Gateway/GatewaySpendReportDatePart/) | The time granularity of a spend report grouped by day. |
 | [GatewaySpendReportGroupBy](/api/Vercel.AI.Gateway/GatewaySpendReportGroupBy/) | The primary aggregation dimension of a spend report. |
 | [ServiceTierSupport](/api/Vercel.AI.Gateway/ServiceTierSupport/) | Priced service tiers a provider offers. Maps to ServiceTierSupport. |

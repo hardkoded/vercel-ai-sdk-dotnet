@@ -324,7 +324,7 @@ public sealed class GoogleVideoModel : IVideoModel
     ) BuildRequest(VideoModelCall call)
     {
         var warnings = new List<OperationWarning>();
-        var googleOptions = GoogleVideoModelOptions.Parse(call.ProviderOptions);
+        var googleOptions = GoogleVideoModelOptions.Parse(call.ProviderOptionsElement);
 
         var instance = new JsonObject();
         if (call.Prompt != null)

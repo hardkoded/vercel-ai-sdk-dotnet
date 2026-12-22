@@ -221,7 +221,7 @@ public sealed class VideoModelCall
         IReadOnlyList<VideoFrameFile>? frameImages,
         IReadOnlyList<VideoModelFile>? inputReferences,
         bool? generateAudio,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string> headers,
         CancellationToken cancellationToken,
         string? webhookUrl = null,
@@ -240,6 +240,7 @@ public sealed class VideoModelCall
         InputReferences = inputReferences;
         GenerateAudio = generateAudio;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         Headers = headers;
         CancellationToken = cancellationToken;
         WebhookUrl = webhookUrl;
@@ -280,7 +281,9 @@ public sealed class VideoModelCall
     public bool? GenerateAudio { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>Headers.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
@@ -675,7 +678,7 @@ public static class GenerateVideo
                             inputs.FrameImages,
                             inputs.InputReferences,
                             request.GenerateAudio,
-                            providerOptions,
+                            OperationJson.ToDictionary(providerOptions),
                             headers,
                             token
                         );
@@ -979,7 +982,7 @@ public static class GenerateVideo
                                     null,
                                     null,
                                     null,
-                                    OperationJson.Parse("{}"),
+                                    OperationJson.ToDictionary(OperationJson.Parse("{}")),
                                     call.Headers,
                                     ct,
                                     operation: started.Operation
@@ -1019,7 +1022,7 @@ public static class GenerateVideo
                                     null,
                                     null,
                                     null,
-                                    OperationJson.Parse("{}"),
+                                    OperationJson.ToDictionary(OperationJson.Parse("{}")),
                                     call.Headers,
                                     ct,
                                     operation: started.Operation
@@ -1383,7 +1386,7 @@ public static class StartVideo
             inputs.FrameImages,
             inputs.InputReferences,
             request.GenerateAudio,
-            request.ProviderOptionsElement ?? OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(request.ProviderOptionsElement ?? OperationJson.Parse("{}")),
             headers,
             token,
             request.WebhookUrl
@@ -1454,7 +1457,7 @@ public static class GetVideoStatus
                             null,
                             null,
                             null,
-                            OperationJson.Parse("{}"),
+                            OperationJson.ToDictionary(OperationJson.Parse("{}")),
                             headers,
                             ct,
                             operation: request.Operation

@@ -62,7 +62,7 @@ internal static class TencentProviderSupport
                 null,
                 null,
                 null,
-                OperationJson.Parse("{}"),
+                OperationJson.ToDictionary(OperationJson.Parse("{}")),
                 new Dictionary<string, string>(),
                 CancellationToken.None
             ),

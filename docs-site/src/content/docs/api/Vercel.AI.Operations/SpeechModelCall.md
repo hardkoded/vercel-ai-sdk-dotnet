@@ -28,13 +28,13 @@ Arguments for `doGenerate` on a speech model.
 ## Constructors
 
 <a id="Vercel_AI_Operations_SpeechModelCall__ctor_"></a>
-<a id="Vercel_AI_Operations_SpeechModelCall__ctor_System_String_System_String_System_String_System_String_System_Nullable_System_Double__System_String_System_Text_Json_JsonElement_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
+<a id="Vercel_AI_Operations_SpeechModelCall__ctor_System_String_System_String_System_String_System_String_System_Nullable_System_Double__System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
 
-### `SpeechModelCall(string, string?, string?, string?, double?, string?, JsonElement, IReadOnlyDictionary<string, string>, CancellationToken)`
+### `SpeechModelCall(string, string?, string?, string?, double?, string?, IReadOnlyDictionary<string, JsonElement>?, IReadOnlyDictionary<string, string>, CancellationToken)`
 
 
 ```csharp
-public SpeechModelCall(string text, string? voice, string? outputFormat, string? instructions, double? speed, string? language, JsonElement providerOptions, IReadOnlyDictionary<string, string> headers, CancellationToken cancellationToken)
+public SpeechModelCall(string text, string? voice, string? outputFormat, string? instructions, double? speed, string? language, IReadOnlyDictionary<string, JsonElement>? providerOptions, IReadOnlyDictionary<string, string> headers, CancellationToken cancellationToken)
 ```
 
 
@@ -50,7 +50,7 @@ Creates a speech call.
 | `instructions` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `speed` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `language` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `providerOptions` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 
@@ -73,7 +73,7 @@ Cancellation token.
 
 **Value:** [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L65)
 
 <a id="Vercel_AI_Operations_SpeechModelCall_Headers_"></a>
 <a id="Vercel_AI_Operations_SpeechModelCall_Headers"></a>
@@ -90,7 +90,7 @@ Headers including the user-agent suffix.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L62)
 
 <a id="Vercel_AI_Operations_SpeechModelCall_Instructions_"></a>
 <a id="Vercel_AI_Operations_SpeechModelCall_Instructions"></a>
@@ -107,7 +107,7 @@ Speaking instructions.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L48)
 
 <a id="Vercel_AI_Operations_SpeechModelCall_Language_"></a>
 <a id="Vercel_AI_Operations_SpeechModelCall_Language"></a>
@@ -124,7 +124,7 @@ Language or `auto`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L54)
 
 <a id="Vercel_AI_Operations_SpeechModelCall_OutputFormat_"></a>
 <a id="Vercel_AI_Operations_SpeechModelCall_OutputFormat"></a>
@@ -141,7 +141,7 @@ Requested output format.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L45)
 
 <a id="Vercel_AI_Operations_SpeechModelCall_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_SpeechModelCall_ProviderOptions"></a>
@@ -150,15 +150,15 @@ Requested output format.
 
 
 ```csharp
-public JsonElement ProviderOptions { get; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
 ```
 
 
 Provider options. Empty object when omitted.
 
-**Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L57)
 
 <a id="Vercel_AI_Operations_SpeechModelCall_Speed_"></a>
 <a id="Vercel_AI_Operations_SpeechModelCall_Speed"></a>
@@ -175,7 +175,7 @@ Playback speed.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L51)
 
 <a id="Vercel_AI_Operations_SpeechModelCall_Text_"></a>
 <a id="Vercel_AI_Operations_SpeechModelCall_Text"></a>
@@ -192,7 +192,7 @@ Text to speak.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L39)
 
 <a id="Vercel_AI_Operations_SpeechModelCall_Voice_"></a>
 <a id="Vercel_AI_Operations_SpeechModelCall_Voice"></a>
@@ -209,4 +209,4 @@ Voice id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L42)

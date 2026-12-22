@@ -561,7 +561,7 @@ public sealed class XaiVideoModel : IVideoModel
     ) BuildRequestBody(VideoModelCall call)
     {
         var warnings = new List<OperationWarning>();
-        var xaiOptions = XaiVideoModelOptions.Parse(call.ProviderOptions);
+        var xaiOptions = XaiVideoModelOptions.Parse(call.ProviderOptionsElement);
         var effectiveMode = ResolveVideoMode(call, xaiOptions);
 
         var isEdit = effectiveMode == "edit-video";

@@ -51,10 +51,7 @@ public sealed class ConvertToGoogleInteractionsInputMidConversationSystemInstruc
         return omit
             ? new LanguageModelTool(name, description, tool.InputSchema)
             {
-                ProviderOptions = new GoogleInteractionsToolOptions
-                {
-                    OmitFromRequestTools = true,
-                }.ToProviderOptions(),
+                ProviderOptions = new GoogleInteractionsToolOptions { OmitFromRequestTools = true },
             }
             : tool;
     }

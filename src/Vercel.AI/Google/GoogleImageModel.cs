@@ -141,7 +141,7 @@ public sealed class GoogleImageModel : IImageModel
         }
 
         // `googleSearch` is the dedicated escape hatch for grounding (generateImage has no `tools` parameter).
-        var google = ReadGoogleOptions(call.ProviderOptions);
+        var google = ReadGoogleOptions(call.ProviderOptionsElement);
         var languageModelOptions = new JsonObject();
         JsonElement? googleSearch = null;
         JsonNode? userImageConfig = null;

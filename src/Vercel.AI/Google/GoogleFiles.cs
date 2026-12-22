@@ -72,7 +72,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
             throw new ArgumentNullException(nameof(call));
         }
 
-        var options = ParseUploadOptions(call.ProviderOptions);
+        var options = ParseUploadOptions(call.ProviderOptionsElement);
         var warnings = new List<OperationWarning>();
         if (call.Filename != null)
         {

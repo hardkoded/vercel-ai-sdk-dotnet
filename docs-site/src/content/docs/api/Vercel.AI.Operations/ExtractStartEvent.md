@@ -31,13 +31,13 @@ Event passed to [OnStart](/api/Vercel.AI.Operations/ExtractRequest/#Vercel_AI_Op
 ## Constructors
 
 <a id="Vercel_AI_Operations_ExtractStartEvent__ctor_"></a>
-<a id="Vercel_AI_Operations_ExtractStartEvent__ctor_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Object__System_String_System_String_Vercel_AI_Operations_DecisionState_System_Collections_Generic_IReadOnlyDictionary_System_String_Vercel_AI_Operations_ExtractionField__System_String_System_Nullable_System_Double__System_String_System_Int32_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Text_Json_JsonElement_System_Nullable_System_Boolean__System_Nullable_System_Boolean__System_String_"></a>
+<a id="Vercel_AI_Operations_ExtractStartEvent__ctor_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Object__System_String_System_String_Vercel_AI_Operations_DecisionState_System_Collections_Generic_IReadOnlyDictionary_System_String_Vercel_AI_Operations_ExtractionField__System_String_System_Nullable_System_Double__System_String_System_Int32_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__System_Nullable_System_Boolean__System_Nullable_System_Boolean__System_String_"></a>
 
-### `ExtractStartEvent(string, IReadOnlyDictionary<string, object?>, string, string, DecisionState?, IReadOnlyDictionary<string, ExtractionField>, string?, double?, string?, int, IReadOnlyDictionary<string, string>?, JsonElement, bool?, bool?, string?)`
+### `ExtractStartEvent(string, IReadOnlyDictionary<string, object?>, string, string, DecisionState?, IReadOnlyDictionary<string, ExtractionField>, string?, double?, string?, int, IReadOnlyDictionary<string, string>?, IReadOnlyDictionary<string, JsonElement>?, bool?, bool?, string?)`
 
 
 ```csharp
-public ExtractStartEvent(string callId, IReadOnlyDictionary<string, object?> runtimeContext, string provider, string modelId, DecisionState? state, IReadOnlyDictionary<string, ExtractionField> fields, string? referenceDate, double? maxOutputTokens, string? reasoning, int maxRetries, IReadOnlyDictionary<string, string>? headers, JsonElement providerOptions, bool? recordInputs = null, bool? recordOutputs = null, string? functionId = null)
+public ExtractStartEvent(string callId, IReadOnlyDictionary<string, object?> runtimeContext, string provider, string modelId, DecisionState? state, IReadOnlyDictionary<string, ExtractionField> fields, string? referenceDate, double? maxOutputTokens, string? reasoning, int maxRetries, IReadOnlyDictionary<string, string>? headers, IReadOnlyDictionary<string, JsonElement>? providerOptions, bool? recordInputs = null, bool? recordOutputs = null, string? functionId = null)
 ```
 
 
@@ -58,7 +58,7 @@ Creates an event.
 | `reasoning` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `maxRetries` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
-| `providerOptions` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `recordInputs` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `recordOutputs` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `functionId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
@@ -82,7 +82,7 @@ The version of the AI SDK that emitted this event. Present only on telemetry eve
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L94)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_CallId_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_CallId"></a>
@@ -99,7 +99,7 @@ Unique identifier for this extraction call, used to correlate events.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L53)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_Fields_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_Fields"></a>
@@ -116,7 +116,7 @@ The fields to extract from the shared state.
 
 **Value:** [IReadOnlyDictionary&lt;string, ExtractionField&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L71)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_FunctionId_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_FunctionId"></a>
@@ -133,7 +133,7 @@ Present only on telemetry events.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L103)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_Headers_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_Headers"></a>
@@ -150,7 +150,7 @@ Additional HTTP headers sent with the request.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L86)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_MaxOutputTokens_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_MaxOutputTokens"></a>
@@ -167,7 +167,7 @@ Maximum output tokens requested for the extraction.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L77)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_MaxRetries_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_MaxRetries"></a>
@@ -184,7 +184,7 @@ Maximum number of retries for the extraction model call.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L83)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_ModelId_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_ModelId"></a>
@@ -201,7 +201,7 @@ The extraction model identifier.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L65)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_OperationId_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_OperationId"></a>
@@ -218,7 +218,7 @@ Identifies the operation type: `ai.extract`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L56)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_Provider_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_Provider"></a>
@@ -235,7 +235,7 @@ The provider identifier.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L62)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_ProviderOptions"></a>
@@ -244,15 +244,15 @@ The provider identifier.
 
 
 ```csharp
-public JsonElement ProviderOptions { get; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
 ```
 
 
 Additional provider-specific options.
 
-**Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L89)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_Reasoning_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_Reasoning"></a>
@@ -269,7 +269,7 @@ Reasoning effort requested for the extraction.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L80)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_RecordInputs_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_RecordInputs"></a>
@@ -286,7 +286,7 @@ Present only on telemetry events.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L97)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_RecordOutputs_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_RecordOutputs"></a>
@@ -303,7 +303,7 @@ Present only on telemetry events.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L100)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_ReferenceDate_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_ReferenceDate"></a>
@@ -320,7 +320,7 @@ public string? ReferenceDate { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L74)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_RuntimeContext_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_RuntimeContext"></a>
@@ -337,7 +337,7 @@ User-defined runtime context. Telemetry receives the filtered copy.
 
 **Value:** [IReadOnlyDictionary&lt;string, object&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L59)
 
 <a id="Vercel_AI_Operations_ExtractStartEvent_State_"></a>
 <a id="Vercel_AI_Operations_ExtractStartEvent_State"></a>
@@ -354,4 +354,4 @@ The shared state to extract field values from.
 
 **Value:** [DecisionState](/api/Vercel.AI.Operations/DecisionState/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ExtractEvents.cs#L68)

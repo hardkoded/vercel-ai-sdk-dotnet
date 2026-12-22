@@ -220,7 +220,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
         }
 
         Dictionary<string, JsonElement>? providerOptions = null;
-        if (call.ProviderOptions is { ValueKind: JsonValueKind.Object } options)
+        if (call.ProviderOptionsElement is { ValueKind: JsonValueKind.Object } options)
         {
             providerOptions = [];
             foreach (var property in options.EnumerateObject())
@@ -609,7 +609,7 @@ public sealed class CohereRerankingModel : IRerankingModel, Operations.IRerankCa
         }
 
         IReadOnlyDictionary<string, JsonElement>? providerOptions = null;
-        if (call.ProviderOptions is { ValueKind: JsonValueKind.Object } optionsElement)
+        if (call.ProviderOptionsElement is { ValueKind: JsonValueKind.Object } optionsElement)
         {
             var map = new Dictionary<string, JsonElement>();
             foreach (var property in optionsElement.EnumerateObject())

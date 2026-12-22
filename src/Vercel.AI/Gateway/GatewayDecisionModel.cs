@@ -61,7 +61,7 @@ public sealed class GatewayDecisionModel : IEvaluationDecisionCaller
             throw new ArgumentNullException(nameof(call));
         }
 
-        GatewayDecisionProviderOptions.Validate(call.ProviderOptions);
+        GatewayDecisionProviderOptions.Validate(call.ProviderOptionsElement);
         var questions = new JsonObject();
         foreach (var pair in call.Questions)
         {
@@ -94,9 +94,9 @@ public sealed class GatewayDecisionModel : IEvaluationDecisionCaller
             body["reasoning"] = call.Reasoning;
         }
 
-        if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+        if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
-            body["providerOptions"] = JsonNode.Parse(call.ProviderOptions.GetRawText());
+            body["providerOptions"] = JsonNode.Parse(call.ProviderOptionsElement.GetRawText());
         }
 
         var headers = new Dictionary<string, string?>();

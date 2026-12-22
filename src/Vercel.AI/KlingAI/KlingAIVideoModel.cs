@@ -148,7 +148,7 @@ public sealed class KlingAIVideoModel : IVideoModel
         var timestamp = _clock();
         var warnings = new List<OperationWarning>();
         var mode = DetectMode(ModelId);
-        var options = Options.Read(call.ProviderOptions, mode == "v4");
+        var options = Options.Read(call.ProviderOptionsElement, mode == "v4");
 
         if (mode == "v4")
         {

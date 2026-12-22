@@ -18,13 +18,14 @@ public sealed class TranscriptionStreamStartFrame
     /// <summary>Creates a start frame.</summary>
     public TranscriptionStreamStartFrame(
         AudioFormat inputAudioFormat,
-        JsonElement? providerOptions = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null,
         bool? includeRawChunks = null
     )
     {
         InputAudioFormat = inputAudioFormat
             ?? throw new ArgumentNullException(nameof(inputAudioFormat));
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
         IncludeRawChunks = includeRawChunks;
     }
 
@@ -35,7 +36,9 @@ public sealed class TranscriptionStreamStartFrame
     public AudioFormat InputAudioFormat { get; }
 
     /// <summary>Provider-specific options, passed through verbatim.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 
     /// <summary>When true, the server should include <c>raw</c> parts in the stream.</summary>
     public bool? IncludeRawChunks { get; }
@@ -50,7 +53,7 @@ public sealed class TranscriptionStreamStartFrame
         }
 
         var frame = new JsonObject { ["type"] = Type, ["inputAudioFormat"] = format };
-        if (ProviderOptions is { } options)
+        if (ProviderOptionsElement is { } options)
         {
             frame["providerOptions"] = JsonNode.Parse(options.GetRawText());
         }
@@ -206,7 +209,7 @@ public static class TranscriptionStreamEnvelope
                     "start",
                     new TranscriptionStreamStartFrame(
                         new AudioFormat(formatType.GetString()!, rate),
-                        providerOptions,
+                        OperationJson.ToDictionary(providerOptions),
                         includeRawChunks
                     )
                 );

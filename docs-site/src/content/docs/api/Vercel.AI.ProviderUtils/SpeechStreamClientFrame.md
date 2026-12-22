@@ -23,7 +23,7 @@ Server-side classification of a client text frame. Maps to `SpeechStreamClientFr
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L115)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The text delta, when [Type](#Vercel_AI_ProviderUtils_SpeechStreamClientFrame_Typ
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L142)
 
 <a id="Vercel_AI_ProviderUtils_SpeechStreamClientFrame_Frame_"></a>
 <a id="Vercel_AI_ProviderUtils_SpeechStreamClientFrame_Frame"></a>
@@ -59,7 +59,7 @@ The start frame, when [Type](#Vercel_AI_ProviderUtils_SpeechStreamClientFrame_Ty
 
 **Value:** [SpeechStreamStartFrame](/api/Vercel.AI.ProviderUtils/SpeechStreamStartFrame/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L139)
 
 <a id="Vercel_AI_ProviderUtils_SpeechStreamClientFrame_Message_"></a>
 <a id="Vercel_AI_ProviderUtils_SpeechStreamClientFrame_Message"></a>
@@ -76,7 +76,7 @@ Why the frame is invalid, when [Type](#Vercel_AI_ProviderUtils_SpeechStreamClien
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L153)
 
 <a id="Vercel_AI_ProviderUtils_SpeechStreamClientFrame_ProviderOptions_"></a>
 <a id="Vercel_AI_ProviderUtils_SpeechStreamClientFrame_ProviderOptions"></a>
@@ -85,15 +85,15 @@ Why the frame is invalid, when [Type](#Vercel_AI_ProviderUtils_SpeechStreamClien
 
 
 ```csharp
-public JsonElement? ProviderOptions { get; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
 ```
 
 
 Provider-specific options for the delta, when [Type](#Vercel_AI_ProviderUtils_SpeechStreamClientFrame_Type) is `text-delta` and the frame carries any.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L148)
 
 <a id="Vercel_AI_ProviderUtils_SpeechStreamClientFrame_Type_"></a>
 <a id="Vercel_AI_ProviderUtils_SpeechStreamClientFrame_Type"></a>
@@ -110,7 +110,7 @@ public string Type { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L136)
 
 <a id="Vercel_AI_ProviderUtils_SpeechStreamClientFrame_Voice_"></a>
 <a id="Vercel_AI_ProviderUtils_SpeechStreamClientFrame_Voice"></a>
@@ -127,4 +127,4 @@ Voice that speaks the delta, when [Type](#Vercel_AI_ProviderUtils_SpeechStreamCl
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L145)

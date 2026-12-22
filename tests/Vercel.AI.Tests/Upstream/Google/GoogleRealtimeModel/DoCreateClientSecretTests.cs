@@ -171,11 +171,13 @@ public sealed class DoCreateClientSecretTests
             .CreateClientSecretAsync(
                 new RealtimeModelV4SessionConfig
                 {
-                    ProviderOptions = JsonNode
-                        .Parse(
-                            "{\"google\":{\"translationConfig\":{\"targetLanguageCode\":\"pl\",\"echoTargetLanguage\":true}}}"
-                        )!
-                        .AsObject(),
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        JsonNode
+                            .Parse(
+                                "{\"google\":{\"translationConfig\":{\"targetLanguageCode\":\"pl\",\"echoTargetLanguage\":true}}}"
+                            )!
+                            .AsObject()
+                    ),
                 },
                 null,
                 CancellationToken.None

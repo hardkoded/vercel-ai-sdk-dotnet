@@ -58,7 +58,7 @@ internal static class InworldSpeechModelTestSupport
             instructions,
             speed,
             language,
-            Json(providerOptions),
+            OperationJson.ToDictionary(Json(providerOptions)),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

@@ -80,7 +80,7 @@ public sealed class ProdiaVideoModel : IVideoModel
             null,
             null,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -109,8 +109,8 @@ public sealed class ProdiaVideoModel : IVideoModel
         }
 
         if (
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty("prodia", out var prodia)
+            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+            && call.ProviderOptionsElement.TryGetProperty("prodia", out var prodia)
             && prodia.ValueKind == JsonValueKind.Object
             && prodia.TryGetProperty("resolution", out var resolution)
         )

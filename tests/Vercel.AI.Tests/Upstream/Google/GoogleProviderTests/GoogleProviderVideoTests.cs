@@ -56,7 +56,9 @@ public sealed class GoogleProviderVideoTests
                 null,
                 null,
                 null,
-                System.Text.Json.JsonDocument.Parse("{}").RootElement.Clone(),
+                Vercel.AI.Operations.OperationJson.ToDictionary(
+                    System.Text.Json.JsonDocument.Parse("{}").RootElement.Clone()
+                ),
                 new Dictionary<string, string>(),
                 CancellationToken.None
             ),

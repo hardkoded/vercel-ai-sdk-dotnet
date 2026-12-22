@@ -72,9 +72,11 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                 new EmbeddingModelCall(
                     values,
                     ProviderExchange.ToRequestHeaders(headers) ?? new Dictionary<string, string>(),
-                    providerOptions == null
-                        ? null
-                        : JsonSerializer.SerializeToElement(providerOptions),
+                    OperationJson.ToDictionary(
+                        providerOptions == null
+                            ? null
+                            : JsonSerializer.SerializeToElement(providerOptions)
+                    ),
                     cancellationToken,
                     dimensions
                 ),
@@ -121,7 +123,7 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 
         JsonElement? perplexity = null;
         if (
-            call.ProviderOptions is { ValueKind: JsonValueKind.Object } options
+            call.ProviderOptionsElement is { ValueKind: JsonValueKind.Object } options
             && options.TryGetProperty(PerplexityProvider.ProviderId, out var entry)
             && entry.ValueKind == JsonValueKind.Object
         )

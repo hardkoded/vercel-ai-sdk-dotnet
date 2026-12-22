@@ -42,7 +42,7 @@ internal static class FishAudioTranscriptionModelTestSupport
         return new TranscriptionModelCall(
             AudioData,
             "audio/mpeg",
-            Json(providerOptions),
+            OperationJson.ToDictionary(Json(providerOptions)),
             new Dictionary<string, string>(),
             CancellationToken.None
         );

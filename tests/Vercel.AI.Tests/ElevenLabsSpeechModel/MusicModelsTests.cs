@@ -30,8 +30,10 @@ public sealed class MusicModelsTests
             new ElevenLabsSpeechRequest("An upbeat synthwave intro")
             {
                 OutputFormat = "mp3_22050_32",
-                ProviderOptions = ElevenLabsOptions(
-                    "{\"musicLengthMs\":10000,\"forceInstrumental\":true,\"enableLogging\":false}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    ElevenLabsOptions(
+                        "{\"musicLengthMs\":10000,\"forceInstrumental\":true,\"enableLogging\":false}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -96,8 +98,10 @@ public sealed class MusicModelsTests
                 Speed = 1.2,
                 Language = "en",
                 Instructions = "Make it calm",
-                ProviderOptions = ElevenLabsOptions(
-                    "{\"voiceSettings\":{\"stability\":0.5},\"durationSeconds\":2,\"loop\":true}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    ElevenLabsOptions(
+                        "{\"voiceSettings\":{\"stability\":0.5},\"durationSeconds\":2,\"loop\":true}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -137,8 +141,8 @@ public sealed class MusicModelsTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("ignored")
             {
-                ProviderOptions = ElevenLabsOptions(
-                    "{\"compositionPlan\":" + plan + ",\"seed\":7}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    ElevenLabsOptions("{\"compositionPlan\":" + plan + ",\"seed\":7}")
                 ),
             },
             CancellationToken.None
@@ -180,7 +184,9 @@ public sealed class MusicModelsTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("ignored")
             {
-                ProviderOptions = ElevenLabsOptions("{\"compositionPlan\":" + plan + "}"),
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    ElevenLabsOptions("{\"compositionPlan\":" + plan + "}")
+                ),
             },
             CancellationToken.None
         );
@@ -211,7 +217,9 @@ public sealed class MusicModelsTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("ignored")
             {
-                ProviderOptions = ElevenLabsOptions("{\"compositionPlan\":{\"chunks\":[]}}"),
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    ElevenLabsOptions("{\"compositionPlan\":{\"chunks\":[]}}")
+                ),
             },
             CancellationToken.None
         );
@@ -233,8 +241,10 @@ public sealed class MusicModelsTests
             model.GenerateAsync(
                 new ElevenLabsSpeechRequest("ignored")
                 {
-                    ProviderOptions = ElevenLabsOptions(
-                        "{\"compositionPlan\":{\"chunks\":[{\"text\":\"[Intro]\"}]}}"
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        ElevenLabsOptions(
+                            "{\"compositionPlan\":{\"chunks\":[{\"text\":\"[Intro]\"}]}}"
+                        )
                     ),
                 },
                 CancellationToken.None
@@ -263,8 +273,10 @@ public sealed class MusicModelsTests
             model.GenerateAsync(
                 new ElevenLabsSpeechRequest("ignored")
                 {
-                    ProviderOptions = ElevenLabsOptions(
-                        "{\"compositionPlan\":{\"chunks\":[]},\"" + option + "\":" + value + "}"
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        ElevenLabsOptions(
+                            "{\"compositionPlan\":{\"chunks\":[]},\"" + option + "\":" + value + "}"
+                        )
                     ),
                 },
                 CancellationToken.None
@@ -292,7 +304,9 @@ public sealed class MusicModelsTests
             model.GenerateAsync(
                 new ElevenLabsSpeechRequest("Lo-fi beat")
                 {
-                    ProviderOptions = ElevenLabsOptions("{\"musicLengthMs\":1000}"),
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        ElevenLabsOptions("{\"musicLengthMs\":1000}")
+                    ),
                 },
                 CancellationToken.None
             )

@@ -25,9 +25,11 @@ public sealed class ElevenLabsSpeechModelDoStreamDialogueTests
         new SpeechTextPart(
             text,
             voice,
-            newTurn
-                ? JsonDocument.Parse("""{"elevenlabs":{"newTurn":true}}""").RootElement.Clone()
-                : null
+            OperationJson.ToDictionary(
+                newTurn
+                    ? JsonDocument.Parse("""{"elevenlabs":{"newTurn":true}}""").RootElement.Clone()
+                    : null
+            )
         );
 
     [Fact]

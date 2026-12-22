@@ -25,7 +25,7 @@ synthetic ids are derived from `interaction.status_update` turns and transcript 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeEventMapper.cs#L686)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeEventMapper.cs#L683)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ serializer (maps to `GoogleInteractionsCallNames`).
 | `conversation` | [GoogleInteractionsRealtimeConversation](/api/Vercel.AI.Google/GoogleInteractionsRealtimeConversation/) |  |
 | `callNames` | [ConcurrentDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.concurrent.concurrentdictionary-2) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeEventMapper.cs#L708)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeEventMapper.cs#L705)
 
 ## Methods
 
@@ -75,4 +75,4 @@ Parses one server frame into normalized events. Maps to `parse`.
 
 **Returns:** [IReadOnlyList&lt;RealtimeModelV4ServerEvent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeEventMapper.cs#L726)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeEventMapper.cs#L723)

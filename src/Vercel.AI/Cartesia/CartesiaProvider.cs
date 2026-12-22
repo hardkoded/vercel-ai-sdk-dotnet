@@ -145,7 +145,7 @@ public sealed class CartesiaProvider : OpenAICompatibleProvider
             null,
             null,
             null,
-            JsonValues.EmptyObject(),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             new Dictionary<string, string>(headers ?? new Dictionary<string, string>()),
             cancellationToken
         );
@@ -310,7 +310,7 @@ public sealed class CartesiaSpeechModel : ISpeechModel
             null,
             null,
             null,
-            JsonValues.EmptyObject(),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -330,7 +330,7 @@ public sealed class CartesiaSpeechModel : ISpeechModel
         }
 
         var timestamp = _clock?.Invoke() ?? DateTime.UtcNow;
-        var cartesia = CartesiaProvider.CartesiaOptions(call.ProviderOptions);
+        var cartesia = CartesiaProvider.CartesiaOptions(call.ProviderOptionsElement);
         if (string.IsNullOrEmpty(call.Voice))
         {
             throw new AiSdkException("Cartesia speech models require a `voice` to be set.");
@@ -671,7 +671,7 @@ public sealed class CartesiaTranscriptionModel : ITranscriptionModel, ITranscrip
         var call = new TranscriptionModelCall(
             audio.Data,
             audio.MediaType,
-            JsonValues.EmptyObject(),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -696,7 +696,7 @@ public sealed class CartesiaTranscriptionModel : ITranscriptionModel, ITranscrip
         }
 
         var timestamp = _clock?.Invoke() ?? DateTime.UtcNow;
-        var cartesia = CartesiaProvider.CartesiaOptions(call.ProviderOptions);
+        var cartesia = CartesiaProvider.CartesiaOptions(call.ProviderOptionsElement);
         CartesiaStreamingTranscription.ValidateProviderOptions(cartesia);
         var warnings = new List<OperationWarning>();
         if (

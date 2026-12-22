@@ -40,9 +40,11 @@ public sealed class DoGenerateTests
             instructions,
             speed,
             language,
-            providerOptions is null
-                ? JsonDocument.Parse("{}").RootElement
-                : JsonDocument.Parse(providerOptions).RootElement,
+            OperationJson.ToDictionary(
+                providerOptions is null
+                    ? JsonDocument.Parse("{}").RootElement
+                    : JsonDocument.Parse(providerOptions).RootElement
+            ),
             headers ?? new Dictionary<string, string>(),
             cancellationToken
         );

@@ -48,7 +48,7 @@ public sealed class FalSpeechModel : ISpeechModel
             null,
             null,
             null,
-            JsonValues.EmptyObject(),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -87,7 +87,7 @@ public sealed class FalSpeechModel : ISpeechModel
             body["speed"] = speed;
         }
 
-        if (FalProvider.FalOptions(call.ProviderOptions) is { } fal)
+        if (FalProvider.FalOptions(call.ProviderOptionsElement) is { } fal)
         {
             foreach (var property in fal.EnumerateObject())
             {

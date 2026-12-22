@@ -136,7 +136,7 @@ public sealed class ByteDanceImageModel : IImageModel
         }
 
         if (
-            call.ProviderOptions is { ValueKind: JsonValueKind.Object } bag
+            call.ProviderOptionsElement is { ValueKind: JsonValueKind.Object } bag
             && bag.TryGetProperty(ByteDanceProvider.ProviderId, out var options)
             && options.ValueKind == JsonValueKind.Object
         )
@@ -255,7 +255,7 @@ public sealed class ByteDanceImageModel : IImageModel
             options.Size,
             options.AspectRatio,
             options.Seed,
-            options.ProviderOptionsElement,
+            OperationJson.ToDictionary(options.ProviderOptionsElement),
             MergedHeaders(options, headers),
             cancellationToken
         );

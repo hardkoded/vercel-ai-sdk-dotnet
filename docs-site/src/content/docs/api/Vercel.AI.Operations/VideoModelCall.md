@@ -28,13 +28,13 @@ Arguments shared by generate, start, and status.
 ## Constructors
 
 <a id="Vercel_AI_Operations_VideoModelCall__ctor_"></a>
-<a id="Vercel_AI_Operations_VideoModelCall__ctor_System_String_System_Int32_System_String_System_String_System_Nullable_System_Double__System_Nullable_System_Int32__System_Nullable_System_Double__Vercel_AI_Operations_VideoModelFile_System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_VideoFrameFile__System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_VideoModelFile__System_Nullable_System_Boolean__System_Text_Json_JsonElement_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_System_String_System_Object_"></a>
+<a id="Vercel_AI_Operations_VideoModelCall__ctor_System_String_System_Int32_System_String_System_String_System_Nullable_System_Double__System_Nullable_System_Int32__System_Nullable_System_Double__Vercel_AI_Operations_VideoModelFile_System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_VideoFrameFile__System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_VideoModelFile__System_Nullable_System_Boolean__System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_System_String_System_Object_"></a>
 
-### `VideoModelCall(string?, int, string?, string?, double?, int?, double?, VideoModelFile?, IReadOnlyList<VideoFrameFile>?, IReadOnlyList<VideoModelFile>?, bool?, JsonElement, IReadOnlyDictionary<string, string>, CancellationToken, string?, object?)`
+### `VideoModelCall(string?, int, string?, string?, double?, int?, double?, VideoModelFile?, IReadOnlyList<VideoFrameFile>?, IReadOnlyList<VideoModelFile>?, bool?, IReadOnlyDictionary<string, JsonElement>?, IReadOnlyDictionary<string, string>, CancellationToken, string?, object?)`
 
 
 ```csharp
-public VideoModelCall(string? prompt, int n, string? aspectRatio, string? resolution, double? duration, int? fps, double? seed, VideoModelFile? image, IReadOnlyList<VideoFrameFile>? frameImages, IReadOnlyList<VideoModelFile>? inputReferences, bool? generateAudio, JsonElement providerOptions, IReadOnlyDictionary<string, string> headers, CancellationToken cancellationToken, string? webhookUrl = null, object? operation = null)
+public VideoModelCall(string? prompt, int n, string? aspectRatio, string? resolution, double? duration, int? fps, double? seed, VideoModelFile? image, IReadOnlyList<VideoFrameFile>? frameImages, IReadOnlyList<VideoModelFile>? inputReferences, bool? generateAudio, IReadOnlyDictionary<string, JsonElement>? providerOptions, IReadOnlyDictionary<string, string> headers, CancellationToken cancellationToken, string? webhookUrl = null, object? operation = null)
 ```
 
 
@@ -55,7 +55,7 @@ Creates a call.
 | `frameImages` | [IReadOnlyList&lt;VideoFrameFile&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `inputReferences` | [IReadOnlyList&lt;VideoModelFile&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `generateAudio` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
-| `providerOptions` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 | `webhookUrl` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
@@ -80,7 +80,7 @@ Aspect ratio.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L256)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L257)
 
 <a id="Vercel_AI_Operations_VideoModelCall_CancellationToken_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_CancellationToken"></a>
@@ -97,7 +97,7 @@ Cancellation token.
 
 **Value:** [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L289)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L292)
 
 <a id="Vercel_AI_Operations_VideoModelCall_Duration_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_Duration"></a>
@@ -114,7 +114,7 @@ Duration in seconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L262)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L263)
 
 <a id="Vercel_AI_Operations_VideoModelCall_Fps_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_Fps"></a>
@@ -131,7 +131,7 @@ Frames per second.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L265)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L266)
 
 <a id="Vercel_AI_Operations_VideoModelCall_FrameImages_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_FrameImages"></a>
@@ -148,7 +148,7 @@ Normalized frames.
 
 **Value:** [IReadOnlyList&lt;VideoFrameFile&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L274)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L275)
 
 <a id="Vercel_AI_Operations_VideoModelCall_GenerateAudio_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_GenerateAudio"></a>
@@ -165,7 +165,7 @@ Whether to generate audio.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L280)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L281)
 
 <a id="Vercel_AI_Operations_VideoModelCall_Headers_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_Headers"></a>
@@ -182,7 +182,7 @@ Headers.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L286)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L289)
 
 <a id="Vercel_AI_Operations_VideoModelCall_Image_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_Image"></a>
@@ -199,7 +199,7 @@ Resolved start image.
 
 **Value:** [VideoModelFile](/api/Vercel.AI.Operations/VideoModelFile/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L271)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L272)
 
 <a id="Vercel_AI_Operations_VideoModelCall_InputReferences_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_InputReferences"></a>
@@ -216,7 +216,7 @@ Normalized references. Null when frames were provided.
 
 **Value:** [IReadOnlyList&lt;VideoModelFile&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L277)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L278)
 
 <a id="Vercel_AI_Operations_VideoModelCall_N_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_N"></a>
@@ -233,7 +233,7 @@ Video count for this call.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L253)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L254)
 
 <a id="Vercel_AI_Operations_VideoModelCall_Operation_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_Operation"></a>
@@ -250,7 +250,7 @@ Opaque operation for a status call.
 
 **Value:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L295)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L298)
 
 <a id="Vercel_AI_Operations_VideoModelCall_Prompt_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_Prompt"></a>
@@ -267,7 +267,7 @@ Prompt text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L250)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L251)
 
 <a id="Vercel_AI_Operations_VideoModelCall_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_ProviderOptions"></a>
@@ -276,15 +276,15 @@ Prompt text.
 
 
 ```csharp
-public JsonElement ProviderOptions { get; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
 ```
 
 
 Provider options.
 
-**Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L283)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L284)
 
 <a id="Vercel_AI_Operations_VideoModelCall_Resolution_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_Resolution"></a>
@@ -301,7 +301,7 @@ Resolution.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L259)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L260)
 
 <a id="Vercel_AI_Operations_VideoModelCall_Seed_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_Seed"></a>
@@ -318,7 +318,7 @@ Seed.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L268)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L269)
 
 <a id="Vercel_AI_Operations_VideoModelCall_WebhookUrl_"></a>
 <a id="Vercel_AI_Operations_VideoModelCall_WebhookUrl"></a>
@@ -335,4 +335,4 @@ Webhook URL for a start call.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L292)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L295)

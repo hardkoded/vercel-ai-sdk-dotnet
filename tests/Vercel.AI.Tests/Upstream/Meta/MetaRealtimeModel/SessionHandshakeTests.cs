@@ -38,13 +38,15 @@ public sealed class SessionHandshakeTests
                             Type = "server-vad",
                             SilenceDurationMs = 400,
                         },
-                        ProviderOptions = Providers(
-                            """
-                            {"meta":{"createResponse":false,"maxOutputTokens":512,
-                            "delegationInstructions":"The backend can look up orders.",
-                            "preseededHistory":[{"role":"user","text":"Hi."}],
-                            "safetyIdentifier":"user-1"}}
-                            """
+                        ProviderOptions = OperationJson.ToDictionary(
+                            Providers(
+                                """
+                                {"meta":{"createResponse":false,"maxOutputTokens":512,
+                                "delegationInstructions":"The backend can look up orders.",
+                                "preseededHistory":[{"role":"user","text":"Hi."}],
+                                "safetyIdentifier":"user-1"}}
+                                """
+                            )
                         ),
                     },
                 }
@@ -120,7 +122,9 @@ public sealed class SessionHandshakeTests
             .BuildSessionConfig(
                 new RealtimeModelV4SessionConfig
                 {
-                    ProviderOptions = Providers("{\"meta\":{\"delegation\":" + delegation + "}}"),
+                    ProviderOptions = OperationJson.ToDictionary(
+                        Providers("{\"meta\":{\"delegation\":" + delegation + "}}")
+                    ),
                 }
             );
 
@@ -194,8 +198,10 @@ public sealed class SessionHandshakeTests
             _ => (
                 new RealtimeModelV4SessionConfig
                 {
-                    ProviderOptions = Providers(
-                        """{"meta":{"delegation":{"type":"responses","tools":[{"type":"function"}]}}}"""
+                    ProviderOptions = OperationJson.ToDictionary(
+                        Providers(
+                            """{"meta":{"delegation":{"type":"responses","tools":[{"type":"function"}]}}}"""
+                        )
                     ),
                 },
                 false
@@ -249,7 +255,9 @@ public sealed class SessionHandshakeTests
             .BuildSessionConfig(
                 new RealtimeModelV4SessionConfig
                 {
-                    ProviderOptions = Providers("""{"meta":{"createResponse":false}}"""),
+                    ProviderOptions = OperationJson.ToDictionary(
+                        Providers("""{"meta":{"createResponse":false}}""")
+                    ),
                 }
             );
 

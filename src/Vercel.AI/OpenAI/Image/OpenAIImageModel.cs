@@ -37,7 +37,10 @@ public sealed class OpenAIImageCall
     public int? Seed { get; set; }
 
     /// <summary>Provider options. The <c>openai</c> object is read.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement =>
+        Vercel.AI.Operations.OperationJson.ToElement(ProviderOptions);
 
     /// <summary>Source images for an edit.</summary>
     public IReadOnlyList<OpenAIImageFile>? Files { get; set; }
@@ -288,7 +291,9 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                     Size = options.Size,
                     AspectRatio = options.AspectRatio,
                     Seed = options.Seed,
-                    ProviderOptions = OpenAIProviderOptions(options.ProviderOptions),
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        OpenAIProviderOptions(options.ProviderOptions)
+                    ),
                     Files = options.Files?.Select(ToOpenAIFile).ToList(),
                     Mask = options.Mask == null ? null : ToOpenAIFile(options.Mask),
                     Headers = options.Headers,
@@ -517,7 +522,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                 .ConfigureAwait(false);
         }
 
-        var openai = OpenAIJson.OpenAIObject(call.ProviderOptions);
+        var openai = OpenAIJson.OpenAIObject(call.ProviderOptionsElement);
         ValidateRange(OpenAIJson.Int(openai, "frameCount"), "frameCount", 2, 64);
         ValidateRange(OpenAIJson.Int(openai, "frameDurationMs"), "frameDurationMs", 20, 2000);
         ValidateSafetyIdentifier(OpenAIJson.String(openai, "safetyIdentifier"));
@@ -602,7 +607,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         CancellationToken cancellationToken
     )
     {
-        var openai = OpenAIJson.OpenAIObject(call.ProviderOptions);
+        var openai = OpenAIJson.OpenAIObject(call.ProviderOptionsElement);
         ValidateSafetyIdentifier(OpenAIJson.String(openai, "safetyIdentifier"));
         var outputFormat = OpenAIJson.String(openai, "outputFormat");
         if (outputFormat == "gif")

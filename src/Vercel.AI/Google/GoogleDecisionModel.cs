@@ -200,12 +200,13 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             : new[] { "google" };
         var callOptions = default(JsonElement);
         string? optionsNamespace = null;
-        if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+        if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
             foreach (var name in namespaces)
             {
                 if (
-                    call.ProviderOptions.TryGetProperty(name, out var options) && IsPresent(options)
+                    call.ProviderOptionsElement.TryGetProperty(name, out var options)
+                    && IsPresent(options)
                 )
                 {
                     RequireObject(options, "providerOptions." + name);

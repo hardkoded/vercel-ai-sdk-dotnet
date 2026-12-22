@@ -580,7 +580,9 @@ public sealed class BuildGoogleSessionConfigTests
     {
         return new RealtimeModelV4SessionConfig
         {
-            ProviderOptions = JsonNode.Parse(providerOptions)!.AsObject(),
+            ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                JsonNode.Parse(providerOptions)!.AsObject()
+            ),
         };
     }
 }

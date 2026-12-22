@@ -92,7 +92,9 @@ internal static class AzureMaiTestSupport
             new TranscriptionStreamCall(
                 chunks,
                 new AudioFormat("audio/pcm", rate),
-                JsonSerializer.Deserialize<JsonElement>(providerOptions ?? "{}"),
+                OperationJson.ToDictionary(
+                    JsonSerializer.Deserialize<JsonElement>(providerOptions ?? "{}")
+                ),
                 new Dictionary<string, string?>(),
                 includeRawChunks,
                 cancellationToken

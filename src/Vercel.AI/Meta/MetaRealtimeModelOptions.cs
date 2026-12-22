@@ -187,7 +187,7 @@ internal static class MetaRealtimeSessionConfig
         AssertPcm("inputAudioFormat", config.InputAudioFormatType, config.InputAudioFormatRate);
         AssertPcm("outputAudioFormat", config.OutputAudioFormatType, config.OutputAudioFormatRate);
 
-        var options = MetaRealtimeModelOptions.Parse(config.ProviderOptions);
+        var options = MetaRealtimeModelOptions.Parse(config.ProviderOptionsNode);
         var turnDetection = BuildTurnDetection(config, options.CreateResponse);
 
         var input = new JsonObject { ["format"] = Format() };

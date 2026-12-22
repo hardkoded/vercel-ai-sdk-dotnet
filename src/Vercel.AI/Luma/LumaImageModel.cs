@@ -44,7 +44,10 @@ public sealed class LumaImageRequest
     /// Provider options. The <c>luma</c> object is read: <c>referenceType</c>, <c>images</c>,
     /// <c>pollIntervalMillis</c>, and <c>maxPollAttempts</c> configure the call, and other fields are sent in the body.
     /// </summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement =>
+        Vercel.AI.Operations.OperationJson.ToElement(ProviderOptions);
 
     /// <summary>Headers merged over the provider headers.</summary>
     public IDictionary<string, string>? Headers { get; set; }
@@ -162,7 +165,9 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
                     Seed = options.Seed,
                     Files = options.Files,
                     Mask = options.Mask,
-                    ProviderOptions = options.ProviderOptionsElement,
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        options.ProviderOptionsElement
+                    ),
                     Headers = options.Headers == null ? null : options.NonNullHeaders,
                 },
                 cancellationToken
@@ -196,7 +201,7 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
         }
 
         var luma =
-            request.ProviderOptions is { ValueKind: JsonValueKind.Object } bag
+            request.ProviderOptionsElement is { ValueKind: JsonValueKind.Object } bag
             && bag.TryGetProperty("luma", out var value)
             && value.ValueKind == JsonValueKind.Object
                 ? value

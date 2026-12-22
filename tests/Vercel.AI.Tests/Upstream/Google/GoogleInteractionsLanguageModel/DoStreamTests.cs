@@ -167,10 +167,7 @@ public sealed class DoStreamTests
             GoogleTestSupport.Function("refund", schema, null),
             new LanguageModelTool("escalate", "Escalate an issue", escalate.InputSchema)
             {
-                ProviderOptions = new GoogleInteractionsToolOptions
-                {
-                    OmitFromRequestTools = true,
-                }.ToProviderOptions(),
+                ProviderOptions = new GoogleInteractionsToolOptions { OmitFromRequestTools = true },
             },
         ];
         options.ProviderOptions = GoogleTestSupport.ProviderOptions(

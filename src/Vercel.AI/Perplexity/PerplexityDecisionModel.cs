@@ -133,7 +133,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
             throw new ArgumentNullException(nameof(call));
         }
 
-        var (mode, maxStaleness) = ParseProviderOptions(call.ProviderOptions);
+        var (mode, maxStaleness) = ParseProviderOptions(call.ProviderOptionsElement);
         if (call.Questions.Count == 0 || call.Questions.Count > MaxQuestions)
         {
             throw new InvalidArgumentException(
@@ -248,8 +248,11 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
             warnings.Add(new OperationWarning("unsupported", feature: "reasoning"));
         }
         if (
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty(PerplexityProvider.ProviderId, out var options)
+            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+            && call.ProviderOptionsElement.TryGetProperty(
+                PerplexityProvider.ProviderId,
+                out var options
+            )
             && options.ValueKind == JsonValueKind.Object
         )
         {

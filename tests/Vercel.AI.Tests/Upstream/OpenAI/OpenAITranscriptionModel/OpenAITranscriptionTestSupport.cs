@@ -66,7 +66,9 @@ internal static class OpenAITranscriptionTestSupport
         var call = new TranscriptionStreamCall(
             audio ?? Audio(),
             new AudioFormat("audio/pcm", 24000),
-            JsonSerializer.Deserialize<JsonElement>(providerOptions ?? "{}"),
+            OperationJson.ToDictionary(
+                JsonSerializer.Deserialize<JsonElement>(providerOptions ?? "{}")
+            ),
             headers ?? new Dictionary<string, string?>(),
             null,
             CancellationToken.None

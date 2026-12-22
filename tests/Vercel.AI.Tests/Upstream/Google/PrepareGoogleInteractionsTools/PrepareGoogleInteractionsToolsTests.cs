@@ -108,10 +108,7 @@ public sealed class PrepareGoogleInteractionsToolsTests
         var weather = FunctionTool();
         var escalate = new LanguageModelTool("escalate", weather.Description, weather.InputSchema)
         {
-            ProviderOptions = new GoogleInteractionsToolOptions
-            {
-                OmitFromRequestTools = true,
-            }.ToProviderOptions(),
+            ProviderOptions = new GoogleInteractionsToolOptions { OmitFromRequestTools = true },
         };
 
         var result = GoogleInteractionsTools.Prepare([weather, escalate]);

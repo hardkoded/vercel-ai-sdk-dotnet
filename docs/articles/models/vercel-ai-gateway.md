@@ -76,10 +76,10 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 ## Typed provider options
 
-`GatewayProviderOptions` sets the `gateway` options as typed members: `AllowFallbackFromFast`, `Byok`, `Caching`, `ExperimentalStreamingImageDecoding`, `DisallowPromptTraining`, `Headquarters`, `Has`, `IdempotencyKey`, `Models`, `Only`, `Order`, `ProviderTimeoutsByok`, `QuotaEntityId`, `ServiceTier`, `SessionAffinity`, `SessionId`, `Sort`, `Speed`, `Tags`, `User` and `ZeroDataRetention`. Assign it to `ProviderOptions` as it is:
+`GatewayProviderOptions` sets the `gateway` options as typed members: `AllowFallbackFromFast`, `Byok`, `Caching`, `ExperimentalStreamingImageDecoding`, `DisallowPromptTraining`, `Headquarters`, `Has`, `IdempotencyKey`, `Models`, `Only`, `Order`, `ProviderTimeoutsByok`, `QuotaEntityId`, `ServiceTier`, `SessionAffinity`, `SessionId`, `Sort`, `Speed`, `Tags`, `User` and `ZeroDataRetention`. `Caching`, `Sort`, `ServiceTier` and `Speed` are the enums `GatewayCaching`, `GatewaySort`, `GatewayServiceTier` and `GatewaySpeed`. Assign it to `ProviderOptions` as it is:
 
 ```cs
-ProviderOptions = new GatewayProviderOptions { Caching = "auto", SessionId = sessionId },
+ProviderOptions = new GatewayProviderOptions { Caching = GatewayCaching.Auto, SessionId = sessionId },
 ```
 
 Options for the provider that serves the request use that provider's typed options, such as `OpenAILanguageModelResponsesOptions` for `openai/...` models or `AnthropicLanguageModelOptions` for `anthropic/...` models.

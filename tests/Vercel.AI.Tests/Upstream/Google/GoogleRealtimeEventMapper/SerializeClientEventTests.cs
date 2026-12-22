@@ -107,11 +107,13 @@ public sealed class SerializeClientEventTests
                 {
                     InputAudioTranscription = new RealtimeModelV4AudioTranscription(),
                     OutputAudioTranscription = new RealtimeModelV4AudioTranscription(),
-                    ProviderOptions = System
-                        .Text.Json.Nodes.JsonNode.Parse(
-                            """{"google":{"translationConfig":{"targetLanguageCode":"pl","echoTargetLanguage":true}}}"""
-                        )!
-                        .AsObject(),
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        System
+                            .Text.Json.Nodes.JsonNode.Parse(
+                                """{"google":{"translationConfig":{"targetLanguageCode":"pl","echoTargetLanguage":true}}}"""
+                            )!
+                            .AsObject()
+                    ),
                 },
             },
             "gemini-3.5-live-translate-preview"

@@ -237,9 +237,11 @@ public sealed class McpToolApprovalResponsesTests
                     "execution-denied"
                 )
                 {
-                    OutputProviderOptions = JsonDocument
-                        .Parse("""{"openai":{"approvalId":"denied-approval"}}""")
-                        .RootElement.Clone(),
+                    OutputProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        JsonDocument
+                            .Parse("""{"openai":{"approvalId":"denied-approval"}}""")
+                            .RootElement.Clone()
+                    ),
                 },
             },
             store: true

@@ -79,7 +79,7 @@ public sealed class NameDimensionsTests
             Assert.Equal(3, call.Dimensions);
             Assert.Equal(
                 OperationJson.Serialize(providerOptions).GetRawText(),
-                call.ProviderOptions!.Value.GetRawText()
+                call.ProviderOptionsElement!.Value.GetRawText()
             );
         }
 

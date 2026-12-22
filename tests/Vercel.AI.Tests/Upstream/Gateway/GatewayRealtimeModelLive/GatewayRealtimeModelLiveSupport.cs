@@ -59,7 +59,12 @@ internal static class GatewayRealtimeModelLiveSupport
 
     /// <summary>Builds a session config whose provider options are the parsed JSON.</summary>
     internal static RealtimeModelV4SessionConfig WithProviderOptions(string json) =>
-        new() { ProviderOptions = JsonNode.Parse(json)!.AsObject() };
+        new()
+        {
+            ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                JsonNode.Parse(json)!.AsObject()
+            ),
+        };
 
     internal static string Message(string role, string type) =>
         "{\"type\":\"message\",\"role\":\""

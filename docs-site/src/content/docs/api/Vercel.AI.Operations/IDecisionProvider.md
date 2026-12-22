@@ -24,4 +24,4 @@ decision models through it. Maps to the optional `decisionModel` factory of a pr
 
 **Derived:** [AnthropicAwsProvider](/api/Vercel.AI.Anthropic/AnthropicAwsProvider/), [AnthropicProvider](/api/Vercel.AI.Anthropic/AnthropicProvider/), [CustomProvider](/api/Vercel.AI/CustomProvider/), [GatewayProvider](/api/Vercel.AI.Gateway/GatewayProvider/), [GoogleVertexAnthropicProvider](/api/Vercel.AI.Google/GoogleVertexAnthropicProvider/), [HeyGenProvider](/api/Vercel.AI.HeyGen/HeyGenProvider/), [LiquidProvider](/api/Vercel.AI.Liquid/LiquidProvider/), [PerplexityProvider](/api/Vercel.AI.Perplexity/PerplexityProvider/), [SubquadraticProvider](/api/Vercel.AI.Subquadratic/SubquadraticProvider/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L261)

@@ -34,11 +34,11 @@ public sealed class DoGenerateTests
                 ? new TranscriptionModelCall(
                     Convert.ToBase64String(AudioData),
                     "audio/mpeg",
-                    default,
+                    null,
                     headers,
                     default
                 )
-                : new TranscriptionModelCall(AudioData, "audio/mpeg", default, headers, default);
+                : new TranscriptionModelCall(AudioData, "audio/mpeg", null, headers, default);
 
         await Model(handler).DoGenerateAsync(call, CancellationToken.None);
 
@@ -338,7 +338,7 @@ public sealed class DoGenerateTests
                 new TranscriptionModelCall(
                     AudioData,
                     "audio/wav",
-                    options,
+                    OperationJson.ToDictionary(options),
                     new Dictionary<string, string>(),
                     default
                 ),

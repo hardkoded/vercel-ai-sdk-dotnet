@@ -118,7 +118,7 @@ internal static class ImageModelBridge
             Seed = call.Seed,
             Files = call.Files,
             Mask = call.Mask,
-            ProviderOptions = ToProviderOptions(call.ProviderOptions),
+            ProviderOptions = ToProviderOptions(call.ProviderOptionsElement),
             Headers = call.Headers.ToDictionary(pair => pair.Key, pair => (string?)pair.Value),
         };
     }

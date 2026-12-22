@@ -30,12 +30,12 @@ public sealed class MessageNamesTests
                 new OpenAIChatPromptMessage("user")
                 {
                     Parts = new[] { Text("Hello") },
-                    ProviderOptions = Named("alice"),
+                    ProviderOptions = OperationJson.ToDictionary(Named("alice")),
                 },
                 new OpenAIChatPromptMessage("assistant")
                 {
                     Parts = new[] { Text("Hi") },
-                    ProviderOptions = Named("bot"),
+                    ProviderOptions = OperationJson.ToDictionary(Named("bot")),
                 },
             }
         );
@@ -60,12 +60,12 @@ public sealed class MessageNamesTests
                 new OpenAIChatPromptMessage("user")
                 {
                     Parts = new[] { Text("Hello"), Text(" there") },
-                    ProviderOptions = Named("alice"),
+                    ProviderOptions = OperationJson.ToDictionary(Named("alice")),
                 },
                 new OpenAIChatPromptMessage("assistant")
                 {
                     ToolCalls = new[] { new GeneratedToolCall("call-1", "lookup", "{}") },
-                    ProviderOptions = Named("bot"),
+                    ProviderOptions = OperationJson.ToDictionary(Named("bot")),
                 },
             }
         );
@@ -91,14 +91,16 @@ public sealed class MessageNamesTests
                 new OpenAIChatPromptMessage("system")
                 {
                     Text = "Be helpful",
-                    ProviderOptions = OpenAITestSupport.Json(
-                        "{\"openai\":{\"name\":\"instructions\",\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}}"
+                    ProviderOptions = OperationJson.ToDictionary(
+                        OpenAITestSupport.Json(
+                            "{\"openai\":{\"name\":\"instructions\",\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}}"
+                        )
                     ),
                 },
                 new OpenAIChatPromptMessage("assistant")
                 {
                     Parts = new[] { Text("Hi", Breakpoint()) },
-                    ProviderOptions = Named("bot"),
+                    ProviderOptions = OperationJson.ToDictionary(Named("bot")),
                 },
             },
             systemMessageMode
@@ -125,7 +127,7 @@ public sealed class MessageNamesTests
                 new OpenAIChatPromptMessage("system")
                 {
                     Text = "Be helpful",
-                    ProviderOptions = Named("instructions"),
+                    ProviderOptions = OperationJson.ToDictionary(Named("instructions")),
                 },
             },
             "remove"
@@ -187,8 +189,8 @@ public sealed class MessageNamesTests
                     new OpenAIChatPromptMessage("user")
                     {
                         Parts = new[] { Text("Hello") },
-                        ProviderOptions = OpenAITestSupport.Json(
-                            "{\"openai\":{\"name\":" + name + "}}"
+                        ProviderOptions = OperationJson.ToDictionary(
+                            OpenAITestSupport.Json("{\"openai\":{\"name\":" + name + "}}")
                         ),
                     },
                 }
@@ -211,8 +213,8 @@ public sealed class MessageNamesTests
                 new OpenAIChatPromptMessage("user")
                 {
                     Parts = new[] { Text("Hello", Named("part-name")) },
-                    ProviderOptions = OpenAITestSupport.Json(
-                        "{\"other\":{\"name\":\"other-name\"}}"
+                    ProviderOptions = OperationJson.ToDictionary(
+                        OpenAITestSupport.Json("{\"other\":{\"name\":\"other-name\"}}")
                     ),
                 },
             }
@@ -227,7 +229,11 @@ public sealed class MessageNamesTests
 
     private static OpenAIChatPromptPart Text(string text, JsonElement? providerOptions = null)
     {
-        return new OpenAIChatPromptPart("text") { Text = text, ProviderOptions = providerOptions };
+        return new OpenAIChatPromptPart("text")
+        {
+            Text = text,
+            ProviderOptions = OperationJson.ToDictionary(providerOptions),
+        };
     }
 
     private static JsonElement Breakpoint()

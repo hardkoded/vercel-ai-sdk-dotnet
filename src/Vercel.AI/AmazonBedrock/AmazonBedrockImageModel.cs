@@ -85,7 +85,7 @@ public sealed class AmazonBedrockImageModel : IImageModel
         var (width, height) = ParseSize(call.Size);
         var files = call.Files;
         var hasFiles = files != null && files.Count > 0;
-        var options = AmazonBedrockImageModelOptions.Parse(call.ProviderOptions);
+        var options = AmazonBedrockImageModelOptions.Parse(call.ProviderOptionsElement);
         var prompt = call.Prompt;
         var hasPrompt = !string.IsNullOrEmpty(prompt);
 

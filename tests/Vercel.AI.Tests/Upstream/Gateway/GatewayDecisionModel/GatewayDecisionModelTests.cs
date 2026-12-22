@@ -257,7 +257,7 @@ public sealed class GatewayDecisionModelTests
             new DecisionModelCall(
                 P((IEnumerable<object?>)State(TestState)),
                 questions,
-                options.RootElement.Clone(),
+                OperationJson.ToDictionary(options.RootElement.Clone()),
                 new Dictionary<string, string>(),
                 CancellationToken.None
             )

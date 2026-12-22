@@ -23,7 +23,7 @@ The namespace of an [OpenAIToolOptions](/api/Vercel.AI.OpenAI/OpenAIToolOptions/
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L92)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The namespace description.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L98)
 
 <a id="Vercel_AI_OpenAI_OpenAIToolNamespace_Name_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIToolNamespace_Name"></a>
@@ -59,4 +59,4 @@ The namespace name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIToolOptions.cs#L95)

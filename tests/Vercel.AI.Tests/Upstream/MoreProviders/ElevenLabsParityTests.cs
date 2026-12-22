@@ -173,8 +173,10 @@ public sealed class ElevenLabsParityTests
         var request = new ElevenLabsSpeechRequest("Hello, world!")
         {
             Voice = "test-voice-id",
-            ProviderOptions = Options(
-                "{\"voiceSettings\":{\"stability\":0.5,\"similarityBoost\":0.75},\"seed\":123}"
+            ProviderOptions = OperationJson.ToDictionary(
+                Options(
+                    "{\"voiceSettings\":{\"stability\":0.5,\"similarityBoost\":0.75},\"seed\":123}"
+                )
             ),
         };
         await SpeechModel(handler).GenerateAsync(request, CancellationToken.None);

@@ -26,7 +26,7 @@ Provider options of the OpenAI Chat Completions API. Assign it to `ProviderOptio
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L554)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L557)
 
 ## Properties
 
@@ -45,7 +45,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L557)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L560)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_ForceReasoning_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_ForceReasoning"></a>
@@ -62,7 +62,7 @@ Forces treating the model as a reasoning model, for stealth reasoning models.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L614)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L617)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_LogitBias_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_LogitBias"></a>
@@ -79,7 +79,7 @@ Modifies the likelihood of tokens, keyed by token id, with a bias from -100 to 1
 
 **Value:** [IReadOnlyDictionary&lt;int, double&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L560)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L563)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_Logprobs_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_Logprobs"></a>
@@ -96,7 +96,7 @@ Whether the response includes token log probabilities. Use [TopLogprobs](#Vercel
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L563)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L566)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_MaxCompletionTokens_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_MaxCompletionTokens"></a>
@@ -113,7 +113,7 @@ The maximum number of completion tokens to generate. Useful for reasoning models
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L578)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L581)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_Metadata_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_Metadata"></a>
@@ -130,7 +130,7 @@ Metadata to associate with the request. Keys have at most 64 characters, values 
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L584)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L587)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_ParallelToolCalls_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_ParallelToolCalls"></a>
@@ -147,7 +147,7 @@ Whether to enable parallel function calling during tool use. The default is true
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L569)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L572)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_Prediction_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_Prediction"></a>
@@ -164,7 +164,7 @@ The predicted output, for prediction mode.
 
 **Value:** [OpenAIChatPrediction](/api/Vercel.AI.OpenAI/OpenAIChatPrediction/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L587)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L590)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_PromptCacheKey_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_PromptCacheKey"></a>
@@ -181,7 +181,7 @@ A cache key for prompt caching.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L599)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L602)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_PromptCacheOptions_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_PromptCacheOptions"></a>
@@ -198,7 +198,7 @@ Prompt cache behavior for GPT-5.6 and later models.
 
 **Value:** [OpenAIPromptCacheOptions](/api/Vercel.AI.OpenAI/OpenAIPromptCacheOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L602)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L605)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_PromptCacheRetention_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_PromptCacheRetention"></a>
@@ -215,7 +215,7 @@ The retention policy of the prompt cache.
 
 **Value:** `OpenAIPromptCacheRetention?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L605)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L608)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_ReasoningEffort_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_ReasoningEffort"></a>
@@ -232,7 +232,7 @@ The reasoning effort of reasoning models. The default is `medium`.
 
 **Value:** `OpenAIReasoningEffort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L575)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L578)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_SafetyIdentifier_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_SafetyIdentifier"></a>
@@ -249,7 +249,7 @@ A stable identifier that helps detect users who violate OpenAI's usage policies.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L608)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L611)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_ServiceTier_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_ServiceTier"></a>
@@ -266,7 +266,7 @@ The service tier of the request.
 
 **Value:** `OpenAIServiceTier?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L590)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L593)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_Store_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_Store"></a>
@@ -283,7 +283,7 @@ Whether to enable persistence in the Responses API.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L581)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L584)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_StrictJsonSchema_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_StrictJsonSchema"></a>
@@ -300,7 +300,7 @@ Whether to use strict JSON schema validation. The default is true.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L593)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L596)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_SystemMessageMode_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_SystemMessageMode"></a>
@@ -317,7 +317,7 @@ Overrides the system message mode of the model.
 
 **Value:** `OpenAISystemMessageMode?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L611)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L614)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_TextVerbosity_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_TextVerbosity"></a>
@@ -334,7 +334,7 @@ The verbosity of the responses.
 
 **Value:** `OpenAITextVerbosity?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L596)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L599)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_TopLogprobs_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_TopLogprobs"></a>
@@ -351,7 +351,7 @@ The number of most likely tokens to return log probabilities for. It takes prece
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L566)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L569)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_User_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelChatOptions_User"></a>
@@ -368,7 +368,7 @@ A unique identifier of your end-user, which helps OpenAI to detect abuse.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L572)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L575)
 
 ## Methods
 
@@ -400,4 +400,4 @@ Validates the options and builds the provider options entry under `providerOptio
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value OpenAI does not accept. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L621)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelOptions.cs#L624)

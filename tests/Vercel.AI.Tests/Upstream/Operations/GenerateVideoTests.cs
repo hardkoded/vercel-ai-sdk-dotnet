@@ -167,7 +167,7 @@ public sealed class GenerateVideoTests
         Assert.True(call.GenerateAudio);
         Assert.Equal(
             "cinematic",
-            call.ProviderOptions.GetProperty("p").GetProperty("style").GetString()
+            call.ProviderOptionsElement.GetProperty("p").GetProperty("style").GetString()
         );
         Assert.Equal("1", call.Headers["x-test"]);
         Assert.Equal(AiSdkVersion.UserAgent, call.Headers["user-agent"]);

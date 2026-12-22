@@ -82,7 +82,7 @@ public sealed class XaiBatch : BatchResultsApiBase
             );
         }
 
-        var expiresAfter = InputFileExpiresAfter(call.ProviderOptions);
+        var expiresAfter = InputFileExpiresAfter(call.ProviderOptionsElement);
         var file = new StringBuilder();
         foreach (var request in requests)
         {

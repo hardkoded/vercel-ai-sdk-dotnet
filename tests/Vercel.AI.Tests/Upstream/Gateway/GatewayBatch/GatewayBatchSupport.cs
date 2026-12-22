@@ -91,7 +91,7 @@ internal static class GatewayBatchSupport
     ) =>
         new(
             batchId,
-            providerOptions is null ? null : Parse(providerOptions),
+            OperationJson.ToDictionary(providerOptions is null ? null : Parse(providerOptions)),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             webhookUrl: webhookUrl,

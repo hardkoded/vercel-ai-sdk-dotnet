@@ -198,7 +198,10 @@ public sealed class RealtimeModelV4SessionConfig
     public IReadOnlyList<RealtimeModelV4ToolDefinition>? Tools { get; set; }
 
     /// <summary>Provider-specific options.</summary>
-    public JsonObject? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonObject? ProviderOptionsNode =>
+        Vercel.AI.Operations.OperationJson.ToNode(ProviderOptions);
 }
 
 /// <summary>
@@ -306,5 +309,8 @@ public sealed class RealtimeModelV4ClientEvent
     public RealtimeModelV4ResponseOptions? Options { get; set; }
 
     /// <summary>Provider options for <c>context-append</c>.</summary>
-    public JsonObject? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonObject? ProviderOptionsNode =>
+        Vercel.AI.Operations.OperationJson.ToNode(ProviderOptions);
 }

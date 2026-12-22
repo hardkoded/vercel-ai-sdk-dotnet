@@ -311,7 +311,7 @@ public sealed class BlackForestLabsImageModel : IImageModel
         }
 
         var sizeParts = size?.Split('x') ?? Array.Empty<string>();
-        var rawOptions = RawOptions(call.ProviderOptions);
+        var rawOptions = RawOptions(call.ProviderOptionsElement);
         if (acceptsDimensions && size != null)
         {
             var widthFromSize = ParseNumber(sizeParts.Length > 0 ? sizeParts[0] : null);

@@ -31,10 +31,11 @@ public sealed class GoogleVideoMetadata
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? Fps { get; set; }
 
-    /// <summary><c>FRAMES</c>, <c>AUDIO</c>, and <c>TRANSCRIPT</c>.</summary>
+    /// <summary>The layers to include.</summary>
     [JsonPropertyName("contentLayers")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IReadOnlyList<string>? ContentLayers { get; set; }
+    [JsonConverter(typeof(GoogleUpperSnakeListConverter<GoogleVideoContentLayer>))]
+    public IReadOnlyList<GoogleVideoContentLayer>? ContentLayers { get; set; }
 }
 
 /// <summary>Settings for converting a prompt into Gemini <c>contents</c>.</summary>

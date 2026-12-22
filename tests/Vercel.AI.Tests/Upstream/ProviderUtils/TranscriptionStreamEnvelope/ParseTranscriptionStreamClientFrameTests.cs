@@ -45,7 +45,7 @@ public sealed class ParseTranscriptionStreamClientFrameTests
         Assert.Equal(16000, result.Frame.InputAudioFormat.Rate);
         Assert.Equal(
             """{"openai":{"language":"en"}}""",
-            result.Frame.ProviderOptions!.Value.GetRawText()
+            result.Frame.ProviderOptionsElement!.Value.GetRawText()
         );
         Assert.True(result.Frame.IncludeRawChunks);
     }

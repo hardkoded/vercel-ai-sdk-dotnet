@@ -185,4 +185,4 @@ ProviderOptions = new GoogleLanguageModelInteractionsOptions
 },
 ```
 
-To continue an interaction, set `PreviousInteractionId`. To edit an image under a mask, put `new GoogleInteractionsFileOptions { ReferenceType = GoogleInteractionsReferenceType.BaseImage }` (and `Mask`) on the file parts, or `new GoogleFilePartOptions { ImageMetadata = new GoogleImageMetadata { ReferenceType = "BASE_IMAGE" } }` on a Gemini call.
+To continue an interaction, set `PreviousInteractionId`. To edit an image under a mask, put `new GoogleInteractionsFileOptions { ReferenceType = GoogleInteractionsReferenceType.BaseImage }` (and `Mask`) on the file parts, or `new GoogleFilePartOptions { ImageMetadata = new GoogleImageMetadata { ReferenceType = GoogleImageReferenceType.BaseImage } }` on a Gemini call.

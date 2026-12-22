@@ -119,8 +119,8 @@ public sealed class DoGenerateWithFluxTtsTests
             {
                 Voice = "haley",
                 Speed = 1.25,
-                ProviderOptions = Options(
-                    "{\"expressivity\":-1,\"encoding\":\"mp3\",\"bitRate\":24000}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    Options("{\"expressivity\":-1,\"encoding\":\"mp3\",\"bitRate\":24000}")
                 ),
             },
             CancellationToken.None
@@ -164,8 +164,8 @@ public sealed class DoGenerateWithFluxTtsTests
                 new DeepgramSpeechRequest("Hello there.")
                 {
                     Voice = "helena",
-                    ProviderOptions = Options(
-                        "{\"expressivity\":1,\"encoding\":\"mp3\",\"bitRate\":24000}"
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        Options("{\"expressivity\":1,\"encoding\":\"mp3\",\"bitRate\":24000}")
                     ),
                 },
                 CancellationToken.None

@@ -34,6 +34,8 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 ## Provider options
 
+For image calls, assign `BlackForestLabsImageModelOptions` to `ProviderOptions`. The model validates its values, because the accepted ranges differ per model. It has `Resolution` (`BlackForestLabsImageResolution`), `Mode`, `Version`, `OutputFormat`, `Width`, `Height`, `Steps`, `Guidance`, `Grounding`, `SafetyTolerance`, `PromptUpsampling`, `Raw`, `ImagePrompt`, `ImagePromptStrength`, `WebhookUrl`, `WebhookSecret`, `PollIntervalMillis` and `PollTimeoutMillis`.
+
 Assign `BlackForestLabsVideoModelOptions` to `ProviderOptions` as it is. It throws `InvalidArgumentException` for a value Black Forest Labs does not accept. It has `Resolution` (`BlackForestLabsVideoResolution`), `AspectRatio` (`BlackForestLabsVideoAspectRatio`), `Keyframes` (`BlackForestLabsVideoKeyframe`, plain or timed), `SafetyTolerance`, `Draft`, `DraftCache`, `Version` and `Mode` (`BlackForestLabsVideoMode`):
 
 ```cs

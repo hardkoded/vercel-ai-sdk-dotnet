@@ -54,7 +54,7 @@ public sealed class AllowedToolsProviderOptionTests
     public void Should_emit_allowed_tools_with_required_mode()
     {
         var result = Prepare(
-            Allowed("required", new[] { "get_weather", "get_time" }),
+            Allowed(OpenAIResponsesAllowedToolsMode.Required, new[] { "get_weather", "get_time" }),
             null,
             WeatherTool(),
             TimeTool()

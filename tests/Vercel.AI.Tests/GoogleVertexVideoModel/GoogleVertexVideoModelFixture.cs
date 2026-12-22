@@ -148,7 +148,7 @@ internal static class GoogleVertexVideoModelFixture
             null,
             null,
             null,
-            JsonDocument.Parse(providerOptions).RootElement.Clone(),
+            OperationJson.ToDictionary(JsonDocument.Parse(providerOptions).RootElement.Clone()),
             new Dictionary<string, string>(),
             CancellationToken.None
         );
@@ -169,7 +169,7 @@ internal static class GoogleVertexVideoModelFixture
             null,
             null,
             null,
-            JsonDocument.Parse("{}").RootElement.Clone(),
+            OperationJson.ToDictionary(JsonDocument.Parse("{}").RootElement.Clone()),
             new Dictionary<string, string>(),
             CancellationToken.None,
             operation: JsonDocument.Parse(operationJson).RootElement.Clone()

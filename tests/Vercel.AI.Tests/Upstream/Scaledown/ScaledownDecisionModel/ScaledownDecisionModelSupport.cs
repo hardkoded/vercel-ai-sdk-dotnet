@@ -134,7 +134,7 @@ internal static class ScaledownDecisionModelSupport
         return new DecisionModelCall(
             state ?? DefaultState,
             questions ?? Questions(),
-            document.RootElement.Clone(),
+            OperationJson.ToDictionary(document.RootElement.Clone()),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             maxOutputTokens,

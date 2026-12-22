@@ -126,7 +126,7 @@ public sealed class MiniMaxImageModel : IImageModel
             );
         }
 
-        var minimax = MiniMaxOptions(call.ProviderOptions);
+        var minimax = MiniMaxOptions(call.ProviderOptionsElement);
         var area = ReadString(minimax, "area", MiniMaxImageModelOptions.MiniMaxImageAreas);
         var outputFormat = ReadString(
             minimax,

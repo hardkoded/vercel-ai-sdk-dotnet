@@ -533,7 +533,7 @@ public sealed class HeyGenVideoModelTests
             null,
             null,
             null,
-            OperationJson_Parse("{}"),
+            OperationJson.ToDictionary(OperationJson_Parse("{}")),
             new Dictionary<string, string>(),
             CancellationToken.None,
             operation: started.Operation

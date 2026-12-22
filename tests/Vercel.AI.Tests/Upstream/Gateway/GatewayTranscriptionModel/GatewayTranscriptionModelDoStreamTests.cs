@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Gateway;
 using Vercel.AI.Operations;
@@ -654,7 +655,7 @@ public sealed class GatewayTranscriptionModelDoStreamTests
                 new TranscriptionStreamCall(
                     audio,
                     new AudioFormat("audio/pcm", 16000),
-                    default,
+                    null,
                     new Dictionary<string, string?>(),
                     null,
                     CancellationToken.None

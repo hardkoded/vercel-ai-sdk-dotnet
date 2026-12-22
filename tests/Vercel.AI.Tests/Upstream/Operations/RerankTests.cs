@@ -407,7 +407,7 @@ public sealed class RerankTests
         Assert.Equal("find", seen.Query);
         Assert.Equal((int?)1, seen.TopN);
         Assert.Equal("1", seen.Headers!["X-Test"]);
-        Assert.True(seen.ProviderOptions!.Value.GetProperty("p").GetBoolean());
+        Assert.True(seen.ProviderOptionsElement!.Value.GetProperty("p").GetBoolean());
     }
 
     [Fact]

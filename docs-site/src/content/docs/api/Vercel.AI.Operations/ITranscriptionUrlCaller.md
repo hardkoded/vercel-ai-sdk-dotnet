@@ -25,4 +25,4 @@ interface because `netstandard2.0` has no default interface members.
 
 **Derived:** [GroqTranscriptionModel](/api/Vercel.AI.Groq/GroqTranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L305)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L315)

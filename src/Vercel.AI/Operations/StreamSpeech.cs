@@ -33,11 +33,16 @@ public sealed class SpeechAudioFormat
 public sealed class SpeechTextPart
 {
     /// <summary>Creates a text part.</summary>
-    public SpeechTextPart(string text, string? voice = null, JsonElement? providerOptions = null)
+    public SpeechTextPart(
+        string text,
+        string? voice = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
+    )
     {
         Text = text ?? string.Empty;
         Voice = voice;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
     }
 
     /// <summary>The text to synthesize. Parts may split anywhere, including mid-word.</summary>
@@ -50,7 +55,9 @@ public sealed class SpeechTextPart
     public string? Voice { get; }
 
     /// <summary>Additional provider-specific options for this part, keyed by provider name.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 
     /// <summary>Wraps a plain string as a text part.</summary>
     public static implicit operator SpeechTextPart(string text)
@@ -218,7 +225,7 @@ public sealed class SpeechModelStreamCall
         string? instructions,
         double? speed,
         string? language,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string> headers,
         bool? includeRawChunks,
         CancellationToken cancellationToken,
@@ -232,6 +239,7 @@ public sealed class SpeechModelStreamCall
         Speed = speed;
         Language = language;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         Headers = headers;
         IncludeRawChunks = includeRawChunks;
         CancellationToken = cancellationToken;
@@ -260,7 +268,9 @@ public sealed class SpeechModelStreamCall
     public string? Language { get; }
 
     /// <summary>Provider options. Empty object when omitted.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>Headers including the user-agent suffix.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
@@ -601,7 +611,7 @@ public sealed class StreamSpeechResult
                 request.Instructions,
                 request.Speed,
                 request.Language,
-                providerOptions,
+                OperationJson.ToDictionary(providerOptions),
                 headers,
                 request.IncludeRawChunks,
                 token,

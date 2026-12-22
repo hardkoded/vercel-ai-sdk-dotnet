@@ -29,13 +29,13 @@ Maps to `SpeechTextPart` and `SpeechModelV4StreamTextPart`.
 ## Constructors
 
 <a id="Vercel_AI_Operations_SpeechTextPart__ctor_"></a>
-<a id="Vercel_AI_Operations_SpeechTextPart__ctor_System_String_System_String_System_Nullable_System_Text_Json_JsonElement__"></a>
+<a id="Vercel_AI_Operations_SpeechTextPart__ctor_System_String_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__"></a>
 
-### SpeechTextPart(string, string?, JsonElement?)
+### `SpeechTextPart(string, string?, IReadOnlyDictionary<string, JsonElement>?)`
 
 
 ```csharp
-public SpeechTextPart(string text, string? voice = null, JsonElement? providerOptions = null)
+public SpeechTextPart(string text, string? voice = null, IReadOnlyDictionary<string, JsonElement>? providerOptions = null)
 ```
 
 
@@ -47,7 +47,7 @@ Creates a text part.
 | --- | --- | --- |
 | `text` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `voice` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `providerOptions` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L36)
 
@@ -60,15 +60,15 @@ Creates a text part.
 
 
 ```csharp
-public JsonElement? ProviderOptions { get; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
 ```
 
 
 Additional provider-specific options for this part, keyed by provider name.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L58)
 
 <a id="Vercel_AI_Operations_SpeechTextPart_Text_"></a>
 <a id="Vercel_AI_Operations_SpeechTextPart_Text"></a>
@@ -85,7 +85,7 @@ The text to synthesize. Parts may split anywhere, including mid-word.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L49)
 
 <a id="Vercel_AI_Operations_SpeechTextPart_Voice_"></a>
 <a id="Vercel_AI_Operations_SpeechTextPart_Voice"></a>
@@ -103,7 +103,7 @@ Single-voice providers fail the stream when it differs from the voice of the cal
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L55)
 
 ## Operators
 
@@ -128,4 +128,4 @@ Wraps a plain string as a text part.
 
 **Returns:** [SpeechTextPart](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L63)

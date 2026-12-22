@@ -60,3 +60,21 @@ Headers merged over the provider headers for this call.
 **Value:** [IDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/RevAI/RevAIProvider.cs#L84)
+
+<a id="Vercel_AI_RevAI_RevAITranscriptionRequest_PollTimeoutMs_"></a>
+<a id="Vercel_AI_RevAI_RevAITranscriptionRequest_PollTimeoutMs"></a>
+
+### PollTimeoutMs
+
+
+```csharp
+public int? PollTimeoutMs { get; set; }
+```
+
+
+Polling timeout in milliseconds after submission. Must be a positive integer. Defaults to 60000.
+The elapsed time is checked before each poll; an in-flight request can finish after the limit.
+
+**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/RevAI/RevAIProvider.cs#L93)

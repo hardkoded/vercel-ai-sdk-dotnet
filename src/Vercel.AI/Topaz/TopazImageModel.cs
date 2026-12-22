@@ -243,7 +243,7 @@ public sealed class TopazImageModel : IImageModel
         call = call ?? throw new ArgumentNullException(nameof(call));
         var warnings = new List<OperationWarning>();
         AddUnsupportedWarnings(call, warnings);
-        var options = TopazImageModelOptions.Parse(call.ProviderOptions);
+        var options = TopazImageModelOptions.Parse(call.ProviderOptionsElement);
         OnProviderOptionsParsed?.Invoke();
 
         var timestamp = _clock();

@@ -69,9 +69,11 @@ internal static class RegisteredAdditionalTools
                 .RootElement.Clone()
         )
         {
-            ProviderOptions = JsonDocument
-                .Parse(new JsonObject { ["openai"] = openai }.ToJsonString())
-                .RootElement.Clone(),
+            ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                JsonDocument
+                    .Parse(new JsonObject { ["openai"] = openai }.ToJsonString())
+                    .RootElement.Clone()
+            ),
         };
     }
 

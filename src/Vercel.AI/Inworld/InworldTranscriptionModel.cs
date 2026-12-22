@@ -88,7 +88,7 @@ public sealed class InworldTranscriptionModel : ITranscriptionModel, ITranscript
         var call = new TranscriptionModelCall(
             audio.Data,
             audio.MediaType,
-            JsonValues.EmptyObject(),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -191,7 +191,7 @@ public sealed class InworldTranscriptionModel : ITranscriptionModel, ITranscript
     private JsonObject GetArgs(TranscriptionModelCall call)
     {
         var inworld = ParseInworldOptions(
-            call.ProviderOptions,
+            call.ProviderOptionsElement,
             InworldTranscriptionModelOptions.InworldTranscriptionModelOptionsShape()
         );
 

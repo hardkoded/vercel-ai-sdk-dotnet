@@ -23,7 +23,7 @@ Options for `CancellationToken)`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L350)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L356)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Speaking instructions.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L368)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L374)
 
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_Language_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_Language"></a>
@@ -59,7 +59,7 @@ Language code or `auto`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L374)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L380)
 
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_Model_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_Model"></a>
@@ -76,7 +76,7 @@ Speech model. Takes precedence over [ModelId](#Vercel_AI_Operations_GenerateSpee
 
 **Value:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L353)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L359)
 
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_ModelId_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_ModelId"></a>
@@ -93,7 +93,7 @@ Model id resolved through the default provider, or Gateway when none is set. Use
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L356)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L362)
 
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_OutputFormat_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_OutputFormat"></a>
@@ -110,7 +110,7 @@ Output format such as `mp3` or `pcm`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L365)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L371)
 
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_Speed_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_Speed"></a>
@@ -127,7 +127,7 @@ Playback speed.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L371)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L377)
 
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_Telemetry_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_Telemetry"></a>
@@ -144,7 +144,7 @@ Telemetry callbacks.
 
 **Value:** [TelemetryOptions](/api/Vercel.AI/TelemetryOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L377)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L383)
 
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_Text_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_Text"></a>
@@ -161,7 +161,7 @@ Text to speak.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L359)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L365)
 
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_Voice_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechRequest_Voice"></a>
@@ -178,4 +178,4 @@ Voice id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L362)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L368)

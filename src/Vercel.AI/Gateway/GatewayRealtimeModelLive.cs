@@ -292,7 +292,7 @@ public sealed class GatewayRealtimeModelLive
                 };
                 break;
             case "context-append":
-                ValidateContextOptions(@event.ProviderOptions);
+                ValidateContextOptions(@event.ProviderOptionsNode);
                 result = new JsonObject
                 {
                     ["type"] = "context-append",
@@ -301,7 +301,7 @@ public sealed class GatewayRealtimeModelLive
                 };
                 if (@event.ProviderOptions is not null)
                 {
-                    result["providerOptions"] = @event.ProviderOptions.DeepClone();
+                    result["providerOptions"] = @event.ProviderOptionsNode;
                 }
 
                 break;
@@ -389,7 +389,7 @@ public sealed class GatewayRealtimeModelLive
             }
         }
 
-        ValidateSessionProviderOptions(config.ProviderOptions);
+        ValidateSessionProviderOptions(config.ProviderOptionsNode);
 
         var hasInput =
             config.InputAudioFormatType is not null || config.InputAudioFormatRate is not null;
@@ -477,7 +477,7 @@ public sealed class GatewayRealtimeModelLive
 
         if (config.ProviderOptions is not null)
         {
-            result["providerOptions"] = RemoveUndefined(config.ProviderOptions);
+            result["providerOptions"] = RemoveUndefined(config.ProviderOptionsNode!);
         }
 
         return result;

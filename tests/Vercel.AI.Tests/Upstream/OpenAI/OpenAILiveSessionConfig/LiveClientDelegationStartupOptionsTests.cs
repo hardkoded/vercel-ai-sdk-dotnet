@@ -24,7 +24,9 @@ public sealed class LiveClientDelegationStartupOptionsTests
     {
         return new RealtimeModelV4SessionConfig
         {
-            ProviderOptions = new JsonObject { ["openai"] = JsonNode.Parse(openaiJson) },
+            ProviderOptions = OperationJson.ToDictionary(
+                new JsonObject { ["openai"] = JsonNode.Parse(openaiJson) }
+            ),
         };
     }
 
@@ -189,10 +191,11 @@ public sealed class LiveClientDelegationStartupOptionsTests
         {
             var node = (JsonObject)JsonNode.Parse(configJson)!;
             config.Instructions = node["instructions"]?.GetValue<string>();
-            config.ProviderOptions =
+            config.ProviderOptions = OperationJson.ToDictionary(
                 node["openai"] == null
                     ? null
-                    : new JsonObject { ["openai"] = node["openai"]!.DeepClone() };
+                    : new JsonObject { ["openai"] = node["openai"]!.DeepClone() }
+            );
         }
 
         var sends = 0;
@@ -233,10 +236,9 @@ public sealed class LiveClientDelegationStartupOptionsTests
                 {
                     Content = "context",
                     DelegationId = null,
-                    ProviderOptions = new JsonObject
-                    {
-                        ["openai"] = new JsonObject { ["channel"] = "invalid" },
-                    },
+                    ProviderOptions = OperationJson.ToDictionary(
+                        new JsonObject { ["openai"] = new JsonObject { ["channel"] = "invalid" } }
+                    ),
                 }
             )
         );

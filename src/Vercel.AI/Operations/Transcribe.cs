@@ -30,7 +30,7 @@ public sealed class TranscriptionModelCall
     public TranscriptionModelCall(
         byte[] audio,
         string mediaType,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string> headers,
         CancellationToken cancellationToken
     )
@@ -38,6 +38,7 @@ public sealed class TranscriptionModelCall
         Audio = audio ?? Array.Empty<byte>();
         MediaType = mediaType;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         Headers = headers;
         CancellationToken = cancellationToken;
     }
@@ -46,7 +47,7 @@ public sealed class TranscriptionModelCall
     public TranscriptionModelCall(
         string audioBase64,
         string mediaType,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string> headers,
         CancellationToken cancellationToken
     )
@@ -54,6 +55,7 @@ public sealed class TranscriptionModelCall
         AudioBase64 = audioBase64 ?? throw new ArgumentNullException(nameof(audioBase64));
         MediaType = mediaType;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         Headers = headers;
         CancellationToken = cancellationToken;
     }
@@ -83,7 +85,9 @@ public sealed class TranscriptionModelCall
     public IReadOnlyList<string>? TimestampGranularities { get; init; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>Headers including the user-agent suffix.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
@@ -98,13 +102,14 @@ public sealed class TranscriptionModelUrlCall
     /// <summary>Creates a call.</summary>
     public TranscriptionModelUrlCall(
         Uri audio,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string> headers,
         CancellationToken cancellationToken
     )
     {
         Audio = audio ?? throw new ArgumentNullException(nameof(audio));
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         Headers = headers;
         CancellationToken = cancellationToken;
     }
@@ -116,7 +121,9 @@ public sealed class TranscriptionModelUrlCall
     public IReadOnlyList<string>? TimestampGranularities { get; init; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>Headers including the user-agent suffix. They are for the provider API and are not forwarded to the audio host.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
@@ -187,7 +194,7 @@ public sealed class TranscriptionStreamCall
     public TranscriptionStreamCall(
         AudioChunkStream audio,
         AudioFormat inputAudioFormat,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string?> headers,
         bool? includeRawChunks,
         CancellationToken cancellationToken
@@ -206,7 +213,7 @@ public sealed class TranscriptionStreamCall
     public TranscriptionStreamCall(
         AudioChunkStream audio,
         AudioFormat inputAudioFormat,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string?> headers,
         bool? includeRawChunks,
         CancellationToken cancellationToken,
@@ -216,6 +223,7 @@ public sealed class TranscriptionStreamCall
         Audio = audio;
         InputAudioFormat = inputAudioFormat;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         Headers = headers;
         IncludeRawChunks = includeRawChunks;
         CancellationToken = cancellationToken;
@@ -229,7 +237,9 @@ public sealed class TranscriptionStreamCall
     public AudioFormat InputAudioFormat { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>Headers including the user-agent suffix.</summary>
     public IReadOnlyDictionary<string, string?> Headers { get; }
@@ -396,7 +406,7 @@ public sealed class TranscriptionStartEvent : IOperationStartEvent
         TranscriptionAudioInfo audio,
         int? maxRetries,
         IReadOnlyDictionary<string, string>? headers,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyList<string>? timestampGranularities,
         AudioFormat? inputAudioFormat = null,
         bool? recordInputs = null,
@@ -412,6 +422,7 @@ public sealed class TranscriptionStartEvent : IOperationStartEvent
         MaxRetries = maxRetries;
         Headers = headers;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         TimestampGranularities = timestampGranularities;
         RecordInputs = recordInputs;
         RecordOutputs = recordOutputs;
@@ -443,7 +454,9 @@ public sealed class TranscriptionStartEvent : IOperationStartEvent
     public IReadOnlyDictionary<string, string>? Headers { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>Requested shared timing granularities, when specified.</summary>
     public IReadOnlyList<string>? TimestampGranularities { get; }
@@ -569,7 +582,7 @@ public sealed class StreamTranscriptionStartEvent
         AudioFormat? inputAudioFormat,
         int? maxRetries,
         IReadOnlyDictionary<string, string>? headers,
-        JsonElement providerOptions
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
     )
     {
         CallId = callId;
@@ -580,6 +593,7 @@ public sealed class StreamTranscriptionStartEvent
         MaxRetries = maxRetries;
         Headers = headers;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
     }
 
     /// <summary>Unique identifier for this call.</summary>
@@ -607,7 +621,9 @@ public sealed class StreamTranscriptionStartEvent
     public IReadOnlyDictionary<string, string>? Headers { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>Copied from <see cref="TelemetryOptions.RecordInputs"/>. Set only on events sent to telemetry integrations.</summary>
     public bool? RecordInputs { get; init; }
@@ -963,7 +979,7 @@ public sealed class StreamTranscribeResult
                 request.InputAudioFormat,
                 null,
                 request.Headers,
-                providerOptions
+                OperationJson.ToDictionary(providerOptions)
             );
             await _telemetry
                 .RunInTracingChannelSpan("streamTranscribe", startEvent, async () =>
@@ -978,7 +994,7 @@ public sealed class StreamTranscribeResult
                             new TranscriptionStreamCall(
                                 countedAudio,
                                 request.InputAudioFormat,
-                                providerOptions,
+                                OperationJson.ToDictionary(providerOptions),
                                 (IReadOnlyDictionary<string, string?>)headers,
                                 request.IncludeRawChunks,
                                 cancellationToken,
@@ -1285,7 +1301,7 @@ public static class Transcribe
                 new TranscriptionAudioInfo(byteLength, startMediaType),
                 maxRetries,
                 request.Headers,
-                providerOptions,
+                OperationJson.ToDictionary(providerOptions),
                 request.TimestampGranularities
             );
         }
@@ -1362,7 +1378,7 @@ public static class Transcribe
                                 .DoGenerateFromUrlAsync(
                                     new TranscriptionModelUrlCall(
                                         nativeUrl,
-                                        providerOptions,
+                                        OperationJson.ToDictionary(providerOptions),
                                         headers,
                                         ct
                                     )
@@ -1407,7 +1423,7 @@ public static class Transcribe
                                 new TranscriptionModelCall(
                                     audio,
                                     mediaType,
-                                    providerOptions,
+                                    OperationJson.ToDictionary(providerOptions),
                                     headers,
                                     ct
                                 )

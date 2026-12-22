@@ -74,7 +74,7 @@ internal static class PerplexityTestSupport
         return new EmbeddingModelCall(
             TestValues,
             headers ?? new Dictionary<string, string>(),
-            document.RootElement.Clone(),
+            OperationJson.ToDictionary(document.RootElement.Clone()),
             CancellationToken.None
         );
     }

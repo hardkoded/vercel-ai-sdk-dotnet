@@ -92,7 +92,9 @@ internal sealed class SpeechStreamHarness
                 instructions,
                 speed,
                 language,
-                JsonDocument.Parse(providerOptions ?? "{}").RootElement.Clone(),
+                OperationJson.ToDictionary(
+                    JsonDocument.Parse(providerOptions ?? "{}").RootElement.Clone()
+                ),
                 new Dictionary<string, string>(),
                 includeRawChunks,
                 abortSignal,

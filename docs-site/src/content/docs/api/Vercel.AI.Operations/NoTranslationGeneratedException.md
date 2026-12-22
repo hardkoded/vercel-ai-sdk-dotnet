@@ -25,7 +25,7 @@ No translation text or audio was produced.
 
 **Implements:** [ISerializable](https://learn.microsoft.com/dotnet/api/system.runtime.serialization.iserializable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L365)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L366)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates the exception.
 | `response` | [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/) | Provider response included with the failure. |
 | `cause` | [Exception](https://learn.microsoft.com/dotnet/api/system.exception) | The provider error reported in the stream before it ended without a translation, if any. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L370)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L371)
 
 ## Properties
 
@@ -68,4 +68,4 @@ Provider response included with the failure.
 
 **Value:** [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L377)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L378)

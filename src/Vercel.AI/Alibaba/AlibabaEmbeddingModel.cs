@@ -80,9 +80,11 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                 new EmbeddingModelCall(
                     values,
                     ProviderExchange.ToRequestHeaders(headers) ?? new Dictionary<string, string>(),
-                    providerOptions == null
-                        ? null
-                        : JsonSerializer.SerializeToElement(providerOptions),
+                    OperationJson.ToDictionary(
+                        providerOptions == null
+                            ? null
+                            : JsonSerializer.SerializeToElement(providerOptions)
+                    ),
                     cancellationToken,
                     dimensions
                 ),
@@ -130,7 +132,7 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             );
         }
 
-        var alibabaOptions = AlibabaEmbeddingModelOptions.Parse(call.ProviderOptions);
+        var alibabaOptions = AlibabaEmbeddingModelOptions.Parse(call.ProviderOptionsElement);
 
         if (alibabaOptions?.OutputType == AlibabaEmbeddingOutputType.Sparse)
         {

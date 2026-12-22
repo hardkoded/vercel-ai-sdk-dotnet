@@ -127,8 +127,8 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
         var timestamp = (_config.CurrentDate?.Invoke() ?? DateTimeOffset.UtcNow).UtcDateTime;
         bool? echoTargetLanguage = null;
         if (
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty("google", out var google)
+            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+            && call.ProviderOptionsElement.TryGetProperty("google", out var google)
             && google.ValueKind == JsonValueKind.Object
             && google.TryGetProperty("echoTargetLanguage", out var echo)
             && echo.ValueKind != JsonValueKind.Null

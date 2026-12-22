@@ -51,9 +51,9 @@ try
                     {
                         Content = "Greet the caller now, then listen.",
                         DelegationId = null,
-                        ProviderOptions = new JsonObject
+                        ProviderOptions = new SharedProviderOptions
                         {
-                            ["openai"] = new JsonObject { ["channel"] = "instructions" },
+                            { "openai", new { channel = "instructions" } },
                         },
                     }
                 );

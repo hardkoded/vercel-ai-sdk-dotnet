@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Gateway;
 using Vercel.AI.Operations;
 
@@ -804,7 +805,7 @@ public sealed class GatewayProviderTests
                 null,
                 null,
                 null,
-                default,
+                null,
                 new Dictionary<string, string>(),
                 CancellationToken.None,
                 null,
@@ -893,7 +894,7 @@ public sealed class GatewayProviderTests
                 null,
                 null,
                 null,
-                default,
+                null,
                 new Dictionary<string, string>(),
                 CancellationToken.None,
                 null,

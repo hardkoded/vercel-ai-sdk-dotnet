@@ -206,7 +206,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         double? expiresAfter;
         try
         {
-            (purpose, expiresAfter) = ParseOptions(call.ProviderOptions);
+            (purpose, expiresAfter) = ParseOptions(call.ProviderOptionsElement);
         }
         catch (ArgumentException error)
         {

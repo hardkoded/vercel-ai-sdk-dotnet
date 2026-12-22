@@ -214,7 +214,7 @@ public sealed class ExtractionModelCall
     public ExtractionModelCall(
         IReadOnlyList<DecisionModelStatePart> state,
         IReadOnlyDictionary<string, ExtractionField> fields,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string> headers,
         CancellationToken cancellationToken,
         string? referenceDate = null,
@@ -225,6 +225,7 @@ public sealed class ExtractionModelCall
         State = state;
         Fields = fields;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         Headers = headers;
         CancellationToken = cancellationToken;
         ReferenceDate = referenceDate;
@@ -242,7 +243,9 @@ public sealed class ExtractionModelCall
     public string? ReferenceDate { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>Headers including the user-agent suffix.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }

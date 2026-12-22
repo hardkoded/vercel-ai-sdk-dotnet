@@ -60,9 +60,13 @@ internal static class OpenAIFilesTestSupport
                 null,
                 CancellationToken.None,
                 null,
-                System
-                    .Text.Json.JsonDocument.Parse("{\"openai\":{" + string.Join(",", fields) + "}}")
-                    .RootElement.Clone()
+                Vercel.AI.Operations.OperationJson.ToDictionary(
+                    System
+                        .Text.Json.JsonDocument.Parse(
+                            "{\"openai\":{" + string.Join(",", fields) + "}}"
+                        )
+                        .RootElement.Clone()
+                )
             ),
             CancellationToken.None
         );
@@ -97,7 +101,9 @@ internal static class OpenAIFilesTestSupport
             fileName,
             CancellationToken.None,
             null,
-            System.Text.Json.JsonDocument.Parse(options).RootElement.Clone()
+            Vercel.AI.Operations.OperationJson.ToDictionary(
+                System.Text.Json.JsonDocument.Parse(options).RootElement.Clone()
+            )
         );
     }
 }

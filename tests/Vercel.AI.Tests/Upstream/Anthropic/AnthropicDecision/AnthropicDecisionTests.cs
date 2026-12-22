@@ -63,7 +63,7 @@ public sealed class AnthropicDecisionTests
         return new DecisionModelCall(
             P(state),
             questions ?? Questions(),
-            document.RootElement.Clone(),
+            OperationJson.ToDictionary(document.RootElement.Clone()),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );
@@ -331,7 +331,7 @@ public sealed class AnthropicDecisionTests
                         new List<object?> { "Low", "Medium", "High" }
                     ),
                 },
-                call.ProviderOptions,
+                call.ProviderOptionsElement,
                 call.Headers,
                 CancellationToken.None
             ),
