@@ -23,7 +23,7 @@ Converts prompts into OpenAI Chat Completions messages.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Chat/OpenAIChatMessages.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Chat/OpenAIChatMessages.cs#L118)
 
 ## Methods
 
@@ -50,7 +50,7 @@ Converts prepared messages. `systemMessageMode` is `system`, `developer`, or `re
 
 **Returns:** [OpenAIChatMessageResult](/api/Vercel.AI.OpenAI/OpenAIChatMessageResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Chat/OpenAIChatMessages.cs#L191)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Chat/OpenAIChatMessages.cs#L203)
 
 <a id="Vercel_AI_OpenAI_OpenAIChatMessages_Convert_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_ModelMessage__System_String_System_Collections_Generic_IReadOnlyList_System_String__"></a>
 
@@ -74,4 +74,4 @@ Converts SDK messages. `systemMessageMode` is `system`, `developer`, or `remove`
 
 **Returns:** [OpenAIChatMessageResult](/api/Vercel.AI.OpenAI/OpenAIChatMessageResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Chat/OpenAIChatMessages.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Chat/OpenAIChatMessages.cs#L123)

@@ -119,7 +119,7 @@ public sealed class KlingAIImageModel : IImageModel
             );
         }
 
-        var klingaiOptions = KlingAIImageModelOptions.Read(options.ProviderOptions);
+        var klingaiOptions = KlingAIImageModelOptions.Read(options.ProviderOptionsElement);
 
         if (string.IsNullOrWhiteSpace(options.Prompt))
         {

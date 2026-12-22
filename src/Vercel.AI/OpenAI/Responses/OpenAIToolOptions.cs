@@ -4,12 +4,16 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.OpenAI;
 
 /// <summary>The <c>openai</c> options of a tool. Maps to <c>OpenAIToolOptions</c> in <c>openai-responses-prepare-tools.ts</c>.</summary>
-public sealed class OpenAIToolOptions
+public sealed class OpenAIToolOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>Who may call the tool: <c>direct</c> and/or <c>programmatic</c>.</summary>
     public IReadOnlyList<string>? AllowedCallers { get; set; }
 
@@ -35,7 +39,9 @@ public sealed class OpenAIToolOptions
     /// Returns the options as tool provider options under <paramref name="providerOptionsName"/> (<c>openai</c> by
     /// default), ready for <c>Tool.ProviderOptions</c>.
     /// </summary>
-    public JsonElement ToProviderOptions(string providerOptionsName = "openai")
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
+        string providerOptionsName = "openai"
+    )
     {
         var json = new JsonObject();
         if (AllowedCallers != null)
@@ -78,7 +84,7 @@ public sealed class OpenAIToolOptions
             };
         }
 
-        return JsonSerializer.SerializeToElement(new JsonObject { [providerOptionsName] = json });
+        return ProviderOptionsJson.Wrap(providerOptionsName, json);
     }
 }
 

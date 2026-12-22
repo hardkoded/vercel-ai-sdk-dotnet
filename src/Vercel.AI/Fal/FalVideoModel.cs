@@ -204,7 +204,7 @@ public sealed class FalVideoModel : IVideoModel
 
     private static JsonObject BuildRequestBody(VideoModelCall call)
     {
-        var falOptions = FalVideoModelOptions.Parse(call.ProviderOptions);
+        var falOptions = FalVideoModelOptions.Parse(call.ProviderOptionsElement);
 
         var body = new JsonObject();
 

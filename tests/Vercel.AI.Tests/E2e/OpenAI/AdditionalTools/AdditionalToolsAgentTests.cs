@@ -40,10 +40,7 @@ public sealed class AdditionalToolsAgentTests
         );
         // Omission only affects serialization (this replaces the original activeTools: ['connection_search']); it
         // does not restrict which registered tools a user may run.
-        listIssues.ProviderOptions = new OpenAIToolOptions
-        {
-            OmitFromRequestTools = true,
-        }.ToProviderOptions();
+        listIssues.ProviderOptions = new OpenAIToolOptions { OmitFromRequestTools = true };
         var tools = new[]
         {
             Tool.Function(

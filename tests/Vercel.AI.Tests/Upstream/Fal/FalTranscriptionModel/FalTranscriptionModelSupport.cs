@@ -50,7 +50,7 @@ internal static class FalTranscriptionModelSupport
         return new TranscriptionModelCall(
             AudioData,
             "audio/wav",
-            JsonValues.EmptyObject(),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

@@ -99,7 +99,7 @@ Source images for an edit.
 
 **Value:** [IReadOnlyList&lt;OpenAIImageFile&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L46)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageCall_Headers_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageCall_Headers"></a>
@@ -116,7 +116,7 @@ Extra HTTP headers.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L52)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageCall_Mask_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageCall_Mask"></a>
@@ -133,7 +133,7 @@ Optional edit mask.
 
 **Value:** [OpenAIImageFile](/api/Vercel.AI.OpenAI/OpenAIImageFile/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L49)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageCall_Prompt_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageCall_Prompt"></a>
@@ -159,13 +159,13 @@ Image prompt.
 
 
 ```csharp
-public JsonElement? ProviderOptions { get; set; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 ```
 
 
 Provider options. The `openai` object is read.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L40)
 

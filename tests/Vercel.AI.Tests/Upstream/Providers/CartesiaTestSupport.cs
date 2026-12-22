@@ -49,7 +49,7 @@ internal static class CartesiaTestSupport
             instructions,
             speed,
             language,
-            Json(providerOptions),
+            OperationJson.ToDictionary(Json(providerOptions)),
             new Dictionary<string, string>(),
             CancellationToken.None
         );

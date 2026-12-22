@@ -11,6 +11,46 @@ using Vercel.AI.Util;
 
 namespace Vercel.AI.Gateway;
 
+/// <summary>Automatic caching behavior. Maps to the <c>caching</c> enum.</summary>
+public enum GatewayCaching
+{
+    /// <summary><c>auto</c>.</summary>
+    Auto,
+}
+
+/// <summary>Metric the Gateway sorts providers by. Maps to the <c>sort</c> enum.</summary>
+public enum GatewaySort
+{
+    /// <summary><c>cost</c>.</summary>
+    Cost,
+
+    /// <summary><c>tps</c>.</summary>
+    Tps,
+
+    /// <summary><c>ttft</c>.</summary>
+    Ttft,
+}
+
+/// <summary>Unified service tier intent. Maps to the <c>serviceTier</c> enum.</summary>
+public enum GatewayServiceTier
+{
+    /// <summary><c>flex</c>.</summary>
+    Flex,
+
+    /// <summary><c>priority</c>.</summary>
+    Priority,
+
+    /// <summary><c>fast</c>.</summary>
+    Fast,
+}
+
+/// <summary>Serving path of a request. Maps to the <c>speed</c> enum.</summary>
+public enum GatewaySpeed
+{
+    /// <summary><c>fast</c>.</summary>
+    Fast,
+}
+
 /// <summary>
 /// The <c>gateway</c> provider options of a call. Maps to <c>GatewayProviderOptions</c>. Service-owned options the Gateway
 /// adds without an SDK release go in <see cref="AdditionalProperties"/>.
@@ -19,9 +59,6 @@ public sealed class GatewayProviderOptions : SharedProviderOptions
 {
     /// <inheritdoc />
     protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
-
-    private static readonly string[] SortValues = ["cost", "tps", "ttft"];
-    private static readonly string[] ServiceTiers = ["flex", "priority", "fast"];
 
     /// <summary>
     /// When <c>speed: "fast"</c> (or a <c>-fast</c> model ID) is requested and no fast provider is available, fall back to
@@ -33,8 +70,8 @@ public sealed class GatewayProviderOptions : SharedProviderOptions
     /// <summary>Request-scoped BYOK credentials to use instead of cached credentials.</summary>
     public IDictionary<string, IList<IDictionary<string, JsonNode?>>>? Byok { get; set; }
 
-    /// <summary>Enables automatic caching behavior when supported by the Gateway. The only value is <c>auto</c>.</summary>
-    public string? Caching { get; set; }
+    /// <summary>Enables automatic caching behavior when supported by the Gateway.</summary>
+    public GatewayCaching? Caching { get; set; }
 
     /// <summary>
     /// Experimental, image models only: decode large base64 images while reading the response to reduce peak memory.
@@ -83,10 +120,11 @@ public sealed class GatewayProviderOptions : SharedProviderOptions
     public string? QuotaEntityId { get; set; }
 
     /// <summary>
-    /// Unified service tier intent: <c>flex</c>, <c>priority</c> or <c>fast</c> (an alias for <c>priority</c>). AI Gateway
+    /// Unified service tier intent. <see cref="GatewayServiceTier.Fast"/> is an alias for
+    /// <see cref="GatewayServiceTier.Priority"/>. AI Gateway
     /// translates it into the tier option of the provider that serves the request.
     /// </summary>
-    public string? ServiceTier { get; set; }
+    public GatewayServiceTier? ServiceTier { get; set; }
 
     /// <summary>
     /// Set to <see langword="false"/> to stop AI Gateway from pinning and promoting providers for this request. Session
@@ -101,11 +139,11 @@ public sealed class GatewayProviderOptions : SharedProviderOptions
     /// </summary>
     public string? SessionId { get; set; }
 
-    /// <summary>Sort providers by a performance or cost metric before routing: <c>cost</c>, <c>tps</c> or <c>ttft</c>.</summary>
-    public string? Sort { get; set; }
+    /// <summary>Sort providers by a performance or cost metric before routing.</summary>
+    public GatewaySort? Sort { get; set; }
 
-    /// <summary>Request the faster serving path (<c>fast</c>) for models that offer one.</summary>
-    public string? Speed { get; set; }
+    /// <summary>Request the faster serving path for models that offer one.</summary>
+    public GatewaySpeed? Speed { get; set; }
 
     /// <summary>User-specified tags for reporting and filtering usage.</summary>
     public IList<string>? Tags { get; set; }
@@ -129,11 +167,6 @@ public sealed class GatewayProviderOptions : SharedProviderOptions
     /// <exception cref="InvalidArgumentError">An option has the wrong value.</exception>
     public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
     {
-        Check(Sort, SortValues, nameof(Sort));
-        Check(ServiceTier, ServiceTiers, nameof(ServiceTier));
-        Check(Speed, ["fast"], nameof(Speed));
-        Check(Caching, ["auto"], nameof(Caching));
-
         var json = new JsonObject();
         Set(json, "allowFallbackFromFast", AllowFallbackFromFast);
         if (Byok != null)
@@ -159,7 +192,7 @@ public sealed class GatewayProviderOptions : SharedProviderOptions
             json["byok"] = byok;
         }
 
-        Set(json, "caching", Caching);
+        Set(json, "caching", Wire(Caching));
         Set(json, "experimental_streamingImageDecoding", ExperimentalStreamingImageDecoding);
         Set(json, "disallowPromptTraining", DisallowPromptTraining);
         Set(json, "headquarters", Headquarters);
@@ -190,11 +223,11 @@ public sealed class GatewayProviderOptions : SharedProviderOptions
         }
 
         Set(json, "quotaEntityId", QuotaEntityId);
-        Set(json, "serviceTier", ServiceTier);
+        Set(json, "serviceTier", Wire(ServiceTier));
         Set(json, "sessionAffinity", SessionAffinity);
         Set(json, "sessionId", SessionId);
-        Set(json, "sort", Sort);
-        Set(json, "speed", Speed);
+        Set(json, "sort", Wire(Sort));
+        Set(json, "speed", Wire(Speed));
         Set(json, "tags", Tags);
         Set(json, "user", User);
         Set(json, "zeroDataRetention", ZeroDataRetention);
@@ -223,16 +256,21 @@ public sealed class GatewayProviderOptions : SharedProviderOptions
         return new Dictionary<string, JsonElement> { ["gateway"] = element };
     }
 
-    private static void Check(string? value, string[] allowed, string name)
+    private static string? Wire<T>(T? value)
+        where T : struct, Enum
     {
-        if (value != null && Array.IndexOf(allowed, value) < 0)
+        if (value is not { } member)
         {
-            throw new InvalidArgumentError(
-                "providerOptions",
-                value,
-                name + " must be one of: " + string.Join(", ", allowed)
-            );
+            return null;
         }
+
+        return Enum.IsDefined(typeof(T), member)
+            ? ProviderOptionsJson.Lower(member)
+            : throw new InvalidArgumentError(
+                "providerOptions",
+                member.ToString(),
+                "invalid gateway provider options: unknown " + typeof(T).Name + " value"
+            );
     }
 
     private static void Set(JsonObject json, string key, bool? value)

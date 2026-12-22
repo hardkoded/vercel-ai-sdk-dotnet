@@ -79,7 +79,7 @@ public sealed class TranscribeTests
         Assert.Equal("value", call.Headers["custom-header"]);
         Assert.Equal(
             "en",
-            call.ProviderOptions.GetProperty("groq").GetProperty("language").GetString()
+            call.ProviderOptionsElement.GetProperty("groq").GetProperty("language").GetString()
         );
         Assert.Equal(new[] { "word", "segment" }, call.TimestampGranularities);
         Assert.Equal(2, events.Count);
@@ -281,7 +281,7 @@ public sealed class TranscribeTests
         );
         Assert.Equal(audio, model.Generated!.Audio);
         Assert.Equal("audio/wav", model.Generated.MediaType);
-        Assert.True(model.Generated.ProviderOptions.GetProperty("p").GetBoolean());
+        Assert.True(model.Generated.ProviderOptionsElement.GetProperty("p").GetBoolean());
         Assert.Equal("1", model.Generated.Headers["x-test"]);
         Assert.Equal(AiSdkVersion.UserAgent, model.Generated.Headers["user-agent"]);
     }

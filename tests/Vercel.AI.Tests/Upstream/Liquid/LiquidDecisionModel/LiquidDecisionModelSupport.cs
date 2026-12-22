@@ -127,7 +127,7 @@ internal static class LiquidDecisionModelSupport
         return new DecisionModelCall(
             state ?? DefaultState,
             questions ?? Questions(),
-            document.RootElement.Clone(),
+            OperationJson.ToDictionary(document.RootElement.Clone()),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None,
             maxOutputTokens,

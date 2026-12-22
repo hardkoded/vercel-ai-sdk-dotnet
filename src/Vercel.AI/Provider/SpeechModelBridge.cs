@@ -42,7 +42,7 @@ internal static class SpeechModelBridge
             Instructions = call.Instructions,
             Speed = call.Speed,
             Language = call.Language,
-            ProviderOptions = ImageModelBridge.ToProviderOptions(call.ProviderOptions),
+            ProviderOptions = ImageModelBridge.ToProviderOptions(call.ProviderOptionsElement),
             Headers = call.Headers.ToDictionary(pair => pair.Key, pair => (string?)pair.Value),
         };
     }
@@ -78,7 +78,7 @@ internal static class SpeechModelBridge
             Instructions = options.Instructions,
             OutputFormat = options.OutputFormat,
             Language = options.Language,
-            ProviderOptions = providerOptions,
+            ProviderOptions = OperationJson.ToDictionary(providerOptions),
             Headers = options.Headers,
         };
     }

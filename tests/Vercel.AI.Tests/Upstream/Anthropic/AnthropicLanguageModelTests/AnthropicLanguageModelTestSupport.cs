@@ -170,7 +170,11 @@ internal static class AnthropicLanguageModelTestSupport
         return new LanguageModelTool(name, description, AnthropicParity.Json(inputSchema))
         {
             ProviderOptions =
-                providerOptions == null ? null : AnthropicParity.Json(providerOptions),
+                providerOptions == null
+                    ? null
+                    : Vercel.AI.Operations.OperationJson.ToDictionary(
+                        AnthropicParity.Json(providerOptions)
+                    ),
         };
     }
 

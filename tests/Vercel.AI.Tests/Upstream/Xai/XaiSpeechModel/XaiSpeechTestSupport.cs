@@ -72,7 +72,9 @@ internal static class XaiSpeechTestSupport
             instructions,
             speed,
             language,
-            JsonDocument.Parse(xai == null ? "{}" : "{\"xai\":" + xai + "}").RootElement.Clone(),
+            OperationJson.ToDictionary(
+                JsonDocument.Parse(xai == null ? "{}" : "{\"xai\":" + xai + "}").RootElement.Clone()
+            ),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

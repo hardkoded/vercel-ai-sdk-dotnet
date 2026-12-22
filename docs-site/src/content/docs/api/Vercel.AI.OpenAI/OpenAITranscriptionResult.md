@@ -23,7 +23,7 @@ Transcript with timed segments and response metadata.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L71)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Audio duration in seconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L109)
 
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Language_"></a>
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Language"></a>
@@ -59,7 +59,7 @@ ISO-639-1 code, when OpenAI reports a two-letter code, a known language name, or
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L106)
 
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_ProviderMetadata"></a>
@@ -76,7 +76,7 @@ Speaker segments under `openai.segments` for diarized responses and detected lan
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L112)
 
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Response_"></a>
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Response"></a>
@@ -93,7 +93,7 @@ Response metadata.
 
 **Value:** [OpenAITranscriptionResponse](/api/Vercel.AI.OpenAI/OpenAITranscriptionResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L121)
 
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Segments_"></a>
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Segments"></a>
@@ -110,7 +110,7 @@ Segments, or words when the response has no segments.
 
 **Value:** [IReadOnlyList&lt;TranscriptSegment&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L100)
 
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Text_"></a>
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Text"></a>
@@ -127,7 +127,7 @@ Transcript text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L97)
 
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Usage_"></a>
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Usage"></a>
@@ -144,7 +144,7 @@ The raw `usage` object of the response, when OpenAI reports one. Maps to `usage`
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L115)
 
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Warnings_"></a>
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Warnings"></a>
@@ -161,7 +161,7 @@ Warnings produced while preparing the request, such as timestamp granularities t
 
 **Value:** [IReadOnlyList&lt;OpenAICallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L116)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L118)
 
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Words_"></a>
 <a id="Vercel_AI_OpenAI_OpenAITranscriptionResult_Words"></a>
@@ -178,4 +178,4 @@ Word timings, when the response has them. Kept next to [Segments](#Vercel_AI_Ope
 
 **Value:** [IReadOnlyList&lt;TranscriptSegment&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Transcription/OpenAITranscriptionModel.cs#L103)

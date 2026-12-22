@@ -29,8 +29,10 @@ public sealed class SoundEffectsModelsTests
             new ElevenLabsSpeechRequest("Glass shattering")
             {
                 OutputFormat = "pcm_24000",
-                ProviderOptions = ElevenLabsOptions(
-                    "{\"durationSeconds\":2,\"promptInfluence\":0.6,\"loop\":true}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    ElevenLabsOptions(
+                        "{\"durationSeconds\":2,\"promptInfluence\":0.6,\"loop\":true}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -87,8 +89,8 @@ public sealed class SoundEffectsModelsTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("Door creak")
             {
-                ProviderOptions = ElevenLabsOptions(
-                    "{\"musicLengthMs\":5000,\"seed\":1,\"previousText\":\"x\"}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    ElevenLabsOptions("{\"musicLengthMs\":5000,\"seed\":1,\"previousText\":\"x\"}")
                 ),
             },
             CancellationToken.None

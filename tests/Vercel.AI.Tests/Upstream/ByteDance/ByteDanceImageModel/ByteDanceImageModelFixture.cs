@@ -63,7 +63,7 @@ internal static class ByteDanceImageModelFixture
             size,
             aspectRatio,
             seed,
-            OperationJson.Parse("{\"bytedance\":" + options + "}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{\"bytedance\":" + options + "}")),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

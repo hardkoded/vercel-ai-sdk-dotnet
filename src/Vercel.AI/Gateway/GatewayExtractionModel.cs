@@ -76,9 +76,9 @@ public sealed class GatewayExtractionModel : IExtractionCaller
             body["reasoning"] = call.Reasoning;
         }
 
-        if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+        if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
-            body["providerOptions"] = JsonNode.Parse(call.ProviderOptions.GetRawText());
+            body["providerOptions"] = JsonNode.Parse(call.ProviderOptionsElement.GetRawText());
         }
 
         var headers = new Dictionary<string, string?>();

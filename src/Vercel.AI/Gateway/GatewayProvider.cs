@@ -1473,7 +1473,7 @@ public sealed class GatewayImageModel : IImageModel
         }
 
         var streamingImageDecoding = false;
-        if (call.ProviderOptions is { } providerOptions)
+        if (call.ProviderOptionsElement is { } providerOptions)
         {
             var requestProviderOptions = JsonNode.Parse(providerOptions.GetRawText());
             if (

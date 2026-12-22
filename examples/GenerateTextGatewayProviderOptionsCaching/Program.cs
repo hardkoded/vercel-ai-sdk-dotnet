@@ -30,7 +30,7 @@ async Task<GenerateTextResult> GenerateWithCachedPrefix(string question) =>
             MaxOutputTokens = 80,
             System = stablePrefix,
             Prompt = question,
-            ProviderOptions = new GatewayProviderOptions { Caching = "auto" },
+            ProviderOptions = new GatewayProviderOptions { Caching = GatewayCaching.Auto },
         }
     );
 

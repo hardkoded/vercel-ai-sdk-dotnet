@@ -227,7 +227,7 @@ public sealed class HeyGenVideoModel : IVideoModel
         call = call ?? throw new ArgumentNullException(nameof(call));
         var timestamp = _clock();
         var warnings = new List<OperationWarning>();
-        var options = ReadOptions(call.ProviderOptions);
+        var options = ReadOptions(call.ProviderOptionsElement);
         var (body, operation) = Build(call, options, warnings);
 
         var response = await SendAsync(

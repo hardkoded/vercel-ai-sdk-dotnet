@@ -55,7 +55,7 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
         var call = new TranscriptionModelCall(
             audio.Data,
             audio.MediaType,
-            JsonValues.EmptyObject(),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -75,7 +75,7 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
         }
 
         var timestamp = _clock?.Invoke() ?? DateTime.UtcNow;
-        var body = CreateBody(FalProvider.FalOptions(call.ProviderOptions));
+        var body = CreateBody(FalProvider.FalOptions(call.ProviderOptionsElement));
         body["audio_url"] =
             "data:" + call.MediaType + ";base64," + ByteEncoding.ToBase64(call.Audio);
         var queued = await _provider

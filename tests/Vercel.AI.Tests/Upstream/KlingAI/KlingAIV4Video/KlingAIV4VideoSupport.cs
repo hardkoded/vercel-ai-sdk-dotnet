@@ -128,7 +128,7 @@ internal static class KlingAIV4VideoSupport
             frameImages,
             inputReferences,
             generateAudio,
-            OperationJson.Parse(providerOptions),
+            OperationJson.ToDictionary(OperationJson.Parse(providerOptions)),
             new Dictionary<string, string>(),
             CancellationToken.None,
             webhookUrl
@@ -154,7 +154,7 @@ internal static class KlingAIV4VideoSupport
             null,
             null,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             new Dictionary<string, string>(),
             CancellationToken.None,
             operation: OperationJson.Parse(operation)

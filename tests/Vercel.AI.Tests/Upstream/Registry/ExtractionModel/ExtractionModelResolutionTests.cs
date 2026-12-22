@@ -219,6 +219,6 @@ public sealed class ExtractionModelResolutionTests : DecisionDefaultProviderFixt
         var call = Assert.Single(mock.Calls);
         Assert.Same(fields, call.Fields);
         Assert.Equal("header", call.Headers["x-test"]);
-        Assert.Equal("""{"test":{"flag":true}}""", call.ProviderOptions.GetRawText());
+        Assert.Equal("""{"test":{"flag":true}}""", call.ProviderOptionsElement.GetRawText());
     }
 }

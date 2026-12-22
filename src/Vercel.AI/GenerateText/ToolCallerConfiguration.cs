@@ -133,7 +133,7 @@ public static class ToolCallerConfiguration
                 {
                     availableToProvider = true;
                     preparedTool = preparedTool.WithProviderOptions(
-                        caller.PrepareProviderOptions!(preparedTool.ProviderOptions)
+                        caller.PrepareProviderOptions!(preparedTool.ProviderOptionsElement)
                     );
                 }
                 else

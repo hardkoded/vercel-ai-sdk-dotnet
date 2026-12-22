@@ -68,7 +68,7 @@ public sealed class RealtimeTranscriptionTests
         return new TranscriptionStreamCall(
             audio,
             format ?? Pcm24,
-            options.RootElement.Clone(),
+            OperationJson.ToDictionary(options.RootElement.Clone()),
             headers ?? new Dictionary<string, string?>(),
             includeRawChunks,
             cancellationToken,

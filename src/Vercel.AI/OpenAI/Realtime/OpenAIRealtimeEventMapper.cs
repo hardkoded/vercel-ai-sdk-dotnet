@@ -446,7 +446,7 @@ internal static class OpenAIRealtimeEventMapper
 
         if (config.ProviderOptions != null)
         {
-            foreach (var pair in config.ProviderOptions)
+            foreach (var pair in config.ProviderOptionsNode!)
             {
                 session[pair.Key] = pair.Value?.DeepClone();
             }

@@ -182,7 +182,9 @@ public sealed class OpenAIRealtimeModelLiveTests
                     {
                         Instructions = "Be concise.",
                         Voice = "marin",
-                        ProviderOptions = OpenAIProviderOptions(s_options.DeepClone()),
+                        ProviderOptions = OperationJson.ToDictionary(
+                            OpenAIProviderOptions(s_options.DeepClone())
+                        ),
                     },
                 }
             );
@@ -207,12 +209,14 @@ public sealed class OpenAIRealtimeModelLiveTests
         var result = model.BuildSessionConfig(
             new RealtimeModelV4SessionConfig
             {
-                ProviderOptions = OpenAIProviderOptions(
-                    JsonNode.Parse(
-                        "{\"delegation\":{\"type\":\"client\"},\"input\":"
-                            + Input
-                            + ",\"store\":true,\"voice\":{\"id\":\"voice-test\"}}"
-                    )!
+                ProviderOptions = OperationJson.ToDictionary(
+                    OpenAIProviderOptions(
+                        JsonNode.Parse(
+                            "{\"delegation\":{\"type\":\"client\"},\"input\":"
+                                + Input
+                                + ",\"store\":true,\"voice\":{\"id\":\"voice-test\"}}"
+                        )!
+                    )
                 ),
             }
         );
@@ -227,8 +231,8 @@ public sealed class OpenAIRealtimeModelLiveTests
         var disabled = model.BuildSessionConfig(
             new RealtimeModelV4SessionConfig
             {
-                ProviderOptions = OpenAIProviderOptions(
-                    JsonNode.Parse("{\"delegation\":null,\"store\":false}")!
+                ProviderOptions = OperationJson.ToDictionary(
+                    OpenAIProviderOptions(JsonNode.Parse("{\"delegation\":null,\"store\":false}")!)
                 ),
             }
         );
@@ -297,8 +301,10 @@ public sealed class OpenAIRealtimeModelLiveTests
                 new RealtimeModelV4SessionConfig
                 {
                     Voice = "marin",
-                    ProviderOptions = OpenAIProviderOptions(
-                        JsonNode.Parse("{\"voice\":{\"id\":\"voice-test\"}}")!
+                    ProviderOptions = OperationJson.ToDictionary(
+                        OpenAIProviderOptions(
+                            JsonNode.Parse("{\"voice\":{\"id\":\"voice-test\"}}")!
+                        )
                     ),
                 }
             )
@@ -326,7 +332,9 @@ public sealed class OpenAIRealtimeModelLiveTests
 
         if (json["providerOptions"] is JsonObject providerOptions)
         {
-            config.ProviderOptions = (JsonObject)providerOptions.DeepClone();
+            config.ProviderOptions = OperationJson.ToDictionary(
+                (JsonObject)providerOptions.DeepClone()
+            );
         }
 
         Assert.ThrowsAny<Exception>(() => Create().BuildSessionConfig(config));
@@ -401,8 +409,8 @@ public sealed class OpenAIRealtimeModelLiveTests
                 .SerializeClientEvent(
                     new RealtimeModelV4ClientEvent("context-append")
                     {
-                        ProviderOptions = OpenAIProviderOptions(
-                            new JsonObject { ["channel"] = channel }
+                        ProviderOptions = OperationJson.ToDictionary(
+                            OpenAIProviderOptions(new JsonObject { ["channel"] = channel })
                         ),
                         Content = "Context",
                         DelegationId = delegationId,

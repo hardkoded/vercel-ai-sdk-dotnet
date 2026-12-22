@@ -134,8 +134,11 @@ public sealed class GoogleInteractionsSystemMessageOptions : SharedProviderOptio
 /// The <c>google</c> options of a function tool for the Gemini Interactions API. Maps to
 /// <c>GoogleInteractionsToolOptions</c> in <c>google-interactions-system-message-options.ts</c>.
 /// </summary>
-public sealed class GoogleInteractionsToolOptions
+public sealed class GoogleInteractionsToolOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>
     /// Omits this function from the top-level tools list. Keep it registered in the SDK to validate and execute
     /// calls after adding it through <see cref="GoogleInteractionsSystemMessageOptions.AddedTools"/>.
@@ -146,7 +149,9 @@ public sealed class GoogleInteractionsToolOptions
     /// Returns the options as tool provider options under <paramref name="providerOptionsName"/> (<c>google</c> by
     /// default), ready for <c>Tool.ProviderOptions</c>.
     /// </summary>
-    public JsonElement ToProviderOptions(string providerOptionsName = "google")
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
+        string providerOptionsName = "google"
+    )
     {
         var json = new JsonObject();
         if (OmitFromRequestTools != null)
@@ -154,6 +159,6 @@ public sealed class GoogleInteractionsToolOptions
             json["omitFromRequestTools"] = OmitFromRequestTools;
         }
 
-        return JsonSerializer.SerializeToElement(new JsonObject { [providerOptionsName] = json });
+        return ProviderOptionsJson.Wrap(providerOptionsName, json);
     }
 }

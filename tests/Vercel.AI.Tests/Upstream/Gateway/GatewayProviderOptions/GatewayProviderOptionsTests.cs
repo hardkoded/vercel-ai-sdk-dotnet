@@ -87,7 +87,7 @@ public sealed class GatewayProviderOptionsTests
             }.ToProviderOptions()
         );
         Assert.Throws<InvalidArgumentError>(() =>
-            new GatewayProviderOptions { Sort = "latency" }.ToProviderOptions()
+            new GatewayProviderOptions { Sort = (GatewaySort)99 }.ToProviderOptions()
         );
     }
 
@@ -141,9 +141,9 @@ public sealed class GatewayProviderOptionsTests
         var gateway = Gateway(
             new GatewayProviderOptions
             {
-                Speed = "fast",
+                Speed = GatewaySpeed.Fast,
                 AllowFallbackFromFast = false,
-                ServiceTier = "fast",
+                ServiceTier = GatewayServiceTier.Fast,
             }
         );
 
@@ -151,10 +151,10 @@ public sealed class GatewayProviderOptionsTests
         Assert.False(gateway.GetProperty("allowFallbackFromFast").GetBoolean());
         Assert.Equal("fast", gateway.GetProperty("serviceTier").GetString());
         Assert.Throws<InvalidArgumentError>(() =>
-            new GatewayProviderOptions { Speed = "ultrafast" }.ToProviderOptions()
+            new GatewayProviderOptions { Speed = (GatewaySpeed)99 }.ToProviderOptions()
         );
         Assert.Throws<InvalidArgumentError>(() =>
-            new GatewayProviderOptions { ServiceTier = "ultrafast" }.ToProviderOptions()
+            new GatewayProviderOptions { ServiceTier = (GatewayServiceTier)99 }.ToProviderOptions()
         );
     }
 }

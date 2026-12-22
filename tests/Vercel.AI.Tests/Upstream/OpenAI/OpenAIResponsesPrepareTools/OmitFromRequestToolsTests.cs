@@ -21,7 +21,7 @@ public sealed class OmitFromRequestToolsTests
             new LanguageModelTool("search", null, schema.RootElement.Clone()),
             new LanguageModelTool("list_issues", null, schema.RootElement.Clone())
             {
-                ProviderOptions = options.RootElement.Clone(),
+                ProviderOptions = OperationJson.ToDictionary(options.RootElement.Clone()),
             },
         };
     }

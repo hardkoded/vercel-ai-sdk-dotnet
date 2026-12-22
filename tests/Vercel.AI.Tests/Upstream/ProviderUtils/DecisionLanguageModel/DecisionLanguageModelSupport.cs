@@ -86,7 +86,7 @@ internal static class DecisionLanguageModelSupport
         return new DecisionModelCall(
             P(state ?? State()),
             questions ?? Questions(),
-            document.RootElement.Clone(),
+            OperationJson.ToDictionary(document.RootElement.Clone()),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             maxOutputTokens,

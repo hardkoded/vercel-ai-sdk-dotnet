@@ -151,7 +151,7 @@ public static class Extract
             request.Reasoning,
             maxRetries,
             request.Headers,
-            providerOptions
+            OperationJson.ToDictionary(providerOptions)
         );
         return await telemetryDispatcher
             .RunInTracingChannelSpan(
@@ -197,7 +197,7 @@ public static class Extract
                                             new ExtractionModelCall(
                                                 preparedState,
                                                 fields,
-                                                providerOptions,
+                                                OperationJson.ToDictionary(providerOptions),
                                                 headers,
                                                 ct,
                                                 request.ReferenceDate,

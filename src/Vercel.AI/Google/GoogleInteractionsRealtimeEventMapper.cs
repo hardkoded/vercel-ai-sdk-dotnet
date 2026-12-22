@@ -186,7 +186,7 @@ public static class GoogleInteractionsRealtimeEventMapper
 
     internal static JsonObject? GetGoogleOptions(RealtimeModelV4SessionConfig? config)
     {
-        return config?.ProviderOptions?["google"] as JsonObject;
+        return config?.ProviderOptionsNode?["google"] as JsonObject;
     }
 
     internal static bool IsManualVad(RealtimeModelV4SessionConfig config)
@@ -457,10 +457,7 @@ public sealed class GoogleInteractionsRealtimeSerializer
             mergedGoogle["googleSearch"] = nextSearch!.DeepClone();
         }
 
-        var mergedOptions =
-            current.ProviderOptions != null
-                ? (JsonObject)current.ProviderOptions.DeepClone()
-                : new JsonObject();
+        var mergedOptions = current.ProviderOptionsNode ?? new JsonObject();
         mergedOptions["google"] = mergedGoogle;
         var merged = Copy(current);
         if (config.Instructions != null)
@@ -473,7 +470,7 @@ public sealed class GoogleInteractionsRealtimeSerializer
             merged.Tools = config.Tools;
         }
 
-        merged.ProviderOptions = mergedOptions;
+        merged.ProviderOptions = OperationJson.ToDictionary(mergedOptions);
         _config = merged;
 
         var update = new JsonObject { ["event_type"] = "interaction.update" };
@@ -612,7 +609,7 @@ public sealed class GoogleInteractionsRealtimeSerializer
 
         if (config.ProviderOptions != null)
         {
-            fields["providerOptions"] = Json(config.ProviderOptions);
+            fields["providerOptions"] = Json(config.ProviderOptionsNode!);
         }
 
         return fields;

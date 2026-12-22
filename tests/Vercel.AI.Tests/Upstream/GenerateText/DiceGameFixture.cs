@@ -182,7 +182,7 @@ internal static class DiceGameFixture
         JsonAssert.Equal(rollDie.InputSchema, RollDieSchema);
         Assert.Equal("rollDie", rollDie.Name);
         JsonAssert.Equal(
-            rollDie.ProviderOptions!.Value,
+            rollDie.ProviderOptionsElement!.Value,
             "{\"anthropic\":{\"allowedCallers\":[\"code_execution_20250825\"]}}"
         );
     }
@@ -271,8 +271,8 @@ internal static class DiceGameFixture
                 return Task.FromResult(player == "player1" ? "6" : "3");
             }
         );
-        rollDie.ProviderOptions = Json(
-            "{\"anthropic\":{\"allowedCallers\":[\"code_execution_20250825\"]}}"
+        rollDie.ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+            Json("{\"anthropic\":{\"allowedCallers\":[\"code_execution_20250825\"]}}")
         );
         var codeExecution = Tool.ProviderDefined(
             "anthropic.code_execution_20250825",

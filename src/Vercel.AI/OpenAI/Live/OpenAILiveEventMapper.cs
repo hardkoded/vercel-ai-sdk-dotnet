@@ -114,7 +114,7 @@ internal static class OpenAILiveEventMapper
                     );
                 }
 
-                var channel = ReadChannel(@event.ProviderOptions);
+                var channel = ReadChannel(@event.ProviderOptionsNode);
                 return WithEventId(
                     new JsonObject
                     {

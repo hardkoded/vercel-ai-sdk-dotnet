@@ -51,7 +51,7 @@ public sealed class ParseSpeechStreamClientFrameTests
         Assert.Equal("en", result.Frame.Language);
         Assert.Equal(
             """{"elevenlabs":{"seed":1}}""",
-            result.Frame.ProviderOptions!.Value.GetRawText()
+            result.Frame.ProviderOptionsElement!.Value.GetRawText()
         );
         Assert.True(result.Frame.IncludeRawChunks);
     }
@@ -165,7 +165,7 @@ public sealed class ParseSpeechStreamClientFrameTests
         Assert.Equal("v2", result.Voice);
         Assert.Equal(
             """{"elevenlabs":{"newTurn":true}}""",
-            result.ProviderOptions!.Value.GetRawText()
+            result.ProviderOptionsElement!.Value.GetRawText()
         );
     }
 

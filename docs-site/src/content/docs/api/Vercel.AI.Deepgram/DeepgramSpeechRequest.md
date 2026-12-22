@@ -65,7 +65,7 @@ Headers merged over the provider headers.
 
 **Value:** [IDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L173)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L175)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_Instructions_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_Instructions"></a>
@@ -125,13 +125,13 @@ Output format, such as `mp3`, `wav`, or `linear16_16000`.
 
 
 ```csharp
-public JsonElement? ProviderOptions { get; set; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 ```
 
 
 Provider options. The `deepgram` object is read.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L170)
 

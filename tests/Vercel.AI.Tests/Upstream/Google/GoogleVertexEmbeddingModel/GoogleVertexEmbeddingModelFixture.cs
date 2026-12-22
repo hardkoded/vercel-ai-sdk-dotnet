@@ -89,7 +89,9 @@ internal static class GoogleVertexEmbeddingModelFixture
         return new EmbeddingModelCall(
             values,
             headers ?? new Dictionary<string, string>(),
-            providerOptions is null ? null : JsonDocument.Parse(providerOptions).RootElement,
+            OperationJson.ToDictionary(
+                providerOptions is null ? null : JsonDocument.Parse(providerOptions).RootElement
+            ),
             CancellationToken.None,
             dimensions
         );

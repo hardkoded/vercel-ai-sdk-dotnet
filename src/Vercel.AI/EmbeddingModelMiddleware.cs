@@ -99,18 +99,21 @@ public sealed class DefaultEmbeddingSettingsMiddleware : EmbeddingModelMiddlewar
     /// <summary>Creates middleware. <paramref name="headers"/> and <paramref name="providerOptions"/> are defaults the call overrides.</summary>
     public DefaultEmbeddingSettingsMiddleware(
         IReadOnlyDictionary<string, string>? headers = null,
-        JsonElement? providerOptions = null
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
     )
     {
         Headers = headers;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
     }
 
     /// <summary>Default headers.</summary>
     public IReadOnlyDictionary<string, string>? Headers { get; }
 
     /// <summary>Default provider options.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 
     /// <inheritdoc />
     public override Task<EmbeddingModelCall> TransformParamsAsync(
@@ -121,14 +124,14 @@ public sealed class DefaultEmbeddingSettingsMiddleware : EmbeddingModelMiddlewar
     {
         var headers = DefaultSettingsMiddleware.MergeMaps(Headers, call.Headers)!;
         JsonElement? providerOptions =
-            ProviderOptions is { } defaults && call.ProviderOptions is { } given
+            ProviderOptionsElement is { } defaults && call.ProviderOptionsElement is { } given
                 ? DefaultSettingsMiddleware.MergeObjects(defaults, given)
-                : call.ProviderOptions ?? ProviderOptions;
+                : call.ProviderOptionsElement ?? ProviderOptionsElement;
         return Task.FromResult(
             new EmbeddingModelCall(
                 call.Values,
                 headers,
-                providerOptions,
+                OperationJson.ToDictionary(providerOptions),
                 call.CancellationToken,
                 call.Dimensions
             )

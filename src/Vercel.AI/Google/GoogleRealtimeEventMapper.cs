@@ -66,7 +66,7 @@ public sealed class GoogleRealtimeEventMapper
 
         JsonObject? googleOptions = null;
         var restProviderOptions = new JsonObject();
-        if (config?.ProviderOptions is { } providerOptions)
+        if (config?.ProviderOptionsNode is { } providerOptions)
         {
             foreach (var pair in providerOptions)
             {

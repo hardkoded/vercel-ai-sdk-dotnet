@@ -25,18 +25,18 @@ Event passed to telemetry when `CancellationToken)` begins. Maps to `Transcripti
 
 **Implements:** [IOperationStartEvent](/api/Vercel.AI/IOperationStartEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L389)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L399)
 
 ## Constructors
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent__ctor_"></a>
-<a id="Vercel_AI_Operations_TranscriptionStartEvent__ctor_System_String_System_String_System_String_Vercel_AI_Operations_TranscriptionAudioInfo_System_Nullable_System_Int32__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Text_Json_JsonElement_System_Collections_Generic_IReadOnlyList_System_String__Vercel_AI_Operations_AudioFormat_System_Nullable_System_Boolean__System_Nullable_System_Boolean__System_String_"></a>
+<a id="Vercel_AI_Operations_TranscriptionStartEvent__ctor_System_String_System_String_System_String_Vercel_AI_Operations_TranscriptionAudioInfo_System_Nullable_System_Int32__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyList_System_String__Vercel_AI_Operations_AudioFormat_System_Nullable_System_Boolean__System_Nullable_System_Boolean__System_String_"></a>
 
-### `TranscriptionStartEvent(string, string, string, TranscriptionAudioInfo, int?, IReadOnlyDictionary<string, string>?, JsonElement, IReadOnlyList<string>?, AudioFormat?, bool?, bool?, string?)`
+### `TranscriptionStartEvent(string, string, string, TranscriptionAudioInfo, int?, IReadOnlyDictionary<string, string>?, IReadOnlyDictionary<string, JsonElement>?, IReadOnlyList<string>?, AudioFormat?, bool?, bool?, string?)`
 
 
 ```csharp
-public TranscriptionStartEvent(string callId, string provider, string modelId, TranscriptionAudioInfo audio, int? maxRetries, IReadOnlyDictionary<string, string>? headers, JsonElement providerOptions, IReadOnlyList<string>? timestampGranularities, AudioFormat? inputAudioFormat = null, bool? recordInputs = null, bool? recordOutputs = null, string? functionId = null)
+public TranscriptionStartEvent(string callId, string provider, string modelId, TranscriptionAudioInfo audio, int? maxRetries, IReadOnlyDictionary<string, string>? headers, IReadOnlyDictionary<string, JsonElement>? providerOptions, IReadOnlyList<string>? timestampGranularities, AudioFormat? inputAudioFormat = null, bool? recordInputs = null, bool? recordOutputs = null, string? functionId = null)
 ```
 
 
@@ -52,14 +52,14 @@ Creates the event.
 | `audio` | [TranscriptionAudioInfo](/api/Vercel.AI.Operations/TranscriptionAudioInfo/) |  |
 | `maxRetries` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
-| `providerOptions` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `timestampGranularities` | [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `inputAudioFormat` | [AudioFormat](/api/Vercel.AI.Operations/AudioFormat/) |  |
 | `recordInputs` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `recordOutputs` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `functionId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L392)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L402)
 
 ## Properties
 
@@ -78,7 +78,7 @@ The version of the SDK that emitted the event. Set only on events sent to teleme
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L461)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L474)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_Audio_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_Audio"></a>
@@ -95,7 +95,7 @@ Input audio metadata.
 
 **Value:** [TranscriptionAudioInfo](/api/Vercel.AI.Operations/TranscriptionAudioInfo/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L434)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L445)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_CallId_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_CallId"></a>
@@ -112,7 +112,7 @@ Unique identifier for this call.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L422)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L433)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_FunctionId_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_FunctionId"></a>
@@ -129,7 +129,7 @@ Copied from [FunctionId](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryOpt
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L458)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L471)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_Headers_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_Headers"></a>
@@ -146,7 +146,7 @@ Caller headers, without the user-agent suffix.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L443)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L454)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_InputAudioFormat_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_InputAudioFormat"></a>
@@ -163,7 +163,7 @@ Raw input format. Always &lt;a href="https://learn.microsoft.com/dotnet/csharp/l
 
 **Value:** [AudioFormat](/api/Vercel.AI.Operations/AudioFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L437)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L448)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_MaxRetries_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_MaxRetries"></a>
@@ -180,7 +180,7 @@ Resolved retry limit.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L440)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L451)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_ModelId_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_ModelId"></a>
@@ -197,7 +197,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L431)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L442)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_OperationId_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_OperationId"></a>
@@ -214,7 +214,7 @@ public string OperationId { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L425)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L436)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_Provider_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_Provider"></a>
@@ -231,7 +231,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L428)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L439)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_ProviderOptions"></a>
@@ -240,15 +240,15 @@ Provider id.
 
 
 ```csharp
-public JsonElement ProviderOptions { get; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
 ```
 
 
 Provider options.
 
-**Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L446)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L457)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_RecordInputs_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_RecordInputs"></a>
@@ -265,7 +265,7 @@ Copied from [RecordInputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryO
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L452)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L465)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_RecordOutputs_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_RecordOutputs"></a>
@@ -282,7 +282,7 @@ Copied from [RecordOutputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_Telemetry
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L455)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L468)
 
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_TimestampGranularities_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStartEvent_TimestampGranularities"></a>
@@ -299,4 +299,4 @@ Requested shared timing granularities, when specified.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L449)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L462)

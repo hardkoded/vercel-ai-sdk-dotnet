@@ -46,7 +46,7 @@ text-delta frames under 64 KiB.
 The envelope validates frame shape only; server policy layers on top. Both parsers reject frames carrying
 `__proto__` / `constructor.prototype` keys.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L177)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L183)
 
 ## Fields
 
@@ -64,7 +64,7 @@ Type of the first client text frame. Maps to `SPEECH_STREAM_START_FRAME_TYPE`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L180)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L186)
 
 <a id="Vercel_AI_ProviderUtils_SpeechStreamEnvelope_SpeechStreamTextDeltaFrameType"></a>
 
@@ -80,7 +80,7 @@ Type of the client text frame that carries one input text delta. Maps to `SPEECH
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L183)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L189)
 
 <a id="Vercel_AI_ProviderUtils_SpeechStreamEnvelope_SpeechStreamTextDoneFrameType"></a>
 
@@ -96,7 +96,7 @@ Type of the client text frame that signals the end of the input text. Maps to `S
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L186)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L192)
 
 ## Methods
 
@@ -122,7 +122,7 @@ payloads. Never throws. Maps to `parseSpeechStreamClientFrame`.
 
 **Returns:** [SpeechStreamClientFrame](/api/Vercel.AI.ProviderUtils/SpeechStreamClientFrame/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L206)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L212)
 
 <a id="Vercel_AI_ProviderUtils_SpeechStreamEnvelope_ParseSpeechStreamPart_"></a>
 <a id="Vercel_AI_ProviderUtils_SpeechStreamEnvelope_ParseSpeechStreamPart_System_String_"></a>
@@ -147,7 +147,7 @@ Revives `response-metadata.timestamp` to a date. Maps to `parseSpeechStreamPart`
 
 **Returns:** [SpeechModelStreamPart](/api/Vercel.AI.Operations/SpeechModelStreamPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L445)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L451)
 
 <a id="Vercel_AI_ProviderUtils_SpeechStreamEnvelope_SerializeSpeechStreamPart_"></a>
 <a id="Vercel_AI_ProviderUtils_SpeechStreamEnvelope_SerializeSpeechStreamPart_Vercel_AI_Operations_SpeechModelStreamPart_"></a>
@@ -172,4 +172,4 @@ a part type the envelope does not carry; callers drop the frame. Maps to `serial
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L344)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L350)

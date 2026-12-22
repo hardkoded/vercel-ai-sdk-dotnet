@@ -226,7 +226,7 @@ internal static class BlackForestLabsImageModelFixture
             size,
             aspectRatio,
             seed,
-            providerOptions,
+            OperationJson.ToDictionary(providerOptions),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

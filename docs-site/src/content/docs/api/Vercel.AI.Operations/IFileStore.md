@@ -23,4 +23,4 @@ Files API.
 
 **Derived:** [AnthropicFiles](/api/Vercel.AI.Anthropic/AnthropicFiles/), [DeepSeekFileStore](/api/Vercel.AI.DeepSeek/DeepSeekFileStore/), [GoogleFiles](/api/Vercel.AI.Google/GoogleFiles/), [OpenAIFileStore](/api/Vercel.AI.OpenAI/OpenAIFileStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L151)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L154)

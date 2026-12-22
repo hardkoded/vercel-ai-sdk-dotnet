@@ -26,7 +26,9 @@ public sealed class DoGenerateTests
         );
         if (openai != null)
         {
-            call.ProviderOptions = OpenAITestSupport.Json("{\"openai\":" + openai + "}");
+            call.ProviderOptions = OperationJson.ToDictionary(
+                OpenAITestSupport.Json("{\"openai\":" + openai + "}")
+            );
         }
 
         return call;
@@ -54,7 +56,7 @@ public sealed class DoGenerateTests
         var call = new TranscriptionModelCall(
             new byte[] { 1, 2, 3 },
             "audio/wav",
-            options.RootElement.Clone(),
+            OperationJson.ToDictionary(options.RootElement.Clone()),
             new Dictionary<string, string>(),
             CancellationToken.None
         )

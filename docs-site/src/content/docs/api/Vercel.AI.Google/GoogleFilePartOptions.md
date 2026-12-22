@@ -25,7 +25,7 @@ Per-file options for Gemini GenerateContent, including tool-result files. Maps t
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L243)
 
 ## Properties
 
@@ -36,8 +36,6 @@ Per-file options for Gemini GenerateContent, including tool-result files. Maps t
 
 
 ```csharp
-[JsonPropertyName("audioMetadata")]
-[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 public GoogleAudioMetadata? AudioMetadata { get; set; }
 ```
 
@@ -46,7 +44,7 @@ Clip selection for audio.
 
 **Value:** [GoogleAudioMetadata](/api/Vercel.AI.Google/GoogleAudioMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L264)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_DocumentMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_DocumentMetadata"></a>
@@ -55,8 +53,6 @@ Clip selection for audio.
 
 
 ```csharp
-[JsonPropertyName("documentMetadata")]
-[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 public GoogleDocumentMetadata? DocumentMetadata { get; set; }
 ```
 
@@ -65,7 +61,7 @@ Page selection for documents.
 
 **Value:** [GoogleDocumentMetadata](/api/Vercel.AI.Google/GoogleDocumentMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L258)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_Entries_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_Entries"></a>
@@ -82,7 +78,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L246)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_ImageMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_ImageMetadata"></a>
@@ -91,8 +87,6 @@ The entries. A typed options class overrides it to build them from its propertie
 
 
 ```csharp
-[JsonPropertyName("imageMetadata")]
-[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 public GoogleImageMetadata? ImageMetadata { get; set; }
 ```
 
@@ -102,7 +96,7 @@ whose white pixels may change. Image parts only.
 
 **Value:** [GoogleImageMetadata](/api/Vercel.AI.Google/GoogleImageMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L273)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_MediaProcessing_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_MediaProcessing"></a>
@@ -111,18 +105,16 @@ whose white pixels may change. Image parts only.
 
 
 ```csharp
-[JsonPropertyName("mediaProcessing")]
-[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-public string? MediaProcessing { get; set; }
+public GoogleMediaProcessing? MediaProcessing { get; set; }
 ```
 
 
 How Gemini processes a video file part: `AUTO` uses static processing for short videos and agentic processing for long ones, `AGENTIC` lets the model navigate the video timeline on demand,
 `STATIC` samples frames at a fixed rate.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `GoogleMediaProcessing?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L255)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_MediaResolution_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_MediaResolution"></a>
@@ -131,8 +123,6 @@ How Gemini processes a video file part: `AUTO` uses static processing for short 
 
 
 ```csharp
-[JsonPropertyName("mediaResolution")]
-[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 public GoogleMediaResolution? MediaResolution { get; set; }
 ```
 
@@ -141,7 +131,7 @@ Rendering resolution for this file, including tool-result files.
 
 **Value:** [GoogleMediaResolution](/api/Vercel.AI.Google/GoogleMediaResolution/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L249)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_SpreadsheetMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_SpreadsheetMetadata"></a>
@@ -150,8 +140,6 @@ Rendering resolution for this file, including tool-result files.
 
 
 ```csharp
-[JsonPropertyName("spreadsheetMetadata")]
-[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 public GoogleSpreadsheetMetadata? SpreadsheetMetadata { get; set; }
 ```
 
@@ -160,7 +148,7 @@ Sheet selection for spreadsheets.
 
 **Value:** [GoogleSpreadsheetMetadata](/api/Vercel.AI.Google/GoogleSpreadsheetMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L261)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_VideoMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_VideoMetadata"></a>
@@ -169,8 +157,6 @@ Sheet selection for spreadsheets.
 
 
 ```csharp
-[JsonPropertyName("videoMetadata")]
-[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 public GoogleVideoMetadata? VideoMetadata { get; set; }
 ```
 
@@ -179,7 +165,7 @@ Clip selection for video.
 
 **Value:** [GoogleVideoMetadata](/api/Vercel.AI.Google/GoogleVideoMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L116)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L267)
 
 ## Methods
 
@@ -204,4 +190,4 @@ Validates the options and builds the `google` provider options entry of a file p
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option does not match the Google file part options schema. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L279)

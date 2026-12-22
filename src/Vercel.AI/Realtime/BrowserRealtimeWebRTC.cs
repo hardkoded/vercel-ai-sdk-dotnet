@@ -976,7 +976,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
 
         if (config.ProviderOptions != null)
         {
-            result["providerOptions"] = config.ProviderOptions.DeepClone();
+            result["providerOptions"] = config.ProviderOptionsNode;
         }
 
         return result;

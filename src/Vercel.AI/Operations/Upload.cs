@@ -67,7 +67,7 @@ public sealed class UploadFileCall
         string? filename,
         CancellationToken cancellationToken,
         IReadOnlyDictionary<string, string>? headers,
-        JsonElement? providerOptions
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
     )
     {
         Data = data;
@@ -76,6 +76,7 @@ public sealed class UploadFileCall
         CancellationToken = cancellationToken;
         Headers = headers;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
     }
 
     /// <summary>Tagged data.</summary>
@@ -94,7 +95,9 @@ public sealed class UploadFileCall
     public IReadOnlyDictionary<string, string>? Headers { get; }
 
     /// <summary>Provider options. Null when the caller omitted them.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 }
 
 /// <summary>Provider upload result.</summary>
@@ -272,9 +275,11 @@ public static class UploadFile
                         request.Filename,
                         token,
                         request.Headers,
-                        request.ProviderOptionsSpecified
-                            ? OperationJson.ToElement(request.ProviderOptions)
-                            : null
+                        OperationJson.ToDictionary(
+                            request.ProviderOptionsSpecified
+                                ? OperationJson.ToElement(request.ProviderOptions)
+                                : null
+                        )
                     ),
                     token
                 )
@@ -451,12 +456,13 @@ public sealed class UploadSkillCall
     public UploadSkillCall(
         IReadOnlyList<SkillFilePayload> files,
         string? displayTitle,
-        JsonElement? providerOptions
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
     )
     {
         Files = files ?? Array.Empty<SkillFilePayload>();
         DisplayTitle = displayTitle;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
     }
 
     /// <summary>Normalized files.</summary>
@@ -466,7 +472,9 @@ public sealed class UploadSkillCall
     public string? DisplayTitle { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 }
 
 /// <summary>Skill upload result.</summary>
@@ -549,7 +557,7 @@ public static class UploadSkill
                 new UploadSkillCall(
                     files,
                     request.DisplayTitle,
-                    OperationJson.ToElement(request.ProviderOptions)
+                    OperationJson.ToDictionary(OperationJson.ToElement(request.ProviderOptions))
                 ),
                 cancellationToken
             )

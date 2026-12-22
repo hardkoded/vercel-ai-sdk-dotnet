@@ -167,7 +167,9 @@ public sealed class DeepgramSpeechRequest
     public string? Instructions { get; set; }
 
     /// <summary>Provider options. The <c>deepgram</c> object is read.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement => OperationJson.ToElement(ProviderOptions);
 
     /// <summary>Headers merged over the provider headers.</summary>
     public IDictionary<string, string>? Headers { get; set; }
@@ -222,7 +224,9 @@ public sealed class DeepgramSpeechResult
 public sealed class DeepgramTranscriptionRequest
 {
     /// <summary>Provider options. The <c>deepgram</c> object is read.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement => OperationJson.ToElement(ProviderOptions);
 
     /// <summary>Headers merged over the provider headers.</summary>
     public IDictionary<string, string>? Headers { get; set; }
@@ -499,7 +503,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 Language = call.Language,
                 Instructions = call.Instructions,
                 ProviderOptions =
-                    call.ProviderOptions.ValueKind == JsonValueKind.Object
+                    call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
                         ? call.ProviderOptions
                         : null,
                 Headers = call.Headers.ToDictionary(pair => pair.Key, pair => pair.Value),
@@ -582,7 +586,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 }
 
                 using var document = JsonDocument.Parse(bag.ToJsonString());
-                request.ProviderOptions = document.RootElement.Clone();
+                request.ProviderOptions = OperationJson.ToDictionary(document.RootElement.Clone());
             }
 
             if (options.Headers is { } headers)
@@ -608,7 +612,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             request = request ?? throw new ArgumentNullException(nameof(request));
             var timestamp = _provider.Now();
             var warnings = new List<ModelWarning>();
-            var deepgram = DeepgramObject(request.ProviderOptions);
+            var deepgram = DeepgramObject(request.ProviderOptionsElement);
             if (deepgram is { } speechOptions)
             {
                 DeepgramSpeechModelOptions.ValidateProviderOptions(speechOptions);
@@ -1318,7 +1322,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 .ConfigureAwait(false);
             var warnings = new List<OperationWarning>();
             if (
-                DeepgramObject(call.ProviderOptions) is { } options
+                DeepgramObject(call.ProviderOptionsElement) is { } options
                 && Child(options, "streaming") is not null
             )
             {
@@ -1377,7 +1381,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             }
 
             var timestamp = _provider.Now();
-            var deepgram = DeepgramObject(request?.ProviderOptions);
+            var deepgram = DeepgramObject(request?.ProviderOptionsElement);
             if (deepgram is { } providerOptions)
             {
                 DeepgramStreamingTranscription.ValidateProviderOptions(providerOptions);

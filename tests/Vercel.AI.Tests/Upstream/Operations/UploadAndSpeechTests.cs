@@ -212,7 +212,7 @@ public sealed class UploadAndSpeechTests
         Assert.Equal(
             "assistants",
             store
-                .Call!.ProviderOptions!.Value.GetProperty("openai")
+                .Call!.ProviderOptionsElement!.Value.GetProperty("openai")
                 .GetProperty("purpose")
                 .GetString()
         );
@@ -456,7 +456,7 @@ public sealed class UploadAndSpeechTests
         );
         Assert.True(
             store
-                .Call!.ProviderOptions!.Value.GetProperty("anthropic")
+                .Call!.ProviderOptionsElement!.Value.GetProperty("anthropic")
                 .GetProperty("display")
                 .GetBoolean()
         );

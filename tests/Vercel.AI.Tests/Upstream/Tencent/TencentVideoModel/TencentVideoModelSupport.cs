@@ -133,7 +133,7 @@ internal static class TencentVideoModelSupport
             frameImages,
             inputReferences,
             generateAudio,
-            OperationJson.Parse(providerOptions),
+            OperationJson.ToDictionary(OperationJson.Parse(providerOptions)),
             new Dictionary<string, string>(),
             CancellationToken.None,
             webhookUrl
@@ -154,7 +154,7 @@ internal static class TencentVideoModelSupport
             null,
             null,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             new Dictionary<string, string>(),
             CancellationToken.None,
             operation: OperationJson.Parse("{\"taskId\":\"task-123\"}")

@@ -16,7 +16,7 @@ public sealed class TranslationStreamCall
         string targetLanguage,
         string? sourceLanguage,
         AudioFormat? outputAudioFormat,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string> headers,
         bool? includeRawChunks,
         CancellationToken cancellationToken,
@@ -29,6 +29,7 @@ public sealed class TranslationStreamCall
         SourceLanguage = sourceLanguage;
         OutputAudioFormat = outputAudioFormat;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         Headers = headers;
         IncludeRawChunks = includeRawChunks;
         CancellationToken = cancellationToken;
@@ -51,7 +52,9 @@ public sealed class TranslationStreamCall
     public AudioFormat? OutputAudioFormat { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>Headers including the user-agent suffix.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
@@ -334,7 +337,7 @@ public sealed class StreamTranslateResult
                         request.TargetLanguage,
                         request.SourceLanguage,
                         request.OutputAudioFormat,
-                        providerOptions,
+                        OperationJson.ToDictionary(providerOptions),
                         headers,
                         request.IncludeRawChunks,
                         cancellationToken,

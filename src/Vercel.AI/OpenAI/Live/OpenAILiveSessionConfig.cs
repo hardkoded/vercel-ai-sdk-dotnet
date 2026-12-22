@@ -43,7 +43,7 @@ internal static class OpenAILiveSessionConfig
 
         var providerOptions =
             config.ProviderOptions != null
-            && config.ProviderOptions.TryGetPropertyValue("openai", out var openai)
+            && config.ProviderOptionsNode!.TryGetPropertyValue("openai", out var openai)
                 ? openai
                 : null;
         if (

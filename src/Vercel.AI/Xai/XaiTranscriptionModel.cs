@@ -113,7 +113,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
                 new TranscriptionModelCall(
                     audio.Data,
                     string.IsNullOrEmpty(audio.MediaType) ? "audio/wav" : audio.MediaType,
-                    OperationJson.Parse("{}"),
+                    OperationJson.ToDictionary(OperationJson.Parse("{}")),
                     new Dictionary<string, string>(),
                     cancellationToken
                 ),
@@ -132,7 +132,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
         call = call ?? throw new ArgumentNullException(nameof(call));
         var timestamp = _clock?.Invoke() ?? DateTimeOffset.UtcNow;
         var warnings = new List<OperationWarning>();
-        var xaiOptions = XaiTranscriptionModelOptions.Parse(call.ProviderOptions);
+        var xaiOptions = XaiTranscriptionModelOptions.Parse(call.ProviderOptionsElement);
 
         using var form = new MultipartFormDataContent();
         var fields = GetXaiSttParams(ModelId, xaiOptions);
@@ -279,7 +279,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
         call = call ?? throw new ArgumentNullException(nameof(call));
         var timestamp = _clock?.Invoke() ?? DateTimeOffset.UtcNow;
         var warnings = new List<OperationWarning>();
-        var xaiOptions = XaiTranscriptionModelOptions.Parse(call.ProviderOptions);
+        var xaiOptions = XaiTranscriptionModelOptions.Parse(call.ProviderOptionsElement);
 
         if (xaiOptions?.Multichannel == true && xaiOptions.Channels is null)
         {

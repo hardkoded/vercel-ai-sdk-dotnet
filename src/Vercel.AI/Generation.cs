@@ -3903,7 +3903,9 @@ internal static class Generation
                             "execution-denied"
                         )
                         {
-                            OutputProviderOptions = approvalOptions.RootElement.Clone(),
+                            OutputProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                                approvalOptions.RootElement.Clone()
+                            ),
                         };
                         prepared.Add(
                             new ToolApprovalResponseModelMessage(

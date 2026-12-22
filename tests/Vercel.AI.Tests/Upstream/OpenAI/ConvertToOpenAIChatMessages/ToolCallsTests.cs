@@ -51,8 +51,10 @@ public sealed class ToolCallsTests
         var result = Convert(
             new ToolModelMessage("cached-tool", "cached-tool", "Cached tool content", false, "text")
             {
-                OutputProviderOptions = OpenAITestSupport.Json(
-                    "{\"openai\":{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}}"
+                OutputProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    OpenAITestSupport.Json(
+                        "{\"openai\":{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}}"
+                    )
                 ),
             }
         );

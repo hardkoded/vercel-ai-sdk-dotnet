@@ -187,8 +187,11 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
         }
 
         if (
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty(SubquadraticProvider.ProviderId, out var options)
+            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+            && call.ProviderOptionsElement.TryGetProperty(
+                SubquadraticProvider.ProviderId,
+                out var options
+            )
             && options.ValueKind == JsonValueKind.Object
         )
         {

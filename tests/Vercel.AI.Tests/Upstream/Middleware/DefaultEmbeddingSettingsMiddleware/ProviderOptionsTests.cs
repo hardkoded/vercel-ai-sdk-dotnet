@@ -30,7 +30,7 @@ public sealed class ProviderOptionsTests
         new(
             ["hello world"],
             new Dictionary<string, string>(),
-            providerOptions,
+            OperationJson.ToDictionary(providerOptions),
             CancellationToken.None
         );
 
@@ -46,7 +46,7 @@ public sealed class ProviderOptionsTests
     )]
     public async Task Should_handle_empty_default_providerOptions()
     {
-        var middleware = new Default(providerOptions: Json("{}"));
+        var middleware = new Default(providerOptions: OperationJson.ToDictionary(Json("{}")));
 
         var result = await middleware.TransformParamsAsync(
             Params(Json(Google)),
@@ -54,7 +54,7 @@ public sealed class ProviderOptionsTests
             CancellationToken.None
         );
 
-        AssertGoogle(result.ProviderOptions);
+        AssertGoogle(result.ProviderOptionsElement);
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public sealed class ProviderOptionsTests
     )]
     public async Task Should_handle_empty_param_providerOptions()
     {
-        var middleware = new Default(providerOptions: Json(Google));
+        var middleware = new Default(providerOptions: OperationJson.ToDictionary(Json(Google)));
 
         var result = await middleware.TransformParamsAsync(
             Params(Json("{}")),
@@ -72,7 +72,7 @@ public sealed class ProviderOptionsTests
             CancellationToken.None
         );
 
-        AssertGoogle(result.ProviderOptions);
+        AssertGoogle(result.ProviderOptionsElement);
     }
 
     [Fact]

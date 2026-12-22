@@ -252,8 +252,11 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
         }
 
         if (
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty(HeyGenProvider.ProviderId, out var options)
+            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+            && call.ProviderOptionsElement.TryGetProperty(
+                HeyGenProvider.ProviderId,
+                out var options
+            )
             && options.ValueKind == JsonValueKind.Object
         )
         {

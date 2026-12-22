@@ -225,7 +225,8 @@ public sealed class DeepgramParityTests
         };
         var request = new DeepgramTranscriptionRequest
         {
-            ProviderOptions = deepgram == null ? null : Options(deepgram),
+            ProviderOptions =
+                deepgram == null ? null : OperationJson.ToDictionary(Options(deepgram)),
         };
         return DeepgramProvider
             .Create(options, handler)

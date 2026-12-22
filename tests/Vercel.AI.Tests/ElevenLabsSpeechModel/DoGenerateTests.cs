@@ -113,7 +113,7 @@ public sealed class DoGenerateTests
                 null,
                 null,
                 null,
-                JsonDocument.Parse("{}").RootElement,
+                OperationJson.ToDictionary(JsonDocument.Parse("{}").RootElement),
                 new Dictionary<string, string>(),
                 CancellationToken.None
             ),
@@ -199,10 +199,12 @@ public sealed class DoGenerateTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("Hi")
             {
-                ProviderOptions = Options(
-                    withTimestamps is null
-                        ? "{\"elevenlabs\":{}}"
-                        : "{\"elevenlabs\":{\"withTimestamps\":false}}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options(
+                        withTimestamps is null
+                            ? "{\"elevenlabs\":{}}"
+                            : "{\"elevenlabs\":{\"withTimestamps\":false}}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -244,8 +246,10 @@ public sealed class DoGenerateTests
                 Voice = "test-voice",
                 OutputFormat = "pcm_24000",
                 Headers = new Dictionary<string, string> { ["custom-header"] = "custom-value" },
-                ProviderOptions = Options(
-                    "{\"elevenlabs\":{\"withTimestamps\":true,\"seed\":0,\"enableLogging\":false}}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options(
+                        "{\"elevenlabs\":{\"withTimestamps\":true,\"seed\":0,\"enableLogging\":false}}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -292,7 +296,9 @@ public sealed class DoGenerateTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("Hi")
             {
-                ProviderOptions = Options("{\"elevenlabs\":{\"withTimestamps\":true}}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"elevenlabs\":{\"withTimestamps\":true}}")
+                ),
             },
             CancellationToken.None
         );
@@ -322,7 +328,9 @@ public sealed class DoGenerateTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("Hi")
             {
-                ProviderOptions = Options("{\"elevenlabs\":{\"withTimestamps\":true}}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"elevenlabs\":{\"withTimestamps\":true}}")
+                ),
             },
             CancellationToken.None
         );
@@ -365,10 +373,12 @@ public sealed class DoGenerateTests
             {
                 Voice = "test-voice",
                 OutputFormat = "mp3_192",
-                ProviderOptions = Options(
-                    "{\"elevenlabs\":{"
-                        + (withTimestamps == true ? "\"withTimestamps\":true," : string.Empty)
-                        + "\"voiceSettings\":{\"stability\":0,\"similarityBoost\":0.75}}}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options(
+                        "{\"elevenlabs\":{"
+                            + (withTimestamps == true ? "\"withTimestamps\":true," : string.Empty)
+                            + "\"voiceSettings\":{\"stability\":0,\"similarityBoost\":0.75}}}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -428,8 +438,10 @@ public sealed class DoGenerateTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest(string.Empty)
             {
-                ProviderOptions = Options(
-                    "{\"elevenlabs\":{\"withTimestamps\":true,\"inputs\":[{\"text\":\"H\",\"voiceId\":\"first-voice\"},{\"text\":\"i\",\"voiceId\":\"second-voice\"}]}}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options(
+                        "{\"elevenlabs\":{\"withTimestamps\":true,\"inputs\":[{\"text\":\"H\",\"voiceId\":\"first-voice\"},{\"text\":\"i\",\"voiceId\":\"second-voice\"}]}}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -474,7 +486,9 @@ public sealed class DoGenerateTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("A short sound.")
             {
-                ProviderOptions = Options("{\"elevenlabs\":{\"withTimestamps\":true}}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"elevenlabs\":{\"withTimestamps\":true}}")
+                ),
             },
             CancellationToken.None
         );
@@ -500,7 +514,9 @@ public sealed class DoGenerateTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("Hello, world!")
             {
-                ProviderOptions = Options("{\"elevenlabs\":{\"streaming\":{\"autoMode\":true}}}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"elevenlabs\":{\"streaming\":{\"autoMode\":true}}}")
+                ),
             },
             CancellationToken.None
         );
@@ -525,7 +541,9 @@ public sealed class DoGenerateTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("Hello, world!")
             {
-                ProviderOptions = Options("{\"elevenlabs\":{\"dialogue\":{\"voices\":[\"a\"]}}}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"elevenlabs\":{\"dialogue\":{\"voices\":[\"a\"]}}}")
+                ),
             },
             CancellationToken.None
         );
@@ -569,8 +587,8 @@ public sealed class DoGenerateTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("A short song.")
             {
-                ProviderOptions = Options(
-                    "{\"elevenlabs\":{\"withTimestamps\":true,\"musicLengthMs\":3000}}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"elevenlabs\":{\"withTimestamps\":true,\"musicLengthMs\":3000}}")
                 ),
             },
             CancellationToken.None

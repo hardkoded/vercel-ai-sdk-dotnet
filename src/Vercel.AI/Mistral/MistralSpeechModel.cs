@@ -68,7 +68,7 @@ public sealed class MistralSpeechModel : ISpeechModel
                     options.Instructions,
                     options.Speed,
                     options.Language,
-                    JsonValues.EmptyObject(),
+                    OperationJson.ToDictionary(JsonValues.EmptyObject()),
                     new Dictionary<string, string>(),
                     cancellationToken
                 ),
@@ -164,7 +164,7 @@ public sealed class MistralSpeechModel : ISpeechModel
     ) GetArgs(SpeechModelCall call)
     {
         var warnings = new List<OperationWarning>();
-        var mistralOptions = MistralSpeechModelOptions.Parse(call.ProviderOptions);
+        var mistralOptions = MistralSpeechModelOptions.Parse(call.ProviderOptionsElement);
         var speech = MistralModelCatalog.GetMistralSpeechModelEntry(ModelId).Speech;
         var outputFormat = call.OutputFormat ?? "mp3";
         var responseFormat = "mp3";

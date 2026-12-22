@@ -10,6 +10,16 @@ using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
+/// <summary>How the model uses the allowed tools. Maps to <c>allowedTools.mode</c>.</summary>
+public enum OpenAIResponsesAllowedToolsMode
+{
+    /// <summary><c>auto</c>.</summary>
+    Auto,
+
+    /// <summary><c>required</c>.</summary>
+    Required,
+}
+
 /// <summary>
 /// The tools a request may call, sent as <c>tool_choice: { type: "allowed_tools" }</c>. Maps to the
 /// <c>allowedTools</c> option of the OpenAI Responses provider options.
@@ -18,8 +28,11 @@ public sealed class OpenAIResponsesAllowedTools
 {
     /// <summary>Creates the allow-list.</summary>
     /// <param name="toolNames">Names of the tools the model may call. Not empty.</param>
-    /// <param name="mode"><c>auto</c> (default) or <c>required</c>.</param>
-    public OpenAIResponsesAllowedTools(IReadOnlyList<string> toolNames, string? mode = null)
+    /// <param name="mode">How the model uses the tools. Null means <see cref="OpenAIResponsesAllowedToolsMode.Auto"/>.</param>
+    public OpenAIResponsesAllowedTools(
+        IReadOnlyList<string> toolNames,
+        OpenAIResponsesAllowedToolsMode? mode = null
+    )
     {
         ToolNames = toolNames ?? throw new ArgumentNullException(nameof(toolNames));
         Mode = mode;
@@ -28,8 +41,8 @@ public sealed class OpenAIResponsesAllowedTools
     /// <summary>Names of the tools the model may call.</summary>
     public IReadOnlyList<string> ToolNames { get; }
 
-    /// <summary><c>auto</c> or <c>required</c>. Null means <c>auto</c>.</summary>
-    public string? Mode { get; }
+    /// <summary>How the model uses the tools. Null means <see cref="OpenAIResponsesAllowedToolsMode.Auto"/>.</summary>
+    public OpenAIResponsesAllowedToolsMode? Mode { get; }
 }
 
 /// <summary>Options of <see cref="OpenAIResponsesLanguageModel.PrepareResponsesTools"/> besides the tools and the tool choice.</summary>
@@ -542,8 +555,9 @@ internal static class OpenAIResponsesPrepareTools
             return null;
         }
 
-        return OpenAIJson.Child(providerOptions, providerOptionsName)
-            ?? OpenAIJson.Child(providerOptions, "openai");
+        var element = OperationJson.ToElement(providerOptions);
+        return OpenAIJson.Child(element, providerOptionsName)
+            ?? OpenAIJson.Child(element, "openai");
     }
 
     private static JsonObject ToAdditionalFunctionTool(JsonObject function)
@@ -651,7 +665,8 @@ internal static class OpenAIResponsesPrepareTools
         return new JsonObject
         {
             ["type"] = "allowed_tools",
-            ["mode"] = allowedTools.Mode ?? "auto",
+            ["mode"] =
+                allowedTools.Mode == OpenAIResponsesAllowedToolsMode.Required ? "required" : "auto",
             ["tools"] = entries,
         };
     }

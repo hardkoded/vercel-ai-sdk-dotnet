@@ -366,7 +366,7 @@ public sealed class MaiStreamingTranscriptionTests
         var call = new TranscriptionStreamCall(
             chunks,
             new AudioFormat(type, rate),
-            JsonSerializer.Deserialize<JsonElement>("{}"),
+            OperationJson.ToDictionary(JsonSerializer.Deserialize<JsonElement>("{}")),
             new Dictionary<string, string?>(),
             null,
             CancellationToken.None

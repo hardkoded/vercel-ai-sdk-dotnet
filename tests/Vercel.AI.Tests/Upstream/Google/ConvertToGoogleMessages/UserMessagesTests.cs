@@ -183,16 +183,24 @@ public sealed class UserMessagesTests
                         new GoogleFileUserPart("image/png", "data")
                         {
                             Base64 = "AQID",
-                            ProviderOptions = GoogleTestSupport.ProviderOptions(
-                                """{"google":{"imageMetadata":{"referenceType":"BASE_IMAGE"}}}"""
-                            ),
+                            ProviderOptions = new GoogleFilePartOptions
+                            {
+                                ImageMetadata = new GoogleImageMetadata
+                                {
+                                    ReferenceType = GoogleImageReferenceType.BaseImage,
+                                },
+                            },
                         },
                         new GoogleFileUserPart("image/png", "data")
                         {
                             Base64 = "BAUG",
-                            ProviderOptions = GoogleTestSupport.ProviderOptions(
-                                """{"google":{"imageMetadata":{"referenceType":"MASK"}}}"""
-                            ),
+                            ProviderOptions = new GoogleFilePartOptions
+                            {
+                                ImageMetadata = new GoogleImageMetadata
+                                {
+                                    ReferenceType = GoogleImageReferenceType.Mask,
+                                },
+                            },
                         },
                         new GoogleTextUserPart("Replace the mug inside the mask."),
                     }

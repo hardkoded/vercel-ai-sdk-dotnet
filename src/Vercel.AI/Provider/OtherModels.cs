@@ -325,7 +325,7 @@ public sealed class ImageCallOptions
             Size,
             AspectRatio,
             Seed,
-            ProviderOptionsElement,
+            OperationJson.ToDictionary(ProviderOptionsElement),
             NonNullHeaders,
             cancellationToken
         );

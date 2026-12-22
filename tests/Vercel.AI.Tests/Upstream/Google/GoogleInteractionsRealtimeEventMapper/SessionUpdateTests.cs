@@ -50,7 +50,9 @@ public sealed class SessionUpdateTests
             {
                 new RealtimeModelV4SessionConfig
                 {
-                    ProviderOptions = GoogleOptions("""{"language":"en-GB"}"""),
+                    ProviderOptions = OperationJson.ToDictionary(
+                        GoogleOptions("""{"language":"en-GB"}""")
+                    ),
                 },
                 @"providerOptions\.google\.language"
             },
@@ -66,7 +68,9 @@ public sealed class SessionUpdateTests
             {
                 new RealtimeModelV4SessionConfig
                 {
-                    ProviderOptions = GoogleOptions("""{"googleSearch":true}"""),
+                    ProviderOptions = OperationJson.ToDictionary(
+                        GoogleOptions("""{"googleSearch":true}""")
+                    ),
                 },
                 @"providerOptions\.google\.googleSearch; only custom function tools"
             },
@@ -110,8 +114,10 @@ public sealed class SessionUpdateTests
                     InputAudioFormatRate = 24000,
                     OutputAudioFormatType = "audio/pcm",
                     OutputAudioFormatRate = 24000,
-                    ProviderOptions = GoogleOptions(
-                        """{"language":"en-US","googleSearch":true,"thinkingConfig":{"thinkingLevel":"minimal"}}"""
+                    ProviderOptions = OperationJson.ToDictionary(
+                        GoogleOptions(
+                            """{"language":"en-US","googleSearch":true,"thinkingConfig":{"thinkingLevel":"minimal"}}"""
+                        )
                     ),
                 }
             )
@@ -288,8 +294,8 @@ public sealed class SessionUpdateTests
             Mapper.BuildGoogleInteractionsRealtimeCreate(
                 new RealtimeModelV4SessionConfig
                 {
-                    ProviderOptions = GoogleOptions(
-                        """{"thinkingConfig":{"thinkingLevel":"max"}}"""
+                    ProviderOptions = OperationJson.ToDictionary(
+                        GoogleOptions("""{"thinkingConfig":{"thinkingLevel":"max"}}""")
                     ),
                 },
                 "m",
@@ -345,7 +351,9 @@ public sealed class SessionUpdateTests
                     new RealtimeModelV4SessionConfig
                     {
                         Tools = [],
-                        ProviderOptions = GoogleOptions("""{"googleSearch":true}"""),
+                        ProviderOptions = OperationJson.ToDictionary(
+                            GoogleOptions("""{"googleSearch":true}""")
+                        ),
                     }
                 )
             ),
@@ -371,7 +379,9 @@ public sealed class SessionUpdateTests
                 Update(
                     new RealtimeModelV4SessionConfig
                     {
-                        ProviderOptions = GoogleOptions("""{"googleSearch":true}"""),
+                        ProviderOptions = OperationJson.ToDictionary(
+                            GoogleOptions("""{"googleSearch":true}""")
+                        ),
                     }
                 )
             ),
@@ -422,7 +432,9 @@ public sealed class SessionUpdateTests
             new RealtimeModelV4SessionConfig
             {
                 Instructions = "A",
-                ProviderOptions = GoogleOptions("""{"googleSearch":true}"""),
+                ProviderOptions = OperationJson.ToDictionary(
+                    GoogleOptions("""{"googleSearch":true}""")
+                ),
             }
         );
 

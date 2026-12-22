@@ -166,7 +166,7 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
         }
 
         var timestamp = OpenAIClock.Now(_clock).UtcDateTime;
-        var openai = OpenAIJson.Child(call.ProviderOptions, "openai");
+        var openai = OpenAIJson.Child(call.ProviderOptionsElement, "openai");
         if (openai is { } provided && provided.ValueKind != JsonValueKind.Object)
         {
             throw new InvalidArgumentException(

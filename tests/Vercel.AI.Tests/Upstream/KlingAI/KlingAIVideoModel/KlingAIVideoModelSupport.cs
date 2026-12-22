@@ -140,7 +140,7 @@ internal static class KlingAIVideoModelSupport
             frameImages,
             inputReferences,
             generateAudio,
-            Parse(providerOptions),
+            OperationJson.ToDictionary(Parse(providerOptions)),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             webhookUrl
@@ -214,7 +214,7 @@ internal static class KlingAIVideoModelSupport
             null,
             null,
             null,
-            Parse("{}"),
+            OperationJson.ToDictionary(Parse("{}")),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             operation: Parse(operation)

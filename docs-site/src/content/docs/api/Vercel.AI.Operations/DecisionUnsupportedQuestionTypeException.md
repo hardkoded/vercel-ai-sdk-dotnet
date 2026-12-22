@@ -29,7 +29,7 @@ The decision model does not support a question type. It carries the
 
 **Derived:** [EvaluationUnsupportedQuestionTypeException](/api/Vercel.AI.Operations/EvaluationUnsupportedQuestionTypeException/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L428)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L429)
 
 ## Constructors
 
@@ -55,7 +55,7 @@ Creates the exception.
 | `provider` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L431)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L432)
 
 ## Properties
 
@@ -74,7 +74,7 @@ Upstream error name, `AI_DecisionUnsupportedQuestionTypeError`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L458)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L459)
 
 <a id="Vercel_AI_Operations_DecisionUnsupportedQuestionTypeException_ModelId_"></a>
 <a id="Vercel_AI_Operations_DecisionUnsupportedQuestionTypeException_ModelId"></a>
@@ -91,7 +91,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L455)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L456)
 
 <a id="Vercel_AI_Operations_DecisionUnsupportedQuestionTypeException_Provider_"></a>
 <a id="Vercel_AI_Operations_DecisionUnsupportedQuestionTypeException_Provider"></a>
@@ -108,7 +108,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L452)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L453)
 
 <a id="Vercel_AI_Operations_DecisionUnsupportedQuestionTypeException_QuestionId_"></a>
 <a id="Vercel_AI_Operations_DecisionUnsupportedQuestionTypeException_QuestionId"></a>
@@ -125,7 +125,7 @@ Question id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L446)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L447)
 
 <a id="Vercel_AI_Operations_DecisionUnsupportedQuestionTypeException_QuestionType_"></a>
 <a id="Vercel_AI_Operations_DecisionUnsupportedQuestionTypeException_QuestionType"></a>
@@ -142,7 +142,7 @@ Rejected question type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L449)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L450)
 
 ## Methods
 
@@ -167,4 +167,4 @@ Returns whether `marker` is set to `true`.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L461)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L462)

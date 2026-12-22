@@ -220,10 +220,10 @@ public sealed class GoogleSpeechModel : ISpeechModel
             OutputFormat = call.OutputFormat,
             Headers = call.Headers.ToDictionary(pair => pair.Key, pair => (string?)pair.Value),
         };
-        if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+        if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
             speech.ProviderOptions = call
-                .ProviderOptions.EnumerateObject()
+                .ProviderOptionsElement.EnumerateObject()
                 .ToDictionary(property => property.Name, property => property.Value.Clone());
         }
 

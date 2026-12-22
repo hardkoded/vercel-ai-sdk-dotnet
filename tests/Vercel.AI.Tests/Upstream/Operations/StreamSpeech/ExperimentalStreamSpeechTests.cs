@@ -92,7 +92,7 @@ public sealed class ExperimentalStreamSpeechTests
         Assert.Equal("en", captured.Language);
         Assert.Equal(
             "bar",
-            captured.ProviderOptions.GetProperty("mock").GetProperty("foo").GetString()
+            captured.ProviderOptionsElement.GetProperty("mock").GetProperty("foo").GetString()
         );
         Assert.Equal("value", captured.Headers["custom-header"]);
         Assert.Equal(AiSdkVersion.UserAgent, captured.Headers["user-agent"]);
@@ -150,9 +150,13 @@ public sealed class ExperimentalStreamSpeechTests
                 r =>
                     r.TextStream = TextStream(
                         "Hi. ",
-                        new SpeechTextPart("Hello. ", "bob", bobTurn)
+                        new SpeechTextPart("Hello. ", "bob", OperationJson.ToDictionary(bobTurn))
                     ),
-                new[] { new SpeechTextPart("Hi. "), new SpeechTextPart("Hello. ", "bob", bobTurn) }
+                new[]
+                {
+                    new SpeechTextPart("Hi. "),
+                    new SpeechTextPart("Hello. ", "bob", OperationJson.ToDictionary(bobTurn)),
+                }
             ),
         };
         List<SpeechTextPart> textChunks = new List<SpeechTextPart>();
@@ -177,8 +181,8 @@ public sealed class ExperimentalStreamSpeechTests
             Assert.Equal(expected[i].Text, textChunks[i].Text);
             Assert.Equal(expected[i].Voice, textChunks[i].Voice);
             Assert.Equal(
-                expected[i].ProviderOptions?.GetRawText(),
-                textChunks[i].ProviderOptions?.GetRawText()
+                expected[i].ProviderOptionsElement?.GetRawText(),
+                textChunks[i].ProviderOptionsElement?.GetRawText()
             );
         }
     }

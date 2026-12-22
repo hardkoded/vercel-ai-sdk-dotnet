@@ -110,9 +110,9 @@ public sealed class OpenAIAdditionalToolsThroughTextTests
             },
             true
         );
-        listIssues.ProviderOptions = JsonDocument
-            .Parse("{\"openai\":{\"omitFromRequestTools\":true}}")
-            .RootElement.Clone();
+        listIssues.ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+            JsonDocument.Parse("{\"openai\":{\"omitFromRequestTools\":true}}").RootElement.Clone()
+        );
         var tools = new[]
         {
             Tool.Function("search", null, "{\"type\":\"object\",\"properties\":{}}", null),

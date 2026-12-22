@@ -49,7 +49,10 @@ public sealed class PromptTool
     public bool? Strict { get; set; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement =>
+        Vercel.AI.Operations.OperationJson.ToElement(ProviderOptions);
 
     /// <summary>Input examples.</summary>
     public JsonElement? InputExamples { get; set; }
@@ -87,7 +90,10 @@ public sealed class PreparedTool
     public bool? Strict { get; set; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement =>
+        Vercel.AI.Operations.OperationJson.ToElement(ProviderOptions);
 
     /// <summary>Input examples.</summary>
     public JsonElement? InputExamples { get; set; }

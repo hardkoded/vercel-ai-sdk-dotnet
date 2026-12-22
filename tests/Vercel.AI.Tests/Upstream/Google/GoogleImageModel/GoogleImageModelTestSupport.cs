@@ -57,7 +57,7 @@ internal static class GoogleImageModelTestSupport
             size,
             aspectRatio,
             seed,
-            GoogleTestSupport.Element(providerOptions),
+            OperationJson.ToDictionary(GoogleTestSupport.Element(providerOptions)),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

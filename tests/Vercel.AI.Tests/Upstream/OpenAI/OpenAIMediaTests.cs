@@ -153,8 +153,8 @@ public sealed class OpenAIMediaTests
                     {
                         Count = 1,
                         Size = "1024x1024",
-                        ProviderOptions = OpenAITestSupport.Json(
-                            "{\"openai\":{\"quality\":\"" + quality + "\"}}"
+                        ProviderOptions = OperationJson.ToDictionary(
+                            OpenAITestSupport.Json("{\"openai\":{\"quality\":\"" + quality + "\"}}")
                         ),
                     }
                 );
@@ -183,7 +183,9 @@ public sealed class OpenAIMediaTests
             {
                 Count = 1,
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"style\":\"vivid\"}}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    OpenAITestSupport.Json("{\"openai\":{\"style\":\"vivid\"}}")
+                ),
             }
         );
         OpenAITestSupport.Equal(
@@ -205,8 +207,10 @@ public sealed class OpenAIMediaTests
             {
                 Count = 1,
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json(
-                    "{\"quality\":\"high\",\"background\":\"transparent\",\"moderation\":\"low\",\"outputFormat\":\"webp\",\"outputCompression\":80,\"user\":\"user-123\"}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    OpenAITestSupport.Json(
+                        "{\"quality\":\"high\",\"background\":\"transparent\",\"moderation\":\"low\",\"outputFormat\":\"webp\",\"outputCompression\":80,\"user\":\"user-123\"}"
+                    )
                 ),
             }
         );
@@ -395,7 +399,9 @@ public sealed class OpenAIMediaTests
             new OpenAIImageCall("A cute baby sea otter")
             {
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"style\":\"vivid\"}}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    OpenAITestSupport.Json("{\"openai\":{\"style\":\"vivid\"}}")
+                ),
                 Headers = new Dictionary<string, string?>
                 {
                     ["Custom-Request-Header"] = "request-header-value",
@@ -482,7 +488,9 @@ public sealed class OpenAIMediaTests
             new OpenAIImageCall("A cute baby sea otter")
             {
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"style\":\"vivid\"}}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    OpenAITestSupport.Json("{\"openai\":{\"style\":\"vivid\"}}")
+                ),
             }
         );
         OpenAITestSupport.Equal(
@@ -547,8 +555,8 @@ public sealed class OpenAIMediaTests
                     {
                         Size = "1024x1024",
                         Files = new[] { Png() },
-                        ProviderOptions = OpenAITestSupport.Json(
-                            "{\"openai\":{\"quality\":\"" + quality + "\"}}"
+                        ProviderOptions = OperationJson.ToDictionary(
+                            OpenAITestSupport.Json("{\"openai\":{\"quality\":\"" + quality + "\"}}")
                         ),
                     }
                 );
@@ -631,8 +639,10 @@ public sealed class OpenAIMediaTests
             {
                 Size = "1024x1024",
                 Files = new[] { Png() },
-                ProviderOptions = OpenAITestSupport.Json(
-                    "{\"openai\":{\"quality\":\"high\",\"background\":\"transparent\"}}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    OpenAITestSupport.Json(
+                        "{\"openai\":{\"quality\":\"high\",\"background\":\"transparent\"}}"
+                    )
                 ),
             }
         );
@@ -654,8 +664,10 @@ public sealed class OpenAIMediaTests
             {
                 Size = "1024x1024",
                 Files = new[] { Png() },
-                ProviderOptions = OpenAITestSupport.Json(
-                    "{\"openai\":{\"inputFidelity\":\"high\",\"outputFormat\":\"webp\",\"outputCompression\":80,\"user\":\"user-123\"}}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    OpenAITestSupport.Json(
+                        "{\"openai\":{\"inputFidelity\":\"high\",\"outputFormat\":\"webp\",\"outputCompression\":80,\"user\":\"user-123\"}}"
+                    )
                 ),
             }
         );
@@ -801,7 +813,9 @@ public sealed class OpenAIMediaTests
             new OpenAISpeechCall("Hello")
             {
                 Speed = 1.5,
-                ProviderOptions = OpenAITestSupport.Json("{\"instructions\":\"speak slowly\"}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    OpenAITestSupport.Json("{\"instructions\":\"speak slowly\"}")
+                ),
             }
         );
         Assert.Equal(1.5, prepared.Body["speed"]!.GetValue<double>());
@@ -1495,8 +1509,8 @@ public sealed class OpenAIMediaTests
             new OpenAISpeechCall("Hello from the AI SDK!")
             {
                 Speed = 1.5,
-                ProviderOptions = OpenAITestSupport.Json(
-                    "{\"speed\":0.75,\"instructions\":\"Speak slowly.\"}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    OpenAITestSupport.Json("{\"speed\":0.75,\"instructions\":\"Speak slowly.\"}")
                 ),
             }
         );
@@ -1592,8 +1606,8 @@ public sealed class OpenAIMediaTests
             ).GenerateAsync(
                 new OpenAISpeechCall("Hello from the AI SDK!")
                 {
-                    ProviderOptions = OpenAITestSupport.Json(
-                        "{\"response_format\":\"" + format + "\"}"
+                    ProviderOptions = OperationJson.ToDictionary(
+                        OpenAITestSupport.Json("{\"response_format\":\"" + format + "\"}")
                     ),
                 },
                 CancellationToken.None
@@ -1726,7 +1740,9 @@ public sealed class OpenAIMediaTests
         var call = new OpenAITranscriptionCall(TranscriptionAudio());
         if (openai != null)
         {
-            call.ProviderOptions = OpenAITestSupport.Json("{\"openai\":" + openai + "}");
+            call.ProviderOptions = OperationJson.ToDictionary(
+                OpenAITestSupport.Json("{\"openai\":" + openai + "}")
+            );
         }
 
         return await new OpenAITranscriptionModel(
@@ -1766,7 +1782,9 @@ public sealed class OpenAIMediaTests
         );
         if (openai != null)
         {
-            call.ProviderOptions = OpenAITestSupport.Json("{\"openai\":" + openai + "}");
+            call.ProviderOptions = OperationJson.ToDictionary(
+                OpenAITestSupport.Json("{\"openai\":" + openai + "}")
+            );
         }
 
         return await OpenAITestSupport.Fields(model.Build(call)).ConfigureAwait(false);

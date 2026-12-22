@@ -239,7 +239,9 @@ public sealed class DoGenerateToolCallsTests
         using var options = JsonDocument.Parse("{\"openai\":" + openaiOptionsJson + "}");
         return new LanguageModelTool(name, null, schema.RootElement.Clone())
         {
-            ProviderOptions = options.RootElement.Clone(),
+            ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                options.RootElement.Clone()
+            ),
         };
     }
 

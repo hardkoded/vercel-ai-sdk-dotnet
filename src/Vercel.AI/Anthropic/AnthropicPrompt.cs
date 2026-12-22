@@ -2477,7 +2477,7 @@ public static class AnthropicPrompt
         AnthropicJson.Set(
             output,
             "providerOptions",
-            tool.OutputProviderOptions is { } outputOptions
+            tool.OutputProviderOptionsElement is { } outputOptions
                 ? AnthropicJson.Node(outputOptions)
                 : null
         );

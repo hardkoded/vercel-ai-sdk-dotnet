@@ -38,7 +38,7 @@ internal static class DispatcherEvents
             new Dictionary<string, DecisionQuestion>(),
             0,
             null,
-            EmptyJson
+            OperationJson.ToDictionary(EmptyJson)
         );
 
     internal static DecisionModelEvent DecisionModel() =>
@@ -64,7 +64,7 @@ internal static class DispatcherEvents
             null,
             0,
             null,
-            EmptyJson
+            OperationJson.ToDictionary(EmptyJson)
         );
 
     internal static ExtractionModelCallStartEvent ExtractionModelCallStart() =>
@@ -98,7 +98,16 @@ internal static class DispatcherEvents
         new("call-1", "ai.rerank.doRerank", "provider", "model", "text", []);
 
     internal static StreamTranscriptionStartEvent StreamTranscriptionStart() =>
-        new("call-1", "provider", "model", Audio(), null, 0, null, EmptyJson);
+        new(
+            "call-1",
+            "provider",
+            "model",
+            Audio(),
+            null,
+            0,
+            null,
+            OperationJson.ToDictionary(EmptyJson)
+        );
 
     internal static StreamTranscriptionEndEvent StreamTranscriptionEnd() =>
         new("call-1", "provider", "model", Audio(), "", [], null, null, null, [], null, Response());

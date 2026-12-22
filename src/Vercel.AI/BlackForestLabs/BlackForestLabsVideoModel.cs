@@ -270,7 +270,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
             null,
             null,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -304,7 +304,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
             null,
             null,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             call.Headers,
             cancellationToken,
             operation: operation
@@ -622,7 +622,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
         var label = isLatest ? "FLUX 3.1 video" : "FLUX 3 video";
         var aspectRatios = isLatest ? LatestAspectRatios : AspectRatios;
         var resolutions = isLatest ? LatestResolutions : Resolutions;
-        var options = VideoOptions.Parse(call.ProviderOptions, isLatest);
+        var options = VideoOptions.Parse(call.ProviderOptionsElement, isLatest);
 
         if (!isLatest && options.Mode != null)
         {

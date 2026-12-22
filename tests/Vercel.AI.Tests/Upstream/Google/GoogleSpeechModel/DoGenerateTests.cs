@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Google;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
@@ -263,7 +264,7 @@ public sealed class DoGenerateTests
                     null,
                     null,
                     null,
-                    default,
+                    null,
                     new Dictionary<string, string>(),
                     CancellationToken.None
                 ),
@@ -549,7 +550,7 @@ public sealed class DoGenerateTests
                     null,
                     null,
                     null,
-                    default,
+                    null,
                     new Dictionary<string, string>(),
                     CancellationToken.None
                 ),
@@ -596,7 +597,7 @@ public sealed class DoGenerateTests
                     null,
                     null,
                     null,
-                    default,
+                    null,
                     new Dictionary<string, string>(),
                     CancellationToken.None
                 ),

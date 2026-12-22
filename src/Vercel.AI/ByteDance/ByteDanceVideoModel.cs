@@ -330,8 +330,11 @@ public sealed class ByteDanceVideoModel : IVideoModel
     private JsonObject Build(VideoModelCall call, List<OperationWarning> warnings)
     {
         var options =
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty(ByteDanceProvider.ProviderId, out var bytedance)
+            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+            && call.ProviderOptionsElement.TryGetProperty(
+                ByteDanceProvider.ProviderId,
+                out var bytedance
+            )
             && bytedance.ValueKind == JsonValueKind.Object
                 ? bytedance
                 : default;

@@ -151,7 +151,7 @@ public sealed class FalSpeechModelDoGenerateTests
             null,
             null,
             language,
-            JsonValues.EmptyObject(),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

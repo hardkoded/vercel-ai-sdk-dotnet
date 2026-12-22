@@ -154,7 +154,7 @@ internal static class AlibabaVideoModelFixture
             frameImages,
             inputReferences,
             generateAudio,
-            JsonDocument.Parse(providerOptions).RootElement.Clone(),
+            OperationJson.ToDictionary(JsonDocument.Parse(providerOptions).RootElement.Clone()),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );
@@ -175,7 +175,7 @@ internal static class AlibabaVideoModelFixture
             null,
             null,
             null,
-            JsonDocument.Parse("{}").RootElement.Clone(),
+            OperationJson.ToDictionary(JsonDocument.Parse("{}").RootElement.Clone()),
             new Dictionary<string, string>(),
             CancellationToken.None,
             operation: JsonDocument.Parse(operationJson).RootElement.Clone()

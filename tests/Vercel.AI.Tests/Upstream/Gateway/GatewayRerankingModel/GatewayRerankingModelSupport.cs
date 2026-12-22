@@ -39,7 +39,7 @@ internal static class GatewayRerankingModelSupport
             ),
             TestQuery,
             topN,
-            options?.RootElement.Clone(),
+            OperationJson.ToDictionary(options?.RootElement.Clone()),
             headers,
             CancellationToken.None
         );

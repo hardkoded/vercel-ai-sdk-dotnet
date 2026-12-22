@@ -205,7 +205,7 @@ public sealed class FalImageModel : IImageModel
             options.Size,
             options.AspectRatio,
             options.Seed,
-            options.ProviderOptionsElement,
+            OperationJson.ToDictionary(options.ProviderOptionsElement),
             MergedHeaders(options, headers),
             cancellationToken
         );
@@ -243,7 +243,7 @@ public sealed class FalImageModel : IImageModel
         }
 
         body["num_images"] = call.N;
-        var fal = FalProvider.FalOptions(call.ProviderOptions);
+        var fal = FalProvider.FalOptions(call.ProviderOptionsElement);
         var options = fal is { } value
             ? NormalizeOptions(value, warnings)
             : new List<KeyValuePair<string, JsonElement>>();

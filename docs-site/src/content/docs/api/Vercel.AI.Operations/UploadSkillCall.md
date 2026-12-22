@@ -23,18 +23,18 @@ Arguments for a skill upload.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L448)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L453)
 
 ## Constructors
 
 <a id="Vercel_AI_Operations_UploadSkillCall__ctor_"></a>
-<a id="Vercel_AI_Operations_UploadSkillCall__ctor_System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_SkillFilePayload__System_String_System_Nullable_System_Text_Json_JsonElement__"></a>
+<a id="Vercel_AI_Operations_UploadSkillCall__ctor_System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_SkillFilePayload__System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__"></a>
 
-### `UploadSkillCall(IReadOnlyList<SkillFilePayload>, string?, JsonElement?)`
+### `UploadSkillCall(IReadOnlyList<SkillFilePayload>, string?, IReadOnlyDictionary<string, JsonElement>?)`
 
 
 ```csharp
-public UploadSkillCall(IReadOnlyList<SkillFilePayload> files, string? displayTitle, JsonElement? providerOptions)
+public UploadSkillCall(IReadOnlyList<SkillFilePayload> files, string? displayTitle, IReadOnlyDictionary<string, JsonElement>? providerOptions)
 ```
 
 
@@ -46,9 +46,9 @@ Creates a skill call.
 | --- | --- | --- |
 | `files` | [IReadOnlyList&lt;SkillFilePayload&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `displayTitle` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `providerOptions` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L451)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L456)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Display title.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L466)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L472)
 
 <a id="Vercel_AI_Operations_UploadSkillCall_Files_"></a>
 <a id="Vercel_AI_Operations_UploadSkillCall_Files"></a>
@@ -84,7 +84,7 @@ Normalized files.
 
 **Value:** [IReadOnlyList&lt;SkillFilePayload&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L463)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L469)
 
 <a id="Vercel_AI_Operations_UploadSkillCall_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_UploadSkillCall_ProviderOptions"></a>
@@ -93,12 +93,12 @@ Normalized files.
 
 
 ```csharp
-public JsonElement? ProviderOptions { get; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
 ```
 
 
 Provider options.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L469)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L475)

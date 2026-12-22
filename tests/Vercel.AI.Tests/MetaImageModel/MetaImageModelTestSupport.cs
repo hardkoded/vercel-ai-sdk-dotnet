@@ -75,7 +75,7 @@ internal static class MetaImageModelTestSupport
             size,
             aspectRatio,
             seed,
-            Json(providerOptions),
+            OperationJson.ToDictionary(Json(providerOptions)),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

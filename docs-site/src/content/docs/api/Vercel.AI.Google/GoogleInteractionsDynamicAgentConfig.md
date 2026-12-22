@@ -23,4 +23,4 @@ The dynamic agent configuration. Maps to the `{ type: 'dynamic' }` member of `ag
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GoogleInteractionsAgentConfig](/api/Vercel.AI.Google/GoogleInteractionsAgentConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L266)

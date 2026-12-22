@@ -785,7 +785,10 @@ public sealed class LanguageModelTool
     /// Provider options of the tool, keyed by provider name, such as <c>{ "openai": { "omitFromRequestTools": true } }</c>.
     /// Maps to the tool's <c>providerOptions</c>.
     /// </summary>
-    public JsonElement? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+
+    internal JsonElement? ProviderOptionsElement =>
+        Vercel.AI.Operations.OperationJson.ToElement(ProviderOptions);
 }
 
 /// <summary>A prompt message.</summary>
@@ -2335,7 +2338,7 @@ public class ToolModelMessage : ModelMessage
     internal ToolModelMessage CopyWithProviderOptions(
         JsonElement? providerMetadata,
         IReadOnlyDictionary<string, JsonElement>? providerOptions,
-        JsonElement? outputProviderOptions,
+        IReadOnlyDictionary<string, JsonElement>? outputProviderOptions,
         IReadOnlyDictionary<string, JsonElement>? messageProviderOptions
     )
     {
@@ -2491,13 +2494,16 @@ public class ToolModelMessage : ModelMessage
     private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
 
     /// <summary>Provider options set on the tool output itself rather than on the tool result, such as an OpenAI <c>promptCacheBreakpoint</c>.</summary>
-    public JsonElement? OutputProviderOptions
+    public IReadOnlyDictionary<string, JsonElement>? OutputProviderOptions
     {
         get => _outputProviderOptions;
         init => _outputProviderOptions = value;
     }
 
-    private JsonElement? _outputProviderOptions;
+    private IReadOnlyDictionary<string, JsonElement>? _outputProviderOptions;
+
+    internal JsonElement? OutputProviderOptionsElement =>
+        Vercel.AI.Operations.OperationJson.ToElement(OutputProviderOptions);
 
     /// <summary>Provider options of the whole tool message, such as an Amazon Bedrock <c>cachePoint</c> added after all its results.</summary>
     public IReadOnlyDictionary<string, JsonElement>? MessageProviderOptions

@@ -43,7 +43,7 @@ internal static class MistralTranscriptionStream
         DateTime currentDate
     )
     {
-        var mistralOptions = MistralTranscriptionModelOptions.Parse(call.ProviderOptions);
+        var mistralOptions = MistralTranscriptionModelOptions.Parse(call.ProviderOptionsElement);
         var type = call.InputAudioFormat.Type;
         var rate = call.InputAudioFormat.Rate ?? 16000;
         if (type != "audio/pcm" || rate != Math.Floor(rate) || rate <= 0)

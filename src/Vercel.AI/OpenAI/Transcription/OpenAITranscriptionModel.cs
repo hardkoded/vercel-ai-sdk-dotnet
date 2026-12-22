@@ -27,7 +27,9 @@ public sealed class OpenAITranscriptionCall
     public AudioInput Audio { get; }
 
     /// <summary>Provider options. The <c>openai</c> object is read.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement => OperationJson.ToElement(ProviderOptions);
 
     /// <summary>Timing granularities the caller asks for, <c>word</c> and <c>segment</c>. Maps to <c>timestampGranularities</c>.</summary>
     public IReadOnlyList<string>? TimestampGranularities { get; set; }
@@ -487,7 +489,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
         file.Headers.ContentType = new MediaTypeHeaderValue(mediaType);
         content.Add(file, "file", "audio." + OpenAIJson.Extension(mediaType));
         content.Add(new StringContent(ModelId), "model");
-        var openai = OpenAIJson.OpenAIObject(call.ProviderOptions);
+        var openai = OpenAIJson.OpenAIObject(call.ProviderOptionsElement);
         var entry = OpenAIModelCatalog.GetOpenAITranscriptionModelEntry(ModelId);
         var responseFormat = (openai != null ? OpenAIJson.String(openai, "responseFormat") : null)
             ?? entry.ResponseFormat;
@@ -752,7 +754,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
         }
 
         var timestamp = OpenAIClock.Now(_clock).UtcDateTime;
-        var openai = OpenAIJson.Child(call.ProviderOptions, "openai");
+        var openai = OpenAIJson.Child(call.ProviderOptionsElement, "openai");
         if (openai is { } provided)
         {
             ProviderOptionShape.Parse(

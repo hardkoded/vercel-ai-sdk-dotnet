@@ -70,7 +70,7 @@ public sealed class BlackForestLabsProviderTests
             null,
             "1:1",
             null,
-            JsonDocument.Parse("{}").RootElement.Clone(),
+            OperationJson.ToDictionary(JsonDocument.Parse("{}").RootElement.Clone()),
             new Dictionary<string, string>(),
             CancellationToken.None
         );

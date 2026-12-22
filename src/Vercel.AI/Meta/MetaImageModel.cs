@@ -260,7 +260,7 @@ public sealed class MetaImageModel : IImageModel
             );
         }
 
-        var metaOptions = MetaImageModelOptions.Parse(call.ProviderOptions);
+        var metaOptions = MetaImageModelOptions.Parse(call.ProviderOptionsElement);
 
         var isEdit = call.Files is { Count: > 0 };
         var timestamp = _config.CurrentDate?.Invoke() ?? DateTime.UtcNow;

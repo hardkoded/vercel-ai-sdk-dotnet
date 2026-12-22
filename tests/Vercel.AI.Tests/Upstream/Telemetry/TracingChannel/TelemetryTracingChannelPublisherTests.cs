@@ -177,7 +177,7 @@ public sealed class TelemetryTracingChannelPublisherTests
                 .Single(messages, m => m.Type == TelemetryTracingEventType.ExperimentalExtract)
                 .Event
         );
-        Assert.Equal("{}", extract.ProviderOptions.GetRawText());
+        Assert.Equal("{}", extract.ProviderOptionsElement.GetRawText());
         Assert.Null(extract.Headers);
         Assert.DoesNotContain("secret", System.Text.Json.JsonSerializer.Serialize(extract));
     }

@@ -64,7 +64,7 @@ public sealed class GroqTranscriptionModel
                 new TranscriptionModelCall(
                     audio.Data,
                     string.IsNullOrEmpty(audio.MediaType) ? "audio/wav" : audio.MediaType,
-                    OperationJson.Parse("{}"),
+                    OperationJson.ToDictionary(OperationJson.Parse("{}")),
                     new Dictionary<string, string>(),
                     cancellationToken
                 ),
@@ -85,7 +85,7 @@ public sealed class GroqTranscriptionModel
             call.Audio,
             call.MediaType,
             null,
-            call.ProviderOptions,
+            call.ProviderOptionsElement,
             call.Headers,
             cancellationToken
         );
@@ -104,7 +104,7 @@ public sealed class GroqTranscriptionModel
                     null,
                     null,
                     call.Audio,
-                    call.ProviderOptions,
+                    call.ProviderOptionsElement,
                     call.Headers,
                     cancellationToken
                 )

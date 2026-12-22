@@ -23,7 +23,7 @@ Event fired after the `doRerank` call. Maps to `RerankingModelCallEndEvent`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L455)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L461)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates the event.
 | `documentsType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `ranking` | [IReadOnlyList&lt;RerankModelRank&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L458)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L464)
 
 ## Properties
 
@@ -70,7 +70,7 @@ The version of the SDK that emitted the event. Set only on events sent to teleme
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L494)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L500)
 
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_CallId_"></a>
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_CallId"></a>
@@ -87,7 +87,7 @@ Call id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L476)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L482)
 
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_DocumentsType_"></a>
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_DocumentsType"></a>
@@ -104,7 +104,7 @@ public string DocumentsType { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L488)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L494)
 
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_FunctionId_"></a>
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_FunctionId"></a>
@@ -121,7 +121,7 @@ Copied from [FunctionId](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryOpt
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L503)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L509)
 
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_ModelId_"></a>
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_ModelId"></a>
@@ -138,7 +138,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L485)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L491)
 
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_OperationId_"></a>
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_OperationId"></a>
@@ -155,7 +155,7 @@ public string OperationId { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L479)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L485)
 
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_Provider_"></a>
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_Provider"></a>
@@ -172,7 +172,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L482)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L488)
 
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_Ranking_"></a>
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_Ranking"></a>
@@ -189,7 +189,7 @@ Ranking returned by the model.
 
 **Value:** [IReadOnlyList&lt;RerankModelRank&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L491)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L497)
 
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_RecordInputs_"></a>
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_RecordInputs"></a>
@@ -206,7 +206,7 @@ Copied from [RecordInputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryO
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L497)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L503)
 
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_RecordOutputs_"></a>
 <a id="Vercel_AI_Operations_RerankingModelCallEndEvent_RecordOutputs"></a>
@@ -223,4 +223,4 @@ Copied from [RecordOutputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_Telemetry
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L500)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L506)

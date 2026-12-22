@@ -63,7 +63,7 @@ public sealed class CreateFalVideoTests
                 null,
                 null,
                 null,
-                JsonSerializer.SerializeToElement(new { }),
+                OperationJson.ToDictionary(JsonSerializer.SerializeToElement(new { })),
                 new Dictionary<string, string>(),
                 CancellationToken.None
             ),

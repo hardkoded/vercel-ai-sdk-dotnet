@@ -93,7 +93,7 @@ public sealed class DimensionsWithInputValuesTests
             new EmbeddingModelCall(
                 values,
                 new Dictionary<string, string>(),
-                providerOptions,
+                OperationJson.ToDictionary(providerOptions),
                 CancellationToken.None,
                 dimensions
             ),

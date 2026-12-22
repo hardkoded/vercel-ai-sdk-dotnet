@@ -63,7 +63,7 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
                 new TranscriptionModelCall(
                     audio.Data,
                     string.IsNullOrEmpty(audio.MediaType) ? "audio/wav" : audio.MediaType,
-                    JsonValues.EmptyObject(),
+                    OperationJson.ToDictionary(JsonValues.EmptyObject()),
                     new Dictionary<string, string>(),
                     cancellationToken
                 ),
@@ -326,7 +326,7 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
     )
     {
         var warnings = new List<OperationWarning>();
-        var options = MistralTranscriptionModelOptions.Parse(call.ProviderOptions);
+        var options = MistralTranscriptionModelOptions.Parse(call.ProviderOptionsElement);
         if (options?.TargetStreamingDelayMs != null)
         {
             warnings.Add(RealtimeOnly("targetStreamingDelayMs"));

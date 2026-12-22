@@ -80,7 +80,7 @@ internal static class ByteDanceVideoModelFixture
             frames,
             references,
             generateAudio,
-            OperationJson.Parse("{\"bytedance\":" + options + "}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{\"bytedance\":" + options + "}")),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None,
             webhookUrl
@@ -101,7 +101,7 @@ internal static class ByteDanceVideoModelFixture
             null,
             null,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None,
             operation: OperationJson.Parse("{\"taskId\":\"test-task-id-123\"}")

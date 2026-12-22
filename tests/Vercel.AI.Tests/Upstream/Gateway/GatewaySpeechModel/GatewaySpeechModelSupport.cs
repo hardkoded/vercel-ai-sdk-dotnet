@@ -57,7 +57,7 @@ internal static class GatewaySpeechModelSupport
                 instructions,
                 speed,
                 language,
-                options,
+                OperationJson.ToDictionary(options),
                 headers ?? new Dictionary<string, string>(),
                 CancellationToken.None
             ),

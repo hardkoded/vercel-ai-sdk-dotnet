@@ -380,9 +380,9 @@ public static class XaiRealtimeEventMapper
             session["tools"] = tools;
         }
 
-        if (config.ProviderOptions != null)
+        if (config.ProviderOptionsNode is { } providerOptions)
         {
-            if (config.ProviderOptions["tools"] is JsonArray extraTools)
+            if (providerOptions["tools"] is JsonArray extraTools)
             {
                 var merged = new JsonArray();
                 if (session["tools"] is JsonArray existingTools)
@@ -401,7 +401,7 @@ public static class XaiRealtimeEventMapper
                 session["tools"] = merged;
             }
 
-            foreach (var pair in config.ProviderOptions)
+            foreach (var pair in providerOptions)
             {
                 if (pair.Key != "tools")
                 {

@@ -27,7 +27,7 @@ the tag (`session-update`, `session-start`, `session-close`, `input-audio-mute`,
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L261)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ Creates an event with a union tag.
 | --- | --- | --- |
 | `type` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L261)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L264)
 
 ## Properties
 
@@ -69,7 +69,7 @@ Base64 audio for `input-audio-append`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L285)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L288)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_AudioEndMs_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_AudioEndMs"></a>
@@ -86,7 +86,7 @@ Audio end in milliseconds for `conversation-item-truncate`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L303)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L306)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_Config_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_Config"></a>
@@ -103,7 +103,7 @@ Config for `session-update` and `session-start`.
 
 **Value:** [RealtimeModelV4SessionConfig](/api/Vercel.AI.Provider/RealtimeModelV4SessionConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L276)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L279)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_Content_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_Content"></a>
@@ -120,7 +120,7 @@ Content for `context-append`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L279)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L282)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_ContentIndex_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_ContentIndex"></a>
@@ -137,7 +137,7 @@ Content index for `conversation-item-truncate`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L300)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L303)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_DelegationId_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_DelegationId"></a>
@@ -154,7 +154,7 @@ Delegation id for `context-append`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L282)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L285)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_EventId_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_EventId"></a>
@@ -171,7 +171,7 @@ Event id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L273)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L276)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_Frame_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_Frame"></a>
@@ -188,7 +188,7 @@ Base64-encoded still frame (one image, without a `data:` URL prefix) for `input-
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L288)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L291)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_Item_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_Item"></a>
@@ -205,7 +205,7 @@ Item for `conversation-item-create`.
 
 **Value:** [RealtimeModelV4ConversationItem](/api/Vercel.AI.Provider/RealtimeModelV4ConversationItem/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L294)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L297)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_ItemId_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_ItemId"></a>
@@ -222,7 +222,7 @@ Item id for `conversation-item-truncate`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L300)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_MediaType_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_MediaType"></a>
@@ -239,7 +239,7 @@ IANA media type of the frame for `input-video-append`, for example `image/jpeg` 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L291)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L294)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_Options_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_Options"></a>
@@ -256,7 +256,7 @@ Options for `response-create`.
 
 **Value:** [RealtimeModelV4ResponseOptions](/api/Vercel.AI.Provider/RealtimeModelV4ResponseOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L306)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L309)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_ProviderOptions_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_ProviderOptions"></a>
@@ -265,15 +265,15 @@ Options for `response-create`.
 
 
 ```csharp
-public JsonObject? ProviderOptions { get; set; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 ```
 
 
 Provider options for `context-append`.
 
-**Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L309)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L312)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_Type_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ClientEvent_Type"></a>
@@ -290,4 +290,4 @@ The union tag.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L270)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L273)

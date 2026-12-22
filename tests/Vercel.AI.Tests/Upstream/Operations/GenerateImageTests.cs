@@ -58,7 +58,7 @@ public sealed class GenerateImageTests
         Assert.Equal((int?)12345, call.Seed);
         Assert.Equal(
             "vivid",
-            call.ProviderOptions!.Value.GetProperty("mock-provider")
+            call.ProviderOptionsElement!.Value.GetProperty("mock-provider")
                 .GetProperty("style")
                 .GetString()
         );

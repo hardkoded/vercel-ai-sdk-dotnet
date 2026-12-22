@@ -151,9 +151,11 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
                     (headers ?? new Dictionary<string, string?>())
                         .Where(pair => pair.Value is not null)
                         .ToDictionary(pair => pair.Key, pair => pair.Value!),
-                    providerOptions is null
-                        ? null
-                        : JsonSerializer.SerializeToElement(providerOptions),
+                    OperationJson.ToDictionary(
+                        providerOptions is null
+                            ? null
+                            : JsonSerializer.SerializeToElement(providerOptions)
+                    ),
                     cancellationToken,
                     dimensions
                 ),
@@ -183,7 +185,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             throw new ArgumentNullException(nameof(call));
         }
 
-        var options = ReadOptions(call.ProviderOptions);
+        var options = ReadOptions(call.ProviderOptionsElement);
         var limit = MaxEmbeddingsPerCall!.Value;
         if (call.Values.Count > limit)
         {

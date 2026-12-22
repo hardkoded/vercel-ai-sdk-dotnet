@@ -308,7 +308,7 @@ public sealed class GatewayBYOKTelemetryRedactionTests
             batch.DoStartAsync(
                 new BatchOperationCall(
                     null,
-                    ProviderOptions(),
+                    OperationJson.ToDictionary(ProviderOptions()),
                     new Dictionary<string, string>(),
                     CancellationToken.None,
                     requests: [new NormalizedBatchRequest("req-1", "text", "openai/gpt-5", options)]

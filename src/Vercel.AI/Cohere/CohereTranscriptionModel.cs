@@ -103,7 +103,7 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
                 new TranscriptionModelCall(
                     audio.Data,
                     string.IsNullOrEmpty(audio.MediaType) ? "audio/wav" : audio.MediaType,
-                    OperationJson.Parse("{}"),
+                    OperationJson.ToDictionary(OperationJson.Parse("{}")),
                     new Dictionary<string, string>(),
                     cancellationToken
                 ),
@@ -232,7 +232,7 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
     )
     {
         var warnings = new List<OperationWarning>();
-        var cohereOptions = CohereTranscriptionModelOptions.Parse(call.ProviderOptions);
+        var cohereOptions = CohereTranscriptionModelOptions.Parse(call.ProviderOptionsElement);
         var entry = CohereModelCatalog.GetCohereTranscriptionModelEntry(ModelId);
         var capabilities = (CohereTranscriptionCapabilities)entry.Capabilities.Transcription!;
         var requestConfig = entry.RequestConfig!.Transcription!;

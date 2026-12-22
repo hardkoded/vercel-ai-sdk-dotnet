@@ -359,7 +359,7 @@ public sealed class GatewayRealtimeModel
 
         if (clientEvent.ProviderOptions is not null)
         {
-            json["providerOptions"] = clientEvent.ProviderOptions.DeepClone();
+            json["providerOptions"] = clientEvent.ProviderOptionsNode;
         }
 
         return json;
@@ -444,7 +444,7 @@ public sealed class GatewayRealtimeModel
 
         if (config.ProviderOptions is not null)
         {
-            json["providerOptions"] = config.ProviderOptions.DeepClone();
+            json["providerOptions"] = config.ProviderOptionsNode;
         }
 
         return json;

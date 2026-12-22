@@ -471,7 +471,9 @@ public sealed class DoStreamTests
         var call = new TranscriptionStreamCall(
             audio,
             new AudioFormat("audio/pcm", 24000),
-            System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>("{}"),
+            OperationJson.ToDictionary(
+                System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>("{}")
+            ),
             new Dictionary<string, string?>(),
             null,
             CancellationToken.None

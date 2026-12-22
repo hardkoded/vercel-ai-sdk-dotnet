@@ -42,9 +42,11 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
             new Operations.RerankModelDocuments("text", documents.ToArray()),
             query,
             topN,
-            providerOptions is null
-                ? null
-                : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions),
+            Vercel.AI.Operations.OperationJson.ToDictionary(
+                providerOptions is null
+                    ? null
+                    : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions)
+            ),
             ProviderExchange.ToRequestHeaders(headers),
             cancellationToken
         );
@@ -67,7 +69,7 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
             new Operations.RerankModelDocuments("text", documents.ToArray()),
             query,
             topN,
-            providerOptions,
+            Vercel.AI.Operations.OperationJson.ToDictionary(providerOptions),
             null,
             cancellationToken
         );
@@ -87,7 +89,7 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
             new Operations.RerankModelDocuments("object", documents.Cast<object?>().ToArray()),
             query,
             topN,
-            providerOptions,
+            Vercel.AI.Operations.OperationJson.ToDictionary(providerOptions),
             null,
             cancellationToken
         );
@@ -127,7 +129,7 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
             );
         }
 
-        var options = ReadOptions(call.ProviderOptions);
+        var options = ReadOptions(call.ProviderOptionsElement);
         var modelConfiguration = new JsonObject
         {
             ["modelArn"] =

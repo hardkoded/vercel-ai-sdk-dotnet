@@ -137,7 +137,7 @@ public sealed class AzureSpeechSpeechModel : ISpeechModel
 
     private static AzureSpeechSpeechModelOptions AzureOptionsOf(OpenAISpeechCall call)
     {
-        var parsed = AzureSpeechModelOptions.Parse(call.ProviderOptions);
+        var parsed = AzureSpeechModelOptions.Parse(call.ProviderOptionsElement);
         return new AzureSpeechSpeechModelOptions
         {
             Style = parsed?.Style,

@@ -23,7 +23,7 @@ Synthesized ElevenLabs audio.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L602)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L604)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates a speech result.
 | `response` | [ElevenLabsResponse](/api/Vercel.AI.ElevenLabs/ElevenLabsResponse/) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L605)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L607)
 
 ## Properties
 
@@ -70,7 +70,7 @@ Audio bytes.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L623)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L625)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechResult_MediaType_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechResult_MediaType"></a>
@@ -87,7 +87,7 @@ Response media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L626)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L628)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechResult_ProviderMetadata"></a>
@@ -106,7 +106,7 @@ Provider metadata, `{"elevenlabs":{...}}`. It holds `outputFormat`, and with
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L642)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L644)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechResult_RequestBody_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechResult_RequestBody"></a>
@@ -123,7 +123,7 @@ JSON request body.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L632)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L634)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechResult_Response_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechResult_Response"></a>
@@ -140,7 +140,7 @@ Response metadata.
 
 **Value:** [ElevenLabsResponse](/api/Vercel.AI.ElevenLabs/ElevenLabsResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L635)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L637)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechResult_Warnings_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechResult_Warnings"></a>
@@ -157,4 +157,4 @@ Warnings for ignored settings.
 
 **Value:** [IReadOnlyList&lt;ModelWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L629)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L631)

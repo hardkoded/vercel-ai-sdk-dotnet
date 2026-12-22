@@ -31,11 +31,13 @@ public sealed class UploadFilePreRequestRejectionTests
                     null,
                     CancellationToken.None,
                     null,
-                    System
-                        .Text.Json.JsonDocument.Parse(
-                            "{\"openai\":{\"expiresAfter\":\"not-a-number\"}}"
-                        )
-                        .RootElement.Clone()
+                    OperationJson.ToDictionary(
+                        System
+                            .Text.Json.JsonDocument.Parse(
+                                "{\"openai\":{\"expiresAfter\":\"not-a-number\"}}"
+                            )
+                            .RootElement.Clone()
+                    )
                 ),
                 CancellationToken.None
             )

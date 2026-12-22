@@ -48,7 +48,7 @@ public sealed class FishAudioTranscriptionModelTests
             new TranscriptionModelCall(
                 Convert.ToBase64String(AudioData),
                 "audio/mpeg",
-                Json("{}"),
+                OperationJson.ToDictionary(Json("{}")),
                 new Dictionary<string, string>(),
                 CancellationToken.None
             ),

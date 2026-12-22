@@ -46,8 +46,10 @@ public sealed class DoGenerateDetectedLanguagesTests
             new AudioInput(new byte[] { 1, 2, 3 }, "audio/mpeg", "audio.mp3")
         )
         {
-            ProviderOptions = OpenAITestSupport.Json(
-                "{\"openai\":{\"responseFormat\":\"json\",\"timestampGranularities\":[]}}"
+            ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                OpenAITestSupport.Json(
+                    "{\"openai\":{\"responseFormat\":\"json\",\"timestampGranularities\":[]}}"
+                )
             ),
         };
 

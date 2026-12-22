@@ -121,14 +121,17 @@ var config = new RealtimeModelV4SessionConfig
 {
     Instructions = "You are a concise voice assistant.",
     Voice = "Kore",
-    ProviderOptions = new JsonObject
+    ProviderOptions = new SharedProviderOptions
     {
-        ["google"] = new GoogleInteractionsRealtimeModelOptions
         {
-            Language = "en-US",
-            GoogleSearch = true,
-            ThinkingConfig = new GoogleInteractionsRealtimeThinkingConfig { ThinkingLevel = "low" },
-        }.ToJsonObject(),
+            "google",
+            new GoogleInteractionsRealtimeModelOptions
+            {
+                Language = "en-US",
+                GoogleSearch = true,
+                ThinkingConfig = new GoogleInteractionsRealtimeThinkingConfig { ThinkingLevel = "low" },
+            }.ToJsonObject()
+        },
     },
 };
 ```

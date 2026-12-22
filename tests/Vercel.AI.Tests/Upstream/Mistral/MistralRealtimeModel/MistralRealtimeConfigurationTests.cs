@@ -17,7 +17,12 @@ public sealed class MistralRealtimeConfigurationTests
         "packages/mistral/src/realtime/mistral-realtime-model.test.ts::Mistral realtime configuration::";
 
     private static RealtimeModelV4SessionConfig Config(string providerOptionsJson) =>
-        new() { ProviderOptions = (JsonObject)JsonNode.Parse(providerOptionsJson)! };
+        new()
+        {
+            ProviderOptions = OperationJson.ToDictionary(
+                (JsonObject)JsonNode.Parse(providerOptionsJson)!
+            ),
+        };
 
     public static TheoryData<string, RealtimeModelV4SessionConfig> UnsupportedNormalizedSettings =>
         new()

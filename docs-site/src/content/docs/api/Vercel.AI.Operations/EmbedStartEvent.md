@@ -25,18 +25,18 @@ Start event for `embed` and `embedMany`.
 
 **Implements:** [IOperationStartEvent](/api/Vercel.AI/IOperationStartEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L122)
 
 ## Constructors
 
 <a id="Vercel_AI_Operations_EmbedStartEvent__ctor_"></a>
-<a id="Vercel_AI_Operations_EmbedStartEvent__ctor_System_String_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Object__System_String_System_String_Vercel_AI_EmbedEventValue_System_String_System_Collections_Generic_IReadOnlyList_System_String___System_Int32_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Nullable_System_Text_Json_JsonElement__System_Nullable_System_Int32__"></a>
+<a id="Vercel_AI_Operations_EmbedStartEvent__ctor_System_String_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Object__System_String_System_String_Vercel_AI_EmbedEventValue_System_String_System_Collections_Generic_IReadOnlyList_System_String___System_Int32_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__System_Nullable_System_Int32__"></a>
 
-### `EmbedStartEvent(string, string, IReadOnlyDictionary<string, object?>, string, string, EmbedEventValue<string, IReadOnlyList<string>>, int, IReadOnlyDictionary<string, string>, JsonElement?, int?)`
+### `EmbedStartEvent(string, string, IReadOnlyDictionary<string, object?>, string, string, EmbedEventValue<string, IReadOnlyList<string>>, int, IReadOnlyDictionary<string, string>, IReadOnlyDictionary<string, JsonElement>?, int?)`
 
 
 ```csharp
-public EmbedStartEvent(string callId, string operationId, IReadOnlyDictionary<string, object?> runtimeContext, string provider, string modelId, EmbedEventValue<string, IReadOnlyList<string>> value, int maxRetries, IReadOnlyDictionary<string, string> headers, JsonElement? providerOptions, int? dimensions = null)
+public EmbedStartEvent(string callId, string operationId, IReadOnlyDictionary<string, object?> runtimeContext, string provider, string modelId, EmbedEventValue<string, IReadOnlyList<string>> value, int maxRetries, IReadOnlyDictionary<string, string> headers, IReadOnlyDictionary<string, JsonElement>? providerOptions, int? dimensions = null)
 ```
 
 
@@ -54,10 +54,10 @@ Creates a start event.
 | `value` | `EmbedEventValue&lt;string, IReadOnlyList&lt;string&gt;&gt;` |  |
 | `maxRetries` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
-| `providerOptions` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `dimensions` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L125)
 
 ## Properties
 
@@ -76,7 +76,7 @@ The version of the SDK that emitted the event. Set only on events sent to teleme
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L178)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L184)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_CallId_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_CallId"></a>
@@ -93,7 +93,7 @@ Correlates start and end.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L148)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L152)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_Dimensions_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_Dimensions"></a>
@@ -110,7 +110,7 @@ Requested output dimensions, when specified.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L170)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_FunctionId_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_FunctionId"></a>
@@ -127,7 +127,7 @@ Copied from [FunctionId](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryOpt
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L187)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L193)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_Headers_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_Headers"></a>
@@ -144,7 +144,7 @@ Headers sent to the model.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L176)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_MaxRetries_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_MaxRetries"></a>
@@ -161,7 +161,7 @@ Resolved retry limit.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L169)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L173)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_ModelId_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_ModelId"></a>
@@ -178,7 +178,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L160)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L164)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_OperationId_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_OperationId"></a>
@@ -195,7 +195,7 @@ public string OperationId { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L151)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L155)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_Provider_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_Provider"></a>
@@ -212,7 +212,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L161)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_ProviderOptions"></a>
@@ -221,15 +221,15 @@ Provider id.
 
 
 ```csharp
-public JsonElement? ProviderOptions { get; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
 ```
 
 
 Provider options.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L175)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L179)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_RecordInputs_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_RecordInputs"></a>
@@ -246,7 +246,7 @@ Copied from [RecordInputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryO
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L181)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L187)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_RecordOutputs_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_RecordOutputs"></a>
@@ -263,7 +263,7 @@ Copied from [RecordOutputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_Telemetry
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L184)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L190)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_RuntimeContext_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_RuntimeContext"></a>
@@ -280,7 +280,7 @@ Caller runtime context.
 
 **Value:** [IReadOnlyDictionary&lt;string, object&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L154)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L158)
 
 <a id="Vercel_AI_Operations_EmbedStartEvent_Value_"></a>
 <a id="Vercel_AI_Operations_EmbedStartEvent_Value"></a>
@@ -297,4 +297,4 @@ A string for embed, or the value list for embedMany.
 
 **Value:** `EmbedEventValue&lt;string, IReadOnlyList&lt;string&gt;&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L167)

@@ -97,7 +97,7 @@ internal static class XaiTranscriptionTestSupport
             new TranscriptionModelCall(
                 AudioData,
                 mediaType,
-                options.RootElement.Clone(),
+                OperationJson.ToDictionary(options.RootElement.Clone()),
                 headers ?? new Dictionary<string, string>(),
                 CancellationToken.None
             )
@@ -139,7 +139,7 @@ internal static class XaiTranscriptionTestSupport
             new TranscriptionStreamCall(
                 audio ?? Audio(),
                 format ?? new AudioFormat("audio/pcm", 16000),
-                options.RootElement.Clone(),
+                OperationJson.ToDictionary(options.RootElement.Clone()),
                 headers ?? new Dictionary<string, string?>(),
                 null,
                 CancellationToken.None

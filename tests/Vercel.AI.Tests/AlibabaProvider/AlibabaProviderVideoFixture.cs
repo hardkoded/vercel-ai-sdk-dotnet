@@ -54,7 +54,7 @@ internal static class AlibabaProviderVideoFixture
                 null,
                 null,
                 null,
-                JsonDocument.Parse("{}").RootElement.Clone(),
+                OperationJson.ToDictionary(JsonDocument.Parse("{}").RootElement.Clone()),
                 new Dictionary<string, string>(),
                 CancellationToken.None
             ),

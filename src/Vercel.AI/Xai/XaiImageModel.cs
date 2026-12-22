@@ -130,7 +130,7 @@ public sealed class XaiImageModel : IImageModel
             warnings.Add(OperationWarning.Unsupported("mask"));
         }
 
-        var xaiOptions = XaiImageModelOptions.Parse(call.ProviderOptions);
+        var xaiOptions = XaiImageModelOptions.Parse(call.ProviderOptionsElement);
 
         var imageUrls = (call.Files ?? [])
             .Select(FileDataConversions.ConvertImageModelFileToDataUri)

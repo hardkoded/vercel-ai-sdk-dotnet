@@ -75,7 +75,7 @@ public sealed class DoGenerateTests
             instructions,
             speed,
             language,
-            JsonDocument.Parse("{}").RootElement,
+            OperationJson.ToDictionary(JsonDocument.Parse("{}").RootElement),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

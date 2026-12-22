@@ -110,16 +110,18 @@ public sealed class MistralRealtimeFactoryTests
                             JsonDocument.Parse("{\"type\":\"object\"}").RootElement
                         ),
                     ],
-                    ProviderOptions = (JsonObject)
-                        JsonNode.Parse(
-                            """
-                            {"mistral":{
-                              "stt":{"model":"overridden-model","language":"fr","contextBias":["Vercel"],"targetStreamingDelayMs":240,"turnDetection":{"minSilenceMs":500,"endThreshold":0.33}},
-                              "tts":{"model":"voxtral-mini-tts-3","voiceId":"overridden-voice","phonemeHints":{"SDK":["s"]}},
-                              "turn":{"allowInterruptions":false,"inactivity":{"timeoutMs":10000,"maxReminders":2,"messages":["Hello?"]}},
-                              "welcomeMessage":"Hello!","agentId":"saved-agent","agentVersion":2}}
-                            """
-                        )!,
+                    ProviderOptions = OperationJson.ToDictionary(
+                        (JsonObject)
+                            JsonNode.Parse(
+                                """
+                                {"mistral":{
+                                  "stt":{"model":"overridden-model","language":"fr","contextBias":["Vercel"],"targetStreamingDelayMs":240,"turnDetection":{"minSilenceMs":500,"endThreshold":0.33}},
+                                  "tts":{"model":"voxtral-mini-tts-3","voiceId":"overridden-voice","phonemeHints":{"SDK":["s"]}},
+                                  "turn":{"allowInterruptions":false,"inactivity":{"timeoutMs":10000,"maxReminders":2,"messages":["Hello?"]}},
+                                  "welcomeMessage":"Hello!","agentId":"saved-agent","agentVersion":2}}
+                                """
+                            )!
+                    ),
                 }
             );
 

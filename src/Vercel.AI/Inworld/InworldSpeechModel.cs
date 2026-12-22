@@ -96,7 +96,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             null,
             null,
             null,
-            JsonValues.EmptyObject(),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -220,7 +220,7 @@ public sealed class InworldSpeechModel : ISpeechModel
     {
         var warnings = new List<OperationWarning>();
         var inworld = ParseInworldOptions(
-            call.ProviderOptions,
+            call.ProviderOptionsElement,
             InworldSpeechModelOptions.InworldSpeechModelOptionsShape()
         );
 

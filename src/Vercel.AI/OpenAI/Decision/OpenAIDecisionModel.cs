@@ -187,8 +187,8 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
             warnings.Add(new OperationWarning("unsupported", feature: "reasoning"));
         }
         if (
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty("openai", out var openai)
+            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+            && call.ProviderOptionsElement.TryGetProperty("openai", out var openai)
             && openai.ValueKind == JsonValueKind.Object
         )
         {

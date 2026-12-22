@@ -44,7 +44,7 @@ internal static class FishAudioSpeechModelTestSupport
             instructions,
             speed,
             language,
-            Json(providerOptions),
+            OperationJson.ToDictionary(Json(providerOptions)),
             new Dictionary<string, string>(),
             CancellationToken.None
         );

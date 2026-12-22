@@ -147,7 +147,7 @@ public sealed class DecisionParallelModel : IDecisionCaller
         }
 
         ValidateQuestions(call.Questions);
-        var includeExcerpts = ParseProviderOptions(call.ProviderOptions);
+        var includeExcerpts = ParseProviderOptions(call.ProviderOptionsElement);
 
         var body = new JsonObject { ["mode"] = ModelId };
         if (includeExcerpts != null)
@@ -541,8 +541,8 @@ public sealed class DecisionParallelModel : IDecisionCaller
         }
 
         if (
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty("parallel", out var options)
+            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+            && call.ProviderOptionsElement.TryGetProperty("parallel", out var options)
             && options.ValueKind == JsonValueKind.Object
         )
         {

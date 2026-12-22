@@ -44,7 +44,9 @@ public sealed class ResponseMetadataTests
         return new global::Vercel.AI.Operations.TranscriptionModelCall(
             new byte[] { 1, 2, 3 },
             "audio/wav",
-            System.Text.Json.JsonDocument.Parse("{}").RootElement.Clone(),
+            Vercel.AI.Operations.OperationJson.ToDictionary(
+                System.Text.Json.JsonDocument.Parse("{}").RootElement.Clone()
+            ),
             new Dictionary<string, string>(),
             CancellationToken.None
         );

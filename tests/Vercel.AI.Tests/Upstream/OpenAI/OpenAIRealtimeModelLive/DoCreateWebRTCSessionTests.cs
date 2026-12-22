@@ -46,13 +46,15 @@ public sealed class DoCreateWebRTCSessionTests
         var config = new RealtimeModelV4SessionConfig
         {
             Instructions = "Hello",
-            ProviderOptions = new JsonObject
-            {
-                ["openai"] = new OpenAIRealtimeModelLiveOptions
+            ProviderOptions = OperationJson.ToDictionary(
+                new JsonObject
                 {
-                    ClientDelegation = true,
-                }.ToJsonObject(),
-            },
+                    ["openai"] = new OpenAIRealtimeModelLiveOptions
+                    {
+                        ClientDelegation = true,
+                    }.ToJsonObject(),
+                }
+            ),
         };
 
         var session = await model.CreateWebRTCSessionAsync(
@@ -125,12 +127,14 @@ public sealed class DoCreateWebRTCSessionTests
         var capture = SuccessCapture();
         var config = new RealtimeModelV4SessionConfig
         {
-            ProviderOptions = new JsonObject
-            {
-                ["openai"] = JsonNode.Parse(
-                    "{\"delegation\":{\"type\":\"responses\",\"responses\":{\"model\":\"test-model\"}}}"
-                ),
-            },
+            ProviderOptions = OperationJson.ToDictionary(
+                new JsonObject
+                {
+                    ["openai"] = JsonNode.Parse(
+                        "{\"delegation\":{\"type\":\"responses\",\"responses\":{\"model\":\"test-model\"}}}"
+                    ),
+                }
+            ),
         };
 
         await Assert.ThrowsAsync<UnsupportedFunctionalityException>(() =>
