@@ -90,6 +90,38 @@ public static class AmazonBedrockTools
             reasoningBudgetTokens,
             disableParallelToolUse,
             rejectsForcedToolUse,
+            strictSchemaEnforcement: false,
+            out warnings,
+            out additionalTools,
+            out betas
+        );
+
+    /// <summary>
+    /// Prepares tools for a model with <paramref name="strictSchemaEnforcement"/>, whose strict tool schemas
+    /// take the same restrictions as native structured output.
+    /// </summary>
+    internal static JsonObject Prepare(
+        string modelId,
+        IReadOnlyList<LanguageModelTool>? tools,
+        ToolChoice? toolChoice,
+        AmazonBedrockChatModelFamily? modelFamily,
+        int? reasoningBudgetTokens,
+        bool? disableParallelToolUse,
+        bool rejectsForcedToolUse,
+        bool strictSchemaEnforcement,
+        out List<CallWarning> warnings,
+        out JsonObject? additionalTools,
+        out HashSet<string> betas
+    ) =>
+        PrepareCore(
+            modelId,
+            tools,
+            toolChoice,
+            modelFamily,
+            reasoningBudgetTokens,
+            disableParallelToolUse,
+            rejectsForcedToolUse,
+            strictSchemaEnforcement,
             (tools, choiceType, name, disableParallel, structured, strict, rejectsForced) =>
                 AnthropicToolPreparer.Prepare(
                     tools,
@@ -117,6 +149,35 @@ public static class AmazonBedrockTools
         int? reasoningBudgetTokens,
         bool? disableParallelToolUse,
         bool rejectsForcedToolUse,
+        PrepareAnthropicTools prepareAnthropicTools,
+        out List<CallWarning> warnings,
+        out JsonObject? additionalTools,
+        out HashSet<string> betas
+    ) =>
+        PrepareCore(
+            modelId,
+            tools,
+            toolChoice,
+            modelFamily,
+            reasoningBudgetTokens,
+            disableParallelToolUse,
+            rejectsForcedToolUse,
+            strictSchemaEnforcement: false,
+            prepareAnthropicTools,
+            out warnings,
+            out additionalTools,
+            out betas
+        );
+
+    private static JsonObject PrepareCore(
+        string modelId,
+        IReadOnlyList<LanguageModelTool>? tools,
+        ToolChoice? toolChoice,
+        AmazonBedrockChatModelFamily? modelFamily,
+        int? reasoningBudgetTokens,
+        bool? disableParallelToolUse,
+        bool rejectsForcedToolUse,
+        bool strictSchemaEnforcement,
         PrepareAnthropicTools prepareAnthropicTools,
         out List<CallWarning> warnings,
         out JsonObject? additionalTools,
@@ -345,7 +406,10 @@ public static class AmazonBedrockTools
 
             spec["inputSchema"] = new JsonObject
             {
-                ["json"] = JsonNode.Parse(tool.InputSchema.GetRawText()),
+                ["json"] =
+                    strictSchemaEnforcement && includeStrict && tool.Strict == true
+                        ? AnthropicJsonSchema.Sanitize(tool.InputSchema)
+                        : JsonNode.Parse(tool.InputSchema.GetRawText()),
             };
             bedrockTools.Add(new JsonObject { ["toolSpec"] = spec });
         }

@@ -688,8 +688,14 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
             && part.GetProperty("content").GetArrayLength() > 0
         );
 
+        var schemaFailed = Str(response, "stop_reason") == "schema_enforcement_failed";
         foreach (var part in contentParts)
         {
+            if (schemaFailed && Str(part, "type") is "tool_use" or "text")
+            {
+                continue;
+            }
+
             switch (Str(part, "type"))
             {
                 case "text":
@@ -862,6 +868,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
                 FinishReason.Length => "length",
                 FinishReason.ContentFilter => "content-filter",
                 FinishReason.ToolCalls => "tool-calls",
+                FinishReason.Error => "error",
                 _ => "other",
             },
             RawFinishReason = stopReason,

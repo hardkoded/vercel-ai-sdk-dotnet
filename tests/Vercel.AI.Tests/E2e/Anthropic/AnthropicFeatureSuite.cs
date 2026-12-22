@@ -19,6 +19,8 @@ internal static class AnthropicFeatureSuite
         yield return new object[] { "claude-sonnet-4-20250514" };
         yield return new object[] { "claude-haiku-4-5-20251001" };
         yield return new object[] { "claude-haiku-5-5" };
+        yield return new object[] { "claude-opus-5-6" };
+        yield return new object[] { "claude-sonnet-5-6" };
     }
 
     public static void SkipWithoutApiKey()

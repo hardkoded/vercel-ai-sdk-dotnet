@@ -30,6 +30,8 @@ public static partial class AnthropicTools
     /// Creates the computer toolset tool (<c>anthropic.computer_toolset_20260801</c>). Its local input schema drops
     /// the members that <paramref name="configs"/> disables from the <c>action</c> enum.
     /// Members you omit keep their defaults (all members enabled, including <c>zoom</c>). Maps to <c>computerToolset_20260801</c>.
+    /// Required for Claude Opus and Sonnet 5.5 and 5.6, and Fable 5.2. Also supported on Opus 5, Sonnet 5, Fable 5,
+    /// Fable 5.1, and Opus 4.8.
     /// </summary>
     /// <param name="configs">Per-member configuration, keyed by a name of <see cref="ComputerToolset20260801Members"/>.</param>
     /// <param name="name">Tool name. Default: <c>computer</c>.</param>

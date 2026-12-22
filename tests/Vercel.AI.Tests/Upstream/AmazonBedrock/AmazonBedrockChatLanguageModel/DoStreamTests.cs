@@ -60,6 +60,50 @@ public sealed partial class DoStreamTests
     }
 
     [Theory]
+    [InlineData("schema_enforcement_failed", FinishReason.Error, 0)]
+    [InlineData("tool_use", FinishReason.ToolCalls, 1)]
+    [UpstreamTest(
+        Suite + "checks %s before releasing a strict Claude 5.6 tool call",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5d67eaacd453af1d726813e642761b46e748281b"
+    )]
+    public async Task Checks_before_releasing_a_strict_Claude_5_6_tool_call(
+        string stopReason,
+        FinishReason unified,
+        int count
+    )
+    {
+        var handler = Chunks(
+            """{"messageStart":{"role":"assistant"}}""",
+            """{"contentBlockStart":{"contentBlockIndex":0,"start":{"toolUse":{"toolUseId":"call","name":"lookup"}}}}""",
+            """{"contentBlockDelta":{"contentBlockIndex":0,"delta":{"toolUse":{"input":"{}"}}}}""",
+            """{"contentBlockStop":{"contentBlockIndex":0}}""",
+            $$$"""{"messageStop":{"stopReason":"{{{stopReason}}}"}}""",
+            """{"metadata":{"usage":{"inputTokens":1,"outputTokens":2,"totalTokens":3}}}"""
+        );
+        using var schema = JsonDocument.Parse(
+            """{"type":"object","properties":{},"additionalProperties":false}"""
+        );
+        var parts = await Stream(
+            handler,
+            new LanguageModelCallOptions
+            {
+                Prompt = TestPrompt,
+                Tools =
+                [
+                    new LanguageModelTool("lookup", null, schema.RootElement.Clone(), strict: true),
+                ],
+            },
+            "us.anthropic.claude-sonnet-5-6"
+        );
+
+        Assert.Equal(count, parts.OfType<ToolCallStreamPart>().Count());
+        var finish = Assert.IsType<FinishStreamPart>(parts[^1]);
+        Assert.Equal(unified, finish.FinishReason);
+        Assert.Equal(stopReason, finish.RawFinishReason);
+    }
+
+    [Theory]
     [InlineData("amazonBedrock")]
     [InlineData("bedrock")]
     [UpstreamTest(

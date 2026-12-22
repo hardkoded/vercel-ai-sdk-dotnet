@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Streams Claude Sonnet 5.6 thinking titles and estimated thinking tokens.</Description>
+    </PropertyGroup>
+</Project>

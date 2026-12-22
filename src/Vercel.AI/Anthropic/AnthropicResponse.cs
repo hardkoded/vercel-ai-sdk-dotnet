@@ -108,9 +108,16 @@ public static class AnthropicResponse
             var fallbackText = context.UsesJsonResponseTool
                 ? GetJsonResponseToolFallbackText(parts, StopReason(root))
                 : null;
+            var schemaFailed = StopReason(root) == "schema_enforcement_failed";
             var position = 0;
             foreach (var part in parts.EnumerateArray())
             {
+                if (schemaFailed && AnthropicJson.String(part, "type") is "tool_use" or "text")
+                {
+                    position++;
+                    continue;
+                }
+
                 MapPart(
                     part,
                     content,

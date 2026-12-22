@@ -35,6 +35,40 @@ public sealed class AnthropicModelCapabilities
         SupportsBetweenToolsThinking = supportsBetweenToolsThinking;
     }
 
+    /// <summary>Creates a capability set with the thinking recovery and schema enforcement facts.</summary>
+    public AnthropicModelCapabilities(
+        int maxOutputTokens,
+        bool supportsStructuredOutput,
+        bool supportsAdaptiveThinking,
+        bool rejectsSamplingParameters,
+        bool supportsXhighEffort,
+        bool rejectsThinkingDisabledAboveHighEffort,
+        bool rejectsThinkingDisabled,
+        bool rejectsBudgetThinking,
+        bool rejectsForcedToolUse,
+        bool isKnownModel,
+        bool supportsBetweenToolsThinking,
+        AnthropicPrefixMismatchBehavior? defaultPrefixMismatchBehavior,
+        bool strictSchemaEnforcement
+    )
+        : this(
+            maxOutputTokens,
+            supportsStructuredOutput,
+            supportsAdaptiveThinking,
+            rejectsSamplingParameters,
+            supportsXhighEffort,
+            rejectsThinkingDisabledAboveHighEffort,
+            rejectsThinkingDisabled,
+            rejectsBudgetThinking,
+            rejectsForcedToolUse,
+            isKnownModel,
+            supportsBetweenToolsThinking
+        )
+    {
+        DefaultPrefixMismatchBehavior = defaultPrefixMismatchBehavior;
+        StrictSchemaEnforcement = strictSchemaEnforcement;
+    }
+
     /// <summary>Model output token ceiling.</summary>
     public int MaxOutputTokens { get; }
 
@@ -64,6 +98,15 @@ public sealed class AnthropicModelCapabilities
 
     /// <summary>Thinking type <c>between_tools</c> is accepted. It is the lowest thinking setting on models that reject disabled thinking.</summary>
     public bool SupportsBetweenToolsThinking { get; }
+
+    /// <summary>
+    /// The thinking prefix recovery the provider sends when the caller sets none. Null on models that
+    /// get no default.
+    /// </summary>
+    public AnthropicPrefixMismatchBehavior? DefaultPrefixMismatchBehavior { get; }
+
+    /// <summary>Strict tools share the native schema restrictions and can fail when the message ends.</summary>
+    public bool StrictSchemaEnforcement { get; }
 
     /// <summary>The id is a recognized Claude model rather than a forward-compatible guess.</summary>
     public bool IsKnownModel { get; }

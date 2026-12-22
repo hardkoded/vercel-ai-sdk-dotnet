@@ -989,6 +989,7 @@ public class AnthropicLanguageModel : ILanguageModel
             PreparedTools = prepared.PreparedTools,
             ComputerToolsetName = prepared.ComputerToolsetName,
             IncludePings = prepared.IncludePings,
+            DeferToolCalls = prepared.DeferToolCalls,
             GenerateId = generateId,
             CitationDocuments = ExtractCitationDocuments(options.Prompt),
         };
@@ -1067,6 +1068,7 @@ public class AnthropicLanguageModel : ILanguageModel
         )
         {
             ToolNames = prepared.ToolNames,
+            DeferToolCalls = prepared.DeferToolCalls,
         };
     }
 

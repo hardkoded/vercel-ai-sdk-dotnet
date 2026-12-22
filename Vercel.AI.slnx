@@ -9,6 +9,7 @@
         <Project Path="examples/AgentAnthropicCompactionTokenUsageCacheHit/AgentAnthropicCompactionTokenUsageCacheHit.csproj" />
         <Project Path="examples/AgentAnthropicCompactionValidateMessages/AgentAnthropicCompactionValidateMessages.csproj" />
         <Project Path="examples/GenerateImageGoogleGeminiNanoBanana3/GenerateImageGoogleGeminiNanoBanana3.csproj" />
+        <Project Path="examples/GenerateTextAnthropicClaudeOpus56/GenerateTextAnthropicClaudeOpus56.csproj" />
         <Project Path="examples/GenerateTextCohereCitationOptions/GenerateTextCohereCitationOptions.csproj" />
         <Project Path="examples/GenerateTextCohereCommandAPlus052026/GenerateTextCohereCommandAPlus052026.csproj" />
         <Project Path="examples/GenerateTextCohereCommandATranslate082025/GenerateTextCohereCommandATranslate082025.csproj" />
@@ -60,6 +61,7 @@
         <Project Path="examples/GatewayToolTakoSearchVariableCost/GatewayToolTakoSearchVariableCost.csproj" />
         <Project Path="examples/GenerateTextGatewayToolTakoContents/GenerateTextGatewayToolTakoContents.csproj" />
         <Project Path="examples/GenerateTextGatewayToolTakoContentsParams/GenerateTextGatewayToolTakoContentsParams.csproj" />
+        <Project Path="examples/StreamTextAnthropicClaude56ThinkingProgress/StreamTextAnthropicClaude56ThinkingProgress.csproj" />
         <Project Path="examples/StreamTextCohereCommandAPlus052026/StreamTextCohereCommandAPlus052026.csproj" />
         <Project Path="examples/StreamTextCohereLogprobs/StreamTextCohereLogprobs.csproj" />
         <Project Path="examples/StreamTextGatewayToolTakoContents/StreamTextGatewayToolTakoContents.csproj" />

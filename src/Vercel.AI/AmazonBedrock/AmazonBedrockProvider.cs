@@ -368,7 +368,8 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             options,
             out var warnings,
             out var usesJsonTool,
-            out var usesJsonInstruction
+            out var usesJsonInstruction,
+            out _
         );
         using var request = await CreateRequestAsync(
                 _provider.ConverseUri(ModelId),
@@ -414,7 +415,8 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             options,
             out var warnings,
             out var usesJsonTool,
-            out var usesJsonInstruction
+            out var usesJsonInstruction,
+            out var deferToolCalls
         );
         using var request = await CreateRequestAsync(
                 _provider.ConverseUri(ModelId, "converse-stream"),
@@ -457,6 +459,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                         warnings,
                         usesJsonTool,
                         usesJsonInstruction,
+                        deferToolCalls,
                         cancellationToken
                     ),
                     response
@@ -481,6 +484,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         IReadOnlyList<CallWarning> warnings,
         bool usesJsonTool,
         bool usesJsonInstruction,
+        bool deferToolCalls,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
@@ -495,6 +499,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         string? stopSequence = null;
         var extractor = usesJsonInstruction ? new JsonObjectTextExtractor() : null;
         var blocks = new Dictionary<int, StreamBlock>();
+        var pendingToolCalls = new List<ToolCallStreamPart>();
 
         yield return new StreamStartStreamPart(warnings);
         DateTimeOffset? timestamp = null;
@@ -550,6 +555,15 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 var stop = value.GetProperty("messageStop");
                 rawFinishReason = ReadString(stop, "stopReason");
                 finishReason = MapFinishReason(rawFinishReason, isJsonResponseFromTool);
+                if (finishReason == FinishReason.ToolCalls)
+                {
+                    foreach (var call in pendingToolCalls)
+                    {
+                        yield return call;
+                    }
+                }
+
+                pendingToolCalls.Clear();
                 stopSequence = null;
                 if (
                     stop.TryGetProperty("additionalModelResponseFields", out var extra)
@@ -693,11 +707,19 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     {
                         yield return new ToolInputEndStreamPart(block.ToolCallId!);
                         var input = block.JsonText.Length == 0 ? "{}" : block.JsonText.ToString();
-                        yield return new ToolCallStreamPart(
+                        var call = new ToolCallStreamPart(
                             block.ToolCallId!,
                             block.ToolName!,
                             input
                         );
+                        if (deferToolCalls)
+                        {
+                            pendingToolCalls.Add(call);
+                        }
+                        else
+                        {
+                            yield return call;
+                        }
                     }
 
                     blocks.Remove(index);
@@ -936,6 +958,11 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             return FinishReason.Stop;
         }
 
+        if (string.Equals(raw, "schema_enforcement_failed", StringComparison.Ordinal))
+        {
+            return FinishReason.Error;
+        }
+
         return string.Equals(raw, "guardrail_intervened", StringComparison.Ordinal)
             ? FinishReason.ContentFilter
             : FinishReasons.Parse(raw);
@@ -1017,7 +1044,8 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         LanguageModelCallOptions options,
         out List<CallWarning> warnings,
         out bool usesJsonTool,
-        out bool usesJsonInstruction
+        out bool usesJsonInstruction,
+        out bool deferToolCalls
     )
     {
         warnings = new List<CallWarning>();
@@ -1213,6 +1241,28 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             }
         }
 
+        if (isAnthropicModel && capabilities.RejectsBudgetThinking && thinkingType == "enabled")
+        {
+            warnings.Add(
+                new CallWarning(
+                    "unsupported",
+                    "providerOptions.amazonBedrock.reasoningConfig",
+                    "Budget-based thinking is not supported by "
+                        + ModelId
+                        + ". Using adaptive thinking instead."
+                )
+            );
+            thinkingType = "adaptive";
+        }
+
+        var defaultPrefixMismatch = isAnthropicModel
+            ? capabilities.DefaultPrefixMismatchBehavior
+            : null;
+        if (defaultPrefixMismatch != null)
+        {
+            thinkingType ??= "adaptive";
+        }
+
         var isThinkingEnabled =
             thinkingType == "enabled"
             || thinkingType == "adaptive"
@@ -1278,6 +1328,14 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 )
             );
         usesJsonTool = hasSchema && !useNativeStructuredOutput && !usesJsonInstruction;
+        // A strict schema can fail at the end of the message, so tool calls wait for the stop reason.
+        deferToolCalls =
+            capabilities.StrictSchemaEnforcement
+            && (
+                useNativeStructuredOutput
+                || options.Tools?.Any(tool => !tool.IsProviderDefined && tool.Strict == true)
+                    == true
+            );
 
         var tools = options.Tools;
         var toolChoice = options.ToolChoice;
@@ -1316,6 +1374,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 "disableParallelToolUse"
             ),
             capabilities.RejectsForcedToolUse,
+            capabilities.StrictSchemaEnforcement,
             out var toolWarnings,
             out var additionalTools,
             out var betas
@@ -1330,26 +1389,33 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             }
         }
 
+        if (defaultPrefixMismatch != null)
+        {
+            betas.Add("thinking-binding-controls-2026-08-01");
+        }
+
         var hasUserBetas =
             bedrock is { ValueKind: JsonValueKind.Object } bedrockOptions
             && bedrockOptions.TryGetProperty("anthropicBeta", out var existingBetas)
             && existingBetas.ValueKind == JsonValueKind.Array;
         if (betas.Count > 0 || hasUserBetas)
         {
+            var requestedBetas = hasUserBetas
+                ? (JsonArray?)
+                    JsonNode.Parse(bedrock!.Value.GetProperty("anthropicBeta").GetRawText())
+                : additional?["anthropic_beta"] as JsonArray;
             var mergedBetas = new JsonArray();
-            if (hasUserBetas)
+            var seenBetas = new HashSet<string>(StringComparer.Ordinal);
+            foreach (
+                var beta in (requestedBetas ?? [])
+                    .Select(node => node?.DeepClone())
+                    .Concat(betas.Select(beta => (JsonNode?)JsonValue.Create(beta)))
+            )
             {
-                foreach (
-                    var existing in bedrock!.Value.GetProperty("anthropicBeta").EnumerateArray()
-                )
+                if (seenBetas.Add(beta?.ToJsonString() ?? "null"))
                 {
-                    mergedBetas.Add(JsonNode.Parse(existing.GetRawText()));
+                    mergedBetas.Add(beta);
                 }
-            }
-
-            foreach (var beta in betas)
-            {
-                mergedBetas.Add(beta);
             }
 
             additional ??= new JsonObject();
@@ -1375,7 +1441,21 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             else if (thinkingType == "adaptive")
             {
                 var thinking = new JsonObject { ["type"] = "adaptive" };
-                if (reasoningConfig!.Display != null)
+                if (defaultPrefixMismatch is { } behavior)
+                {
+                    var requested = additional?["thinking"] as JsonObject;
+                    thinking["block_binding"] = requested?["block_binding"]?.DeepClone()
+                        ?? new JsonObject
+                        {
+                            ["prefix_mismatch_behavior"] = ProviderOptionsJson.Lower(behavior),
+                        };
+                    if (requested?["display"] is { } requestedDisplay)
+                    {
+                        thinking["display"] = requestedDisplay.DeepClone();
+                    }
+                }
+
+                if (reasoningConfig?.Display != null)
                 {
                     thinking["display"] = reasoningConfig.Display;
                 }
@@ -2175,8 +2255,15 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             && message.TryGetProperty("content", out var parts)
         )
         {
+            var schemaFailed = ReadString(root, "stopReason") == "schema_enforcement_failed";
             foreach (var part in parts.EnumerateArray())
             {
+                // Only the reasoning of a response that failed schema enforcement is usable.
+                if (schemaFailed && !Present(part, "reasoningContent"))
+                {
+                    continue;
+                }
+
                 if (
                     part.TryGetProperty("text", out var text)
                     && text.ValueKind == JsonValueKind.String

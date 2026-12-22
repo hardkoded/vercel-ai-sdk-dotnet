@@ -22,6 +22,8 @@ public static class AnthropicStopReason
                 return FinishReason.Stop;
             case "refusal":
                 return FinishReason.ContentFilter;
+            case "schema_enforcement_failed":
+                return FinishReason.Error;
             case "tool_use":
                 return isJsonResponseFromTool ? FinishReason.Stop : FinishReason.ToolCalls;
             case "max_tokens":
