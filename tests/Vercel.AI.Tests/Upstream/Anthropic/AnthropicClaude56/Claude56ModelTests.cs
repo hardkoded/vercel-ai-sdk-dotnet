@@ -41,9 +41,11 @@ public sealed class Claude56ModelTests
     )]
     public async Task Exposes_adaptive_only_thinking_and_defaults_to_prefix_recovery(string modelId)
     {
-        var capabilities = AnthropicModelCatalog
-            .GetAnthropicLanguageModelEntry(modelId)
-            .Capabilities;
+        var capabilities = (AnthropicLanguageCapabilities)
+            AnthropicModelCapabilitiesLookup
+                .Get(modelId)!
+                .Endpoints["messages"]
+                .Capabilities.Language!;
         Assert.True(capabilities.Reasoning.Adaptive);
         Assert.False(capabilities.Reasoning.Budget);
         Assert.False(capabilities.Reasoning.BetweenTools);
@@ -59,7 +61,7 @@ public sealed class Claude56ModelTests
 
         AssertJson($$"""{"type":"adaptive","block_binding":{{Binding}}}""", body["thinking"]);
         Assert.Equal(128000, body["max_tokens"]!.GetValue<int>());
-        Assert.Null(body["output_config"]);
+        Assert.False(body.AsObject().ContainsKey("output_config"));
         Assert.Contains("thinking-binding-controls-2026-08-01", handler.Headers["anthropic-beta"]);
         Assert.Empty(result.Warnings);
     }
