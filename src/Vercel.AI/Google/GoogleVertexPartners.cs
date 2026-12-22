@@ -394,12 +394,6 @@ public sealed class GoogleVertexAnthropicProvider : AnthropicProvider
 /// <summary>Vertex MaaS OpenAI-compatible endpoint.</summary>
 public sealed class GoogleVertexMaasProvider
 {
-    private static readonly Dictionary<string, int> MaxTokens = new(StringComparer.Ordinal)
-    {
-        ["meta/llama-4-maverick-17b-128e-instruct-maas"] = 8192,
-        ["meta/llama-4-scout-17b-16e-instruct-maas"] = 8192,
-    };
-
     private readonly GoogleVertexPartnerOptions _options;
 
     /// <summary>Creates a provider. The OpenAI-compatible client is created on first use.</summary>
@@ -487,7 +481,10 @@ public sealed class GoogleVertexMaasProvider
     public static JsonObject TransformBody(string modelId, JsonObject body)
     {
         var clone = (JsonObject)body.DeepClone();
-        if (MaxTokens.TryGetValue(modelId, out var max) && !clone.ContainsKey("max_tokens"))
+        var maxOutputTokens = GoogleVertexModelMatrix
+            .GetGoogleVertexRequestConfig(modelId)
+            .Language!.MaxOutputTokens;
+        if (maxOutputTokens is { } max && !clone.ContainsKey("max_tokens"))
         {
             clone["max_tokens"] = max;
         }

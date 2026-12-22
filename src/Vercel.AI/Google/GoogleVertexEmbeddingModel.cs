@@ -51,7 +51,12 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
     /// <summary>One value for the <c>embedContent</c> models, 250 for the <c>predict</c> models.</summary>
     public int? MaxEmbeddingsPerCall
     {
-        get { return UsesEmbedContentEndpoint(ModelId) ? 1 : 250; }
+        get
+        {
+            return GoogleVertexModelMatrix
+                .GetGoogleVertexRequestConfig(ModelId)
+                .Embedding!.MaxEmbeddingsPerCall;
+        }
     }
 
     /// <inheritdoc />
@@ -496,7 +501,8 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
 
     private static bool UsesEmbedContentEndpoint(string modelId)
     {
-        return modelId == "gemini-embedding-2" || modelId == "gemini-embedding-2-preview";
+        return GoogleVertexModelMatrix.GetGoogleVertexRequestConfig(modelId).Embedding!.Endpoint
+            == GoogleVertexEmbeddingEndpoint.EmbedContent;
     }
 
     private static JsonElement Require(JsonElement element, string name)

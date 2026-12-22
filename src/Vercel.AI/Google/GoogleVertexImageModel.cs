@@ -45,12 +45,9 @@ public sealed class GoogleVertexImageModel : IImageModel
 
     /// <summary><see langword="true"/> for Gemini image models that take input images, otherwise <see langword="null"/>. Maps to <c>supportsFileInputs</c>.</summary>
     public bool? SupportsFileInputs =>
-        ModelId
-            is "gemini-2.5-flash-image"
-                or "gemini-3-pro-image-preview"
-                or "gemini-3.1-flash-image-preview"
-                or "gemini-nano-banana-2.1"
-                or "gemini-nano-banana-3"
+        GoogleVertexModelCatalog
+            .GetGoogleVertexImageModelEntry(ModelId)
+            .Capabilities.Image!.FileInput == ModelCapability.Supported
             ? true
             : null;
 
@@ -82,7 +79,7 @@ public sealed class GoogleVertexImageModel : IImageModel
     )
     {
         call = call ?? throw new ArgumentNullException(nameof(call));
-        if (!ModelId.StartsWith("gemini-", StringComparison.Ordinal))
+        if (!GoogleVertexModelMatrix.GetGoogleVertexRequestConfig(ModelId).Image!.Gemini)
         {
             throw new AiSdkException(
                 "Google image models other than Gemini are no longer supported. Use a model ID that starts with `gemini-`."
