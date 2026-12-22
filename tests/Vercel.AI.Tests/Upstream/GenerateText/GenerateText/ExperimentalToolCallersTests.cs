@@ -357,7 +357,7 @@ public sealed class ExperimentalToolCallersTests
         Assert.Equal(
             "programmatic",
             getDemand
-                .ProviderOptions!.Value.GetProperty("test")
+                .ProviderOptionsElement!.Value.GetProperty("test")
                 .GetProperty("allowedCallers")[0]
                 .GetString()
         );

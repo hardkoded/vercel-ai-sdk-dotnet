@@ -246,8 +246,10 @@ public sealed class DoGenerateTests
         var request = new DeepgramSpeechRequest(Hello)
         {
             Voice = "helena",
-            ProviderOptions = Options(
-                "{\"encoding\":\"mp3\",\"bitRate\":48000,\"container\":\"wav\",\"mipOptOut\":true,\"tag\":\"test-tag\"}"
+            ProviderOptions = OperationJson.ToDictionary(
+                Options(
+                    "{\"encoding\":\"mp3\",\"bitRate\":48000,\"container\":\"wav\",\"mipOptOut\":true,\"tag\":\"test-tag\"}"
+                )
             ),
         };
         await SpeechModel(handler).GenerateAsync(request, CancellationToken.None);
@@ -271,7 +273,9 @@ public sealed class DoGenerateTests
         var request = new DeepgramSpeechRequest(Hello)
         {
             Voice = "helena",
-            ProviderOptions = Options("{\"callback\":\"https://example.com/callback\"}"),
+            ProviderOptions = OperationJson.ToDictionary(
+                Options("{\"callback\":\"https://example.com/callback\"}")
+            ),
         };
         var error = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
             SpeechModel(handler).GenerateAsync(request, CancellationToken.None)
@@ -298,8 +302,10 @@ public sealed class DoGenerateTests
         var request = new DeepgramSpeechRequest(Hello)
         {
             Voice = "helena",
-            ProviderOptions = Options(
-                "{\"callback\":\"https://example.com/callback\",\"callbackMethod\":\"PUT\"}"
+            ProviderOptions = OperationJson.ToDictionary(
+                Options(
+                    "{\"callback\":\"https://example.com/callback\",\"callbackMethod\":\"PUT\"}"
+                )
             ),
         };
         var error = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
@@ -322,7 +328,7 @@ public sealed class DoGenerateTests
         var request = new DeepgramSpeechRequest(Hello)
         {
             Voice = "helena",
-            ProviderOptions = Options("{\"callbackMethod\":\"PUT\"}"),
+            ProviderOptions = OperationJson.ToDictionary(Options("{\"callbackMethod\":\"PUT\"}")),
         };
         var result = await SpeechModel(handler).GenerateAsync(request, CancellationToken.None);
         Assert.Null(Query(handler).Get("callback_method"));
@@ -348,7 +354,9 @@ public sealed class DoGenerateTests
                 new DeepgramSpeechRequest(Hello)
                 {
                     Voice = "helena",
-                    ProviderOptions = Options("{\"tag\":[\"tag1\",\"tag2\"]}"),
+                    ProviderOptions = OperationJson.ToDictionary(
+                        Options("{\"tag\":[\"tag1\",\"tag2\"]}")
+                    ),
                 },
                 CancellationToken.None
             );
@@ -368,7 +376,7 @@ public sealed class DoGenerateTests
                 new DeepgramSpeechRequest(Hello)
                 {
                     Voice = "helena",
-                    ProviderOptions = Options("{\"tag\":[]}"),
+                    ProviderOptions = OperationJson.ToDictionary(Options("{\"tag\":[]}")),
                 },
                 CancellationToken.None
             );
@@ -550,7 +558,7 @@ public sealed class DoGenerateTests
             {
                 Voice = "helena",
                 OutputFormat = "linear16_16000",
-                ProviderOptions = Options("{\"encoding\":\"mp3\"}"),
+                ProviderOptions = OperationJson.ToDictionary(Options("{\"encoding\":\"mp3\"}")),
             },
             CancellationToken.None
         );
@@ -559,7 +567,7 @@ public sealed class DoGenerateTests
             {
                 Voice = "helena",
                 OutputFormat = "linear16_16000",
-                ProviderOptions = Options("{\"encoding\":\"opus\"}"),
+                ProviderOptions = OperationJson.ToDictionary(Options("{\"encoding\":\"opus\"}")),
             },
             CancellationToken.None
         );
@@ -568,7 +576,9 @@ public sealed class DoGenerateTests
             {
                 Voice = "helena",
                 OutputFormat = "mp3",
-                ProviderOptions = Options("{\"encoding\":\"linear16\",\"bitRate\":48000}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"encoding\":\"linear16\",\"bitRate\":48000}")
+                ),
             },
             CancellationToken.None
         );
@@ -599,7 +609,9 @@ public sealed class DoGenerateTests
                 {
                     Voice = "helena",
                     OutputFormat = "linear16_16000",
-                    ProviderOptions = Options("{\"container\":\"ogg\"}"),
+                    ProviderOptions = OperationJson.ToDictionary(
+                        Options("{\"container\":\"ogg\"}")
+                    ),
                 },
                 CancellationToken.None
             );
@@ -630,11 +642,13 @@ public sealed class DoGenerateTests
             new DeepgramSpeechRequest("Hello, welcome to Deepgram!")
             {
                 Voice = "thalia\nAI SDK Warning: forged",
-                ProviderOptions = JsonDocument
-                    .Parse(
-                        "{\"deepgram\":{\"encoding\":\"mp3\",\"container\":\"wav\\r\\u2028forged\"}}"
-                    )
-                    .RootElement.Clone(),
+                ProviderOptions = OperationJson.ToDictionary(
+                    JsonDocument
+                        .Parse(
+                            "{\"deepgram\":{\"encoding\":\"mp3\",\"container\":\"wav\\r\\u2028forged\"}}"
+                        )
+                        .RootElement.Clone()
+                ),
             },
             CancellationToken.None
         );

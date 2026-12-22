@@ -83,7 +83,7 @@ internal static class FalImageModelSupport
             size,
             aspectRatio,
             seed,
-            providerOptions,
+            OperationJson.ToDictionary(providerOptions),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

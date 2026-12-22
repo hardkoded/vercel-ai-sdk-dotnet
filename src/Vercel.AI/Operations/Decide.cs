@@ -188,7 +188,7 @@ public class DecisionModelCall
     public DecisionModelCall(
         IReadOnlyList<DecisionModelStatePart> state,
         IReadOnlyDictionary<string, DecisionQuestion> questions,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string> headers,
         CancellationToken cancellationToken,
         double? maxOutputTokens = null,
@@ -198,6 +198,7 @@ public class DecisionModelCall
         State = state;
         Questions = questions;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         Headers = headers;
         CancellationToken = cancellationToken;
         MaxOutputTokens = maxOutputTokens;
@@ -211,7 +212,9 @@ public class DecisionModelCall
     public IReadOnlyDictionary<string, DecisionQuestion> Questions { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>Headers including the user-agent suffix.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
@@ -275,7 +278,7 @@ public class DecideEvent
         IReadOnlyDictionary<string, DecisionQuestion> questions,
         int maxRetries,
         IReadOnlyDictionary<string, string>? headers,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, DecisionAnswer>? answers = null,
         OperationUsage? usage = null,
         IReadOnlyList<OperationWarning>? warnings = null,
@@ -296,6 +299,7 @@ public class DecideEvent
         MaxRetries = maxRetries;
         Headers = headers;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         Answers = answers;
         Usage = usage;
         Warnings = warnings;
@@ -340,7 +344,9 @@ public class DecideEvent
     public IReadOnlyDictionary<string, string>? Headers { get; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>Answers, once the call has finished.</summary>
     public IReadOnlyDictionary<string, DecisionAnswer>? Answers { get; }
@@ -603,7 +609,7 @@ public static class Decide
             questions,
             maxRetries,
             request.Headers,
-            providerOptions,
+            OperationJson.ToDictionary(providerOptions),
             maxOutputTokens: request.MaxOutputTokens,
             reasoning: request.Reasoning
         );
@@ -652,7 +658,7 @@ public static class Decide
                                             new DecisionModelCall(
                                                 preparedState,
                                                 questions,
-                                                providerOptions,
+                                                OperationJson.ToDictionary(providerOptions),
                                                 headers,
                                                 ct,
                                                 request.MaxOutputTokens,
@@ -730,7 +736,7 @@ public static class Decide
                             questions,
                             maxRetries,
                             request.Headers,
-                            providerOptions,
+                            OperationJson.ToDictionary(providerOptions),
                             result.Answers,
                             usage,
                             result.Warnings,

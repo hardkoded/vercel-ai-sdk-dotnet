@@ -118,7 +118,7 @@ internal static class HeyGenVideoModelSupport
             frames,
             references,
             generateAudio,
-            OperationJson_Parse("{\"heygen\":" + heygen + "}"),
+            OperationJson.ToDictionary(OperationJson_Parse("{\"heygen\":" + heygen + "}")),
             headers ?? new Dictionary<string, string>(),
             cancellationToken
         );
@@ -141,7 +141,7 @@ internal static class HeyGenVideoModelSupport
             null,
             null,
             null,
-            OperationJson_Parse("{}"),
+            OperationJson.ToDictionary(OperationJson_Parse("{}")),
             new Dictionary<string, string>(),
             cancellationToken,
             operation: operation == null ? null : OperationJson_Parse(operation)

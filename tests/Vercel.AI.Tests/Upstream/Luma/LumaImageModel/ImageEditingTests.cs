@@ -56,7 +56,9 @@ public sealed class ImageEditingTests
             new LumaImageRequest("Transform flowers to sunflowers")
             {
                 Files = Urls("https://example.com/input.jpg"),
-                ProviderOptions = Options("{\"referenceType\":\"modify_image\"}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"referenceType\":\"modify_image\"}")
+                ),
             }
         );
         JsonAssert.Equal(
@@ -78,7 +80,9 @@ public sealed class ImageEditingTests
             new LumaImageRequest("A dog in this style")
             {
                 Files = Urls("https://example.com/style.jpg"),
-                ProviderOptions = Options("{\"referenceType\":\"style\"}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"referenceType\":\"style\"}")
+                ),
             }
         );
         JsonAssert.Equal(
@@ -100,7 +104,9 @@ public sealed class ImageEditingTests
             new LumaImageRequest("A warrior")
             {
                 Files = Urls("https://example.com/person1.jpg", "https://example.com/person2.jpg"),
-                ProviderOptions = Options("{\"referenceType\":\"character\"}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"referenceType\":\"character\"}")
+                ),
             }
         );
         JsonAssert.Equal(
@@ -122,8 +128,8 @@ public sealed class ImageEditingTests
             new LumaImageRequest("A woman with a cat")
             {
                 Files = Urls("https://example.com/person.jpg"),
-                ProviderOptions = Options(
-                    "{\"referenceType\":\"character\",\"images\":[{\"id\":\"identity0\"}]}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"referenceType\":\"character\",\"images\":[{\"id\":\"identity0\"}]}")
                 ),
             }
         );
@@ -146,8 +152,10 @@ public sealed class ImageEditingTests
             new LumaImageRequest("Two people talking")
             {
                 Files = Urls("https://example.com/person1.jpg", "https://example.com/person2.jpg"),
-                ProviderOptions = Options(
-                    "{\"referenceType\":\"character\",\"images\":[{\"id\":\"identity0\"},{\"id\":\"identity1\"}]}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options(
+                        "{\"referenceType\":\"character\",\"images\":[{\"id\":\"identity0\"},{\"id\":\"identity1\"}]}"
+                    )
                 ),
             }
         );
@@ -191,7 +199,9 @@ public sealed class ImageEditingTests
             new LumaImageRequest("Styled image")
             {
                 Files = Urls("https://example.com/input.jpg"),
-                ProviderOptions = Options("{\"images\":[{\"weight\":0.5}]}"),
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options("{\"images\":[{\"weight\":0.5}]}")
+                ),
             }
         );
         JsonAssert.Equal(
@@ -294,7 +304,9 @@ public sealed class ImageEditingTests
         var request = new LumaImageRequest("Edit multiple images")
         {
             Files = Urls("https://example.com/input1.jpg", "https://example.com/input2.jpg"),
-            ProviderOptions = Options("{\"referenceType\":\"modify_image\"}"),
+            ProviderOptions = OperationJson.ToDictionary(
+                Options("{\"referenceType\":\"modify_image\"}")
+            ),
         };
         var error = await Assert.ThrowsAsync<AiSdkException>(() => Generate(Server(), request));
         Assert.StartsWith(

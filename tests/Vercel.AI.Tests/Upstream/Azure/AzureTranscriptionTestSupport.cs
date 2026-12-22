@@ -171,7 +171,9 @@ internal static class AzureTranscriptionTestSupport
         return new TranscriptionModelCall(
             audio ?? Input,
             "audio/wav",
-            JsonSerializer.Deserialize<JsonElement>(providerOptions ?? "{}"),
+            OperationJson.ToDictionary(
+                JsonSerializer.Deserialize<JsonElement>(providerOptions ?? "{}")
+            ),
             headers ?? new Dictionary<string, string>(),
             cancellationToken
         )

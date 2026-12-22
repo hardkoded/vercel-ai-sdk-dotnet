@@ -30,13 +30,13 @@ Applies default settings for an embedding model. Maps to `defaultEmbeddingSettin
 ## Constructors
 
 <a id="Vercel_AI_DefaultEmbeddingSettingsMiddleware__ctor_"></a>
-<a id="Vercel_AI_DefaultEmbeddingSettingsMiddleware__ctor_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Nullable_System_Text_Json_JsonElement__"></a>
+<a id="Vercel_AI_DefaultEmbeddingSettingsMiddleware__ctor_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__"></a>
 
-### `DefaultEmbeddingSettingsMiddleware(IReadOnlyDictionary<string, string>?, JsonElement?)`
+### `DefaultEmbeddingSettingsMiddleware(IReadOnlyDictionary<string, string>?, IReadOnlyDictionary<string, JsonElement>?)`
 
 
 ```csharp
-public DefaultEmbeddingSettingsMiddleware(IReadOnlyDictionary<string, string>? headers = null, JsonElement? providerOptions = null)
+public DefaultEmbeddingSettingsMiddleware(IReadOnlyDictionary<string, string>? headers = null, IReadOnlyDictionary<string, JsonElement>? providerOptions = null)
 ```
 
 
@@ -47,7 +47,7 @@ Creates middleware. `headers` and `providerOptions` are defaults the call overri
 | Name | Type | Description |
 | --- | --- | --- |
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
-| `providerOptions` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L100)
 
@@ -68,7 +68,7 @@ Default headers.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L111)
 
 <a id="Vercel_AI_DefaultEmbeddingSettingsMiddleware_ProviderOptions_"></a>
 <a id="Vercel_AI_DefaultEmbeddingSettingsMiddleware_ProviderOptions"></a>
@@ -77,15 +77,15 @@ Default headers.
 
 
 ```csharp
-public JsonElement? ProviderOptions { get; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
 ```
 
 
 Default provider options.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L114)
 
 ## Methods
 
@@ -112,4 +112,4 @@ Transforms the call before it runs. Maps to `transformParams`.
 
 **Returns:** [Task&lt;EmbeddingModelCall&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L116)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L119)

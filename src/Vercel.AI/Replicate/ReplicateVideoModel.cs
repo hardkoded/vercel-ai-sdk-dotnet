@@ -240,7 +240,7 @@ public sealed class ReplicateVideoModel : IVideoModel
     )
     {
         var warnings = new List<OperationWarning>();
-        var options = ReplicateVideoModelOptions.Parse(call.ProviderOptions);
+        var options = ReplicateVideoModelOptions.Parse(call.ProviderOptionsElement);
         var input = new JsonObject();
 
         if (call.Prompt != null)

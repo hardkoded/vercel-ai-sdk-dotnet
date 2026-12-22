@@ -40,9 +40,11 @@ public sealed class TogetherAIRerankingModel : IRerankingModel, Operations.IRera
             new Operations.RerankModelDocuments("text", documents ?? Array.Empty<string>()),
             query,
             topN,
-            providerOptions is null
-                ? null
-                : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions),
+            Vercel.AI.Operations.OperationJson.ToDictionary(
+                providerOptions is null
+                    ? null
+                    : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions)
+            ),
             ProviderExchange.ToRequestHeaders(headers),
             cancellationToken
         );
@@ -75,7 +77,7 @@ public sealed class TogetherAIRerankingModel : IRerankingModel, Operations.IRera
             ["return_documents"] = false,
         };
         if (
-            call.ProviderOptions is { ValueKind: JsonValueKind.Object } options
+            call.ProviderOptionsElement is { ValueKind: JsonValueKind.Object } options
             && options.TryGetProperty("togetherai", out var together)
             && together.ValueKind == JsonValueKind.Object
             && together.TryGetProperty("rankFields", out var rankFields)

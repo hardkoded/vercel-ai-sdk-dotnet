@@ -186,6 +186,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIReasoningContext](/api/Vercel.AI.OpenAI/OpenAIReasoningContext/) | Which available reasoning items GPT-5.6 can use. Maps to the reasoningContext enum. |
 | [OpenAIReasoningEffort](/api/Vercel.AI.OpenAI/OpenAIReasoningEffort/) | Reasoning effort of a request. Maps to the reasoningEffort enum of the Chat options and to reasoningEffortUpdate of the Responses options. |
 | [OpenAIReasoningMode](/api/Vercel.AI.OpenAI/OpenAIReasoningMode/) | How much model work GPT-5.6 performs before it returns a final answer. Maps to the reasoningMode enum. |
+| [OpenAIResponsesAllowedToolsMode](/api/Vercel.AI.OpenAI/OpenAIResponsesAllowedToolsMode/) | How the model uses the allowed tools. Maps to allowedTools.mode. |
 | [OpenAIResponsesInclude](/api/Vercel.AI.OpenAI/OpenAIResponsesInclude/) | Extra fields of a Responses response. Maps to the include enum. |
 | [OpenAIServiceTier](/api/Vercel.AI.OpenAI/OpenAIServiceTier/) | Service tier of a request. Maps to the serviceTier enum. |
 | [OpenAISystemMessageMode](/api/Vercel.AI.OpenAI/OpenAISystemMessageMode/) | Role used for system messages. Maps to the systemMessageMode enum. |

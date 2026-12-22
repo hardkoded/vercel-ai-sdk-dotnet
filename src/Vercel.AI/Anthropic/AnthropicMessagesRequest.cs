@@ -1679,7 +1679,7 @@ public static class AnthropicMessagesRequest
             InputSchema = tool.TryGetProperty("inputSchema", out var schema) ? schema : null,
             Args = tool.TryGetProperty("args", out var args) ? args : null,
             ProviderOptions = tool.TryGetProperty("providerOptions", out var providerOptions)
-                ? providerOptions
+                ? OperationJson.ToDictionary(providerOptions)
                 : null,
             Strict = AnthropicJson.Bool(tool, "strict"),
             InputExamples = tool.TryGetProperty("inputExamples", out var examples)

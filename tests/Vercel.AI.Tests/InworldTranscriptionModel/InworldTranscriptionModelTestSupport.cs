@@ -50,7 +50,7 @@ internal static class InworldTranscriptionModelTestSupport
         return new TranscriptionModelCall(
             AudioData,
             mediaType,
-            Json(providerOptions),
+            OperationJson.ToDictionary(Json(providerOptions)),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

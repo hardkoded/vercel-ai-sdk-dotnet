@@ -18,7 +18,7 @@ public sealed class SpeechModelCall
         string? instructions,
         double? speed,
         string? language,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string> headers,
         CancellationToken cancellationToken
     )
@@ -30,6 +30,7 @@ public sealed class SpeechModelCall
         Speed = speed;
         Language = language;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         Headers = headers;
         CancellationToken = cancellationToken;
     }
@@ -53,7 +54,9 @@ public sealed class SpeechModelCall
     public string? Language { get; }
 
     /// <summary>Provider options. Empty object when omitted.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>Headers including the user-agent suffix.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
@@ -204,7 +207,7 @@ public sealed class GenerateSpeechStartEvent : IOperationStartEvent
         string? language,
         int maxRetries,
         IReadOnlyDictionary<string, string>? headers,
-        JsonElement providerOptions
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
     )
     {
         CallId = callId;
@@ -219,6 +222,7 @@ public sealed class GenerateSpeechStartEvent : IOperationStartEvent
         MaxRetries = maxRetries;
         Headers = headers;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
     }
 
     /// <summary>Unique identifier for this speech generation call.</summary>
@@ -258,7 +262,9 @@ public sealed class GenerateSpeechStartEvent : IOperationStartEvent
     public IReadOnlyDictionary<string, string>? Headers { get; }
 
     /// <summary>Additional provider-specific options.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>The version of the SDK that emitted the event. Set only on events sent to telemetry integrations. Maps to <c>aiVersion</c>.</summary>
     public string? AiVersion { get; init; }
@@ -420,7 +426,7 @@ public static class GenerateSpeech
                         request.Language,
                         maxRetries,
                         request.Headers,
-                        providerOptions
+                        OperationJson.ToDictionary(providerOptions)
                     ),
                     token
                 )
@@ -443,7 +449,7 @@ public static class GenerateSpeech
                                 request.Instructions,
                                 request.Speed,
                                 request.Language,
-                                providerOptions,
+                                OperationJson.ToDictionary(providerOptions),
                                 headers,
                                 ct
                             ),

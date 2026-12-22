@@ -38,7 +38,9 @@ public sealed class OpenAISpeechCall
     public string? Language { get; set; }
 
     /// <summary>Provider options. <c>openai.speed</c> and <c>openai.instructions</c> override the call.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement => OperationJson.ToElement(ProviderOptions);
 
     /// <summary>Extra HTTP headers.</summary>
     public IReadOnlyDictionary<string, string?>? Headers { get; set; }
@@ -52,7 +54,7 @@ public sealed class OpenAISpeechCall
             Instructions = Instructions,
             OutputFormat = OutputFormat,
             Language = Language,
-            ProviderOptions = providerOptions,
+            ProviderOptions = OperationJson.ToDictionary(providerOptions),
             Headers = Headers,
         };
     }
@@ -199,7 +201,7 @@ public sealed class OpenAISpeechModel : ISpeechModel
     public static OpenAISpeechPreparation Prepare(string modelId, OpenAISpeechCall call)
     {
         var warnings = new List<OpenAICallWarning>();
-        var openai = OpenAIJson.OpenAIObject(call.ProviderOptions);
+        var openai = OpenAIJson.OpenAIObject(call.ProviderOptionsElement);
         var format = "mp3";
         if (!string.IsNullOrEmpty(call.OutputFormat))
         {

@@ -59,9 +59,11 @@ public sealed class ReplayedAdditionalToolsTests
                 new LanguageModelTool("search", null, empty),
                 new LanguageModelTool("list_issues", "List Linear issues.", empty)
                 {
-                    ProviderOptions = JsonDocument
-                        .Parse("""{"openai":{"omitFromRequestTools":true}}""")
-                        .RootElement.Clone(),
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        JsonDocument
+                            .Parse("""{"openai":{"omitFromRequestTools":true}}""")
+                            .RootElement.Clone()
+                    ),
                 },
             },
         };

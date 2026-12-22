@@ -265,7 +265,7 @@ internal static class FilterTelemetryEventHelper
             source.Reasoning,
             source.MaxRetries,
             source.Headers,
-            hideInputs ? OperationJson.Parse("{}") : source.ProviderOptions,
+            hideInputs ? new Dictionary<string, JsonElement>() : source.ProviderOptions,
             telemetry?.RecordInputs,
             telemetry?.RecordOutputs,
             telemetry?.FunctionId
@@ -353,7 +353,7 @@ internal static class FilterTelemetryEventHelper
             hideInputs ? new Dictionary<string, DecisionQuestion>() : source.Questions,
             source.MaxRetries,
             source.Headers,
-            hideInputs ? OperationJson.Parse("{}") : source.ProviderOptions,
+            hideInputs ? new Dictionary<string, JsonElement>() : source.ProviderOptions,
             telemetry?.RecordOutputs == false && source.Answers != null
                 ? new Dictionary<string, DecisionAnswer>()
                 : source.Answers,
@@ -439,7 +439,7 @@ internal static class FilterTelemetryEventHelper
             hideInputs ? EmptyValue(source.Value) : source.Value,
             source.MaxRetries,
             source.Headers,
-            hideInputs ? OperationJson.Parse("{}") : source.ProviderOptions,
+            hideInputs ? new Dictionary<string, JsonElement>() : source.ProviderOptions,
             source.Dimensions
         )
         {
@@ -550,7 +550,7 @@ internal static class FilterTelemetryEventHelper
             source.TopN,
             source.MaxRetries,
             source.Headers,
-            hideInputs ? OperationJson.Parse("{}") : source.ProviderOptions
+            hideInputs ? new Dictionary<string, JsonElement>() : source.ProviderOptions
         )
         {
             AiVersion = AiSdkVersion.Version,
@@ -675,7 +675,7 @@ internal static class FilterTelemetryEventHelper
             source.Language,
             source.MaxRetries,
             source.Headers,
-            hideInputs ? OperationJson.Parse("{}") : source.ProviderOptions
+            hideInputs ? new Dictionary<string, JsonElement>() : source.ProviderOptions
         )
         {
             AiVersion = AiSdkVersion.Version,
@@ -726,7 +726,9 @@ internal static class FilterTelemetryEventHelper
             source.Audio,
             source.MaxRetries,
             source.Headers,
-            telemetry?.RecordInputs == false ? OperationJson.Parse("{}") : source.ProviderOptions,
+            telemetry?.RecordInputs == false
+                ? new Dictionary<string, JsonElement>()
+                : source.ProviderOptions,
             source.TimestampGranularities,
             source.InputAudioFormat,
             telemetry?.RecordInputs,
@@ -784,7 +786,9 @@ internal static class FilterTelemetryEventHelper
             source.InputAudioFormat,
             source.MaxRetries,
             source.Headers,
-            telemetry?.RecordInputs == false ? OperationJson.Parse("{}") : source.ProviderOptions
+            telemetry?.RecordInputs == false
+                ? new Dictionary<string, JsonElement>()
+                : source.ProviderOptions
         )
         {
             AiVersion = AiSdkVersion.Version,

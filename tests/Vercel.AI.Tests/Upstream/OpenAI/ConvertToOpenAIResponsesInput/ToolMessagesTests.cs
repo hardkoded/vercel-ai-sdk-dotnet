@@ -44,7 +44,8 @@ public sealed class ToolMessagesTests
                         providerMetadata: placement == "tool-result" ? Breakpoint : null
                     )
                     {
-                        OutputProviderOptions = placement == "output" ? Breakpoint : null,
+                        OutputProviderOptions =
+                            placement == "output" ? OperationJson.ToDictionary(Breakpoint) : null,
                     }
                 );
                 expected.Add(
@@ -128,7 +129,7 @@ public sealed class ToolMessagesTests
                     outputType: "text"
                 )
                 {
-                    OutputProviderOptions = Breakpoint,
+                    OutputProviderOptions = OperationJson.ToDictionary(Breakpoint),
                 },
             },
             "system",

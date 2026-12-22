@@ -87,7 +87,7 @@ internal static class GatewayVideoModelSupport
             frameImages,
             inputReferences,
             generateAudio,
-            JsonDocument.Parse(providerOptions).RootElement.Clone(),
+            OperationJson.ToDictionary(JsonDocument.Parse(providerOptions).RootElement.Clone()),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             webhookUrl,

@@ -28,13 +28,13 @@ Arguments for `doRerank`.
 ## Constructors
 
 <a id="Vercel_AI_Operations_RerankModelCall__ctor_"></a>
-<a id="Vercel_AI_Operations_RerankModelCall__ctor_Vercel_AI_Operations_RerankModelDocuments_System_String_System_Nullable_System_Int32__System_Nullable_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
+<a id="Vercel_AI_Operations_RerankModelCall__ctor_Vercel_AI_Operations_RerankModelDocuments_System_String_System_Nullable_System_Int32__System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
 
-### `RerankModelCall(RerankModelDocuments, string, int?, JsonElement?, IReadOnlyDictionary<string, string>?, CancellationToken)`
+### `RerankModelCall(RerankModelDocuments, string, int?, IReadOnlyDictionary<string, JsonElement>?, IReadOnlyDictionary<string, string>?, CancellationToken)`
 
 
 ```csharp
-public RerankModelCall(RerankModelDocuments documents, string query, int? topN, JsonElement? providerOptions, IReadOnlyDictionary<string, string>? headers, CancellationToken cancellationToken)
+public RerankModelCall(RerankModelDocuments documents, string query, int? topN, IReadOnlyDictionary<string, JsonElement>? providerOptions, IReadOnlyDictionary<string, string>? headers, CancellationToken cancellationToken)
 ```
 
 
@@ -47,7 +47,7 @@ Creates a model call.
 | `documents` | [RerankModelDocuments](/api/Vercel.AI.Operations/RerankModelDocuments/) |  |
 | `query` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `topN` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `providerOptions` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 
@@ -70,7 +70,7 @@ Cancellation token.
 
 **Value:** [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L113)
 
 <a id="Vercel_AI_Operations_RerankModelCall_Documents_"></a>
 <a id="Vercel_AI_Operations_RerankModelCall_Documents"></a>
@@ -87,7 +87,7 @@ Documents.
 
 **Value:** [RerankModelDocuments](/api/Vercel.AI.Operations/RerankModelDocuments/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L96)
 
 <a id="Vercel_AI_Operations_RerankModelCall_Headers_"></a>
 <a id="Vercel_AI_Operations_RerankModelCall_Headers"></a>
@@ -104,7 +104,7 @@ Request headers. Rerank does not append a user-agent.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L110)
 
 <a id="Vercel_AI_Operations_RerankModelCall_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_RerankModelCall_ProviderOptions"></a>
@@ -113,15 +113,15 @@ Request headers. Rerank does not append a user-agent.
 
 
 ```csharp
-public JsonElement? ProviderOptions { get; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
 ```
 
 
 Provider options.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L105)
 
 <a id="Vercel_AI_Operations_RerankModelCall_Query_"></a>
 <a id="Vercel_AI_Operations_RerankModelCall_Query"></a>
@@ -138,7 +138,7 @@ Query.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L99)
 
 <a id="Vercel_AI_Operations_RerankModelCall_TopN_"></a>
 <a id="Vercel_AI_Operations_RerankModelCall_TopN"></a>
@@ -155,4 +155,4 @@ Maximum results.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Rerank.cs#L102)

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
@@ -33,7 +34,9 @@ public sealed class AnthropicToolDefinition
     public JsonElement? Args { get; set; }
 
     /// <summary>Provider options, including Anthropic cache control and tool options.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement => OperationJson.ToElement(ProviderOptions);
 
     /// <summary>Example inputs. Each item is an object with an <c>input</c> property, or the input itself.</summary>
     public JsonElement? InputExamples { get; set; }
@@ -109,8 +112,8 @@ public static class AnthropicToolPreparer
                 continue;
             }
 
-            var anthropicOptions = AnthropicJson.Anthropic(tool.ProviderOptions);
-            var cache = validator.Get(tool.ProviderOptions, "tool definition", true);
+            var anthropicOptions = AnthropicJson.Anthropic(tool.ProviderOptionsElement);
+            var cache = validator.Get(tool.ProviderOptionsElement, "tool definition", true);
             var eager =
                 anthropicOptions == null
                     ? defaultEagerInputStreaming
@@ -596,6 +599,15 @@ public static class AnthropicToolPreparer
 
     private static JsonObject Wait(JsonElement args)
     {
+        // Omitted arguments are an empty object. Any other kind fails, as the upstream object schema does.
+        if (args.ValueKind is not (JsonValueKind.Object or JsonValueKind.Undefined))
+        {
+            throw new Vercel.AI.ProviderUtils.TypeValidationException(
+                "wait_20261101 arguments must be an object.",
+                args
+            );
+        }
+
         var node = new JsonObject { ["type"] = "wait_20261101", ["name"] = "wait" };
         if (
             args.ValueKind == JsonValueKind.Object

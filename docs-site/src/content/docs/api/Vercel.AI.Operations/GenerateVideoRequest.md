@@ -23,7 +23,7 @@ Options shared by generate and start.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L537)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L540)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Aspect ratio.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L552)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L555)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Delay_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Delay"></a>
@@ -59,7 +59,7 @@ Custom delay. Defaults to `CancellationToken)`.
 
 **Value:** [Func&lt;int, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L588)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L591)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Download_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Download"></a>
@@ -76,7 +76,7 @@ Downloads URL videos and reference bytes are already local.
 
 **Value:** [Func&lt;string, CancellationToken, Task&lt;DownloadedMedia&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L576)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L579)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Duration_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Duration"></a>
@@ -93,7 +93,7 @@ Duration in seconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L558)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L561)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Fps_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Fps"></a>
@@ -110,7 +110,7 @@ Frames per second.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L561)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L564)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_FrameImages_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_FrameImages"></a>
@@ -127,7 +127,7 @@ Frame images.
 
 **Value:** [IReadOnlyList&lt;VideoFrameImage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L567)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L570)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_GenerateAudio_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_GenerateAudio"></a>
@@ -144,7 +144,7 @@ Whether to generate audio.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L573)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L576)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_GenerateId_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_GenerateId"></a>
@@ -161,7 +161,7 @@ Supplies idempotency suffixes. Default is a guid.
 
 **Value:** [Func&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L597)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L600)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_InputReferences_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_InputReferences"></a>
@@ -178,7 +178,7 @@ Input references.
 
 **Value:** [IReadOnlyList&lt;VideoReference&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L570)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L573)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_MaxVideosPerCall_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_MaxVideosPerCall"></a>
@@ -195,7 +195,7 @@ Overrides the model limit.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L549)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L552)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Model_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Model"></a>
@@ -212,7 +212,7 @@ Video model.
 
 **Value:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L540)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L543)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_N_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_N"></a>
@@ -229,7 +229,7 @@ Number of videos. Default 1.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L546)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L549)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Poll_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Poll"></a>
@@ -246,7 +246,7 @@ True when polling was requested.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L579)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L582)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_PollIntervalMs_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_PollIntervalMs"></a>
@@ -263,7 +263,7 @@ Poll interval. Default 5000.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L582)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L585)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_PollTimeoutMs_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_PollTimeoutMs"></a>
@@ -280,7 +280,7 @@ Poll or webhook timeout. Default 600000.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L585)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L588)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Prompt_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Prompt"></a>
@@ -297,7 +297,7 @@ Prompt.
 
 **Value:** [VideoPrompt](/api/Vercel.AI.Operations/VideoPrompt/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L543)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L546)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Resolution_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Resolution"></a>
@@ -314,7 +314,7 @@ Resolution.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L555)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L558)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Seed_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Seed"></a>
@@ -331,7 +331,7 @@ Seed.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L564)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L567)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Webhook_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_Webhook"></a>
@@ -348,7 +348,7 @@ Webhook factory.
 
 **Value:** [Func&lt;Task&lt;VideoWebhook&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L591)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L594)
 
 <a id="Vercel_AI_Operations_GenerateVideoRequest_WebhookUrl_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoRequest_WebhookUrl"></a>
@@ -365,4 +365,4 @@ Webhook URL forwarded by [StartVideo](/api/Vercel.AI.Operations/StartVideo/).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L594)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L597)

@@ -631,7 +631,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
 
         if (config.ProviderOptions != null)
         {
-            node["providerOptions"] = config.ProviderOptions.DeepClone();
+            node["providerOptions"] = config.ProviderOptionsNode;
         }
 
         return node;

@@ -465,8 +465,8 @@ public sealed class DecisionScaleDownModel : IDecisionCaller
         }
 
         if (
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty("scaledown", out var options)
+            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+            && call.ProviderOptionsElement.TryGetProperty("scaledown", out var options)
             && options.ValueKind == JsonValueKind.Object
         )
         {

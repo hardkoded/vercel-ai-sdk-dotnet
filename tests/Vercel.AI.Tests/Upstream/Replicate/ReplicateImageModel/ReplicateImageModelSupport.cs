@@ -125,7 +125,7 @@ internal static class ReplicateImageModelSupport
             size,
             aspectRatio,
             seed,
-            options.RootElement.Clone(),
+            OperationJson.ToDictionary(options.RootElement.Clone()),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

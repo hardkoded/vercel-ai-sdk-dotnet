@@ -31,8 +31,10 @@ public sealed class DoGenerateGptImage26OptionsTests
             {
                 Count = 1,
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json(
-                    "{\"openai\":{\"complexity\":\"low\",\"outputFormat\":\"gif\",\"frameCount\":12,\"frameDurationMs\":100,\"safetyIdentifier\":\"hashed-user\"}}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    OpenAITestSupport.Json(
+                        "{\"openai\":{\"complexity\":\"low\",\"outputFormat\":\"gif\",\"frameCount\":12,\"frameDurationMs\":100,\"safetyIdentifier\":\"hashed-user\"}}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -81,8 +83,10 @@ public sealed class DoGenerateGptImage26OptionsTests
             {
                 Count = 1,
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json(
-                    "{\"openai\":{\"outputFormat\":\"svg\",\"svg\":{\"model\":\"gpt-5.4\",\"reasoning\":{\"effort\":\"low\"}}}}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    OpenAITestSupport.Json(
+                        "{\"openai\":{\"outputFormat\":\"svg\",\"svg\":{\"model\":\"gpt-5.4\",\"reasoning\":{\"effort\":\"low\"}}}}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -133,8 +137,10 @@ public sealed class DoGenerateGptImage26OptionsTests
                 Files = new[] { PngFile() },
                 Count = 1,
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json(
-                    "{\"openai\":{\"outputFormat\":\"svg\",\"svg\":{\"model\":\"gpt-5.4\",\"reasoning\":{\"effort\":\"medium\"}}}}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    OpenAITestSupport.Json(
+                        "{\"openai\":{\"outputFormat\":\"svg\",\"svg\":{\"model\":\"gpt-5.4\",\"reasoning\":{\"effort\":\"medium\"}}}}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -176,8 +182,8 @@ public sealed class DoGenerateGptImage26OptionsTests
             {
                 Count = 1,
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json(
-                    "{\"openai\":{\"outputFormat\":\"webp\"}}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"webp\"}}")
                 ),
             },
             CancellationToken.None
@@ -189,7 +195,9 @@ public sealed class DoGenerateGptImage26OptionsTests
             {
                 Count = 1,
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"svg\"}}"),
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"svg\"}}")
+                ),
             },
             CancellationToken.None
         );
@@ -223,8 +231,8 @@ public sealed class DoGenerateGptImage26OptionsTests
                 Files = new[] { PngFile() },
                 Count = 1,
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json(
-                    "{\"openai\":{\"outputFormat\":\"webp\"}}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"webp\"}}")
                 ),
             },
             CancellationToken.None
@@ -237,7 +245,9 @@ public sealed class DoGenerateGptImage26OptionsTests
                 Files = new[] { PngFile() },
                 Count = 1,
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"svg\"}}"),
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"svg\"}}")
+                ),
             },
             CancellationToken.None
         );
@@ -264,8 +274,8 @@ public sealed class DoGenerateGptImage26OptionsTests
                 {
                     Count = 2,
                     Size = "1024x1024",
-                    ProviderOptions = OpenAITestSupport.Json(
-                        "{\"openai\":{\"outputFormat\":\"svg\"}}"
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"svg\"}}")
                     ),
                 },
                 CancellationToken.None
@@ -298,8 +308,8 @@ public sealed class DoGenerateGptImage26OptionsTests
                     Files = new[] { PngFile() },
                     Count = 2,
                     Size = "1024x1024",
-                    ProviderOptions = OpenAITestSupport.Json(
-                        "{\"openai\":{\"outputFormat\":\"svg\"}}"
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"svg\"}}")
                     ),
                 },
                 CancellationToken.None
@@ -337,8 +347,8 @@ public sealed class DoGenerateGptImage26OptionsTests
                         ),
                     },
                     Size = "1024x1024",
-                    ProviderOptions = OpenAITestSupport.Json(
-                        "{\"openai\":{\"outputFormat\":\"gif\"}}"
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"gif\"}}")
                     ),
                 },
                 CancellationToken.None
@@ -368,10 +378,12 @@ public sealed class DoGenerateGptImage26OptionsTests
                     new OpenAIImageFile(new byte[] { 137, 80, 78, 71 }, "image/png", "image.png"),
                 },
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json(
-                    "{\"openai\":{\"complexity\":\"medium\",\"safetyIdentifier\":\"hashed-user\",\"markup\":\"data:image/png;base64,"
-                        + Convert.ToBase64String(new byte[] { 137, 80, 78, 71 })
-                        + "\"}}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    OpenAITestSupport.Json(
+                        "{\"openai\":{\"complexity\":\"medium\",\"safetyIdentifier\":\"hashed-user\",\"markup\":\"data:image/png;base64,"
+                            + Convert.ToBase64String(new byte[] { 137, 80, 78, 71 })
+                            + "\"}}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -412,8 +424,10 @@ public sealed class DoGenerateGptImage26OptionsTests
                     Files = new[] { file },
                     Mask = file,
                     Size = "1024x1024",
-                    ProviderOptions = OpenAITestSupport.Json(
-                        "{\"openai\":{\"markup\":\"data:image/png;base64,iVBORw0KGgo=\"}}"
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        OpenAITestSupport.Json(
+                            "{\"openai\":{\"markup\":\"data:image/png;base64,iVBORw0KGgo=\"}}"
+                        )
                     ),
                 },
                 CancellationToken.None

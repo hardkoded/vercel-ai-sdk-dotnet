@@ -161,7 +161,10 @@ public sealed class Tool
     /// Provider options of the tool, keyed by provider name, such as <c>{ "openai": { "omitFromRequestTools": true } }</c>.
     /// Maps to the tool's <c>providerOptions</c>.
     /// </summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement =>
+        Vercel.AI.Operations.OperationJson.ToElement(ProviderOptions);
 
     /// <summary>
     /// For a provider-defined tool: whether the provider may return the result of a call in a later step, such as code execution in programmatic tool calling.
@@ -196,7 +199,7 @@ public sealed class Tool
     internal Tool WithProviderOptions(JsonElement? providerOptions)
     {
         var copy = Copy();
-        copy.ProviderOptions = providerOptions;
+        copy.ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(providerOptions);
         return copy;
     }
 

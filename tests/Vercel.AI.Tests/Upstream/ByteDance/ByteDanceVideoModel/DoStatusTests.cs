@@ -238,7 +238,7 @@ public sealed class DoStatusTests
             null,
             null,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             new Dictionary<string, string>(),
             CancellationToken.None,
             operation: OperationJson.Parse("{\"taskId\":\"" + taskId + "\"}")

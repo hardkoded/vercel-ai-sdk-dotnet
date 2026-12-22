@@ -541,11 +541,13 @@ public sealed class AdditionalToolsAfterOrdinaryToolResultsTests
                 .RootElement.Clone()
         )
         {
-            ProviderOptions = JsonDocument
-                .Parse(
-                    "{\"openai\":{\"omitFromRequestTools\":true,\"allowedCallers\":[\"programmatic\"]}}"
-                )
-                .RootElement.Clone(),
+            ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                JsonDocument
+                    .Parse(
+                        "{\"openai\":{\"omitFromRequestTools\":true,\"allowedCallers\":[\"programmatic\"]}}"
+                    )
+                    .RootElement.Clone()
+            ),
         };
         var converted = ConvertWithWarnings(
             new ModelMessage[] { Result("[" + Definition + "]") },

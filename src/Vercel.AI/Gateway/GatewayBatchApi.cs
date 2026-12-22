@@ -43,8 +43,8 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
         AssertTextBatchRequests(requests);
         var modelId = ValidateSingleModel(requests);
 
-        var idempotencyKey = GetGatewayBatchIdempotencyKey(call.ProviderOptions);
-        var forwardedProviderOptions = OmitGatewayIdempotencyKey(call.ProviderOptions);
+        var idempotencyKey = GetGatewayBatchIdempotencyKey(call.ProviderOptionsElement);
+        var forwardedProviderOptions = OmitGatewayIdempotencyKey(call.ProviderOptionsElement);
         var extra = call.Headers.ToDictionary(pair => pair.Key, pair => (string?)pair.Value);
         extra["ai-model-id"] = modelId;
         if (idempotencyKey != null)

@@ -74,14 +74,14 @@ internal static class CartesiaStreamingTranscription
     )
     {
         var warnings = new List<OperationWarning>();
-        var cartesia = CartesiaProvider.CartesiaOptions(options.ProviderOptions);
+        var cartesia = CartesiaProvider.CartesiaOptions(options.ProviderOptionsElement);
         ValidateProviderOptions(cartesia);
         var language = CartesiaProvider.ReadString(cartesia, "language");
         if (language is not null && language != "en")
         {
             throw new InvalidArgumentException(
                 "providerOptions",
-                options.ProviderOptions.GetRawText(),
+                options.ProviderOptionsElement.GetRawText(),
                 "Cartesia Ink 2 currently supports English only."
             );
         }

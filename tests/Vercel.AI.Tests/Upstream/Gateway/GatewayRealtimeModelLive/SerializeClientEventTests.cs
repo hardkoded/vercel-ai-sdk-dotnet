@@ -36,11 +36,13 @@ public sealed class SerializeClientEventTests
                         InputAudioFormatRate = 24000,
                         OutputAudioFormatType = "audio/pcm",
                         OutputAudioFormatRate = 24000,
-                        ProviderOptions = JsonNode
-                            .Parse(
-                                "{\"gateway\":{\"tags\":[\"demo\"]},\"openai\":{\"delegation\":{\"type\":\"client\"}}}"
-                            )!
-                            .AsObject(),
+                        ProviderOptions = OperationJson.ToDictionary(
+                            JsonNode
+                                .Parse(
+                                    "{\"gateway\":{\"tags\":[\"demo\"]},\"openai\":{\"delegation\":{\"type\":\"client\"}}}"
+                                )!
+                                .AsObject()
+                        ),
                     },
                 }
             );
@@ -107,9 +109,9 @@ public sealed class SerializeClientEventTests
                     Content = "Checking",
                     DelegationId = "d1",
                     EventId = "ctx-1",
-                    ProviderOptions = JsonNode
-                        .Parse("{\"openai\":{\"channel\":\"thinking\"}}")!
-                        .AsObject(),
+                    ProviderOptions = OperationJson.ToDictionary(
+                        JsonNode.Parse("{\"openai\":{\"channel\":\"thinking\"}}")!.AsObject()
+                    ),
                 },
                 "{\"type\":\"context-append\",\"content\":\"Checking\",\"delegationId\":\"d1\",\"eventId\":\"ctx-1\",\"providerOptions\":{\"openai\":{\"channel\":\"thinking\"}}}"
             },
@@ -149,7 +151,9 @@ public sealed class SerializeClientEventTests
                     {
                         Content = "Note",
                         DelegationId = null,
-                        ProviderOptions = JsonNode.Parse(providerOptions)!.AsObject(),
+                        ProviderOptions = OperationJson.ToDictionary(
+                            JsonNode.Parse(providerOptions)!.AsObject()
+                        ),
                     }
                 )
         );

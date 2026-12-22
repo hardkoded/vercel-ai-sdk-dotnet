@@ -75,14 +75,14 @@ internal static class GoogleVertexTranscriptionModelFixture
             ? new TranscriptionModelCall(
                 audioBase64,
                 "audio/wav",
-                options,
+                OperationJson.ToDictionary(options),
                 map,
                 CancellationToken.None
             )
             : new TranscriptionModelCall(
                 audio ?? AudioData,
                 "audio/wav",
-                options,
+                OperationJson.ToDictionary(options),
                 map,
                 CancellationToken.None
             );

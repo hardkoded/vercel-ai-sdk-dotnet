@@ -70,7 +70,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                     options.Instructions,
                     options.Speed,
                     options.Language,
-                    providerOptions,
+                    OperationJson.ToDictionary(providerOptions),
                     headers,
                     cancellationToken
                 ),
@@ -116,9 +116,9 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
             body["language"] = call.Language;
         }
 
-        if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+        if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
-            body["providerOptions"] = JsonNode.Parse(call.ProviderOptions.GetRawText());
+            body["providerOptions"] = JsonNode.Parse(call.ProviderOptionsElement.GetRawText());
         }
 
         var callHeaders = new Dictionary<string, string?>();
@@ -267,7 +267,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
             instructions: call.Instructions,
             speed: call.Speed,
             language: call.Language,
-            providerOptions: call.ProviderOptions.ValueKind == JsonValueKind.Object
+            providerOptions: call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
                 ? call.ProviderOptions
                 : null,
             includeRawChunks: call.IncludeRawChunks
@@ -693,7 +693,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                             frame["voice"] = voice;
                         }
 
-                        if (first && value.ProviderOptions is { } options)
+                        if (first && value.ProviderOptionsElement is { } options)
                         {
                             frame["providerOptions"] = JsonNode.Parse(options.GetRawText());
                         }

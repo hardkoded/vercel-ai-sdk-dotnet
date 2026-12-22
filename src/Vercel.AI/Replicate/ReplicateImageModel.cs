@@ -108,7 +108,7 @@ public sealed class ReplicateImageModel : IImageModel
         var model = separator < 0 ? ModelId : ModelId.Substring(0, separator);
         var version = separator < 0 ? null : ModelId.Substring(separator + 1);
         var timestamp = _clock?.Invoke() ?? DateTime.UtcNow;
-        var replicate = ReplicateOptions(call.ProviderOptions);
+        var replicate = ReplicateOptions(call.ProviderOptionsElement);
         var input = new JsonObject();
         if (call.Prompt != null)
         {

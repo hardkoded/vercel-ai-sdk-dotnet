@@ -34,7 +34,10 @@ var result = await Ai.GenerateTextAsync(
                 {
                     ProviderOptions = new GoogleFilePartOptions
                     {
-                        ImageMetadata = new GoogleImageMetadata { ReferenceType = "BASE_IMAGE" },
+                        ImageMetadata = new GoogleImageMetadata
+                        {
+                            ReferenceType = GoogleImageReferenceType.BaseImage,
+                        },
                     },
                 },
                 new FileContentPart(
@@ -46,7 +49,10 @@ var result = await Ai.GenerateTextAsync(
                 {
                     ProviderOptions = new GoogleFilePartOptions
                     {
-                        ImageMetadata = new GoogleImageMetadata { ReferenceType = "MASK" },
+                        ImageMetadata = new GoogleImageMetadata
+                        {
+                            ReferenceType = GoogleImageReferenceType.Mask,
+                        },
                     },
                 },
                 new TextContentPart(

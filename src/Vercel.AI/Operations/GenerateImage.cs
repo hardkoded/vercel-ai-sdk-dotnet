@@ -82,7 +82,7 @@ public sealed class ImageModelCall
         string? size,
         string? aspectRatio,
         int? seed,
-        JsonElement? providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         IReadOnlyDictionary<string, string> headers,
         CancellationToken cancellationToken
     )
@@ -95,6 +95,7 @@ public sealed class ImageModelCall
         AspectRatio = aspectRatio;
         Seed = seed;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
         Headers = headers;
         CancellationToken = cancellationToken;
     }
@@ -121,7 +122,9 @@ public sealed class ImageModelCall
     public int? Seed { get; }
 
     /// <summary>Provider options. Empty object when the caller omitted them.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 
     /// <summary>Headers including the user-agent suffix.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
@@ -538,7 +541,7 @@ public static class GenerateImage
                                     request.Size,
                                     request.AspectRatio,
                                     request.Seed,
-                                    providerOptions,
+                                    OperationJson.ToDictionary(providerOptions),
                                     headers,
                                     ct
                                 ),

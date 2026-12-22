@@ -86,7 +86,7 @@ public sealed class GatewayVideoModel : IVideoModel
             null,
             null,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -341,9 +341,9 @@ public sealed class GatewayVideoModel : IVideoModel
             body["generateAudio"] = generateAudio;
         }
 
-        if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+        if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
-            body["providerOptions"] = JsonNode.Parse(call.ProviderOptions.GetRawText());
+            body["providerOptions"] = JsonNode.Parse(call.ProviderOptionsElement.GetRawText());
         }
 
         if (call.Image != null)

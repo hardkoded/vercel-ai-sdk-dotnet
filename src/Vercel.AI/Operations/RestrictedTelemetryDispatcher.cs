@@ -52,7 +52,7 @@ internal sealed class RestrictedTelemetryDispatcher
             source.Reasoning,
             source.MaxRetries,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             source.RecordInputs,
             source.RecordOutputs,
             source.FunctionId

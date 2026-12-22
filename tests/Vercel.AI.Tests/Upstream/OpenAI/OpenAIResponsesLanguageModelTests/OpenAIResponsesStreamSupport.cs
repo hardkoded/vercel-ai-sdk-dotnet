@@ -181,6 +181,8 @@ internal static class OpenAIResponsesStreamSupport
     ) =>
         new(name, description, OpenAITestSupport.Json(schema), true)
         {
-            ProviderOptions = OpenAITestSupport.Json("""{"openai":{"deferLoading":true}}"""),
+            ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                OpenAITestSupport.Json("""{"openai":{"deferLoading":true}}""")
+            ),
         };
 }

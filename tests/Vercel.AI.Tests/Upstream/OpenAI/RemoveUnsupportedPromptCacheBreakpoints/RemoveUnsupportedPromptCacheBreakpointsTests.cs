@@ -61,7 +61,9 @@ public sealed class RemoveUnsupportedPromptCacheBreakpointsTests
                 )
                 {
                     ProviderOptions = providerOptions,
-                    OutputProviderOptions = JsonSerializer.SerializeToElement(providerOptions),
+                    OutputProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        JsonSerializer.SerializeToElement(providerOptions)
+                    ),
                 },
                 new ToolModelMessage(
                     "call_2",
@@ -203,7 +205,9 @@ public sealed class RemoveUnsupportedPromptCacheBreakpointsTests
                 )
                 {
                     ProviderOptions = providerOptions,
-                    OutputProviderOptions = JsonSerializer.SerializeToElement(providerOptions),
+                    OutputProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        JsonSerializer.SerializeToElement(providerOptions)
+                    ),
                 },
                 new ToolModelMessage(
                     "call_2",

@@ -195,7 +195,7 @@ public sealed class EmbedTests
             "someValue",
             model
                 .Calls[0]
-                .ProviderOptions!.Value.GetProperty("aProvider")
+                .ProviderOptionsElement!.Value.GetProperty("aProvider")
                 .GetProperty("someKey")
                 .GetString()
         );
@@ -477,7 +477,10 @@ public sealed class EmbedTests
                 },
             }
         );
-        Assert.Equal(1, seen!.ProviderOptions!.Value.GetProperty("p").GetProperty("k").GetInt32());
+        Assert.Equal(
+            1,
+            seen!.ProviderOptionsElement!.Value.GetProperty("p").GetProperty("k").GetInt32()
+        );
         Assert.Equal("1", seen.Headers["x-test"]);
         Assert.Contains("ai/", seen.Headers["user-agent"]);
     }
@@ -1220,7 +1223,11 @@ public sealed class EmbedTests
             }
         );
         Assert.True(
-            model.Calls[0].ProviderOptions!.Value.GetProperty("p").GetProperty("k").GetBoolean()
+            model
+                .Calls[0]
+                .ProviderOptionsElement!.Value.GetProperty("p")
+                .GetProperty("k")
+                .GetBoolean()
         );
     }
 
@@ -1651,7 +1658,7 @@ public sealed class EmbedTests
             }
         );
         Assert.Equal("1", seen!.Headers["x"]);
-        Assert.True(seen.ProviderOptions!.Value.GetProperty("k").GetBoolean());
+        Assert.True(seen.ProviderOptionsElement!.Value.GetProperty("k").GetBoolean());
     }
 
     [Fact]

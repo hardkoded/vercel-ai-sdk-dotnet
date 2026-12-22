@@ -22,7 +22,7 @@ public sealed class SpeechStreamStartFrame
         string? instructions = null,
         double? speed = null,
         string? language = null,
-        JsonElement? providerOptions = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null,
         bool? includeRawChunks = null
     )
     {
@@ -32,6 +32,7 @@ public sealed class SpeechStreamStartFrame
         Speed = speed;
         Language = language;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
         IncludeRawChunks = includeRawChunks;
     }
 
@@ -54,7 +55,9 @@ public sealed class SpeechStreamStartFrame
     public string? Language { get; }
 
     /// <summary>Provider-specific options, passed through verbatim.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 
     /// <summary>When true, the server should include <c>raw</c> parts in the stream.</summary>
     public bool? IncludeRawChunks { get; }
@@ -94,7 +97,7 @@ public sealed class SpeechStreamStartFrame
             frame["language"] = language;
         }
 
-        if (ProviderOptions is { } options)
+        if (ProviderOptionsElement is { } options)
         {
             frame["providerOptions"] = JsonNode.Parse(options.GetRawText());
         }
@@ -116,7 +119,7 @@ public sealed class SpeechStreamClientFrame
         SpeechStreamStartFrame? frame = null,
         string? delta = null,
         string? voice = null,
-        JsonElement? providerOptions = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null,
         string? message = null
     )
     {
@@ -125,6 +128,7 @@ public sealed class SpeechStreamClientFrame
         Delta = delta;
         Voice = voice;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions);
         Message = message;
     }
 
@@ -141,7 +145,9 @@ public sealed class SpeechStreamClientFrame
     public string? Voice { get; }
 
     /// <summary>Provider-specific options for the delta, when <see cref="Type"/> is <c>text-delta</c> and the frame carries any.</summary>
-    public JsonElement? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement? ProviderOptionsElement { get; }
 
     /// <summary>Why the frame is invalid, when <see cref="Type"/> is <c>invalid</c>.</summary>
     public string? Message { get; }
@@ -280,7 +286,7 @@ public static class SpeechStreamEnvelope
                         instructions: GetString(frame, "instructions"),
                         speed: GetNumber(frame, "speed"),
                         language: GetString(frame, "language"),
-                        providerOptions: providerOptions,
+                        providerOptions: OperationJson.ToDictionary(providerOptions),
                         includeRawChunks: frame.TryGetProperty("includeRawChunks", out var include)
                             ? include.GetBoolean()
                             : null
@@ -326,7 +332,7 @@ public static class SpeechStreamEnvelope
                     "text-delta",
                     delta: delta,
                     voice: GetString(frame, "voice"),
-                    providerOptions: providerOptions
+                    providerOptions: OperationJson.ToDictionary(providerOptions)
                 );
             }
             case SpeechStreamTextDoneFrameType:

@@ -170,8 +170,10 @@ public sealed class DoEmbedTests
             new EmbeddingModelCall(
                 TestValues,
                 new Dictionary<string, string>(),
-                JsonSerializer.SerializeToElement(
-                    AlibabaOptions("{\"outputType\":\"dense&sparse\"}")
+                OperationJson.ToDictionary(
+                    JsonSerializer.SerializeToElement(
+                        AlibabaOptions("{\"outputType\":\"dense&sparse\"}")
+                    )
                 ),
                 CancellationToken.None
             ),

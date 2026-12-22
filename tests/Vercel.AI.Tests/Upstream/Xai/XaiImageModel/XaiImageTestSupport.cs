@@ -97,7 +97,9 @@ internal static class XaiImageTestSupport
             size,
             aspectRatio,
             seed,
-            JsonDocument.Parse(xai == null ? "{}" : "{\"xai\":" + xai + "}").RootElement.Clone(),
+            OperationJson.ToDictionary(
+                JsonDocument.Parse(xai == null ? "{}" : "{\"xai\":" + xai + "}").RootElement.Clone()
+            ),
             headers ?? new Dictionary<string, string>(),
             cancellationToken
         );

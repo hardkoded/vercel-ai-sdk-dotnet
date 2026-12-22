@@ -479,7 +479,7 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
             }
 
             IReadOnlyDictionary<string, JsonElement>? providerOptions = null;
-            if (call.ProviderOptions is { ValueKind: JsonValueKind.Object } optionsElement)
+            if (call.ProviderOptionsElement is { ValueKind: JsonValueKind.Object } optionsElement)
             {
                 var map = new Dictionary<string, JsonElement>();
                 foreach (var property in optionsElement.EnumerateObject())

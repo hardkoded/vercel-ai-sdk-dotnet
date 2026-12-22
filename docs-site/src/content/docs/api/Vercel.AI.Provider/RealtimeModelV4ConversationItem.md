@@ -24,7 +24,7 @@ A conversation item created by the client. Maps to `RealtimeModelV4ConversationI
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L208)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L211)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates an item.
 | --- | --- | --- |
 | `type` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L211)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L214)
 
 ## Properties
 
@@ -66,7 +66,7 @@ Base64 audio of an `audio-message`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L226)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L229)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ConversationItem_CallId_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ConversationItem_CallId"></a>
@@ -83,7 +83,7 @@ Call id of a `function-call-output`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L229)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L232)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ConversationItem_Name_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ConversationItem_Name"></a>
@@ -100,7 +100,7 @@ Function name of a `function-call-output`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L232)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L235)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ConversationItem_Output_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ConversationItem_Output"></a>
@@ -117,7 +117,7 @@ Output of a `function-call-output`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L235)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L238)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ConversationItem_Role_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ConversationItem_Role"></a>
@@ -134,7 +134,7 @@ Role (`user`) for message items.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L220)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L223)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ConversationItem_Text_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ConversationItem_Text"></a>
@@ -151,7 +151,7 @@ Text of a `text-message`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L223)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L226)
 
 <a id="Vercel_AI_Provider_RealtimeModelV4ConversationItem_Type_"></a>
 <a id="Vercel_AI_Provider_RealtimeModelV4ConversationItem_Type"></a>
@@ -168,4 +168,4 @@ Union tag.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L217)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Events.cs#L220)

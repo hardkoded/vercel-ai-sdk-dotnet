@@ -104,7 +104,7 @@ public sealed class ScaledownExtractionModelTests
         return new ExtractionModelCall(
             state ?? [new DecisionModelTextPart(StateText)],
             fields ?? Fields(),
-            document.RootElement.Clone(),
+            OperationJson.ToDictionary(document.RootElement.Clone()),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             referenceDate,

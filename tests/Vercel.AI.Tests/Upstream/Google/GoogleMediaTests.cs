@@ -542,7 +542,7 @@ public sealed class GoogleMediaTests
         var call = new TranscriptionModelCall(
             new byte[] { 1, 2, 3, 4 },
             "audio/wav",
-            GoogleTestSupport.Element(providerOptions),
+            OperationJson.ToDictionary(GoogleTestSupport.Element(providerOptions)),
             new Dictionary<string, string>(),
             CancellationToken.None
         );
@@ -581,7 +581,7 @@ public sealed class GoogleMediaTests
         return new TranscriptionModelCall(
             new byte[] { 1, 2, 3, 4 },
             "audio/wav",
-            options.RootElement.Clone(),
+            OperationJson.ToDictionary(options.RootElement.Clone()),
             new Dictionary<string, string>(),
             CancellationToken.None
         )

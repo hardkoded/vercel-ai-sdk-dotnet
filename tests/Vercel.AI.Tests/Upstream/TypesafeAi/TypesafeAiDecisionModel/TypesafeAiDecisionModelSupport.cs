@@ -176,7 +176,7 @@ internal static class TypesafeAiDecisionModelSupport
         return new DecisionModelCall(
             P((IEnumerable<object?>)(state ?? JsonState(ToObject(NativeRequest["state"])))),
             questions ?? Questions(),
-            document.RootElement.Clone(),
+            OperationJson.ToDictionary(document.RootElement.Clone()),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None,
             maxOutputTokens,

@@ -28,13 +28,13 @@ Arguments for one image model call.
 ## Constructors
 
 <a id="Vercel_AI_Operations_ImageModelCall__ctor_"></a>
-<a id="Vercel_AI_Operations_ImageModelCall__ctor_System_String_System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_ImageModelFile__Vercel_AI_Operations_ImageModelFile_System_Int32_System_String_System_String_System_Nullable_System_Int32__System_Nullable_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
+<a id="Vercel_AI_Operations_ImageModelCall__ctor_System_String_System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_ImageModelFile__Vercel_AI_Operations_ImageModelFile_System_Int32_System_String_System_String_System_Nullable_System_Int32__System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
 
-### `ImageModelCall(string?, IReadOnlyList<ImageModelFile>?, ImageModelFile?, int, string?, string?, int?, JsonElement?, IReadOnlyDictionary<string, string>, CancellationToken)`
+### `ImageModelCall(string?, IReadOnlyList<ImageModelFile>?, ImageModelFile?, int, string?, string?, int?, IReadOnlyDictionary<string, JsonElement>?, IReadOnlyDictionary<string, string>, CancellationToken)`
 
 
 ```csharp
-public ImageModelCall(string? prompt, IReadOnlyList<ImageModelFile>? files, ImageModelFile? mask, int n, string? size, string? aspectRatio, int? seed, JsonElement? providerOptions, IReadOnlyDictionary<string, string> headers, CancellationToken cancellationToken)
+public ImageModelCall(string? prompt, IReadOnlyList<ImageModelFile>? files, ImageModelFile? mask, int n, string? size, string? aspectRatio, int? seed, IReadOnlyDictionary<string, JsonElement>? providerOptions, IReadOnlyDictionary<string, string> headers, CancellationToken cancellationToken)
 ```
 
 
@@ -51,7 +51,7 @@ Creates a call.
 | `size` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `aspectRatio` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `seed` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `providerOptions` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 
@@ -74,7 +74,7 @@ Aspect ratio such as `16:9`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L119)
 
 <a id="Vercel_AI_Operations_ImageModelCall_CancellationToken_"></a>
 <a id="Vercel_AI_Operations_ImageModelCall_CancellationToken"></a>
@@ -91,7 +91,7 @@ Cancellation token.
 
 **Value:** [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L133)
 
 <a id="Vercel_AI_Operations_ImageModelCall_Files_"></a>
 <a id="Vercel_AI_Operations_ImageModelCall_Files"></a>
@@ -108,7 +108,7 @@ Reference images.
 
 **Value:** [IReadOnlyList&lt;ImageModelFile&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L107)
 
 <a id="Vercel_AI_Operations_ImageModelCall_Headers_"></a>
 <a id="Vercel_AI_Operations_ImageModelCall_Headers"></a>
@@ -125,7 +125,7 @@ Headers including the user-agent suffix.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L130)
 
 <a id="Vercel_AI_Operations_ImageModelCall_Mask_"></a>
 <a id="Vercel_AI_Operations_ImageModelCall_Mask"></a>
@@ -142,7 +142,7 @@ Mask image.
 
 **Value:** [ImageModelFile](/api/Vercel.AI.Operations/ImageModelFile/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L110)
 
 <a id="Vercel_AI_Operations_ImageModelCall_N_"></a>
 <a id="Vercel_AI_Operations_ImageModelCall_N"></a>
@@ -159,7 +159,7 @@ Images requested from this call.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L113)
 
 <a id="Vercel_AI_Operations_ImageModelCall_Prompt_"></a>
 <a id="Vercel_AI_Operations_ImageModelCall_Prompt"></a>
@@ -176,7 +176,7 @@ Prompt text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L104)
 
 <a id="Vercel_AI_Operations_ImageModelCall_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_ImageModelCall_ProviderOptions"></a>
@@ -185,15 +185,15 @@ Prompt text.
 
 
 ```csharp
-public JsonElement? ProviderOptions { get; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
 ```
 
 
 Provider options. Empty object when the caller omitted them.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L125)
 
 <a id="Vercel_AI_Operations_ImageModelCall_Seed_"></a>
 <a id="Vercel_AI_Operations_ImageModelCall_Seed"></a>
@@ -210,7 +210,7 @@ Seed.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L122)
 
 <a id="Vercel_AI_Operations_ImageModelCall_Size_"></a>
 <a id="Vercel_AI_Operations_ImageModelCall_Size"></a>
@@ -227,4 +227,4 @@ Size such as `1024x1024`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L116)

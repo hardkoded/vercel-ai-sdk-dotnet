@@ -60,7 +60,7 @@ internal static class ElevenLabsTranscriptionTestSupport
             new TranscriptionStreamCall(
                 audio,
                 format ?? new AudioFormat("audio/pcm", 16000),
-                options.RootElement.Clone(),
+                OperationJson.ToDictionary(options.RootElement.Clone()),
                 headers ?? new Dictionary<string, string?>(),
                 null,
                 CancellationToken.None

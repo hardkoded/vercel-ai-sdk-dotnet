@@ -103,9 +103,11 @@ public sealed class DoGenerateProviderMetadataTests
             new TranscriptionModelCall(
                 AudioData,
                 "audio/wav",
-                providerOptions is null
-                    ? default
-                    : JsonDocument.Parse(providerOptions).RootElement.Clone(),
+                OperationJson.ToDictionary(
+                    providerOptions is null
+                        ? default
+                        : JsonDocument.Parse(providerOptions).RootElement.Clone()
+                ),
                 new Dictionary<string, string>(),
                 default
             ),

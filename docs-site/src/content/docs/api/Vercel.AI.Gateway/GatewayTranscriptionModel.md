@@ -222,7 +222,7 @@ lookups are case-insensitive. Maps to `getProtocolsFromHeaders`.
 
 **Returns:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModel.cs#L313)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModel.cs#L315)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModel_ToGatewayTranscriptionUrl_"></a>
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModel_ToGatewayTranscriptionUrl_System_String_System_String_"></a>
@@ -247,4 +247,4 @@ Gateway streaming transcription WebSocket URL: the HTTP(S) base upgraded to WS(S
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModel.cs#L297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModel.cs#L299)

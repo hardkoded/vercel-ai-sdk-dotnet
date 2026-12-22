@@ -94,7 +94,7 @@ public sealed class ProdiaImageModel : IImageModel
     {
         call = call ?? throw new ArgumentNullException(nameof(call));
         var warnings = new List<OperationWarning>();
-        var options = Options(call.ProviderOptions);
+        var options = Options(call.ProviderOptionsElement);
         int? width = null;
         int? height = null;
         if (!string.IsNullOrEmpty(call.Size))

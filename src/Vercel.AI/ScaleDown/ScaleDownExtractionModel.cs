@@ -165,7 +165,7 @@ public sealed class ScaleDownExtractionModel : IExtractionCaller
             properties[pair.Key] = property;
         }
 
-        var threshold = ParseThreshold(call.ProviderOptions);
+        var threshold = ParseThreshold(call.ProviderOptionsElement);
         var state = ConvertToScaleDownState.Convert(call.State);
         var inputText = state["text"]?.GetValue<string>() ?? string.Empty;
         // ScaleDown requires a non-empty user message even with a document.

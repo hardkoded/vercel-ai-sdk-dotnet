@@ -523,7 +523,10 @@ public sealed class OpenAILanguageModelResponsesOptions : SharedProviderOptions
             {
                 ["toolNames"] = ProviderOptionsJson.Strings(allowedTools.ToolNames),
             };
-            ProviderOptionsJson.Set(node, "mode", allowedTools.Mode);
+            if (allowedTools.Mode is { } toolsMode)
+            {
+                node["mode"] = ProviderOptionsJson.Lower(toolsMode);
+            }
             json["allowedTools"] = node;
         }
 

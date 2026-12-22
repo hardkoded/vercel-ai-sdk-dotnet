@@ -24,4 +24,4 @@ Maps to `Experimental_StreamingSpeechModelV4`.
 
 **Derived:** [DeepgramProvider.DeepgramSpeechModel](/api/Vercel.AI.Deepgram/DeepgramProvider.DeepgramSpeechModel/), [ElevenLabsProvider.ElevenLabsSpeechModel](/api/Vercel.AI.ElevenLabs/ElevenLabsProvider.ElevenLabsSpeechModel/), [GatewaySpeechModel](/api/Vercel.AI.Gateway/GatewaySpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L329)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L339)

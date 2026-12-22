@@ -223,7 +223,7 @@ public sealed class CohereRerankParityTests
                 documents,
                 "rainy day",
                 2,
-                options.RootElement.Clone(),
+                OperationJson.ToDictionary(options.RootElement.Clone()),
                 null,
                 CancellationToken.None
             ),

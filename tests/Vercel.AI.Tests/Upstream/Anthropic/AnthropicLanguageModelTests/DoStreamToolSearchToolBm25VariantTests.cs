@@ -44,8 +44,8 @@ public sealed class DoStreamToolSearchToolBm25VariantTests
                     )
                 )
                 {
-                    ProviderOptions = AnthropicParity.Json(
-                        """{"anthropic":{"deferLoading":true}}"""
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        AnthropicParity.Json("""{"anthropic":{"deferLoading":true}}""")
                     ),
                 },
             },

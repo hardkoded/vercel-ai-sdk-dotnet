@@ -48,7 +48,7 @@ public sealed class ExperimentalStreamTranscribeTests
         Assert.Same(audio, model.Call!.Audio);
         Assert.Equal("pcm16", model.Call.InputAudioFormat.Type);
         Assert.True(model.Call.IncludeRawChunks);
-        Assert.True(model.Call.ProviderOptions.GetProperty("p").GetBoolean());
+        Assert.True(model.Call.ProviderOptionsElement.GetProperty("p").GetBoolean());
         Assert.Equal("1", model.Call.Headers["x-test"]);
         Assert.Equal(AiSdkVersion.UserAgent, model.Call.Headers["user-agent"]);
         Assert.Equal("hello", await result.Text);

@@ -32,7 +32,7 @@ internal static class ExtractionProviderFixtures
         return new ExtractionModelCall(
             state,
             fields,
-            options.RootElement.Clone(),
+            OperationJson.ToDictionary(options.RootElement.Clone()),
             new Dictionary<string, string>(),
             CancellationToken.None,
             referenceDate

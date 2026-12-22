@@ -221,7 +221,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
                 null,
                 null,
                 null,
-                JsonValues.EmptyObject(),
+                OperationJson.ToDictionary(JsonValues.EmptyObject()),
                 new Dictionary<string, string>(),
                 cancellationToken
             );
@@ -241,7 +241,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
             }
 
             var timestamp = _clock?.Invoke() ?? DateTime.UtcNow;
-            var fish = FishOptions(call.ProviderOptions);
+            var fish = FishOptions(call.ProviderOptionsElement);
             var warnings = new List<OperationWarning>();
             var format = Format(call.OutputFormat, warnings);
             var body = new JsonObject { ["text"] = call.Text, ["format"] = format };
@@ -463,7 +463,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
             var call = new TranscriptionModelCall(
                 audio.Data,
                 audio.MediaType,
-                JsonValues.EmptyObject(),
+                OperationJson.ToDictionary(JsonValues.EmptyObject()),
                 new Dictionary<string, string>(),
                 cancellationToken
             );
@@ -483,7 +483,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
             }
 
             var timestamp = _clock?.Invoke() ?? DateTime.UtcNow;
-            var fish = FishOptions(call.ProviderOptions);
+            var fish = FishOptions(call.ProviderOptionsElement);
             var form = new MultipartFormDataContent();
             var audio = new ByteArrayContent(call.Audio);
             audio.Headers.ContentType = MediaTypeHeaderValue.Parse(call.MediaType);

@@ -23,7 +23,7 @@ A video output format. Maps to the `{ type: 'video' }` entry of `responseFormat`
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GoogleInteractionsResponseFormat](/api/Vercel.AI.Google/GoogleInteractionsResponseFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L191)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L199)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The aspect ratio.
 
 **Value:** `GoogleInteractionsVideoAspectRatio?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L194)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L202)
 
 <a id="Vercel_AI_Google_GoogleInteractionsVideoResponseFormat_Delivery_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsVideoResponseFormat_Delivery"></a>
@@ -59,7 +59,7 @@ How the video is delivered.
 
 **Value:** `GoogleInteractionsVideoDelivery?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L203)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L211)
 
 <a id="Vercel_AI_Google_GoogleInteractionsVideoResponseFormat_Duration_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsVideoResponseFormat_Duration"></a>
@@ -76,7 +76,7 @@ The duration of the video.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L200)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L208)
 
 <a id="Vercel_AI_Google_GoogleInteractionsVideoResponseFormat_GcsUri_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsVideoResponseFormat_GcsUri"></a>
@@ -93,7 +93,7 @@ The Cloud Storage URI the video is written to.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L206)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L214)
 
 <a id="Vercel_AI_Google_GoogleInteractionsVideoResponseFormat_Resolution_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsVideoResponseFormat_Resolution"></a>
@@ -110,4 +110,4 @@ The resolution.
 
 **Value:** `GoogleInteractionsVideoResolution?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L197)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L205)

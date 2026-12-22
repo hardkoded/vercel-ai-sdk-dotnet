@@ -173,11 +173,13 @@ public sealed class BuildSessionConfigTests
                 {
                     Content = "Note",
                     DelegationId = null,
-                    ProviderOptions = System
-                        .Text.Json.Nodes.JsonNode.Parse(
-                            "{\"openai\":{\"channel\":\"" + channel + "\"}}"
-                        )!
-                        .AsObject(),
+                    ProviderOptions = OperationJson.ToDictionary(
+                        System
+                            .Text.Json.Nodes.JsonNode.Parse(
+                                "{\"openai\":{\"channel\":\"" + channel + "\"}}"
+                            )!
+                            .AsObject()
+                    ),
                 }
             );
 
@@ -210,8 +212,8 @@ public sealed class BuildSessionConfigTests
 
         Assert.True(
             System.Text.Json.Nodes.JsonNode.DeepEquals(
-                config.ProviderOptions,
-                result.ProviderOptions
+                config.ProviderOptionsNode,
+                result.ProviderOptionsNode
             )
         );
     }

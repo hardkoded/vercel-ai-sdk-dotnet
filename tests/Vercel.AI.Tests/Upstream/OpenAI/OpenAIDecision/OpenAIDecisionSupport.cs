@@ -64,7 +64,7 @@ internal static class OpenAIDecisionSupport
         return new DecisionModelCall(
             P((IEnumerable<object?>)(state ?? State())),
             questions ?? Questions(),
-            document.RootElement.Clone(),
+            OperationJson.ToDictionary(document.RootElement.Clone()),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             maxOutputTokens,

@@ -23,7 +23,7 @@ Event fired after an individual `doEmbed` call. Maps to `EmbeddingModelCallEndEv
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [EmbeddingModelCallStartEvent](/api/Vercel.AI.Operations/EmbeddingModelCallStartEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L325)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L331)
 
 ## Constructors
 
@@ -54,7 +54,7 @@ Creates the event.
 | `usage` | [OperationUsage](/api/Vercel.AI.Operations/OperationUsage/) |  |
 | `dimensions` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L328)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L334)
 
 ## Properties
 
@@ -73,7 +73,7 @@ Embeddings of the call.
 
 **Value:** [IReadOnlyList&lt;double\[\]&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L346)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L352)
 
 <a id="Vercel_AI_Operations_EmbeddingModelCallEndEvent_Usage_"></a>
 <a id="Vercel_AI_Operations_EmbeddingModelCallEndEvent_Usage"></a>
@@ -90,4 +90,4 @@ Usage of the call.
 
 **Value:** [OperationUsage](/api/Vercel.AI.Operations/OperationUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L349)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L355)

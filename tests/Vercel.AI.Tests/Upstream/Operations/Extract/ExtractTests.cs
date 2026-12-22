@@ -91,7 +91,7 @@ public sealed class ExtractTests
             );
             Assert.Equal("value", call.Headers["custom"]);
             Assert.Contains("ai/", call.Headers["user-agent"]);
-            Assert.Equal("{\"test\":{\"option\":true}}", call.ProviderOptions.GetRawText());
+            Assert.Equal("{\"test\":{\"option\":true}}", call.ProviderOptionsElement.GetRawText());
             Assert.Equal("INV-2041", State.Substring(8, 16 - 8));
             Assert.Equal("Ana", State.Substring(70, 73 - 70));
 

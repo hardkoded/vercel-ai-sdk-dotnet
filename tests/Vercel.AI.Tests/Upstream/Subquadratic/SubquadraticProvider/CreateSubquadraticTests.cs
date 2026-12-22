@@ -40,7 +40,7 @@ public sealed class CreateSubquadraticTests
             {
                 ["refund"] = new("boolean", DecisionInput.From("Refund request?")),
             },
-            JsonDocument.Parse("{}").RootElement.Clone(),
+            OperationJson.ToDictionary(JsonDocument.Parse("{}").RootElement.Clone()),
             new Dictionary<string, string>(),
             CancellationToken.None
         );

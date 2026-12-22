@@ -47,8 +47,10 @@ public sealed class DoGenerateImageEditingTests
                     : null,
             ProviderOptions =
                 downloadTarget == "markup"
-                    ? OpenAITestSupport.Json(
-                        "{\"openai\":{\"markup\":\"https://example.com/markup.png\"}}"
+                    ? OperationJson.ToDictionary(
+                        OpenAITestSupport.Json(
+                            "{\"openai\":{\"markup\":\"https://example.com/markup.png\"}}"
+                        )
                     )
                     : null,
         };

@@ -104,7 +104,7 @@ public sealed class DoGenerateRequestTests
                 new TranscriptionModelCall(
                     "AQIDBA==",
                     "audio/wav",
-                    Json("{}"),
+                    OperationJson.ToDictionary(Json("{}")),
                     new Dictionary<string, string>(),
                     CancellationToken.None
                 ),

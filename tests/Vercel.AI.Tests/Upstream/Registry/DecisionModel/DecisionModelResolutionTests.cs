@@ -255,7 +255,7 @@ public sealed class DecisionModelResolutionTests : DecisionDefaultProviderFixtur
         Assert.Same(questions, call.Questions);
         Assert.Equal(source.Token, call.CancellationToken);
         Assert.Equal("header", call.Headers["x-test"]);
-        Assert.Equal("""{"test":{"flag":true}}""", call.ProviderOptions.GetRawText());
+        Assert.Equal("""{"test":{"flag":true}}""", call.ProviderOptionsElement.GetRawText());
     }
 
     [Fact]

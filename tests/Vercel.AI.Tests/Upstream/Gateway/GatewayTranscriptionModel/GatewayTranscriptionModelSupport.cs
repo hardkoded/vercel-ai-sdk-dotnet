@@ -60,7 +60,7 @@ internal static class GatewayTranscriptionModelSupport
             ? new TranscriptionModelCall(
                 audio ?? Audio,
                 mediaType,
-                options,
+                OperationJson.ToDictionary(options),
                 callHeaders,
                 CancellationToken.None
             )
@@ -70,7 +70,7 @@ internal static class GatewayTranscriptionModelSupport
             : new TranscriptionModelCall(
                 audioBase64,
                 mediaType,
-                options,
+                OperationJson.ToDictionary(options),
                 callHeaders,
                 CancellationToken.None
             )
@@ -145,7 +145,7 @@ internal static class GatewayTranscriptionModelSupport
             new TranscriptionStreamCall(
                 audio ?? AudioOf(new byte[] { 1, 2, 3 }),
                 inputAudioFormat ?? new AudioFormat("audio/pcm", 16000),
-                options,
+                OperationJson.ToDictionary(options),
                 headers ?? new Dictionary<string, string?>(),
                 includeRawChunks,
                 abortSignal,

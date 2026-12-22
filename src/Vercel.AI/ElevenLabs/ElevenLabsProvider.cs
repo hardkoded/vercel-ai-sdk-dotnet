@@ -562,7 +562,9 @@ public sealed class ElevenLabsSpeechRequest
     public double? Speed { get; set; }
 
     /// <summary>Provider options. The <c>elevenlabs</c> object is read.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement => OperationJson.ToElement(ProviderOptions);
 
     /// <summary>Headers merged over the provider headers.</summary>
     public IDictionary<string, string>? Headers { get; set; }
@@ -887,7 +889,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                         Language = options.Language,
                         Speed = options.Speed,
                         ProviderOptions = options.ProviderOptions is { Count: > 0 } providerOptions
-                            ? JsonSerializer.SerializeToElement(providerOptions)
+                            ? providerOptions
                             : null,
                         Headers = options.Headers is { } headers
                             ? headers
@@ -917,7 +919,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                         Language = call.Language,
                         Speed = call.Speed,
                         ProviderOptions =
-                            call.ProviderOptions.ValueKind == JsonValueKind.Object
+                            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
                                 ? call.ProviderOptions
                                 : null,
                         Headers = call.Headers.ToDictionary(pair => pair.Key, pair => pair.Value),
@@ -992,8 +994,8 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             }
 
             var currentDate = _provider.Now();
-            ElevenLabsSpeechModelOptions.Validate(call.ProviderOptions);
-            var elevenlabs = ElevenLabsObject(call.ProviderOptions);
+            ElevenLabsSpeechModelOptions.Validate(call.ProviderOptionsElement);
+            var elevenlabs = ElevenLabsObject(call.ProviderOptionsElement);
             var dialogue = Child(elevenlabs, "dialogue");
             var streaming = Child(elevenlabs, "streaming");
             var dialogueVoices = Child(dialogue, "voices")
@@ -1801,8 +1803,8 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             var warnings = new List<ModelWarning>();
             var isMusic = config.Music;
             var label = isMusic ? "music" : "sound effects";
-            ElevenLabsSpeechModelOptions.Validate(request.ProviderOptions);
-            var elevenlabs = ElevenLabsObject(request.ProviderOptions);
+            ElevenLabsSpeechModelOptions.Validate(request.ProviderOptionsElement);
+            var elevenlabs = ElevenLabsObject(request.ProviderOptionsElement);
 
             var ignoredCallOptions = new List<string>();
             if (request.Instructions != null)
@@ -2087,8 +2089,8 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
         )
         {
             var warnings = new List<ModelWarning>();
-            ElevenLabsSpeechModelOptions.Validate(request.ProviderOptions);
-            var elevenlabs = ElevenLabsObject(request.ProviderOptions);
+            ElevenLabsSpeechModelOptions.Validate(request.ProviderOptionsElement);
+            var elevenlabs = ElevenLabsObject(request.ProviderOptionsElement);
             foreach (var option in new[] { "streaming", "dialogue" })
             {
                 if (Child(elevenlabs, option) != null)
@@ -2522,9 +2524,9 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     new ElevenLabsTranscriptionRequest
                     {
                         ProviderOptions =
-                            call.ProviderOptions.ValueKind == JsonValueKind.Object
+                            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
                                 ? call
-                                    .ProviderOptions.EnumerateObject()
+                                    .ProviderOptionsElement.EnumerateObject()
                                     .ToDictionary(
                                         property => property.Name,
                                         property => property.Value.Clone()
@@ -2583,8 +2585,8 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             }
 
             var timestamp = _provider.Now();
-            ElevenLabsTranscriptionModelOptions.Validate(call.ProviderOptions);
-            var elevenlabs = ElevenLabsObject(call.ProviderOptions);
+            ElevenLabsTranscriptionModelOptions.Validate(call.ProviderOptionsElement);
+            var elevenlabs = ElevenLabsObject(call.ProviderOptionsElement);
             var streamingOptions = Child(elevenlabs, "streaming");
             var warnings = new List<OperationWarning>();
 

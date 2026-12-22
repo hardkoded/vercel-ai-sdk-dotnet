@@ -23,7 +23,7 @@ Token counts for an image or evaluation call.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L522)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L523)
 
 ## Constructors
 
@@ -55,7 +55,7 @@ Creates usage. Unset counts stay null.
 | `inputTextTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 | `outputTextTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L525)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L526)
 
 ## Properties
 
@@ -74,7 +74,7 @@ Seconds of input audio processed by a speech translation model, if reported.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L566)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L567)
 
 <a id="Vercel_AI_Operations_OperationUsage_InputAudioTokens_"></a>
 <a id="Vercel_AI_Operations_OperationUsage_InputAudioTokens"></a>
@@ -91,7 +91,7 @@ Input audio tokens of a speech translation model, if reported.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L569)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L570)
 
 <a id="Vercel_AI_Operations_OperationUsage_InputTextTokens_"></a>
 <a id="Vercel_AI_Operations_OperationUsage_InputTextTokens"></a>
@@ -108,7 +108,7 @@ Input text tokens of a speech translation model, if reported.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L575)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L576)
 
 <a id="Vercel_AI_Operations_OperationUsage_InputTokens_"></a>
 <a id="Vercel_AI_Operations_OperationUsage_InputTokens"></a>
@@ -125,7 +125,7 @@ Prompt tokens.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L551)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L552)
 
 <a id="Vercel_AI_Operations_OperationUsage_OutputAudioTokens_"></a>
 <a id="Vercel_AI_Operations_OperationUsage_OutputAudioTokens"></a>
@@ -142,7 +142,7 @@ Output audio tokens of a speech translation model, if reported.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L572)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L573)
 
 <a id="Vercel_AI_Operations_OperationUsage_OutputTextTokens_"></a>
 <a id="Vercel_AI_Operations_OperationUsage_OutputTextTokens"></a>
@@ -159,7 +159,7 @@ Output text tokens of a speech translation model, if reported.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L578)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L579)
 
 <a id="Vercel_AI_Operations_OperationUsage_OutputTokens_"></a>
 <a id="Vercel_AI_Operations_OperationUsage_OutputTokens"></a>
@@ -176,7 +176,7 @@ Generated tokens.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L554)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L555)
 
 <a id="Vercel_AI_Operations_OperationUsage_Seconds_"></a>
 <a id="Vercel_AI_Operations_OperationUsage_Seconds"></a>
@@ -193,7 +193,7 @@ Seconds of audio processed. Reported by streaming transcription.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L563)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L564)
 
 <a id="Vercel_AI_Operations_OperationUsage_Tokens_"></a>
 <a id="Vercel_AI_Operations_OperationUsage_Tokens"></a>
@@ -210,7 +210,7 @@ Embedding token count. [NaN](https://learn.microsoft.com/dotnet/api/system.doubl
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L560)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L561)
 
 <a id="Vercel_AI_Operations_OperationUsage_TotalTokens_"></a>
 <a id="Vercel_AI_Operations_OperationUsage_TotalTokens"></a>
@@ -227,7 +227,7 @@ Input plus output, when both are known.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L557)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L558)
 
 ## Methods
 
@@ -253,4 +253,4 @@ Adds two image usage values. A missing count stays missing until one side report
 
 **Returns:** [OperationUsage](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L581)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L582)

@@ -22,7 +22,7 @@ public sealed class WrapImageModelTests
             null,
             null,
             null,
-            JsonDocument.Parse("{}").RootElement.Clone(),
+            OperationJson.ToDictionary(JsonDocument.Parse("{}").RootElement.Clone()),
             new Dictionary<string, string>(),
             CancellationToken.None
         );
@@ -89,8 +89,8 @@ public sealed class WrapImageModelTests
         Assert.Equal(parameters.Files, captured.Files);
         Assert.Equal(parameters.Mask, captured.Mask);
         Assert.Equal(
-            parameters.ProviderOptions!.Value.GetRawText(),
-            captured.ProviderOptions!.Value.GetRawText()
+            parameters.ProviderOptionsElement!.Value.GetRawText(),
+            captured.ProviderOptionsElement!.Value.GetRawText()
         );
     }
 

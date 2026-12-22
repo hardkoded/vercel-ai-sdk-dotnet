@@ -23,7 +23,7 @@ The result of a speech model `doStream` call. Maps to `SpeechModelV4StreamResult
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L295)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L305)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a stream result.
 | `response` | [SpeechModelStreamResponse](/api/Vercel.AI.Operations/SpeechModelStreamResponse/) |  |
 | `requestBody` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L298)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L308)
 
 ## Properties
 
@@ -68,7 +68,7 @@ The provider's telemetry view of [RequestBody](#Vercel_AI_Operations_SpeechModel
 
 **Value:** [Func&lt;JsonElement, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L322)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L332)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamResult_RequestBody_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamResult_RequestBody"></a>
@@ -85,7 +85,7 @@ Request body or setup payload sent to the provider API.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L316)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L326)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamResult_Response_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamResult_Response"></a>
@@ -102,7 +102,7 @@ Optional response data.
 
 **Value:** [SpeechModelStreamResponse](/api/Vercel.AI.Operations/SpeechModelStreamResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L313)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L323)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamResult_Stream_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamResult_Stream"></a>
@@ -119,4 +119,4 @@ The stream.
 
 **Value:** [IAsyncEnumerable&lt;SpeechModelStreamPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L310)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L320)

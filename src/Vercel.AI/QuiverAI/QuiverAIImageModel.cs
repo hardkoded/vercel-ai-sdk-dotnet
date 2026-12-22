@@ -97,7 +97,7 @@ public sealed class QuiverAIImageModel : IImageModel
     )
     {
         call = call ?? throw new ArgumentNullException(nameof(call));
-        var options = ParseOptions(call.ProviderOptions);
+        var options = ParseOptions(call.ProviderOptionsElement);
         var warnings = CollectWarnings(call);
         var body = BuildRequestBody(call, options);
         var timestamp = _clock();

@@ -280,7 +280,7 @@ public sealed class QuiverAIParityTests
                     call.Size,
                     call.AspectRatio,
                     call.Seed,
-                    providerOptions,
+                    OperationJson.ToDictionary(providerOptions),
                     call.Headers,
                     call.CancellationToken
                 )
@@ -1539,7 +1539,7 @@ public sealed class QuiverAIParityTests
             "1024x1024",
             "1:1",
             42,
-            Json("{}"),
+            OperationJson.ToDictionary(Json("{}")),
             new Dictionary<string, string>(),
             CancellationToken.None
         );
@@ -1641,7 +1641,7 @@ public sealed class QuiverAIParityTests
             null,
             null,
             null,
-            providerOptions,
+            OperationJson.ToDictionary(providerOptions),
             new Dictionary<string, string>(),
             CancellationToken.None
         );

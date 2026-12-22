@@ -274,7 +274,7 @@ internal sealed class MiniMaxCall
             FrameImages,
             InputReferences,
             GenerateAudio,
-            ProviderOptions,
+            OperationJson.ToDictionary(ProviderOptions),
             Headers ?? new Dictionary<string, string>(),
             CancellationToken,
             WebhookUrl
@@ -295,7 +295,7 @@ internal sealed class MiniMaxCall
             null,
             null,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             Headers ?? new Dictionary<string, string>(),
             CancellationToken,
             operation: operation

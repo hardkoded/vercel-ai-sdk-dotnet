@@ -25,7 +25,7 @@ End event for `embed` and `embedMany`.
 
 **Implements:** [IOperationEndEvent](/api/Vercel.AI/IOperationEndEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L191)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L197)
 
 ## Constructors
 
@@ -58,7 +58,7 @@ Creates an end event.
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `response` | `EmbedEventValue&lt;ProviderResponse, IReadOnlyList&lt;ProviderResponse&gt;&gt;` |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L194)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L200)
 
 ## Properties
 
@@ -77,7 +77,7 @@ The version of the SDK that emitted the event. Set only on events sent to teleme
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L255)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L261)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_CallId_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_CallId"></a>
@@ -94,7 +94,7 @@ Correlates start and end.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L222)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L228)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_Embedding_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_Embedding"></a>
@@ -111,7 +111,7 @@ One vector, or the vector list for embedMany.
 
 **Value:** `EmbedEventValue&lt;double\[\], IReadOnlyList&lt;double\[\]&gt;&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L240)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L246)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_FunctionId_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_FunctionId"></a>
@@ -128,7 +128,7 @@ Copied from [FunctionId](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryOpt
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L264)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L270)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_ModelId_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_ModelId"></a>
@@ -145,7 +145,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L234)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L240)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_OperationId_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_OperationId"></a>
@@ -162,7 +162,7 @@ public string OperationId { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L225)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L231)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_Provider_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_Provider"></a>
@@ -179,7 +179,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L231)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L237)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_ProviderMetadata"></a>
@@ -196,7 +196,7 @@ Merged provider metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L249)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L255)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_RecordInputs_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_RecordInputs"></a>
@@ -213,7 +213,7 @@ Copied from [RecordInputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryO
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L264)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_RecordOutputs_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_RecordOutputs"></a>
@@ -230,7 +230,7 @@ Copied from [RecordOutputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_Telemetry
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L261)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L267)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_Response_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_Response"></a>
@@ -247,7 +247,7 @@ One response for embed, or the response list for embedMany.
 
 **Value:** `EmbedEventValue&lt;ProviderResponse, IReadOnlyList&lt;ProviderResponse&gt;&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L252)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L258)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_RuntimeContext_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_RuntimeContext"></a>
@@ -264,7 +264,7 @@ Caller runtime context.
 
 **Value:** [IReadOnlyDictionary&lt;string, object&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L228)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L234)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_Usage_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_Usage"></a>
@@ -281,7 +281,7 @@ Token usage.
 
 **Value:** [OperationUsage](/api/Vercel.AI.Operations/OperationUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L243)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L249)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_Value_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_Value"></a>
@@ -298,7 +298,7 @@ Embedded value or values.
 
 **Value:** `EmbedEventValue&lt;string, IReadOnlyList&lt;string&gt;&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L237)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L243)
 
 <a id="Vercel_AI_Operations_EmbedEndEvent_Warnings_"></a>
 <a id="Vercel_AI_Operations_EmbedEndEvent_Warnings"></a>
@@ -315,4 +315,4 @@ Aggregated warnings.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L252)

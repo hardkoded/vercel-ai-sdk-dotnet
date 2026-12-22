@@ -1429,7 +1429,7 @@ internal static class ProvidersDocs
         };
         var config = new RealtimeModelV4SessionConfig
         {
-            ProviderOptions = new JsonObject { ["google"] = options.ToJsonObject() },
+            ProviderOptions = new SharedProviderOptions { { "google", options.ToJsonObject() } },
         };
         #endregion
     }

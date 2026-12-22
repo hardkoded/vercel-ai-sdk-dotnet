@@ -216,7 +216,7 @@ internal static class XaiBatchTestSupport
     ) =>
         new(
             batchId,
-            providerOptions,
+            OperationJson.ToDictionary(providerOptions),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             limit,

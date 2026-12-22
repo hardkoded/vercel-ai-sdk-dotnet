@@ -23,7 +23,7 @@ Image settings of an interaction. Deprecated upstream in favor of [GoogleInterac
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L240)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L248)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The aspect ratio.
 
 **Value:** `GoogleImageAspectRatio?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L243)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L251)
 
 <a id="Vercel_AI_Google_GoogleInteractionsImageConfig_ImageSize_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsImageConfig_ImageSize"></a>
@@ -59,4 +59,4 @@ The image size.
 
 **Value:** `GoogleImageSize?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L254)

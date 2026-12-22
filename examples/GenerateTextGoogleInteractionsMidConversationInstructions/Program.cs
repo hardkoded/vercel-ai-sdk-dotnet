@@ -46,10 +46,7 @@ var escalate = Tool.Function(
             $$"""{ "orderId": "{{arguments.GetProperty("orderId").GetString()}}", "status": "escalated" }"""
         )
 );
-escalate.ProviderOptions = new GoogleInteractionsToolOptions
-{
-    OmitFromRequestTools = true,
-}.ToProviderOptions();
+escalate.ProviderOptions = new GoogleInteractionsToolOptions { OmitFromRequestTools = true };
 
 var tools = new[]
 {

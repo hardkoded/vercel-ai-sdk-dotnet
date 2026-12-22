@@ -63,7 +63,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
                 new TranscriptionModelCall(
                     audio.Data,
                     string.IsNullOrEmpty(audio.MediaType) ? "audio/wav" : audio.MediaType,
-                    OperationJson.Parse("{}"),
+                    OperationJson.ToDictionary(OperationJson.Parse("{}")),
                     new Dictionary<string, string>(),
                     cancellationToken
                 ),
@@ -85,9 +85,9 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
             ["audio"] = call.AudioBase64 ?? ByteEncoding.ToBase64(call.Audio),
             ["mediaType"] = call.MediaType,
         };
-        if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+        if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
-            body["providerOptions"] = JsonNode.Parse(call.ProviderOptions.GetRawText());
+            body["providerOptions"] = JsonNode.Parse(call.ProviderOptionsElement.GetRawText());
         }
 
         var headers = new Dictionary<string, string?>();
@@ -187,7 +187,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
 
         if (
             IsXaiTranscriptionModel(ModelId)
-            && RequestsXaiDiarization(call.ProviderOptions)
+            && RequestsXaiDiarization(call.ProviderOptionsElement)
             && !ContainsSpeaker(root)
         )
         {
@@ -270,7 +270,9 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
         // the frame stays minimal.
         var startFrame = new TranscriptionStreamStartFrame(
             call.InputAudioFormat,
-            call.ProviderOptions.ValueKind == JsonValueKind.Object ? call.ProviderOptions : null,
+            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+                ? call.ProviderOptions
+                : null,
             call.IncludeRawChunks
         );
 

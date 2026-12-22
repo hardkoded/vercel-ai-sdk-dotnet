@@ -219,7 +219,7 @@ public sealed class RecordInputsRecordOutputsFilteringTests
                 null,
                 2,
                 null,
-                OperationJson.Parse("{}")
+                OperationJson.ToDictionary(OperationJson.Parse("{}"))
             ),
             default
         );
@@ -312,7 +312,7 @@ public sealed class RecordInputsRecordOutputsFilteringTests
                     null,
                     2,
                     null,
-                    OperationJson.Parse("{}")
+                    OperationJson.ToDictionary(OperationJson.Parse("{}"))
                 ),
                 CancellationToken.None
             );

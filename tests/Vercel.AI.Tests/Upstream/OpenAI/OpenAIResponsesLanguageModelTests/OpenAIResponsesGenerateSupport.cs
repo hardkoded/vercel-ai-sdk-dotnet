@@ -70,7 +70,9 @@ internal static class OpenAIResponsesGenerateSupport
     ) =>
         new(name, description, OpenAITestSupport.Json(schemaJson), true)
         {
-            ProviderOptions = OpenAITestSupport.Json("""{"openai":{"deferLoading":true}}"""),
+            ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                OpenAITestSupport.Json("""{"openai":{"deferLoading":true}}""")
+            ),
         };
 
     internal static readonly LanguageModelTool GetWeatherTool = DeferredFunctionTool(

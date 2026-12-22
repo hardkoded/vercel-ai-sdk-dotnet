@@ -471,7 +471,7 @@ public sealed class GoogleVertexSpeechTranscriptionModel : ITranscriptionModel, 
         var call = new TranscriptionModelCall(
             audio.Data,
             audio.MediaType,
-            default,
+            new Dictionary<string, JsonElement>(),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -503,7 +503,7 @@ public sealed class GoogleVertexSpeechTranscriptionModel : ITranscriptionModel, 
         }
 
         var timestamp = _provider.Clock();
-        var options = ReadOptions(call.ProviderOptions);
+        var options = ReadOptions(call.ProviderOptionsElement);
         var region = options.Region ?? _provider.Vertex.Region;
         if (!HostnameParts.IsValidHostnamePart(region))
         {
@@ -834,7 +834,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         var call = new TranscriptionModelCall(
             audio.Data,
             audio.MediaType,
-            default,
+            new Dictionary<string, JsonElement>(),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -882,7 +882,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         };
         var warnings = new List<OperationWarning>();
         var wantsWord = call.TimestampGranularities?.Contains("word") == true;
-        var wordTimestamp = WordTimestampOption(call.ProviderOptions);
+        var wordTimestamp = WordTimestampOption(call.ProviderOptionsElement);
         if (wantsWord && wordTimestamp == false)
         {
             warnings.Add(
@@ -904,7 +904,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         }
 
         if (
-            TranscriptionConfig(call.ProviderOptions, wantsWord && wordTimestamp == null) is
+            TranscriptionConfig(call.ProviderOptionsElement, wantsWord && wordTimestamp == null) is
             { } config
         )
         {
@@ -1079,7 +1079,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         var setup = new JsonObject
         {
             ["model"] = modelResource,
-            ["inputAudioTranscription"] = TranscriptionConfig(call.ProviderOptions, false)
+            ["inputAudioTranscription"] = TranscriptionConfig(call.ProviderOptionsElement, false)
                 ?? new JsonObject(),
         };
         var session = new LiveSession(

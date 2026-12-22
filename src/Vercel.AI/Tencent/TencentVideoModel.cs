@@ -115,7 +115,7 @@ public sealed class TencentVideoModel : IVideoModel
         var currentDate = _clock();
         var warnings = new List<OperationWarning>();
         var parsed = _parsedModelId;
-        var tencentOptions = TencentVideoModelOptions.Parse(call.ProviderOptions);
+        var tencentOptions = TencentVideoModelOptions.Parse(call.ProviderOptionsElement);
         TencentVideoInputs.WarnUnsupportedCommonOptions(call, parsed.IsVod, warnings);
 
         string taskId;

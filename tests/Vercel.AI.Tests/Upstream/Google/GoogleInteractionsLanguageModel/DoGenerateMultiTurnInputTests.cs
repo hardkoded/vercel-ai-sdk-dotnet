@@ -182,10 +182,7 @@ public sealed class DoGenerateMultiTurnInputTests
         [
             new LanguageModelTool("escalate", null, schema.InputSchema)
             {
-                ProviderOptions = new GoogleInteractionsToolOptions
-                {
-                    OmitFromRequestTools = true,
-                }.ToProviderOptions(),
+                ProviderOptions = new GoogleInteractionsToolOptions { OmitFromRequestTools = true },
             },
         ];
         options.ToolChoice = ToolChoice.None;

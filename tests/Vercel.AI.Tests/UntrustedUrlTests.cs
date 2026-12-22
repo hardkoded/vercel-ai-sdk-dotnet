@@ -238,7 +238,9 @@ public sealed class UntrustedUrlTests
                     null,
                     null,
                     null,
-                    JsonSerializer.SerializeToElement(new Dictionary<string, string>()),
+                    OperationJson.ToDictionary(
+                        JsonSerializer.SerializeToElement(new Dictionary<string, string>())
+                    ),
                     new Dictionary<string, string>(),
                     CancellationToken.None
                 ),
@@ -322,7 +324,9 @@ public sealed class UntrustedUrlTests
             new TranscriptionModelCall(
                 new byte[] { 1 },
                 "audio/wav",
-                JsonSerializer.SerializeToElement(new Dictionary<string, string>()),
+                OperationJson.ToDictionary(
+                    JsonSerializer.SerializeToElement(new Dictionary<string, string>())
+                ),
                 new Dictionary<string, string>(),
                 CancellationToken.None
             ),

@@ -2300,8 +2300,10 @@ internal static class AnthropicAssertions
                 Name = "lookup",
                 Description = "Look",
                 InputSchema = schema,
-                ProviderOptions = AnthropicParity.Json(
-                    "{\"anthropic\":{\"cacheControl\":{\"type\":\"ephemeral\"}}}"
+                ProviderOptions = OperationJson.ToDictionary(
+                    AnthropicParity.Json(
+                        "{\"anthropic\":{\"cacheControl\":{\"type\":\"ephemeral\"}}}"
+                    )
                 ),
             },
         };

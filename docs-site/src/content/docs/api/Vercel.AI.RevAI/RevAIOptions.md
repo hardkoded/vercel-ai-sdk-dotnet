@@ -38,7 +38,7 @@ public Func<DateTimeOffset>? Clock { get; set; }
 ```
 
 
-Clock used for response timestamps. Defaults to UTC now.
+Clock used for response timestamps and for the polling timeout. Defaults to UTC now.
 
 **Value:** [Func&lt;DateTimeOffset&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 

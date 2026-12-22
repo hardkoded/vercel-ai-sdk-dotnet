@@ -106,7 +106,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
             );
         }
 
-        var batchOptions = BatchProviderOptions(call.ProviderOptions);
+        var batchOptions = BatchProviderOptions(call.ProviderOptionsElement);
         var expiresAfterSeconds = batchOptions.InputFileExpiresAfter
             ?? DefaultInputFileExpiresAfterSeconds;
         var file = new StringBuilder();

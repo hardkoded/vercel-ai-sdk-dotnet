@@ -44,7 +44,9 @@ public sealed class GatewaySpeechModelDoStreamTests
                 new SpeechTextPart(
                     "world",
                     voice: "voice-2",
-                    providerOptions: JsonOf("""{"elevenlabs":{"newTurn":true}}""")
+                    providerOptions: OperationJson.ToDictionary(
+                        JsonOf("""{"elevenlabs":{"newTurn":true}}""")
+                    )
                 )
             ),
             voice: "voice-1",
@@ -137,7 +139,9 @@ public sealed class GatewaySpeechModelDoStreamTests
                 new SpeechTextPart(
                     longText,
                     voice: "voice-2",
-                    providerOptions: JsonOf("""{"elevenlabs":{"newTurn":true}}""")
+                    providerOptions: OperationJson.ToDictionary(
+                        JsonOf("""{"elevenlabs":{"newTurn":true}}""")
+                    )
                 )
             )
         );
@@ -313,7 +317,9 @@ public sealed class GatewaySpeechModelDoStreamTests
                 new SpeechTextPart(""),
                 new SpeechTextPart(
                     "",
-                    providerOptions: JsonOf("""{"elevenlabs":{"newTurn":true}}""")
+                    providerOptions: OperationJson.ToDictionary(
+                        JsonOf("""{"elevenlabs":{"newTurn":true}}""")
+                    )
                 ),
                 new SpeechTextPart("Hi", voice: "v2")
             )

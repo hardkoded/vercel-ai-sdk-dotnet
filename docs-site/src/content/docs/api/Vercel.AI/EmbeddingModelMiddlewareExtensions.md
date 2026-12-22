@@ -23,7 +23,7 @@ Wraps an embedding model with middleware. Maps to `wrapEmbeddingModel`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L143)
 
 ## Methods
 
@@ -52,7 +52,7 @@ Wraps `model`. The first middleware transforms the input first, and the last is 
 
 **Returns:** [IEmbeddingCaller](/api/Vercel.AI.Operations/IEmbeddingCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L146)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L149)
 
 <a id="Vercel_AI_EmbeddingModelMiddlewareExtensions_WrapEmbeddingModel_Vercel_AI_Operations_IEmbeddingCaller_Vercel_AI_IEmbeddingModelMiddleware_System_String_System_String_"></a>
 
@@ -77,4 +77,4 @@ Wraps `model` with one middleware.
 
 **Returns:** [IEmbeddingCaller](/api/Vercel.AI.Operations/IEmbeddingCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/EmbeddingModelMiddleware.cs#L175)

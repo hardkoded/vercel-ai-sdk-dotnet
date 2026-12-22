@@ -41,9 +41,11 @@ public sealed class NativeOutputFormatsTests
             new ElevenLabsSpeechRequest("Hello")
             {
                 OutputFormat = "wav",
-                ProviderOptions = JsonDocument
-                    .Parse("{\"elevenlabs\":" + providerOptions + "}")
-                    .RootElement.Clone(),
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    JsonDocument
+                        .Parse("{\"elevenlabs\":" + providerOptions + "}")
+                        .RootElement.Clone()
+                ),
             },
             CancellationToken.None
         );
@@ -92,9 +94,11 @@ public sealed class NativeOutputFormatsTests
             new ElevenLabsSpeechRequest("Hello")
             {
                 OutputFormat = outputFormat,
-                ProviderOptions = JsonDocument
-                    .Parse("{\"elevenlabs\":" + providerOptions + "}")
-                    .RootElement.Clone(),
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    JsonDocument
+                        .Parse("{\"elevenlabs\":" + providerOptions + "}")
+                        .RootElement.Clone()
+                ),
             },
             CancellationToken.None
         );

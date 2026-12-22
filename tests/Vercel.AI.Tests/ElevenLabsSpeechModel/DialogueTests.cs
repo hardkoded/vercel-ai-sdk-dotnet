@@ -34,10 +34,12 @@ public sealed class DialogueTests
             {
                 Language = "en",
                 OutputFormat = "mp3_22050_32",
-                ProviderOptions = ElevenLabsOptions(
-                    "{\"inputs\":"
-                        + Inputs
-                        + ",\"voiceSettings\":{\"stability\":0.4,\"similarityBoost\":0.8},\"nextText\":\"Lettuce.\",\"seed\":3}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    ElevenLabsOptions(
+                        "{\"inputs\":"
+                            + Inputs
+                            + ",\"voiceSettings\":{\"stability\":0.4,\"similarityBoost\":0.8},\"nextText\":\"Lettuce.\",\"seed\":3}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -73,7 +75,9 @@ public sealed class DialogueTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("")
             {
-                ProviderOptions = ElevenLabsOptions("{\"inputs\":" + Inputs + "}"),
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    ElevenLabsOptions("{\"inputs\":" + Inputs + "}")
+                ),
             },
             CancellationToken.None
         );
@@ -94,7 +98,9 @@ public sealed class DialogueTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("")
             {
-                ProviderOptions = ElevenLabsOptions("{\"compositionPlan\":{\"chunks\":[]}}"),
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    ElevenLabsOptions("{\"compositionPlan\":{\"chunks\":[]}}")
+                ),
             },
             CancellationToken.None
         );
@@ -121,10 +127,12 @@ public sealed class DialogueTests
             {
                 Voice = "voice-a",
                 Speed = 1.1,
-                ProviderOptions = ElevenLabsOptions(
-                    "{\"inputs\":"
-                        + Inputs
-                        + ",\"voiceSettings\":{\"style\":0.2},\"durationSeconds\":2}"
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    ElevenLabsOptions(
+                        "{\"inputs\":"
+                            + Inputs
+                            + ",\"voiceSettings\":{\"style\":0.2},\"durationSeconds\":2}"
+                    )
                 ),
             },
             CancellationToken.None
@@ -159,7 +167,9 @@ public sealed class DialogueTests
             model.GenerateAsync(
                 new ElevenLabsSpeechRequest("x")
                 {
-                    ProviderOptions = ElevenLabsOptions("{\"inputs\":" + Inputs + "}"),
+                    ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                        ElevenLabsOptions("{\"inputs\":" + Inputs + "}")
+                    ),
                 },
                 CancellationToken.None
             )
@@ -185,7 +195,9 @@ public sealed class DialogueTests
         var result = await model.GenerateAsync(
             new ElevenLabsSpeechRequest("Lo-fi beat")
             {
-                ProviderOptions = ElevenLabsOptions("{\"inputs\":" + Inputs + "}"),
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    ElevenLabsOptions("{\"inputs\":" + Inputs + "}")
+                ),
             },
             CancellationToken.None
         );

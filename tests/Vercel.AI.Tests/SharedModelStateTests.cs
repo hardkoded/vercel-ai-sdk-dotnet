@@ -469,7 +469,7 @@ public sealed class SharedModelStateTests
         Assert.Equal(3, call.Seed);
         Assert.Same(Png, call.Files!.Single());
         Assert.Same(Png, call.Mask);
-        Assert.True(call.ProviderOptions!.Value.TryGetProperty("p", out _));
+        Assert.True(call.ProviderOptionsElement!.Value.TryGetProperty("p", out _));
         Assert.Equal("a", call.Headers["X-Call"]);
     }
 

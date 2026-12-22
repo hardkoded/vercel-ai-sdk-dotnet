@@ -164,7 +164,7 @@ public sealed class DoGenerateTests
         return new TranscriptionModelCall(
             new byte[] { 1, 2, 3 },
             "audio/wav",
-            Json(providerOptions),
+            OperationJson.ToDictionary(Json(providerOptions)),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

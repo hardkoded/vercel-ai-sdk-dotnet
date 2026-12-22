@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
@@ -918,6 +919,41 @@ public static class OperationJson
     {
         return options is null ? null : Serialize(options);
     }
+
+    /// <summary>
+    /// Converts a JSON object to a provider options dictionary. An undefined element is no options, and any other value
+    /// has no entries.
+    /// </summary>
+    internal static IReadOnlyDictionary<string, JsonElement>? ToDictionary(JsonElement options)
+    {
+        if (options.ValueKind == JsonValueKind.Undefined)
+        {
+            return null;
+        }
+
+        var entries = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        if (options.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in options.EnumerateObject())
+            {
+                entries[property.Name] = property.Value.Clone();
+            }
+        }
+
+        return entries;
+    }
+
+    /// <summary>Converts a JSON object to a provider options dictionary, or null when there is none.</summary>
+    internal static IReadOnlyDictionary<string, JsonElement>? ToDictionary(JsonElement? options) =>
+        options is { } value ? ToDictionary(value) : null;
+
+    /// <summary>Converts a JSON node object to a provider options dictionary, or null when there is none.</summary>
+    internal static IReadOnlyDictionary<string, JsonElement>? ToDictionary(JsonObject? options) =>
+        options is null ? null : ToDictionary(Serialize(options));
+
+    /// <summary>Converts a provider options dictionary to a JSON node, or null when there are none.</summary>
+    internal static JsonObject? ToNode(IReadOnlyDictionary<string, JsonElement>? options) =>
+        options is null ? null : JsonSerializer.SerializeToNode(options)!.AsObject();
 
     /// <summary>Serializes a value.</summary>
     public static JsonElement Serialize<T>(T value)

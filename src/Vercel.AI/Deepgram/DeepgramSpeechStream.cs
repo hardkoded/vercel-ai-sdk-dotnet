@@ -96,8 +96,8 @@ internal static class DeepgramSpeechStream
     {
         var flux = DeepgramSpeechModelId.IsDeepgramFluxSpeechModelId(modelId);
         var deepgram =
-            options.ProviderOptions.ValueKind == JsonValueKind.Object
-            && options.ProviderOptions.TryGetProperty("deepgram", out var bag)
+            options.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+            && options.ProviderOptionsElement.TryGetProperty("deepgram", out var bag)
             && bag.ValueKind == JsonValueKind.Object
                 ? bag
                 : (JsonElement?)null;

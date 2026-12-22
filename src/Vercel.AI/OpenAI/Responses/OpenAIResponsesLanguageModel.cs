@@ -276,7 +276,12 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
         return new OpenAIResponsesAllowedTools(
             nameArray.EnumerateArray().Select(name => name.GetString()!).ToArray(),
-            mode
+            mode switch
+            {
+                "auto" => OpenAIResponsesAllowedToolsMode.Auto,
+                "required" => OpenAIResponsesAllowedToolsMode.Required,
+                _ => null,
+            }
         );
     }
 
@@ -2968,7 +2973,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     if (
                         tool.OutputType == "execution-denied"
                         && OpenAIJson.String(
-                            OpenAIJson.Child(tool.OutputProviderOptions, "openai"),
+                            OpenAIJson.Child(tool.OutputProviderOptionsElement, "openai"),
                             "approvalId"
                         ) != null
                     )
@@ -3052,7 +3057,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
                     // The output's own breakpoint wins over the tool result's.
                     var toolBreakpoint = NamespacedPromptCacheBreakpoint(
-                        tool.OutputProviderOptions,
+                        tool.OutputProviderOptionsElement,
                         providerOptionsName
                     )
                         ?? NamespacedPromptCacheBreakpoint(
@@ -3366,8 +3371,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 )
             );
             breakpoints.Add(
-                NamespacedPromptCacheBreakpoint(result.OutputProviderOptions, providerOptionsName)
-                    ?? NamespacedPromptCacheBreakpoint(result.ProviderMetadata, providerOptionsName)
+                NamespacedPromptCacheBreakpoint(
+                    result.OutputProviderOptionsElement,
+                    providerOptionsName
+                ) ?? NamespacedPromptCacheBreakpoint(result.ProviderMetadata, providerOptionsName)
             );
         }
 

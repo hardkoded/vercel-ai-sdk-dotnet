@@ -36,7 +36,9 @@ public sealed class FindAdditionalToolDefinitionTests
             ProviderOptions =
                 providerOptions == null
                     ? null
-                    : JsonDocument.Parse(providerOptions).RootElement.Clone(),
+                    : Vercel.AI.Operations.OperationJson.ToDictionary(
+                        JsonDocument.Parse(providerOptions).RootElement.Clone()
+                    ),
         };
 
     private static LanguageModelTool Namespaced(

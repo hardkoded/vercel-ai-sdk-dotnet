@@ -89,9 +89,11 @@ internal static class ExpandedParallelToolCallPrompt
         )
         {
             OutputProviderOptions = withPromptCacheBreakpoints
-                ? JsonDocument
-                    .Parse("{\"openai\":{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}}")
-                    .RootElement.Clone()
+                ? Vercel.AI.Operations.OperationJson.ToDictionary(
+                    JsonDocument
+                        .Parse("{\"openai\":{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}}")
+                        .RootElement.Clone()
+                )
                 : null,
         };
         var attractions = new ToolModelMessage(

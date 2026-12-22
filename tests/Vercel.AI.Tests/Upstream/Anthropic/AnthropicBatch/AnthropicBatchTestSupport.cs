@@ -87,7 +87,9 @@ internal static class AnthropicBatchTestSupport
     ) =>
         new(
             null,
-            providerOptions == null ? null : Json(providerOptions.ToJsonString()),
+            OperationJson.ToDictionary(
+                providerOptions == null ? null : Json(providerOptions.ToJsonString())
+            ),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None,
             webhookUrl: webhookUrl,

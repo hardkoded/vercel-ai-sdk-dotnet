@@ -83,7 +83,7 @@ internal static class GatewayDecisionModelSupport
         return new DecisionModelCall(
             P((IEnumerable<object?>)(state ?? State(TestState))),
             Questions(),
-            options,
+            OperationJson.ToDictionary(options),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None,
             maxOutputTokens,

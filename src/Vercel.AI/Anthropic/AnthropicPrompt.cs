@@ -853,7 +853,7 @@ public static class AnthropicPrompt
 
     private static string? ToolResultStatus(JsonElement part)
     {
-        if (Provider(part) is not { ValueKind: JsonValueKind.Object } options)
+        if (Provider(part) is not { } options || options.ValueKind == JsonValueKind.Null)
         {
             return null;
         }
@@ -2539,7 +2539,7 @@ public static class AnthropicPrompt
         AnthropicJson.Set(
             output,
             "providerOptions",
-            tool.OutputProviderOptions is { } outputOptions
+            tool.OutputProviderOptionsElement is { } outputOptions
                 ? AnthropicJson.Node(outputOptions)
                 : null
         );

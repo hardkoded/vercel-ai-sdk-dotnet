@@ -136,7 +136,7 @@ public sealed class GoogleVertexImageModel : IImageModel
         }
 
         // `googleSearch` is the dedicated escape hatch for grounding (generateImage has no `tools` parameter).
-        var google = ReadGoogleOptions(call.ProviderOptions);
+        var google = ReadGoogleOptions(call.ProviderOptionsElement);
         var languageModelOptions = new JsonObject();
         JsonNode? userImageConfig = null;
         if (google is { ValueKind: JsonValueKind.Object } bag)

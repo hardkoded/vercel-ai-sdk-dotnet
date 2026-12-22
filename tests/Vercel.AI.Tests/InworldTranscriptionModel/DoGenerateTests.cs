@@ -72,7 +72,7 @@ public sealed class DoGenerateTests
             new TranscriptionModelCall(
                 AudioBase64,
                 "audio/wav",
-                Json("{}"),
+                OperationJson.ToDictionary(Json("{}")),
                 new Dictionary<string, string>(),
                 CancellationToken.None
             ),

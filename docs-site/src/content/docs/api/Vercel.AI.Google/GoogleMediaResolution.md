@@ -23,7 +23,7 @@ Rendering resolution for one file. Maps to `mediaResolution`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L73)
 
 ## Properties
 
@@ -35,12 +35,14 @@ Rendering resolution for one file. Maps to `mediaResolution`.
 
 ```csharp
 [JsonPropertyName("level")]
-public string Level { get; set; }
+[JsonConverter(typeof(GoogleMediaResolutionConverter))]
+public GoogleMediaResolutionLevel Level { get; set; }
 ```
 
 
-`MEDIA_RESOLUTION_LOW`, `MEDIA_RESOLUTION_MEDIUM`, or `MEDIA_RESOLUTION_HIGH`.
+[Low](/api/Vercel.AI.Google/GoogleMediaResolutionLevel/#Vercel_AI_Google_GoogleMediaResolutionLevel_Low), [Medium](/api/Vercel.AI.Google/GoogleMediaResolutionLevel/#Vercel_AI_Google_GoogleMediaResolutionLevel_Medium) or
+[High](/api/Vercel.AI.Google/GoogleMediaResolutionLevel/#Vercel_AI_Google_GoogleMediaResolutionLevel_High). A file part does not take `Unspecified`.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** [GoogleMediaResolutionLevel](/api/Vercel.AI.Google/GoogleMediaResolutionLevel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L79)

@@ -75,13 +75,13 @@ public sealed class EmbedGoogleTests
             );
             var model = EmbedMany.Wrap(inner, (call, _, _) =>
             {
-                var json = call.ProviderOptions!.Value.GetRawText()
+                var json = call.ProviderOptionsElement!.Value.GetRawText()
                     .Replace("\"outputDimensionality\":\"128\"", "\"outputDimensionality\":128");
                 return Task.FromResult(
                     new EmbeddingModelCall(
                         call.Values,
                         call.Headers,
-                        OperationJson.Parse(json),
+                        OperationJson.ToDictionary(OperationJson.Parse(json)),
                         call.CancellationToken
                     )
                 );

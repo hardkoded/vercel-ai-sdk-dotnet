@@ -25,7 +25,7 @@ public class ExtractStartEvent
         string? reasoning,
         int maxRetries,
         IReadOnlyDictionary<string, string>? headers,
-        JsonElement providerOptions,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         bool? recordInputs = null,
         bool? recordOutputs = null,
         string? functionId = null
@@ -43,6 +43,7 @@ public class ExtractStartEvent
         MaxRetries = maxRetries;
         Headers = headers;
         ProviderOptions = providerOptions;
+        ProviderOptionsElement = OperationJson.ToElement(providerOptions) ?? default;
         RecordInputs = recordInputs;
         RecordOutputs = recordOutputs;
         FunctionId = functionId;
@@ -85,7 +86,9 @@ public class ExtractStartEvent
     public IReadOnlyDictionary<string, string>? Headers { get; }
 
     /// <summary>Additional provider-specific options.</summary>
-    public JsonElement ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+
+    internal JsonElement ProviderOptionsElement { get; }
 
     /// <summary>The version of the AI SDK that emitted this event. Present only on telemetry events.</summary>
     public string? AiVersion { get; init; }

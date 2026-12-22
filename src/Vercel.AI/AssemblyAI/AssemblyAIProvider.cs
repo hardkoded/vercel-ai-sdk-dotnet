@@ -561,9 +561,9 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
         {
             call = call ?? throw new ArgumentNullException(nameof(call));
             var providerOptions = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+            if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
             {
-                foreach (var property in call.ProviderOptions.EnumerateObject())
+                foreach (var property in call.ProviderOptionsElement.EnumerateObject())
                 {
                     providerOptions[property.Name] = property.Value.Clone();
                 }
@@ -961,8 +961,11 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             call = call ?? throw new ArgumentNullException(nameof(call));
             var providerOptions = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (
-                call.ProviderOptions.ValueKind == JsonValueKind.Object
-                && call.ProviderOptions.TryGetProperty(AssemblyAIProvider.ProviderId, out var bag)
+                call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+                && call.ProviderOptionsElement.TryGetProperty(
+                    AssemblyAIProvider.ProviderId,
+                    out var bag
+                )
             )
             {
                 providerOptions[AssemblyAIProvider.ProviderId] = bag;
@@ -1018,8 +1021,11 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             var options = _provider.Options as AssemblyAIOptions;
             var timestamp = options?.Clock != null ? options.Clock() : DateTimeOffset.UtcNow;
             var assemblyai = AssemblyAITranscriptionModelOptions.Parse(
-                call.ProviderOptions.ValueKind == JsonValueKind.Object
-                && call.ProviderOptions.TryGetProperty(AssemblyAIProvider.ProviderId, out var bag)
+                call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+                && call.ProviderOptionsElement.TryGetProperty(
+                    AssemblyAIProvider.ProviderId,
+                    out var bag
+                )
                     ? new Dictionary<string, JsonElement> { [AssemblyAIProvider.ProviderId] = bag }
                     : null
             );

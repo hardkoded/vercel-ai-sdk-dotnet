@@ -87,7 +87,9 @@ internal static class OpenAIResponsesPrepareToolsSupport
         using var options = JsonDocument.Parse("{\"openai\":" + openaiOptionsJson + "}");
         return new LanguageModelTool(name, description, schema.RootElement.Clone(), strict)
         {
-            ProviderOptions = options.RootElement.Clone(),
+            ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                options.RootElement.Clone()
+            ),
         };
     }
 
@@ -101,7 +103,7 @@ internal static class OpenAIResponsesPrepareToolsSupport
     }
 
     public static PrepareResponsesToolsOptions Allowed(
-        string? mode,
+        OpenAIResponsesAllowedToolsMode? mode,
         string[] names,
         ToolNameMapping? mapping = null
     )

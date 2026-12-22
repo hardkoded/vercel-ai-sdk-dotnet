@@ -19,7 +19,7 @@ public sealed class TranscriptionDoGenerateTests
         new(
             Array.Empty<byte>(),
             "audio/wav",
-            JsonSerializer.Deserialize<JsonElement>("{}"),
+            OperationJson.ToDictionary(JsonSerializer.Deserialize<JsonElement>("{}")),
             new Dictionary<string, string>(),
             CancellationToken.None
         );

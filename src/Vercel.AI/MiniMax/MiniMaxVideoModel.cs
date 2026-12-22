@@ -158,7 +158,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
         var startResult = await DoStartAsync(call, cancellationToken).ConfigureAwait(false);
         var operation = (JsonElement)startResult.Operation!;
         var taskId = operation.GetProperty("taskId").GetString()!;
-        var minimax = ReadOptions(call.ProviderOptions);
+        var minimax = ReadOptions(call.ProviderOptionsElement);
         var pollIntervalMs = minimax.PollIntervalMs ?? DefaultPollIntervalMs;
         var pollTimeoutMs = minimax.PollTimeoutMs ?? DefaultPollTimeoutMs;
         var stopwatch = Stopwatch.StartNew();
@@ -474,7 +474,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
     )
     {
         var warnings = new List<OperationWarning>();
-        var minimaxOptions = ReadOptions(call.ProviderOptions);
+        var minimaxOptions = ReadOptions(call.ProviderOptionsElement);
 
         if (call.Fps != null)
         {

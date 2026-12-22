@@ -115,7 +115,7 @@ internal static class OpenAIBatchTestSupport
                 : System.Text.Json.JsonDocument.Parse(providerOptions).RootElement.Clone();
         return new BatchOperationCall(
             batchId,
-            options,
+            OperationJson.ToDictionary(options),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None,
             limit,

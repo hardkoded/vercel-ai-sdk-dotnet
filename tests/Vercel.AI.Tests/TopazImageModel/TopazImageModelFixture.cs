@@ -278,7 +278,7 @@ internal static class TopazImageModelFixture
             size,
             aspectRatio,
             seed,
-            providerOptions,
+            OperationJson.ToDictionary(providerOptions),
             headers ?? new Dictionary<string, string>(),
             cancellationToken
         );

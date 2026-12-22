@@ -70,14 +70,14 @@ internal static class MistralTranscriptionTestSupport
             ? new TranscriptionModelCall(
                 AudioData,
                 mediaType,
-                options,
+                OperationJson.ToDictionary(options),
                 headers ?? new Dictionary<string, string>(),
                 cancellationToken
             )
             : new TranscriptionModelCall(
                 audioBase64,
                 mediaType,
-                options,
+                OperationJson.ToDictionary(options),
                 headers ?? new Dictionary<string, string>(),
                 cancellationToken
             );

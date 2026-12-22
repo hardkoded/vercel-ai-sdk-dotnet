@@ -34,11 +34,13 @@ public sealed class DoGenerateTests
         var result = await model.DoGenerateFromUrlAsync(
             new TranscriptionModelUrlCall(
                 audio,
-                JsonDocument
-                    .Parse(
-                        "{\"groq\":{\"responseFormat\":\"verbose_json\",\"language\":\"en\",\"prompt\":\"Galileo\",\"temperature\":0,\"timestampGranularities\":[\"word\",\"segment\"]}}"
-                    )
-                    .RootElement,
+                OperationJson.ToDictionary(
+                    JsonDocument
+                        .Parse(
+                            "{\"groq\":{\"responseFormat\":\"verbose_json\",\"language\":\"en\",\"prompt\":\"Galileo\",\"temperature\":0,\"timestampGranularities\":[\"word\",\"segment\"]}}"
+                        )
+                        .RootElement
+                ),
                 new Dictionary<string, string>(),
                 CancellationToken.None
             ),
@@ -139,7 +141,7 @@ public sealed class DoGenerateTests
         var result = await model.DoGenerateFromUrlAsync(
             new TranscriptionModelUrlCall(
                 audio,
-                OperationJson.Parse("{}"),
+                OperationJson.ToDictionary(OperationJson.Parse("{}")),
                 new Dictionary<string, string>(),
                 CancellationToken.None
             ),
@@ -203,7 +205,7 @@ public sealed class DoGenerateTests
             new TranscriptionModelCall(
                 AudioData,
                 "audio/wav",
-                OperationJson.Parse("{}"),
+                OperationJson.ToDictionary(OperationJson.Parse("{}")),
                 new Dictionary<string, string>
                 {
                     ["Custom-Request-Header"] = "request-header-value",
@@ -261,7 +263,7 @@ public sealed class DoGenerateTests
                 ? await ((ITranscriptionUrlCaller)model).DoGenerateFromUrlAsync(
                     new TranscriptionModelUrlCall(
                         new Uri("https://example.com/audio.mp3"),
-                        providerOptions,
+                        OperationJson.ToDictionary(providerOptions),
                         new Dictionary<string, string>(),
                         CancellationToken.None
                     ),
@@ -271,7 +273,7 @@ public sealed class DoGenerateTests
                     new TranscriptionModelCall(
                         AudioData,
                         "audio/wav",
-                        providerOptions,
+                        OperationJson.ToDictionary(providerOptions),
                         new Dictionary<string, string>(),
                         CancellationToken.None
                     ),
@@ -349,8 +351,10 @@ public sealed class DoGenerateTests
             new TranscriptionModelCall(
                 AudioData,
                 "audio/wav",
-                OperationJson.Parse(
-                    "{\"groq\":{\"timestampGranularities\":[\"segment\"],\"responseFormat\":\"verbose_json\"}}"
+                OperationJson.ToDictionary(
+                    OperationJson.Parse(
+                        "{\"groq\":{\"timestampGranularities\":[\"segment\"],\"responseFormat\":\"verbose_json\"}}"
+                    )
                 ),
                 new Dictionary<string, string>(),
                 CancellationToken.None
@@ -385,8 +389,10 @@ public sealed class DoGenerateTests
             new TranscriptionModelCall(
                 AudioData,
                 "audio/wav",
-                OperationJson.Parse(
-                    "{\"groq\":{\"language\":\"en\",\"responseFormat\":\"verbose_json\",\"timestampGranularities\":[\"word\"]}}"
+                OperationJson.ToDictionary(
+                    OperationJson.Parse(
+                        "{\"groq\":{\"language\":\"en\",\"responseFormat\":\"verbose_json\",\"timestampGranularities\":[\"word\"]}}"
+                    )
                 ),
                 new Dictionary<string, string>(),
                 CancellationToken.None
@@ -418,7 +424,7 @@ public sealed class DoGenerateTests
         return new TranscriptionModelCall(
             AudioData,
             "audio/wav",
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             new Dictionary<string, string>(),
             CancellationToken.None
         );
@@ -428,7 +434,7 @@ public sealed class DoGenerateTests
     {
         return new TranscriptionModelUrlCall(
             new Uri(url),
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             new Dictionary<string, string>(),
             CancellationToken.None
         );

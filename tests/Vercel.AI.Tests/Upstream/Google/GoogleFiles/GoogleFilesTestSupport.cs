@@ -99,7 +99,11 @@ internal sealed class GoogleFilesMock : HttpMessageHandler
             filename,
             cancellationToken,
             headers,
-            providerOptions == null ? null : JsonDocument.Parse(providerOptions).RootElement.Clone()
+            OperationJson.ToDictionary(
+                providerOptions == null
+                    ? null
+                    : JsonDocument.Parse(providerOptions).RootElement.Clone()
+            )
         );
 
     protected override async Task<HttpResponseMessage> SendAsync(

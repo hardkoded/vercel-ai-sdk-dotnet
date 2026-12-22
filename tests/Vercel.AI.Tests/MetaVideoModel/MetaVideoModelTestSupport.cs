@@ -214,7 +214,7 @@ internal static class MetaVideoModelTestSupport
             frameImages,
             inputReferences,
             generateAudio,
-            Json(meta == null ? "{}" : "{\"meta\":" + meta + "}"),
+            OperationJson.ToDictionary(Json(meta == null ? "{}" : "{\"meta\":" + meta + "}")),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             operation: operation == null ? null : Json(operation)
@@ -238,7 +238,7 @@ internal static class MetaVideoModelTestSupport
             null,
             null,
             null,
-            Json("{}"),
+            OperationJson.ToDictionary(Json("{}")),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             operation: operation == null ? null : Json(operation)

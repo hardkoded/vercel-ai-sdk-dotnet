@@ -152,7 +152,7 @@ internal static class ElevenLabsSpeechStream
     internal static bool GetNewTurn(SpeechTextPart part)
     {
         if (
-            part.ProviderOptions is { ValueKind: JsonValueKind.Object } bag
+            part.ProviderOptionsElement is { ValueKind: JsonValueKind.Object } bag
             && bag.TryGetProperty("elevenlabs", out var elevenlabs)
             && elevenlabs.ValueKind == JsonValueKind.Object
             && elevenlabs.TryGetProperty("newTurn", out var newTurn)

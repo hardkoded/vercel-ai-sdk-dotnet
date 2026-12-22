@@ -40,7 +40,9 @@ public sealed class DoGenerateTranscriptionTests
             new TranscriptionModelCall(
                 new byte[] { 1, 2, 3 },
                 "audio/wav",
-                JsonDocument.Parse("""{"elevenlabs":{"diarize":true}}""").RootElement.Clone(),
+                OperationJson.ToDictionary(
+                    JsonDocument.Parse("""{"elevenlabs":{"diarize":true}}""").RootElement.Clone()
+                ),
                 new Dictionary<string, string>(),
                 CancellationToken.None
             ),

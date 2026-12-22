@@ -127,10 +127,18 @@ public sealed class GoogleInteractionsTextResponseFormat : GoogleInteractionsRes
     /// <summary>The media type of the text.</summary>
     public string? MimeType { get; set; }
 
+    /// <summary>The JSON schema of the text. Upstream types it as <c>unknown</c>, so it is raw JSON.</summary>
+    public JsonElement? Schema { get; set; }
+
     internal override JsonObject ToJson()
     {
         var json = new JsonObject { ["type"] = "text" };
         ProviderOptionsJson.Set(json, "mimeType", MimeType);
+        if (Schema is { } schema)
+        {
+            json["schema"] = JsonNode.Parse(schema.GetRawText());
+        }
+
         return json;
     }
 }

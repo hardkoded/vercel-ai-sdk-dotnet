@@ -60,7 +60,7 @@ internal static class BedrockImageTestSupport
             size,
             aspectRatio,
             seed,
-            Options(providerOptions),
+            OperationJson.ToDictionary(Options(providerOptions)),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

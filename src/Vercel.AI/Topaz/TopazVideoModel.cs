@@ -318,7 +318,7 @@ public sealed class TopazVideoModel : IVideoModel
             null,
             null,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -335,7 +335,7 @@ public sealed class TopazVideoModel : IVideoModel
     )
     {
         call = call ?? throw new ArgumentNullException(nameof(call));
-        var topazOptions = TopazVideoModelOptions.Parse(call.ProviderOptions);
+        var topazOptions = TopazVideoModelOptions.Parse(call.ProviderOptionsElement);
         var started = await DoStartWithOptionsAsync(call, topazOptions, cancellationToken)
             .ConfigureAwait(false);
         var operation = (JsonElement)started.Operation!;
@@ -358,7 +358,7 @@ public sealed class TopazVideoModel : IVideoModel
             null,
             null,
             null,
-            OperationJson.Parse("{}"),
+            OperationJson.ToDictionary(OperationJson.Parse("{}")),
             call.Headers,
             cancellationToken,
             operation: operation
@@ -408,7 +408,7 @@ public sealed class TopazVideoModel : IVideoModel
         call = call ?? throw new ArgumentNullException(nameof(call));
         return DoStartWithOptionsAsync(
             call,
-            TopazVideoModelOptions.Parse(call.ProviderOptions),
+            TopazVideoModelOptions.Parse(call.ProviderOptionsElement),
             cancellationToken
         );
     }

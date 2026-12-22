@@ -52,7 +52,7 @@ public sealed class DoGenerateTranscriptionTests
         var call = new TranscriptionModelCall(
             new byte[] { 0x49, 0x44, 0x33, 0x04 },
             "audio/wav",
-            JsonValues.EmptyObject(),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             new Dictionary<string, string>(),
             CancellationToken.None
         );

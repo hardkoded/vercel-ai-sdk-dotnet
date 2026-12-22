@@ -253,7 +253,7 @@ public sealed class DoStreamTests
         var call = new TranscriptionStreamCall(
             audio,
             format,
-            OperationJson.Parse(providerOptions),
+            OperationJson.ToDictionary(OperationJson.Parse(providerOptions)),
             new Dictionary<string, string?>(),
             null,
             CancellationToken.None,

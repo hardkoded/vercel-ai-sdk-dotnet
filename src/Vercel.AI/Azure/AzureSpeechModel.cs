@@ -112,14 +112,14 @@ public sealed class AzureSpeechModel : ISpeechModel
             throw new ArgumentNullException(nameof(call));
         }
 
-        var parsed = AzureSpeechModelOptions.Parse(call.ProviderOptions);
+        var parsed = AzureSpeechModelOptions.Parse(call.ProviderOptionsElement);
         var speechOptions = new AzureSpeechSpeechModelOptions
         {
             Style = parsed?.Style,
             StyleDegree = parsed?.StyleDegree,
         };
         var openaiOptions = AzureProviderOptions.PickAzureOptions(
-            call.ProviderOptions,
+            call.ProviderOptionsElement,
             OpenAISpeechModelOptions.Shape()
         );
         var api = parsed?.Api
@@ -143,7 +143,7 @@ public sealed class AzureSpeechModel : ISpeechModel
             .GenerateAsync(
                 call.WithProviderOptions(
                     AzureProviderOptions.WithAzureOptionsForOpenAI(
-                        call.ProviderOptions,
+                        call.ProviderOptionsElement,
                         openaiOptions
                     )
                 ),

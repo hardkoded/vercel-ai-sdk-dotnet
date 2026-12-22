@@ -192,12 +192,14 @@ Google Gemini and Vertex provider.
 | --- | --- |
 | [GoogleCacheControlMode](/api/Vercel.AI.Google/GoogleCacheControlMode/) | Mode of request-level context caching. Maps to the cacheControl.mode enum. |
 | [GoogleDecisionResolution](/api/Vercel.AI.Google/GoogleDecisionResolution/) | Visual resolution of decision state. Maps to the resolutionSchema enum of google-decision-model-options.ts. |
+| [GoogleDocumentContentLayer](/api/Vercel.AI.Google/GoogleDocumentContentLayer/) | Content layer of a document. Maps to documentMetadata.contentLayers. |
 | [GoogleEmbeddingTaskType](/api/Vercel.AI.Google/GoogleEmbeddingTaskType/) | Intended use of the embeddings. Maps to the taskType enum. |
 | [GoogleHarmBlockThreshold](/api/Vercel.AI.Google/GoogleHarmBlockThreshold/) | Block threshold of a safety setting. Maps to the threshold enum. |
 | [GoogleHarmCategory](/api/Vercel.AI.Google/GoogleHarmCategory/) | Category of a safety setting. Maps to the safetySettings[].category enum. |
 | [GoogleImageAspectRatio](/api/Vercel.AI.Google/GoogleImageAspectRatio/) | Aspect ratio of a generated image. Maps to the imageConfig.aspectRatio enum. |
 | [GoogleImageBackground](/api/Vercel.AI.Google/GoogleImageBackground/) | Alpha handling of generated images. Maps to the imageConfig.background enum. |
 | [GoogleImageOutputMimeType](/api/Vercel.AI.Google/GoogleImageOutputMimeType/) | Image output format. Vertex AI only. Maps to the imageOutputOptions.mimeType enum. |
+| [GoogleImageReferenceType](/api/Vercel.AI.Google/GoogleImageReferenceType/) | Role of an input image in a mask-constrained edit. Maps to the imageMetadata.referenceType enum. |
 | [GoogleImageSize](/api/Vercel.AI.Google/GoogleImageSize/) | Size of a generated image. Maps to the imageConfig.imageSize enum. |
 | [GoogleImageTask](/api/Vercel.AI.Google/GoogleImageTask/) | Image task of a request. Maps to the imageConfig.task enum. |
 | [GoogleInteractionsEnvironmentSourceType](/api/Vercel.AI.Google/GoogleInteractionsEnvironmentSourceType/) | Kind of an environment source. Maps to the environment.sources[].type enum. |
@@ -215,6 +217,7 @@ Google Gemini and Vertex provider.
 | [GoogleInteractionsVideoLayer](/api/Vercel.AI.Google/GoogleInteractionsVideoLayer/) | Content layer of a video. Maps to contentLayers of the static processing object. |
 | [GoogleInteractionsVideoResolution](/api/Vercel.AI.Google/GoogleInteractionsVideoResolution/) | Resolution of a generated video. Maps to the video responseFormat.resolution enum. |
 | [GoogleInteractionsVisualization](/api/Vercel.AI.Google/GoogleInteractionsVisualization/) | Whether a deep research agent visualizes its findings. Maps to the visualization enum. |
+| [GoogleMediaProcessing](/api/Vercel.AI.Google/GoogleMediaProcessing/) | How Gemini processes a video file part. Maps to the mediaProcessing enum. |
 | [GoogleMediaResolutionLevel](/api/Vercel.AI.Google/GoogleMediaResolutionLevel/) | Media resolution of a request. Maps to the mediaResolution enum. |
 | [GooglePersonGeneration](/api/Vercel.AI.Google/GooglePersonGeneration/) | Whether people may be generated. Vertex AI only. Maps to the imageConfig.personGeneration enum. |
 | [GoogleProminentPeople](/api/Vercel.AI.Google/GoogleProminentPeople/) | Whether prominent people may be generated. Vertex AI only. Maps to the imageConfig.prominentPeople enum. |
@@ -223,4 +226,6 @@ Google Gemini and Vertex provider.
 | [GoogleResponseModality](/api/Vercel.AI.Google/GoogleResponseModality/) | Output modality of a Gemini response. Maps to the responseModalities enum. |
 | [GoogleServiceTier](/api/Vercel.AI.Google/GoogleServiceTier/) | Service tier of a Gemini request. Maps to the serviceTier enum. |
 | [GoogleSharedRequestType](/api/Vercel.AI.Google/GoogleSharedRequestType/) | Shared (PayGo) tier of a Vertex AI request. Maps to the sharedRequestType enum. |
+| [GoogleSpreadsheetContentLayer](/api/Vercel.AI.Google/GoogleSpreadsheetContentLayer/) | Content layer of a spreadsheet. Maps to spreadsheetMetadata.contentLayers. |
 | [GoogleThinkingLevel](/api/Vercel.AI.Google/GoogleThinkingLevel/) | Thinking depth of a Gemini 3 model. Maps to the thinkingLevel enum. |
+| [GoogleVideoContentLayer](/api/Vercel.AI.Google/GoogleVideoContentLayer/) | Content layer of a video. Maps to videoMetadata.contentLayers. |

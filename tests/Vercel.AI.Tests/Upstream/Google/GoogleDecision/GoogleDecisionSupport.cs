@@ -68,7 +68,7 @@ internal static class GoogleDecisionSupport
         return new DecisionModelCall(
             P(state),
             questions ?? Questions(),
-            document.RootElement.Clone(),
+            OperationJson.ToDictionary(document.RootElement.Clone()),
             headers ?? new Dictionary<string, string>(),
             cancellationToken,
             maxOutputTokens,

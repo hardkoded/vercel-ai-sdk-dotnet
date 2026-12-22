@@ -82,7 +82,7 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
             InlineBytes(call.Data),
             call.MediaType,
             call.Filename,
-            ExpiresAfter(call.ProviderOptions) ?? ExpiresAfterSeconds,
+            ExpiresAfter(call.ProviderOptionsElement) ?? ExpiresAfterSeconds,
             call.Headers,
             cancellationToken
         );

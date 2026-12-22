@@ -318,7 +318,7 @@ public sealed class ProdiaParityTests
             null,
             null,
             null,
-            Json("{}"),
+            OperationJson.ToDictionary(Json("{}")),
             new Dictionary<string, string> { ["Custom-Request-Header"] = "request-header-value" },
             CancellationToken.None
         );
@@ -1179,7 +1179,9 @@ public sealed class ProdiaParityTests
             size,
             null,
             seed,
-            Json(options == null ? "{}" : "{\"prodia\":" + options + "}"),
+            OperationJson.ToDictionary(
+                Json(options == null ? "{}" : "{\"prodia\":" + options + "}")
+            ),
             new Dictionary<string, string>(),
             CancellationToken.None
         );
@@ -1204,7 +1206,7 @@ public sealed class ProdiaParityTests
             null,
             null,
             null,
-            Json(options),
+            OperationJson.ToDictionary(Json(options)),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

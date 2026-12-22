@@ -143,7 +143,7 @@ internal static class OpenAIPromptCacheBreakpoints
             !contentChanged
             && metadata.Equals(result.ProviderMetadata)
             && ReferenceEquals(options, result.ProviderOptions)
-            && outputOptions.Equals(result.OutputProviderOptions)
+            && Equals(outputOptions, result.OutputProviderOptions)
         )
         {
             return result;

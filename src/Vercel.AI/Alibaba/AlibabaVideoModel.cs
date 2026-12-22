@@ -647,7 +647,7 @@ public sealed class AlibabaVideoModel : IVideoModel
         var requestConfig = AlibabaModelCatalog.GetAlibabaVideoModelEntry(ModelId).RequestConfig;
         var mode = requestConfig.Mode;
 
-        var alibabaOptions = AlibabaVideoModelOptions.Parse(options.ProviderOptions);
+        var alibabaOptions = AlibabaVideoModelOptions.Parse(options.ProviderOptionsElement);
 
         // Build input object
         var input = new JsonObject();

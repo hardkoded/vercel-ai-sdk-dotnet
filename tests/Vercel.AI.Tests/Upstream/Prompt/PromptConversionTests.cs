@@ -375,7 +375,9 @@ public sealed class PrepareToolsTests
             {
                 Description = "Tool 1 description",
                 InputSchema = Json("{\"type\":\"object\",\"properties\":{}}"),
-                ProviderOptions = Json("{\"aProvider\":{\"aSetting\":\"aValue\"}}"),
+                ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
+                    Json("{\"aProvider\":{\"aSetting\":\"aValue\"}}")
+                ),
             },
         };
         var result = PromptTools.PrepareTools(tools);
@@ -383,7 +385,7 @@ public sealed class PrepareToolsTests
             "aValue",
             result!
                 [0]
-                .ProviderOptions!.Value.GetProperty("aProvider")
+                .ProviderOptionsElement!.Value.GetProperty("aProvider")
                 .GetProperty("aSetting")
                 .GetString()
         );

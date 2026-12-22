@@ -54,9 +54,11 @@ public sealed class XaiSpeechModel : ISpeechModel
                     options.Instructions,
                     options.Speed,
                     options.Language,
-                    options.ProviderOptions is { } providerOptions
-                        ? JsonSerializer.SerializeToElement(providerOptions)
-                        : JsonValues.EmptyObject(),
+                    OperationJson.ToDictionary(
+                        options.ProviderOptions is { } providerOptions
+                            ? JsonSerializer.SerializeToElement(providerOptions)
+                            : JsonValues.EmptyObject()
+                    ),
                     (options.Headers ?? new Dictionary<string, string?>())
                         .Where(pair => pair.Value != null)
                         .ToDictionary(pair => pair.Key, pair => pair.Value!),
@@ -216,7 +218,7 @@ public sealed class XaiSpeechModel : ISpeechModel
         var outputFormat = call.OutputFormat ?? defaults.OutputFormat;
         var language = call.Language ?? defaults.Language;
         var warnings = new List<OperationWarning>();
-        var xaiOptions = XaiSpeechModelOptions.Parse(call.ProviderOptions);
+        var xaiOptions = XaiSpeechModelOptions.Parse(call.ProviderOptionsElement);
 
         var speech = XaiModelCatalog.GetXaiSpeechModelEntry().Capabilities;
         var codec = defaults.OutputFormat;

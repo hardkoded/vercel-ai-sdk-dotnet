@@ -26,7 +26,11 @@ internal static class AnthropicPrepareToolsSupport
             Description = description,
             InputSchema = AnthropicParity.Json(inputSchema),
             ProviderOptions =
-                providerOptions == null ? null : AnthropicParity.Json(providerOptions),
+                providerOptions == null
+                    ? null
+                    : Vercel.AI.Operations.OperationJson.ToDictionary(
+                        AnthropicParity.Json(providerOptions)
+                    ),
             Strict = strict,
             InputExamples = inputExamples == null ? null : AnthropicParity.Json(inputExamples),
         };

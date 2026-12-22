@@ -67,7 +67,10 @@ internal sealed class AzureSpeechModelSetup
     {
         return new OpenAISpeechCall(text)
         {
-            ProviderOptions = providerOptions == null ? null : Json(providerOptions),
+            ProviderOptions =
+                providerOptions == null
+                    ? null
+                    : Vercel.AI.Operations.OperationJson.ToDictionary(Json(providerOptions)),
         };
     }
 

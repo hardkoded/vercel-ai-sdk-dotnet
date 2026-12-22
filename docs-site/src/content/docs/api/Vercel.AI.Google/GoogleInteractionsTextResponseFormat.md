@@ -43,3 +43,20 @@ The media type of the text.
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L128)
+
+<a id="Vercel_AI_Google_GoogleInteractionsTextResponseFormat_Schema_"></a>
+<a id="Vercel_AI_Google_GoogleInteractionsTextResponseFormat_Schema"></a>
+
+### Schema
+
+
+```csharp
+public JsonElement? Schema { get; set; }
+```
+
+
+The JSON schema of the text. Upstream types it as `unknown`, so it is raw JSON.
+
+**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L131)

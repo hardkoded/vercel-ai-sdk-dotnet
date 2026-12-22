@@ -466,7 +466,7 @@ public sealed class MetaVideoModel : IVideoModel
     ) BuildRequest(VideoModelCall options)
     {
         var warnings = new List<OperationWarning>();
-        var metaOptions = MetaVideoModelOptions.Parse(options.ProviderOptions);
+        var metaOptions = MetaVideoModelOptions.Parse(options.ProviderOptionsElement);
 
         if (options.N > 1)
         {
