@@ -601,10 +601,16 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
         Set(json, "callbackUrl", CallbackUrl);
         Set(json, "externalTaskId", ExternalTaskId);
 
-        var result = new Dictionary<string, JsonElement>
+        var result = new Dictionary<string, JsonElement>();
+        try
         {
-            [KlingAIProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
-        };
+            result[KlingAIProvider.ProviderId] = JsonSerializer.SerializeToElement(json);
+        }
+        catch (ArgumentException)
+        {
+            // JSON has no NaN or infinity, so the serializer rejects them before the schema can.
+            throw Invalid(KlingAIProvider.ProviderId, "numbers must be finite.");
+        }
 
         // Validates with the schema of the newest models, which accepts every option.
         Read(JsonSerializer.SerializeToElement(result), true);
@@ -737,10 +743,20 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
 
     private void Kind(string name, params JsonValueKind[] kinds)
     {
-        if (Get(name) is { } value && !kinds.Contains(value.ValueKind))
+        if (
+            Get(name) is { } value
+            && (!kinds.Contains(value.ValueKind) || !IsFiniteIfNumber(value))
+        )
         {
             throw Invalid(name, "has the wrong type.");
         }
+    }
+
+    // z.number() rejects infinity. 1e999 reads as infinity, or does not read at all on .NET Framework.
+    private static bool IsFiniteIfNumber(JsonElement value)
+    {
+        return value.ValueKind != JsonValueKind.Number
+            || value.TryGetDouble(out var number) && !double.IsInfinity(number);
     }
 
     private void Positive(string name)
@@ -914,7 +930,7 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
                     parsed[name] = null;
                 }
             }
-            else if (field.ValueKind != kind)
+            else if (field.ValueKind != kind || !IsFiniteIfNumber(field))
             {
                 throw Invalid(option, name + " has the wrong type.");
             }
