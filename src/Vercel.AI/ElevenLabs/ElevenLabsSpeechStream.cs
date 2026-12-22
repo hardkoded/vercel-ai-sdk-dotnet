@@ -686,6 +686,10 @@ internal sealed class ElevenLabsSpeechStreamSession
         }
     }
 
+    // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+    private bool IsFinishedOrCancelled =>
+        IsFinished || _options.AbortSignal.IsCancellationRequested;
+
     private bool TryFinish()
     {
         lock (_gate)
@@ -786,6 +790,11 @@ internal sealed class ElevenLabsSpeechStreamSession
     {
         lock (_sendGate)
         {
+            if (IsFinishedOrCancelled)
+            {
+                return;
+            }
+
             socket.Send(message.ToJsonString());
             lock (_gate)
             {

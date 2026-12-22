@@ -344,6 +344,10 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _call.CancellationToken.IsCancellationRequested;
+
         private bool TryFinish()
         {
             lock (_gate)
@@ -435,7 +439,11 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
         private void OnOpen(IWebSocketLike socket)
         {
             Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
-            socket.Send(_sessionUpdate.ToJsonString());
+            if (!IsFinishedOrCancelled)
+            {
+                socket.Send(_sessionUpdate.ToJsonString());
+            }
+
             _ = WebSocketUtils.FailOnSendErrorAsync(
                 SendAudioAsync(socket),
                 FinishWithError,
@@ -458,7 +466,7 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
                     var bytes = await reader
                         .ReadAsync(_call.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes == null || IsFinished)
+                    if (bytes == null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -488,7 +496,7 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
                 }
             }
 
-            if (!IsFinished)
+            if (!IsFinishedOrCancelled)
             {
                 socket.Send(new JsonObject { ["type"] = "session.close" }.ToJsonString());
             }

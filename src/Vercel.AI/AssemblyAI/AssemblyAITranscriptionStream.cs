@@ -228,6 +228,10 @@ internal static class AssemblyAITranscriptionStream
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _options.CancellationToken.IsCancellationRequested;
+
         public void Start(
             Uri url,
             IReadOnlyDictionary<string, string?> headers,
@@ -418,7 +422,7 @@ internal static class AssemblyAITranscriptionStream
                     var bytes = await reader
                         .ReadAsync(_options.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes is null || IsFinished)
+                    if (bytes is null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -434,7 +438,7 @@ internal static class AssemblyAITranscriptionStream
                     pending = combined;
                     while (pending.Length >= _minChunkBytes)
                     {
-                        if (IsFinished)
+                        if (IsFinishedOrCancelled)
                         {
                             return;
                         }
@@ -459,7 +463,7 @@ internal static class AssemblyAITranscriptionStream
                 }
             }
 
-            if (IsFinished)
+            if (IsFinishedOrCancelled)
             {
                 return;
             }
@@ -479,7 +483,7 @@ internal static class AssemblyAITranscriptionStream
                 await SendAsync(socket, padded, pending.Length).ConfigureAwait(false);
             }
 
-            if (IsFinished)
+            if (IsFinishedOrCancelled)
             {
                 return;
             }

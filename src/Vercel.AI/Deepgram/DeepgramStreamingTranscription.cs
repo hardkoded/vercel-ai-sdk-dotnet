@@ -581,6 +581,10 @@ internal static class DeepgramStreamingTranscription
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _options.CancellationToken.IsCancellationRequested;
+
         private void OnOpen(IWebSocketLike socket)
         {
             Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
@@ -591,7 +595,7 @@ internal static class DeepgramStreamingTranscription
                 _keepAlive = new Timer(
                     _ =>
                     {
-                        if (IsFinished || socket.ReadyState != 1)
+                        if (IsFinishedOrCancelled || socket.ReadyState != 1)
                         {
                             return;
                         }
@@ -630,7 +634,7 @@ internal static class DeepgramStreamingTranscription
             {
                 while (true)
                 {
-                    if (IsFinished)
+                    if (IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -638,7 +642,7 @@ internal static class DeepgramStreamingTranscription
                     var bytes = await reader
                         .ReadAsync(_options.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes is null || IsFinished)
+                    if (bytes is null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -666,7 +670,7 @@ internal static class DeepgramStreamingTranscription
                 }
             }
 
-            if (!IsFinished)
+            if (!IsFinishedOrCancelled)
             {
                 lock (_gate)
                 {

@@ -533,6 +533,10 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _call.CancellationToken.IsCancellationRequested;
+
         private string SegmentId =>
             "google-segment-" + _segmentCounter.ToString(CultureInfo.InvariantCulture);
 
@@ -707,7 +711,10 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         private void OnOpen(IWebSocketLike socket)
         {
             Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
-            socket.Send(new JsonObject { ["setup"] = _setup.DeepClone() }.ToJsonString());
+            if (!IsFinishedOrCancelled)
+            {
+                socket.Send(new JsonObject { ["setup"] = _setup.DeepClone() }.ToJsonString());
+            }
 
             // Audio may only be sent after the server acknowledged the setup.
             _ = WebSocketUtils.FailOnSendErrorAsync(
@@ -727,7 +734,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         private async Task SendAudioAsync(IWebSocketLike socket)
         {
             // With manual activity detection, the audio stream is one user turn.
-            if (_manualActivityDetection)
+            if (_manualActivityDetection && !IsFinishedOrCancelled)
             {
                 socket.Send(
                     new JsonObject
@@ -750,7 +757,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
                     var bytes = await reader
                         .ReadAsync(_call.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes is null || IsFinished)
+                    if (bytes is null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -797,7 +804,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
 
             lock (_gate)
             {
-                if (_finished)
+                if (IsFinishedOrCancelled)
                 {
                     return;
                 }

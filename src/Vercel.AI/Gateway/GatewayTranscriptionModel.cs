@@ -475,7 +475,11 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
                     OnProcessingError = FinishWithError,
                     OnOpen = socket =>
                     {
-                        socket.Send(startFrame);
+                        if (!IsFinishedOrCancelled)
+                        {
+                            socket.Send(startFrame);
+                        }
+
                         _ = SendAudioOrFailAsync(socket);
                     },
                     // Server frames are envelope-serialized stream parts; the codec handles parsing, unknown-part skipping, and timestamp revival.
@@ -559,6 +563,10 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
                 }
             }
         }
+
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _call.CancellationToken.IsCancellationRequested;
 
         private bool TryFinish()
         {
@@ -678,7 +686,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
                     var bytes = await reader
                         .ReadAsync(_call.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes is null || IsFinished)
+                    if (bytes is null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -687,7 +695,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
                     // with backpressure between frames.
                     for (var offset = 0; offset < bytes.Length; offset += MaxAudioFrameBytes)
                     {
-                        if (IsFinished)
+                        if (IsFinishedOrCancelled)
                         {
                             break;
                         }
@@ -721,7 +729,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
                 audioStopped = _audioStopped;
             }
 
-            if (!IsFinished && !audioStopped)
+            if (!IsFinishedOrCancelled && !audioStopped)
             {
                 socket.Send(
                     new JsonObject

@@ -267,6 +267,10 @@ internal static class MistralTranscriptionStream
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _call.CancellationToken.IsCancellationRequested;
+
         private bool TryFinish()
         {
             lock (_gate)
@@ -332,10 +336,10 @@ internal static class MistralTranscriptionStream
             {
                 // Only the stop token: a caller cancel reaches it through Fail. With the caller token the wait below can
                 // resume inside Cancel, before Fail has run, and send one more chunk.
-                while (!IsFinished)
+                while (!IsFinishedOrCancelled)
                 {
                     var bytes = await reader.ReadAsync(_stop.Token).ConfigureAwait(false);
-                    if (bytes is null || IsFinished)
+                    if (bytes is null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -343,7 +347,7 @@ internal static class MistralTranscriptionStream
                     // Keep each message below Mistral's 256 KiB limit, including base64 expansion.
                     for (var offset = 0; offset < bytes.Length; offset += ChunkSize)
                     {
-                        if (IsFinished)
+                        if (IsFinishedOrCancelled)
                         {
                             break;
                         }
@@ -370,7 +374,7 @@ internal static class MistralTranscriptionStream
                     }
                 }
 
-                if (!IsFinished)
+                if (!IsFinishedOrCancelled)
                 {
                     socket.Send(Serialize(new JsonObject { ["type"] = "input_audio.end" }));
                 }
@@ -420,7 +424,7 @@ internal static class MistralTranscriptionStream
                 case "session.created":
                     lock (_gate)
                     {
-                        if (_configured)
+                        if (_configured || IsFinishedOrCancelled)
                         {
                             break;
                         }

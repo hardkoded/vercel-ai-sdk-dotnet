@@ -405,6 +405,10 @@ internal static class CartesiaStreamingTranscription
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _options.CancellationToken.IsCancellationRequested;
+
         public void Start(Uri url, WebSocketFactory? webSocket)
         {
             var connection = ConnectToWebSocket.Connect(
@@ -557,7 +561,7 @@ internal static class CartesiaStreamingTranscription
                     var bytes = await reader
                         .ReadAsync(_options.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes is null || IsFinished)
+                    if (bytes is null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -577,7 +581,7 @@ internal static class CartesiaStreamingTranscription
                 }
             }
 
-            if (!IsFinished)
+            if (!IsFinishedOrCancelled)
             {
                 socket.Send(_useTurnDetection ? "{\"type\":\"close\"}" : "finalize");
             }
@@ -669,7 +673,11 @@ internal static class CartesiaStreamingTranscription
 
                         break;
                     case "flush_done":
-                        _connection?.Socket?.Send("close");
+                        if (!IsFinishedOrCancelled)
+                        {
+                            _connection?.Socket?.Send("close");
+                        }
+
                         break;
                     case "done":
                         Finish();

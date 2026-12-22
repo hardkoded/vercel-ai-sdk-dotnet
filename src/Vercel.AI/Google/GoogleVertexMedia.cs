@@ -1288,6 +1288,10 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             }
         }
 
+        // A slow cancel callback of the caller can delay the abort handler, so the token is checked too.
+        private bool IsFinishedOrCancelled =>
+            IsFinished || _call.CancellationToken.IsCancellationRequested;
+
         private bool TryFinish()
         {
             lock (_gate)
@@ -1466,7 +1470,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             // The finished check and the setup send share the lifecycle lock, so completion cannot land between them.
             lock (_gate)
             {
-                if (_finished)
+                if (IsFinishedOrCancelled)
                 {
                     return;
                 }
@@ -1505,7 +1509,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
                     var bytes = await reader
                         .ReadAsync(_call.CancellationToken)
                         .ConfigureAwait(false);
-                    if (bytes is null || IsFinished)
+                    if (bytes is null || IsFinishedOrCancelled)
                     {
                         break;
                     }
@@ -1540,7 +1544,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
                 }
             }
 
-            if (!IsFinished)
+            if (!IsFinishedOrCancelled)
             {
                 socket.Send("{\"realtimeInput\":{\"audioStreamEnd\":true}}");
                 lock (_gate)
