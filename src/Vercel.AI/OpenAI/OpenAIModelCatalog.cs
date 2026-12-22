@@ -163,6 +163,8 @@ internal static partial class OpenAIModelCatalog
     )
     {
         ["gpt-live-1"] = LiveModelEntry,
+        ["gpt-live-1.1"] = LiveModelEntry,
+        ["gpt-live-1.2"] = LiveModelEntry,
         ["gpt-realtime"] = RealtimeModelEntry,
     };
 

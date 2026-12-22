@@ -195,6 +195,11 @@ internal static class OpenAILiveSessionConfig
             );
         }
 
+        if (options.SpeechEagerness is { } speechEagerness)
+        {
+            session["speech_eagerness"] = speechEagerness.ToString().ToLowerInvariant();
+        }
+
         if (options.Store != null)
         {
             session["store"] = options.Store;

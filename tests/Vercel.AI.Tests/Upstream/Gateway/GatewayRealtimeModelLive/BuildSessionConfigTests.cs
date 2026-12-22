@@ -14,6 +14,8 @@ public sealed class BuildSessionConfigTests
     private const string Prefix =
         "packages/gateway/src/gateway-realtime-model-live.test.ts::GatewayRealtimeModelLive > buildSessionConfig::";
 
+    private const string SpeechEagernessCommit = "8e9ea219ef812b17a3131576372ddcb5ea8a3c03";
+
     [Theory]
     [InlineData("tools")]
     [InlineData("turnDetection")]
@@ -109,6 +111,64 @@ public sealed class BuildSessionConfigTests
         );
     }
 
+    [Theory]
+    [InlineData("\"HIGH\"")]
+    [InlineData("\"extreme\"")]
+    [InlineData("\"\"")]
+    [InlineData("null")]
+    [InlineData("1")]
+    [InlineData("{\"level\":\"high\"}")]
+    [UpstreamTest(
+        Prefix + "rejects speechEagerness %o with a clear error",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SpeechEagernessCommit
+    )]
+    public void Rejects_speechEagerness_with_a_clear_error(string speechEagerness)
+    {
+        var thrown = Assert.Throws<InvalidArgumentException>(() =>
+            CreateTestModel()
+                .BuildSessionConfig(
+                    WithProviderOptions(
+                        "{\"openai\":{\"speechEagerness\":" + speechEagerness + "}}"
+                    )
+                )
+        );
+
+        Assert.Equal("providerOptions.openai.speechEagerness", thrown.Parameter);
+        Assert.Equal(
+            "Invalid argument for parameter providerOptions.openai.speechEagerness: speechEagerness must be \"low\", \"medium\", or \"high\".",
+            thrown.Message
+        );
+    }
+
+    [Theory]
+    [InlineData("low")]
+    [InlineData("medium")]
+    [InlineData("high")]
+    [UpstreamTest(
+        Prefix + "forwards speechEagerness %s in session-start",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SpeechEagernessCommit
+    )]
+    public void Forwards_speechEagerness_in_session_start(string speechEagerness)
+    {
+        var result = CreateTestModel()
+            .SerializeClientEvent(
+                new RealtimeModelV4ClientEvent("session-start")
+                {
+                    Config = WithProviderOptions(
+                        "{\"openai\":{\"speechEagerness\":\"" + speechEagerness + "\"}}"
+                    ),
+                }
+            );
+
+        Assert.Equal("session-start", (string?)result["type"]);
+        Assert.Equal(
+            speechEagerness,
+            (string?)result["config"]!["providerOptions"]!["openai"]!["speechEagerness"]
+        );
+    }
+
     [Fact]
     [UpstreamTest(
         Prefix + "rejects delegation objects with extra keys",
@@ -201,6 +261,7 @@ public sealed class BuildSessionConfigTests
               "openai": {
                 "delegation": null,
                 "input": [{ "type": "message", "role": "user", "content": [{ "type": "input_text", "text": "Hi" }] }],
+                "speechEagerness": "high",
                 "store": false,
                 "voice": { "id": "voice_1" }
               }

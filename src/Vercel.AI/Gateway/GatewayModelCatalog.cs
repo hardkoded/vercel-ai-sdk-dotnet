@@ -3918,6 +3918,7 @@ internal static class GatewayModelCatalog
             },
             ["openai/gpt-live-1"] = new() { Providers = ["openai"], OpenaiLive = true },
             ["openai/gpt-live-1.1"] = new() { Providers = ["openai"], OpenaiLive = true },
+            ["openai/gpt-live-1.2"] = new() { Providers = ["openai"], OpenaiLive = true },
             ["openai/gpt-realtime-1.5"] = new() { Providers = ["openai"] },
             ["openai/gpt-realtime-2"] = new() { Providers = ["openai"] },
             ["openai/gpt-realtime-2.1"] = new() { Providers = ["openai"] },

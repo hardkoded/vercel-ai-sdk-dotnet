@@ -17,6 +17,8 @@ public sealed class LiveClientDelegationStartupOptionsTests
     private const string Prefix =
         "packages/openai/src/live/openai-live-session-config.test.ts::Live client delegation startup options::";
 
+    private const string SpeechEagernessCommit = "8e9ea219ef812b17a3131576372ddcb5ea8a3c03";
+
     private static readonly Live s_model = (Live)
         OpenAITestSupport.Provider(new OpenAICapture()).RealtimeModel("gpt-live-1");
 
@@ -131,6 +133,87 @@ public sealed class LiveClientDelegationStartupOptionsTests
                 serialized["session"]![pair.Key]?.ToJsonString()
             );
         }
+    }
+
+    [Theory]
+    [InlineData("low")]
+    [InlineData("medium")]
+    [InlineData("high")]
+    [UpstreamTest(
+        Prefix + "sends speechEagerness %s as speech_eagerness on both transports",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SpeechEagernessCommit
+    )]
+    public void Sends_speechEagerness_as_speech_eagerness_on_both_transports(string speechEagerness)
+    {
+        var config = Config("{\"speechEagerness\":\"" + speechEagerness + "\"}");
+
+        var serialized = s_model.SerializeClientEvent(
+            new RealtimeModelV4ClientEvent("session-start") { Config = config }
+        )!;
+
+        Assert.Equal("session.start", serialized["type"]!.GetValue<string>());
+        Assert.Equal(
+            speechEagerness,
+            serialized["session"]!["speech_eagerness"]!.GetValue<string>()
+        );
+        OpenAITestSupport.Equal(
+            SessionConfig.BuildOpenAILiveSessionConfig(config, "gpt-live-1.2", "webrtc"),
+            "{\"model\":\"gpt-live-1.2\",\"audio\":{\"output\":{\"voice\":\"marin\"}},\"speech_eagerness\":\""
+                + speechEagerness
+                + "\"}"
+        );
+    }
+
+    // `{ speechEagerness: undefined }` has no JSON form: its C# form is an unset typed option.
+    public static TheoryData<string> UnsetSpeechEagerness =>
+        new()
+        {
+            "{}",
+            new OpenAIRealtimeModelLiveOptions { SpeechEagerness = null }
+                .ToJsonObject()
+                .ToJsonString(),
+        };
+
+    [Theory]
+    [MemberData(nameof(UnsetSpeechEagerness))]
+    [UpstreamTest(
+        Prefix + "omits speech_eagerness when unset: %j",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SpeechEagernessCommit
+    )]
+    public void Omits_speech_eagerness_when_unset(string optionsJson)
+    {
+        var session = s_model.BuildSessionConfig(Config(optionsJson));
+
+        Assert.False(session.ContainsKey("speech_eagerness"));
+        Assert.False(session.ContainsKey("speechEagerness"));
+    }
+
+    [Theory]
+    [InlineData("\"HIGH\"")]
+    [InlineData("\"extreme\"")]
+    [InlineData("\"\"")]
+    [InlineData("null")]
+    [InlineData("1")]
+    [UpstreamTest(
+        Prefix + "rejects speechEagerness %j before a socket send",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SpeechEagernessCommit
+    )]
+    public void Rejects_speechEagerness_before_a_socket_send(string speechEagerness)
+    {
+        var config = Config("{\"speechEagerness\":" + speechEagerness + "}");
+        var sends = 0;
+
+        Assert.Throws<InvalidArgumentException>(() =>
+        {
+            _ = s_model.SerializeClientEvent(
+                new RealtimeModelV4ClientEvent("session-start") { Config = config }
+            );
+            sends++;
+        });
+        Assert.Equal(0, sends);
     }
 
     [Theory]

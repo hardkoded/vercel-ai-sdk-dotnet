@@ -16,6 +16,8 @@ public sealed class OpenAILiveServerEventsTests
     private const string Prefix =
         "packages/openai/src/live/openai-live-event-mapper.test.ts::OpenAI Live server events::";
 
+    private const string SpeechEagernessCommit = "8e9ea219ef812b17a3131576372ddcb5ea8a3c03";
+
     private static readonly Live s_model = (Live)
         OpenAITestSupport.Provider(new OpenAICapture()).RealtimeModel("gpt-live-1");
 
@@ -187,6 +189,70 @@ public sealed class OpenAILiveServerEventsTests
             Assert.Equal("session-usage", @event.Type);
             Assert.Equal(seconds, @event.Usage!.Seconds);
         }
+    }
+
+    [Theory]
+    [InlineData(
+        "{\"type\":\"session.usage.updated\",\"usage\":{\"seconds\":20,\"active_seconds\":14,\"paused_seconds\":6},\"context_window\":{\"usage_ratio\":0.1}}"
+    )]
+    [InlineData(
+        "{\"type\":\"session.closed\",\"reason\":\"close_requested\",\"usage\":{\"seconds\":20,\"active_seconds\":14,\"paused_seconds\":6}}"
+    )]
+    [UpstreamTest(
+        Prefix + "keeps the active and paused usage split on raw only: $type",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SpeechEagernessCommit
+    )]
+    public void Keeps_the_active_and_paused_usage_split_on_raw_only(string rawJson)
+    {
+        var @event = Assert.Single(s_model.ParseServerEvent(OpenAITestSupport.Json(rawJson)));
+
+        AssertRaw(rawJson, @event);
+        Assert.Equal("{\"seconds\":20}", RealtimeMapperUsage(@event.Usage!).ToJsonString());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "maps gpt-live-1.2 WebSocket session frames as captured from OpenAI",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SpeechEagernessCommit
+    )]
+    public void Maps_gpt_live_1_2_WebSocket_session_frames_as_captured_from_OpenAI()
+    {
+        const string Session =
+            "{\"id\":\"live_1\",\"expires_at\":1797885224,\"model\":\"gpt-live-1.2\",\"instructions\":\"Be concise.\",\"audio\":{\"output\":{\"voice\":\"marin\"},\"format\":{\"type\":\"audio/pcm\",\"rate\":24000}},\"delegation\":{\"type\":\"client\"},\"status\":\"active\",\"speech_eagerness\":\"high\",\"input\":[]}";
+
+        JsonObject Parse(string json) =>
+            Project(Assert.Single(s_model.ParseServerEvent(OpenAITestSupport.Json(json))));
+
+        AssertMatches(
+            (JsonObject)
+                JsonNode.Parse(
+                    "{\"type\":\"session-started\",\"sessionId\":\"live_1\",\"delegationMode\":\"client\"}"
+                )!,
+            Parse(
+                "{\"event_id\":\"event_1\",\"type\":\"session.started\",\"client_event_id\":\"evt_start\",\"session\":"
+                    + Session
+                    + "}"
+            )
+        );
+        AssertMatches(
+            (JsonObject)
+                JsonNode.Parse(
+                    "{\"type\":\"session-closed\",\"sessionId\":\"live_1\",\"usage\":{\"seconds\":18},\"reason\":\"close_requested\"}"
+                )!,
+            Parse(
+                "{\"event_id\":\"event_2\",\"type\":\"session.closed\",\"reason\":\"close_requested\",\"session\":"
+                    + Session
+                    + ",\"usage\":{\"seconds\":18},\"client_event_id\":\"evt_close\"}"
+            )
+        );
+        AssertMatches(
+            (JsonObject)JsonNode.Parse("{\"type\":\"error\",\"code\":\"invalid_value\"}")!,
+            Parse(
+                "{\"type\":\"error\",\"event_id\":\"event_3\",\"error\":{\"type\":\"invalid_request_error\",\"code\":\"invalid_value\",\"message\":\"Invalid value: 'extreme'. Supported values are: 'low', 'medium', and 'high'.\",\"param\":\"session.speech_eagerness\"}}"
+            )
+        );
     }
 
     [Theory]

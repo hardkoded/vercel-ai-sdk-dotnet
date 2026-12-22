@@ -78,6 +78,7 @@ public sealed class GatewayRealtimeModelLive
     [
         "delegation",
         "input",
+        "speechEagerness",
         "store",
         "voice",
     ];
@@ -570,6 +571,7 @@ public sealed class GatewayRealtimeModelLive
             "delegation" => "delegation must be { type: \"client\" } or null.",
             "input" =>
                 "input must be at most 128 messages, each { type: \"message\", role, content: [{ type, text }] }.",
+            "speechEagerness" => "speechEagerness must be \"low\", \"medium\", or \"high\".",
             "store" => "store must be a boolean.",
             _ => "voice must be { id: string } with a nonempty id.",
         };
@@ -581,6 +583,10 @@ public sealed class GatewayRealtimeModelLive
         {
             case "delegation":
                 return true;
+            case "speechEagerness":
+                return IsString(value, "low")
+                    || IsString(value, "medium")
+                    || IsString(value, "high");
             case "store":
                 return value is JsonValue store
                     && store.GetValueKind() is JsonValueKind.True or JsonValueKind.False;

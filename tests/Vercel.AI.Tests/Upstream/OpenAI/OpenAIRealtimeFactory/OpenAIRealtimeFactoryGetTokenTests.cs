@@ -18,6 +18,8 @@ public sealed class OpenAIRealtimeFactoryGetTokenTests
 
     [Theory]
     [InlineData("gpt-live-1", null)]
+    [InlineData("gpt-live-1.1", null)]
+    [InlineData("gpt-live-1.2", null)]
     [InlineData("not-yet-released", "live")]
     [InlineData("gpt-realtime", "live")]
     [UpstreamTest(

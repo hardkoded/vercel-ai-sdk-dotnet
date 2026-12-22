@@ -34,6 +34,19 @@ public sealed class OpenAIRealtimeModelLiveDataChannel
     public IReadOnlyList<OpenAIRealtimeModelLiveServerEventSelector>? AllowedServerEvents { get; set; }
 }
 
+/// <summary>How readily a Live model starts a reply during a pause. Maps to the <c>speechEagerness</c> enum.</summary>
+public enum OpenAIRealtimeModelLiveSpeechEagerness
+{
+    /// <summary><c>low</c>.</summary>
+    Low,
+
+    /// <summary><c>medium</c>, the OpenAI default.</summary>
+    Medium,
+
+    /// <summary><c>high</c>.</summary>
+    High,
+}
+
 /// <summary>
 /// Experimental Live options under <c>sessionConfig.providerOptions.openai</c>. Maps to
 /// <c>OpenAIRealtimeModelLiveOptions</c>. <see cref="ToJsonObject"/> builds the provider options value.
@@ -51,6 +64,12 @@ public sealed class OpenAIRealtimeModelLiveOptions
 
     /// <summary>Startup history messages (at most 128).</summary>
     public IReadOnlyList<JsonObject>? Input { get; set; }
+
+    /// <summary>
+    /// How readily the model starts a reply during a pause. OpenAI defaults to
+    /// <see cref="OpenAIRealtimeModelLiveSpeechEagerness.Medium"/>. Maps to <c>speechEagerness</c>.
+    /// </summary>
+    public OpenAIRealtimeModelLiveSpeechEagerness? SpeechEagerness { get; set; }
 
     /// <summary>Whether the provider stores the session.</summary>
     public bool? Store { get; set; }
@@ -118,6 +137,11 @@ public sealed class OpenAIRealtimeModelLiveOptions
             );
         }
 
+        if (SpeechEagerness is { } eagerness)
+        {
+            result["speechEagerness"] = eagerness.ToString().ToLowerInvariant();
+        }
+
         if (Store != null)
         {
             result["store"] = Store;
@@ -150,6 +174,7 @@ public sealed class OpenAIRealtimeModelLiveOptions
             "client",
             "delegation",
             "input",
+            "speechEagerness",
             "store",
             "voice"
         );
@@ -191,6 +216,17 @@ public sealed class OpenAIRealtimeModelLiveOptions
         if (root.TryGetPropertyValue("input", out var input) && input != null)
         {
             options.Input = ParseInput(input);
+        }
+
+        // Upstream's optional enum rejects an explicit null.
+        if (root.TryGetPropertyValue("speechEagerness", out var speechEagerness))
+        {
+            options.SpeechEagerness =
+                IsString(speechEagerness, "low") ? OpenAIRealtimeModelLiveSpeechEagerness.Low
+                : IsString(speechEagerness, "medium")
+                    ? OpenAIRealtimeModelLiveSpeechEagerness.Medium
+                : IsString(speechEagerness, "high") ? OpenAIRealtimeModelLiveSpeechEagerness.High
+                : throw Invalid("speechEagerness", "must be 'low', 'medium' or 'high'.");
         }
 
         if (root.TryGetPropertyValue("store", out var store) && store != null)

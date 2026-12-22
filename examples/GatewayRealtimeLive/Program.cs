@@ -19,7 +19,7 @@ var silence = Convert.ToBase64String(new byte[960]);
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
 await using var session = await ConnectRealtime.ConnectAsync(
     new ConnectRealtimeOptions(
-        GatewayProvider.Create().ExperimentalRealtime("openai/gpt-live-1.1", null)
+        GatewayProvider.Create().ExperimentalRealtime("openai/gpt-live-1.2", null)
     )
     {
         SessionConfig = new RealtimeModelV4SessionConfig
@@ -29,6 +29,11 @@ await using var session = await ConnectRealtime.ConnectAsync(
             InputAudioFormatRate = 24000,
             OutputAudioFormatType = "audio/pcm",
             OutputAudioFormatRate = 24000,
+            // Reply sooner when the caller pauses: "low", "medium" (default) or "high".
+            ProviderOptions = new SharedProviderOptions
+            {
+                { "openai", new { speechEagerness = "high" } },
+            },
         },
         AbortSignal = timeout.Token,
     }
@@ -36,8 +41,11 @@ await using var session = await ConnectRealtime.ConnectAsync(
 
 using var audio = new CancellationTokenSource();
 Task? audioLoop = null;
-CancellationTokenSource? quiet = null;
+
+// Every transcript fragment restarts this countdown. It closes the session when it runs out.
+using var quiet = new CancellationTokenSource();
 var outputBytes = 0;
+_ = CloseWhenQuietAsync();
 try
 {
     await foreach (var serverEvent in session.Events)
@@ -61,9 +69,27 @@ try
                 {
                     while (!audio.IsCancellationRequested)
                     {
-                        await session.SendAsync(
-                            new RealtimeModelV4ClientEvent("input-audio-append") { Audio = silence }
-                        );
+                        try
+                        {
+                            await session.SendAsync(
+                                new RealtimeModelV4ClientEvent("input-audio-append")
+                                {
+                                    Audio = silence,
+                                }
+                            );
+                        }
+                        catch (InvalidOperationException)
+                        {
+                            // A failed send aborts the session, unless the example is closing it.
+                            // The event loop reports why it ended.
+                            if (!audio.IsCancellationRequested)
+                            {
+                                await timeout.CancelAsync();
+                            }
+
+                            return;
+                        }
+
                         await Task.Delay(20, audio.Token);
                     }
                 });
@@ -74,7 +100,7 @@ try
             case "transcript-fragment" when serverEvent.Speaker == "assistant":
                 Console.Write(serverEvent.Delta);
                 // Close once the spoken reply has been quiet for 4 seconds.
-                _ = CloseWhenQuietAsync();
+                quiet.CancelAfter(4_000);
                 break;
             case "session-closed":
                 Console.WriteLine();
@@ -91,11 +117,6 @@ try
 finally
 {
     await audio.CancelAsync();
-    if (quiet is not null)
-    {
-        await quiet.CancelAsync();
-    }
-
     if (audioLoop is not null)
     {
         try
@@ -108,19 +129,13 @@ finally
 
 async Task CloseWhenQuietAsync()
 {
-    // Each new fragment restarts the quiet timer.
-    var next = new CancellationTokenSource();
-    var previous = Interlocked.Exchange(ref quiet, next);
-    if (previous is not null)
-    {
-        await previous.CancelAsync();
-    }
-
     try
     {
-        await Task.Delay(4_000, next.Token);
+        await Task.Delay(Timeout.Infinite, quiet.Token);
+    }
+    catch (OperationCanceledException)
+    {
         await audio.CancelAsync();
         await session.CloseAsync();
     }
-    catch (OperationCanceledException) { }
 }
