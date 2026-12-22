@@ -330,13 +330,11 @@ internal static class MistralTranscriptionStream
 
             try
             {
-                using var linked = CancellationTokenSource.CreateLinkedTokenSource(
-                    _call.CancellationToken,
-                    _stop.Token
-                );
+                // Only the stop token: a caller cancel reaches it through Fail. With the caller token the wait below can
+                // resume inside Cancel, before Fail has run, and send one more chunk.
                 while (!IsFinished)
                 {
-                    var bytes = await reader.ReadAsync(linked.Token).ConfigureAwait(false);
+                    var bytes = await reader.ReadAsync(_stop.Token).ConfigureAwait(false);
                     if (bytes is null || IsFinished)
                     {
                         break;
@@ -366,7 +364,7 @@ internal static class MistralTranscriptionStream
                         await WebSocketUtils
                             .WaitForWebSocketBufferDrainAsync(
                                 socket,
-                                cancellationToken: linked.Token
+                                cancellationToken: _stop.Token
                             )
                             .ConfigureAwait(false);
                     }

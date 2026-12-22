@@ -722,7 +722,8 @@ public sealed class RealtimeTranscriptionTests
         abort.Cancel();
         var error = await Assert.ThrowsAnyAsync<Exception>(() => parts);
         Assert.Contains("stop", error.Message);
-        await Wait.UntilAsync(() => Volatile.Read(ref cancels) == 1);
+        await Wait.UntilAsync(() => !audio.Locked);
+        Assert.Equal(1, Volatile.Read(ref cancels));
         Assert.Equal(2, socket.Sent.Count);
     }
 
