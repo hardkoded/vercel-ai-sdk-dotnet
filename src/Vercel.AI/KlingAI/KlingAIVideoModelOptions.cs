@@ -662,8 +662,8 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
         options.Enum("shotType", "customize", "intelligence");
         options.Enum("characterOrientation", "image", "video");
         options.Enum("keepOriginalSound", "yes", "no");
-        options.Kind("pollIntervalMs", JsonValueKind.Number);
-        options.Kind("pollTimeoutMs", JsonValueKind.Number);
+        options.Positive("pollIntervalMs");
+        options.Positive("pollTimeoutMs");
         options.Kind("negativePrompt", JsonValueKind.String);
         options.Kind("cfgScale", JsonValueKind.Number);
         options.Kind("cameraControl", JsonValueKind.Object);
@@ -697,7 +697,7 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
             options.ValidateElements();
         }
 
-        return options;
+        return options.ParseNested();
     }
 
     internal JsonElement? Get(string name)
@@ -741,6 +741,189 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
         {
             throw Invalid(name, "has the wrong type.");
         }
+    }
+
+    private void Positive(string name)
+    {
+        Kind(name, JsonValueKind.Number);
+        if (Get(name) is { } value && value.GetDouble() <= 0)
+        {
+            throw Invalid(name, "must be a positive number.");
+        }
+    }
+
+    // Stands in for the nested z.object schemas: it validates the fields and, like zod, drops unknown keys.
+    private KlingAIVideoModelOptions ParseNested()
+    {
+        var parsed = new JsonObject();
+        foreach (var property in Raw.EnumerateObject())
+        {
+            var value = property.Value;
+            parsed[property.Name] =
+                value.ValueKind == JsonValueKind.Null
+                    ? null
+                    : property.Name switch
+                    {
+                        "cameraControl" => ParseCameraControl(value),
+                        "multiPrompt" => ParseArray(value, property.Name, item =>
+                            ParseObject(
+                                item,
+                                property.Name,
+                                Required("index", JsonValueKind.Number),
+                                Required("prompt", JsonValueKind.String),
+                                Required("duration", JsonValueKind.String)
+                            )
+                        ),
+                        "elementList" => ParseArray(value, property.Name, item =>
+                            ParseObject(
+                                item,
+                                property.Name,
+                                Required("element_id", JsonValueKind.Number)
+                            )
+                        ),
+                        "voiceList" => ParseArray(value, property.Name, item =>
+                            ParseObject(
+                                item,
+                                property.Name,
+                                Required("voice_id", JsonValueKind.String)
+                            )
+                        ),
+                        "dynamicMasks" => ParseArray(value, property.Name, ParseDynamicMask),
+                        _ => JsonNode.Parse(value.GetRawText()),
+                    };
+        }
+
+        return new KlingAIVideoModelOptions(JsonSerializer.SerializeToElement(parsed));
+    }
+
+    private static JsonObject ParseCameraControl(JsonElement value)
+    {
+        const string Option = "cameraControl";
+        var camera = ParseObject(
+            value,
+            Option,
+            Required("type", JsonValueKind.String),
+            Optional("config", JsonValueKind.Object)
+        );
+        if (!s_cameraControlTypes.Contains((string?)camera["type"]))
+        {
+            throw Invalid(
+                Option,
+                "type must be one of " + string.Join(", ", s_cameraControlTypes) + "."
+            );
+        }
+
+        if (camera["config"] is not null)
+        {
+            camera["config"] = ParseObject(
+                value.GetProperty("config"),
+                Option,
+                Optional("horizontal", JsonValueKind.Number),
+                Optional("vertical", JsonValueKind.Number),
+                Optional("pan", JsonValueKind.Number),
+                Optional("tilt", JsonValueKind.Number),
+                Optional("roll", JsonValueKind.Number),
+                Optional("zoom", JsonValueKind.Number)
+            );
+        }
+
+        return camera;
+    }
+
+    private static JsonObject ParseDynamicMask(JsonElement value)
+    {
+        const string Option = "dynamicMasks";
+        var mask = ParseObject(
+            value,
+            Option,
+            Required("mask", JsonValueKind.String),
+            Required("trajectories", JsonValueKind.Array)
+        );
+        mask["trajectories"] = ParseArray(value.GetProperty("trajectories"), Option, point =>
+            ParseObject(
+                point,
+                Option,
+                Required("x", JsonValueKind.Number),
+                Required("y", JsonValueKind.Number)
+            )
+        );
+        return mask;
+    }
+
+    private static JsonArray ParseArray(
+        JsonElement value,
+        string option,
+        Func<JsonElement, JsonObject> parse
+    )
+    {
+        if (value.ValueKind != JsonValueKind.Array)
+        {
+            throw Invalid(option, "has the wrong type.");
+        }
+
+        var array = new JsonArray();
+        foreach (var item in value.EnumerateArray())
+        {
+            array.Add((JsonNode)parse(item));
+        }
+
+        return array;
+    }
+
+    private static (string Name, JsonValueKind Kind, bool IsRequired) Required(
+        string name,
+        JsonValueKind kind
+    )
+    {
+        return (name, kind, true);
+    }
+
+    private static (string Name, JsonValueKind Kind, bool IsRequired) Optional(
+        string name,
+        JsonValueKind kind
+    )
+    {
+        return (name, kind, false);
+    }
+
+    private static JsonObject ParseObject(
+        JsonElement value,
+        string option,
+        params (string Name, JsonValueKind Kind, bool IsRequired)[] fields
+    )
+    {
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            throw Invalid(option, "expected an object.");
+        }
+
+        var parsed = new JsonObject();
+        foreach (var (name, kind, isRequired) in fields)
+        {
+            var found = value.TryGetProperty(name, out var field);
+            if (!found || field.ValueKind == JsonValueKind.Null)
+            {
+                if (isRequired)
+                {
+                    throw Invalid(option, name + " is required.");
+                }
+
+                if (found)
+                {
+                    parsed[name] = null;
+                }
+            }
+            else if (field.ValueKind != kind)
+            {
+                throw Invalid(option, name + " has the wrong type.");
+            }
+            else
+            {
+                parsed[name] = JsonNode.Parse(field.GetRawText());
+            }
+        }
+
+        return parsed;
     }
 
     private void ValidateContents()
