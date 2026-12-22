@@ -142,6 +142,12 @@ internal abstract class SteeringRun
 {
     public abstract bool HasPendingMessages();
 
+    /// <summary>
+    /// Wakes a held tool wait as soon as a user message arrives, right away when one is already waiting. Returns a
+    /// function that stops watching.
+    /// </summary>
+    public abstract Action WatchMessage(Action onMessage);
+
     /// <summary>Moves the oldest queued message to the waiting messages for the next step. Returns <c>false</c> when no message is queued.</summary>
     public abstract bool PromoteQueuedMessage();
 
@@ -229,6 +235,7 @@ public static class Steering
         // It is dropped when the messages are taken at a step boundary, because they are then delivered without cancelling a model call.
         private bool _interruptRequested;
         private Action? _onInterrupt;
+        private Action? _onMessage;
 
         public Task<SteeringOutcome> SteerAsync(string message, SteerOptions? options = null) =>
             Add(ToUserMessage(message), options?.Id, options?.Interrupt == true, queue: false);
@@ -282,6 +289,7 @@ public static class Steering
 
             id ??= GenerateSteeringId();
             Action? onInterrupt = null;
+            Action? onMessage = null;
             Task<SteeringOutcome> result;
             lock (_gate)
             {
@@ -307,6 +315,7 @@ public static class Steering
                         TaskCreationOptions.RunContinuationsAsynchronously
                     );
                     (queue ? _queued : _pending).Add(new PendingSteer(id, message, completion));
+                    onMessage = queue ? null : _onMessage;
                     outcome = completion.Task;
                 }
 
@@ -319,7 +328,8 @@ public static class Steering
                 result = outcome;
             }
 
-            // The watcher runs outside the lock, so it can call back into the steering object.
+            // The watchers run outside the lock, so they can call back into the steering object.
+            onMessage?.Invoke();
             onInterrupt?.Invoke();
             return result;
         }
@@ -377,6 +387,34 @@ public static class Steering
                     owner._interruptRequested = false;
                     return owner._taken.ConvertAll(taken => taken.Message);
                 }
+            }
+
+            public override Action WatchMessage(Action onMessage)
+            {
+                lock (owner._gate)
+                {
+                    if (owner._state != RunState.Running)
+                    {
+                        return static () => { };
+                    }
+
+                    owner._onMessage = onMessage;
+                    if (owner._pending.Count > 0)
+                    {
+                        onMessage();
+                    }
+                }
+
+                return () =>
+                {
+                    lock (owner._gate)
+                    {
+                        if (owner._onMessage == onMessage)
+                        {
+                            owner._onMessage = null;
+                        }
+                    }
+                };
             }
 
             public override Action WatchInterrupt(Action onInterrupt)
@@ -464,6 +502,7 @@ public static class Steering
                     owner._state = RunState.Ended;
                     owner._interruptRequested = false;
                     owner._onInterrupt = null;
+                    owner._onMessage = null;
                 }
 
                 foreach (var steer in notDelivered)

@@ -113,7 +113,47 @@ var result = await Ai.GenerateTextAsync(
 - A model without async tools, such as Claude Opus 4.7, throws `UnsupportedFunctionalityException` before the request is sent. `Tools.Async` of the model capabilities tells you which models support them.
 - The wait tool cannot be added by value in a mid-conversation tool change. The change is ignored with a warning.
 
-This is the protocol layer for a loop you write yourself. `GenerateTextAsync` and `StreamText` do not yet run client tools in the background.
+The example above is for a loop you write yourself.
+
+### Background tools in `GenerateTextAsync`
+
+`GenerateTextAsync` and `Agent.GenerateAsync` run a client tool in the background when the tool sets `Async` in its Anthropic provider options and the wait tool is in `Tools`. Claude can take more steps while the tool runs.
+
+```cs
+var runTests = new Tool(
+    "run_tests",
+    "Run the tests of a package",
+    JsonDocument.Parse("""{"type":"object","properties":{"package":{"type":"string"}}}""").RootElement,
+    execute: async (input, cancellationToken) =>
+    {
+        await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
+        return "\"227 passed, 1 failed (test_login)\"";
+    }
+)
+{
+    ProviderOptions = new AnthropicToolOptions { Async = true },
+};
+
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = AnthropicProvider.Create().LanguageModel("claude-opus-5-5"),
+        Tools = [runTests, AnthropicTools.Wait20261101(maxWaitSeconds: 30)],
+        Prompt = "Run the api tests and report the failures.",
+        StopWhen = StopWhen.IsStepCount(8),
+    }
+);
+```
+
+- While a call runs, the model receives a result with the status `Running`. The final result arrives in a later step under the same tool call id, when the model calls `wait` or ends its turn.
+- A wait is held until a result arrives, the timeout of the model or `maxWaitSeconds` passes, or a steering message is sent with `SteerAsync`.
+- The loop does not leave a call behind. At the last step of `StopWhen.IsStepCount`, before a tool approval, and before a tool without `Execute`, it waits for the running calls first. A custom `StopCondition` cannot announce its last step, so a call that still runs when it stops the loop is cancelled and its result is lost.
+- Running calls keep their `ToolCallConcurrency` slot. They are cancelled when the call is cancelled or ends.
+- The wait tool stays active when `ActiveTools` of a later step leaves it out, so results can still be collected. An empty list sends the tool choice `none`.
+- A request with an async tool and no wait tool throws `InvalidArgumentException`.
+- `StreamText` does not yet run client tools in the background.
+
+`AnthropicToolOptions` also types `DeferLoading`, `AllowedCallers` and `EagerInputStreaming`.
 
 ## Typed provider options
 

@@ -298,23 +298,40 @@ public static class AnthropicToolPreparer
             case "tool":
                 if (rejectsForcedToolUse)
                 {
-                    warnings.Add(
-                        new AnthropicWarning(
-                            "unsupported",
-                            "toolChoice",
-                            "toolChoice 'tool' is not supported with this model or thinking configuration. Only the '"
-                                + toolName
-                                + "' tool is sent with 'auto' tool choice. Instruct the model to use the tool in the prompt and verify that a tool call was made."
-                        )
-                    );
+                    // The wait tool is part of the async protocol, even when the model
+                    // cannot be forced to call the selected function.
                     var filtered = declared == null ? null : new JsonArray();
                     foreach (var item in declared ?? new JsonArray())
                     {
-                        if (item is JsonObject obj && obj["name"]?.GetValue<string>() == toolName)
+                        if (
+                            item is JsonObject obj
+                            && (
+                                obj["name"]?.GetValue<string>() == toolName
+                                || obj["type"]?.GetValue<string>() == "wait_20261101"
+                            )
+                        )
                         {
                             filtered!.Add(obj.DeepClone());
                         }
                     }
+
+                    warnings.Add(
+                        new AnthropicWarning(
+                            "unsupported",
+                            "toolChoice",
+                            "toolChoice 'tool' is not supported with this model or thinking configuration. "
+                                + (
+                                    filtered?.Count > 1
+                                        ? "The '"
+                                            + toolName
+                                            + "' and wait tools are sent with 'auto' tool choice. "
+                                        : "Only the '"
+                                            + toolName
+                                            + "' tool is sent with 'auto' tool choice. "
+                                )
+                                + "Instruct the model to use the tool in the prompt and verify that a tool call was made."
+                        )
+                    );
 
                     return new AnthropicPreparedTools(
                         filtered,

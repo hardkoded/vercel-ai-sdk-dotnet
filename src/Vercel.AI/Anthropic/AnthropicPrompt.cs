@@ -139,6 +139,7 @@ public static class AnthropicPrompt
         var messages = new JsonArray();
         var emittedInlineDefinitions = new List<JsonObject>();
         var lastUserMessageIndex = -1;
+        var runningResults = new Dictionary<string, int>(StringComparer.Ordinal);
 
         for (var i = 0; i < blocks.Count; i++)
         {
@@ -162,25 +163,39 @@ public static class AnthropicPrompt
             }
             else if (block.Role == "user")
             {
-                if (block.Messages.Any(HasUserContent))
+                // Streaming may leave an empty assistant block that is omitted from
+                // the wire. Keep adjacent results in the same outgoing user message.
+                var append =
+                    messages.Count > 0
+                    && messages[messages.Count - 1]?["role"]?.GetValue<string>() == "user"
+                    && runningResults.Count > 0;
+                if (!append)
                 {
-                    lastUserMessageIndex = messages.Count;
+                    runningResults.Clear();
                 }
 
-                messages.Add(
-                    new JsonObject
-                    {
-                        ["role"] = "user",
-                        ["content"] = ConvertUser(
-                            block,
-                            warnings,
-                            betas,
-                            validator,
-                            convertMediaPart,
-                            toolsets
-                        ),
-                    }
+                if (block.Messages.Any(HasUserContent))
+                {
+                    lastUserMessageIndex = append ? messages.Count - 1 : messages.Count;
+                }
+
+                var content = append
+                    ? (JsonArray)messages[messages.Count - 1]!["content"]!
+                    : new JsonArray();
+                ConvertUser(
+                    block,
+                    content,
+                    runningResults,
+                    warnings,
+                    betas,
+                    validator,
+                    convertMediaPart,
+                    toolsets
                 );
+                if (!append)
+                {
+                    messages.Add(new JsonObject { ["role"] = "user", ["content"] = content });
+                }
             }
             else
             {
@@ -674,8 +689,10 @@ public static class AnthropicPrompt
             && !inlineOptions;
     }
 
-    private static JsonArray ConvertUser(
+    private static void ConvertUser(
         PromptBlock block,
+        JsonArray content,
+        Dictionary<string, int> runningResults,
         List<AnthropicWarning> warnings,
         List<string> betas,
         AnthropicCacheControlValidator validator,
@@ -683,13 +700,20 @@ public static class AnthropicPrompt
         IReadOnlyDictionary<string, string> toolsets
     )
     {
-        var content = new JsonArray();
         foreach (var message in block.Messages)
         {
             var role = AnthropicJson.String(message, "role") ?? "user";
             if (role == "tool")
             {
-                AppendToolResults(message, content, warnings, betas, validator, toolsets);
+                AppendToolResults(
+                    message,
+                    content,
+                    runningResults,
+                    warnings,
+                    betas,
+                    validator,
+                    toolsets
+                );
                 continue;
             }
 
@@ -734,13 +758,12 @@ public static class AnthropicPrompt
                 }
             }
         }
-
-        return content;
     }
 
     private static void AppendToolResults(
         JsonElement message,
         JsonArray content,
+        Dictionary<string, int> runningResults,
         List<AnthropicWarning> warnings,
         List<string> betas,
         AnthropicCacheControlValidator validator,
@@ -805,13 +828,15 @@ public static class AnthropicPrompt
                 result["toolset_name"] = resultToolset;
             }
 
+            string? status = null;
             if (part.TryGetProperty("output", out var body))
             {
                 var outputType = AnthropicJson.String(body, "type");
                 var isError = outputType == "error-json" || outputType == "error-text";
 
                 // The API rejects status and is_error together, even is_error: false.
-                if (ToolResultStatus(part) is { } status)
+                status = ToolResultStatus(part);
+                if (status != null)
                 {
                     result["status"] = isError ? "failed" : status;
                 }
@@ -847,7 +872,33 @@ public static class AnthropicPrompt
             }
 
             AnthropicJson.Set(result, "cache_control", cache);
-            content.Add(result);
+
+            // An empty assistant turn is omitted from history. When that
+            // merges two results, replace the acknowledgement in place.
+            var toolCallId = AnthropicJson.String(part, "toolCallId") ?? string.Empty;
+            var replaces = runningResults.TryGetValue(toolCallId, out var position);
+            if (!replaces)
+            {
+                position = content.Count;
+            }
+
+            if (status == "running")
+            {
+                runningResults[toolCallId] = position;
+            }
+            else
+            {
+                runningResults.Remove(toolCallId);
+            }
+
+            if (replaces)
+            {
+                content[position] = result;
+            }
+            else
+            {
+                content.Add(result);
+            }
         }
     }
 

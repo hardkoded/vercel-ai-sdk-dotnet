@@ -189,6 +189,9 @@ public sealed class Tool
     /// </summary>
     public bool DeferLoading { get; set; }
 
+    // Set on a wait tool. Maps to the `EXPERIMENTAL_ASYNC_TOOL_EXECUTION` symbol property of a wait tool.
+    internal ProviderUtils.IAsyncToolExecutionProtocol? AsyncToolExecution { get; set; }
+
     // Set on a search tool. Maps to the `toolSearchSymbol` properties of `toolSearch`.
     internal Operations.ToolSearchMarker? ToolSearchMarker { get; set; }
 
@@ -603,6 +606,9 @@ public abstract class StopCondition
 {
     /// <summary>Returns true when the loop should stop after <paramref name="steps"/>.</summary>
     public abstract bool ShouldStop(IReadOnlyList<StepResult> steps);
+
+    // Only the built-in count conditions have a predictable last step. Maps to `withStepLimit`.
+    internal virtual int? StepLimit => null;
 }
 
 /// <summary>Stop-condition factories. Maps to <c>isStepCount</c>, <c>hasToolCall</c>, and <c>isLoopFinished</c>.</summary>
@@ -639,6 +645,10 @@ public static class StopWhen
     {
         return new LoopFinishedCondition();
     }
+
+    // Maps to `isLastStep`. It never calls a user's condition before the step and its callbacks have completed.
+    internal static bool IsLastStep(StopCondition condition, int stepNumber) =>
+        condition.StepLimit == stepNumber + 1;
 
     /// <summary>Returns true when any stop condition returns true. Maps to <c>isStopConditionMet</c>.</summary>
     public static async Task<bool> IsStopConditionMet(
@@ -683,6 +693,8 @@ public static class StopWhen
             _count = count;
         }
 
+        internal override int? StepLimit => _count;
+
         public override bool ShouldStop(IReadOnlyList<StepResult> steps)
         {
             return steps.Count == _count;
@@ -697,6 +709,8 @@ public static class StopWhen
         {
             _stepCount = stepCount;
         }
+
+        internal override int? StepLimit => _stepCount;
 
         public override bool ShouldStop(IReadOnlyList<StepResult> steps)
         {

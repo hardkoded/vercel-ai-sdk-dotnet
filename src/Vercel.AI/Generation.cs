@@ -168,16 +168,58 @@ internal static class Generation
 
     private static GenerateTextOptions WithActiveTools(
         GenerateTextOptions options,
-        PrepareStepUpdate? update
+        PrepareStepUpdate? update,
+        IReadOnlyList<Tool>? historyTools = null
     )
     {
-        if (update?.ActiveTools == null)
+        var activeTools = update?.ActiveTools ?? options.ActiveTools;
+        if (activeTools != null && historyTools != null)
+        {
+            activeTools = ActiveToolFilter.FilterActiveTools(
+                options.Tools,
+                activeTools,
+                historyTools
+            );
+        }
+
+        if (ReferenceEquals(activeTools, options.ActiveTools))
         {
             return options;
         }
 
         var stepOptions = options.ShallowCopy();
-        stepOptions.ActiveTools = update.ActiveTools;
+        stepOptions.ActiveTools = activeTools;
+        return stepOptions;
+    }
+
+    // Maps to `{ ...historyTools, ...stepModelTools }`: the model also sees the declarations that the history needs.
+    private static GenerateTextOptions WithHistoryTools(
+        GenerateTextOptions options,
+        IReadOnlyList<Tool>? historyTools
+    )
+    {
+        if (historyTools == null)
+        {
+            return options;
+        }
+
+        var tools = historyTools.ToList();
+        foreach (var tool in ActiveTools(options) ?? [])
+        {
+            var index = tools.FindIndex(known => known.Name == tool.Name);
+            if (index < 0)
+            {
+                tools.Add(tool);
+            }
+            else
+            {
+                tools[index] = tool;
+            }
+        }
+
+        var stepOptions = options.ShallowCopy();
+        stepOptions.Tools = tools;
+        stepOptions.ActiveTools = null;
         return stepOptions;
     }
 
@@ -236,10 +278,11 @@ internal static class Generation
     // Maps to `stepSandbox = prepareStepResult?.experimental_sandbox ?? sandbox`. The sandbox from prepareStep applies to tool execution in this step only.
     private static GenerateTextOptions StepOptions(
         GenerateTextOptions options,
-        PrepareStepUpdate? update
+        PrepareStepUpdate? update,
+        IReadOnlyList<Tool>? historyTools = null
     )
     {
-        options = WithActiveTools(options, update);
+        options = WithActiveTools(options, update, historyTools);
         if (update?.ExperimentalSandbox == null)
         {
             return options;
@@ -318,7 +361,8 @@ internal static class Generation
         SteeringRun? steeringRun,
         Dictionary<string, string> pendingDeferredToolCalls,
         ref SteeringNotDeliveredReason endReason,
-        ref StoppedBy stoppedBy
+        ref StoppedBy stoppedBy,
+        IReadOnlyList<ToolModelMessage>? runningToolResults = null
     )
     {
         if (step.FinishReason == FinishReason.Interrupted)
@@ -331,7 +375,7 @@ internal static class Generation
             // Continue only after all client tool calls have been executed or denied:
             if (
                 !ToolExecution.IsToolExecutionAllowedFinishReason(step.FinishReason)
-                || HasUnsettledToolCall(step)
+                || HasUnansweredToolCalls(step, runningToolResults)
             )
             {
                 endReason = SteeringNotDeliveredReason.WaitingForToolResults;
@@ -339,7 +383,11 @@ internal static class Generation
                 return false;
             }
         }
-        else if (pendingDeferredToolCalls.Count == 0)
+        // A late result of an earlier step also continues the loop.
+        else if (
+            pendingDeferredToolCalls.Count == 0
+            && !step.ToolResults.Any(result => !result.ProviderExecuted)
+        )
         {
             // queued messages wait for a task that was not cut off:
             var isTruncated =
@@ -427,6 +475,7 @@ internal static class Generation
         TaskCompletionSource<object?>? generateTextSpan = null;
         TaskCompletionSource<object?>? stepSpan = null;
         string? failedCallId = null;
+        AsyncToolExecution? asyncTools = null;
         try
         {
             var resolvedMaxRetries = Vercel.AI.Operations.OperationRetry.ResolveMaxRetries(
@@ -522,6 +571,7 @@ internal static class Generation
                 .ConfigureAwait(false);
             var steps = new List<StepResult>();
             var stop = options.StopWhen ?? StopWhen.IsStepCount(1);
+            asyncTools = new AsyncToolExecution(steeringRun);
             var current = model;
             // why waiting steering messages are not delivered when the loop ends:
             var pendingDeferredToolCalls = new Dictionary<string, string>();
@@ -605,10 +655,13 @@ internal static class Generation
 
                 // The model gets a snapshot, because the step appends its own response to `messages` afterwards.
                 // activeTools from prepareStep applies to this step only. Maps to `activeTools: prepareStepResult?.activeTools ?? activeTools`.
-                var stepActiveOptions = WithActiveTools(options, update);
+                var active = update?.ActiveTools ?? options.ActiveTools;
+                // Keep declarations needed for history without enabling new calls.
+                var historyTools = active != null ? asyncTools.HistoryTools : null;
+                var stepActiveOptions = WithActiveTools(options, update, historyTools);
                 // Maps to prepareToolsForToolCallers: the model sees the model tools, and the step executes the execution tools.
                 var toolCallerTools = PrepareToolCallerTools(
-                    StepOptions(options, update),
+                    StepOptions(options, update, historyTools),
                     resolvedToolCallers,
                     prepareToolSearch
                 );
@@ -619,7 +672,10 @@ internal static class Generation
                 // Maps to `messagesForNextStep = [...stepMessages, ...stepResponseMessages]`: the catalog messages stay in the conversation.
                 var toolCallerAdditions = stepPromptMessages.Skip(messages.Count).ToArray();
                 var callOptions = CallOptions(
-                    toolCallerTools?.ModelOptions ?? stepActiveOptions,
+                    WithHistoryTools(
+                        toolCallerTools?.ModelOptions ?? stepActiveOptions,
+                        historyTools
+                    ),
                     stepPromptMessages,
                     update?.ToolOrder
                 );
@@ -628,6 +684,11 @@ internal static class Generation
                 if (update?.ToolChoice != null)
                 {
                     callOptions.ToolChoice = update.ToolChoice;
+                }
+
+                if (historyTools != null && active!.Count == 0)
+                {
+                    callOptions.ToolChoice = ToolChoice.None;
                 }
 
                 callOptions.ProviderOptions = MergeProviderOptions(
@@ -798,7 +859,7 @@ internal static class Generation
                 // Maps to `parseToolCall({ tools: stepModelTools })`: the model can only call the tools it was shown.
                 var generated = await ParseToolCallsAsync(
                         modelResponse,
-                        toolCallerTools?.ModelOptions ?? options,
+                        toolCallerTools?.ModelOptions ?? stepActiveOptions,
                         messages,
                         instructions,
                         instructionCount,
@@ -848,9 +909,11 @@ internal static class Generation
 
                 EnforceToolChoice(callOptions.ToolChoice, generated, current);
                 messages.AddRange(toolCallerAdditions);
+                var runningToolResults = new List<ToolModelMessage>();
                 var step = await FinishStepAsync(
                         generated,
-                        toolCallerTools?.ExecutionOptions ?? StepOptions(options, update),
+                        toolCallerTools?.ExecutionOptions
+                            ?? StepOptions(options, update, historyTools),
                         messages,
                         instructionCount,
                         responseMessages,
@@ -869,7 +932,13 @@ internal static class Generation
                         include.ResponseBody ? ParseResponseBody(generated.RawResponse) : null,
                         steeringMessages: deliveredSteeringMessages,
                         callId: callId,
-                        stepNumber: steps.Count
+                        stepNumber: steps.Count,
+                        asyncStep: new AsyncStep(
+                            asyncTools,
+                            StopWhen.IsLastStep(stop, steps.Count),
+                            callOptions.ToolChoice?.Type == "none",
+                            runningToolResults
+                        )
                     )
                     .ConfigureAwait(false);
                 steps.Add(step);
@@ -903,7 +972,8 @@ internal static class Generation
                         steeringRun,
                         pendingDeferredToolCalls,
                         ref steeringEndReason,
-                        ref stoppedBy
+                        ref stoppedBy,
+                        runningToolResults
                     )
                 )
                 {
@@ -1039,6 +1109,10 @@ internal static class Generation
             }
 
             throw;
+        }
+        finally
+        {
+            asyncTools?.Stop();
         }
     }
 
@@ -3221,7 +3295,8 @@ internal static class Generation
         Action<ExecutedTool>? onPreliminaryToolResult = null,
         string? callId = null,
         int stepNumber = 0,
-        bool resolveFiles = true
+        bool resolveFiles = true,
+        AsyncStep? asyncStep = null
     )
     {
         var toolExecutionMs = new Dictionary<string, double>(StringComparer.Ordinal);
@@ -3327,18 +3402,10 @@ internal static class Generation
                 }
 
                 // A streamed step ran its tools when the model call ended.
-                if (streamed != null)
-                {
-                    continue;
-                }
-
-                var tool = FindTool(options, call.ToolName);
-
-                // A tool without execute is for the caller to run: the step has the call and no result.
                 if (
-                    call.ProviderExecuted
+                    streamed != null
+                    || call.ProviderExecuted
                     || blockedToolCallIds.Contains(call.ToolCallId)
-                    || (tool != null && !HasExecutor(tool))
                 )
                 {
                     continue;
@@ -3347,45 +3414,46 @@ internal static class Generation
                 callsToExecute.Add(call);
             }
 
-            var executions = await ToolCallConcurrencyScheduler
-                .MapWithConcurrency(
+            // Disable new calls without skipping collection of earlier results.
+            var executionTools =
+                asyncStep == null ? options.Tools
+                : asyncStep.ToolChoiceNone ? []
+                : ActiveTools(options);
+            var inputMessages = stepInputMessages.Skip(instructionCount).ToArray();
+            var (running, executions) = await ToolsExecution
+                .ExecuteTools(
                     callsToExecute,
+                    toolCalls,
+                    executionTools,
+                    asyncStep?.AsyncTools,
+                    generated.RawFinishReason,
+                    asyncStep?.LastStep ?? false,
                     ToolCallConcurrencyScheduler.PrepareToolCallConcurrency(
                         options.ToolCallConcurrency
                     ),
-                    async (call, _) =>
-                    {
-                        var result = await ToolCallExecution
-                            .ExecuteToolCall(
-                                call,
-                                options.Tools,
-                                options.ToolsContext,
-                                toolCallsCallId,
-                                stepInputMessages.Skip(instructionCount).ToArray(),
-                                cancellationToken,
-                                timing.Now,
-                                options.Timeout,
-                                options.ExperimentalSandbox,
-                                onPreliminaryToolResult,
-                                ToolExecutionCallbacks.Start(options),
-                                ToolExecutionCallbacks.End(options),
-                                ToolExecutionCallbacks.ExecuteInTelemetryContext(
-                                    options,
-                                    cancellationToken
-                                ),
-                                ToolExecutionCallbacks.RunInTracingChannelSpan(options)
-                            )
-                            .ConfigureAwait(false);
-                        return result;
-                    },
+                    (call, tools, abortSignal, background) =>
+                        ToolCallExecution.ExecuteToolCall(
+                            call,
+                            tools,
+                            options.ToolsContext,
+                            toolCallsCallId,
+                            inputMessages,
+                            abortSignal,
+                            timing.Now,
+                            options.Timeout,
+                            options.ExperimentalSandbox,
+                            // A background call outlives this step's stream.
+                            background ? null : onPreliminaryToolResult,
+                            ToolExecutionCallbacks.Start(options),
+                            ToolExecutionCallbacks.End(options),
+                            ToolExecutionCallbacks.ExecuteInTelemetryContext(options, abortSignal),
+                            ToolExecutionCallbacks.RunInTracingChannelSpan(options)
+                        ),
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            foreach (
-                var (executed, elapsedMs) in executions
-                    .Where(result => result != null)
-                    .Select(result => result!.Value)
-            )
+            asyncStep?.RunningToolResults.AddRange(running);
+            foreach (var (executed, elapsedMs) in executions)
             {
                 toolExecutionMs[executed.ToolCallId] = elapsedMs;
 
@@ -3446,7 +3514,11 @@ internal static class Generation
 
         // The assistant message and the tool message are built from the content, as upstream does.
         var stepResponseStart = responseMessages.Count;
-        var stepMessages = ToResponseMessages.Convert(content, options.Tools);
+        var stepMessages = ToResponseMessages.Convert(
+            content,
+            options.Tools,
+            asyncStep?.RunningToolResults
+        );
         if (!ToolExecution.IsToolExecutionAllowedFinishReason(generated.FinishReason))
         {
             // The results are dropped, but the approval responses stay.
@@ -3536,6 +3608,14 @@ internal static class Generation
                 : null,
         };
     }
+
+    // The async tool state of one step of generateText. StreamText does not run tools in the background.
+    private sealed record AsyncStep(
+        AsyncToolExecution AsyncTools,
+        bool LastStep,
+        bool ToolChoiceNone,
+        List<ToolModelMessage> RunningToolResults
+    );
 
     // Parses the tool calls of a model response with the call's tools, repair function, and input refinements. A call that
     // cannot be parsed stays in the content, flagged invalid, so the model can see its error.
@@ -4598,51 +4678,20 @@ internal static class Generation
         tool != null
         && (tool.Execute != null || tool.ExecuteWithOptions != null || tool.ExecuteStream != null);
 
-    // A call is settled when the step answers it: with a tool result, or with an automatic denial. Like upstream, the loop goes on
-    // only when every client call is settled.
-    private static bool HasUnsettledToolCall(StepResult step)
-    {
-        foreach (var call in step.ToolCalls)
-        {
-            if (call.ProviderExecuted || call.Invalid)
-            {
-                continue;
-            }
-
-            var settled = false;
-            foreach (var result in step.ToolResults)
-            {
-                if (string.Equals(result.ToolCallId, call.ToolCallId, StringComparison.Ordinal))
-                {
-                    settled = true;
-                    break;
-                }
-            }
-
-            foreach (var part in step.Content)
-            {
-                if (
-                    part is GeneratedToolApprovalResponse { Approved: false } response
-                    && string.Equals(
-                        response.ToolCall.ToolCallId,
-                        call.ToolCallId,
-                        StringComparison.Ordinal
-                    )
-                )
-                {
-                    settled = true;
-                    break;
-                }
-            }
-
-            if (!settled)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    // Invalid and provider-executed calls need no answer from the client.
+    private static bool HasUnansweredToolCalls(
+        StepResult step,
+        IReadOnlyList<ToolModelMessage>? runningToolResults
+    ) =>
+        ToolsExecution.HasUnansweredToolCalls(
+            step.ToolCalls.Where(call => !call.ProviderExecuted && !call.Invalid)
+                .Select(call => call.ToolCallId),
+            step.ToolResults.Select(result => result.ToolCallId),
+            (runningToolResults ?? []).Select(result => result.ToolCallId),
+            step.Content.OfType<GeneratedToolApprovalResponse>()
+                .Where(response => !response.Approved)
+                .Select(response => response.ToolCall.ToolCallId)
+        );
 
     // The model-facing result of a tool's toModelOutput. Only text and error-text results travel as plain text.
     internal static string? ModelOutputText(ToolModelOutput? output)

@@ -710,6 +710,7 @@ public static class AnthropicMessagesRequest
                     && (
                         !(jsonChoice is ToolChoice.NamedChoice selected)
                         || tool.Name == selected.ToolName
+                        || (tool.Type == "provider" && tool.Id == "anthropic.wait_20261101")
                     )
                 )
                 .ToList();
@@ -747,6 +748,7 @@ public static class AnthropicMessagesRequest
         warnings.AddRange(preparedTools.Warnings);
         betas.AddRange(preparedTools.Betas);
         EnsureWaitToolSupport(modelId, preparedTools.Tools, converted.Messages, continuesThread);
+        EnsureAsyncToolsHaveWait(tools, preparedTools.Tools);
         EnsureInlineToolsRespectChoice(
             options.ToolChoice,
             usesJsonTool,
@@ -1133,6 +1135,39 @@ public static class AnthropicMessagesRequest
                 "tools",
                 null,
                 "Running tool results require anthropic.tools.wait_20261101() in tools."
+            );
+        }
+    }
+
+    // Only functions sent to Claude require the wait tool.
+    private static void EnsureAsyncToolsHaveWait(
+        IReadOnlyList<AnthropicToolDefinition> tools,
+        JsonArray? preparedTools
+    )
+    {
+        if (
+            preparedTools?.Any(tool => tool?["type"]?.GetValue<string>() == "wait_20261101") == true
+        )
+        {
+            return;
+        }
+
+        if (
+            tools.Any(tool =>
+                tool.Type == "function"
+                && AnthropicJson.Anthropic(tool.ProviderOptionsElement) is { } options
+                && AnthropicJson.Bool(options, "async") == true
+                && preparedTools?.Any(prepared =>
+                    prepared?["input_schema"] != null
+                    && prepared["name"]?.GetValue<string>() == tool.Name
+                ) == true
+            )
+        )
+        {
+            throw new InvalidArgumentException(
+                "tools",
+                null,
+                "Async tools require anthropic.tools.wait_20261101() in tools."
             );
         }
     }
