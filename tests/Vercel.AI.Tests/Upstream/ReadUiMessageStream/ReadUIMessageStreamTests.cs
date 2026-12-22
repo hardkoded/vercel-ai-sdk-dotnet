@@ -18,6 +18,117 @@ public sealed class ReadUIMessageStreamTests
         "packages/ai/src/ui-message-stream/read-ui-message-stream.test.ts::readUIMessageStream::";
 
     [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [UpstreamTest(
+        Prefix + "replays a late result after persistence (finish: $finish, error: $error)",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "fdcbe051b557020224d5253b542e9e474892b37f"
+    )]
+    public async Task Replays_a_late_result_after_persistence(bool finish, bool error)
+    {
+        const string Running =
+            """{"type":"tool-result","toolName":"build","toolCallId":"a","output":{"type":"text","value":"Building"},"providerOptions":{"test":{"status":"running"}}}""";
+        var chunks = new List<string>
+        {
+            """{"type":"start","messageId":"msg"}""",
+            """{"type":"start-step"}""",
+            """{"type":"tool-input-available","toolName":"build","toolCallId":"a","input":{}}""",
+            "{\"type\":\"finish-step\",\"runningToolResults\":[" + Running + "]}",
+            """{"type":"start-step"}""",
+            """{"type":"text-start","id":"b"}""",
+            """{"type":"text-delta","id":"b","delta":"Working"}""",
+            """{"type":"text-end","id":"b"}""",
+            error
+                ? """{"type":"tool-output-error","toolCallId":"a","errorText":"Failed"}"""
+                : """{"type":"tool-output-available","toolCallId":"a","output":"Done"}""",
+        };
+        if (finish)
+        {
+            chunks.Add("""{"type":"finish-step","lateToolCallIds":["a"]}""");
+        }
+
+        var messages = await Read(
+            new ReadUIMessageStreamOptions(CreateUIMessageStream([.. chunks]))
+        );
+        var saved = await Ai.ValidateUIMessagesAsync(
+            new ValidateUIMessagesOptions { Messages = [messages[messages.Count - 1]] }
+        );
+        var result = Ai.ConvertToModelMessages(saved);
+
+        Assert.Collection(
+            result,
+            message =>
+            {
+                var call = Assert.IsType<AssistantToolCallPart>(
+                    Assert.Single(Assert.IsType<AssistantModelMessage>(message).Parts)
+                );
+                Assert.Equal("a", call.ToolCall.ToolCallId);
+            },
+            message =>
+            {
+                var tool = Assert.IsType<ToolModelMessage>(message);
+                Assert.Equal("a", tool.ToolCallId);
+                Assert.Equal("build", tool.ToolName);
+                Assert.Equal("text", tool.OutputType);
+                Assert.Equal("Building", tool.OutputJson);
+                Assert.Equal(
+                    "running",
+                    tool.ProviderOptions!["test"].GetProperty("status").GetString()
+                );
+            },
+            message =>
+            {
+                var text = Assert.IsType<AssistantTextPart>(
+                    Assert.Single(Assert.IsType<AssistantModelMessage>(message).Parts)
+                );
+                Assert.Equal("Working", text.Text);
+            },
+            message =>
+            {
+                var tool = Assert.IsType<ToolModelMessage>(message);
+                Assert.Equal("a", tool.ToolCallId);
+                Assert.Equal(error ? "Failed" : "Done", tool.OutputJson);
+            }
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "keeps running results with their calls when merged steps overlap",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "fdcbe051b557020224d5253b542e9e474892b37f"
+    )]
+    public async Task Keeps_running_results_with_their_calls_when_merged_steps_overlap()
+    {
+        const string Running =
+            """{"type":"tool-result","toolName":"build","toolCallId":"a","output":{"type":"text","value":"Building"}}""";
+
+        var messages = await Read(
+            new ReadUIMessageStreamOptions(
+                CreateUIMessageStream(
+                    """{"type":"start-step"}""",
+                    """{"type":"tool-input-available","toolName":"build","toolCallId":"a","input":{}}""",
+                    """{"type":"start-step"}""",
+                    "{\"type\":\"finish-step\",\"runningToolResults\":[" + Running + "]}"
+                )
+            )
+        );
+
+        var step = Assert.IsType<StepStartUIPart>(messages[messages.Count - 1].Parts[0]);
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    "{\"type\":\"step-start\",\"runningToolResults\":[" + Running + "]}"
+                ),
+                UIMessageJson.ToJson(messages[messages.Count - 1])["parts"]![0]
+            )
+        );
+        Assert.Null(step.LateToolCallIds);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     [UpstreamTest(

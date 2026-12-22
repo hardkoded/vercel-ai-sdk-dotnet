@@ -1,6 +1,7 @@
 <Solution>
     <Folder Name="/examples/">
         <Project Path="examples/Agent/Agent.csproj" />
+        <Project Path="examples/AgentAnthropicAsyncToolCalling/AgentAnthropicAsyncToolCalling.csproj" />
         <Project Path="examples/AgentAnthropicCompaction/AgentAnthropicCompaction.csproj" />
         <Project Path="examples/AgentAnthropicCompactionMapToolResults/AgentAnthropicCompactionMapToolResults.csproj" />
         <Project Path="examples/AgentAnthropicCompactionSplitMessages/AgentAnthropicCompactionSplitMessages.csproj" />
@@ -9,6 +10,7 @@
         <Project Path="examples/AgentAnthropicCompactionTokenUsageCacheHit/AgentAnthropicCompactionTokenUsageCacheHit.csproj" />
         <Project Path="examples/AgentAnthropicCompactionValidateMessages/AgentAnthropicCompactionValidateMessages.csproj" />
         <Project Path="examples/GenerateImageGoogleGeminiNanoBanana3/GenerateImageGoogleGeminiNanoBanana3.csproj" />
+        <Project Path="examples/GenerateTextAnthropicAsyncToolCalling/GenerateTextAnthropicAsyncToolCalling.csproj" />
         <Project Path="examples/GenerateTextAnthropicClaudeOpus56/GenerateTextAnthropicClaudeOpus56.csproj" />
         <Project Path="examples/GenerateTextCohereCitationOptions/GenerateTextCohereCitationOptions.csproj" />
         <Project Path="examples/GenerateTextCohereCommandAPlus052026/GenerateTextCohereCommandAPlus052026.csproj" />
@@ -61,6 +63,7 @@
         <Project Path="examples/GatewayToolTakoSearchVariableCost/GatewayToolTakoSearchVariableCost.csproj" />
         <Project Path="examples/GenerateTextGatewayToolTakoContents/GenerateTextGatewayToolTakoContents.csproj" />
         <Project Path="examples/GenerateTextGatewayToolTakoContentsParams/GenerateTextGatewayToolTakoContentsParams.csproj" />
+        <Project Path="examples/StreamTextAnthropicAsyncToolCalling/StreamTextAnthropicAsyncToolCalling.csproj" />
         <Project Path="examples/StreamTextAnthropicClaude56ThinkingProgress/StreamTextAnthropicClaude56ThinkingProgress.csproj" />
         <Project Path="examples/StreamTextCohereCommandAPlus052026/StreamTextCohereCommandAPlus052026.csproj" />
         <Project Path="examples/StreamTextCohereLogprobs/StreamTextCohereLogprobs.csproj" />
@@ -201,6 +204,7 @@
         <Project Path="examples/TranscribeInworldProviderOptions/TranscribeInworldProviderOptions.csproj" />
         <Project Path="examples/Tools/Tools.csproj" />
         <Project Path="examples/UIMessageStream/UIMessageStream.csproj" />
+        <Project Path="examples/UIMessageStreamAnthropicAsyncToolCalling/UIMessageStreamAnthropicAsyncToolCalling.csproj" />
     </Folder>
     <Folder Name="/src/">
         <Project Path="src/Vercel.AI/Vercel.AI.csproj" />

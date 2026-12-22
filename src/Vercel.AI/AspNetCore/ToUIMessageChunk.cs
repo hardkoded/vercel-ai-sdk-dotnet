@@ -459,8 +459,14 @@ public static partial class UIMessageStreamConverter
                 return new JsonObject { ["type"] = "start-step" };
             case ResetStepPart:
                 return new JsonObject { ["type"] = "reset-step" };
-            case StepFinishPart:
-                return new JsonObject { ["type"] = "finish-step" };
+            case StepFinishPart stepFinish:
+                var finishStep = new JsonObject { ["type"] = "finish-step" };
+                UIMessageJson.AddAsyncToolStepFields(
+                    finishStep,
+                    stepFinish.RunningToolResults,
+                    stepFinish.LateToolCallIds
+                );
+                return finishStep;
             case StartPart:
                 if (!options.SendStart)
                 {

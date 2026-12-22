@@ -176,8 +176,9 @@ internal static class UIMessageJson
                 };
                 SetMetadata(json, "providerMetadata", reasoningFile.ProviderMetadata);
                 break;
-            case StepStartUIPart:
+            case StepStartUIPart step:
                 json = new JsonObject { ["type"] = "step-start" };
+                AddAsyncToolStepFields(json, step.RunningToolResults, step.LateToolCallIds);
                 break;
             case DataUIPart data:
                 json = new JsonObject { ["type"] = data.Type, ["data"] = ToNode(data.Data) };
@@ -338,7 +339,16 @@ internal static class UIMessageJson
                     ProviderMetadata = GetMetadata(json["providerMetadata"]),
                 };
             case "step-start":
-                return new StepStartUIPart();
+                return new StepStartUIPart
+                {
+                    RunningToolResults = (json["runningToolResults"] as JsonArray)
+                        ?.OfType<JsonObject>()
+                        .Select(RunningToolResultFromJson)
+                        .ToList(),
+                    LateToolCallIds = (json["lateToolCallIds"] as JsonArray)
+                        ?.Select(id => (string)id!)
+                        .ToList(),
+                };
             case "steering-message":
                 var steeringParts = new List<UIMessagePart>();
                 if (json["parts"] is JsonArray steeringArray)
@@ -420,6 +430,62 @@ internal static class UIMessageJson
             CallProviderMetadata = GetMetadata(json["callProviderMetadata"]),
             ResultProviderMetadata = GetMetadata(json["resultProviderMetadata"]),
             Approval = json["approval"] is JsonObject approval ? ApprovalFromJson(approval) : null,
+        };
+    }
+
+    /// <summary>Writes the async tool fields of a <c>step-start</c> part or a <c>finish-step</c> chunk.</summary>
+    internal static void AddAsyncToolStepFields(
+        JsonObject json,
+        IReadOnlyList<ToolModelMessage>? runningToolResults,
+        IReadOnlyList<string>? lateToolCallIds
+    )
+    {
+        if (runningToolResults != null)
+        {
+            var results = new JsonArray();
+            foreach (var result in runningToolResults.SelectMany(message => message.Results))
+            {
+                var node = new JsonObject
+                {
+                    ["type"] = "tool-result",
+                    ["toolCallId"] = result.ToolCallId,
+                    ["toolName"] = result.ToolName,
+                    ["output"] = new JsonObject
+                    {
+                        ["type"] = result.OutputType,
+                        ["value"] = result.OutputJson,
+                    },
+                };
+                SetMetadata(node, "providerOptions", result.ProviderOptions);
+                results.Add((JsonNode)node);
+            }
+
+            json["runningToolResults"] = results;
+        }
+
+        if (lateToolCallIds != null)
+        {
+            var ids = new JsonArray();
+            foreach (var id in lateToolCallIds)
+            {
+                ids.Add((JsonNode?)JsonValue.Create(id));
+            }
+
+            json["lateToolCallIds"] = ids;
+        }
+    }
+
+    private static ToolModelMessage RunningToolResultFromJson(JsonObject json)
+    {
+        return new ToolModelMessage(
+            (string?)json["toolCallId"] ?? string.Empty,
+            (string?)json["toolName"] ?? string.Empty,
+            (string?)json["output"]?["value"],
+            false,
+            "text"
+        )
+        {
+            ProviderOptions = GetMetadata(json["providerOptions"]),
         };
     }
 

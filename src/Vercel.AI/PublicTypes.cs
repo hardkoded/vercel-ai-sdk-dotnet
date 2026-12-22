@@ -3520,6 +3520,12 @@ public sealed class StepFinishPart : TextStreamPart
     /// </summary>
     public IReadOnlyList<ToolModelMessage>? RunningToolResults { get; init; }
 
+    /// <summary>
+    /// The ids of client tool calls from earlier steps whose results arrived in this step, or <see langword="null"/> when
+    /// there are none. Maps to <c>lateToolCallIds</c>.
+    /// </summary>
+    public IReadOnlyList<string>? LateToolCallIds { get; init; }
+
     /// <summary>Response metadata of the step: id, model id, timestamp, and headers. Maps to <c>response</c>.</summary>
     public LanguageModelResponseMetadata Response { get; }
 

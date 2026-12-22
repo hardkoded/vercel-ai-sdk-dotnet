@@ -18,6 +18,115 @@ public sealed class AssistantMessageTests : WarningsOff
     private const string Suite = Prefix + "convertToModelMessages > assistant message::";
 
     [UpstreamTest(
+        Suite
+            + "recovers an interrupted result alongside a recorded late result after continuation",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "fdcbe051b557020224d5253b542e9e474892b37f"
+    )]
+    [Fact]
+    public void Recovers_an_interrupted_result_alongside_a_recorded_late_result_after_continuation()
+    {
+        var result = Convert(
+            UIMessagesFromJson(
+                """
+                [{"role":"assistant","parts":[
+                  {"type":"step-start","runningToolResults":[
+                    {"type":"tool-result","toolCallId":"a","toolName":"build","output":{"type":"text","value":"running"}},
+                    {"type":"tool-result","toolCallId":"c","toolName":"build","output":{"type":"text","value":"running"}}]},
+                  {"type":"tool-build","toolCallId":"a","state":"output-available","input":{},"output":"done-a"},
+                  {"type":"tool-build","toolCallId":"c","state":"output-available","input":{},"output":"done-c"},
+                  {"type":"step-start"},
+                  {"type":"text","text":"Working"},
+                  {"type":"step-start","lateToolCallIds":["c"]},
+                  {"type":"text","text":"Resumed"}]}]
+                """
+            )
+        );
+
+        var content = Render(result).AsArray().Last()!;
+        Assert.Equal("tool", (string?)content["role"]);
+        Assert.Equal(
+            ["c:done-c", "a:done-a"],
+            content["content"]!
+                .AsArray()
+                .Select(part =>
+                    (string?)part!["toolCallId"] + ":" + (string?)part["output"]!["value"]
+                )
+        );
+    }
+
+    [UpstreamTest(
+        Suite + "replays $state in place of a final-step acknowledgement",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "fdcbe051b557020224d5253b542e9e474892b37f"
+    )]
+    [Theory]
+    [InlineData("output-available", "\"output\":\"done\"", "text", "done")]
+    [InlineData("output-error", "\"errorText\":\"failed\"", "error-text", "failed")]
+    public void Replays_state_in_place_of_a_final_step_acknowledgement(
+        string state,
+        string field,
+        string outputType,
+        string value
+    )
+    {
+        var result = Convert(
+            UIMessagesFromJson(
+                """
+                [{"role":"assistant","parts":[
+                  {"type":"step-start","runningToolResults":[
+                    {"type":"tool-result","toolName":"build","toolCallId":"a","output":{"type":"text","value":"running"}}]},
+                  {"type":"tool-build","toolCallId":"a","input":{},"state":"
+                """
+                    + state
+                    + "\","
+                    + field
+                    + "}]}]"
+            )
+        );
+
+        AssertEqual(
+            "[{\"type\":\"tool-result\",\"toolName\":\"build\",\"toolCallId\":\"a\",\"output\":{\"type\":\""
+                + outputType
+                + "\",\"value\":\""
+                + value
+                + "\"}}]",
+            Render(result)[1]!["content"]!
+        );
+    }
+
+    [UpstreamTest(
+        Suite + "consumes a running acknowledgement only once for a repeated call ID",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "fdcbe051b557020224d5253b542e9e474892b37f"
+    )]
+    [Fact]
+    public void Consumes_a_running_acknowledgement_only_once_for_a_repeated_call_ID()
+    {
+        const string Call =
+            """{"type":"tool-build","toolCallId":"a","state":"input-available","input":{}}""";
+
+        var result = Convert(
+            UIMessagesFromJson(
+                """
+                [{"role":"assistant","parts":[
+                  {"type":"step-start","runningToolResults":[
+                    {"type":"tool-result","toolCallId":"a","toolName":"build","output":{"type":"text","value":"Building"}}]},
+                """
+                    + Call
+                    + ","
+                    + Call
+                    + "]}]"
+            )
+        );
+
+        AssertEqual(
+            """[{"type":"tool-result","toolCallId":"a","toolName":"build","output":{"type":"text","value":"Building"}}]""",
+            Render(result)[1]!["content"]!
+        );
+    }
+
+    [UpstreamTest(
         Suite + "should convert an assistant message with reasoning",
         Coverage = UpstreamCoverage.Covered
     )]

@@ -110,4 +110,61 @@ public sealed class ParameterValidationTests : WarningsOff
 
         AssertMessages(json, await Validate(json));
     }
+
+    [UpstreamTest(
+        Suite + "should stop accumulating structural errors across invalid %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "fdcbe051b557020224d5253b542e9e474892b37f"
+    )]
+    [Theory]
+    [InlineData("parts", "0/parts/0/type")]
+    [InlineData("messages", "0/parts/0/type")]
+    [InlineData("steering parts", "0/parts/0/parts/0/type")]
+    public async Task Should_stop_accumulating_structural_errors_across_invalid(
+        string field,
+        string expectedPath
+    )
+    {
+        static string Repeat(string json) => string.Join(",", Enumerable.Repeat(json, 100));
+        var messages = field switch
+        {
+            "parts" => "[{\"id\":\"1\",\"role\":\"user\",\"parts\":[" + Repeat("{}") + "]}]",
+            "messages" => "[" + Repeat("{\"id\":\"1\",\"role\":\"user\",\"parts\":[{}]}") + "]",
+            _ =>
+                "[{\"id\":\"1\",\"role\":\"assistant\",\"parts\":[{\"type\":\"steering-message\",\"id\":\"2\",\"parts\":["
+                    + Repeat("{}")
+                    + "]}]}]",
+        };
+
+        var result = await SafeValidate(messages);
+
+        Assert.False(result.Success);
+        var error = Assert.IsType<TypeValidationException>(result.Error);
+        Assert.True(error.Message.Length < 40_000);
+        Assert.Equal([expectedPath], GetIssuePaths(error));
+    }
+
+    [UpstreamTest(
+        Suite + "stops at the first invalid %s entry",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "fdcbe051b557020224d5253b542e9e474892b37f"
+    )]
+    [Theory]
+    [InlineData("runningToolResults")]
+    [InlineData("lateToolCallIds")]
+    public async Task Stops_at_the_first_invalid_entry(string field)
+    {
+        var nulls = string.Join(",", Enumerable.Repeat("null", 100));
+
+        var result = await SafeValidate(
+            "[{\"id\":\"1\",\"role\":\"assistant\",\"parts\":[{\"type\":\"step-start\",\""
+                + field
+                + "\":["
+                + nulls
+                + "]}]}]"
+        );
+
+        Assert.False(result.Success);
+        Assert.Equal(["0/parts/0/" + field + "/0"], GetIssuePaths(result.Error));
+    }
 }

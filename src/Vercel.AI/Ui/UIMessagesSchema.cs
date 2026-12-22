@@ -171,6 +171,21 @@ internal static class UIMessagesSchema
             }
         }
 
+        // Only step-start validates the results. Other parts can carry any value under this key.
+        if (
+            (string?)part["type"] == "step-start"
+            && part["runningToolResults"] is JsonArray runningToolResults
+        )
+        {
+            foreach (var result in runningToolResults)
+            {
+                if (result?["providerOptions"] is { } metadata)
+                {
+                    StripProto(metadata);
+                }
+            }
+        }
+
         if (part["citations"] is JsonArray citations)
         {
             foreach (var citation in citations)
@@ -398,6 +413,9 @@ internal static class UIMessagesSchema
             case "steering-message":
                 RequireString(part, "id", path, issues);
                 ValidateSteeringParts(part, path, issues);
+                break;
+            case "step-start":
+                AsyncToolStepFields.Validate(part, path, issues);
                 break;
         }
     }
@@ -819,7 +837,7 @@ internal static class UIMessagesSchema
     }
 
     // The provider metadata is a record of records of JSON values.
-    private static void OptionalProviderMetadata(
+    internal static void OptionalProviderMetadata(
         JsonElement obj,
         string key,
         List<object> path,
@@ -927,7 +945,7 @@ internal static class UIMessagesSchema
         }
     }
 
-    private static void RequireString(
+    internal static void RequireString(
         JsonElement obj,
         string key,
         List<object> path,
@@ -1070,7 +1088,7 @@ internal static class UIMessagesSchema
         }
     }
 
-    private static void Add(
+    internal static void Add(
         List<UIMessagesSchemaIssue> issues,
         List<object> path,
         string key,
@@ -1082,7 +1100,7 @@ internal static class UIMessagesSchema
         issues.Add(new UIMessagesSchemaIssue(code, issuePath, message));
     }
 
-    private static void Invalid(
+    internal static void Invalid(
         List<UIMessagesSchemaIssue> issues,
         List<object> path,
         string expected,

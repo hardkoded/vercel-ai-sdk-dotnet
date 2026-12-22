@@ -152,6 +152,18 @@ var result = await Ai.GenerateTextAsync(
 - Running calls keep their `ToolCallConcurrency` slot. They are cancelled when the call is cancelled or ends.
 - The wait tool stays active when `ActiveTools` of a later step leaves it out, so results can still be collected. An empty list sends the tool choice `none`.
 - A request with an async tool and no wait tool throws `InvalidArgumentException`.
+- Async execution applies to directly called custom tools. Keep approval checks in your application: Claude can call other tools before a pending check finishes. Treat tool output as untrusted, including late results.
+
+The examples `GenerateTextAnthropicAsyncToolCalling`, `StreamTextAnthropicAsyncToolCalling`, `AgentAnthropicAsyncToolCalling` and `UIMessageStreamAnthropicAsyncToolCalling` run a slow test suite this way.
+
+### Background tools in UI messages
+
+A UI message keeps the history that the model saw, while its tool part shows the latest output:
+
+- The `finish-step` chunk carries `runningToolResults` (the `Running` results) and `lateToolCallIds` (calls of earlier steps whose results arrived in this step).
+- The message keeps them on `StepStartUIPart.RunningToolResults` and `StepStartUIPart.LateToolCallIds`. A late `tool-output-available` or `tool-output-error` chunk updates the original tool part.
+- `Ai.ConvertToModelMessages` sends the `Running` result at the original step and the final result at the step where it arrived. If the stream was cut before that step finished, the final result is sent at the end. Keep both tools in `Tools` when you replay the conversation.
+- `StepFinishPart.LateToolCallIds` carries the same ids in `StreamTextAsync`.
 
 `AnthropicToolOptions` also types `DeferLoading`, `AllowedCallers` and `EagerInputStreaming`.
 
