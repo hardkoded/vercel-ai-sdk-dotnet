@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
@@ -390,8 +391,12 @@ public sealed class GoogleImageConfig
             var node = new JsonObject();
             if (output.MimeType is { } mimeType)
             {
-                node["mimeType"] =
-                    mimeType == GoogleImageOutputMimeType.Jpeg ? "image/jpeg" : "image/png";
+                node["mimeType"] = mimeType switch
+                {
+                    GoogleImageOutputMimeType.Jpeg => "image/jpeg",
+                    GoogleImageOutputMimeType.Png => "image/png",
+                    _ => mimeType.ToString(),
+                };
             }
 
             if (output.CompressionQuality is { } quality)
@@ -409,11 +414,16 @@ public sealed class GoogleImageConfig
     internal static string Unspecified(string wire, string prefix) =>
         wire == "UNSPECIFIED" ? prefix + "_UNSPECIFIED" : wire;
 
+    // An undefined enum value keeps its number, which the schema rejects.
     internal static string AspectRatioWire(GoogleImageAspectRatio value) =>
-        ProviderOptionsJson.Camel(value).Substring("ratio".Length).Replace('x', ':');
+        Enum.IsDefined(typeof(GoogleImageAspectRatio), value)
+            ? ProviderOptionsJson.Camel(value).Substring("ratio".Length).Replace('x', ':')
+            : ProviderOptionsJson.Camel(value);
 
     internal static string ImageSizeWire(GoogleImageSize value) =>
-        ProviderOptionsJson.Camel(value).Substring("size".Length);
+        Enum.IsDefined(typeof(GoogleImageSize), value)
+            ? ProviderOptionsJson.Camel(value).Substring("size".Length)
+            : ProviderOptionsJson.Camel(value);
 }
 
 /// <summary>A latitude and longitude. Maps to the <c>retrievalConfig.latLng</c> object.</summary>
@@ -439,6 +449,8 @@ public sealed class GoogleRetrievalConfig
 /// </summary>
 public sealed class GoogleLanguageModelOptions : SharedProviderOptions
 {
+    private static readonly Dictionary<string, GoogleSchema> s_schema = CreateSchema();
+
     /// <inheritdoc />
     protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
 
@@ -494,6 +506,7 @@ public sealed class GoogleLanguageModelOptions : SharedProviderOptions
     public GoogleRequestType? RequestType { get; set; }
 
     /// <summary>Builds the <c>google</c> provider options entry. Options that are not set are omitted.</summary>
+    /// <exception cref="InvalidArgumentException">An option has a value Google does not accept.</exception>
     public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
     {
         var json = new JsonObject();
@@ -541,16 +554,17 @@ public sealed class GoogleLanguageModelOptions : SharedProviderOptions
 
         if (SafetySettings is { } safetySettings)
         {
-            json["safetySettings"] = ProviderOptionsJson.Array(
-                safetySettings,
-                setting => new JsonObject
-                {
-                    ["category"] = HarmCategoryWire(setting.Category),
-                    ["threshold"] = GoogleImageConfig.Unspecified(
-                        ProviderOptionsJson.Upper(setting.Threshold),
-                        "HARM_BLOCK_THRESHOLD"
-                    ),
-                }
+            json["safetySettings"] = ProviderOptionsJson.Array(safetySettings, setting =>
+                setting is null
+                    ? null
+                    : new JsonObject
+                    {
+                        ["category"] = HarmCategoryWire(setting.Category),
+                        ["threshold"] = GoogleImageConfig.Unspecified(
+                            ProviderOptionsJson.Upper(setting.Threshold),
+                            "HARM_BLOCK_THRESHOLD"
+                        ),
+                    }
             );
         }
 
@@ -619,7 +633,215 @@ public sealed class GoogleLanguageModelOptions : SharedProviderOptions
             json["requestType"] = ProviderOptionsJson.Lower(requestType);
         }
 
-        return ProviderOptionsJson.Wrap(GoogleProvider.ProviderName, json);
+        IReadOnlyDictionary<string, JsonElement> result;
+        try
+        {
+            result = ProviderOptionsJson.Wrap(GoogleProvider.ProviderName, json);
+        }
+        catch (ArgumentException)
+        {
+            // JSON has no NaN or infinity, so the serializer rejects them before the schema can.
+            throw Invalid(GoogleProvider.ProviderName, "numbers must be finite.");
+        }
+
+        Parse(GoogleProvider.ProviderName, result[GoogleProvider.ProviderName]);
+        return result;
+    }
+
+    // Validates with the `googleLanguageModelOptions` schema. Like zod, it drops unknown keys inside the nested
+    // objects. A null counts as not set, and unknown top-level keys are kept (the port reads `providerTools`).
+    internal static JsonElement Parse(string provider, JsonElement options)
+    {
+        if (options.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
+        {
+            return default;
+        }
+
+        if (options.ValueKind != JsonValueKind.Object)
+        {
+            throw Invalid(provider, "the options must be an object.");
+        }
+
+        var result = new JsonObject();
+        foreach (var property in options.EnumerateObject())
+        {
+            if (property.Value.ValueKind == JsonValueKind.Null)
+            {
+                result.Remove(property.Name);
+            }
+            else if (!s_schema.TryGetValue(property.Name, out var schema))
+            {
+                result[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+            }
+            else
+            {
+                var parsed = schema.SafeParse(property.Value);
+                result[property.Name] = parsed.Success
+                    ? WithoutNulls(parsed.Data)
+                    : throw Invalid(provider, $"'{property.Name}' is not valid.");
+            }
+        }
+
+        return JsonSerializer.SerializeToElement(result);
+    }
+
+    private static InvalidArgumentException Invalid(string provider, string reason) =>
+        new("providerOptions", null, $"invalid {provider} provider options: {reason}");
+
+    private static JsonNode? WithoutNulls(JsonNode? node)
+    {
+        if (node is JsonObject json)
+        {
+            foreach (
+                var key in json.Where(item => item.Value is null).Select(item => item.Key).ToList()
+            )
+            {
+                json.Remove(key);
+            }
+
+            foreach (var item in json)
+            {
+                WithoutNulls(item.Value);
+            }
+        }
+        else if (node is JsonArray array)
+        {
+            foreach (var item in array)
+            {
+                WithoutNulls(item);
+            }
+        }
+
+        return node;
+    }
+
+    private static Dictionary<string, GoogleSchema> CreateSchema()
+    {
+        var str = GoogleSchema.String;
+        var boolean = GoogleSchema.Boolean;
+        var number = GoogleSchema.FiniteNumber;
+        var threshold = GoogleSchema.Enum(
+            "HARM_BLOCK_THRESHOLD_UNSPECIFIED",
+            "BLOCK_LOW_AND_ABOVE",
+            "BLOCK_MEDIUM_AND_ABOVE",
+            "BLOCK_ONLY_HIGH",
+            "BLOCK_NONE",
+            "OFF"
+        );
+
+        return new(StringComparer.Ordinal)
+        {
+            ["responseModalities"] = GoogleSchema.Array(
+                GoogleSchema.Enum("TEXT", "IMAGE", "AUDIO")
+            ),
+            ["thinkingConfig"] = GoogleSchema.Object(
+                ("thinkingBudget", number, true),
+                ("includeThoughts", boolean, true),
+                (
+                    "thinkingLevel",
+                    GoogleSchema.Enum("minimal", "low", "medium", "high", "xhigh"),
+                    true
+                )
+            ),
+            ["cachedContent"] = str,
+            ["cacheControl"] = GoogleSchema.Object(("mode", GoogleSchema.Enum("OFF"), false)),
+            ["structuredOutputs"] = boolean,
+            ["safetySettings"] = GoogleSchema.Array(
+                GoogleSchema.Object(
+                    (
+                        "category",
+                        GoogleSchema.Enum(
+                            "HARM_CATEGORY_UNSPECIFIED",
+                            "HARM_CATEGORY_HATE_SPEECH",
+                            "HARM_CATEGORY_DANGEROUS_CONTENT",
+                            "HARM_CATEGORY_HARASSMENT",
+                            "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+                            "HARM_CATEGORY_CIVIC_INTEGRITY",
+                            "HARM_CATEGORY_IMAGE_HATE",
+                            "HARM_CATEGORY_IMAGE_DANGEROUS_CONTENT",
+                            "HARM_CATEGORY_IMAGE_HARASSMENT",
+                            "HARM_CATEGORY_IMAGE_SEXUALLY_EXPLICIT",
+                            "HARM_CATEGORY_JAILBREAK"
+                        ),
+                        false
+                    ),
+                    ("threshold", threshold, false)
+                )
+            ),
+            ["threshold"] = threshold,
+            ["audioTimestamp"] = boolean,
+            ["labels"] = GoogleSchema.Record(str),
+            ["mediaResolution"] = GoogleSchema.Enum(
+                "MEDIA_RESOLUTION_UNSPECIFIED",
+                "MEDIA_RESOLUTION_LOW",
+                "MEDIA_RESOLUTION_MEDIUM",
+                "MEDIA_RESOLUTION_HIGH"
+            ),
+            ["imageConfig"] = GoogleSchema.Object(
+                (
+                    "aspectRatio",
+                    GoogleSchema.Enum(
+                        "1:1",
+                        "2:3",
+                        "3:2",
+                        "3:4",
+                        "4:3",
+                        "4:5",
+                        "5:4",
+                        "9:16",
+                        "16:9",
+                        "21:9",
+                        "1:8",
+                        "8:1",
+                        "1:4",
+                        "4:1"
+                    ),
+                    true
+                ),
+                ("imageSize", GoogleSchema.Enum("1K", "2K", "4K", "8K", "512"), true),
+                ("background", GoogleSchema.Enum("AUTO", "TRANSPARENT", "OPAQUE"), true),
+                ("task", GoogleSchema.Enum("UPSCALE", "SVG_LAYERING"), true),
+                (
+                    "personGeneration",
+                    GoogleSchema.Enum(
+                        "PERSON_GENERATION_UNSPECIFIED",
+                        "ALLOW_ALL",
+                        "ALLOW_ADULT",
+                        "ALLOW_NONE"
+                    ),
+                    true
+                ),
+                (
+                    "prominentPeople",
+                    GoogleSchema.Enum(
+                        "PROMINENT_PEOPLE_UNSPECIFIED",
+                        "ALLOW_PROMINENT_PEOPLE",
+                        "BLOCK_PROMINENT_PEOPLE"
+                    ),
+                    true
+                ),
+                (
+                    "imageOutputOptions",
+                    GoogleSchema.Object(
+                        ("mimeType", GoogleSchema.Enum("image/jpeg", "image/png"), true),
+                        ("compressionQuality", number, true)
+                    ),
+                    true
+                )
+            ),
+            ["retrievalConfig"] = GoogleSchema.Object(
+                (
+                    "latLng",
+                    GoogleSchema.Object(("latitude", number, false), ("longitude", number, false)),
+                    true
+                )
+            ),
+            ["streamFunctionCallArguments"] = boolean,
+            ["serviceTier"] = GoogleSchema.Enum("standard", "flex", "priority"),
+            ["continuationToken"] = str,
+            ["sharedRequestType"] = GoogleSchema.Enum("priority", "flex", "standard"),
+            ["requestType"] = GoogleSchema.Enum("shared"),
+        };
     }
 
     private static string HarmCategoryWire(GoogleHarmCategory category) =>

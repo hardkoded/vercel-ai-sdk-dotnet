@@ -21,7 +21,7 @@ public enum GoogleThinkingLevel
 
 Thinking depth of a Gemini 3 model. Maps to the `thinkingLevel` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L26)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 3
 
 **Value:** [GoogleThinkingLevel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L38)
 
 <a id="Vercel_AI_Google_GoogleThinkingLevel_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 1
 
 **Value:** [GoogleThinkingLevel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L32)
 
 <a id="Vercel_AI_Google_GoogleThinkingLevel_Medium"></a>
 
@@ -71,7 +71,7 @@ Medium = 2
 
 **Value:** [GoogleThinkingLevel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L35)
 
 <a id="Vercel_AI_Google_GoogleThinkingLevel_Minimal"></a>
 
@@ -87,7 +87,7 @@ Minimal = 0
 
 **Value:** [GoogleThinkingLevel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L29)
 
 <a id="Vercel_AI_Google_GoogleThinkingLevel_Xhigh"></a>
 
@@ -103,4 +103,4 @@ Xhigh = 4
 
 **Value:** [GoogleThinkingLevel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L41)
