@@ -66,9 +66,13 @@ internal static class MoonshotChatRequest
         ApplyTools(modelId, options, body, warnings);
 
         var requestedThinking = moonshot?.Thinking;
-        var requestedThinkingType = requestedThinking?.Type;
-        var requestedReasoningEffort = moonshot?.ReasoningEffort;
-        var preserveReasoning = moonshot?.ReasoningHistory == "preserved";
+        var requestedThinkingType = requestedThinking?.Type is { } type
+            ? ProviderOptionsJson.Lower(type)
+            : null;
+        var requestedReasoningEffort = moonshot?.ReasoningEffort is { } effort
+            ? ProviderOptionsJson.Lower(effort)
+            : null;
+        var preserveReasoning = moonshot?.ReasoningHistory == MoonshotAIReasoningHistory.Preserved;
         var reasoning = options.Reasoning;
 
         body.Remove("thinking");
@@ -357,7 +361,7 @@ internal static class MoonshotChatRequest
 
         if (moonshot.Prediction != null)
         {
-            body["prediction"] = moonshot.Prediction.DeepClone();
+            body["prediction"] = moonshot.Prediction.ToJson();
         }
 
         if (moonshot.PromptCacheKey != null)
@@ -367,10 +371,16 @@ internal static class MoonshotChatRequest
 
         if (moonshot.PromptCacheOptions is { } cache)
         {
-            var promptCacheOptions = new JsonObject { ["mode"] = cache.Mode ?? "implicit" };
+            var promptCacheOptions = new JsonObject
+            {
+                ["mode"] = ProviderOptionsJson.Lower(
+                    cache.Mode ?? MoonshotAIPromptCacheMode.Implicit
+                ),
+            };
             if (cache.Ttl != null)
             {
-                promptCacheOptions["ttl"] = cache.Ttl;
+                promptCacheOptions["ttl"] =
+                    cache.Ttl == MoonshotAIPromptCacheTtl.OneHour ? "1h" : "5m";
             }
 
             body["prompt_cache_options"] = promptCacheOptions;

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
@@ -25,12 +26,17 @@ public sealed class XaiTranscriptionStreamingOptions
 }
 
 /// <summary>
-/// xAI transcription options, read from <c>providerOptions.xai</c>. Maps to <c>XaiTranscriptionModelOptions</c> of
+/// xAI transcription options, read from <c>providerOptions.xai</c>. Assign it to
+/// <c>ProviderOptions</c> as it is. Maps to <c>XaiTranscriptionModelOptions</c> of
 /// <c>xai-transcription-model-options.ts</c>.
 /// </summary>
-public sealed class XaiTranscriptionModelOptions
+public sealed class XaiTranscriptionModelOptions : SharedProviderOptions
 {
     private static readonly int[] SampleRates = { 8000, 16000, 22050, 24000, 44100, 48000 };
+
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries =>
+        ProviderOptionsJson.Wrap(XaiProvider.ProviderId, ToJson());
 
     /// <summary>
     /// Input audio encoding for raw, headerless audio: <c>pcm</c>, <c>mulaw</c>, or <c>alaw</c>. Container formats such as
@@ -67,6 +73,72 @@ public sealed class XaiTranscriptionModelOptions
 
     /// <summary>Options for streaming speech-to-text over WebSocket.</summary>
     public XaiTranscriptionStreamingOptions? Streaming { get; set; }
+
+    private JsonObject ToJson()
+    {
+        var json = new JsonObject();
+        if (AudioFormat is { } audioFormatValue)
+        {
+            json["audioFormat"] = audioFormatValue;
+        }
+
+        if (SampleRate is { } sampleRateValue)
+        {
+            json["sampleRate"] = sampleRateValue;
+        }
+
+        if (Language is { } languageValue)
+        {
+            json["language"] = languageValue;
+        }
+
+        if (Format is { } formatValue)
+        {
+            json["format"] = formatValue;
+        }
+
+        if (Multichannel is { } multichannelValue)
+        {
+            json["multichannel"] = multichannelValue;
+        }
+
+        if (Channels is { } channelsValue)
+        {
+            json["channels"] = channelsValue;
+        }
+
+        if (Diarize is { } diarizeValue)
+        {
+            json["diarize"] = diarizeValue;
+        }
+
+        if (Keyterm is { } keytermValue)
+        {
+            json["keyterm"] = ProviderOptionsJson.Strings(keytermValue);
+        }
+
+        if (FillerWords is { } fillerWordsValue)
+        {
+            json["fillerWords"] = fillerWordsValue;
+        }
+
+        if (VadThreshold is { } vadThresholdValue)
+        {
+            json["vadThreshold"] = vadThresholdValue;
+        }
+
+        if (Streaming is { } streaming)
+        {
+            var streamingJson = new JsonObject();
+            ProviderOptionsJson.Set(streamingJson, "interimResults", streaming.InterimResults);
+            ProviderOptionsJson.Set(streamingJson, "endpointing", streaming.Endpointing);
+            ProviderOptionsJson.Set(streamingJson, "smartTurn", streaming.SmartTurn);
+            ProviderOptionsJson.Set(streamingJson, "smartTurnTimeout", streaming.SmartTurnTimeout);
+            json["streaming"] = streamingJson;
+        }
+
+        return json;
+    }
 
     /// <summary>
     /// Reads and validates <c>providerOptions.xai</c>. Returns null when the namespace is missing. Maps to

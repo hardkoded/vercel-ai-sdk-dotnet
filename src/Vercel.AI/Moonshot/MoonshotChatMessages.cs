@@ -218,7 +218,7 @@ internal static class MoonshotChatMessages
 
     private static JsonObject WithName(
         JsonObject message,
-        MoonshotAIMessageProviderOptions? options
+        MoonshotAIAllMessageProviderOptions? options
     )
     {
         if (options?.Name != null)
@@ -231,7 +231,7 @@ internal static class MoonshotChatMessages
 
     private static JsonObject ConvertAssistant(
         AssistantModelMessage assistant,
-        MoonshotAIMessageProviderOptions? options
+        MoonshotAIAllMessageProviderOptions? options
     )
     {
         var text = assistant.Text ?? string.Empty;
