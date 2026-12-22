@@ -137,7 +137,7 @@ var result = await Ai.EmbedManyAsync(
 
 ## Typed provider options
 
-Every Google option has a typed class that you assign to `ProviderOptions` as it is. Each throws `InvalidArgumentException` for a value Google does not accept.
+Every Google option has a typed class that you assign to `ProviderOptions` as it is. Each throws `InvalidArgumentException` for a value Google does not accept. A language model call applies the `GoogleLanguageModelOptions` rules to raw `google` options too: it rejects a wrong value before the request and drops unknown keys inside nested objects, such as `thinkingConfig`.
 
 | Where | Class | Members |
 | --- | --- | --- |

@@ -314,10 +314,9 @@ public static class GoogleRequest
         }
 
         GoogleJson.Set(body, "cachedContent", GoogleJson.String(google, "cachedContent"));
-        var cacheControl = CacheControl(google);
-        if (cacheControl != null)
+        if (GoogleJson.TryObject(google, "cacheControl", out var cacheControl))
         {
-            body["cacheControl"] = cacheControl;
+            body["cacheControl"] = JsonNode.Parse(cacheControl.GetRawText());
         }
 
         if (GoogleJson.TryObject(google, "labels", out var labels))
@@ -446,33 +445,7 @@ public static class GoogleRequest
         return result;
     }
 
-    // Maps to the `cacheControl` schema of googleLanguageModelOptions: an object whose `mode` is 'OFF'.
-    private static JsonNode? CacheControl(JsonElement google)
-    {
-        if (
-            google.ValueKind != JsonValueKind.Object
-            || !google.TryGetProperty("cacheControl", out var value)
-            || value.ValueKind == JsonValueKind.Null
-        )
-        {
-            return null;
-        }
-
-        if (
-            value.ValueKind != JsonValueKind.Object
-            || GoogleJson.String(value, "mode") is not "OFF"
-        )
-        {
-            throw new InvalidArgumentException(
-                "providerOptions",
-                value.GetRawText(),
-                "Invalid 'cacheControl' provider option: 'mode' must be 'OFF'."
-            );
-        }
-
-        return JsonNode.Parse(value.GetRawText());
-    }
-
+    // The first present namespace wins as a whole. Vertex also falls back to the `google` key.
     private static JsonElement ReadOptions(
         IReadOnlyDictionary<string, JsonElement>? options,
         IReadOnlyList<string> names,
@@ -481,17 +454,15 @@ public static class GoogleRequest
     {
         if (options != null)
         {
-            for (var i = 0; i < names.Count; i++)
+            foreach (var name in vertex ? names.Append("google") : names)
             {
-                if (options.TryGetValue(names[i], out var value))
+                if (
+                    options.TryGetValue(name, out var value)
+                    && value.ValueKind != JsonValueKind.Null
+                )
                 {
-                    return value;
+                    return GoogleLanguageModelOptions.Parse(name, value);
                 }
-            }
-
-            if (vertex && options.TryGetValue("google", out var google))
-            {
-                return google;
             }
         }
 

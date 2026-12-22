@@ -21,7 +21,7 @@ public enum GoogleMediaResolutionLevel
 
 Media resolution of a request. Maps to the `mediaResolution` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L111)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 3
 
 **Value:** [GoogleMediaResolutionLevel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L123)
 
 <a id="Vercel_AI_Google_GoogleMediaResolutionLevel_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 1
 
 **Value:** [GoogleMediaResolutionLevel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L116)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L117)
 
 <a id="Vercel_AI_Google_GoogleMediaResolutionLevel_Medium"></a>
 
@@ -71,7 +71,7 @@ Medium = 2
 
 **Value:** [GoogleMediaResolutionLevel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L120)
 
 <a id="Vercel_AI_Google_GoogleMediaResolutionLevel_Unspecified"></a>
 
@@ -87,4 +87,4 @@ Unspecified = 0
 
 **Value:** [GoogleMediaResolutionLevel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L114)

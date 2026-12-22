@@ -21,7 +21,7 @@ public enum GoogleServiceTier
 
 Service tier of a Gemini request. Maps to the `serviceTier` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L253)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L254)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Flex = 1
 
 **Value:** [GoogleServiceTier](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L259)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L260)
 
 <a id="Vercel_AI_Google_GoogleServiceTier_Priority"></a>
 
@@ -55,7 +55,7 @@ Priority = 2
 
 **Value:** [GoogleServiceTier](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L262)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L263)
 
 <a id="Vercel_AI_Google_GoogleServiceTier_Standard"></a>
 
@@ -71,4 +71,4 @@ Standard = 0
 
 **Value:** [GoogleServiceTier](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L256)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L257)

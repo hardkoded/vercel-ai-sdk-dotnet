@@ -26,7 +26,7 @@ Provider options of Gemini GenerateContent. Assign it to `ProviderOptions` as it
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L440)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L450)
 
 ## Properties
 
@@ -45,7 +45,7 @@ Enables timestamp understanding for audio-only files.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L467)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L479)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_CacheControl_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_CacheControl"></a>
@@ -62,7 +62,7 @@ Controls request-level context caching. [Off](/api/Vercel.AI.Google/GoogleCacheC
 
 **Value:** [GoogleCacheControl](/api/Vercel.AI.Google/GoogleCacheControl/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L455)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L467)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_CachedContent_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_CachedContent"></a>
@@ -79,7 +79,7 @@ The name of the cached content used as context, as `cachedContents/{cachedConten
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L452)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L464)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_ContinuationToken_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_ContinuationToken"></a>
@@ -96,7 +96,7 @@ The `continuationToken` of a previous response that stopped with `MAX_TOKENS`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L488)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L500)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_Entries_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_Entries"></a>
@@ -113,7 +113,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L443)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L455)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_ImageConfig_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_ImageConfig"></a>
@@ -130,7 +130,7 @@ Image generation settings: aspect ratio, size, background and more.
 
 **Value:** [GoogleImageConfig](/api/Vercel.AI.Google/GoogleImageConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L476)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L488)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_Labels_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_Labels"></a>
@@ -147,7 +147,7 @@ Labels used in billing reports. Vertex AI only.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L470)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L482)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_MediaResolution_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_MediaResolution"></a>
@@ -164,7 +164,7 @@ The media resolution.
 
 **Value:** `GoogleMediaResolutionLevel?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L473)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L485)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_RequestType_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_RequestType"></a>
@@ -181,7 +181,7 @@ Sets the `X-Vertex-AI-LLM-Request-Type` header. Vertex AI only.
 
 **Value:** `GoogleRequestType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L494)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L506)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_ResponseModalities_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_ResponseModalities"></a>
@@ -198,7 +198,7 @@ The output modalities of the response.
 
 **Value:** [IReadOnlyList&lt;GoogleResponseModality&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L446)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L458)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_RetrievalConfig_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_RetrievalConfig"></a>
@@ -215,7 +215,7 @@ Location context for grounding retrieval.
 
 **Value:** [GoogleRetrievalConfig](/api/Vercel.AI.Google/GoogleRetrievalConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L479)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L491)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_SafetySettings_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_SafetySettings"></a>
@@ -232,7 +232,7 @@ The safety settings for blocking unsafe content.
 
 **Value:** [IReadOnlyList&lt;GoogleSafetySetting&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L461)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L473)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_ServiceTier_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_ServiceTier"></a>
@@ -249,7 +249,7 @@ The service tier. Gemini API only.
 
 **Value:** `GoogleServiceTier?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L485)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L497)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_SharedRequestType_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_SharedRequestType"></a>
@@ -266,7 +266,7 @@ Selects a shared (PayGo) tier through the `X-Vertex-AI-LLM-Shared-Request-Type` 
 
 **Value:** `GoogleSharedRequestType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L491)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L503)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_StreamFunctionCallArguments_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_StreamFunctionCallArguments"></a>
@@ -283,7 +283,7 @@ Streams function call arguments incrementally. Vertex AI only, Gemini 3 and late
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L482)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L494)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_StructuredOutputs_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_StructuredOutputs"></a>
@@ -300,7 +300,7 @@ Enables structured output. The default is true.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L458)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L470)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_ThinkingConfig_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_ThinkingConfig"></a>
@@ -317,7 +317,7 @@ The thinking configuration.
 
 **Value:** [GoogleThinkingConfig](/api/Vercel.AI.Google/GoogleThinkingConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L449)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L461)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_Threshold_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelOptions_Threshold"></a>
@@ -334,7 +334,7 @@ The block threshold.
 
 **Value:** `GoogleHarmBlockThreshold?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L464)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L476)
 
 ## Methods
 
@@ -353,4 +353,10 @@ Builds the `google` provider options entry. Options that are not set are omitted
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L497)
+**Exceptions**
+
+| Type | Condition |
+| --- | --- |
+| [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value Google does not accept. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L510)
