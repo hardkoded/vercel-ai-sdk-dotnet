@@ -3,13 +3,52 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mistral;
 
 /// <summary>Mistral language model provider options. Maps to <c>MistralLanguageModelChatOptions</c>.</summary>
-public sealed class MistralLanguageModelChatOptions
+public sealed class MistralLanguageModelChatOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries
+    {
+        get
+        {
+            var json = new JsonObject();
+            if (SafePrompt is { } safePrompt)
+            {
+                json["safePrompt"] = safePrompt;
+            }
+            if (DocumentImageLimit is { } documentImageLimit)
+            {
+                json["documentImageLimit"] = documentImageLimit;
+            }
+            if (DocumentPageLimit is { } documentPageLimit)
+            {
+                json["documentPageLimit"] = documentPageLimit;
+            }
+            if (StructuredOutputs is { } structuredOutputs)
+            {
+                json["structuredOutputs"] = structuredOutputs;
+            }
+            if (StrictJsonSchema is { } strictJsonSchema)
+            {
+                json["strictJsonSchema"] = strictJsonSchema;
+            }
+            if (ParallelToolCalls is { } parallelToolCalls)
+            {
+                json["parallelToolCalls"] = parallelToolCalls;
+            }
+            ProviderOptionsJson.Set(json, "promptCacheKey", PromptCacheKey);
+            ProviderOptionsJson.Set(json, "reasoningEffort", ReasoningEffort);
+
+            return ProviderOptionsJson.Wrap(MistralProvider.ProviderId, json);
+        }
+    }
+
     /// <summary>Whether to inject a safety prompt before all conversations. Defaults to <c>false</c>.</summary>
     public bool? SafePrompt { get; init; }
 

@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Mistral;
 
@@ -26,8 +28,77 @@ public sealed class MistralTurnDetection
 }
 
 /// <summary>Mistral transcription options. Maps to <c>mistralTranscriptionModelOptions</c>.</summary>
-public sealed class MistralTranscriptionModelOptions
+public sealed class MistralTranscriptionModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries
+    {
+        get
+        {
+            var json = new JsonObject();
+            ProviderOptionsJson.Set(json, "language", Language);
+            if (ReturnLanguage is { } returnLanguage)
+            {
+                json["returnLanguage"] = returnLanguage;
+            }
+            if (Temperature is { } temperature)
+            {
+                json["temperature"] = temperature;
+            }
+            if (TimestampGranularities is { } timestampGranularities)
+            {
+                json["timestampGranularities"] = ProviderOptionsJson.Strings(
+                    timestampGranularities
+                );
+            }
+            if (Diarize is { } diarize)
+            {
+                json["diarize"] = diarize;
+            }
+            if (ContextBias is { } contextBias)
+            {
+                json["contextBias"] = ProviderOptionsJson.Strings(contextBias);
+            }
+            if (TargetStreamingDelayMs is { } targetStreamingDelayMs)
+            {
+                json["targetStreamingDelayMs"] = targetStreamingDelayMs;
+            }
+            if (SpeakerReferences is { } speakerReferences)
+            {
+                json["speakerReferences"] = ProviderOptionsJson.StringMap(speakerReferences);
+            }
+
+            if (TurnDetection is { } turnDetection)
+            {
+                var detection = new JsonObject();
+                if (turnDetection.StartThreshold is { } startThreshold)
+                {
+                    detection["startThreshold"] = startThreshold;
+                }
+                if (turnDetection.EagerEndThreshold is { } eagerEndThreshold)
+                {
+                    detection["eagerEndThreshold"] = eagerEndThreshold;
+                }
+                if (turnDetection.EndThreshold is { } endThreshold)
+                {
+                    detection["endThreshold"] = endThreshold;
+                }
+                if (turnDetection.MinSilenceMs is { } minSilenceMs)
+                {
+                    detection["minSilenceMs"] = minSilenceMs;
+                }
+                if (turnDetection.EndTimeoutMs is { } endTimeoutMs)
+                {
+                    detection["endTimeoutMs"] = endTimeoutMs;
+                }
+
+                json["turnDetection"] = detection;
+            }
+
+            return ProviderOptionsJson.Wrap(MistralProvider.ProviderId, json);
+        }
+    }
+
     /// <summary>The language of the audio, such as <c>en</c>.</summary>
     public string? Language { get; init; }
 

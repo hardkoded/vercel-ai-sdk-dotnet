@@ -3,13 +3,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.AmazonBedrock;
 
-/// <summary>The <c>amazonBedrock</c> provider options of an image call. Maps to <c>amazonBedrockImageModelOptionsSchema</c>.</summary>
-internal sealed class AmazonBedrockImageModelOptions
+/// <summary>
+/// The <c>amazonBedrock</c> provider options of an image call. Assign it to <c>ProviderOptions</c> as it is. Maps to
+/// <c>amazonBedrockImageModelOptionsSchema</c>.
+/// </summary>
+public sealed class AmazonBedrockImageModelOptions : SharedProviderOptions
 {
     private static readonly string[] Qualities = { "standard", "premium" };
 
@@ -36,28 +41,62 @@ internal sealed class AmazonBedrockImageModelOptions
 
     private static readonly string[] OutPaintingModes = { "DEFAULT", "PRECISE" };
 
-    public string? Quality { get; private set; }
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries
+    {
+        get
+        {
+            var json = new JsonObject();
+            ProviderOptionsJson.Set(json, "quality", Quality);
+            ProviderOptionsJson.Set(json, "negativeText", NegativeText);
+            if (CfgScale is { } cfgScale)
+            {
+                json["cfgScale"] = cfgScale;
+            }
 
-    public string? NegativeText { get; private set; }
+            ProviderOptionsJson.Set(json, "style", Style);
+            ProviderOptionsJson.Set(json, "taskType", TaskType);
+            ProviderOptionsJson.Set(json, "maskPrompt", MaskPrompt);
+            ProviderOptionsJson.Set(json, "outPaintingMode", OutPaintingMode);
+            if (SimilarityStrength is { } similarityStrength)
+            {
+                json["similarityStrength"] = similarityStrength;
+            }
 
-    public double? CfgScale { get; private set; }
+            return ProviderOptionsJson.Wrap("amazonBedrock", json);
+        }
+    }
 
-    public string? Style { get; private set; }
+    /// <summary><c>standard</c> or <c>premium</c>.</summary>
+    public string? Quality { get; set; }
 
-    public string? TaskType { get; private set; }
+    /// <summary>What the image must not show.</summary>
+    public string? NegativeText { get; set; }
 
-    public string? MaskPrompt { get; private set; }
+    /// <summary>How closely the image follows the prompt.</summary>
+    public double? CfgScale { get; set; }
 
-    public string? OutPaintingMode { get; private set; }
+    /// <summary>Visual style, such as <c>PHOTOREALISM</c> or <c>DESIGN_SKETCH</c>.</summary>
+    public string? Style { get; set; }
 
-    public double? SimilarityStrength { get; private set; }
+    /// <summary><c>TEXT_IMAGE</c>, <c>IMAGE_VARIATION</c>, <c>INPAINTING</c>, <c>OUTPAINTING</c> or <c>BACKGROUND_REMOVAL</c>.</summary>
+    public string? TaskType { get; set; }
+
+    /// <summary>Text that describes the area to mask.</summary>
+    public string? MaskPrompt { get; set; }
+
+    /// <summary><c>DEFAULT</c> or <c>PRECISE</c>.</summary>
+    public string? OutPaintingMode { get; set; }
+
+    /// <summary>How similar a variation is to the input images.</summary>
+    public double? SimilarityStrength { get; set; }
 
     /// <summary>
     /// Reads the <c>amazonBedrock</c> entry of <paramref name="providerOptions"/>, falling back to the legacy
     /// <c>bedrock</c> entry. Unknown keys are ignored.
     /// </summary>
     /// <exception cref="InvalidArgumentException">A known option has the wrong type or value.</exception>
-    public static AmazonBedrockImageModelOptions Parse(JsonElement? providerOptions)
+    internal static AmazonBedrockImageModelOptions Parse(JsonElement? providerOptions)
     {
         var options = new AmazonBedrockImageModelOptions();
         foreach (var key in new[] { "amazonBedrock", "bedrock" })

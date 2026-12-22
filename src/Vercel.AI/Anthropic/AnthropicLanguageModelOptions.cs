@@ -680,6 +680,220 @@ public sealed class AnthropicToolResultProviderOptions : SharedProviderOptions
     public AnthropicToolResultStatus? Status { get; set; }
 }
 
+/// <summary>Citation settings of a document. Maps to <c>citations</c>.</summary>
+public sealed class AnthropicCitationsOptions
+{
+    /// <summary>Whether the document generates citations in the response.</summary>
+    public bool Enabled { get; set; }
+}
+
+/// <summary>
+/// Provider options of a file part. Assign it to <c>ProviderOptions</c> of a file part as it is. Maps to
+/// <c>AnthropicFilePartProviderOptions</c>.
+/// </summary>
+public sealed class AnthropicFilePartProviderOptions : SharedProviderOptions
+{
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries
+    {
+        get
+        {
+            var json = new JsonObject();
+            if (ContainerUpload is { } containerUpload)
+            {
+                json["containerUpload"] = containerUpload;
+            }
+
+            if (Citations is { } citations)
+            {
+                json["citations"] = new JsonObject { ["enabled"] = citations.Enabled };
+            }
+
+            ProviderOptionsJson.Set(json, "title", Title);
+            ProviderOptionsJson.Set(json, "context", Context);
+            return ProviderOptionsJson.Wrap("anthropic", json);
+        }
+    }
+
+    /// <summary>Uploads the file into the code execution container instead of sending it as a document or image block.</summary>
+    public bool? ContainerUpload { get; set; }
+
+    /// <summary>Citation configuration of the document.</summary>
+    public AnthropicCitationsOptions? Citations { get; set; }
+
+    /// <summary>Title of the document. The file name is used when it is not set.</summary>
+    public string? Title { get; set; }
+
+    /// <summary>Context about the document that the model reads but does not cite.</summary>
+    public string? Context { get; set; }
+}
+
+/// <summary>When an ephemeral system message is cleared. Maps to the <c>clearAt</c> enum.</summary>
+public enum AnthropicSystemMessageClearAt
+{
+    /// <summary><c>next_user_message</c>.</summary>
+    NextUserMessage,
+}
+
+/// <summary>Effort set by a system message. Maps to the <c>effort</c> enum.</summary>
+public enum AnthropicSystemMessageEffort
+{
+    /// <summary><c>low</c>.</summary>
+    Low,
+
+    /// <summary><c>medium</c>.</summary>
+    Medium,
+
+    /// <summary><c>high</c>.</summary>
+    High,
+
+    /// <summary><c>xhigh</c>.</summary>
+    XHigh,
+
+    /// <summary><c>max</c>.</summary>
+    Max,
+}
+
+/// <summary>
+/// A change of the conversation's tool set: <see cref="Add(string)"/>, <see cref="Add(Tool)"/> or <see cref="Remove"/>.
+/// Maps to an entry of <c>toolChanges</c>.
+/// </summary>
+public sealed class AnthropicToolChange
+{
+    private AnthropicToolChange(string type, string? toolName, Tool? tool)
+    {
+        Type = type;
+        ToolName = toolName;
+        Tool = tool;
+    }
+
+    /// <summary><c>tool_addition</c> or <c>tool_removal</c>.</summary>
+    public string Type { get; }
+
+    /// <summary>Name of the tool, for a change by reference.</summary>
+    public string? ToolName { get; }
+
+    /// <summary>The tool, for an addition by value.</summary>
+    public Tool? Tool { get; }
+
+    /// <summary>Adds a tool that is declared in the tools of the call.</summary>
+    public static AnthropicToolChange Add(string toolName) =>
+        new("tool_addition", toolName ?? throw new ArgumentNullException(nameof(toolName)), null);
+
+    /// <summary>Adds a tool by value. It does not need to be declared in the tools of the call.</summary>
+    public static AnthropicToolChange Add(Tool tool) =>
+        new("tool_addition", null, tool ?? throw new ArgumentNullException(nameof(tool)));
+
+    /// <summary>Removes a tool.</summary>
+    public static AnthropicToolChange Remove(string toolName) =>
+        new("tool_removal", toolName ?? throw new ArgumentNullException(nameof(toolName)), null);
+
+    internal JsonObject ToJson()
+    {
+        var json = new JsonObject { ["type"] = Type };
+        if (Tool is null)
+        {
+            json["toolName"] = ToolName;
+        }
+        else
+        {
+            json["tool"] = ToolJson(Tool);
+        }
+
+        return json;
+    }
+
+    private static JsonObject ToolJson(Tool tool)
+    {
+        if (tool.IsProviderDefined)
+        {
+            return new JsonObject
+            {
+                ["type"] = "provider",
+                ["id"] = tool.ProviderToolId,
+                ["name"] = tool.Name,
+                ["args"] = JsonNode.Parse(tool.ProviderToolArgs.GetRawText()),
+            };
+        }
+
+        var json = new JsonObject
+        {
+            ["type"] = "function",
+            ["name"] = tool.Name,
+            ["inputSchema"] = JsonNode.Parse(tool.InputSchema.GetRawText()),
+        };
+        ProviderOptionsJson.Set(json, "description", tool.Description);
+        if (tool.Strict is { } strict)
+        {
+            json["strict"] = strict;
+        }
+
+        if (tool.InputExamples is { } examples)
+        {
+            json["inputExamples"] = ProviderOptionsJson.Array(examples, example => new JsonObject
+            {
+                ["input"] = JsonNode.Parse(example.Input.GetRawText()),
+            });
+        }
+
+        if (tool.ProviderOptions is { Count: > 0 } providerOptions)
+        {
+            var providers = new JsonObject();
+            foreach (var pair in providerOptions)
+            {
+                providers[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+            }
+
+            json["providerOptions"] = providers;
+        }
+
+        return json;
+    }
+}
+
+/// <summary>
+/// Provider options of a system message. Assign it to <c>ProviderOptions</c> of a system message as it is. Maps to
+/// <c>AnthropicSystemMessageProviderOptions</c>.
+/// </summary>
+public sealed class AnthropicSystemMessageProviderOptions : SharedProviderOptions
+{
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries
+    {
+        get
+        {
+            var json = new JsonObject();
+            if (ClearAt is not null)
+            {
+                json["clearAt"] = "next_user_message";
+            }
+
+            if (Effort is { } effort)
+            {
+                json["effort"] = effort.ToString().ToLowerInvariant();
+            }
+
+            if (ToolChanges is { } toolChanges)
+            {
+                json["toolChanges"] = ProviderOptionsJson.Array(toolChanges, change =>
+                    change.ToJson()
+                );
+            }
+
+            return ProviderOptionsJson.Wrap("anthropic", json);
+        }
+    }
+
+    /// <summary>When the ephemeral system message is cleared. Only for a system message in the middle of a conversation.</summary>
+    public AnthropicSystemMessageClearAt? ClearAt { get; set; }
+
+    /// <summary>Model effort from the next user turn until a later message changes it.</summary>
+    public AnthropicSystemMessageEffort? Effort { get; set; }
+
+    /// <summary>Tools added to or removed from the conversation between turns.</summary>
+    public IReadOnlyList<AnthropicToolChange>? ToolChanges { get; set; }
+}
+
 /// <summary>
 /// Provider options of Anthropic messages. Assign it to <c>ProviderOptions</c> of a call, a message or a message part
 /// as it is. Maps to <c>AnthropicLanguageModelOptions</c> of <c>anthropic-language-model-options.ts</c>.

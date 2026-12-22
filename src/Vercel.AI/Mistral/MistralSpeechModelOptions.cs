@@ -3,14 +3,41 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.Mistral;
 
 /// <summary>Mistral speech options. Maps to <c>mistralSpeechModelOptions</c>.</summary>
-public sealed class MistralSpeechModelOptions
+public sealed class MistralSpeechModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries
+    {
+        get
+        {
+            var json = new JsonObject();
+            ProviderOptionsJson.Set(json, "refAudio", RefAudio);
+            if (Expressiveness is { } expressiveness)
+            {
+                json["expressiveness"] = expressiveness;
+            }
+            if (PhonemeHints is { } phonemeHints)
+            {
+                var hints = new JsonObject();
+                foreach (var pair in phonemeHints)
+                {
+                    hints[pair.Key] = ProviderOptionsJson.Strings(pair.Value);
+                }
+
+                json["phonemeHints"] = hints;
+            }
+
+            return ProviderOptionsJson.Wrap(MistralProvider.ProviderId, json);
+        }
+    }
+
     /// <summary>Base64-encoded reference audio for one-off voice cloning. It takes precedence over the standard voice option.</summary>
     public string? RefAudio { get; init; }
 
