@@ -171,6 +171,12 @@ internal sealed class StreamLanguageModelCallOptions : GenerateTextOptions
     /// <summary>Signal that aborts the provider request.</summary>
     internal AbortSignal? CallAbortSignal { get; set; }
 
+    /// <summary>
+    /// The tool declarations sent to the provider, when they differ from the tools the model can call. Maps to
+    /// <c>_internal.preparedTools</c>.
+    /// </summary>
+    internal IReadOnlyList<LanguageModelTool>? PreparedTools { get; set; }
+
     // The token for the prompt downloads. When null, downloads use the call's own token.
     internal CancellationToken? DownloadToken { get; set; }
 
@@ -240,6 +246,7 @@ internal static class LanguageModelCallStreaming
         var instructionCount = Generation.InstructionMessages(instructions).Count;
 
         var callOptions = Generation.CallOptions(options, messages.ToArray());
+        callOptions.Tools = options.PreparedTools ?? callOptions.Tools;
         callOptions.AbortSignal = options.CallAbortSignal;
         callOptions.IncludeRawChunks = options.IncludeRawChunks;
         callOptions.Prompt = await LanguageModelPrompts

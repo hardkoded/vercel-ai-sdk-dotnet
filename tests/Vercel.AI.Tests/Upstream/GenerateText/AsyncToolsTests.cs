@@ -6,8 +6,8 @@ using System.Text.Json;
 using Vercel.AI.Gateway;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
-using Vercel.AI.ProviderUtils;
 using Vercel.AI.Testing;
+using static Vercel.AI.Tests.Upstream.GenerateText.MockAsyncWaitTool;
 
 namespace Vercel.AI.Tests.Upstream.GenerateText;
 
@@ -19,15 +19,19 @@ public sealed class AsyncToolsTests
 
     private const string Commit = "9bd9af3701410788495157702f13f1dc21184c9e";
 
+    private const string StreamingCommit = "18f20c1da5161f0f85cd0bb7ef5af7acb06e7a20";
+
     private const string EmptySchema = "{\"type\":\"object\"}";
 
-    [Fact]
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     [UpstreamTest(
-        Prefix + "returns the actual tool output at the default step limit",
+        Prefix + "returns the build output before stopping (%s)",
         Coverage = UpstreamCoverage.Covered,
-        Commit = Commit
+        Commit = StreamingCommit
     )]
-    public async Task Returns_the_actual_tool_output_at_the_default_step_limit()
+    public async Task Returns_the_build_output_before_stopping(bool hasToolCall)
     {
         var model = Model(Turn(Call("build")));
 
@@ -37,6 +41,7 @@ public sealed class AsyncToolsTests
                 {
                     Model = model,
                     Prompt = "Build",
+                    StopWhen = hasToolCall ? StopWhen.HasToolCall("build") : null,
                     Tools = [Wait(), Function("build", () => "built")],
                 }
             );
@@ -312,18 +317,6 @@ public sealed class AsyncToolsTests
         }
     }
 
-    private static Tool Wait()
-    {
-        var tool = Tool.ProviderDefined(
-            "test.wait",
-            "wait",
-            JsonSerializer.SerializeToElement(new { }),
-            JsonSerializer.SerializeToElement(new { type = "object" })
-        );
-        tool.AsyncToolExecution = new MockAsyncWaitTool();
-        return tool;
-    }
-
     private static Tool Function(string name, Func<string> execute) =>
         Tool.Function(name, null, EmptySchema, (_, _) =>
             Task.FromResult(JsonSerializer.Serialize(execute()))
@@ -344,25 +337,4 @@ public sealed class AsyncToolsTests
 
     private static AiClient Client() =>
         new(GatewayProvider.Create(new GatewayOptions { ApiKey = "test" }));
-
-    // Maps to `mockAsyncWaitTool` in `test/mock-async-wait-tool.ts`.
-    private sealed class MockAsyncWaitTool : IAsyncToolExecutionProtocol
-    {
-        public RunningToolResult? GetRunningResult(
-            string toolCallId,
-            string toolName,
-            IReadOnlyDictionary<string, JsonElement>? providerOptions,
-            JsonElement? providerMetadata
-        ) =>
-            toolName == "build"
-                ? new RunningToolResult("running", new Dictionary<string, JsonElement>())
-                : null;
-
-        public double? GetWaitTimeoutMs(JsonElement input) => null;
-
-        public string GetWaitResult(bool hasResults, bool hasRunningCalls, double elapsedMs) =>
-            hasResults ? "ready" : "waiting";
-
-        public bool CanSendResults(string? rawFinishReason) => true;
-    }
 }

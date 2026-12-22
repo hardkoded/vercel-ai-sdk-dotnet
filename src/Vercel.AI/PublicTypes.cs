@@ -607,7 +607,7 @@ public abstract class StopCondition
     /// <summary>Returns true when the loop should stop after <paramref name="steps"/>.</summary>
     public abstract bool ShouldStop(IReadOnlyList<StepResult> steps);
 
-    // Only the built-in count conditions have a predictable last step. Maps to `withStepLimit`.
+    // A custom condition may need this step's tool outputs, so it has no limit. Maps to `withStepLimit`.
     internal virtual int? StepLimit => null;
 }
 
@@ -646,9 +646,10 @@ public static class StopWhen
         return new LoopFinishedCondition();
     }
 
-    // Maps to `isLastStep`. It never calls a user's condition before the step and its callbacks have completed.
-    internal static bool IsLastStep(StopCondition condition, int stepNumber) =>
-        condition.StepLimit == stepNumber + 1;
+    // Maps to `mayStopAfterStep`. Calls finish inline when the limit can't be predicted, rather than running a user's
+    // condition before the step has completed.
+    internal static bool MayStopAfterStep(StopCondition condition, int stepNumber) =>
+        (condition.StepLimit ?? 0) <= stepNumber + 1;
 
     /// <summary>Returns true when any stop condition returns true. Maps to <c>isStopConditionMet</c>.</summary>
     public static async Task<bool> IsStopConditionMet(
@@ -772,6 +773,9 @@ public static class StopWhen
 
     private sealed class LoopFinishedCondition : StopCondition
     {
+        // Maps to `isStepCount(Infinity)`.
+        internal override int? StepLimit => int.MaxValue;
+
         public override bool ShouldStop(IReadOnlyList<StepResult> steps)
         {
             _ = steps;
@@ -3509,6 +3513,12 @@ public sealed class StepFinishPart : TextStreamPart
 
     /// <summary>Completed step.</summary>
     public StepResult Step { get; }
+
+    /// <summary>
+    /// Acknowledgements sent to the model for tools that are still running, or <see langword="null"/> when none are.
+    /// Maps to <c>runningToolResults</c>.
+    /// </summary>
+    public IReadOnlyList<ToolModelMessage>? RunningToolResults { get; init; }
 
     /// <summary>Response metadata of the step: id, model id, timestamp, and headers. Maps to <c>response</c>.</summary>
     public LanguageModelResponseMetadata Response { get; }

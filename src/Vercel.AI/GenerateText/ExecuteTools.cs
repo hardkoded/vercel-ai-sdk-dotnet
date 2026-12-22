@@ -45,9 +45,14 @@ internal static class ToolsExecution
             bool,
             Task<(ExecutedTool Output, double ToolExecutionMs)?>
         > executeToolCall,
-        CancellationToken abortSignal
+        CancellationToken abortSignal,
+        Action<(ExecutedTool Output, double ToolExecutionMs)>? onResult = null,
+        Action<Exception>? onError = null,
+        CancellationToken? runSignal = null
     )
     {
+        // .NET-only: a streamed step has its own token, which ends with the step. Background calls use the token of the run.
+        var backgroundSignal = runSignal ?? abortSignal;
         var step =
             asyncTools == null
                 ? null
@@ -75,17 +80,28 @@ internal static class ToolsExecution
                     {
                         if (!background)
                         {
-                            return await executeToolCall(
-                                    toolCall,
-                                    step?.Tools ?? tools,
-                                    abortSignal,
-                                    false
-                                )
-                                .ConfigureAwait(false);
+                            // A foreground stream error belongs to this call. Handle it before the scheduler treats an
+                            // escaping exception as fatal to the queue.
+                            try
+                            {
+                                return await executeToolCall(
+                                        toolCall,
+                                        step?.Tools ?? tools,
+                                        abortSignal,
+                                        false
+                                    )
+                                    .ConfigureAwait(false);
+                            }
+                            catch (Exception error)
+                                when (onError != null && !abortSignal.IsCancellationRequested)
+                            {
+                                onError(error);
+                                return null;
+                            }
                         }
 
                         using var linked = CancellationTokenSource.CreateLinkedTokenSource(
-                            abortSignal,
+                            backgroundSignal,
                             asyncTools!.Signal
                         );
                         return await executeToolCall(
@@ -106,7 +122,7 @@ internal static class ToolsExecution
                             ? asyncTools.RunWithSlotAsync(
                                 toolCallConcurrency.Value,
                                 Execute,
-                                abortSignal
+                                background ? backgroundSignal : abortSignal
                             )
                             : Execute();
                     if (background)
@@ -115,11 +131,22 @@ internal static class ToolsExecution
                         return null;
                     }
 
-                    return await execution.ConfigureAwait(false);
+                    var result = await execution.ConfigureAwait(false);
+                    if (result != null)
+                    {
+                        onResult?.Invoke(result.Value);
+                    }
+
+                    return result;
                 },
                 abortSignal
             )
             .ConfigureAwait(false);
+        foreach (var result in late)
+        {
+            onResult?.Invoke(result);
+        }
+
         return (
             running,
             results
