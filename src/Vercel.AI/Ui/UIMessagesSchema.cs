@@ -171,7 +171,11 @@ internal static class UIMessagesSchema
             }
         }
 
-        if (part["runningToolResults"] is JsonArray runningToolResults)
+        // Only step-start validates the results. Other parts can carry any value under this key.
+        if (
+            (string?)part["type"] == "step-start"
+            && part["runningToolResults"] is JsonArray runningToolResults
+        )
         {
             foreach (var result in runningToolResults)
             {
