@@ -618,6 +618,8 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             && google.ValueKind == JsonValueKind.Object
         )
         {
+            // Upstream validates the user options before it overrides responseModalities and imageConfig.
+            _ = GoogleLanguageModelOptions.Parse("google", google);
             foreach (var property in google.EnumerateObject())
             {
                 switch (property.Name)
