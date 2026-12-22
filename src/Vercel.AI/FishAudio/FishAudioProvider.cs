@@ -419,7 +419,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
         }
     }
 
-    /// <summary>Fish Audio transcription model. Posts multipart audio to <c>/v1/asr</c>.</summary>
+    /// <summary>Fish Audio transcription model. Posts multipart audio to <c>/v1/asr</c> and selects the model with a <c>model</c> header.</summary>
     public sealed class FishTranscriptionModel : ITranscriptionModel, ITranscriptionCaller
     {
         private readonly FishAudioProvider _provider;
@@ -484,7 +484,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
 
             var timestamp = _clock?.Invoke() ?? DateTime.UtcNow;
             var fish = FishOptions(call.ProviderOptionsElement);
-            var form = new MultipartFormDataContent();
+            using var form = new MultipartFormDataContent();
             var audio = new ByteArrayContent(call.Audio);
             audio.Headers.ContentType = MediaTypeHeaderValue.Parse(call.MediaType);
             form.Add(
@@ -501,6 +501,9 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
             var ignoreTimestamps = Option(fish, "ignoreTimestamps")?.GetBoolean() ?? false;
             form.Add(new StringContent(ignoreTimestamps ? "true" : "false"), "ignore_timestamps");
 
+            // Fish Audio selects the ASR model with a `model` HTTP header and serves
+            // `transcribe-1` when the header is missing or not an exact match.
+            var modelHeader = new Dictionary<string, string> { ["model"] = ModelId };
             var response = await PostToApi
                 .PostFormDataToApiAsync(
                     ApiKeys.Combine(_provider.Options.BaseUrl, "/v1/asr").ToString(),
@@ -508,7 +511,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
                     ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
                     FishAudioFailedResponseHandler.Instance,
                     await _provider
-                        .HeadersAsync(null, call.Headers, cancellationToken)
+                        .HeadersAsync(modelHeader, call.Headers, cancellationToken)
                         .ConfigureAwait(false),
                     cancellationToken,
                     _provider._http.ToFetchFunction()
