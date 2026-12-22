@@ -33,6 +33,21 @@ public static class ActiveToolFilter
         return filtered;
     }
 
+    // Maps to `filterActiveTools` with `historyTools`. It keeps the protocol's wait call available to collect
+    // outstanding results. Inactive custom tools remain declaration-only.
+    internal static IReadOnlyList<string> FilterActiveTools(
+        IReadOnlyList<Tool>? tools,
+        IReadOnlyList<string> activeTools,
+        IReadOnlyList<Tool> historyTools
+    ) =>
+        (tools ?? [])
+            .Where(tool =>
+                Contains(activeTools, tool.Name)
+                || (activeTools.Count > 0 && tool.IsProviderDefined && historyTools.Contains(tool))
+            )
+            .Select(tool => tool.Name)
+            .ToArray();
+
     private static bool Contains(IReadOnlyList<string> names, string name)
     {
         foreach (var candidate in names)

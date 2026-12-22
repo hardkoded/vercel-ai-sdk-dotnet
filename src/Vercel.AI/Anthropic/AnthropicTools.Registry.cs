@@ -2,8 +2,10 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -102,9 +104,14 @@ public static partial class AnthropicTools
         AnthropicProvider.Tools.ToDictionary(
             id => id,
             id =>
-                id == "anthropic.computer_toolset_20260801"
-                    ? (Func<Tool>)(() => ComputerToolset20260801())
-                    : () => Factory(id),
+                id switch
+                {
+                    "anthropic.computer_toolset_20260801" => (Func<Tool>)(
+                        () => ComputerToolset20260801()
+                    ),
+                    "anthropic.wait_20261101" => () => Wait20261101(),
+                    _ => () => Factory(id),
+                },
             StringComparer.Ordinal
         );
 
@@ -123,12 +130,85 @@ public static partial class AnthropicTools
             args["maxWaitSeconds"] = maxWaitSeconds.Value;
         }
 
-        return Tool.ProviderDefined(
+        var tool = Tool.ProviderDefined(
             "anthropic.wait_20261101",
             name,
             JsonSerializer.SerializeToElement(args),
             Parse(Wait)
         );
+        tool.AsyncToolExecution = new WaitProtocol(maxWaitSeconds);
+        return tool;
+    }
+
+    // Maps to the `AsyncToolExecutionProtocol` of `wait_20261101`.
+    private sealed class WaitProtocol(int? maxWaitSeconds) : IAsyncToolExecutionProtocol
+    {
+        public RunningToolResult? GetRunningResult(
+            string toolCallId,
+            string toolName,
+            IReadOnlyDictionary<string, JsonElement>? providerOptions,
+            JsonElement? providerMetadata
+        )
+        {
+            if (
+                providerOptions?.TryGetValue("anthropic", out var options) != true
+                || options.ValueKind != JsonValueKind.Object
+                || !options.TryGetProperty("async", out var async)
+                || async.ValueKind != JsonValueKind.True
+                || IsIndirectCall(providerMetadata)
+            )
+            {
+                return null;
+            }
+
+            return new RunningToolResult(
+                toolName + " (" + toolCallId + ") is still running.",
+                new AnthropicToolResultProviderOptions
+                {
+                    Status = AnthropicToolResultStatus.Running,
+                }
+            );
+        }
+
+        public double? GetWaitTimeoutMs(JsonElement input)
+        {
+            double? timeout =
+                input.ValueKind == JsonValueKind.Object
+                && input.TryGetProperty("timeout_seconds", out var value)
+                && value.ValueKind == JsonValueKind.Number
+                    ? value.GetDouble()
+                    : null;
+            var limit = Math.Min(
+                timeout ?? double.PositiveInfinity,
+                maxWaitSeconds ?? double.PositiveInfinity
+            );
+            return double.IsPositiveInfinity(limit) ? null : limit * 1000;
+        }
+
+        public string GetWaitResult(bool hasResults, bool hasRunningCalls, double elapsedMs)
+        {
+            if (hasResults)
+            {
+                return "A result arrived.";
+            }
+
+            return hasRunningCalls
+                ? "No news. The wait ended after "
+                    + Math.Floor(elapsedMs / 1000).ToString(CultureInfo.InvariantCulture)
+                    + " seconds."
+                : "No call is running.";
+        }
+
+        public bool CanSendResults(string? rawFinishReason) => rawFinishReason != "pause_turn";
+
+        private static bool IsIndirectCall(JsonElement? providerMetadata) =>
+            providerMetadata is { ValueKind: JsonValueKind.Object } metadata
+            && metadata.TryGetProperty("anthropic", out var anthropic)
+            && anthropic.ValueKind == JsonValueKind.Object
+            && anthropic.TryGetProperty("caller", out var caller)
+            && caller.ValueKind == JsonValueKind.Object
+            && caller.TryGetProperty("type", out var type)
+            && !(type.ValueKind == JsonValueKind.String && type.GetString() == "direct");
     }
 
     private static Tool Factory(string id)

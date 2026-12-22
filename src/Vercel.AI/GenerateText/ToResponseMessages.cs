@@ -14,11 +14,13 @@ internal static class ToResponseMessages
 {
     /// <summary>
     /// Converts the content of a step to response messages: the assistant message and one tool message with the approval
-    /// responses and the results in the order of the tool calls. Maps to <c>toResponseMessages</c>.
+    /// responses and the results in the order of the tool calls. The results of calls that still run are part of the tool
+    /// message. Maps to <c>toResponseMessages</c>.
     /// </summary>
     internal static List<ModelMessage> Convert(
         IReadOnlyList<GeneratedContent> inputContent,
-        IReadOnlyList<Tool>? tools
+        IReadOnlyList<Tool>? tools,
+        IReadOnlyList<ToolModelMessage>? runningToolResults = null
     )
     {
         var responseMessages = new List<ModelMessage>();
@@ -31,7 +33,7 @@ internal static class ToResponseMessages
         }
 
         var approvalResponses = new List<ToolApprovalResponseModelMessage>();
-        var toolResultContent = new List<ToolModelMessage>();
+        var toolResultContent = new List<ToolModelMessage>(runningToolResults ?? []);
         foreach (var part in inputContent)
         {
             switch (part)
