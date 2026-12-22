@@ -227,6 +227,15 @@ public sealed class StepStartUIPart : UIMessagePart
     /// <summary>Creates a step-start part.</summary>
     public StepStartUIPart()
         : base("step-start") { }
+
+    /// <summary>
+    /// Acknowledgements sent to the model for tools of this step that were still running. They keep the model's tool
+    /// history while the UI shows the latest output. Each one has a text output. Maps to <c>runningToolResults</c>.
+    /// </summary>
+    public IReadOnlyList<ToolModelMessage>? RunningToolResults { get; init; }
+
+    /// <summary>The ids of tool calls from earlier steps whose results arrived in this step. Maps to <c>lateToolCallIds</c>.</summary>
+    public IReadOnlyList<string>? LateToolCallIds { get; init; }
 }
 
 /// <summary>A data part. Its type is <c>data-{name}</c>. Maps to <c>DataUIPart</c>.</summary>

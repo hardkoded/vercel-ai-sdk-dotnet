@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <PropertyGroup>
+        <Description>Chat endpoint that streams an async tool conversation as a UI message stream.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../Lib/Lib.csproj" />
+    </ItemGroup>
+</Project>

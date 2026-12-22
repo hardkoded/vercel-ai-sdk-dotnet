@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Streams Claude's steps while a slow client tool runs.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../Lib/Lib.csproj" />
+    </ItemGroup>
+</Project>

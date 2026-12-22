@@ -218,19 +218,23 @@ public static class UIMessageConversion
     )
     {
         var block = new List<UIMessagePart>();
+        var pending = new PendingToolParts();
+        StepStartUIPart? step = null;
 
         foreach (var part in parts)
         {
-            if (part is StepStartUIPart)
+            if (part is StepStartUIPart stepStart)
             {
-                ProcessBlock(block, options, modelMessages);
+                ProcessBlock(block, step, pending, false, options, modelMessages);
                 block = new List<UIMessagePart>();
+                step = stepStart;
             }
             else if (part is SteeringMessageUIPart steering)
             {
                 // steering messages were added to the run between two steps:
-                ProcessBlock(block, options, modelMessages);
+                ProcessBlock(block, step, pending, false, options, modelMessages);
                 block = new List<UIMessagePart>();
+                step = null;
                 modelMessages.Add(new UserModelMessage(ConvertUserContentUIParts(steering.Parts)));
             }
             else if (
@@ -248,7 +252,7 @@ public static class UIMessageConversion
             }
         }
 
-        ProcessBlock(block, options, modelMessages);
+        ProcessBlock(block, step, pending, true, options, modelMessages);
     }
 
     private static List<UserContentPart> ConvertUserContentUIParts(
@@ -276,11 +280,14 @@ public static class UIMessageConversion
 
     private static void ProcessBlock(
         List<UIMessagePart> block,
+        StepStartUIPart? step,
+        PendingToolParts pending,
+        bool last,
         ConvertToModelMessagesOptions? options,
         List<ModelMessage> modelMessages
     )
     {
-        if (block.Count == 0)
+        if (block.Count == 0 && pending.Count == 0)
         {
             return;
         }
@@ -355,15 +362,46 @@ public static class UIMessageConversion
 
         // tool messages with tool results
         // Include non-provider-executed tools, OR provider-executed tools with approval responses
-        foreach (var part in block)
+        var toolParts = block
+            .OfType<ToolUIPart>()
+            .Where(tool => tool.ProviderExecuted != true || tool.Approval?.Approved != null)
+            .ToList();
+
+        // Replay late outputs alongside this step's results without repeating the original assistant call or its approval.
+        var currentToolCount = toolParts.Count;
+        foreach (var id in step?.LateToolCallIds ?? [])
         {
-            if (
-                part is ToolUIPart tool
-                && (tool.ProviderExecuted != true || tool.Approval?.Approved != null)
-            )
+            if (pending.Remove(id) is { } late)
             {
-                AddToolResults(tool, options, modelMessages);
+                toolParts.Add(late);
             }
+        }
+
+        // A disconnect can lose finish-step even if the message is later continued. Recover final outputs not covered by
+        // any recorded ID.
+        if (last)
+        {
+            toolParts.AddRange(pending.Values);
+        }
+
+        Dictionary<string, ToolModelMessage>? acknowledgements = null;
+        foreach (var result in (step?.RunningToolResults ?? []).SelectMany(m => m.Results))
+        {
+            acknowledgements ??= new(StringComparer.Ordinal);
+            acknowledgements[result.ToolCallId] = result;
+        }
+
+        for (var index = 0; index < toolParts.Count; index++)
+        {
+            AddToolResults(
+                toolParts[index],
+                index < currentToolCount,
+                acknowledgements,
+                pending,
+                last,
+                options,
+                modelMessages
+            );
         }
     }
 
@@ -423,12 +461,7 @@ public static class UIMessageConversion
         {
             var resultProviderMetadata = tool.ResultProviderMetadata ?? tool.CallProviderMetadata;
             var isError = tool.State == ToolUIPartState.OutputError;
-            var output = CreateModelOutput(
-                tool,
-                options,
-                isError ? JsonString(tool.ErrorText) : tool.Output,
-                isError ? "json" : "none"
-            );
+            var output = CreateModelOutput(tool, options, "json");
             content.Add(
                 new AssistantToolResultPart(
                     tool.ToolCallId,
@@ -442,12 +475,16 @@ public static class UIMessageConversion
 
     private static void AddToolResults(
         ToolUIPart tool,
+        bool isCurrent,
+        Dictionary<string, ToolModelMessage>? acknowledgements,
+        PendingToolParts pending,
+        bool last,
         ConvertToModelMessagesOptions? options,
         List<ModelMessage> modelMessages
     )
     {
         // add approval response for approved tool calls:
-        if (tool.Approval?.Approved != null)
+        if (isCurrent && tool.Approval?.Approved != null)
         {
             modelMessages.Add(
                 new ToolApprovalResponseModelMessage(
@@ -484,6 +521,32 @@ public static class UIMessageConversion
             return;
         }
 
+        // Consume each acknowledgement once, even if persisted tool parts repeat an ID. Never requeue a late output.
+        if (
+            isCurrent
+            && acknowledgements != null
+            && acknowledgements.TryGetValue(tool.ToolCallId, out var running)
+            && running.ToolName == tool.ToolName
+        )
+        {
+            acknowledgements.Remove(tool.ToolCallId);
+            var completed =
+                tool.State == ToolUIPartState.OutputError
+                || (tool.State == ToolUIPartState.OutputAvailable && tool.Preliminary != true);
+            // An in-place update (e.g. addToolOutput) may be the last event. With no later step, replay just the final
+            // result.
+            if (!last || !completed)
+            {
+                modelMessages.Add(running);
+                if (completed)
+                {
+                    pending.Set(tool);
+                }
+
+                return;
+            }
+        }
+
         switch (tool.State)
         {
             case ToolUIPartState.OutputDenied:
@@ -503,13 +566,7 @@ public static class UIMessageConversion
             case ToolUIPartState.OutputError:
             case ToolUIPartState.OutputAvailable:
             {
-                var isError = tool.State == ToolUIPartState.OutputError;
-                var output = CreateModelOutput(
-                    tool,
-                    options,
-                    isError ? JsonString(tool.ErrorText) : tool.Output,
-                    isError ? "text" : "none"
-                );
+                var output = CreateModelOutput(tool, options, "text");
                 modelMessages.Add(ToResultMessage(tool, output, tool.CallProviderMetadata));
                 break;
             }
@@ -572,15 +629,16 @@ public static class UIMessageConversion
     private static ToolModelOutput CreateModelOutput(
         ToolUIPart tool,
         ConvertToModelMessagesOptions? options,
-        JsonElement? output,
         string errorMode
     )
     {
+        var isError = tool.State == ToolUIPartState.OutputError;
+        var output = isError ? JsonString(tool.ErrorText) : tool.Output;
         Tool? definition = null;
         options?.Tools?.TryGetValue(tool.ToolName, out definition);
 
         if (
-            errorMode == "none"
+            tool.State == ToolUIPartState.OutputAvailable
             && definition == null
             && UnavailableTool.IsToolPartFromUnavailableTool(tool)
         )
@@ -603,7 +661,7 @@ public static class UIMessageConversion
             value,
             output != null,
             toModelOutput,
-            errorMode
+            isError ? errorMode : "none"
         );
     }
 
@@ -615,5 +673,43 @@ public static class UIMessageConversion
     private static object? JsonElementValue(JsonElement element)
     {
         return element.ValueKind == JsonValueKind.String ? element.GetString() : element;
+    }
+
+    // The tool parts that completed after their step, keyed by call id, in the order they were added. Maps to the
+    // insertion-ordered <c>pending</c> map.
+    private sealed class PendingToolParts
+    {
+        private readonly Dictionary<string, LinkedListNode<ToolUIPart>> _byId = new(
+            StringComparer.Ordinal
+        );
+        private readonly LinkedList<ToolUIPart> _parts = new();
+
+        public int Count => _parts.Count;
+
+        public IEnumerable<ToolUIPart> Values => _parts;
+
+        public void Set(ToolUIPart part)
+        {
+            if (_byId.TryGetValue(part.ToolCallId, out var node))
+            {
+                node.Value = part;
+            }
+            else
+            {
+                _byId[part.ToolCallId] = _parts.AddLast(part);
+            }
+        }
+
+        public ToolUIPart? Remove(string toolCallId)
+        {
+            if (!_byId.TryGetValue(toolCallId, out var node))
+            {
+                return null;
+            }
+
+            _byId.Remove(toolCallId);
+            _parts.Remove(node);
+            return node.Value;
+        }
     }
 }

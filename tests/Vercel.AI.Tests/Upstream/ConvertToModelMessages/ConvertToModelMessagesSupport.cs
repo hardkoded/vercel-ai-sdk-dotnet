@@ -178,6 +178,14 @@ internal static class ConvertToModelMessagesSupport
         );
     }
 
+    internal static void AssertEqual(string expectedJson, JsonNode actual)
+    {
+        Assert.True(
+            JsonNode.DeepEquals(JsonNode.Parse(expectedJson), actual),
+            "Expected: " + expectedJson + "\nActual: " + actual.ToJsonString()
+        );
+    }
+
     internal static void AssertEqual(string expectedJson, IReadOnlyList<ModelMessage> actual)
     {
         AssertEqual(JsonNode.Parse(expectedJson)!, actual);

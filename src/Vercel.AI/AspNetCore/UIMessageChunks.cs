@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Ui;
 
 namespace Vercel.AI.AspNetCore;
 
@@ -224,6 +225,19 @@ public static class UIMessageChunks
                 {
                     throw new UIMessageChunkException(
                         "UI message file chunk has a non-string filename."
+                    );
+                }
+
+                break;
+            case "finish-step":
+                var issues = new List<UIMessagesSchemaIssue>();
+                AsyncToolStepFields.Validate(value, [], issues);
+                if (issues.Count > 0)
+                {
+                    throw new UIMessageChunkException(
+                        "UI message finish-step chunk has an invalid "
+                            + string.Join(".", issues[0].Path)
+                            + "."
                     );
                 }
 

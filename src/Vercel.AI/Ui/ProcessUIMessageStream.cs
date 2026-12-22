@@ -241,6 +241,68 @@ internal static class UIMessageStreamProcessing
         return result;
     }
 
+    // Merged streams can start another step before this one finishes. Keep each acknowledgement with its own call.
+    private static void AddAsyncToolStep(
+        JsonArray parts,
+        JsonArray? runningToolResults,
+        JsonArray? lateToolCallIds
+    )
+    {
+        JsonObject? FindStep(int before)
+        {
+            for (var i = before - 1; i >= 0; i--)
+            {
+                if (parts[i] is JsonObject part && (string?)part["type"] == "step-start")
+                {
+                    return part;
+                }
+            }
+
+            return null;
+        }
+
+        static void Append(JsonObject step, string key, JsonNode? value)
+        {
+            if (step[key] is not JsonArray array)
+            {
+                array = new JsonArray();
+                step[key] = array;
+            }
+
+            array.Add(value?.DeepClone());
+        }
+
+        foreach (var result in runningToolResults ?? [])
+        {
+            var toolCallId = (string?)result?["toolCallId"];
+            var index = parts.Count - 1;
+            while (
+                index >= 0
+                && !(
+                    parts[index] is JsonObject part
+                    && UIMessageJson.IsToolPart(part)
+                    && (string?)part["toolCallId"] == toolCallId
+                )
+            )
+            {
+                index--;
+            }
+
+            if (FindStep(index) is { } step)
+            {
+                Append(step, "runningToolResults", result);
+            }
+        }
+
+        if (lateToolCallIds != null && FindStep(parts.Count) is { } lastStep)
+        {
+            foreach (var id in lateToolCallIds)
+            {
+                Append(lastStep, "lateToolCallIds", id);
+            }
+        }
+    }
+
     private static JsonObject GetToolInvocation(StreamingUIMessageState state, string toolCallId)
     {
         var invocation = GetCurrentStepParts(state)
@@ -1011,6 +1073,16 @@ internal static class UIMessageStreamProcessing
                 break;
 
             case "finish-step":
+                if (chunk["runningToolResults"] != null || chunk["lateToolCallIds"] != null)
+                {
+                    AddAsyncToolStep(
+                        parts,
+                        chunk["runningToolResults"] as JsonArray,
+                        chunk["lateToolCallIds"] as JsonArray
+                    );
+                    write(null);
+                }
+
                 // Active parts are closed by their explicit end chunks. A merged stream's step can finish while another stream's part is active.
                 break;
 

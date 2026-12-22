@@ -2554,11 +2554,23 @@ internal static class Generation
                     );
                 }
 
+                var stepToolCallIds = new HashSet<string>(
+                    step.ToolCalls.Select(call => call.ToolCallId),
+                    StringComparer.Ordinal
+                );
+                var lateToolCallIds = step
+                    .ToolResults.Where(result =>
+                        !result.ProviderExecuted && !stepToolCallIds.Contains(result.ToolCallId)
+                    )
+                    .Select(result => result.ToolCallId)
+                    .ToList();
+
                 // Read the count before the part goes out: the event processor can record the step before the next line runs.
                 var recordedStepCount = steps.Count + 1;
                 buffer.Add(
                     new StepFinishPart(step, stepResponse, rawFinish)
                     {
+                        LateToolCallIds = lateToolCallIds.Count > 0 ? lateToolCallIds : null,
                         RunningToolResults =
                             runningToolResults.Count > 0 ? runningToolResults : null,
                     }
