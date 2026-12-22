@@ -79,6 +79,143 @@ The request builder reads the same catalog for ids it lists. It falls back to Ge
 
 A ❔ cell is not declared. A ⚠️ cell is conditional; read the condition from the lookup result.
 
+## Vertex AI model capabilities
+
+The models that upstream documents for `@ai-sdk/google-vertex`. These tables are reference only: the port has no public lookup for them, as upstream does not export its Vertex AI catalog. An unlisted model id still works.
+
+### Gemini language models
+
+| Model | Image Input | Object Generation | Tool Usage | Tool Streaming |
+| --- | --- | --- | --- | --- |
+| `gemini-nano-banana-2.1` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-4-argon` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-4-carbon` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-4-hydrogen` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-helium` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-4-neon` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.8-flash` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.7-flash` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.6-flash` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.5-flash` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.5-flash-lite` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-2.5-pro` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-2.5-flash` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-2.5-flash-lite` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3-pro-image-preview` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3-flash-preview` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.1-pro-preview` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.1-flash-image-preview` | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.1-flash-lite-preview` | ✅ | ✅ | ✅ | ✅ |
+
+### Embedding models
+
+| Model | Max Values Per Call | Parallel Calls | Multimodal |
+| --- | --- | --- | --- |
+| `textembedding-gecko` | 250 | ✅ | ❌ |
+| `textembedding-gecko@001` | 250 | ✅ | ❌ |
+| `textembedding-gecko@003` | 250 | ✅ | ❌ |
+| `textembedding-gecko-multilingual` | 250 | ✅ | ❌ |
+| `textembedding-gecko-multilingual@001` | 250 | ✅ | ❌ |
+| `text-multilingual-embedding-002` | 250 | ✅ | ❌ |
+| `text-embedding-004` | 250 | ✅ | ❌ |
+| `text-embedding-005` | 250 | ✅ | ❌ |
+| `gemini-embedding-001` | 250 | ✅ | ❌ |
+| `gemini-embedding-2` | 1 | ✅ | ✅ |
+| `gemini-embedding-2-preview` | 1 | ✅ | ✅ |
+
+### Image models
+
+| Model | Image Generation | Image Editing | Aspect Ratios |
+| --- | --- | --- | --- |
+| `gemini-nano-banana-2.1` | ✅ | ✅ | 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9, 1:8, 8:1, 1:4, 4:1 |
+| `gemini-3-pro-image-preview` | ✅ | ✅ | 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9 |
+| `gemini-3.1-flash-image-preview` | ✅ | ✅ | 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9 |
+| `gemini-2.5-flash-image` | ✅ | ✅ | 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9 |
+
+### Video models
+
+| Model | Audio Support |
+| --- | --- |
+| `veo-2.0-generate-preview` | ❌ |
+| `veo-2.0-generate-exp` | ❌ |
+| `veo-2.0-generate-001` | ❌ |
+| `veo-3.0-generate-001` | ✅ |
+| `veo-3.0-fast-generate-001` | ✅ |
+| `veo-3.0-generate-preview` | ✅ |
+| `veo-3.0-fast-generate-preview` | ✅ |
+| `veo-3.1-generate-001` | ✅ |
+| `veo-3.1-fast-generate-001` | ✅ |
+| `veo-3.1-generate-preview` | ✅ |
+| `veo-3.1-fast-generate-preview` | ✅ |
+
+### Speech models
+
+| Model | Multi-speaker | Style via instructions |
+| --- | --- | --- |
+| `gemini-2.5-flash-tts` | ✅ | ✅ |
+| `gemini-2.5-pro-tts` | ✅ | ✅ |
+| `gemini-2.5-flash-lite-preview-tts` | ✅ | ✅ |
+| `gemini-3.1-flash-tts-preview` | ✅ | ✅ |
+| `chirp-3-hd` | ❌ | ❌ |
+
+### Speech-to-Text word timestamps and language detection
+
+| Model | Word timestamps | Language detection |
+| --- | --- | --- |
+| `chirp_2` | Available with a potential quality and speed tradeoff | Auto detection with `['auto']` |
+| `chirp_3` | Available with a potential transcription quality tradeoff | Auto detection with `['auto']` |
+| `telephony` | Available | Explicit supported language codes, with alternative language detection support |
+
+### Transcription models
+
+| Model | Transcription | Streaming | Duration | Segments | Language |
+| --- | --- | --- | --- | --- | --- |
+| `chirp_2` | ✅ | ❌ | ✅ | Conditional: Requires word timestamps. | ✅ |
+| `chirp_3` | ✅ | ❌ | ✅ | Conditional: Requires word timestamps. | ✅ |
+| `telephony` | ✅ | ❌ | ✅ | Conditional: Requires word timestamps. | ✅ |
+| `gemini-3.5-transcribe` | ✅ | ❌ | ❌ | Conditional: Requires word timestamps. | ✅ |
+| `gemini-3.5-transcribe-live` | ❌ | ✅ | ❌ | ❌ | ✅ |
+
+### Claude models
+
+| Model | Image Input | Object Generation | Tool Usage | Tool Streaming | Computer Use |
+| --- | --- | --- | --- | --- | --- |
+| `claude-fable-5-1` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `claude-fable-5-2` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `claude-3-7-sonnet@20250219` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `claude-3-5-sonnet-v2@20241022` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `claude-3-5-sonnet@20240620` | ✅ | ✅ | ✅ | ✅ | ❌ |
+| `claude-3-5-haiku@20241022` | ❌ | ✅ | ✅ | ✅ | ❌ |
+| `claude-3-sonnet@20240229` | ✅ | ✅ | ✅ | ✅ | ❌ |
+| `claude-3-haiku@20240307` | ✅ | ✅ | ✅ | ✅ | ❌ |
+| `claude-3-opus@20240229` | ✅ | ✅ | ✅ | ✅ | ❌ |
+
+### xAI models
+
+| Model | Reasoning |
+| --- | --- |
+| `xai/grok-4.20-reasoning` | ✅ |
+| `xai/grok-4.20-non-reasoning` | ❌ |
+| `xai/grok-4.1-fast-reasoning` | ✅ |
+| `xai/grok-4.1-fast-non-reasoning` | ❌ |
+
+### MaaS models
+
+| Model | Provider |
+| --- | --- |
+| `deepseek-ai/deepseek-r1-0528-maas` | DeepSeek |
+| `deepseek-ai/deepseek-v3.1-maas` | DeepSeek |
+| `deepseek-ai/deepseek-v3.2-maas` | DeepSeek |
+| `openai/gpt-oss-120b-maas` | OpenAI |
+| `openai/gpt-oss-20b-maas` | OpenAI |
+| `meta/llama-4-maverick-17b-128e-instruct-maas` | Meta |
+| `meta/llama-4-scout-17b-16e-instruct-maas` | Meta |
+| `minimax/minimax-m2-maas` | MiniMax |
+| `qwen/qwen3-coder-480b-a35b-instruct-maas` | Qwen |
+| `qwen/qwen3-next-80b-a3b-instruct-maas` | Qwen |
+| `qwen/qwen3-next-80b-a3b-thinking-maas` | Qwen |
+| `moonshotai/kimi-k2-thinking-maas` | Moonshot |
+
 ## Decision models: visual resolution
 
 Set the resolution Gemini uses to read an image, PDF, or video with `GoogleDecisionFileOptions.Resolution` on the file part. Lower resolutions use fewer input tokens. `GoogleDecisionModelOptions.MediaResolution` on the call sets a default for every image, PDF, and video that has no `resolution` of its own.

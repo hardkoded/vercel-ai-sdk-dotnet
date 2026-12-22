@@ -851,7 +851,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         CancellationToken cancellationToken
     )
     {
-        if (GoogleTranscriptionModel.IsLive(ModelId))
+        if (GoogleVertexModelMatrix.GetGoogleVertexRequestConfig(ModelId).Transcription!.Live)
         {
             throw new ArgumentException(
                 "Model '" + ModelId + "' only supports streaming transcription.",
@@ -1034,7 +1034,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             throw new ArgumentNullException(nameof(call));
         }
 
-        if (!GoogleTranscriptionModel.IsLive(ModelId))
+        if (!GoogleVertexModelMatrix.GetGoogleVertexRequestConfig(ModelId).Transcription!.Live)
         {
             throw new InvalidArgumentException(
                 "modelId",
