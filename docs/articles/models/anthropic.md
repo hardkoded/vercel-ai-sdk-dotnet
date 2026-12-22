@@ -57,7 +57,7 @@ foreach (var (endpoint, metadata) in model.Endpoints)
 }
 ```
 
-The shared `LanguageCapabilities` section does not carry everything Anthropic declares. The language section of a Anthropic result is a `AnthropicLanguageCapabilities`, which derives from it and adds `Tools.ForcedChoice`, `Tools.ComputerUse`, `Tools.WebSearch`, `Tools.ToolSearch`, `Reasoning.Adaptive`, `Reasoning.Budget`, `Sampling.TopK`, `NativeStructuredOutput` and `Compaction`. Cast it to read them:
+The shared `LanguageCapabilities` section does not carry everything Anthropic declares. The language section of a Anthropic result is a `AnthropicLanguageCapabilities`, which derives from it and adds `Tools.ForcedChoice`, `Tools.ComputerUse`, `Tools.WebSearch`, `Tools.Async`, `Tools.ToolSearch`, `Reasoning.Adaptive`, `Reasoning.Budget`, `Sampling.TopK`, `NativeStructuredOutput` and `Compaction`. Cast it to read them:
 
 ```csharp
 var language = model?.Endpoints["messages"].Capabilities.Language as AnthropicLanguageCapabilities;
@@ -69,6 +69,51 @@ For Claude Platform on AWS, use `AnthropicAwsModelCapabilitiesLookup.Get(modelId
 var model = AnthropicAwsModelCapabilitiesLookup.Get("claude-opus-4-8");
 Console.WriteLine(model?.Provider);
 ```
+
+## Wait tool and tool result status
+
+Claude can keep working while a client tool is still running. Declare the wait tool with `AnthropicTools.Wait20261101(maxWaitSeconds)`, and answer an unfinished call with a result whose status is `Running`. Send the final output later as another result with the same tool call id. `maxWaitSeconds` is optional, from 1 to 86400.
+
+```cs
+var runTests = new Tool(
+    "run_tests",
+    "Run the tests of a package",
+    JsonDocument.Parse("""{"type":"object","properties":{"package":{"type":"string"}}}""").RootElement,
+    execute: null
+);
+
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = AnthropicProvider.Create().LanguageModel("claude-opus-4-8"),
+        Tools = [runTests, AnthropicTools.Wait20261101(maxWaitSeconds: 30)],
+        Messages =
+        [
+            new UserModelMessage("Run the api tests. Reply with the failed test name."),
+            new AssistantModelMessage([
+                new AssistantToolCallPart(
+                    new GeneratedToolCall("toolu_01", "run_tests", """{"package":"api"}""")
+                ),
+            ]),
+            new ToolModelMessage("toolu_01", "run_tests", "Tests running.", false, "text")
+            {
+                ProviderOptions = new AnthropicToolResultProviderOptions
+                {
+                    Status = AnthropicToolResultStatus.Running,
+                },
+            },
+        ],
+    }
+);
+```
+
+`AnthropicToolResultStatus` has `Running`, `Completed` and `Failed`. A result with an error output and any status is sent as `failed`.
+
+- A request with a `Running` result and no wait tool throws `InvalidArgumentException`, unless it continues a message thread.
+- A model without async tools, such as Claude Opus 4.7, throws `UnsupportedFunctionalityException` before the request is sent. `Tools.Async` of the model capabilities tells you which models support them.
+- The wait tool cannot be added by value in a mid-conversation tool change. The change is ignored with a warning.
+
+This is the protocol layer for a loop you write yourself. `GenerateTextAsync` and `StreamText` do not yet run client tools in the background.
 
 ## Typed provider options
 

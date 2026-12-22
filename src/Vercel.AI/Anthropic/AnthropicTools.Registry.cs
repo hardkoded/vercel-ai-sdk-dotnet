@@ -53,6 +53,9 @@ public static partial class AnthropicTools
     private const string ToolSearchRegex =
         "{\"type\":\"object\",\"properties\":{\"pattern\":{\"type\":\"string\"},\"limit\":{\"type\":\"number\"}},\"required\":[\"pattern\"],\"additionalProperties\":false}";
 
+    private const string Wait =
+        "{\"type\":\"object\",\"properties\":{\"timeout_seconds\":{\"type\":\"number\",\"minimum\":0}},\"additionalProperties\":false}";
+
     private const string Advisor =
         "{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}";
 
@@ -105,10 +108,34 @@ public static partial class AnthropicTools
             StringComparer.Ordinal
         );
 
+    /// <summary>
+    /// Creates the wait tool (<c>anthropic.wait_20261101</c>), which lets Claude wait for the results of running
+    /// client tools. Send a result that is not final with the <c>status</c> of
+    /// <see cref="AnthropicToolResultProviderOptions"/>. Maps to <c>wait_20261101</c>.
+    /// </summary>
+    /// <param name="maxWaitSeconds">Longest wait, from 1 to 86400 seconds.</param>
+    /// <param name="name">Tool name. Default: <c>wait</c>.</param>
+    public static Tool Wait20261101(int? maxWaitSeconds = null, string name = "wait")
+    {
+        var args = new JsonObject();
+        if (maxWaitSeconds != null)
+        {
+            args["maxWaitSeconds"] = maxWaitSeconds.Value;
+        }
+
+        return Tool.ProviderDefined(
+            "anthropic.wait_20261101",
+            name,
+            JsonSerializer.SerializeToElement(args),
+            Parse(Wait)
+        );
+    }
+
     private static Tool Factory(string id)
     {
         var json = id switch
         {
+            "anthropic.wait_20261101" => Wait,
             "anthropic.advisor_20260301" => Advisor,
             "anthropic.bash_20241022" or "anthropic.bash_20250124" => Bash,
             "anthropic.code_execution_20250522" => CodeExecutionCode,

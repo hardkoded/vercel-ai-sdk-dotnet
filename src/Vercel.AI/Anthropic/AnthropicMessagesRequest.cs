@@ -699,6 +699,7 @@ public static class AnthropicMessagesRequest
         );
         warnings.AddRange(preparedTools.Warnings);
         betas.AddRange(preparedTools.Betas);
+        EnsureWaitToolSupport(modelId, preparedTools.Tools, converted.Messages, continuesThread);
         EnsureInlineToolsRespectChoice(
             options.ToolChoice,
             usesJsonTool,
@@ -1030,6 +1031,50 @@ public static class AnthropicMessagesRequest
         {
             ToolNames = ResponseToolNames(options, inlineTools),
         };
+    }
+
+    private static void EnsureWaitToolSupport(
+        string modelId,
+        JsonArray? tools,
+        JsonArray messages,
+        bool continuesThread
+    )
+    {
+        var hasWaitTool =
+            tools?.Any(tool => tool?["type"]?.GetValue<string>() == "wait_20261101") == true;
+        if (
+            hasWaitTool
+            && AnthropicModelCatalog
+                .GetAnthropicLanguageModelEntry(modelId)
+                .Capabilities.Tools.Async == ModelCapability.Unsupported
+        )
+        {
+            throw new UnsupportedFunctionalityException(
+                "async tools",
+                "Model " + modelId + " does not support async tools."
+            );
+        }
+
+        // A continued thread keeps the tools of the request that created it.
+        if (
+            !hasWaitTool
+            && !continuesThread
+            && messages.Any(message =>
+                message?["role"]?.GetValue<string>() == "user"
+                && message["content"] is JsonArray content
+                && content.Any(part =>
+                    part?["type"]?.GetValue<string>() == "tool_result"
+                    && part["status"]?.GetValue<string>() == "running"
+                )
+            )
+        )
+        {
+            throw new InvalidArgumentException(
+                "tools",
+                null,
+                "Running tool results require anthropic.tools.wait_20261101() in tools."
+            );
+        }
     }
 
     // Forced-choice and JSON-tool fallbacks restrict the declared tools. Inline definitions, including those
@@ -1685,6 +1730,8 @@ public static class AnthropicMessagesRequest
     {
         switch (id)
         {
+            case "anthropic.wait_20261101":
+                return "wait";
             case "anthropic.code_execution_20250522":
             case "anthropic.code_execution_20250825":
             case "anthropic.code_execution_20260120":

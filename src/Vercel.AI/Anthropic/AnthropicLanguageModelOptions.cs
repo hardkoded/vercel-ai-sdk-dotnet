@@ -628,6 +628,47 @@ public sealed class AnthropicCompactEdit : AnthropicContextEdit
     }
 }
 
+/// <summary>State of a client tool call. Maps to the <c>status</c> enum of a tool result.</summary>
+public enum AnthropicToolResultStatus
+{
+    /// <summary><c>running</c>: the call has not finished. The request must declare the wait tool.</summary>
+    Running,
+
+    /// <summary><c>completed</c>.</summary>
+    Completed,
+
+    /// <summary><c>failed</c>. An error output is always sent as failed.</summary>
+    Failed,
+}
+
+/// <summary>
+/// Provider options of a tool result. Assign it to <c>ProviderOptions</c> of a tool result part as it is. Maps to
+/// <c>AnthropicToolResultProviderOptions</c>.
+/// </summary>
+public sealed class AnthropicToolResultProviderOptions : SharedProviderOptions
+{
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries
+    {
+        get
+        {
+            var json = new JsonObject();
+            if (Status is { } status)
+            {
+                json["status"] = ProviderOptionsJson.Camel(status);
+            }
+
+            return new Dictionary<string, JsonElement>(StringComparer.Ordinal)
+            {
+                ["anthropic"] = JsonSerializer.SerializeToElement(json),
+            };
+        }
+    }
+
+    /// <summary>State of the call. A result without a status is final.</summary>
+    public AnthropicToolResultStatus? Status { get; set; }
+}
+
 /// <summary>
 /// Provider options of Anthropic messages. Assign it to <c>ProviderOptions</c> of a call, a message or a message part
 /// as it is. Maps to <c>AnthropicLanguageModelOptions</c> of <c>anthropic-language-model-options.ts</c>.

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -322,6 +323,9 @@ public static class AnthropicToolPreparer
         var args = tool.Args ?? default;
         switch (id)
         {
+            case "anthropic.wait_20261101":
+                prepared.Add(Wait(args));
+                return;
             case "anthropic.code_execution_20250522":
                 AddBeta(betas, "code-execution-2025-05-22");
                 prepared.Add(
@@ -585,6 +589,31 @@ public static class AnthropicToolPreparer
             }
 
             CopyOptionalString(node, args, "responseInclusion", "response_inclusion");
+        }
+
+        return node;
+    }
+
+    private static JsonObject Wait(JsonElement args)
+    {
+        var node = new JsonObject { ["type"] = "wait_20261101", ["name"] = "wait" };
+        if (
+            args.ValueKind == JsonValueKind.Object
+            && args.TryGetProperty("maxWaitSeconds", out var maxWaitSeconds)
+        )
+        {
+            var error = ProviderOptionShape
+                .Number(min: 1, max: 86400, integer: true)
+                .Validate(maxWaitSeconds);
+            if (error != null)
+            {
+                throw new Vercel.AI.ProviderUtils.TypeValidationException(
+                    "wait_20261101 maxWaitSeconds: " + error + ".",
+                    maxWaitSeconds
+                );
+            }
+
+            node["max_wait_seconds"] = (int)maxWaitSeconds.GetDouble();
         }
 
         return node;

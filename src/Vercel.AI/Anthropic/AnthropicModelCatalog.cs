@@ -120,6 +120,9 @@ internal sealed record AnthropicLanguageModelRow
     /// <summary>Computer use.</summary>
     public ModelCapability ComputerUse { get; init; } = ModelCapability.Unknown;
 
+    /// <summary>Async client tools and the wait tool.</summary>
+    public ModelCapability AsyncTools { get; init; } = ModelCapability.Unknown;
+
     /// <summary>Tool search.</summary>
     public ModelCapability ToolSearch { get; init; } = ModelCapability.Unknown;
 
@@ -232,6 +235,9 @@ public sealed class AnthropicToolCapabilities : LanguageToolCapabilities
     /// <summary>Upstream <c>webSearch</c>.</summary>
     public ModelCapability WebSearch { get; init; } = ModelCapability.Unknown;
 
+    /// <summary>Upstream <c>async</c>: async client tools and the wait tool.</summary>
+    public ModelCapability Async { get; init; } = ModelCapability.Unknown;
+
     /// <summary>Upstream <c>toolSearch</c>.</summary>
     public ModelCapability ToolSearch { get; init; } = ModelCapability.Unknown;
 }
@@ -304,6 +310,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.No,
                 ForcedToolUse = false,
                 ComputerUse = Cap.ComputerToolsetOnly,
+                AsyncTools = Cap.Yes,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.Yes,
                 ContextManagement = Cap.Yes,
@@ -324,6 +331,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.No,
                 ForcedToolUse = true,
                 ComputerUse = Cap.RecentComputerProtocols,
+                AsyncTools = Cap.Yes,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.Yes,
                 ContextManagement = Cap.Yes,
@@ -344,6 +352,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.No,
                 ForcedToolUse = false,
                 ComputerUse = Cap.ComputerToolsetOnly,
+                AsyncTools = Cap.Yes,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.Yes,
                 ContextManagement = Cap.Yes,
@@ -364,6 +373,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.No,
                 ForcedToolUse = true,
                 ComputerUse = Cap.RecentComputerProtocols,
+                AsyncTools = Cap.Yes,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.Yes,
                 ContextManagement = Cap.Yes,
@@ -384,6 +394,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.No,
                 ForcedToolUse = true,
                 ComputerUse = Cap.ComputerToolsetOnly,
+                AsyncTools = Cap.Yes,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.Yes,
                 ContextManagement = Cap.Yes,
@@ -404,6 +415,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.No,
                 ForcedToolUse = false,
                 ComputerUse = Cap.ComputerToolsetOnly,
+                AsyncTools = Cap.Yes,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.Yes,
                 ContextManagement = Cap.Yes,
@@ -424,6 +436,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.No,
                 ForcedToolUse = false,
                 ComputerUse = Cap.RecentComputerProtocols,
+                AsyncTools = Cap.Yes,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.Yes,
                 ContextManagement = Cap.Yes,
@@ -444,6 +457,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.No,
                 ForcedToolUse = true,
                 ComputerUse = Cap.RecentComputerProtocols,
+                AsyncTools = Cap.Yes,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.Yes,
                 ContextManagement = Cap.Yes,
@@ -464,6 +478,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.No,
                 ForcedToolUse = true,
                 ComputerUse = Cap.RecentComputerProtocols,
+                AsyncTools = Cap.Yes,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.Yes,
                 ContextManagement = Cap.Yes,
@@ -484,6 +499,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.No,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Computer20251124Only,
+                AsyncTools = Cap.No,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.Yes,
                 ContextManagement = Cap.Yes,
@@ -504,6 +520,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.OnlyWithoutThinking,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Computer20251124Only,
+                AsyncTools = Cap.No,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.Yes,
                 ContextManagement = Cap.Yes,
@@ -524,6 +541,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.OnlyWithoutThinking,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Computer20251124Only,
+                AsyncTools = Cap.No,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.Yes,
                 ContextManagement = Cap.Yes,
@@ -544,6 +562,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.OnlyWithoutThinking,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Computer2025Protocols,
+                AsyncTools = Cap.No,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.No,
                 ContextManagement = Cap.ContextManagementWithoutCompaction,
@@ -564,6 +583,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.OnlyWithoutThinking,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Computer20250124Only,
+                AsyncTools = Cap.No,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.No,
                 ContextManagement = Cap.ContextManagementWithoutCompaction,
@@ -584,6 +604,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.OnlyWithoutThinking,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Computer20250124Only,
+                AsyncTools = Cap.No,
                 ToolSearch = Cap.Yes,
                 Compaction = Cap.No,
                 ContextManagement = Cap.ContextManagementWithoutCompaction,
@@ -604,6 +625,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.Yes,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Yes,
+                AsyncTools = Cap.No,
                 ToolSearch = Cap.No,
                 Compaction = Cap.No,
                 ContextManagement = Cap.Yes,
@@ -624,6 +646,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.Yes,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Yes,
+                AsyncTools = Cap.No,
                 ToolSearch = Cap.No,
                 Compaction = Cap.No,
                 ContextManagement = Cap.Yes,
@@ -644,6 +667,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.Yes,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Yes,
+                AsyncTools = Cap.No,
                 ToolSearch = Cap.No,
                 Compaction = Cap.No,
                 ContextManagement = Cap.Yes,
@@ -664,6 +688,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.Yes,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Unknown,
+                AsyncTools = Cap.Unknown,
                 ToolSearch = Cap.Unknown,
                 Compaction = Cap.Unknown,
                 ContextManagement = Cap.Unknown,
@@ -684,6 +709,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.OnlyWithoutThinking,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Unknown,
+                AsyncTools = Cap.Unknown,
                 ToolSearch = Cap.Unknown,
                 Compaction = Cap.Unknown,
                 ContextManagement = Cap.Unknown,
@@ -704,6 +730,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.Yes,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Unknown,
+                AsyncTools = Cap.Unknown,
                 ToolSearch = Cap.Unknown,
                 Compaction = Cap.Unknown,
                 ContextManagement = Cap.Unknown,
@@ -724,6 +751,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.Yes,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Unknown,
+                AsyncTools = Cap.Unknown,
                 ToolSearch = Cap.Unknown,
                 Compaction = Cap.Unknown,
                 ContextManagement = Cap.Unknown,
@@ -744,6 +772,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.OnlyWithoutThinking,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Unknown,
+                AsyncTools = Cap.Unknown,
                 ToolSearch = Cap.Unknown,
                 Compaction = Cap.Unknown,
                 ContextManagement = Cap.Unknown,
@@ -764,6 +793,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.Yes,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Unknown,
+                AsyncTools = Cap.Unknown,
                 ToolSearch = Cap.Unknown,
                 Compaction = Cap.Unknown,
                 ContextManagement = Cap.Unknown,
@@ -784,6 +814,7 @@ internal static class AnthropicModelCatalog
                 Sampling = Cap.OnlyWithoutThinking,
                 ForcedToolUse = true,
                 ComputerUse = Cap.Unknown,
+                AsyncTools = Cap.Unknown,
                 ToolSearch = Cap.Unknown,
                 Compaction = Cap.Unknown,
                 ContextManagement = Cap.Unknown,
@@ -925,6 +956,7 @@ internal static class AnthropicModelCatalog
         {
             Documented = false,
             ComputerUse = Cap.Unknown,
+            AsyncTools = Cap.Unknown,
             ToolSearch = Cap.Unknown,
             Compaction = Cap.Unknown,
             ContextManagement = Cap.Unknown,
@@ -990,6 +1022,7 @@ internal static class AnthropicModelCatalog
                     ForcedChoice = row.ForcedToolUse,
                     ComputerUse = row.ComputerUse,
                     WebSearch = documentedOrUnknown,
+                    Async = row.AsyncTools,
                     ToolSearch = row.ToolSearch,
                 },
                 Reasoning = new AnthropicReasoningCapabilities
