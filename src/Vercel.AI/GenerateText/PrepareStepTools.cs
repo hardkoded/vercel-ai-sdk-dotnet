@@ -36,8 +36,7 @@ internal static class StepToolPreparation
             var history = activeTools != null ? historyTools : null;
             var stepOptions = StepOptions(options, update, history);
             var callerTools = PrepareToolCallerTools(stepOptions, callers, search);
-            var modelOptions = callerTools?.ModelOptions
-                ?? WithActiveTools(options, update, history);
+            var modelOptions = callerTools?.ModelOptions ?? stepOptions;
             var choice =
                 history != null && activeTools!.Count == 0
                     ? ToolChoice.None

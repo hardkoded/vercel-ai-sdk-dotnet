@@ -235,6 +235,10 @@ internal static class Generation
         }
     }
 
+    // .NET-only: the loop also ends at HardStepCap, so a background call must not be started on that step.
+    private static bool MayBeLastStep(StopCondition stop, int stepNumber) =>
+        StopWhen.MayStopAfterStep(stop, stepNumber) || stepNumber + 1 >= HardStepCap;
+
     private static bool ShouldStartNextStep(
         StepResult step,
         List<StepResult> steps,
@@ -785,7 +789,7 @@ internal static class Generation
                         stepNumber: steps.Count,
                         asyncStep: new AsyncStep(
                             asyncTools,
-                            StopWhen.MayStopAfterStep(stop, steps.Count),
+                            MayBeLastStep(stop, steps.Count),
                             stepTools.ExecutionTools,
                             runningToolResults
                         )
@@ -1750,6 +1754,7 @@ internal static class Generation
                 streamOptions.ActiveTools = stepTools.ModelOptions.ActiveTools;
                 // The model can call the model tools. The provider also gets the declarations that the history needs.
                 streamOptions.Tools = stepTools.ModelOptions.Tools;
+                streamOptions.ExperimentalSandbox = stepTools.ModelOptions.ExperimentalSandbox;
                 streamOptions.PreparedTools = ReferenceEquals(
                     stepTools.DeclaredOptions,
                     stepTools.ModelOptions
@@ -1986,7 +1991,7 @@ internal static class Generation
                     .Execute(
                         InvokeToolCallbacksFromStream.Invoke(
                             retry.Read(attemptToken),
-                            stepTools.ExecutionOptions.Tools,
+                            executionOptions.Tools,
                             stepMessages.Skip(instructionCount).ToArray(),
                             cancellationToken,
                             options.ToolsContext,
@@ -1998,7 +2003,7 @@ internal static class Generation
                         now,
                         instructionCount,
                         asyncTools,
-                        StopWhen.MayStopAfterStep(stop, steps.Count),
+                        MayBeLastStep(stop, steps.Count),
                         running => runningToolResults = running,
                         cancellationToken,
                         cancellationToken

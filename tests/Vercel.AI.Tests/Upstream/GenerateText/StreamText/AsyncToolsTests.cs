@@ -7,10 +7,9 @@ using System.Text.Json;
 using Vercel.AI.Gateway;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
-using Vercel.AI.Tests.Upstream.GenerateText;
 using static Vercel.AI.Tests.Upstream.GenerateText.MockAsyncWaitTool;
 
-namespace Vercel.AI.Tests.StreamText;
+namespace Vercel.AI.Tests.Upstream.GenerateText.StreamText;
 
 /// <summary>Port of <c>stream-text.test.ts</c> &gt; <c>async tools</c>.</summary>
 public sealed class AsyncToolsTests
