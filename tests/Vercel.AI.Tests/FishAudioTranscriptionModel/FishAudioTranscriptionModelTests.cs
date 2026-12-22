@@ -69,6 +69,27 @@ public sealed class FishAudioTranscriptionModelTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "should send the model id as the `model` header",
+        Commit = "382a415a50546d406089df7392668d04043f327d",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_the_model_id_as_the_model_header()
+    {
+        var handler = new ParityHandler(_ => ParityHandler.Json(TranscriptionJson));
+        var model = FishAudioProviderType
+            .Create(new OpenAICompatibleOptions { ApiKey = "test-api-key" }, handler)
+            .TranscriptionModel("transcribe-2-pro");
+
+        await ((ITranscriptionCaller)model).DoGenerateAsync(
+            TranscriptionCall(),
+            CancellationToken.None
+        );
+
+        Assert.Equal("transcribe-2-pro", handler.Calls[0].Header("model"));
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "should pass the api key as a bearer token",
         Coverage = UpstreamCoverage.Covered
     )]

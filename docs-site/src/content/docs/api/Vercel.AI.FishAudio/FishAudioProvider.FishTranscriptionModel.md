@@ -1,6 +1,6 @@
 ---
 title: "FishAudioProvider.FishTranscriptionModel"
-description: "Fish Audio transcription model. Posts multipart audio to /v1/asr."
+description: "Fish Audio transcription model. Posts multipart audio to /v1/asr and selects the model with a model header."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class FishAudioProvider.FishTranscriptionModel : ITranscriptionMod
 ```
 
 
-Fish Audio transcription model. Posts multipart audio to `/v1/asr`.
+Fish Audio transcription model. Posts multipart audio to `/v1/asr` and selects the model with a `model` header.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
@@ -170,7 +170,7 @@ Starts a stream, or null when streaming is unsupported.
 
 **Returns:** [Task&lt;TranscriptionStreamStart&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L564)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L567)
 
 <a id="Vercel_AI_FishAudio_FishAudioProvider_FishTranscriptionModel_DoTranscribeAsync_"></a>
 <a id="Vercel_AI_FishAudio_FishAudioProvider_FishTranscriptionModel_DoTranscribeAsync_Vercel_AI_Provider_AudioInput_System_Threading_CancellationToken_"></a>

@@ -28,4 +28,20 @@ internal static class FishAudioDocs
         await File.WriteAllBytesAsync("speech.mp3", result.Audio.Data);
         #endregion
     }
+
+    public static async Task Example2()
+    {
+        #region models-fish-audio-2
+        var result = await Transcribe.TranscribeAsync(
+            new TranscribeRequest
+            {
+                Model = (ITranscriptionCaller)
+                    FishAudioProvider.Create().TranscriptionModel("transcribe-2-pro"),
+                Audio = await File.ReadAllBytesAsync("audio.mp3"),
+            }
+        );
+
+        Console.WriteLine(result.Text);
+        #endregion
+    }
 }
