@@ -38,6 +38,8 @@ Transcription model:
 
 `Transcription()` creates the default model, `transcribe-1`. It is sent as the `model` HTTP header, the same way as for speech, so you can select another Fish Audio ASR model such as `transcribe-2-pro`. Fish Audio serves `transcribe-1` when the header is missing or not an exact match.
 
+The model id replaces a `model` header set in the provider options (`OpenAICompatibleOptions.Headers`). If you set that header to choose the transcription model, pass the id to `TranscriptionModel` instead. A `model` header passed on a single call still takes precedence.
+
 <!-- snippet: models-fish-audio-2 -->
 <a id='snippet-models-fish-audio-2'></a>
 ```cs

@@ -484,7 +484,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
 
             var timestamp = _clock?.Invoke() ?? DateTime.UtcNow;
             var fish = FishOptions(call.ProviderOptionsElement);
-            var form = new MultipartFormDataContent();
+            using var form = new MultipartFormDataContent();
             var audio = new ByteArrayContent(call.Audio);
             audio.Headers.ContentType = MediaTypeHeaderValue.Parse(call.MediaType);
             form.Add(
