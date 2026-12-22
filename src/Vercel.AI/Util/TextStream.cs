@@ -64,13 +64,19 @@ public sealed class TextStreamResponse
 /// <summary>Text-stream helpers: keep text deltas, build a response, and write it to a server response.</summary>
 public static class TextStreams
 {
-    /// <summary>Yields only <c>text-delta</c> text from <paramref name="stream"/>.</summary>
+    /// <summary>
+    /// Yields the <c>text-delta</c> text of <paramref name="stream"/>. After a <c>reset-step</c>, a text block that repeats
+    /// what was already yielded for its id is not yielded again. A block that differs from it is yielded as new text. Maps to
+    /// <c>toTextStream</c>.
+    /// </summary>
     public static ReadableStream<string> ToTextStream(ReadableStream<TextStreamPart> stream)
     {
         var reader = stream.GetReader();
+        var transformer = new ToTextStreamTransformer();
         return new ReadableStream<string>(
             pull: async delegate(ReadableStreamController<string> controller)
             {
+                var chunks = new List<string>();
                 while (true)
                 {
                     var read = await reader.ReadAsync().ConfigureAwait(false);
@@ -82,13 +88,31 @@ public static class TextStreams
 
                     if (read.Done)
                     {
+                        transformer.Flush(chunks);
+                    }
+                    else if (read.HasValue)
+                    {
+                        transformer.Transform(
+                            read.Value.Type,
+                            read.Value.Id,
+                            read.Value.Text,
+                            chunks
+                        );
+                    }
+
+                    foreach (var chunk in chunks)
+                    {
+                        controller.Enqueue(chunk);
+                    }
+
+                    if (read.Done)
+                    {
                         controller.Close();
                         return;
                     }
 
-                    if (read.HasValue && read.Value.Type == "text-delta")
+                    if (chunks.Count > 0)
                     {
-                        controller.Enqueue(read.Value.Text ?? string.Empty);
                         return;
                     }
                 }
@@ -160,5 +184,142 @@ public static class TextStreams
                 );
             }
         );
+    }
+}
+
+// The transform of upstream's toTextStream. It is a class of its own because TextStreams.ToTextStream and
+// StreamTextResult.TextStream read different part types and share it.
+internal sealed class ToTextStreamTransformer
+{
+    private readonly Dictionary<string, TextDigest> _emittedDigests = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, PendingReplay> _pendingReplays = new(
+        StringComparer.Ordinal
+    );
+    private Dictionary<string, TextDigest> _replayTargets = new(StringComparer.Ordinal);
+    private int _pendingOrder;
+
+    public void Transform(string type, string? id, string? text, List<string> output)
+    {
+        id ??= string.Empty;
+        text ??= string.Empty;
+        switch (type)
+        {
+            case "start-step":
+            case "finish-step":
+                Flush(output);
+                _emittedDigests.Clear();
+                _replayTargets.Clear();
+                return;
+            case "reset-step":
+                _replayTargets = new(_emittedDigests, StringComparer.Ordinal);
+                _emittedDigests.Clear();
+                _pendingReplays.Clear();
+                return;
+            case "text-end":
+                FlushPending(id, output);
+                return;
+            case "text-delta":
+                TransformTextDelta(id, text, output);
+                return;
+        }
+    }
+
+    public void Flush(List<string> output)
+    {
+        // The pending replays are flushed in the order they started, as a JavaScript Map iterates.
+        foreach (
+            var id in _pendingReplays
+                .OrderBy(pair => pair.Value.Order)
+                .Select(pair => pair.Key)
+                .ToArray()
+        )
+        {
+            FlushPending(id, output);
+        }
+    }
+
+    private void TransformTextDelta(string id, string text, List<string> output)
+    {
+        if (!_replayTargets.TryGetValue(id, out var target))
+        {
+            if (!_emittedDigests.TryGetValue(id, out var digest))
+            {
+                digest = new TextDigest();
+                _emittedDigests[id] = digest;
+            }
+
+            digest.Update(text);
+            output.Add(text);
+            return;
+        }
+
+        if (!_pendingReplays.TryGetValue(id, out var pending))
+        {
+            pending = new PendingReplay(_pendingOrder++);
+            _pendingReplays[id] = pending;
+        }
+
+        pending.Chunks.Add(text);
+        pending.Digest.Update(text);
+
+        if (pending.Digest.Length < target.Length)
+        {
+            return;
+        }
+
+        if (pending.Digest.Matches(target))
+        {
+            _pendingReplays.Remove(id);
+            _replayTargets.Remove(id);
+            _emittedDigests[id] = pending.Digest;
+            return;
+        }
+
+        FlushPending(id, output);
+    }
+
+    private void FlushPending(string id, List<string> output)
+    {
+        if (!_pendingReplays.TryGetValue(id, out var pending))
+        {
+            return;
+        }
+
+        _pendingReplays.Remove(id);
+        _replayTargets.Remove(id);
+        _emittedDigests[id] = pending.Digest;
+        output.AddRange(pending.Chunks);
+    }
+
+    // The length and two hashes of the text of a block, so the text itself is not kept.
+    private sealed class TextDigest
+    {
+        private uint _h1 = 0x811c9dc5;
+        private uint _h2 = 0x9e3779b9;
+
+        public int Length { get; private set; }
+
+        public void Update(string text)
+        {
+            foreach (var code in text)
+            {
+                _h1 = unchecked((_h1 ^ code) * 0x01000193);
+                _h2 = unchecked((_h2 ^ code) * 0x85ebca6b);
+            }
+
+            Length += text.Length;
+        }
+
+        public bool Matches(TextDigest other) =>
+            Length == other.Length && _h1 == other._h1 && _h2 == other._h2;
+    }
+
+    private sealed class PendingReplay(int order)
+    {
+        public int Order { get; } = order;
+
+        public List<string> Chunks { get; } = [];
+
+        public TextDigest Digest { get; } = new();
     }
 }

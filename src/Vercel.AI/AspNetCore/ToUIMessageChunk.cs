@@ -457,6 +457,8 @@ public static partial class UIMessageStreamConverter
                 };
             case StartStepPart:
                 return new JsonObject { ["type"] = "start-step" };
+            case ResetStepPart:
+                return new JsonObject { ["type"] = "reset-step" };
             case StepFinishPart:
                 return new JsonObject { ["type"] = "finish-step" };
             case StartPart:

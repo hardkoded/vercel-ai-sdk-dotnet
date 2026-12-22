@@ -319,6 +319,10 @@ public static partial class UIMessageStreamConverter
                 mismatchedToolCallIdInEarlierStep ??= mismatchedToolCallIdInCurrentStep;
                 mismatchedToolCallIdInCurrentStep = null;
             }
+            else if (part is ResetStepPart)
+            {
+                mismatchedToolCallIdInCurrentStep = null;
+            }
 
             var messageMetadata = messageMetadataSelector?.Invoke(part);
             var hasMessageMetadata =
