@@ -451,11 +451,11 @@ internal static class MistralTranscriptionStream
                     }
 
                     var socket = _connection!.Socket!;
-                    _ = SendAudioAsync(socket)
-                        .ContinueWith(
-                            task => Fail(task.Exception!.GetBaseException()),
-                            TaskContinuationOptions.OnlyOnFaulted
-                        );
+                    _ = WebSocketUtils.FailOnSendErrorAsync(
+                        SendAudioAsync(socket),
+                        Fail,
+                        _call.CancellationToken
+                    );
                     break;
 
                 case "transcription.text.delta":

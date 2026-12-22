@@ -709,11 +709,11 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
             socket.Send(_setup.ToJsonString());
 
             // Audio may only be sent after the server acknowledged the setup.
-            _ = AfterSetupAsync(socket)
-                .ContinueWith(
-                    task => FinishWithError(task.Exception!.GetBaseException()),
-                    TaskContinuationOptions.OnlyOnFaulted
-                );
+            _ = WebSocketUtils.FailOnSendErrorAsync(
+                AfterSetupAsync(socket),
+                FinishWithError,
+                _call.CancellationToken
+            );
         }
 
         private async Task AfterSetupAsync(IWebSocketLike socket)
@@ -761,10 +761,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
 
                     // Backpressure: pause reads while the socket buffer is full.
                     await WebSocketUtils
-                        .WaitForWebSocketBufferDrainAsync(
-                            socket,
-                            cancellationToken: _call.CancellationToken
-                        )
+                        .WaitForWebSocketBufferDrainAsync(socket)
                         .ConfigureAwait(false);
                 }
             }

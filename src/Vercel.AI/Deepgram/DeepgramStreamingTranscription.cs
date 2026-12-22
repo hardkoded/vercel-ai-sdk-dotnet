@@ -611,11 +611,11 @@ internal static class DeepgramStreamingTranscription
                 );
             }
 
-            _ = SendAudioAsync(socket)
-                .ContinueWith(
-                    task => Fail(task.Exception!.GetBaseException()),
-                    TaskContinuationOptions.OnlyOnFaulted
-                );
+            _ = WebSocketUtils.FailOnSendErrorAsync(
+                SendAudioAsync(socket),
+                Fail,
+                _options.CancellationToken
+            );
         }
 
         private async Task SendAudioAsync(IWebSocketLike socket)

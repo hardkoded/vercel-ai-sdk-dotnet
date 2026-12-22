@@ -523,11 +523,11 @@ internal static class CartesiaStreamingTranscription
         private void OnOpen(IWebSocketLike socket)
         {
             Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
-            _ = SendAudioAsync(socket)
-                .ContinueWith(
-                    task => Fail(task.Exception!.GetBaseException()),
-                    TaskContinuationOptions.OnlyOnFaulted
-                );
+            _ = WebSocketUtils.FailOnSendErrorAsync(
+                SendAudioAsync(socket),
+                Fail,
+                _options.CancellationToken
+            );
         }
 
         private async Task SendAudioAsync(IWebSocketLike socket)
@@ -552,10 +552,7 @@ internal static class CartesiaStreamingTranscription
 
                     socket.Send(bytes);
                     await WebSocketUtils
-                        .WaitForWebSocketBufferDrainAsync(
-                            socket,
-                            cancellationToken: _options.CancellationToken
-                        )
+                        .WaitForWebSocketBufferDrainAsync(socket)
                         .ConfigureAwait(false);
                 }
             }

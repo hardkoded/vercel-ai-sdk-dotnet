@@ -459,10 +459,7 @@ internal sealed class AzureMaiTranscriptionModel
                         }.ToJsonString()
                     );
                     await WebSocketUtils
-                        .WaitForWebSocketBufferDrainAsync(
-                            socket,
-                            cancellationToken: _call.CancellationToken
-                        )
+                        .WaitForWebSocketBufferDrainAsync(socket)
                         .ConfigureAwait(false);
                 }
             }
@@ -537,11 +534,11 @@ internal sealed class AzureMaiTranscriptionModel
                         _audioStarted = true;
                     }
 
-                    _ = SendAudioAsync(socket)
-                        .ContinueWith(
-                            task => FinishWithError(task.Exception!.GetBaseException()),
-                            TaskContinuationOptions.OnlyOnFaulted
-                        );
+                    _ = WebSocketUtils.FailOnSendErrorAsync(
+                        SendAudioAsync(socket),
+                        FinishWithError,
+                        _call.CancellationToken
+                    );
                     break;
 
                 case "conversation.item.input_audio_transcription.delta":

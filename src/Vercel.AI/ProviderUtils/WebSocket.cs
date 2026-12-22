@@ -168,15 +168,35 @@ public static class WebSocketUtils
                 return;
             }
 
+            // The delay takes no token, as upstream's takes no signal. A token would resume the send loop inside
+            // Cancel(), before the abort handler has failed the stream, and let one more message go out.
+            await Task.Delay(pollIntervalMs).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Fails the stream with whatever ends the send loop, like upstream's <c>.catch(fail)</c>. A cancellation that
+    /// follows the caller's abort is left to the abort handler, which fails the stream with the abort reason.
+    /// </summary>
+    internal static Task FailOnSendErrorAsync(
+        Task send,
+        Action<Exception> fail,
+        CancellationToken abortSignal
+    )
+    {
+        // Task.Run keeps fail off the caller's stack and context, as a promise rejection handler is.
+        return Task.Run(async () =>
+        {
             try
             {
-                await Task.Delay(pollIntervalMs, cancellationToken).ConfigureAwait(false);
+                await send.ConfigureAwait(false);
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (abortSignal.IsCancellationRequested) { }
+            catch (Exception error)
             {
-                return;
+                fail(error);
             }
-        }
+        });
     }
 }
 

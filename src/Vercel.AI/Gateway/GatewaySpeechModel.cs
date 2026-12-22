@@ -701,10 +701,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                         first = false;
                         socket.Send(frame.ToJsonString());
                         await WebSocketUtils
-                            .WaitForWebSocketBufferDrainAsync(
-                                socket,
-                                cancellationToken: _call.CancellationToken
-                            )
+                            .WaitForWebSocketBufferDrainAsync(socket)
                             .ConfigureAwait(false);
                     }
                 }

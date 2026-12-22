@@ -839,13 +839,11 @@ internal sealed class ElevenLabsSpeechStreamSession
         }
 
         Send(socket, init);
-        _ = SendTextAsync(socket)
-            .ContinueWith(
-                task => FinishWithError(task.Exception!.GetBaseException()),
-                CancellationToken.None,
-                TaskContinuationOptions.OnlyOnFaulted,
-                TaskScheduler.Default
-            );
+        _ = WebSocketUtils.FailOnSendErrorAsync(
+            SendTextAsync(socket),
+            FinishWithError,
+            _options.AbortSignal
+        );
     }
 
     private async Task SendAllAsync(IWebSocketLike socket, ElevenLabsEncodedText encoded)
@@ -854,12 +852,7 @@ internal sealed class ElevenLabsSpeechStreamSession
         foreach (var message in encoded.Messages)
         {
             Send(socket, message);
-            await WebSocketUtils
-                .WaitForWebSocketBufferDrainAsync(
-                    socket,
-                    cancellationToken: _textCancellation.Token
-                )
-                .ConfigureAwait(false);
+            await WebSocketUtils.WaitForWebSocketBufferDrainAsync(socket).ConfigureAwait(false);
         }
     }
 
