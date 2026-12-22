@@ -299,6 +299,8 @@ public sealed class AudioChunkReader
             return null;
         }
 
+        // A queued chunk must not come out after a cancel: the caller's abort handler may not have run yet.
+        cancellationToken.ThrowIfCancellationRequested();
         var chunk = _stream.Chunks.Dequeue();
         var bytes = chunk is string base64 ? Convert.FromBase64String(base64) : (byte[])chunk;
         _stream.CountBytes(bytes.Length);
