@@ -3,13 +3,51 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Fal;
 
-/// <summary>Provider options for Fal video generation, read from <c>providerOptions.fal</c>. Upstream <c>FalVideoModelOptions</c>.</summary>
-public sealed class FalVideoModelOptions
+/// <summary>Provider options for Fal video generation, read from <c>providerOptions.fal</c>. Upstream <c>FalVideoModelOptions</c>.
+/// Assign it to <c>ProviderOptions</c> as it is.</summary>
+public sealed class FalVideoModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
+    /// <summary>Returns the options under <c>fal</c>. Options that are not set are omitted.</summary>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
+        if (Loop is { } loopValue)
+        {
+            json["loop"] = loopValue;
+        }
+
+        if (MotionStrength is { } motionStrengthValue)
+        {
+            json["motionStrength"] = motionStrengthValue;
+        }
+
+        if (Resolution is { } resolutionValue)
+        {
+            json["resolution"] = resolutionValue;
+        }
+
+        if (NegativePrompt is { } negativePromptValue)
+        {
+            json["negativePrompt"] = negativePromptValue;
+        }
+
+        if (PromptOptimizer is { } promptOptimizerValue)
+        {
+            json["promptOptimizer"] = promptOptimizerValue;
+        }
+
+        return ProviderOptionsJson.Wrap(FalProvider.ProviderId, json);
+    }
+
     /// <summary>Video loop. Only for Luma models. Sent as <c>loop</c>.</summary>
     public bool? Loop { get; set; }
 

@@ -84,8 +84,113 @@ public sealed class MistralRealtimeTurnOptions
 }
 
 /// <summary>Mistral voice agent options. Maps to <c>mistralRealtimeModelOptions</c>.</summary>
-public sealed class MistralRealtimeModelOptions
+public sealed class MistralRealtimeModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries
+    {
+        get
+        {
+            var json = new JsonObject();
+            if (Stt is { } stt)
+            {
+                var section = new JsonObject();
+                ProviderOptionsJson.Set(section, "model", stt.Model);
+                ProviderOptionsJson.Set(section, "language", stt.Language);
+                if (stt.ContextBias is { } contextBias)
+                {
+                    section["contextBias"] = ProviderOptionsJson.Strings(contextBias);
+                }
+                if (stt.TargetStreamingDelayMs is { } targetStreamingDelayMs)
+                {
+                    section["targetStreamingDelayMs"] = targetStreamingDelayMs;
+                }
+                if (stt.TurnDetection is { } turnDetection)
+                {
+                    var detection = new JsonObject();
+                    if (turnDetection.StartThreshold is { } startThreshold)
+                    {
+                        detection["startThreshold"] = startThreshold;
+                    }
+                    if (turnDetection.EagerEndThreshold is { } eagerEndThreshold)
+                    {
+                        detection["eagerEndThreshold"] = eagerEndThreshold;
+                    }
+                    if (turnDetection.EndThreshold is { } endThreshold)
+                    {
+                        detection["endThreshold"] = endThreshold;
+                    }
+                    if (turnDetection.MinSilenceMs is { } minSilenceMs)
+                    {
+                        detection["minSilenceMs"] = minSilenceMs;
+                    }
+                    if (turnDetection.EndTimeoutMs is { } endTimeoutMs)
+                    {
+                        detection["endTimeoutMs"] = endTimeoutMs;
+                    }
+
+                    section["turnDetection"] = detection;
+                }
+                json["stt"] = section;
+            }
+
+            if (Tts is { } tts)
+            {
+                var section = new JsonObject();
+                ProviderOptionsJson.Set(section, "model", tts.Model);
+                ProviderOptionsJson.Set(section, "voiceId", tts.VoiceId);
+                if (tts.PhonemeHints is { } phonemeHints)
+                {
+                    var hints = new JsonObject();
+                    foreach (var pair in phonemeHints)
+                    {
+                        hints[pair.Key] = ProviderOptionsJson.Strings(pair.Value);
+                    }
+
+                    section["phonemeHints"] = hints;
+                }
+                json["tts"] = section;
+            }
+
+            if (Turn is { } turn)
+            {
+                var section = new JsonObject();
+                if (turn.AllowInterruptions is { } allowInterruptions)
+                {
+                    section["allowInterruptions"] = allowInterruptions;
+                }
+                if (turn.Inactivity is { } inactivity)
+                {
+                    var reminders = new JsonObject();
+                    if (inactivity.TimeoutMs is { } timeoutMs)
+                    {
+                        reminders["timeoutMs"] = timeoutMs;
+                    }
+                    if (inactivity.MaxReminders is { } maxReminders)
+                    {
+                        reminders["maxReminders"] = maxReminders;
+                    }
+                    if (inactivity.Messages is { } messages)
+                    {
+                        reminders["messages"] = ProviderOptionsJson.Strings(messages);
+                    }
+                    section["inactivity"] = reminders;
+                }
+
+                json["turn"] = section;
+            }
+
+            ProviderOptionsJson.Set(json, "welcomeMessage", WelcomeMessage);
+            ProviderOptionsJson.Set(json, "agentId", AgentId);
+            if (AgentVersion is { } agentVersion)
+            {
+                json["agentVersion"] = agentVersion;
+            }
+
+            return ProviderOptionsJson.Wrap(MistralProvider.ProviderId, json);
+        }
+    }
+
     /// <summary>Speech recognition settings. Maps to <c>stt</c>.</summary>
     public MistralRealtimeSttOptions? Stt { get; init; }
 

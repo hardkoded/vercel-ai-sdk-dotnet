@@ -23,7 +23,7 @@ Clears old thinking blocks. Maps to the `clear_thinking_20251015` edit.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [AnthropicContextEdit](/api/Vercel.AI.Anthropic/AnthropicContextEdit/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L560)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L571)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Keeps all thinking blocks. Set either this or [KeepThinkingTurns](#Vercel_AI_Ant
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L563)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L574)
 
 <a id="Vercel_AI_Anthropic_AnthropicClearThinkingEdit_KeepThinkingTurns_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicClearThinkingEdit_KeepThinkingTurns"></a>
@@ -59,4 +59,4 @@ The number of most recent thinking turns to keep.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L566)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L577)

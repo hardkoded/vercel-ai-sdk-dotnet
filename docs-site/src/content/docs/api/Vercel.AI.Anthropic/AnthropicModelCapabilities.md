@@ -58,7 +58,57 @@ Creates a capability set.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L11)
 
+<a id="Vercel_AI_Anthropic_AnthropicModelCapabilities__ctor_System_Int32_System_Boolean_System_Boolean_System_Boolean_System_Boolean_System_Boolean_System_Boolean_System_Boolean_System_Boolean_System_Boolean_System_Boolean_System_Nullable_Vercel_AI_Anthropic_AnthropicPrefixMismatchBehavior__System_Boolean_"></a>
+
+### AnthropicModelCapabilities(int, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, AnthropicPrefixMismatchBehavior?, bool)
+
+
+```csharp
+public AnthropicModelCapabilities(int maxOutputTokens, bool supportsStructuredOutput, bool supportsAdaptiveThinking, bool rejectsSamplingParameters, bool supportsXhighEffort, bool rejectsThinkingDisabledAboveHighEffort, bool rejectsThinkingDisabled, bool rejectsBudgetThinking, bool rejectsForcedToolUse, bool isKnownModel, bool supportsBetweenToolsThinking, AnthropicPrefixMismatchBehavior? defaultPrefixMismatchBehavior, bool strictSchemaEnforcement)
+```
+
+
+Creates a capability set with the thinking recovery and schema enforcement facts.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `maxOutputTokens` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `supportsStructuredOutput` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `supportsAdaptiveThinking` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `rejectsSamplingParameters` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `supportsXhighEffort` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `rejectsThinkingDisabledAboveHighEffort` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `rejectsThinkingDisabled` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `rejectsBudgetThinking` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `rejectsForcedToolUse` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `isKnownModel` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `supportsBetweenToolsThinking` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `defaultPrefixMismatchBehavior` | `AnthropicPrefixMismatchBehavior?` |  |
+| `strictSchemaEnforcement` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L39)
+
 ## Properties
+
+<a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_DefaultPrefixMismatchBehavior_"></a>
+<a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_DefaultPrefixMismatchBehavior"></a>
+
+### DefaultPrefixMismatchBehavior
+
+
+```csharp
+public AnthropicPrefixMismatchBehavior? DefaultPrefixMismatchBehavior { get; }
+```
+
+
+The thinking prefix recovery the provider sends when the caller sets none. Null on models that
+get no default.
+
+**Value:** `AnthropicPrefixMismatchBehavior?`
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L106)
 
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_IsKnownModel_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_IsKnownModel"></a>
@@ -75,7 +125,7 @@ The id is a recognized Claude model rather than a forward-compatible guess.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L112)
 
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_MaxOutputTokens_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_MaxOutputTokens"></a>
@@ -92,7 +142,7 @@ Model output token ceiling.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L73)
 
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_RejectsBudgetThinking_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_RejectsBudgetThinking"></a>
@@ -109,7 +159,7 @@ Budget-based thinking is rejected and sent as adaptive thinking.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L94)
 
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_RejectsForcedToolUse_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_RejectsForcedToolUse"></a>
@@ -126,7 +176,7 @@ Forced tool choice is rejected.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L97)
 
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_RejectsSamplingParameters_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_RejectsSamplingParameters"></a>
@@ -143,7 +193,7 @@ Temperature, top-p, and top-k are rejected.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L82)
 
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_RejectsThinkingDisabled_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_RejectsThinkingDisabled"></a>
@@ -160,7 +210,7 @@ The model always thinks and rejects `disabled` thinking.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L91)
 
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_RejectsThinkingDisabledAboveHighEffort_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_RejectsThinkingDisabledAboveHighEffort"></a>
@@ -177,7 +227,24 @@ Thinking cannot be disabled at effort above `high`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L88)
+
+<a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_StrictSchemaEnforcement_"></a>
+<a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_StrictSchemaEnforcement"></a>
+
+### StrictSchemaEnforcement
+
+
+```csharp
+public bool StrictSchemaEnforcement { get; }
+```
+
+
+Strict tools share the native schema restrictions and can fail when the message ends.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L109)
 
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_SupportsAdaptiveThinking_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_SupportsAdaptiveThinking"></a>
@@ -194,7 +261,7 @@ Thinking is adaptive rather than budget-based.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L79)
 
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_SupportsBetweenToolsThinking_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_SupportsBetweenToolsThinking"></a>
@@ -211,7 +278,7 @@ Thinking type `between_tools` is accepted. It is the lowest thinking setting on 
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L100)
 
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_SupportsStructuredOutput_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_SupportsStructuredOutput"></a>
@@ -228,7 +295,7 @@ Native `output_config.format` is available.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L76)
 
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_SupportsXhighEffort_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicModelCapabilities_SupportsXhighEffort"></a>
@@ -245,7 +312,7 @@ Effort `xhigh` is accepted.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L85)
 
 ## Methods
 
@@ -270,4 +337,4 @@ Resolves capabilities from a model id, including Bedrock-style prefixes. Maps to
 
 **Returns:** [AnthropicModelCapabilities](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCapabilities.cs#L115)

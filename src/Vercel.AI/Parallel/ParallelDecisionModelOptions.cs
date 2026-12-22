@@ -2,13 +2,32 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
+
 namespace Vercel.AI.Parallel;
 
 /// <summary>Provider options of a Parallel decision model, under <c>providerOptions.parallel</c>. Maps to <c>ParallelDecisionModelOptions</c>.</summary>
-public sealed class ParallelDecisionModelOptions
+public sealed class ParallelDecisionModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries =>
+        ProviderOptionsJson.Wrap("parallel", ToJson());
+
     /// <summary>Include evidence excerpts in citations. Defaults to true.</summary>
     public bool? IncludeExcerpts { get; init; }
+
+    private JsonObject ToJson()
+    {
+        var json = new JsonObject();
+        if (IncludeExcerpts is { } includeExcerptsValue)
+        {
+            json["includeExcerpts"] = includeExcerptsValue;
+        }
+
+        return json;
+    }
 }
 
 /// <summary>Known decision model ids. Maps to <c>ParallelDecisionModelId</c>. Any other string is accepted.</summary>

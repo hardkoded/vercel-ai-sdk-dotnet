@@ -15,16 +15,19 @@ Namespace: [Vercel.AI.Topaz](/api/Vercel.AI.Topaz/)
 
 
 ```csharp
-public sealed class TopazVideoModelOptions
+public sealed class TopazVideoModelOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
 Provider options for Topaz video models. Maps to `topazVideoModelOptionsSchema`.
-The video-specific filter settings are sent as fields of the model's `filters[]` entry.
+The video-specific filter settings are sent as fields of the model's `filters[]` entry. Assign it to
+`ProviderOptions` as it is.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L96)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L99)
 
 ## Properties
 
@@ -44,7 +47,7 @@ Each entry must include a `model` key.
 
 **Value:** [IReadOnlyList&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L285)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Auto_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Auto"></a>
@@ -61,7 +64,7 @@ Proteus: parameter estimation mode.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L297)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Blur_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Blur"></a>
@@ -78,7 +81,7 @@ Proteus: sharpening, -1 to 1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L174)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L324)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Compression_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Compression"></a>
@@ -95,7 +98,7 @@ Proteus: compression artifact removal, -1 to 1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L156)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L306)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Details_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Details"></a>
@@ -112,7 +115,24 @@ Proteus: detail recovery, -1 to 1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L159)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L309)
+
+<a id="Vercel_AI_Topaz_TopazVideoModelOptions_Entries_"></a>
+<a id="Vercel_AI_Topaz_TopazVideoModelOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L129)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_FieldOrder_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_FieldOrder"></a>
@@ -129,7 +149,7 @@ Proteus: field order for interlaced input.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L300)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Filter_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Filter"></a>
@@ -147,7 +167,7 @@ taking precedence over the typed options.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L291)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_FocusFixLevel_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_FocusFixLevel"></a>
@@ -164,7 +184,7 @@ Proteus: focus-fix strength.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L153)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L303)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Grain_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Grain"></a>
@@ -181,7 +201,7 @@ Proteus: grain amount, 0 to 0.1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L177)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L327)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_GrainSigma_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_GrainSigma"></a>
@@ -198,7 +218,7 @@ Proteus: grain sigma, 0 to 1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L180)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L330)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_GrainSize_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_GrainSize"></a>
@@ -215,7 +235,7 @@ Proteus: grain size, 0 to 5.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L183)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L333)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_GrainType_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_GrainType"></a>
@@ -232,7 +252,7 @@ Proteus: grain model.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L186)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L336)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Halo_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Halo"></a>
@@ -249,7 +269,7 @@ Proteus: halo suppression, -1 to 1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L318)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Noise_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Noise"></a>
@@ -266,7 +286,7 @@ Proteus: noise reduction, -1 to 1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L165)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L315)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Output_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Output"></a>
@@ -283,7 +303,7 @@ Output dimensions, encoding, container, frame rate, and audio transfer settings.
 
 **Value:** [TopazVideoOutputOptions](/api/Vercel.AI.Topaz/TopazVideoOutputOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L279)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_PollIntervalMillis_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_PollIntervalMillis"></a>
@@ -300,7 +320,7 @@ How often to poll the Topaz status endpoint, in milliseconds. Defaults to 2000.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L207)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L357)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_PollTimeoutMillis_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_PollTimeoutMillis"></a>
@@ -317,7 +337,7 @@ How long to wait for the job to finish before failing, in milliseconds. Defaults
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L210)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L360)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Preblur_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Preblur"></a>
@@ -334,7 +354,7 @@ Proteus: pre-processing blur, -1 to 1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L171)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L321)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Prenoise_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Prenoise"></a>
@@ -351,7 +371,7 @@ Proteus: pre-processing noise reduction, 0 to 0.1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L162)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L312)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_RecoverOriginalDetailValue_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_RecoverOriginalDetailValue"></a>
@@ -368,7 +388,7 @@ Proteus: original detail recovery, 0 to 1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L189)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L339)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Sharpness_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Sharpness"></a>
@@ -385,7 +405,7 @@ Starlight: sharpening applied to the output, 1.0 to 5.0. Defaults to 5.0.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L192)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L342)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Source_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Source"></a>
@@ -402,7 +422,7 @@ Input video metadata and container settings.
 
 **Value:** [TopazVideoSourceOptions](/api/Vercel.AI.Topaz/TopazVideoSourceOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L276)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_VideoBitDepth_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_VideoBitDepth"></a>
@@ -419,7 +439,7 @@ Starlight: output bit depth.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L195)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L345)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_VideoCodec_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_VideoCodec"></a>
@@ -436,7 +456,7 @@ Starlight: output video codec.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L198)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L348)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_VideoProfile_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_VideoProfile"></a>
@@ -453,7 +473,7 @@ Starlight: output chroma subsampling profile.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L201)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L351)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_VideoType_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_VideoType"></a>
@@ -470,7 +490,7 @@ Proteus: how the input frames are encoded.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L294)
 
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Watermark_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoModelOptions_Watermark"></a>
@@ -487,4 +507,23 @@ Starlight: whether to watermark the output. Defaults to `false`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L204)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L354)
+
+## Methods
+
+<a id="Vercel_AI_Topaz_TopazVideoModelOptions_ToProviderOptions_"></a>
+<a id="Vercel_AI_Topaz_TopazVideoModelOptions_ToProviderOptions"></a>
+
+### ToProviderOptions()
+
+
+```csharp
+public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+```
+
+
+Returns the options under `topaz`. Options that are not set are omitted.
+
+**Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L132)

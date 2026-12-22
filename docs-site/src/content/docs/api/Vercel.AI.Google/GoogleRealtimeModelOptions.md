@@ -1,6 +1,6 @@
 ---
 title: "GoogleRealtimeModelOptions"
-description: "Google realtime provider options, read from providerOptions.google. Maps to GoogleRealtimeModelOptions of google-realtime-model-options.ts. Put ToJsonObject(..."
+description: "Google realtime provider options, read from providerOptions.google. Maps to GoogleRealtimeModelOptions of google-realtime-model-options.ts. Assign it to Prov..."
 editUrl: false
 prev: false
 next: false
@@ -15,17 +15,20 @@ Namespace: [Vercel.AI.Google](/api/Vercel.AI.Google/)
 
 
 ```csharp
-public sealed class GoogleRealtimeModelOptions
+public sealed class GoogleRealtimeModelOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
 Google realtime provider options, read from `providerOptions.google`. Maps to
-`GoogleRealtimeModelOptions` of `google-realtime-model-options.ts`. Put [ToJsonObject()](#Vercel_AI_Google_GoogleRealtimeModelOptions_ToJsonObject) under the
-`google` key of [ProviderOptions](/api/Vercel.AI.Provider/RealtimeModelV4SessionConfig/#Vercel_AI_Provider_RealtimeModelV4SessionConfig_ProviderOptions).
+`GoogleRealtimeModelOptions` of `google-realtime-model-options.ts`. Assign it to
+[ProviderOptions](/api/Vercel.AI.Provider/RealtimeModelV4SessionConfig/#Vercel_AI_Provider_RealtimeModelV4SessionConfig_ProviderOptions) as it is, or put [ToJsonObject()](#Vercel_AI_Google_GoogleRealtimeModelOptions_ToJsonObject) under
+its `google` key.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L67)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L70)
 
 ## Properties
 
@@ -45,7 +48,24 @@ Default `behavior` stamped onto every function declaration in the session setup:
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L92)
+
+<a id="Vercel_AI_Google_GoogleRealtimeModelOptions_Entries_"></a>
+<a id="Vercel_AI_Google_GoogleRealtimeModelOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L73)
 
 <a id="Vercel_AI_Google_GoogleRealtimeModelOptions_ThinkingConfig_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeModelOptions_ThinkingConfig"></a>
@@ -63,7 +83,7 @@ Gemini Live thinking configuration. Supported by Live models with background rea
 
 **Value:** [GoogleRealtimeThinkingConfig](/api/Vercel.AI.Google/GoogleRealtimeThinkingConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L86)
 
 <a id="Vercel_AI_Google_GoogleRealtimeModelOptions_TranslationConfig_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeModelOptions_TranslationConfig"></a>
@@ -81,7 +101,7 @@ speech to a target language.
 
 **Value:** [GoogleRealtimeTranslationConfig](/api/Vercel.AI.Google/GoogleRealtimeTranslationConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L80)
 
 ## Methods
 
@@ -100,4 +120,4 @@ Converts the options to the JSON shape the session builder reads from `providerO
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L95)

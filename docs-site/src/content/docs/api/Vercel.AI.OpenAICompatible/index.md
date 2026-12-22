@@ -19,10 +19,14 @@ OpenAI-compatible chat and completion providers.
 | [OpenAICompatibleCompletionLanguageModel](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleCompletionLanguageModel/) | Legacy Completions language model. |
 | [OpenAICompatibleContentPart](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleContentPart/) | One text or reasoning fragment from a Chat Completions content field. |
 | [OpenAICompatibleEmbeddingModel](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleEmbeddingModel/) | OpenAI-compatible embeddings model. |
+| [OpenAICompatibleEmbeddingModelOptions](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleEmbeddingModelOptions/) | OpenAI-compatible embedding options, sent under openaiCompatible. Assign it to ProviderOptions as it is. Maps to OpenAICompatibleEmbeddingModelOptions. |
 | [OpenAICompatibleImageModel](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleImageModel/) | OpenAI-compatible image model. |
+| [OpenAICompatibleImageModelOptions](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleImageModelOptions/) | OpenAI-compatible image options, sent under the camel-case provider name. Assign it to ProviderOptions as it is. Maps to OpenAICompatibleImageModelOptions. |
 | [OpenAICompatibleImages](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleImages/) | Shared image request helpers. |
 | [OpenAICompatibleInfo](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleInfo/) | Version token used in the OpenAI-compatible user-agent suffix. |
 | [OpenAICompatibleLanguageModel](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleLanguageModel/) | Chat Completions language model. |
+| [OpenAICompatibleLanguageModelChatOptions](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleLanguageModelChatOptions/) | OpenAI-compatible chat options, sent under openaiCompatible. Assign it to ProviderOptions as it is. Maps to OpenAICompatibleLanguageModelChatOptions. |
+| [OpenAICompatibleLanguageModelCompletionOptions](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleLanguageModelCompletionOptions/) | OpenAI-compatible completion options, sent under the camel-case provider name. Assign it to ProviderOptions as it is. Maps to OpenAICompatibleLanguageModelCompletionOptions. |
 | [OpenAICompatibleMetadataExtractor](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleMetadataExtractor/) | Extracts provider-specific metadata from a chat response. Maps to MetadataExtractor. |
 | [OpenAICompatibleOptions](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleOptions/) | Settings for an OpenAI Chat Completions compatible provider. |
 | [OpenAICompatiblePreparedRequest](/api/Vercel.AI.OpenAICompatible/OpenAICompatiblePreparedRequest/) | The request body and warnings PrepareRequest(LanguageModelCallOptions) builds. |

@@ -24,6 +24,7 @@ Public types in the `Vercel.AI.OpenResponses` namespace.
 | [OpenResponsesExtensionRegistry](/api/Vercel.AI.OpenResponses/OpenResponsesExtensionRegistry/) | Indexes extensions by id and by wire type. |
 | [OpenResponsesExtensions](/api/Vercel.AI.OpenResponses/OpenResponsesExtensions/) | Builds an OpenResponsesExtensionRegistry. |
 | [OpenResponsesLanguageModel](/api/Vercel.AI.OpenResponses/OpenResponsesLanguageModel/) | Posts to /responses. |
+| [OpenResponsesLanguageModelOptions](/api/Vercel.AI.OpenResponses/OpenResponsesLanguageModelOptions/) | Open Responses options. Assign it to ProviderOptions as it is. Maps to OpenResponsesLanguageModelOptions of open-responses-language-model-options.ts. The options are sent under the name of the provider. |
 | [OpenResponsesOptions](/api/Vercel.AI.OpenResponses/OpenResponsesOptions/) | Open Responses settings. The default origin is the AI Gateway Open Responses route. |
 | [OpenResponsesProvider](/api/Vercel.AI.OpenResponses/OpenResponsesProvider/) | Open Responses provider. |
 | [OpenResponsesServiceCollectionExtensions](/api/Vercel.AI.OpenResponses/OpenResponsesServiceCollectionExtensions/) | Registers Open Responses. |
@@ -35,3 +36,4 @@ Public types in the `Vercel.AI.OpenResponses` namespace.
 | Type | Summary |
 | --- | --- |
 | [OpenResponsesItemMode](/api/Vercel.AI.OpenResponses/OpenResponsesItemMode/) | Whether an item is decoded from a generate response or from a stream. |
+| [OpenResponsesReasoningSummary](/api/Vercel.AI.OpenResponses/OpenResponsesReasoningSummary/) | Reasoning summary output of the model. |

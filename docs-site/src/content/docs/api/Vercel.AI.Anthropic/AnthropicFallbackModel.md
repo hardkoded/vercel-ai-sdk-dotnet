@@ -23,7 +23,7 @@ An explicit fallback model of [AnthropicFallbacks](/api/Vercel.AI.Anthropic/Anth
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L388)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L399)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Overrides `max_tokens` for the attempt.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L394)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L405)
 
 <a id="Vercel_AI_Anthropic_AnthropicFallbackModel_Model_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicFallbackModel_Model"></a>
@@ -59,7 +59,7 @@ The model of the fallback attempt.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L391)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L402)
 
 <a id="Vercel_AI_Anthropic_AnthropicFallbackModel_Speed_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicFallbackModel_Speed"></a>
@@ -76,7 +76,7 @@ Overrides `speed` for the attempt. It requires the speed beta.
 
 **Value:** `AnthropicSpeed?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L400)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L411)
 
 <a id="Vercel_AI_Anthropic_AnthropicFallbackModel_Thinking_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicFallbackModel_Thinking"></a>
@@ -93,4 +93,4 @@ Overrides `thinking` for the attempt.
 
 **Value:** [AnthropicThinkingOption](/api/Vercel.AI.Anthropic/AnthropicThinkingOption/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L397)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L408)

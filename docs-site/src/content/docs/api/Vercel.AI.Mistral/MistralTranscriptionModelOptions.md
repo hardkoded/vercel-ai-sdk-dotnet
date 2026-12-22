@@ -15,15 +15,17 @@ Namespace: [Vercel.AI.Mistral](/api/Vercel.AI.Mistral/)
 
 
 ```csharp
-public sealed class MistralTranscriptionModelOptions
+public sealed class MistralTranscriptionModelOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
 Mistral transcription options. Maps to `mistralTranscriptionModelOptions`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L29)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L31)
 
 ## Properties
 
@@ -42,7 +44,7 @@ Words or phrases that guide the model toward correct spellings.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L118)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_Diarize_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_Diarize"></a>
@@ -59,7 +61,24 @@ Whether to identify speakers in the transcription.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L115)
+
+<a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_Entries_"></a>
+<a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L34)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_Language_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_Language"></a>
@@ -76,7 +95,7 @@ The language of the audio, such as `en`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L103)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_ReturnLanguage_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_ReturnLanguage"></a>
@@ -93,7 +112,7 @@ Return the detected language. Cannot be combined with [Language](#Vercel_AI_Mist
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L106)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_SpeakerReferences_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_SpeakerReferences"></a>
@@ -110,7 +129,7 @@ Realtime only. Named base64-encoded audio clips for known speakers.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L124)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_TargetStreamingDelayMs_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_TargetStreamingDelayMs"></a>
@@ -127,7 +146,7 @@ Realtime only. Delay in milliseconds: 80–1200, or 2400.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L121)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_Temperature_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_Temperature"></a>
@@ -144,7 +163,7 @@ The sampling temperature.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L109)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_TimestampGranularities_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_TimestampGranularities"></a>
@@ -161,7 +180,7 @@ The timestamp granularities to include in the response, `segment` and `word`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L112)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_TurnDetection_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModelOptions_TurnDetection"></a>
@@ -178,7 +197,7 @@ Realtime only. Turn detection settings. An empty object selects the defaults.
 
 **Value:** [MistralTurnDetection](/api/Vercel.AI.Mistral/MistralTurnDetection/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L127)
 
 ## Methods
 
@@ -209,4 +228,4 @@ Parses `providerOptions.mistral`. Maps to `parseProviderOptions` with the transc
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has the wrong shape or is out of range. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModelOptions.cs#L131)

@@ -15,17 +15,36 @@ Namespace: [Vercel.AI.Mistral](/api/Vercel.AI.Mistral/)
 
 
 ```csharp
-public sealed class MistralEmbeddingModelOptions
+public sealed class MistralEmbeddingModelOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
 Mistral embedding provider options. Maps to `MistralEmbeddingModelOptions`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModelOptions.cs#L13)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModelOptions.cs#L14)
 
 ## Properties
+
+<a id="Vercel_AI_Mistral_MistralEmbeddingModelOptions_Entries_"></a>
+<a id="Vercel_AI_Mistral_MistralEmbeddingModelOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModelOptions.cs#L17)
 
 <a id="Vercel_AI_Mistral_MistralEmbeddingModelOptions_Metadata_"></a>
 <a id="Vercel_AI_Mistral_MistralEmbeddingModelOptions_Metadata"></a>
@@ -42,7 +61,7 @@ Additional metadata to attach to the embedding request.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonNode&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModelOptions.cs#L44)
 
 <a id="Vercel_AI_Mistral_MistralEmbeddingModelOptions_OutputDimension_"></a>
 <a id="Vercel_AI_Mistral_MistralEmbeddingModelOptions_OutputDimension"></a>
@@ -59,7 +78,7 @@ The dimension of the output embeddings when supported by the model.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModelOptions.cs#L47)
 
 <a id="Vercel_AI_Mistral_MistralEmbeddingModelOptions_OutputDtype_"></a>
 <a id="Vercel_AI_Mistral_MistralEmbeddingModelOptions_OutputDtype"></a>
@@ -76,7 +95,7 @@ The data type of the output embeddings when supported by the model: `float`, `in
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModelOptions.cs#L50)
 
 ## Methods
 
@@ -107,4 +126,4 @@ Parses `providerOptions.mistral`. Maps to `parseProviderOptions` with `mistralEm
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has the wrong shape or is out of range. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModelOptions.cs#L54)

@@ -25,4 +25,4 @@ An edit of the context of a request. Maps to an entry of `contextManagement.edit
 
 **Derived:** [AnthropicClearThinkingEdit](/api/Vercel.AI.Anthropic/AnthropicClearThinkingEdit/), [AnthropicClearToolUsesEdit](/api/Vercel.AI.Anthropic/AnthropicClearToolUsesEdit/), [AnthropicCompactEdit](/api/Vercel.AI.Anthropic/AnthropicCompactEdit/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L494)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L505)

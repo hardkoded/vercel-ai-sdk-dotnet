@@ -57,7 +57,7 @@ public sealed class OpenAIEmbeddingModel : IEmbeddingModel
         var result = await EmbedAsync(
                 values,
                 ProviderDimensions(providerOptions) ?? dimensions,
-                null,
+                ProviderUser(providerOptions),
                 headers,
                 cancellationToken
             )
@@ -77,6 +77,18 @@ public sealed class OpenAIEmbeddingModel : IEmbeddingModel
             && width.ValueKind == JsonValueKind.Number
             && width.TryGetInt32(out var parsed)
             ? parsed
+            : null;
+    }
+
+    private static string? ProviderUser(IReadOnlyDictionary<string, JsonElement>? providerOptions)
+    {
+        return
+            providerOptions != null
+            && providerOptions.TryGetValue("openai", out var options)
+            && options.ValueKind == JsonValueKind.Object
+            && options.TryGetProperty("user", out var user)
+            && user.ValueKind == JsonValueKind.String
+            ? user.GetString()
             : null;
     }
 

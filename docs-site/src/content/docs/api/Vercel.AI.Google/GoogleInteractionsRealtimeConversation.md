@@ -22,7 +22,7 @@ public enum GoogleInteractionsRealtimeConversation
 Conversation semantics of a Gemini Live Interactions API model. Maps to
 `GoogleInteractionsRealtimeConversation` of `google-interactions-realtime-model-options.ts`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModelOptions.cs#L15)
 
 ## Fields
 
@@ -41,7 +41,7 @@ only custom function tool updates mid-session.
 
 **Value:** [GoogleInteractionsRealtimeConversation](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModelOptions.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModelOptions.cs#L26)
 
 <a id="Vercel_AI_Google_GoogleInteractionsRealtimeConversation_TurnBased"></a>
 
@@ -57,4 +57,4 @@ TurnBased = 0
 
 **Value:** [GoogleInteractionsRealtimeConversation](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModelOptions.cs#L20)

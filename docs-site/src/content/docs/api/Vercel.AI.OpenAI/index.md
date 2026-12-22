@@ -20,6 +20,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIApplyPatchToolOptions](/api/Vercel.AI.OpenAI/OpenAIApplyPatchToolOptions/) | Options of ApplyPatch(OpenAIApplyPatchToolOptions). |
 | [OpenAIApproximateLocation](/api/Vercel.AI.OpenAI/OpenAIApproximateLocation/) | An approximate user location for the OpenAI web search tools. |
 | [OpenAIBatchApi](/api/Vercel.AI.OpenAI/OpenAIBatchApi/) | OpenAI Batch API. Starts, reads, cancels, and lists Responses batches, and downloads their results. |
+| [OpenAIBatchProviderOptions](/api/Vercel.AI.OpenAI/OpenAIBatchProviderOptions/) | OpenAI batch options. Assign it to ProviderOptions as it is. Maps to openaiBatchProviderOptionsSchema. |
 | [OpenAICallWarning](/api/Vercel.AI.OpenAI/OpenAICallWarning/) | A warning produced while preparing an OpenAI request. |
 | [OpenAIChatLanguageModel](/api/Vercel.AI.OpenAI/OpenAIChatLanguageModel/) | OpenAI Chat Completions language model. |
 | [OpenAIChatMessageOptions](/api/Vercel.AI.OpenAI/OpenAIChatMessageOptions/) | The openai provider options of a chat message. Assign it to the ProviderOptions of a message as it is. |
@@ -38,8 +39,10 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAICompletionPrompt](/api/Vercel.AI.OpenAI/OpenAICompletionPrompt/) | A completion prompt and its default stop sequences. |
 | [OpenAICustomToolOptions](/api/Vercel.AI.OpenAI/OpenAICustomToolOptions/) | Options of CustomTool(OpenAICustomToolOptions). |
 | [OpenAIDecisionModel](/api/Vercel.AI.OpenAI/OpenAIDecisionModel/) | Answers questions through the OpenAI Decisions API (POST /decisions). |
+| [OpenAIDecisionModelOptions](/api/Vercel.AI.OpenAI/OpenAIDecisionModelOptions/) | OpenAI decision options. Assign it to ProviderOptions as it is. Maps to OpenAIDecisionModelOptions. |
 | [OpenAIEmbeddingCallResult](/api/Vercel.AI.OpenAI/OpenAIEmbeddingCallResult/) | Embedding vectors plus the raw response. |
 | [OpenAIEmbeddingModel](/api/Vercel.AI.OpenAI/OpenAIEmbeddingModel/) | OpenAI embeddings model. |
+| [OpenAIEmbeddingModelOptions](/api/Vercel.AI.OpenAI/OpenAIEmbeddingModelOptions/) | OpenAI embedding options. Assign it to ProviderOptions as it is. Maps to OpenAIEmbeddingModelOptions. |
 | [OpenAIFileDeleteResult](/api/Vercel.AI.OpenAI/OpenAIFileDeleteResult/) | Result of CancellationToken). |
 | [OpenAIFileDownload](/api/Vercel.AI.OpenAI/OpenAIFileDownload/) | Result of CancellationToken). |
 | [OpenAIFileMetadata](/api/Vercel.AI.OpenAI/OpenAIFileMetadata/) | Metadata returned by the OpenAI Files API. |
@@ -65,6 +68,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAILanguageInputCapabilities](/api/Vercel.AI.OpenAI/OpenAILanguageInputCapabilities/) | Input support of an OpenAI language endpoint. Upstream inputs, which OpenAI extends with video. |
 | [OpenAILanguageModelCapabilities](/api/Vercel.AI.OpenAI/OpenAILanguageModelCapabilities/) | Request limits of an OpenAI language model, read from the language model matrix. |
 | [OpenAILanguageModelChatOptions](/api/Vercel.AI.OpenAI/OpenAILanguageModelChatOptions/) | Provider options of the OpenAI Chat Completions API. Assign it to ProviderOptions as it is. Maps to OpenAILanguageModelChatOptions of openai-chat-language-model-options.ts. |
+| [OpenAILanguageModelCompletionOptions](/api/Vercel.AI.OpenAI/OpenAILanguageModelCompletionOptions/) | OpenAI completion options. Assign it to ProviderOptions as it is. Maps to OpenAILanguageModelCompletionOptions. |
 | [OpenAILanguageModelResponsesOptions](/api/Vercel.AI.OpenAI/OpenAILanguageModelResponsesOptions/) | Provider options of the OpenAI Responses API. Assign it to ProviderOptions as it is. Maps to OpenAILanguageModelResponsesOptions of openai-responses-language-model-options.ts. |
 | [OpenAIMcpToolOptions](/api/Vercel.AI.OpenAI/OpenAIMcpToolOptions/) | Options of Mcp(OpenAIMcpToolOptions). One of ServerUrl, ConnectorId, or TunnelId must be set. TunnelId cannot be combined with ServerUrl or ConnectorId. |
 | [OpenAIModelCapabilitiesLookup](/api/Vercel.AI.OpenAI/OpenAIModelCapabilitiesLookup/) | Public model capability lookup. Upstream openaiModelCapabilities. |
@@ -78,7 +82,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIRealtimeModelConfig](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelConfig/) | Settings of OpenAIRealtimeModel. Maps to OpenAIRealtimeModelConfig. Headers maps the upstream Resolvable: an object, a promise, a callback or an async callback all fit a function that returns a task. |
 | [OpenAIRealtimeModelLive](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLive/) | OpenAI Live realtime model: a continuous conversation over a server WebSocket or WebRTC. Maps to OpenAIRealtimeModelLive. |
 | [OpenAIRealtimeModelLiveDataChannel](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLiveDataChannel/) | Data channel permissions of a Live WebRTC client. |
-| [OpenAIRealtimeModelLiveOptions](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLiveOptions/) | Experimental Live options under sessionConfig.providerOptions.openai. Maps to OpenAIRealtimeModelLiveOptions. ToJsonObject() builds the provider options value. |
+| [OpenAIRealtimeModelLiveOptions](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLiveOptions/) | Experimental Live options under sessionConfig.providerOptions.openai. Maps to OpenAIRealtimeModelLiveOptions. Assign it to ProviderOptions as it is; ToJsonObject() builds the value under openai. |
 | [OpenAIRealtimeModelLiveServerEventSelector](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLiveServerEventSelector/) | A server event the Live data channel forwards to the client. |
 | [OpenAIRealtimeModelLiveWebRTCConfig](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLiveWebRTCConfig/) | The data channel a Live WebRTC client opens. Maps to the result of getWebRTCConfig. |
 | [OpenAIRealtimeModelLiveWebRTCSession](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLiveWebRTCSession/) | The answer of a Live WebRTC session creation. Maps to the result of doCreateWebRTCSession. |
@@ -134,6 +138,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAISpeechPreparation](/api/Vercel.AI.OpenAI/OpenAISpeechPreparation/) | Speech request body and warnings. |
 | [OpenAISpeechResult](/api/Vercel.AI.OpenAI/OpenAISpeechResult/) | Speech audio plus the response metadata recorded for the call. |
 | [OpenAISpeechTranslationModel](/api/Vercel.AI.OpenAI/OpenAISpeechTranslationModel/) | OpenAI speech translation model. REST calls use /audio/translations. Realtime streaming uses the /realtime/translations WebSocket. |
+| [OpenAISpeechTranslationModelOptions](/api/Vercel.AI.OpenAI/OpenAISpeechTranslationModelOptions/) | OpenAI speech translation options. Upstream defines none, so it has no properties. Maps to OpenAISpeechTranslationModelOptions. |
 | [OpenAIStreamingTranscriptionOptions](/api/Vercel.AI.OpenAI/OpenAIStreamingTranscriptionOptions/) | Options for streaming transcription models such as gpt-live-transcribe. Maps to streaming. |
 | [OpenAIText](/api/Vercel.AI.OpenAI/OpenAIText/) | Generated text that carries the Responses output item id and its annotations. |
 | [OpenAIToolCapabilities](/api/Vercel.AI.OpenAI/OpenAIToolCapabilities/) | Tool support of an OpenAI language endpoint. Upstream tools of the responses and chat endpoints. |

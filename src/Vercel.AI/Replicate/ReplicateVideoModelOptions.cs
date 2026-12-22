@@ -3,16 +3,88 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Replicate;
 
 /// <summary>
 /// Replicate video provider options, read from <c>providerOptions.replicate</c>.
-/// A null property is the same as an omitted one. Options this class does not model are sent as they are.
+/// Assign it to <c>ProviderOptions</c> as it is. A null property is the same as an omitted one. Options this class does not model are sent as they are.
 /// </summary>
-public sealed class ReplicateVideoModelOptions
+public sealed class ReplicateVideoModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
+    /// <summary>Returns the options under <c>replicate</c>. Options that are not set are omitted.</summary>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = PassthroughProviderOptionsJson.Start(AdditionalProperties);
+        if (PollIntervalMs is { } pollIntervalMsValue)
+        {
+            json["pollIntervalMs"] = pollIntervalMsValue;
+        }
+
+        if (PollTimeoutMs is { } pollTimeoutMsValue)
+        {
+            json["pollTimeoutMs"] = pollTimeoutMsValue;
+        }
+
+        if (MaxWaitTimeInSeconds is { } maxWaitTimeInSecondsValue)
+        {
+            json["maxWaitTimeInSeconds"] = maxWaitTimeInSecondsValue;
+        }
+
+        if (GuidanceScale is { } guidanceScaleValue)
+        {
+            json["guidance_scale"] = ProviderOptionsJson.Number(guidanceScaleValue);
+        }
+
+        if (NumInferenceSteps is { } numInferenceStepsValue)
+        {
+            json["num_inference_steps"] = ProviderOptionsJson.Number(numInferenceStepsValue);
+        }
+
+        if (MotionBucketId is { } motionBucketIdValue)
+        {
+            json["motion_bucket_id"] = ProviderOptionsJson.Number(motionBucketIdValue);
+        }
+
+        if (CondAug is { } condAugValue)
+        {
+            json["cond_aug"] = ProviderOptionsJson.Number(condAugValue);
+        }
+
+        if (DecodingT is { } decodingTValue)
+        {
+            json["decoding_t"] = ProviderOptionsJson.Number(decodingTValue);
+        }
+
+        if (VideoLength is { } videoLengthValue)
+        {
+            json["video_length"] = videoLengthValue;
+        }
+
+        if (SizingStrategy is { } sizingStrategyValue)
+        {
+            json["sizing_strategy"] = sizingStrategyValue;
+        }
+
+        if (FramesPerSecond is { } framesPerSecondValue)
+        {
+            json["frames_per_second"] = framesPerSecondValue;
+        }
+
+        if (PromptOptimizer is { } promptOptimizerValue)
+        {
+            json["prompt_optimizer"] = promptOptimizerValue;
+        }
+
+        return ProviderOptionsJson.Wrap(ReplicateProvider.ProviderId, json);
+    }
+
     /// <summary>Poll interval in milliseconds. Must be positive.</summary>
     public double? PollIntervalMs { get; set; }
 

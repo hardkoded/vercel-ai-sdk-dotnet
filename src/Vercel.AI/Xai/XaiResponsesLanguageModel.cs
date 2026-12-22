@@ -204,7 +204,7 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
     {
         options ??= new LanguageModelCallOptions();
         var warnings = new List<CallWarning>();
-        var xai = XaiResponsesOptions.Parse(options.ProviderOptions);
+        var xai = XaiLanguageModelResponsesOptions.Parse(options.ProviderOptions);
 
         if (options.FrequencyPenalty.HasValue)
         {
@@ -224,7 +224,7 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
         var input = XaiResponsesInput.Convert(options.Prompt, warnings);
         var tools = XaiResponsesTools.Prepare(options.Tools, options.ToolChoice);
         warnings.AddRange(tools.Warnings);
-        var include = xai.Include == null ? null : new List<string>(xai.Include);
+        var include = xai.Include?.Select(XaiLanguageModelResponsesOptions.IncludeValue).ToList();
         if (xai.Store == false)
         {
             // Without a stored response, the encrypted reasoning is the only way to carry reasoning to the next turn.
@@ -306,7 +306,7 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
 
         var effort = ResolveReasoningEffort(
             modelId,
-            xai.ReasoningEffort,
+            xai.ReasoningEffort is { } xaiEffort ? ProviderOptionsJson.Lower(xaiEffort) : null,
             options.Reasoning,
             warnings
         );
@@ -359,7 +359,7 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
         OpenAIJson.Set(
             body,
             "service_tier",
-            xai.ServiceTier == null ? null : JsonValue.Create(xai.ServiceTier)
+            xai.ServiceTier is { } tier ? JsonValue.Create(ProviderOptionsJson.Lower(tier)) : null
         );
         OpenAIJson.Set(body, "user", xai.User == null ? null : JsonValue.Create(xai.User));
 

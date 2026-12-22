@@ -5,13 +5,41 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mistral;
 
 /// <summary>Mistral embedding provider options. Maps to <c>MistralEmbeddingModelOptions</c>.</summary>
-public sealed class MistralEmbeddingModelOptions
+public sealed class MistralEmbeddingModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries
+    {
+        get
+        {
+            var json = new JsonObject();
+            if (Metadata is { } metadata)
+            {
+                var values = new JsonObject();
+                foreach (var pair in metadata)
+                {
+                    values[pair.Key] = pair.Value?.DeepClone();
+                }
+
+                json["metadata"] = values;
+            }
+
+            if (OutputDimension is { } outputDimension)
+            {
+                json["outputDimension"] = outputDimension;
+            }
+            ProviderOptionsJson.Set(json, "outputDtype", OutputDtype);
+
+            return ProviderOptionsJson.Wrap(MistralProvider.ProviderId, json);
+        }
+    }
+
     /// <summary>Additional metadata to attach to the embedding request.</summary>
     public IReadOnlyDictionary<string, JsonNode?>? Metadata { get; init; }
 

@@ -3,17 +3,104 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Topaz;
 
 /// <summary>
 /// Provider options for Topaz generative image models (Wonder 3.5). The documented request schema fields are sent in
 /// snake_case (<c>output_width</c>, <c>output_format</c>, ...); model-specific settings are sent in camelCase, matching
-/// the Topaz model reference.
+/// the Topaz model reference. Assign it to <c>ProviderOptions</c> as it is.
 /// </summary>
-public sealed class TopazImageModelOptions
+public sealed class TopazImageModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
+    /// <summary>Returns the options under <c>topaz</c>. Options that are not set are omitted.</summary>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = new JsonObject();
+        if (EnhancementStrength is { } enhancementStrengthValue)
+        {
+            json["enhancementStrength"] = enhancementStrengthValue;
+        }
+
+        if (Grain is { } grainValue)
+        {
+            json["grain"] = grainValue;
+        }
+
+        if (GrainDensity is { } grainDensityValue)
+        {
+            json["grainDensity"] = grainDensityValue;
+        }
+
+        if (GrainModel is { } grainModelValue)
+        {
+            json["grainModel"] = grainModelValue;
+        }
+
+        if (GrainSize is { } grainSizeValue)
+        {
+            json["grainSize"] = grainSizeValue;
+        }
+
+        if (GrainStrength is { } grainStrengthValue)
+        {
+            json["grainStrength"] = grainStrengthValue;
+        }
+
+        if (InputWidth is { } inputWidthValue)
+        {
+            json["inputWidth"] = inputWidthValue;
+        }
+
+        if (InputHeight is { } inputHeightValue)
+        {
+            json["inputHeight"] = inputHeightValue;
+        }
+
+        if (OutputWidth is { } outputWidthValue)
+        {
+            json["outputWidth"] = outputWidthValue;
+        }
+
+        if (OutputHeight is { } outputHeightValue)
+        {
+            json["outputHeight"] = outputHeightValue;
+        }
+
+        if (OutputFormat is { } outputFormatValue)
+        {
+            json["outputFormat"] = outputFormatValue;
+        }
+
+        if (CropToFill is { } cropToFillValue)
+        {
+            json["cropToFill"] = cropToFillValue;
+        }
+
+        if (WebhookUrl is { } webhookUrlValue)
+        {
+            json["webhookUrl"] = webhookUrlValue;
+        }
+
+        if (PollIntervalMillis is { } pollIntervalMillisValue)
+        {
+            json["pollIntervalMillis"] = pollIntervalMillisValue;
+        }
+
+        if (PollTimeoutMillis is { } pollTimeoutMillisValue)
+        {
+            json["pollTimeoutMillis"] = pollTimeoutMillisValue;
+        }
+
+        return ProviderOptionsJson.Wrap(TopazProvider.ProviderId, json);
+    }
+
     /// <summary>How aggressively the model enhances the image. Defaults to <c>high</c>.</summary>
     public string? EnhancementStrength { get; set; }
 

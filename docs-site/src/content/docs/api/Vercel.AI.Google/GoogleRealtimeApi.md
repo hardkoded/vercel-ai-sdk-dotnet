@@ -21,7 +21,7 @@ public enum GoogleRealtimeApi
 
 Realtime API selected by [Api](/api/Vercel.AI.Google/GoogleRealtimeOptions/#Vercel_AI_Google_GoogleRealtimeOptions_Api). Maps to the `api` option of `GoogleRealtimeOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L12)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Interactions = 1
 
 **Value:** [GoogleRealtimeApi](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L18)
 
 <a id="Vercel_AI_Google_GoogleRealtimeApi_Live"></a>
 
@@ -55,4 +55,4 @@ Live = 0
 
 **Value:** [GoogleRealtimeApi](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L15)

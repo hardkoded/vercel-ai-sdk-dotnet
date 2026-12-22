@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
 
@@ -11,8 +13,11 @@ namespace Vercel.AI.Google;
 /// Port of <c>GoogleVertexVideoModelOptions</c> (<c>google-vertex-video-model-options.ts</c>). Read from
 /// <c>providerOptions.googleVertex</c>, or the legacy <c>providerOptions.vertex</c>.
 /// </summary>
-public sealed class GoogleVertexVideoModelOptions
+public sealed class GoogleVertexVideoModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     private static readonly string[] PersonGenerationValues =
     [
         "dont_allow",
@@ -44,6 +49,29 @@ public sealed class GoogleVertexVideoModelOptions
     /// <summary>Options this class does not model, sent to the API as they are. Upstream <c>z.looseObject</c>.</summary>
     public IReadOnlyDictionary<string, JsonElement> AdditionalProperties { get; set; } =
         new Dictionary<string, JsonElement>();
+
+    /// <summary>Builds the provider options entry. Options that are not set are omitted.</summary>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = new JsonObject();
+        foreach (var pair in AdditionalProperties)
+        {
+            json[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+        }
+
+        ProviderOptionsJson.Set(json, "pollIntervalMs", PollIntervalMs);
+        ProviderOptionsJson.Set(json, "pollTimeoutMs", PollTimeoutMs);
+        ProviderOptionsJson.Set(json, "personGeneration", PersonGeneration);
+        ProviderOptionsJson.Set(json, "negativePrompt", NegativePrompt);
+        ProviderOptionsJson.Set(json, "generateAudio", GenerateAudio);
+        ProviderOptionsJson.Set(json, "gcsOutputDirectory", GcsOutputDirectory);
+        if (ReferenceImages is { } images)
+        {
+            json["referenceImages"] = JsonNode.Parse(images.GetRawText());
+        }
+
+        return ProviderOptionsJson.Wrap("googleVertex", json);
+    }
 
     /// <summary>
     /// Maps <c>googleVertexVideoModelOptionsSchema</c>. Reads <c>providerOptions.googleVertex</c> first, then

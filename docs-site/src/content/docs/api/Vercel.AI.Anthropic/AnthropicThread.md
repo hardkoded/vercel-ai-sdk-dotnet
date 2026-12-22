@@ -23,7 +23,7 @@ A short-lived server-side message thread. Maps to the `thread` option.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L149)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The id of the message to continue from. Required for [Continue](/api/Vercel.AI.A
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L155)
 
 <a id="Vercel_AI_Anthropic_AnthropicThread_Type_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicThread_Type"></a>
@@ -59,4 +59,4 @@ Whether to create or continue a thread. On continuation, the messages hold only 
 
 **Value:** [AnthropicThreadType](/api/Vercel.AI.Anthropic/AnthropicThreadType/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L152)

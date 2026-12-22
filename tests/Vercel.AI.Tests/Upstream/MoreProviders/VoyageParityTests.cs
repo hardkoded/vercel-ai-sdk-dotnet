@@ -113,10 +113,11 @@ public sealed class VoyageParityTests
     public async Task Embed_sends_input_type()
     {
         var (provider, handler) = Embedding();
-        var model = (VoyageProvider.VoyageEmbeddingModel)provider.EmbeddingModel("voyage-3.5");
-        await model
-            .EmbedAsync(
-                new VoyageEmbeddingRequest(Values) { InputType = "document" },
+        await provider
+            .EmbeddingModel("voyage-3.5")
+            .DoEmbedAsync(
+                Values,
+                new VoyageEmbeddingModelOptions { InputType = VoyageInputType.Document },
                 CancellationToken.None
             )
             .ConfigureAwait(false);

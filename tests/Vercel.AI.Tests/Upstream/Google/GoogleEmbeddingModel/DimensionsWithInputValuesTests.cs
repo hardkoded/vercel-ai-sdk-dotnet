@@ -66,9 +66,10 @@ public sealed class DimensionsWithInputValuesTests
         var options = new GoogleOptions { ApiKey = "test-api-key" };
         if (providerDimensions != null)
         {
-            options.EmbeddingProviderOptions = JsonSerializer.Deserialize<JsonElement>(
-                "{\"outputDimensionality\":" + providerDimensions + "}"
-            );
+            options.EmbeddingProviderOptions = new GoogleEmbeddingModelOptions
+            {
+                OutputDimensionality = providerDimensions,
+            };
         }
 
         await GoogleProvider

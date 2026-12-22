@@ -23,7 +23,7 @@ Provider metadata of a Parallel decision, under `providerMetadata.parallel`. Map
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L54)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Shared evidence for the whole request, without a per-answer mapping.
 
 **Value:** [IReadOnlyList&lt;ParallelCitation&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L57)
 
 <a id="Vercel_AI_Parallel_ParallelDecisionProviderMetadata_Confidence_"></a>
 <a id="Vercel_AI_Parallel_ParallelDecisionProviderMetadata_Confidence"></a>
@@ -59,7 +59,7 @@ Confidence per question id. Boolean and refused questions have none.
 
 **Value:** [IReadOnlyDictionary&lt;string, double&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L60)
 
 <a id="Vercel_AI_Parallel_ParallelDecisionProviderMetadata_DecisionId_"></a>
 <a id="Vercel_AI_Parallel_ParallelDecisionProviderMetadata_DecisionId"></a>
@@ -76,7 +76,7 @@ Decision id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L64)
 
 <a id="Vercel_AI_Parallel_ParallelDecisionProviderMetadata_Legend_"></a>
 <a id="Vercel_AI_Parallel_ParallelDecisionProviderMetadata_Legend"></a>
@@ -93,7 +93,7 @@ Score legend per question id.
 
 **Value:** [IReadOnlyDictionary&lt;string, IReadOnlyDictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L67)
 
 <a id="Vercel_AI_Parallel_ParallelDecisionProviderMetadata_Mode_"></a>
 <a id="Vercel_AI_Parallel_ParallelDecisionProviderMetadata_Mode"></a>
@@ -110,4 +110,4 @@ Mode that answered.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelDecisionModelOptions.cs#L71)

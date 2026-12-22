@@ -3,18 +3,24 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Xai;
 
-/// <summary>Provider options for xAI speech generation, read from <c>providerOptions.xai</c>. Maps to <c>XaiSpeechModelOptions</c>.</summary>
-public sealed class XaiSpeechModelOptions
+/// <summary>Provider options for xAI speech generation, read from <c>providerOptions.xai</c>. Assign it to <c>ProviderOptions</c> as it is. Maps to <c>XaiSpeechModelOptions</c>.</summary>
+public sealed class XaiSpeechModelOptions : SharedProviderOptions
 {
     private static readonly int[] SampleRates = [8000, 16000, 22050, 24000, 44100, 48000];
 
     private static readonly int[] BitRates = [32000, 64000, 96000, 128000, 192000];
 
     private static readonly int[] StreamingLatencies = [0, 1, 2];
+
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries =>
+        ProviderOptionsJson.Wrap(XaiProvider.ProviderId, ToJson());
 
     /// <summary>Sample rate of the generated audio in Hz. Maps to <c>sampleRate</c>.</summary>
     public int? SampleRate { get; set; }
@@ -35,6 +41,42 @@ public sealed class XaiSpeechModelOptions
 
     /// <summary>Map of phrases to spoken substitutions applied before synthesis. Maps to <c>replace</c>.</summary>
     public IReadOnlyDictionary<string, string>? Replace { get; set; }
+
+    private JsonObject ToJson()
+    {
+        var json = new JsonObject();
+        if (SampleRate is { } sampleRateValue)
+        {
+            json["sampleRate"] = sampleRateValue;
+        }
+
+        if (BitRate is { } bitRateValue)
+        {
+            json["bitRate"] = bitRateValue;
+        }
+
+        if (OptimizeStreamingLatency is { } optimizeStreamingLatencyValue)
+        {
+            json["optimizeStreamingLatency"] = optimizeStreamingLatencyValue;
+        }
+
+        if (TextNormalization is { } textNormalizationValue)
+        {
+            json["textNormalization"] = textNormalizationValue;
+        }
+
+        if (WithTimestamps is { } withTimestampsValue)
+        {
+            json["withTimestamps"] = withTimestampsValue;
+        }
+
+        if (Replace is { } replaceValue)
+        {
+            json["replace"] = ProviderOptionsJson.StringMap(replaceValue);
+        }
+
+        return json;
+    }
 
     /// <summary>Reads <c>providerOptions.xai</c>. Maps to <c>parseProviderOptions</c> with <c>xaiSpeechModelOptionsSchema</c>.</summary>
     /// <exception cref="InvalidArgumentException">An option has the wrong shape or an unsupported value.</exception>
