@@ -160,16 +160,18 @@ public sealed class JsonParseResult
 /// <summary>Parses JSON and rejects <c>__proto__</c> and <c>constructor.prototype</c> payload keys.</summary>
 public static class SecureJson
 {
+    // No match timeout, like upstream: both patterns run in linear time, and a timeout fails a large valid
+    // response on a slow or busy machine. InfiniteMatchTimeout also overrides an app-wide regex default.
     private static readonly Regex SuspectProto = new Regex(
         "\"(?:_|\\\\u005[Ff])(?:_|\\\\u005[Ff])(?:p|\\\\u0070)(?:r|\\\\u0072)(?:o|\\\\u006[Ff])(?:t|\\\\u0074)(?:o|\\\\u006[Ff])(?:_|\\\\u005[Ff])(?:_|\\\\u005[Ff])\"\\s*:",
         RegexOptions.CultureInvariant,
-        TimeSpan.FromSeconds(1)
+        Regex.InfiniteMatchTimeout
     );
 
     private static readonly Regex SuspectConstructor = new Regex(
         "\"(?:c|\\\\u0063)(?:o|\\\\u006[Ff])(?:n|\\\\u006[Ee])(?:s|\\\\u0073)(?:t|\\\\u0074)(?:r|\\\\u0072)(?:u|\\\\u0075)(?:c|\\\\u0063)(?:t|\\\\u0074)(?:o|\\\\u006[Ff])(?:r|\\\\u0072)\"\\s*:",
         RegexOptions.CultureInvariant,
-        TimeSpan.FromSeconds(1)
+        Regex.InfiniteMatchTimeout
     );
 
     /// <summary>Parses <paramref name="text"/> and returns a detached element.</summary>
