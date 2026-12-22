@@ -349,7 +349,10 @@ public static class AnthropicMessagesRequest
                     validator,
                     usesJsonTool ? false : supportsStructured,
                     supportsStrictTools && capabilities.SupportsStructuredOutput,
-                    strictSchemaEnforcement: capabilities.StrictSchemaEnforcement
+                    false,
+                    false,
+                    false,
+                    capabilities.StrictSchemaEnforcement
                 );
                 // No stream-dependent defaults (eager input streaming): the definition is replayed on
                 // every request and has to stay identical between streaming and non-streaming calls to keep the cache.

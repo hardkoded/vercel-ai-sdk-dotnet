@@ -82,8 +82,38 @@ public static class AnthropicToolPreparer
         bool supportsStrictTools = false,
         bool defaultEagerInputStreaming = false,
         bool rejectsForcedToolUse = false,
-        bool hasInlineTools = false,
-        bool strictSchemaEnforcement = false
+        bool hasInlineTools = false
+    ) =>
+        Prepare(
+            tools,
+            toolChoiceType,
+            toolName,
+            disableParallelToolUse,
+            cacheControl,
+            supportsStructuredOutput,
+            supportsStrictTools,
+            defaultEagerInputStreaming,
+            rejectsForcedToolUse,
+            hasInlineTools,
+            strictSchemaEnforcement: false
+        );
+
+    /// <summary>
+    /// Prepares tools. With <paramref name="strictSchemaEnforcement"/>, strict tool schemas take the same
+    /// restrictions as native structured output.
+    /// </summary>
+    public static AnthropicPreparedTools Prepare(
+        IReadOnlyList<AnthropicToolDefinition>? tools,
+        string? toolChoiceType,
+        string? toolName,
+        bool? disableParallelToolUse,
+        AnthropicCacheControlValidator? cacheControl,
+        bool supportsStructuredOutput,
+        bool supportsStrictTools,
+        bool defaultEagerInputStreaming,
+        bool rejectsForcedToolUse,
+        bool hasInlineTools,
+        bool strictSchemaEnforcement
     )
     {
         var warnings = new List<AnthropicWarning>();

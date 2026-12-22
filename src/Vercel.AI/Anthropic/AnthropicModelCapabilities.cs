@@ -19,9 +19,7 @@ public sealed class AnthropicModelCapabilities
         bool rejectsBudgetThinking,
         bool rejectsForcedToolUse,
         bool isKnownModel,
-        bool supportsBetweenToolsThinking = false,
-        AnthropicPrefixMismatchBehavior? defaultPrefixMismatchBehavior = null,
-        bool strictSchemaEnforcement = false
+        bool supportsBetweenToolsThinking = false
     )
     {
         MaxOutputTokens = maxOutputTokens;
@@ -35,6 +33,38 @@ public sealed class AnthropicModelCapabilities
         RejectsForcedToolUse = rejectsForcedToolUse;
         IsKnownModel = isKnownModel;
         SupportsBetweenToolsThinking = supportsBetweenToolsThinking;
+    }
+
+    /// <summary>Creates a capability set with the thinking recovery and schema enforcement facts.</summary>
+    public AnthropicModelCapabilities(
+        int maxOutputTokens,
+        bool supportsStructuredOutput,
+        bool supportsAdaptiveThinking,
+        bool rejectsSamplingParameters,
+        bool supportsXhighEffort,
+        bool rejectsThinkingDisabledAboveHighEffort,
+        bool rejectsThinkingDisabled,
+        bool rejectsBudgetThinking,
+        bool rejectsForcedToolUse,
+        bool isKnownModel,
+        bool supportsBetweenToolsThinking,
+        AnthropicPrefixMismatchBehavior? defaultPrefixMismatchBehavior,
+        bool strictSchemaEnforcement
+    )
+        : this(
+            maxOutputTokens,
+            supportsStructuredOutput,
+            supportsAdaptiveThinking,
+            rejectsSamplingParameters,
+            supportsXhighEffort,
+            rejectsThinkingDisabledAboveHighEffort,
+            rejectsThinkingDisabled,
+            rejectsBudgetThinking,
+            rejectsForcedToolUse,
+            isKnownModel,
+            supportsBetweenToolsThinking
+        )
+    {
         DefaultPrefixMismatchBehavior = defaultPrefixMismatchBehavior;
         StrictSchemaEnforcement = strictSchemaEnforcement;
     }
