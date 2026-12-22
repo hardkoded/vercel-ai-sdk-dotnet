@@ -437,7 +437,11 @@ internal sealed class StreamTextEventProcessor
         toolResults.AddRange(_executedResults);
 
         // The assistant message and the tool message are built from the recorded content, as upstream does.
-        var stepMessages = ToResponseMessages.Convert(content, _options.Tools);
+        var stepMessages = ToResponseMessages.Convert(
+            content,
+            _options.Tools,
+            part.RunningToolResults
+        );
         if (!ToolExecution.IsToolExecutionAllowedFinishReason(baseStep.FinishReason))
         {
             // The results are dropped, but the approval responses stay.

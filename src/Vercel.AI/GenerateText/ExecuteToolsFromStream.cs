@@ -31,9 +31,14 @@ internal static class ExecuteToolsFromStream
         IReadOnlyList<ModelMessage> messages,
         Func<double> now,
         int instructionCount = 0,
+        AsyncToolExecution? asyncTools = null,
+        bool lastStep = false,
+        Action<IReadOnlyList<ToolModelMessage>>? onRunningToolResults = null,
+        CancellationToken? runSignal = null,
         [EnumeratorCancellation] CancellationToken cancellationToken = default
     )
     {
+        var allToolCalls = new List<GeneratedToolCall>();
         var toolCallsToExecute = new List<GeneratedToolCall>();
         var approvalMessages = messages.Skip(instructionCount).ToArray();
 
@@ -46,6 +51,7 @@ internal static class ExecuteToolsFromStream
 
             if (StreamRetryAttemptBoundaryPart.IsStreamRetryAttemptBoundaryPart(chunk))
             {
+                allToolCalls.Clear();
                 toolCallsToExecute.Clear();
                 continue;
             }
@@ -54,6 +60,7 @@ internal static class ExecuteToolsFromStream
             {
                 case ToolCallPart toolCallPart:
                     var toolCall = toolCallPart.ToolCall;
+                    allToolCalls.Add(toolCall);
                     var approval = await ResolveToolCallApprovalAsync(
                             options,
                             toolCall,
@@ -86,7 +93,10 @@ internal static class ExecuteToolsFromStream
                         tool != null
                         && !approval.Blocked
                         && !toolCall.ProviderExecuted
-                        && Generation.HasExecutor(tool)
+                        && (
+                            Generation.HasExecutor(tool)
+                            || (tool.IsProviderDefined && tool.AsyncToolExecution != null)
+                        )
                     )
                     {
                         toolCallsToExecute.Add(toolCall);
@@ -97,12 +107,8 @@ internal static class ExecuteToolsFromStream
                     when ToolExecution.IsToolExecutionAllowedFinishReason(
                         modelCallEnd.FinishReason
                     ):
-                    if (toolCallsToExecute.Count == 0)
+                    if (options.Tools == null)
                     {
-                        // The setting is validated when the model call ends, as before.
-                        ToolCallConcurrencyScheduler.PrepareToolCallConcurrency(
-                            options.ToolCallConcurrency
-                        );
                         break;
                     }
 
@@ -116,17 +122,25 @@ internal static class ExecuteToolsFromStream
                         }
                     }
 
-                    // Consume the queue so another finish event cannot replay these calls.
+                    // Consume both queues so another finish event cannot replay these calls.
                     var queuedToolCalls = toolCallsToExecute.ToList();
+                    var seenToolCalls = allToolCalls.ToList();
                     toolCallsToExecute.Clear();
+                    allToolCalls.Clear();
 
                     await foreach (
                         var part in RunToolCalls(
                                 queuedToolCalls,
+                                seenToolCalls,
                                 options,
                                 callId,
                                 messages,
                                 now,
+                                asyncTools,
+                                modelCallEnd.RawFinishReason,
+                                lastStep,
+                                onRunningToolResults,
+                                runSignal ?? cancellationToken,
                                 cancellationToken
                             )
                             .ConfigureAwait(false)
@@ -158,14 +172,20 @@ internal static class ExecuteToolsFromStream
         }
     }
 
-    // .NET-only: a queue and a semaphore take the place of upstream's stream controller. Runs the calls with the tool call
-    // concurrency. The parts of the executions are forwarded as they are produced.
+    // .NET-only: a queue and a semaphore take the place of upstream's stream controller. Runs `executeTools`, and
+    // forwards the parts of the executions as they are produced.
     private static async IAsyncEnumerable<TextStreamPart> RunToolCalls(
         IReadOnlyList<GeneratedToolCall> toolCalls,
+        IReadOnlyList<GeneratedToolCall> allToolCalls,
         GenerateTextOptions options,
         string callId,
         IReadOnlyList<ModelMessage> messages,
         Func<double> now,
+        AsyncToolExecution? asyncTools,
+        string? rawFinishReason,
+        bool lastStep,
+        Action<IReadOnlyList<ToolModelMessage>>? onRunningToolResults,
+        CancellationToken runSignal,
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
@@ -188,60 +208,58 @@ internal static class ExecuteToolsFromStream
             {
                 try
                 {
-                    await ToolCallConcurrencyScheduler
-                        .MapWithConcurrency(
+                    var (running, _) = await ToolsExecution
+                        .ExecuteTools(
                             toolCalls,
+                            allToolCalls,
+                            options.Tools,
+                            asyncTools,
+                            rawFinishReason,
+                            lastStep,
                             concurrency,
-                            async (toolCall, _) =>
+                            (toolCall, tools, abortSignal, background) =>
+                                ToolCallExecution.ExecuteToolCall(
+                                    toolCall,
+                                    tools,
+                                    options.ToolsContext,
+                                    callId,
+                                    messages,
+                                    abortSignal,
+                                    now,
+                                    options.Timeout,
+                                    options.ExperimentalSandbox,
+                                    // A background call outlives this step's stream.
+                                    background
+                                        ? null
+                                        : preliminary => Enqueue(new ToolResultPart(preliminary)),
+                                    ToolExecutionCallbacks.Start(options),
+                                    ToolExecutionCallbacks.End(options),
+                                    ToolExecutionCallbacks.ExecuteInTelemetryContext(
+                                        options,
+                                        abortSignal
+                                    ),
+                                    ToolExecutionCallbacks.RunInTracingChannelSpan(options)
+                                ),
+                            cancellation.Token,
+                            executed =>
                             {
-                                try
-                                {
-                                    var result = await ToolCallExecution
-                                        .ExecuteToolCall(
-                                            toolCall,
-                                            options.Tools,
-                                            options.ToolsContext,
-                                            callId,
-                                            messages,
-                                            cancellation.Token,
-                                            now,
-                                            options.Timeout,
-                                            options.ExperimentalSandbox,
-                                            preliminary => Enqueue(new ToolResultPart(preliminary)),
-                                            ToolExecutionCallbacks.Start(options),
-                                            ToolExecutionCallbacks.End(options),
-                                            ToolExecutionCallbacks.ExecuteInTelemetryContext(
-                                                options,
-                                                cancellation.Token
-                                            ),
-                                            ToolExecutionCallbacks.RunInTracingChannelSpan(options)
-                                        )
-                                        .ConfigureAwait(false);
-                                    if (result is { } executed)
-                                    {
-                                        Enqueue(
-                                            new ToolExecutionEndPart(
-                                                executed.Output.ToolCallId,
-                                                executed.ToolExecutionMs
-                                            )
-                                        );
-                                        Enqueue(
-                                            executed.Output.IsError
-                                                ? new ToolErrorPart(executed.Output)
-                                                : new ToolResultPart(executed.Output)
-                                        );
-                                    }
-                                }
-                                catch (Exception error) when (!cancellation.IsCancellationRequested)
-                                {
-                                    Enqueue(new ErrorPart(error.Message) { Error = error });
-                                }
-
-                                return true;
+                                Enqueue(
+                                    new ToolExecutionEndPart(
+                                        executed.Output.ToolCallId,
+                                        executed.ToolExecutionMs
+                                    )
+                                );
+                                Enqueue(
+                                    executed.Output.IsError
+                                        ? new ToolErrorPart(executed.Output)
+                                        : new ToolResultPart(executed.Output)
+                                );
                             },
-                            cancellation.Token
+                            error => Enqueue(new ErrorPart(error.Message) { Error = error }),
+                            runSignal
                         )
                         .ConfigureAwait(false);
+                    onRunningToolResults?.Invoke(running);
                 }
                 finally
                 {
