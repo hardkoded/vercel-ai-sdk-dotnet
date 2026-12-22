@@ -245,7 +245,11 @@ internal static class LanguageModelCallStreaming
                 : Generation.ResolveInstructions(options);
         var instructionCount = Generation.InstructionMessages(instructions).Count;
 
-        var callOptions = Generation.CallOptions(options, messages.ToArray());
+        var callOptions = Generation.CallOptions(
+            options,
+            messages.ToArray(),
+            selectTools: options.PreparedTools == null
+        );
         callOptions.Tools = options.PreparedTools ?? callOptions.Tools;
         callOptions.AbortSignal = options.CallAbortSignal;
         callOptions.IncludeRawChunks = options.IncludeRawChunks;

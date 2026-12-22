@@ -308,7 +308,8 @@ internal static class Generation
     public static LanguageModelCallOptions CallOptions(
         GenerateTextOptions options,
         IReadOnlyList<ModelMessage> prompt,
-        IReadOnlyList<string>? stepToolOrder = null
+        IReadOnlyList<string>? stepToolOrder = null,
+        bool selectTools = true
     )
     {
         return new LanguageModelCallOptions
@@ -326,7 +327,8 @@ internal static class Generation
             JsonSchema = options.Output?.Schema,
             JsonSchemaName = options.Output?.SchemaName,
             JsonSchemaDescription = options.Output?.SchemaDescription,
-            Tools = SelectTools(options, stepToolOrder ?? options.ToolOrder),
+            // Not for a caller that has prepared tools: the selection runs the description factories.
+            Tools = selectTools ? SelectTools(options, stepToolOrder ?? options.ToolOrder) : null,
             ToolChoice = options.ToolChoice ?? ToolChoice.Auto,
             Headers = options.Headers,
             ProviderOptions = options.ProviderOptions,

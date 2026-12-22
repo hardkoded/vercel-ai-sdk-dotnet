@@ -217,13 +217,15 @@ public sealed class AsyncToolsTests
             Client()
         );
 
-        var result = agent.Stream("Build");
+        // Without the running acknowledgement the build never settles: fail instead of hanging.
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var result = agent.Stream("Build", timeout.Token);
         var errors = new List<string>();
-        await foreach (var part in result.Stream())
+        await foreach (var part in result.Stream(timeout.Token))
         {
             if (part is StepFinishPart { RunningToolResults.Count: > 0 })
             {
-                job.SetException(new InvalidOperationException("build failed"));
+                job.SetException(new JsError("build failed"));
             }
 
             if (part is ToolErrorPart error)
@@ -237,7 +239,7 @@ public sealed class AsyncToolsTests
         Assert.Equal(["wait", "build"], delivered.Select(part => part.ToolCallId));
         Assert.True(delivered[1].IsError);
         Assert.Equal("error-text", delivered[1].OutputType);
-        Assert.Equal("InvalidOperationException: build failed", delivered[1].OutputJson);
+        Assert.Equal("Error: build failed", delivered[1].OutputJson);
     }
 
     private static IReadOnlyList<ToolModelMessage> LastToolResults(LanguageModelCallOptions call) =>
