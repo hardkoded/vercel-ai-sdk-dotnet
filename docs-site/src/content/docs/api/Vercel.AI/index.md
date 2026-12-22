@@ -149,6 +149,7 @@ Client, text generation, streaming, tools, and agents.
 | [RerankingCapabilities](/api/Vercel.AI/RerankingCapabilities/) | Upstream ModelCapabilities.reranking. Not sealed: a provider derives its own type to expose the extra fields its catalog declares, and its lookup returns that instance, so a caller reads them with a cast. |
 | [RerankingDocumentCapabilities](/api/Vercel.AI/RerankingDocumentCapabilities/) | Upstream ModelCapabilities.reranking.documents. |
 | [RerankOptions](/api/Vercel.AI/RerankOptions/) | Rerank options. |
+| [ResetStepPart](/api/Vercel.AI/ResetStepPart/) | Discards the parts received since the most recent StartStepPart. It comes before the replacement output of an interrupted step attempt. Maps to TextStreamResetStepPart. |
 | [SimulateStreamingMiddleware](/api/Vercel.AI/SimulateStreamingMiddleware/) | Turns a non-streaming model into a stream of one call. Maps to simulateStreamingMiddleware. |
 | [SourcePart](/api/Vercel.AI/SourcePart/) | A cited source. |
 | [SpeechCapabilities](/api/Vercel.AI/SpeechCapabilities/) | Upstream ModelCapabilities.speech. Not sealed: a provider derives its own type to expose the extra fields its catalog declares, and its lookup returns that instance, so a caller reads them with a cast. |

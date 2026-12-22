@@ -52,7 +52,7 @@ Each string chunk is encoded as its own UTF-8 body chunk.
 
 **Returns:** [TextStreamResponse](/api/Vercel.AI.Util/TextStreamResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L127)
 
 <a id="Vercel_AI_Util_TextStreams_PipeTextStreamToResponseAsync_"></a>
 <a id="Vercel_AI_Util_TextStreams_PipeTextStreamToResponseAsync_Vercel_AI_Util_ServerResponse_Vercel_AI_Util_ReadableStream_System_String__System_Nullable_System_Int32__System_String_Vercel_AI_Util_HeaderCollection_"></a>
@@ -79,7 +79,7 @@ Encodes `stream` as UTF-8 and writes it to `response`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L142)
 
 <a id="Vercel_AI_Util_TextStreams_ToTextStream_"></a>
 <a id="Vercel_AI_Util_TextStreams_ToTextStream_Vercel_AI_Util_ReadableStream_Vercel_AI_Util_TextStreamPart__"></a>
@@ -92,7 +92,9 @@ public static ReadableStream<string> ToTextStream(ReadableStream<TextStreamPart>
 ```
 
 
-Yields only `text-delta` text from `stream`.
+Yields the `text-delta` text of `stream`. After a `reset-step`, a text block that repeats
+what was already yielded for its id is not yielded again. A block that differs from it is yielded as new text. Maps to
+`toTextStream`.
 
 **Parameters**
 
@@ -102,4 +104,4 @@ Yields only `text-delta` text from `stream`.
 
 **Returns:** `ReadableStream&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L72)
