@@ -758,7 +758,8 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
         var parsed = new JsonObject();
         foreach (var property in Raw.EnumerateObject())
         {
-            var value = property.Value;
+            // GetProperty reads the last of a duplicated key, as upstream's JSON.parse does.
+            var value = Raw.GetProperty(property.Name);
             parsed[property.Name] =
                 value.ValueKind == JsonValueKind.Null
                     ? null
