@@ -262,26 +262,92 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
             IReadOnlyDictionary<string, string?>? headers = null
         )
         {
-            var outputDimension =
-                providerOptions != null
-                && providerOptions.TryGetValue("voyage", out var options)
-                && options.ValueKind == JsonValueKind.Object
-                && options.TryGetProperty("outputDimension", out var width)
-                && width.ValueKind == JsonValueKind.Number
-                && width.TryGetInt32(out var parsed)
-                    ? parsed
-                    : dimensions;
-            var result = await EmbedAsync(
-                    new VoyageEmbeddingRequest(values)
-                    {
-                        OutputDimension = outputDimension,
-                        Headers = ProviderExchange.ToRequestHeaders(headers),
-                    },
-                    cancellationToken
-                )
-                .ConfigureAwait(false);
+            var request = new VoyageEmbeddingRequest(values)
+            {
+                OutputDimension = dimensions,
+                Headers = ProviderExchange.ToRequestHeaders(headers),
+            };
+            ApplyEmbeddingOptions(request, providerOptions);
+            var result = await EmbedAsync(request, cancellationToken).ConfigureAwait(false);
             return new EmbeddingResult(result.Embeddings, result.Tokens);
         }
+
+        // Maps to voyageEmbeddingModelOptions.
+        private static void ApplyEmbeddingOptions(
+            VoyageEmbeddingRequest request,
+            IReadOnlyDictionary<string, JsonElement>? providerOptions
+        )
+        {
+            if (
+                providerOptions is null
+                || !providerOptions.TryGetValue("voyage", out var options)
+                || options.ValueKind == JsonValueKind.Null
+            )
+            {
+                return;
+            }
+
+            if (options.ValueKind != JsonValueKind.Object)
+            {
+                throw InvalidOptions(options, "expected an object");
+            }
+
+            if (
+                options.TryGetProperty("inputType", out var inputType)
+                && inputType.ValueKind != JsonValueKind.Null
+            )
+            {
+                request.InputType = ReadOneOf(options, inputType, "inputType", "query", "document");
+            }
+
+            if (options.TryGetProperty("truncation", out var truncation))
+            {
+                request.Truncation = truncation.ValueKind
+                    is JsonValueKind.True
+                        or JsonValueKind.False
+                    ? truncation.GetBoolean()
+                    : throw InvalidOptions(options, "truncation must be a boolean");
+            }
+
+            if (options.TryGetProperty("outputDimension", out var width))
+            {
+                request.OutputDimension =
+                    width.ValueKind == JsonValueKind.Number && width.TryGetInt32(out var parsed)
+                        ? parsed
+                        : throw InvalidOptions(options, "outputDimension must be an integer");
+            }
+
+            if (options.TryGetProperty("outputDtype", out var dtype))
+            {
+                request.OutputDtype = ReadOneOf(
+                    options,
+                    dtype,
+                    "outputDtype",
+                    "float",
+                    "int8",
+                    "uint8",
+                    "binary",
+                    "ubinary"
+                );
+            }
+        }
+
+        private static string ReadOneOf(
+            JsonElement options,
+            JsonElement value,
+            string name,
+            params string[] allowed
+        ) =>
+            value.ValueKind == JsonValueKind.String && allowed.Contains(value.GetString())
+                ? value.GetString()!
+                : throw InvalidOptions(options, name + " has an unsupported value");
+
+        private static InvalidArgumentError InvalidOptions(JsonElement options, string detail) =>
+            new(
+                "providerOptions",
+                options.GetRawText(),
+                "Invalid voyage provider options: " + detail + "."
+            );
 
         /// <summary>Embeds values and returns usage plus the raw response.</summary>
         public async Task<VoyageEmbeddingResult> EmbedAsync(
