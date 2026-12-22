@@ -333,7 +333,7 @@ public sealed class AsyncToolsTests
         new GeneratedToolCall(toolCallId ?? toolName, toolName, "{}");
 
     private static LanguageModelGenerateResult Turn(params GeneratedContent[] content) =>
-        new(content, FinishReason.ToolCalls, new LanguageModelUsage(3, 10, 13));
+        new(content, FinishReason.Stop, new LanguageModelUsage(3, 10, 13), rawFinishReason: "stop");
 
     private static TestLanguageModel Model(params LanguageModelGenerateResult[] turns)
     {
