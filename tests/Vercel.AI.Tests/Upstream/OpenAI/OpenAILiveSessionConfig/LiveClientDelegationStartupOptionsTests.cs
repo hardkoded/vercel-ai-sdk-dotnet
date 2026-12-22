@@ -62,6 +62,11 @@ public sealed class LiveClientDelegationStartupOptionsTests
         "{\"allowedClientEvents\":[],\"allowedServerEvents\":[]}",
         "{\"allowed_client_events\":[],\"allowed_server_events\":[]}"
     )]
+    // Not an upstream row: its `z.string()` selector `type` accepts an empty string.
+    [InlineData(
+        "{\"allowedServerEvents\":[{\"type\":\"\"}]}",
+        "{\"allowed_server_events\":[{\"type\":\"\"}]}"
+    )]
     [UpstreamTest(
         Prefix + "preserves omitted, all, and empty RTC permissions: %j",
         Coverage = UpstreamCoverage.Covered
@@ -91,6 +96,12 @@ public sealed class LiveClientDelegationStartupOptionsTests
     )]
     [InlineData("{\"allowedClientEvents\":true}")]
     [InlineData("{\"extra\":[]}")]
+    // Not upstream rows: its `.optional()` schema rejects an explicit null.
+    [InlineData("{\"allowedClientEvents\":null}")]
+    [InlineData("{\"allowedServerEvents\":null}")]
+    [InlineData(
+        "{\"allowedServerEvents\":[{\"type\":\"session.started\",\"responseEvent\":null}]}"
+    )]
     [UpstreamTest(
         Prefix + "rejects malformed RTC selectors %j",
         Coverage = UpstreamCoverage.Covered
@@ -248,6 +259,11 @@ public sealed class LiveClientDelegationStartupOptionsTests
     [InlineData(
         "{\"input\":[{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_image\",\"image_url\":\"https://example.com/image.png\"}]}]}"
     )]
+    // Not upstream rows: its `.optional()` schema rejects an explicit null.
+    [InlineData("{\"client\":null}")]
+    [InlineData("{\"input\":null}")]
+    [InlineData("{\"store\":null}")]
+    [InlineData("{\"voice\":null}")]
     [UpstreamTest(
         Prefix + "rejects unsupported startup fields: %j",
         Coverage = UpstreamCoverage.Covered

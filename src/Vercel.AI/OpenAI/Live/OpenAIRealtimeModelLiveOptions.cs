@@ -173,6 +173,7 @@ public sealed class OpenAIRealtimeModelLiveOptions : SharedProviderOptions
             return options;
         }
 
+        // Upstream's `.optional()` keys reject an explicit null. Only the nullable `delegation` accepts it.
         var root = AsObject(node, "providerOptions.openai");
         StrictKeys(
             root,
@@ -185,7 +186,7 @@ public sealed class OpenAIRealtimeModelLiveOptions : SharedProviderOptions
             "voice"
         );
 
-        if (root.TryGetPropertyValue("client", out var client) && client != null)
+        if (root.TryGetPropertyValue("client", out var client))
         {
             var clientObject = AsObject(client, "client");
             StrictKeys(clientObject, "client", "dataChannel");
@@ -219,12 +220,11 @@ public sealed class OpenAIRealtimeModelLiveOptions : SharedProviderOptions
             }
         }
 
-        if (root.TryGetPropertyValue("input", out var input) && input != null)
+        if (root.TryGetPropertyValue("input", out var input))
         {
             options.Input = ParseInput(input);
         }
 
-        // Upstream's optional enum rejects an explicit null.
         if (root.TryGetPropertyValue("speechEagerness", out var speechEagerness))
         {
             options.SpeechEagerness =
@@ -235,7 +235,7 @@ public sealed class OpenAIRealtimeModelLiveOptions : SharedProviderOptions
                 : throw Invalid("speechEagerness", "must be 'low', 'medium' or 'high'.");
         }
 
-        if (root.TryGetPropertyValue("store", out var store) && store != null)
+        if (root.TryGetPropertyValue("store", out var store))
         {
             if (
                 store is not JsonValue storeValue
@@ -248,7 +248,7 @@ public sealed class OpenAIRealtimeModelLiveOptions : SharedProviderOptions
             options.Store = storeFlag;
         }
 
-        if (root.TryGetPropertyValue("voice", out var voice) && voice != null)
+        if (root.TryGetPropertyValue("voice", out var voice))
         {
             var voiceObject = AsObject(voice, "voice");
             StrictKeys(voiceObject, "voice", "id");
@@ -271,10 +271,7 @@ public sealed class OpenAIRealtimeModelLiveOptions : SharedProviderOptions
     {
         StrictKeys(channel, "client.dataChannel", "allowedClientEvents", "allowedServerEvents");
         var result = new OpenAIRealtimeModelLiveDataChannel();
-        if (
-            channel.TryGetPropertyValue("allowedClientEvents", out var clientEvents)
-            && clientEvents != null
-        )
+        if (channel.TryGetPropertyValue("allowedClientEvents", out var clientEvents))
         {
             if (IsString(clientEvents, "all"))
             {
@@ -289,10 +286,7 @@ public sealed class OpenAIRealtimeModelLiveOptions : SharedProviderOptions
             }
         }
 
-        if (
-            channel.TryGetPropertyValue("allowedServerEvents", out var serverEvents)
-            && serverEvents != null
-        )
+        if (channel.TryGetPropertyValue("allowedServerEvents", out var serverEvents))
         {
             if (IsString(serverEvents, "all"))
             {
@@ -324,17 +318,17 @@ public sealed class OpenAIRealtimeModelLiveOptions : SharedProviderOptions
                     var type = RequiredString(
                         selectorObject,
                         "type",
-                        "client.dataChannel.allowedServerEvents[].type"
+                        "client.dataChannel.allowedServerEvents[].type",
+                        allowEmpty: true
                     );
-                    var responseEvent =
-                        selectorObject.TryGetPropertyValue("responseEvent", out var responseNode)
-                        && responseNode != null
-                            ? RequiredString(
-                                selectorObject,
-                                "responseEvent",
-                                "client.dataChannel.allowedServerEvents[].responseEvent"
-                            )
-                            : null;
+                    var responseEvent = selectorObject.ContainsKey("responseEvent")
+                        ? RequiredString(
+                            selectorObject,
+                            "responseEvent",
+                            "client.dataChannel.allowedServerEvents[].responseEvent",
+                            allowEmpty: true
+                        )
+                        : null;
                     if ((type == "response.event") != (responseEvent != null))
                     {
                         throw Invalid(
@@ -359,7 +353,7 @@ public sealed class OpenAIRealtimeModelLiveOptions : SharedProviderOptions
         return result;
     }
 
-    private static List<JsonObject> ParseInput(JsonNode input)
+    private static List<JsonObject> ParseInput(JsonNode? input)
     {
         if (input is not JsonArray array)
         {
@@ -416,7 +410,7 @@ public sealed class OpenAIRealtimeModelLiveOptions : SharedProviderOptions
         return items;
     }
 
-    private static List<string> ParseStrings(JsonNode node, string path)
+    private static List<string> ParseStrings(JsonNode? node, string path)
     {
         if (node is not JsonArray array)
         {
