@@ -21,7 +21,7 @@ public enum AnthropicSkillType
 
 Kind of an Agent Skill. Maps to the `container.skills[].type` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L69)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Anthropic = 0
 
 **Value:** [AnthropicSkillType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L72)
 
 <a id="Vercel_AI_Anthropic_AnthropicSkillType_Custom"></a>
 
@@ -55,4 +55,4 @@ Custom = 1
 
 **Value:** [AnthropicSkillType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L75)

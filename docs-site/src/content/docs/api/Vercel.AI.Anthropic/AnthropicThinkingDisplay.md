@@ -51,27 +51,11 @@ Summarized = 1
 ```
 
 
-`summarized`: thinking content is returned. Opus and Sonnet 5.6 return each summary at the end of its block.
+`summarized`: thinking content is returned.
 
 **Value:** [AnthropicThinkingDisplay](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L44)
-
-<a id="Vercel_AI_Anthropic_AnthropicThinkingDisplay_Titles"></a>
-
-### Titles
-
-
-```csharp
-Titles = 3
-```
-
-
-`titles`: streams short titles and estimated token counts on Opus and Sonnet 5.6.
-
-**Value:** [AnthropicThinkingDisplay](./)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L42)
 
 <a id="Vercel_AI_Anthropic_AnthropicThinkingDisplay_Updates"></a>
 
@@ -87,4 +71,4 @@ Updates = 2
 
 **Value:** [AnthropicThinkingDisplay](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L45)

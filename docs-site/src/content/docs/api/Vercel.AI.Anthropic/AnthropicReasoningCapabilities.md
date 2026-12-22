@@ -23,7 +23,7 @@ Maps to the `reasoning` section of `AnthropicLanguageCapabilities`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [LanguageReasoningCapabilities](/api/Vercel.AI/LanguageReasoningCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L240)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Upstream `adaptive`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L261)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L243)
 
 <a id="Vercel_AI_Anthropic_AnthropicReasoningCapabilities_BetweenTools_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicReasoningCapabilities_BetweenTools"></a>
@@ -59,7 +59,7 @@ Upstream `betweenTools`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L276)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L258)
 
 <a id="Vercel_AI_Anthropic_AnthropicReasoningCapabilities_Budget_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicReasoningCapabilities_Budget"></a>
@@ -76,7 +76,7 @@ Upstream `budget`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L264)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L246)
 
 <a id="Vercel_AI_Anthropic_AnthropicReasoningCapabilities_CanDisable_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicReasoningCapabilities_CanDisable"></a>
@@ -93,7 +93,7 @@ Upstream `canDisable`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L267)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L249)
 
 <a id="Vercel_AI_Anthropic_AnthropicReasoningCapabilities_CanDisableAboveHighEffort_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicReasoningCapabilities_CanDisableAboveHighEffort"></a>
@@ -110,4 +110,4 @@ Upstream `canDisableAboveHighEffort`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L270)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicModelCatalog.cs#L252)

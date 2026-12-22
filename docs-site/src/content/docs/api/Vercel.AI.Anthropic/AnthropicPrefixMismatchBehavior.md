@@ -21,7 +21,7 @@ public enum AnthropicPrefixMismatchBehavior
 
 What happens when a thinking block does not match the existing prefix. Maps to the `blockBinding.prefixMismatchBehavior` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L49)
 
 ## Fields
 
@@ -39,7 +39,7 @@ DropBlock = 1
 
 **Value:** [AnthropicPrefixMismatchBehavior](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L55)
 
 <a id="Vercel_AI_Anthropic_AnthropicPrefixMismatchBehavior_Error"></a>
 
@@ -55,4 +55,4 @@ Error = 0
 
 **Value:** [AnthropicPrefixMismatchBehavior](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L52)

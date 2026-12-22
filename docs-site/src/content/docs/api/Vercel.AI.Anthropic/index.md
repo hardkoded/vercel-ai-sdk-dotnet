@@ -93,7 +93,6 @@ Anthropic Messages provider.
 | [AnthropicToolCapabilities](/api/Vercel.AI.Anthropic/AnthropicToolCapabilities/) | Maps to the tools section of AnthropicLanguageCapabilities. |
 | [AnthropicToolDefinition](/api/Vercel.AI.Anthropic/AnthropicToolDefinition/) | A function or provider tool passed to AnthropicToolPreparer. |
 | [AnthropicToolPreparer](/api/Vercel.AI.Anthropic/AnthropicToolPreparer/) | Builds the Anthropic tools and toolchoice fields. |
-| [AnthropicToolResultProviderOptions](/api/Vercel.AI.Anthropic/AnthropicToolResultProviderOptions/) | Provider options of a tool result. Assign it to ProviderOptions of a tool result part as it is. Maps to AnthropicToolResultProviderOptions. |
 | [AnthropicTools](/api/Vercel.AI.Anthropic/AnthropicTools/) | Factories of the Anthropic provider-defined tools. Maps to anthropic.tools. |
 | [AnthropicUploadedFile](/api/Vercel.AI.Anthropic/AnthropicUploadedFile/) | Files API upload or metadata result. |
 | [AnthropicUsage](/api/Vercel.AI.Anthropic/AnthropicUsage/) | Converts an Anthropic usage object into SDK token counts. |
@@ -116,7 +115,6 @@ Anthropic Messages provider.
 | [AnthropicStructuredOutputMode](/api/Vercel.AI.Anthropic/AnthropicStructuredOutputMode/) | How structured outputs are generated. Maps to the structuredOutputMode enum. |
 | [AnthropicThinkingDisplay](/api/Vercel.AI.Anthropic/AnthropicThinkingDisplay/) | Whether thinking content is included in the response. Maps to the thinking.display enum. |
 | [AnthropicThreadType](/api/Vercel.AI.Anthropic/AnthropicThreadType/) | Whether a request creates or continues a server-side message thread. Maps to thread.type. |
-| [AnthropicToolResultStatus](/api/Vercel.AI.Anthropic/AnthropicToolResultStatus/) | State of a client tool call. Maps to the status enum of a tool result. |
 
 ## Delegates
 

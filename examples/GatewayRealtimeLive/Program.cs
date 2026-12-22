@@ -41,8 +41,11 @@ await using var session = await ConnectRealtime.ConnectAsync(
 
 using var audio = new CancellationTokenSource();
 Task? audioLoop = null;
-CancellationTokenSource? quiet = null;
+
+// Every transcript fragment restarts this countdown. It closes the session when it runs out.
+using var quiet = new CancellationTokenSource();
 var outputBytes = 0;
+_ = CloseWhenQuietAsync();
 try
 {
     await foreach (var serverEvent in session.Events)
@@ -97,7 +100,7 @@ try
             case "transcript-fragment" when serverEvent.Speaker == "assistant":
                 Console.Write(serverEvent.Delta);
                 // Close once the spoken reply has been quiet for 4 seconds.
-                _ = CloseWhenQuietAsync();
+                quiet.CancelAfter(4_000);
                 break;
             case "session-closed":
                 Console.WriteLine();
@@ -114,11 +117,6 @@ try
 finally
 {
     await audio.CancelAsync();
-    if (quiet is not null)
-    {
-        await quiet.CancelAsync();
-    }
-
     if (audioLoop is not null)
     {
         try
@@ -131,19 +129,13 @@ finally
 
 async Task CloseWhenQuietAsync()
 {
-    // Each new fragment restarts the quiet timer.
-    var next = new CancellationTokenSource();
-    var previous = Interlocked.Exchange(ref quiet, next);
-    if (previous is not null)
-    {
-        await previous.CancelAsync();
-    }
-
     try
     {
-        await Task.Delay(4_000, next.Token);
+        await Task.Delay(Timeout.Infinite, quiet.Token);
+    }
+    catch (OperationCanceledException)
+    {
         await audio.CancelAsync();
         await session.CloseAsync();
     }
-    catch (OperationCanceledException) { }
 }

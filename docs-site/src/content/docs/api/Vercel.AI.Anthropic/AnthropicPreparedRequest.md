@@ -143,7 +143,7 @@ The API then allows `code_execution` calls implicitly, so the response marks the
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicMessagesRequest.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicMessagesRequest.cs#L81)
 
 <a id="Vercel_AI_Anthropic_AnthropicPreparedRequest_PreparedTools_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicPreparedRequest_PreparedTools"></a>
@@ -195,7 +195,7 @@ True when a custom provider-options key was present.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicMessagesRequest.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicMessagesRequest.cs#L71)
 
 <a id="Vercel_AI_Anthropic_AnthropicPreparedRequest_UsesJsonResponseTool_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicPreparedRequest_UsesJsonResponseTool"></a>

@@ -21,7 +21,7 @@ public enum AnthropicEffort
 
 How much effort the model spends on thinking, text responses and tool calls. Maps to the `effort` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L79)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 2
 
 **Value:** [AnthropicEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L88)
 
 <a id="Vercel_AI_Anthropic_AnthropicEffort_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 0
 
 **Value:** [AnthropicEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L82)
 
 <a id="Vercel_AI_Anthropic_AnthropicEffort_Max"></a>
 
@@ -71,7 +71,7 @@ Max = 4
 
 **Value:** [AnthropicEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L94)
 
 <a id="Vercel_AI_Anthropic_AnthropicEffort_Medium"></a>
 
@@ -87,7 +87,7 @@ Medium = 1
 
 **Value:** [AnthropicEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L85)
 
 <a id="Vercel_AI_Anthropic_AnthropicEffort_Xhigh"></a>
 
@@ -103,4 +103,4 @@ Xhigh = 3
 
 **Value:** [AnthropicEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L91)

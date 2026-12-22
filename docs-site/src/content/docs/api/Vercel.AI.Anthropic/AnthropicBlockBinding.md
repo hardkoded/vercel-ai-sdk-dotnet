@@ -23,7 +23,7 @@ How thinking blocks are bound to an existing thinking prefix. Maps to the `think
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L176)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L171)
 
 ## Properties
 
@@ -42,4 +42,4 @@ What happens when a thinking block does not match the prefix.
 
 **Value:** [AnthropicPrefixMismatchBehavior](/api/Vercel.AI.Anthropic/AnthropicPrefixMismatchBehavior/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L179)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L174)
