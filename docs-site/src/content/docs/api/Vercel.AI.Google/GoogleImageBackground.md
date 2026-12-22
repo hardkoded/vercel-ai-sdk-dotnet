@@ -21,7 +21,7 @@ public enum GoogleImageBackground
 
 Alpha handling of generated images. Maps to the `imageConfig.background` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L191)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L192)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Auto = 0
 
 **Value:** [GoogleImageBackground](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L194)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L195)
 
 <a id="Vercel_AI_Google_GoogleImageBackground_Opaque"></a>
 
@@ -55,7 +55,7 @@ Opaque = 2
 
 **Value:** [GoogleImageBackground](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L200)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L201)
 
 <a id="Vercel_AI_Google_GoogleImageBackground_Transparent"></a>
 
@@ -71,4 +71,4 @@ Transparent = 1
 
 **Value:** [GoogleImageBackground](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L197)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L198)

@@ -21,7 +21,7 @@ public enum GoogleHarmCategory
 
 Category of a safety setting. Maps to the `safetySettings[].category` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L52)
 
 ## Fields
 
@@ -39,7 +39,7 @@ CivicIntegrity = 5
 
 **Value:** [GoogleHarmCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L70)
 
 <a id="Vercel_AI_Google_GoogleHarmCategory_DangerousContent"></a>
 
@@ -55,7 +55,7 @@ DangerousContent = 2
 
 **Value:** [GoogleHarmCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L61)
 
 <a id="Vercel_AI_Google_GoogleHarmCategory_Harassment"></a>
 
@@ -71,7 +71,7 @@ Harassment = 3
 
 **Value:** [GoogleHarmCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L64)
 
 <a id="Vercel_AI_Google_GoogleHarmCategory_HateSpeech"></a>
 
@@ -87,7 +87,7 @@ HateSpeech = 1
 
 **Value:** [GoogleHarmCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L58)
 
 <a id="Vercel_AI_Google_GoogleHarmCategory_ImageDangerousContent"></a>
 
@@ -103,7 +103,7 @@ ImageDangerousContent = 7
 
 **Value:** [GoogleHarmCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L76)
 
 <a id="Vercel_AI_Google_GoogleHarmCategory_ImageHarassment"></a>
 
@@ -119,7 +119,7 @@ ImageHarassment = 8
 
 **Value:** [GoogleHarmCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L79)
 
 <a id="Vercel_AI_Google_GoogleHarmCategory_ImageHate"></a>
 
@@ -135,7 +135,7 @@ ImageHate = 6
 
 **Value:** [GoogleHarmCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L73)
 
 <a id="Vercel_AI_Google_GoogleHarmCategory_ImageSexuallyExplicit"></a>
 
@@ -151,7 +151,7 @@ ImageSexuallyExplicit = 9
 
 **Value:** [GoogleHarmCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L82)
 
 <a id="Vercel_AI_Google_GoogleHarmCategory_Jailbreak"></a>
 
@@ -167,7 +167,7 @@ Jailbreak = 10
 
 **Value:** [GoogleHarmCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L85)
 
 <a id="Vercel_AI_Google_GoogleHarmCategory_SexuallyExplicit"></a>
 
@@ -183,7 +183,7 @@ SexuallyExplicit = 4
 
 **Value:** [GoogleHarmCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L67)
 
 <a id="Vercel_AI_Google_GoogleHarmCategory_Unspecified"></a>
 
@@ -199,4 +199,4 @@ Unspecified = 0
 
 **Value:** [GoogleHarmCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L55)

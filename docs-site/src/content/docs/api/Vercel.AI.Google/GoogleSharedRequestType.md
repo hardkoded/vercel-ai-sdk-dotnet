@@ -21,7 +21,7 @@ public enum GoogleSharedRequestType
 
 Shared (PayGo) tier of a Vertex AI request. Maps to the `sharedRequestType` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L266)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L267)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Flex = 1
 
 **Value:** [GoogleSharedRequestType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L273)
 
 <a id="Vercel_AI_Google_GoogleSharedRequestType_Priority"></a>
 
@@ -55,7 +55,7 @@ Priority = 0
 
 **Value:** [GoogleSharedRequestType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L269)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L270)
 
 <a id="Vercel_AI_Google_GoogleSharedRequestType_Standard"></a>
 
@@ -71,4 +71,4 @@ Standard = 2
 
 **Value:** [GoogleSharedRequestType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L275)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L276)

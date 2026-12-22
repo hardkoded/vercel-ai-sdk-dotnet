@@ -21,7 +21,7 @@ public enum GoogleImageOutputMimeType
 
 Image output format. Vertex AI only. Maps to the `imageOutputOptions.mimeType` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L243)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L244)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Jpeg = 0
 
 **Value:** [GoogleImageOutputMimeType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L247)
 
 <a id="Vercel_AI_Google_GoogleImageOutputMimeType_Png"></a>
 
@@ -55,4 +55,4 @@ Png = 1
 
 **Value:** [GoogleImageOutputMimeType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L249)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L250)

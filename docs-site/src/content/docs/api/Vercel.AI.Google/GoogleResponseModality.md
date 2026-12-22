@@ -21,7 +21,7 @@ public enum GoogleResponseModality
 
 Output modality of a Gemini response. Maps to the `responseModalities` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L13)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Audio = 2
 
 **Value:** [GoogleResponseModality](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L22)
 
 <a id="Vercel_AI_Google_GoogleResponseModality_Image"></a>
 
@@ -55,7 +55,7 @@ Image = 1
 
 **Value:** [GoogleResponseModality](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L19)
 
 <a id="Vercel_AI_Google_GoogleResponseModality_Text"></a>
 
@@ -71,4 +71,4 @@ Text = 0
 
 **Value:** [GoogleResponseModality](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L16)
