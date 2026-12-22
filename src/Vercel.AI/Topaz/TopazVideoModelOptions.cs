@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Topaz;
 
@@ -91,9 +93,10 @@ public sealed class TopazVideoOutputOptions
 
 /// <summary>
 /// Provider options for Topaz video models. Maps to <c>topazVideoModelOptionsSchema</c>.
-/// The video-specific filter settings are sent as fields of the model's <c>filters[]</c> entry.
+/// The video-specific filter settings are sent as fields of the model's <c>filters[]</c> entry. Assign it to
+/// <c>ProviderOptions</c> as it is.
 /// </summary>
-public sealed class TopazVideoModelOptions
+public sealed class TopazVideoModelOptions : SharedProviderOptions
 {
     private static readonly string[] SourceContainers =
     [
@@ -121,6 +124,153 @@ public sealed class TopazVideoModelOptions
     ];
 
     private static readonly string[] OutputContainers = ["mp4", "mov", "mkv", "avi", "webm"];
+
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
+    /// <summary>Returns the options under <c>topaz</c>. Options that are not set are omitted.</summary>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = new JsonObject();
+        if (Source is { } sourceValue)
+        {
+            json["source"] = SourceJson(sourceValue);
+        }
+
+        if (Output is { } outputValue)
+        {
+            json["output"] = OutputJson(outputValue);
+        }
+
+        if (AdditionalFilters is { } additionalFiltersValue)
+        {
+            json["additionalFilters"] = ProviderOptionsJson.Array(additionalFiltersValue, filter =>
+                JsonNode.Parse(filter.GetRawText())
+            );
+        }
+
+        if (Filter is { } filterValue)
+        {
+            json["filter"] = JsonNode.Parse(filterValue.GetRawText());
+        }
+
+        if (VideoType is { } videoTypeValue)
+        {
+            json["videoType"] = videoTypeValue;
+        }
+
+        if (Auto is { } autoValue)
+        {
+            json["auto"] = autoValue;
+        }
+
+        if (FieldOrder is { } fieldOrderValue)
+        {
+            json["fieldOrder"] = fieldOrderValue;
+        }
+
+        if (FocusFixLevel is { } focusFixLevelValue)
+        {
+            json["focusFixLevel"] = focusFixLevelValue;
+        }
+
+        if (Compression is { } compressionValue)
+        {
+            json["compression"] = compressionValue;
+        }
+
+        if (Details is { } detailsValue)
+        {
+            json["details"] = detailsValue;
+        }
+
+        if (Prenoise is { } prenoiseValue)
+        {
+            json["prenoise"] = prenoiseValue;
+        }
+
+        if (Noise is { } noiseValue)
+        {
+            json["noise"] = noiseValue;
+        }
+
+        if (Halo is { } haloValue)
+        {
+            json["halo"] = haloValue;
+        }
+
+        if (Preblur is { } preblurValue)
+        {
+            json["preblur"] = preblurValue;
+        }
+
+        if (Blur is { } blurValue)
+        {
+            json["blur"] = blurValue;
+        }
+
+        if (Grain is { } grainValue)
+        {
+            json["grain"] = grainValue;
+        }
+
+        if (GrainSigma is { } grainSigmaValue)
+        {
+            json["grainSigma"] = grainSigmaValue;
+        }
+
+        if (GrainSize is { } grainSizeValue)
+        {
+            json["grainSize"] = grainSizeValue;
+        }
+
+        if (GrainType is { } grainTypeValue)
+        {
+            json["grainType"] = grainTypeValue;
+        }
+
+        if (RecoverOriginalDetailValue is { } recoverOriginalDetailValueValue)
+        {
+            json["recoverOriginalDetailValue"] = recoverOriginalDetailValueValue;
+        }
+
+        if (Sharpness is { } sharpnessValue)
+        {
+            json["sharpness"] = sharpnessValue;
+        }
+
+        if (VideoBitDepth is { } videoBitDepthValue)
+        {
+            json["videoBitDepth"] = videoBitDepthValue;
+        }
+
+        if (VideoCodec is { } videoCodecValue)
+        {
+            json["videoCodec"] = videoCodecValue;
+        }
+
+        if (VideoProfile is { } videoProfileValue)
+        {
+            json["videoProfile"] = videoProfileValue;
+        }
+
+        if (Watermark is { } watermarkValue)
+        {
+            json["watermark"] = watermarkValue;
+        }
+
+        if (PollIntervalMillis is { } pollIntervalMillisValue)
+        {
+            json["pollIntervalMillis"] = pollIntervalMillisValue;
+        }
+
+        if (PollTimeoutMillis is { } pollTimeoutMillisValue)
+        {
+            json["pollTimeoutMillis"] = pollTimeoutMillisValue;
+        }
+
+        return ProviderOptionsJson.Wrap(TopazProvider.ProviderId, json);
+    }
 
     /// <summary>Input video metadata and container settings.</summary>
     public TopazVideoSourceOptions? Source { get; set; }
@@ -208,6 +358,108 @@ public sealed class TopazVideoModelOptions
 
     /// <summary>How long to wait for the job to finish before failing, in milliseconds. Defaults to 600000 (10 minutes).</summary>
     public int? PollTimeoutMillis { get; set; }
+
+    private static JsonObject SourceJson(TopazVideoSourceOptions value)
+    {
+        var json = new JsonObject();
+        if (value.Width is { } widthValue)
+        {
+            json["width"] = widthValue;
+        }
+
+        if (value.Height is { } heightValue)
+        {
+            json["height"] = heightValue;
+        }
+
+        if (value.Duration is { } durationValue)
+        {
+            json["duration"] = durationValue;
+        }
+
+        if (value.FrameRate is { } frameRateValue)
+        {
+            json["frameRate"] = frameRateValue;
+        }
+
+        if (value.FrameCount is { } frameCountValue)
+        {
+            json["frameCount"] = frameCountValue;
+        }
+
+        if (value.Container is { } containerValue)
+        {
+            json["container"] = containerValue;
+        }
+
+        return json;
+    }
+
+    private static JsonObject OutputJson(TopazVideoOutputOptions value)
+    {
+        var json = new JsonObject();
+        if (value.Width is { } widthValue)
+        {
+            json["width"] = widthValue;
+        }
+
+        if (value.Height is { } heightValue)
+        {
+            json["height"] = heightValue;
+        }
+
+        if (value.FrameRate is { } frameRateValue)
+        {
+            json["frameRate"] = frameRateValue;
+        }
+
+        if (value.AudioCodec is { } audioCodecValue)
+        {
+            json["audioCodec"] = audioCodecValue;
+        }
+
+        if (value.AudioBitrate is { } audioBitrateValue)
+        {
+            json["audioBitrate"] = audioBitrateValue;
+        }
+
+        if (value.AudioTransfer is { } audioTransferValue)
+        {
+            json["audioTransfer"] = audioTransferValue;
+        }
+
+        if (value.VideoEncoder is { } videoEncoderValue)
+        {
+            json["videoEncoder"] = videoEncoderValue;
+        }
+
+        if (value.VideoProfile is { } videoProfileValue)
+        {
+            json["videoProfile"] = videoProfileValue;
+        }
+
+        if (value.VideoBitrate is { } videoBitrateValue)
+        {
+            json["videoBitrate"] = videoBitrateValue;
+        }
+
+        if (value.DynamicCompressionLevel is { } dynamicCompressionLevelValue)
+        {
+            json["dynamicCompressionLevel"] = dynamicCompressionLevelValue;
+        }
+
+        if (value.CropToFit is { } cropToFitValue)
+        {
+            json["cropToFit"] = cropToFitValue;
+        }
+
+        if (value.Container is { } containerValue)
+        {
+            json["container"] = containerValue;
+        }
+
+        return json;
+    }
 
     /// <summary>
     /// Parses the <c>topaz</c> provider options. Unknown keys are dropped, like upstream's plain

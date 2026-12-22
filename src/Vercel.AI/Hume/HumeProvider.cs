@@ -121,6 +121,9 @@ public sealed class HumeSpeechRequest
 
     /// <summary>Headers merged over the provider headers.</summary>
     public IDictionary<string, string>? Headers { get; set; }
+
+    // The `context` of the request body, read from `providerOptions.hume`.
+    internal JsonObject? Context { get; set; }
 }
 
 /// <summary>Hume speech response metadata.</summary>
@@ -297,6 +300,7 @@ public sealed class HumeProvider : OpenAICompatibleProvider
                         Speed = call.Speed,
                         Language = call.Language,
                         Headers = call.Headers.ToDictionary(pair => pair.Key, pair => pair.Value),
+                        Context = HumeSpeechModelOptions.ReadContext(call.ProviderOptionsElement),
                     },
                     cancellationToken
                 )
@@ -400,6 +404,11 @@ public sealed class HumeProvider : OpenAICompatibleProvider
                 ["utterances"] = new JsonArray(utterance),
                 ["format"] = new JsonObject { ["type"] = format },
             };
+            if (request.Context is { } context)
+            {
+                body["context"] = JsonNode.Parse(context.ToJsonString());
+            }
+
             var options = _provider.Options as HumeOptions;
             var started = options?.Clock != null ? options.Clock() : DateTimeOffset.UtcNow;
             var headers = ProviderExchange.Merge(

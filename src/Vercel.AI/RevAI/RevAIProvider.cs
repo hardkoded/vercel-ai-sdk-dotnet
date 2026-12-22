@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Vercel.AI.OpenAICompatible;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
@@ -250,7 +251,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
     }
 
     /// <summary>Rev.ai asynchronous transcription model.</summary>
-    public sealed class RevAITranscriptionModel : ITranscriptionModel
+    public sealed class RevAITranscriptionModel : ITranscriptionModel, ITranscriptionCaller
     {
         private readonly RevAIProvider _provider;
 
@@ -280,6 +281,58 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 .ConfigureAwait(false);
             return new TranscriptionResult(result.Text);
         }
+
+        /// <inheritdoc />
+        public string SpecificationVersion => "v4";
+
+        /// <inheritdoc />
+        public bool CanStream => false;
+
+        /// <inheritdoc />
+        public async Task<TranscriptionModelResult> DoGenerateAsync(
+            TranscriptionModelCall call,
+            CancellationToken cancellationToken
+        )
+        {
+            if (call is null)
+            {
+                throw new ArgumentNullException(nameof(call));
+            }
+
+            var result = await TranscribeAsync(
+                    new AudioInput(call.Audio, call.MediaType, null),
+                    RevAITranscriptionOptionsReader.Read(call.ProviderOptionsElement, call.Headers),
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+            using var body = JsonDocument.Parse(
+                string.IsNullOrWhiteSpace(result.Response.Body) ? "{}" : result.Response.Body
+            );
+            return new TranscriptionModelResult(
+                result.Text,
+                result
+                    .Segments.Select(segment => new TranscriptSegment(
+                        segment.Text,
+                        segment.StartSecond,
+                        segment.EndSecond
+                    ))
+                    .ToList(),
+                result.Language,
+                result.DurationInSeconds,
+                response: new ProviderResponse(
+                    result.Response.Headers,
+                    body.RootElement.Clone(),
+                    timestamp: result.Response.Timestamp.UtcDateTime,
+                    modelId: result.Response.ModelId
+                )
+            );
+        }
+
+        /// <inheritdoc />
+        public Task<TranscriptionStreamStart?> DoStreamAsync(
+            TranscriptionStreamCall call,
+            CancellationToken cancellationToken
+        ) => Task.FromResult<TranscriptionStreamStart?>(null);
 
         /// <summary>Submits a job, polls until it is transcribed, and reads the transcript.</summary>
         public async Task<RevAITranscriptionResult> TranscribeAsync(
