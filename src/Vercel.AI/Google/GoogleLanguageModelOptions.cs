@@ -414,7 +414,7 @@ public sealed class GoogleImageConfig
     internal static string Unspecified(string wire, string prefix) =>
         wire == "UNSPECIFIED" ? prefix + "_UNSPECIFIED" : wire;
 
-    // An undefined enum value keeps its number, which the schema rejects.
+    // An undefined enum value gets a wire value the schema rejects. A bare number could be valid, such as "512".
     internal static string AspectRatioWire(GoogleImageAspectRatio value) =>
         Enum.IsDefined(typeof(GoogleImageAspectRatio), value)
             ? ProviderOptionsJson.Camel(value).Substring("ratio".Length).Replace('x', ':')
@@ -423,7 +423,7 @@ public sealed class GoogleImageConfig
     internal static string ImageSizeWire(GoogleImageSize value) =>
         Enum.IsDefined(typeof(GoogleImageSize), value)
             ? ProviderOptionsJson.Camel(value).Substring("size".Length)
-            : ProviderOptionsJson.Camel(value);
+            : "undefined " + ProviderOptionsJson.Camel(value);
 }
 
 /// <summary>A latitude and longitude. Maps to the <c>retrievalConfig.latLng</c> object.</summary>
