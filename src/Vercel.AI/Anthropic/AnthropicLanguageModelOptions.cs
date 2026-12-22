@@ -175,7 +175,10 @@ public sealed class AnthropicThread
 /// <summary>How thinking blocks are bound to an existing thinking prefix. Maps to the <c>thinking.blockBinding</c> object.</summary>
 public sealed class AnthropicBlockBinding
 {
-    /// <summary>What happens when a thinking block does not match the prefix.</summary>
+    /// <summary>
+    /// What happens when a thinking block does not match the prefix. A new instance holds <c>Error</c>, so set
+    /// <c>DropBlock</c> to keep recovery. Omit the whole block binding to get the model's default.
+    /// </summary>
     public AnthropicPrefixMismatchBehavior PrefixMismatchBehavior { get; set; }
 
     internal JsonObject ToJson() =>

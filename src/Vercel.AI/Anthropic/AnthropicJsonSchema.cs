@@ -89,8 +89,9 @@ public static class AnthropicJsonSchema
         Copy(schema, result, "$id");
         Copy(schema, result, "title");
         Copy(schema, result, "description");
-        Copy(schema, result, "default");
-        Copy(schema, result, "const");
+        // `default` and `const` keep an explicit null: it is a value, not a missing keyword.
+        CopyValue(schema, result, "default");
+        CopyValue(schema, result, "const");
         Copy(schema, result, "enum");
         Copy(schema, result, "type");
 
@@ -193,6 +194,14 @@ public static class AnthropicJsonSchema
         }
 
         return result;
+    }
+
+    private static void CopyValue(JsonElement source, JsonObject target, string name)
+    {
+        if (source.TryGetProperty(name, out var value))
+        {
+            target[name] = JsonNode.Parse(value.GetRawText());
+        }
     }
 
     private static void Copy(JsonElement source, JsonObject target, string name)
