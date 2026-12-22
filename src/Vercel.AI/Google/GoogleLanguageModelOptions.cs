@@ -456,6 +456,8 @@ public class GoogleLanguageModelOptions : SharedProviderOptions
 
     private protected virtual void AddOptions(JsonObject json) { }
 
+    private protected virtual string ProviderOptionsName => GoogleProvider.ProviderName;
+
     /// <summary>The output modalities of the response.</summary>
     public IReadOnlyList<GoogleResponseModality>? ResponseModalities { get; set; }
 
@@ -639,15 +641,15 @@ public class GoogleLanguageModelOptions : SharedProviderOptions
         IReadOnlyDictionary<string, JsonElement> result;
         try
         {
-            result = ProviderOptionsJson.Wrap(GoogleProvider.ProviderName, json);
+            result = ProviderOptionsJson.Wrap(ProviderOptionsName, json);
         }
         catch (ArgumentException)
         {
             // JSON has no NaN or infinity, so the serializer rejects them before the schema can.
-            throw Invalid(GoogleProvider.ProviderName, "numbers must be finite.");
+            throw Invalid(ProviderOptionsName, "numbers must be finite.");
         }
 
-        Parse(GoogleProvider.ProviderName, result[GoogleProvider.ProviderName]);
+        Parse(ProviderOptionsName, result[ProviderOptionsName]);
         return result;
     }
 
