@@ -579,23 +579,41 @@ public sealed class GoogleVertexTests
         "packages/google-vertex/src/maas/google-vertex-maas-provider.test.ts::google-vertex-maas-provider::should default Llama 4 max tokens without overriding explicit or other model settings",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void Defaults_Llama_4_max_tokens_only_when_unset()
+    public async Task Defaults_Llama_4_max_tokens_only_when_unset()
     {
-        var llama = GoogleVertexMaasProvider.TransformBody(
-            "meta/llama-4-scout-17b-16e-instruct-maas",
-            new JsonObject { ["model"] = "meta/llama-4-scout-17b-16e-instruct-maas" }
-        );
-        Assert.Equal(8192, llama["max_tokens"]!.GetValue<int>());
-        var explicitTokens = GoogleVertexMaasProvider.TransformBody(
-            "meta/llama-4-scout-17b-16e-instruct-maas",
-            new JsonObject { ["max_tokens"] = 10 }
-        );
-        Assert.Equal(10, explicitTokens["max_tokens"]!.GetValue<int>());
-        var other = GoogleVertexMaasProvider.TransformBody(
-            "meta/llama-3.1-8b-instruct-maas",
-            new JsonObject()
-        );
-        Assert.False(other.ContainsKey("max_tokens"));
+        var llama = await MaasRequestBody("meta/llama-4-scout-17b-16e-instruct-maas", null)
+            .ConfigureAwait(false);
+        Assert.Equal(8192, llama.GetProperty("max_tokens").GetInt32());
+        var explicitTokens = await MaasRequestBody(
+                "meta/llama-4-maverick-17b-128e-instruct-maas",
+                64
+            )
+            .ConfigureAwait(false);
+        Assert.Equal(64, explicitTokens.GetProperty("max_tokens").GetInt32());
+        var other = await MaasRequestBody("openai/gpt-oss-20b-maas", null).ConfigureAwait(false);
+        Assert.False(other.TryGetProperty("max_tokens", out _));
+    }
+
+    private static async Task<JsonElement> MaasRequestBody(string modelId, int? maxOutputTokens)
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText =
+                """{"choices":[{"message":{"role":"assistant","content":"Hi"},"finish_reason":"stop"}]}""",
+        };
+        var options = new GoogleVertexPartnerOptions
+        {
+            Project = "test-project",
+            GenerateAuthToken = _ => Task.FromResult("mock-auth-token"),
+        };
+        var call = GoogleTestSupport.Hello();
+        call.MaxOutputTokens = maxOutputTokens;
+        await new GoogleVertexMaasProvider(options, handler)
+            .LanguageModel(modelId)
+            .DoGenerateAsync(call, CancellationToken.None)
+            .ConfigureAwait(false);
+        using var body = JsonDocument.Parse(handler.Body);
+        return body.RootElement.Clone();
     }
 
     [Fact]
