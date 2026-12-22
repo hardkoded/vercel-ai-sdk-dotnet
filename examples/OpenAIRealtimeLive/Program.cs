@@ -90,8 +90,13 @@ try
                         }
                         catch (InvalidOperationException)
                         {
-                            // A failed send aborts the session. The event loop reports why it ended.
-                            await timeout.CancelAsync();
+                            // A failed send aborts the session, unless the example is closing it.
+                            // The event loop reports why it ended.
+                            if (!audio.IsCancellationRequested)
+                            {
+                                await timeout.CancelAsync();
+                            }
+
                             return;
                         }
 
