@@ -75,6 +75,13 @@ internal static class GenerateModelCapabilitiesDocs
             );
         }
 
+        if (provider.ProviderOptionTables.Count > 0 && provider.ProviderOptions.Count == 0)
+        {
+            throw new InvalidOperationException(
+                $"Missing provider options for {provider.DocsPath}"
+            );
+        }
+
         foreach (var table in provider.ProviderOptionTables)
         {
             content = RenderTables.ReplaceGeneratedTable(
