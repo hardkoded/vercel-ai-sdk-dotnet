@@ -49,17 +49,16 @@ public static class SecureJson
     /// </summary>
     internal static JsonElement ParseDecodable(string text)
     {
-        var value = Parse(text);
         try
         {
+            var value = Parse(text);
             Decode(value);
+            return value;
         }
         catch (InvalidOperationException error)
         {
             throw new JsonException(error.Message, error);
         }
-
-        return value;
     }
 
     private static void Decode(JsonElement value)
@@ -93,15 +92,15 @@ public static class SecureJson
         {
             foreach (var property in node.EnumerateObject())
             {
+                if (property.NameEquals("__proto__"))
+                {
+                    throw new JsonException("Object contains forbidden prototype property");
+                }
+
                 if (
-                    IsNamed(property, "__proto__")
-                    || (
-                        IsNamed(property, "constructor")
-                        && property.Value.ValueKind == JsonValueKind.Object
-                        && property
-                            .Value.EnumerateObject()
-                            .Any(child => IsNamed(child, "prototype"))
-                    )
+                    property.NameEquals("constructor")
+                    && property.Value.ValueKind == JsonValueKind.Object
+                    && property.Value.TryGetProperty("prototype", out _)
                 )
                 {
                     throw new JsonException("Object contains forbidden prototype property");
@@ -128,19 +127,6 @@ public static class SecureJson
                     RejectForbidden(item);
                 }
             }
-        }
-    }
-
-    // NameEquals throws for a name that holds a lone surrogate. Such a name equals none of the forbidden ones.
-    private static bool IsNamed(JsonProperty property, string name)
-    {
-        try
-        {
-            return property.NameEquals(name);
-        }
-        catch (InvalidOperationException)
-        {
-            return false;
         }
     }
 }

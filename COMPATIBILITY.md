@@ -134,6 +134,8 @@ The port does these as upstream does, although they look wrong. Change one only 
 
 Upstream keeps a lone UTF-16 surrogate escape (`"\ud800"`) in a JSON string, and `SecureJson.Parse` accepts it too. `System.Text.Json` cannot decode or write such a string. So the speech and transcription stream envelopes treat a frame that holds one as malformed, and `WebMcpTransport` reports a tool result that holds one as invalid, where upstream accepts both. See [#2959](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/2959).
 
+`SecureJson.Parse` also checks a member that a later member with the same name overrides. `JSON.parse` drops such a member upstream, but a `JsonElement` keeps it in its raw text, so the port rejects the input. See [#2965](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/2965).
+
 ## Provider notes
 
 - Gateway language, embedding, image, transcription, and video calls use `https://ai-gateway.vercel.sh/v4/ai`, the V4 specification headers, `ai-gateway-protocol-version: 0.0.1`, and `ai-gateway-auth-method` (`api-key`, or `oidc` when no key is set). They are not only the OpenAI-compatible `/v1/chat/completions` route.
