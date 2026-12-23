@@ -583,6 +583,11 @@ public sealed class GoogleVertexTests
     {
         var llama = await MaasRequestBody("meta/llama-4-scout-17b-16e-instruct-maas", null)
             .ConfigureAwait(false);
+        Assert.Equal(["model", "messages", "max_tokens"], PropertyNames(llama));
+        Assert.Equal(
+            "meta/llama-4-scout-17b-16e-instruct-maas",
+            llama.GetProperty("model").GetString()
+        );
         Assert.Equal(8192, llama.GetProperty("max_tokens").GetInt32());
         var explicitTokens = await MaasRequestBody(
                 "meta/llama-4-maverick-17b-128e-instruct-maas",
@@ -591,8 +596,11 @@ public sealed class GoogleVertexTests
             .ConfigureAwait(false);
         Assert.Equal(64, explicitTokens.GetProperty("max_tokens").GetInt32());
         var other = await MaasRequestBody("openai/gpt-oss-20b-maas", null).ConfigureAwait(false);
-        Assert.False(other.TryGetProperty("max_tokens", out _));
+        Assert.Equal(["model", "messages"], PropertyNames(other));
     }
+
+    private static IEnumerable<string> PropertyNames(JsonElement body) =>
+        body.EnumerateObject().Select(property => property.Name);
 
     private static async Task<JsonElement> MaasRequestBody(string modelId, int? maxOutputTokens)
     {
