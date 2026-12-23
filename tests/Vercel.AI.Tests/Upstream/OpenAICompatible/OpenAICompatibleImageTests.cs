@@ -418,7 +418,7 @@ public sealed class OpenAICompatibleImageTests
                 Files = files,
                 ProviderOptions = ChatTestSupport.Bag(
                     "openaiCompatible",
-                    "{\"quality\":\"hd\",\"output_compression\":80,\"user\":null}"
+                    "{\"quality\":\"hd\",\"output_compression\":80,\"user\":null,\"extra\":[null]}"
                 ),
             },
             CancellationToken.None
@@ -429,6 +429,7 @@ public sealed class OpenAICompatibleImageTests
         Assert.Matches("name=\"quality\"\r\n\r\nhd\r\n", capture.Requests[0].Body);
         Assert.Matches("name=\"output_compression\"\r\n\r\n80\r\n", capture.Requests[0].Body);
         Assert.DoesNotContain("name=\"user\"", capture.Requests[0].Body);
+        Assert.Matches("name=\"extra\"\r\n\r\nnull\r\n", capture.Requests[0].Body);
     }
 
     [Fact]
@@ -497,7 +498,11 @@ public sealed class OpenAICompatibleImageTests
             ImageModelFile.FromUrl("https://example.com/three.png"),
         };
         await model.DoGenerateAsync(
-            new ImageCallOptions("combine") { Files = files },
+            new ImageCallOptions("combine")
+            {
+                Files = files,
+                Mask = ImageModelFile.FromUrl("data:image/png;base64,bWFzaw=="),
+            },
             CancellationToken.None
         );
         Assert.Contains("one.png", capture.Requests[^1].Body);
@@ -508,6 +513,8 @@ public sealed class OpenAICompatibleImageTests
         Assert.Equal(4, parts.Length);
         Assert.StartsWith("\"blob\"", parts[3]);
         Assert.Contains("hello", parts[3]);
+        Assert.Contains("name=\"mask\"; filename=\"blob\"", parts[3]);
+        Assert.Contains("\r\n\r\nmask\r\n", parts[3]);
     }
 
     [Fact]

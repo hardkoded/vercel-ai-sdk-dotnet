@@ -77,14 +77,15 @@ internal static class MultipartForm
                     var values = items.Cast<object?>().ToList();
                     if (values.Count == 1)
                     {
-                        Append(formData, pair.Key, values[0]);
+                        Append(formData, pair.Key, values[0] ?? "null");
                         continue;
                     }
 
                     var arrayKey = useArrayBrackets ? pair.Key + "[]" : pair.Key;
                     foreach (var item in values)
                     {
-                        Append(formData, arrayKey, item);
+                        // FormData writes a null array element as the text "null".
+                        Append(formData, arrayKey, item ?? "null");
                     }
 
                     continue;

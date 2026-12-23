@@ -26,6 +26,20 @@ internal static class ImageFileDownload
         Vercel.AI.Util.DownloadFetch? fetch = null
     )
     {
+        // A data URL is decoded here: HttpClient cannot request one, and upstream's fetch can.
+        if (url.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+        {
+            var decoded = await Vercel
+                .AI.Util.Download.GetAsync(
+                    url,
+                    Vercel.AI.Util.Download.DefaultMaxBytes,
+                    cancellationToken,
+                    null
+                )
+                .ConfigureAwait(false);
+            return (decoded.Data, decoded.MediaType ?? "application/octet-stream");
+        }
+
         var download = await ProviderExchange
             .GetResponseUrlAsync(
                 provider.SharedHttpClient,

@@ -1077,7 +1077,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
         return body;
     }
 
-    // The provider's fetch, else the guarded one unless the caller supplied a download client.
+    // The provider's fetch, else the process-wide one unless the caller supplied a download client.
     private Vercel.AI.Util.DownloadFetch? DownloadFetch =>
         _provider.Options.DownloadFetch
         ?? (_provider.Options.DownloadHttpClient == null ? Vercel.AI.Util.Download.Fetch : null);
