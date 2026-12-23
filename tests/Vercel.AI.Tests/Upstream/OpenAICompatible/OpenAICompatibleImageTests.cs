@@ -413,12 +413,23 @@ public sealed class OpenAICompatibleImageTests
         var bytes = new byte[] { 137, 80, 78, 71 };
         var files = new[] { ImageModelFile.FromFile(bytes, "image/png", "cat.png") };
         await model.DoGenerateAsync(
-            new ImageCallOptions("Turn the cat into a dog") { Files = files },
+            new ImageCallOptions("Turn the cat into a dog")
+            {
+                Files = files,
+                ProviderOptions = ChatTestSupport.Bag(
+                    "openaiCompatible",
+                    "{\"quality\":\"hd\",\"output_compression\":80,\"user\":null,\"extra\":[null]}"
+                ),
+            },
             CancellationToken.None
         );
         Assert.EndsWith("/images/edits", capture.Requests[0].Uri!.AbsolutePath);
         Assert.Contains("cat.png", capture.Requests[0].Body);
         Assert.Contains("Turn the cat into a dog", capture.Requests[0].Body);
+        Assert.Matches("name=\"quality\"\r\n\r\nhd\r\n", capture.Requests[0].Body);
+        Assert.Matches("name=\"output_compression\"\r\n\r\n80\r\n", capture.Requests[0].Body);
+        Assert.DoesNotContain("name=\"user\"", capture.Requests[0].Body);
+        Assert.Matches("name=\"extra\"\r\n\r\nnull\r\n", capture.Requests[0].Body);
     }
 
     [Fact]
@@ -474,19 +485,36 @@ public sealed class OpenAICompatibleImageTests
     public async Task Edits_send_every_image()
     {
         var capture = EditCapture();
-        var model = Image(capture);
+        // The first request downloads the URL input.
+        capture.Bodies.Enqueue("hello");
+        var model = Image(capture, configure: options =>
+            options.DownloadHttpClient = new HttpClient(capture)
+        );
         var bytes = new byte[] { 137, 80, 78, 71 };
         var files = new[]
         {
             ImageModelFile.FromFile(bytes, "image/png", "one.png"),
             ImageModelFile.FromFile(bytes, "image/png", "two.png"),
+            ImageModelFile.FromUrl("https://example.com/three.png"),
         };
         await model.DoGenerateAsync(
-            new ImageCallOptions("combine") { Files = files },
+            new ImageCallOptions("combine")
+            {
+                Files = files,
+                Mask = ImageModelFile.FromUrl("data:image/png;base64,bWFzaw=="),
+            },
             CancellationToken.None
         );
-        Assert.Contains("one.png", capture.Requests[0].Body);
-        Assert.Contains("two.png", capture.Requests[0].Body);
+        Assert.Contains("one.png", capture.Requests[^1].Body);
+        Assert.Contains("two.png", capture.Requests[^1].Body);
+        Assert.Equal("https://example.com/three.png", capture.Requests[0].Uri!.AbsoluteUri);
+        Assert.False(capture.Requests[0].Headers.ContainsKey("Authorization"));
+        var parts = capture.Requests[^1].Body.Split("name=\"image[]\"; filename=");
+        Assert.Equal(4, parts.Length);
+        Assert.StartsWith("\"blob\"", parts[3]);
+        Assert.Contains("hello", parts[3]);
+        Assert.Contains("name=\"mask\"; filename=\"blob\"", parts[3]);
+        Assert.Contains("\r\n\r\nmask\r\n", parts[3]);
     }
 
     [Fact]

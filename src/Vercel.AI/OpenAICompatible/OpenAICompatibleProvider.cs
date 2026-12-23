@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.OpenAI;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
@@ -1030,7 +1031,13 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
         {
             requestUri = _provider.ImagesEditsUri();
             response = await _provider
-                .PostMultipartAsync(requestUri, BuildEditForm(options), headers, cancellationToken)
+                .PostMultipartAsync(
+                    requestUri,
+                    await BuildEditFormAsync(options, warnings, headers, cancellationToken)
+                        .ConfigureAwait(false),
+                    headers,
+                    cancellationToken
+                )
                 .ConfigureAwait(false);
         }
         else
@@ -1070,48 +1077,70 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
         return body;
     }
 
-    private MultipartFormDataContent BuildEditForm(ImageCallOptions options)
-    {
-        var form = new MultipartFormDataContent();
-        form.Add(new StringContent(ModelId), "model");
-        form.Add(new StringContent(options.Prompt ?? string.Empty), "prompt");
-        form.Add(
-            new StringContent(
-                options.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            ),
-            "n"
-        );
-        if (!string.IsNullOrEmpty(options.Size))
-        {
-            form.Add(new StringContent(options.Size!), "size");
-        }
+    // The provider's fetch, else the process-wide one unless the caller supplied a download client.
+    private Vercel.AI.Util.DownloadFetch? DownloadFetch =>
+        _provider.Options.DownloadFetch
+        ?? (_provider.Options.DownloadHttpClient == null ? Vercel.AI.Util.Download.Fetch : null);
 
-        var index = 0;
+    // Maps to the `convertToFormData` call for `/images/edits` in openai-compatible-image-model.ts. Provider
+    // options come last, so they can replace a field, and a null one removes it.
+    private async Task<MultipartFormDataContent> BuildEditFormAsync(
+        ImageCallOptions options,
+        List<CallWarning> warnings,
+        IReadOnlyDictionary<string, string?> headers,
+        CancellationToken cancellationToken
+    )
+    {
+        var args = new JsonObject();
+        OpenAICompatibleImages.MergeOptions(args, Provider, options.ProviderOptions, warnings);
+
+        var images = new List<MultipartFile>();
         foreach (var file in options.Files!)
         {
-            form.Add(
-                OpenAICompatibleImages.FileContent(file),
-                "image",
-                file.FileName
-                    ?? (
-                        "image-"
-                        + index.ToString(System.Globalization.CultureInfo.InvariantCulture)
-                        + ".png"
-                    )
+            images.Add(
+                await FileToBlobAsync(file, headers, cancellationToken).ConfigureAwait(false)
             );
-            index++;
         }
 
-        if (options.Mask != null)
+        var input = new Dictionary<string, object?>
         {
-            form.Add(
-                OpenAICompatibleImages.FileContent(options.Mask),
-                "mask",
-                options.Mask.FileName ?? "mask.png"
+            ["model"] = ModelId,
+            ["prompt"] = options.Prompt,
+            ["image"] = images,
+            ["mask"] =
+                options.Mask == null
+                    ? null
+                    : await FileToBlobAsync(options.Mask, headers, cancellationToken)
+                        .ConfigureAwait(false),
+            ["n"] = options.Count,
+            ["size"] = string.IsNullOrEmpty(options.Size) ? null : options.Size,
+        };
+        foreach (var pair in args)
+        {
+            input[pair.Key] = pair.Value is JsonObject nested ? nested.ToJsonString() : pair.Value;
+        }
+
+        return MultipartForm.ConvertToFormData(input);
+    }
+
+    // Maps to `fileToBlob`.
+    private async Task<MultipartFile> FileToBlobAsync(
+        ImageModelFile file,
+        IReadOnlyDictionary<string, string?> headers,
+        CancellationToken cancellationToken
+    )
+    {
+        if (file.Type == "url")
+        {
+            var (data, mediaType) = await ImageFileDownload
+                .DownloadBlobAsync(_provider, headers, file.Url!, cancellationToken, DownloadFetch)
+                .ConfigureAwait(false);
+            return new MultipartFile(
+                OpenAICompatibleImages.FileContent(ImageModelFile.FromFile(data, mediaType))
             );
         }
 
-        return form;
+        return new MultipartFile(OpenAICompatibleImages.FileContent(file), file.FileName ?? "blob");
     }
 
     private async Task<ImageGenerationResult> ReadImagesAsync(
@@ -1188,12 +1217,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
                             cancellationToken,
                             ProviderExchange.DownloadClient(_provider.Options),
                             ProviderExchange.UserAgentOnly(headers),
-                            _provider.Options.DownloadFetch
-                                ?? (
-                                    _provider.Options.DownloadHttpClient == null
-                                        ? Vercel.AI.Util.Download.Fetch
-                                        : null
-                                )
+                            DownloadFetch
                         )
                         .ConfigureAwait(false);
                     var mediaType = MediaTypes.DetectMediaType(download.Bytes, "image")
@@ -1245,9 +1269,9 @@ public static class OpenAICompatibleImages
     {
         var bytes = file.Data ?? Array.Empty<byte>();
         var content = new ByteArrayContent(bytes);
-        content.Headers.ContentType = new MediaTypeHeaderValue(
-            string.IsNullOrEmpty(file.MediaType) ? "application/octet-stream" : file.MediaType
-        );
+        content.Headers.ContentType = MediaTypeHeaderValue.TryParse(file.MediaType, out var type)
+            ? type
+            : new MediaTypeHeaderValue("application/octet-stream");
         return content;
     }
 

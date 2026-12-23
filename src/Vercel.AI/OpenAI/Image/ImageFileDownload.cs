@@ -9,7 +9,8 @@ namespace Vercel.AI.OpenAI;
 
 /// <summary>
 /// Downloads an image file named by a URL for an image edit. Maps to <c>downloadBlob</c> called with the
-/// <c>downloadFetch</c> transport in <c>openai-image-model.ts</c> and <c>azure-mai-image-model.ts</c>.
+/// <c>downloadFetch</c> transport in <c>openai-image-model.ts</c> and <c>azure-mai-image-model.ts</c>, and with
+/// <c>config.fetch</c> in <c>openai-compatible-image-model.ts</c>.
 /// </summary>
 internal static class ImageFileDownload
 {
@@ -21,9 +22,24 @@ internal static class ImageFileDownload
         OpenAICompatibleProvider provider,
         IReadOnlyDictionary<string, string?> providerHeaders,
         string url,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        Vercel.AI.Util.DownloadFetch? fetch = null
     )
     {
+        // A data URL is decoded here: HttpClient cannot request one, and upstream's fetch can.
+        if (url.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+        {
+            var decoded = await Vercel
+                .AI.Util.Download.GetAsync(
+                    url,
+                    Vercel.AI.Util.Download.DefaultMaxBytes,
+                    cancellationToken,
+                    null
+                )
+                .ConfigureAwait(false);
+            return (decoded.Data, decoded.MediaType ?? "application/octet-stream");
+        }
+
         var download = await ProviderExchange
             .GetResponseUrlAsync(
                 provider.SharedHttpClient,
@@ -33,7 +49,8 @@ internal static class ImageFileDownload
                 null,
                 cancellationToken,
                 ProviderExchange.DownloadClient(provider.Options),
-                ProviderExchange.UserAgentOnly(providerHeaders)
+                ProviderExchange.UserAgentOnly(providerHeaders),
+                fetch
             )
             .ConfigureAwait(false);
         return (

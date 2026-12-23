@@ -431,7 +431,7 @@ public static class Download
         }
     }
 
-    private static async Task<DownloadResult> GetAsync(
+    internal static async Task<DownloadResult> GetAsync(
         string urlText,
         long maxBytes,
         CancellationToken abortSignal,
