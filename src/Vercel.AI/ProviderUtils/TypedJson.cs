@@ -35,24 +35,25 @@ internal static class TypedJson
     // A tool output is JSON, or the plain text of an error or of a text result.
     public static T? DeserializeOutput<T>(string output, JsonSerializerOptions? options)
     {
-        if (typeof(T) != typeof(string))
+        if (typeof(T) == typeof(string) && !IsStringOrNull(output))
         {
-            return Deserialize<T>(output, options);
+            return (T)(object)output;
         }
 
+        return Deserialize<T>(output, options);
+    }
+
+    private static bool IsStringOrNull(string json)
+    {
         try
         {
-            using var document = JsonDocument.Parse(output);
-            if (document.RootElement.ValueKind == JsonValueKind.String)
-            {
-                return (T)(object)document.RootElement.GetString()!;
-            }
+            using var document = JsonDocument.Parse(json);
+            return document.RootElement.ValueKind is JsonValueKind.String or JsonValueKind.Null;
         }
         catch (JsonException)
         {
             // Not JSON, so it is the text itself.
+            return false;
         }
-
-        return (T)(object)output;
     }
 }

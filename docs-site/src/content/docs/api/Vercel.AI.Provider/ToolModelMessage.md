@@ -23,7 +23,7 @@ A tool result fed back to the model. Subclass it to carry caller fields; they su
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ModelMessage](/api/Vercel.AI.Provider/ModelMessage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2209)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2213)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Its single-result members are empty.
 | --- | --- | --- |
 | `approvalResponses` | [IReadOnlyList&lt;ToolApprovalResponseModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2400)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2405)
 
 <a id="Vercel_AI_Provider_ToolModelMessage__ctor_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_ToolModelMessage__"></a>
 
@@ -68,7 +68,7 @@ Its single-result members describe the first result.
 | --- | --- | --- |
 | `results` | [IReadOnlyList&lt;ToolModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2365)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2370)
 
 <a id="Vercel_AI_Provider_ToolModelMessage__ctor_System_String_System_String_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_UserContentPart__System_Nullable_System_Text_Json_JsonElement__"></a>
 
@@ -93,7 +93,7 @@ does not read [OutputContent](#Vercel_AI_Provider_ToolModelMessage_OutputContent
 | `content` | [IReadOnlyList&lt;UserContentPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2341)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2346)
 
 <a id="Vercel_AI_Provider_ToolModelMessage__ctor_System_String_System_String_System_String_System_Boolean_System_Nullable_System_Text_Json_JsonElement__"></a>
 
@@ -117,7 +117,7 @@ Creates a tool result message. The output type comes from `isError` and from whe
 | `isError` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2221)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2225)
 
 <a id="Vercel_AI_Provider_ToolModelMessage__ctor_System_String_System_String_System_String_System_Boolean_System_String_System_Nullable_System_Text_Json_JsonElement__"></a>
 
@@ -145,7 +145,7 @@ For `execution-denied`, `outputJson` is the reason, or null for none.
 | `outputType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2236)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2240)
 
 ## Properties
 
@@ -164,7 +164,7 @@ The `tool-approval-response` parts of this tool message, which come before its r
 
 **Value:** [IReadOnlyList&lt;ToolApprovalResponseModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2431)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2436)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_ExecutionDeniedReason_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_ExecutionDeniedReason"></a>
@@ -181,7 +181,7 @@ The `reason` of an `execution-denied` output. Null when the output has no reason
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2603)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2608)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_IsError_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_IsError"></a>
@@ -198,7 +198,7 @@ Whether the tool failed.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2609)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2614)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_MessageProviderOptions_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_MessageProviderOptions"></a>
@@ -215,7 +215,7 @@ Provider options of the whole tool message, such as an Amazon Bedrock `cachePoin
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2639)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2644)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_OutputContent_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_OutputContent"></a>
@@ -232,7 +232,7 @@ Text, file, and custom parts of a multi-part output, or null for a single value.
 
 **Value:** [IReadOnlyList&lt;UserContentPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2606)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2611)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_OutputJson_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_OutputJson"></a>
@@ -249,7 +249,7 @@ JSON result. For `text` and `error-text` it is the text itself. For `execution-d
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2600)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2605)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_OutputProviderOptions_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_OutputProviderOptions"></a>
@@ -266,7 +266,7 @@ Provider options set on the tool output itself rather than on the tool result, s
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2627)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2632)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_OutputType_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_OutputType"></a>
@@ -283,7 +283,7 @@ Output type: `text`, `json`, `error-text`, `error-json`, or `execution-denied`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2612)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2617)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_ProviderMetadata_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_ProviderMetadata"></a>
@@ -300,7 +300,7 @@ Provider metadata carried on this tool result, such as a thought signature.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2615)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2620)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_ProviderOptions_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_ProviderOptions"></a>
@@ -317,7 +317,7 @@ Provider options set on this tool result, such as an Amazon Bedrock `cachePoint`
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2618)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2623)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_Results_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_Results"></a>
@@ -334,7 +334,7 @@ The tool results this message carries, one per executed call. A single-result me
 
 **Value:** [IReadOnlyList&lt;ToolModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2556)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2561)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_ToolCallId_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_ToolCallId"></a>
@@ -351,7 +351,7 @@ Matching tool call id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2594)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2599)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_ToolName_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_ToolName"></a>
@@ -368,7 +368,7 @@ Tool name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2597)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2602)
 
 ## Methods
 
@@ -405,7 +405,7 @@ and any other result as `json` (`error-json`), as upstream's `createToolModelOut
 
 **Returns:** [ToolModelMessage](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2286)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2290)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_Flatten_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_Flatten_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_ModelMessage__"></a>
@@ -428,7 +428,7 @@ Splits grouped tool messages into one message per result, in order, after the ap
 
 **Returns:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2559)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2564)
 
 <a id="Vercel_AI_Provider_ToolModelMessage_GetOutput_"></a>
 <a id="Vercel_AI_Provider_ToolModelMessage_GetOutput__1_System_Text_Json_JsonSerializerOptions_"></a>
@@ -441,7 +441,8 @@ public TResult? GetOutput<TResult>(JsonSerializerOptions? serializerOptions = nu
 ```
 
 
-Deserializes the output of the first result in this message. A [string](https://learn.microsoft.com/dotnet/api/system.string) reads a `text` output as it is.
+Deserializes the output of the first result in this message. A `text` output is read as a string value,
+such as a [string](https://learn.microsoft.com/dotnet/api/system.string), an enum or a [Guid](https://learn.microsoft.com/dotnet/api/system.guid).
 
 **Type parameters**
 
@@ -464,4 +465,4 @@ Deserializes the output of the first result in this message. A [string](https://
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception) | The call was denied, or the message carries no result. |
 | [JsonException](https://learn.microsoft.com/dotnet/api/system.text.json.jsonexception) | The output does not match `TResult`. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2320)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L2321)

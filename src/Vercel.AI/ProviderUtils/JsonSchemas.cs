@@ -73,7 +73,8 @@ public static class JsonSchemas
             RespectNullableAnnotations = true,
             RespectRequiredConstructorParameters = true,
             TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
-            Converters = { new JsonStringEnumConverter() },
+            // The input validator does not follow $ref, so the converter also has to reject enum numbers.
+            Converters = { new JsonStringEnumConverter(allowIntegerValues: false) },
         };
         options.MakeReadOnly();
         return options;

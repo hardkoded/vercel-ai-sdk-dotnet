@@ -34,4 +34,6 @@ var result = await client.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 
+#region tools-input
 sealed record CityInput(string City);
+#endregion
