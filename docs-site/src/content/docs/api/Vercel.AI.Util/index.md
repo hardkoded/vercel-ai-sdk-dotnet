@@ -88,7 +88,6 @@ Errors, downloads, warnings, and helpers.
 | [StitchableStream&lt;T&gt;](/api/Vercel.AI.Util/StitchableStream-1/) | A stream that reads inner streams one at a time. |
 | [StreamIterator&lt;T&gt;](/api/Vercel.AI.Util/StreamIterator-1/) | Async iterator over a ReadableStream%601. |
 | [StreamProviderError](/api/Vercel.AI.Util/StreamProviderError/) | Error reported by a provider after a model response stream has started. |
-| [TextStreamPart](/api/Vercel.AI.Util/TextStreamPart/) | One part of a model text stream. |
 | [TextStreamResponse](/api/Vercel.AI.Util/TextStreamResponse/) | HTTP response whose body is a UTF-8 text stream. |
 | [TextStreams](/api/Vercel.AI.Util/TextStreams/) | Text-stream helpers: keep text deltas, build a response, and write it to a server response. |
 | [TimeoutError](/api/Vercel.AI.Util/TimeoutError/) | DOM TimeoutError analog used as an abort reason. |
