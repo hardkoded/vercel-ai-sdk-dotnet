@@ -113,6 +113,9 @@ public sealed class HumeSpeechRequest
     /// <summary>Output container. <c>mp3</c>, <c>pcm</c>, and <c>wav</c> are sent as-is.</summary>
     public string OutputFormat { get; set; } = "mp3";
 
+    /// <summary>How to speak the text. Sent as the utterance <c>description</c>. Maps to <c>instructions</c>.</summary>
+    public string? Instructions { get; set; }
+
     /// <summary>Speaking rate, when set.</summary>
     public double? Speed { get; set; }
 
@@ -297,6 +300,7 @@ public sealed class HumeProvider : OpenAICompatibleProvider
                     {
                         Voice = call.Voice,
                         OutputFormat = call.OutputFormat ?? "mp3",
+                        Instructions = call.Instructions,
                         Speed = call.Speed,
                         Language = call.Language,
                         Headers = call.Headers.ToDictionary(pair => pair.Key, pair => pair.Value),
@@ -332,6 +336,7 @@ public sealed class HumeProvider : OpenAICompatibleProvider
             {
                 Voice = options.Voice,
                 OutputFormat = options.OutputFormat ?? "mp3",
+                Instructions = options.Instructions,
                 Speed = options.Speed,
                 Language = options.Language,
                 Headers = options.Headers is null
@@ -399,6 +404,11 @@ public sealed class HumeProvider : OpenAICompatibleProvider
                 ["text"] = request.Text,
                 ["voice"] = new JsonObject { ["id"] = voice, ["provider"] = "HUME_AI" },
             };
+            if (request.Instructions is { } instructions)
+            {
+                utterance["description"] = instructions;
+            }
+
             if (request.Speed is { } speed)
             {
                 utterance["speed"] = speed;
