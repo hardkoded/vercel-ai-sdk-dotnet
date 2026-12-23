@@ -223,7 +223,9 @@ internal static class ToolsDocs
         #endregion
     }
 
+    #region articles-tools-code-input
     private sealed record CodeInput(string Code);
+    #endregion
 
     public static async Task Example9(AiClient client, ILanguageModel model, Tool getInventory)
     {
