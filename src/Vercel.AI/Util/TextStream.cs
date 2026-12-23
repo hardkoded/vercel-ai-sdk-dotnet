@@ -66,10 +66,45 @@ public static class TextStreams
 {
     /// <summary>
     /// Yields the <c>text-delta</c> text of <paramref name="stream"/>. After a <c>reset-step</c>, a text block that repeats
-    /// what was already yielded for its id is not yielded again. A block that differs from it is yielded as new text. Maps to
-    /// <c>toTextStream</c>.
+    /// what was already yielded for its id is not yielded again. A block that differs from it is yielded as new text.
+    /// Cancelling the returned stream cancels <paramref name="stream"/>. Maps to <c>toTextStream</c>.
+    /// </summary>
+    public static ReadableStream<string> ToTextStream(
+        ReadableStream<Vercel.AI.TextStreamPart> stream
+    )
+    {
+        return ToTextStream(stream, static (transformer, part, output) =>
+            transformer.Transform(part, output)
+        );
+    }
+
+    /// <summary>
+    /// Yields the <c>text-delta</c> text of <paramref name="stream"/>, such as <c>StreamTextResult.Stream()</c>, as
+    /// the <c>ReadableStream</c> overload does. Maps to <c>toTextStream</c>.
+    /// </summary>
+    public static ReadableStream<string> ToTextStream(
+        IAsyncEnumerable<Vercel.AI.TextStreamPart> stream
+    )
+    {
+        return ToTextStream(ReadableStream<Vercel.AI.TextStreamPart>.From(stream));
+    }
+
+    /// <summary>
+    /// Yields the <c>text-delta</c> text of <paramref name="stream"/>, as
+    /// the overloads for the parts of <c>streamText</c> do, for parts that a caller builds as
+    /// <see cref="TextStreamPart"/>.
     /// </summary>
     public static ReadableStream<string> ToTextStream(ReadableStream<TextStreamPart> stream)
+    {
+        return ToTextStream(stream, static (transformer, part, output) =>
+            transformer.Transform(part.Type, part.Id, part.Text, output)
+        );
+    }
+
+    private static ReadableStream<string> ToTextStream<TPart>(
+        ReadableStream<TPart> stream,
+        Action<ToTextStreamTransformer, TPart, List<string>> transform
+    )
     {
         var reader = stream.GetReader();
         var transformer = new ToTextStreamTransformer();
@@ -92,12 +127,7 @@ public static class TextStreams
                     }
                     else if (read.HasValue)
                     {
-                        transformer.Transform(
-                            read.Value.Type,
-                            read.Value.Id,
-                            read.Value.Text,
-                            chunks
-                        );
+                        transform(transformer, read.Value, chunks);
                     }
 
                     foreach (var chunk in chunks)
@@ -116,7 +146,8 @@ public static class TextStreams
                         return;
                     }
                 }
-            }
+            },
+            cancel: reason => reader.CancelAsync(reason)
         );
     }
 
@@ -182,7 +213,8 @@ public static class TextStreams
                 controller.Enqueue(
                     Encoding.UTF8.GetBytes(read.HasValue ? read.Value : string.Empty)
                 );
-            }
+            },
+            cancel: reason => reader.CancelAsync(reason)
         );
     }
 }
@@ -197,6 +229,17 @@ internal sealed class ToTextStreamTransformer
     );
     private Dictionary<string, TextDigest> _replayTargets = new(StringComparer.Ordinal);
     private int _pendingOrder;
+
+    public void Transform(Vercel.AI.TextStreamPart part, List<string> output)
+    {
+        var (id, text) = part switch
+        {
+            TextDeltaPart delta => (delta.Id, delta.Text),
+            TextEndPart end => (end.Id, null),
+            _ => ((string?)null, (string?)null),
+        };
+        Transform(part.Type, id, text, output);
+    }
 
     public void Transform(string type, string? id, string? text, List<string> output)
     {

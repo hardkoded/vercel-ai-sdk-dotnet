@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.Util;
-using UtilTextPart = Vercel.AI.Util.TextStreamPart;
 
 namespace Vercel.AI.Tests.Upstream.ToTextStream;
 
@@ -23,11 +22,11 @@ public sealed class ToTextStreamTests
     public async Task Keeps_only_text_deltas()
     {
         var chunks = await Convert([
-            new("start"),
-            new("text-start", "t1"),
-            new("text-delta", "t1", "Hello"),
-            new("text-delta", "t1", ", world!"),
-            new("text-end", "t1"),
+            new StartPart(),
+            new TextStartPart("t1"),
+            new TextDeltaPart("t1", "Hello"),
+            new TextDeltaPart("t1", ", world!"),
+            new TextEndPart("t1"),
         ]);
 
         Assert.Equal(["Hello", ", world!"], chunks);
@@ -42,20 +41,20 @@ public sealed class ToTextStreamTests
     public async Task Skips_replayed_surviving_text_deltas_after_reset_step()
     {
         var chunks = await Convert([
-            new("start"),
-            new("start-step"),
-            new("text-start", "kept"),
-            new("text-delta", "kept", "Kept"),
-            new("text-end", "kept"),
-            new("text-start", "cut"),
-            new("text-delta", "cut", "Cut off"),
-            new("reset-step"),
-            new("text-start", "kept"),
-            new("text-delta", "kept", "Kept"),
-            new("text-end", "kept"),
-            new("text-start", "retry"),
-            new("text-delta", "retry", " Retried"),
-            new("text-end", "retry"),
+            new StartPart(),
+            new StartStepPart(),
+            new TextStartPart("kept"),
+            new TextDeltaPart("kept", "Kept"),
+            new TextEndPart("kept"),
+            new TextStartPart("cut"),
+            new TextDeltaPart("cut", "Cut off"),
+            new ResetStepPart(),
+            new TextStartPart("kept"),
+            new TextDeltaPart("kept", "Kept"),
+            new TextEndPart("kept"),
+            new TextStartPart("retry"),
+            new TextDeltaPart("retry", " Retried"),
+            new TextEndPart("retry"),
         ]);
 
         Assert.Equal(["Kept", "Cut off", " Retried"], chunks);
@@ -70,14 +69,14 @@ public sealed class ToTextStreamTests
     public async Task Preserves_fresh_retry_text_when_the_retry_reuses_the_same_text_part_ID()
     {
         var chunks = await Convert([
-            new("start"),
-            new("start-step"),
-            new("text-start", "0"),
-            new("text-delta", "0", "Failed attempt"),
-            new("reset-step"),
-            new("text-start", "0"),
-            new("text-delta", "0", "OK"),
-            new("text-end", "0"),
+            new StartPart(),
+            new StartStepPart(),
+            new TextStartPart("0"),
+            new TextDeltaPart("0", "Failed attempt"),
+            new ResetStepPart(),
+            new TextStartPart("0"),
+            new TextDeltaPart("0", "OK"),
+            new TextEndPart("0"),
         ]);
 
         Assert.Equal(["Failed attempt", "OK"], chunks);
@@ -93,15 +92,15 @@ public sealed class ToTextStreamTests
     public async Task Flushes_buffered_prefix_when_a_reused_ID_retry_diverges_after_matching_initial_characters()
     {
         var chunks = await Convert([
-            new("start"),
-            new("start-step"),
-            new("text-start", "0"),
-            new("text-delta", "0", "Failed"),
-            new("reset-step"),
-            new("text-start", "0"),
-            new("text-delta", "0", "F"),
-            new("text-delta", "0", "ine"),
-            new("text-end", "0"),
+            new StartPart(),
+            new StartStepPart(),
+            new TextStartPart("0"),
+            new TextDeltaPart("0", "Failed"),
+            new ResetStepPart(),
+            new TextStartPart("0"),
+            new TextDeltaPart("0", "F"),
+            new TextDeltaPart("0", "ine"),
+            new TextEndPart("0"),
         ]);
 
         Assert.Equal(["Failed", "F", "ine"], chunks);
@@ -116,14 +115,14 @@ public sealed class ToTextStreamTests
     public async Task Preserves_same_length_fresh_retry_text_with_different_content_when_ID_is_reused()
     {
         var chunks = await Convert([
-            new("start"),
-            new("start-step"),
-            new("text-start", "0"),
-            new("text-delta", "0", "Fail"),
-            new("reset-step"),
-            new("text-start", "0"),
-            new("text-delta", "0", "Pass"),
-            new("text-end", "0"),
+            new StartPart(),
+            new StartStepPart(),
+            new TextStartPart("0"),
+            new TextDeltaPart("0", "Fail"),
+            new ResetStepPart(),
+            new TextStartPart("0"),
+            new TextDeltaPart("0", "Pass"),
+            new TextEndPart("0"),
         ]);
 
         Assert.Equal(["Fail", "Pass"], chunks);
@@ -139,21 +138,33 @@ public sealed class ToTextStreamTests
     public async Task Flushes_buffered_prefix_on_text_end_when_a_reused_ID_retry_is_a_strict_prefix_of_the_failed_text()
     {
         var chunks = await Convert([
-            new("start"),
-            new("start-step"),
-            new("text-start", "0"),
-            new("text-delta", "0", "Failed"),
-            new("reset-step"),
-            new("text-start", "0"),
-            new("text-delta", "0", "Fail"),
-            new("text-end", "0"),
+            new StartPart(),
+            new StartStepPart(),
+            new TextStartPart("0"),
+            new TextDeltaPart("0", "Failed"),
+            new ResetStepPart(),
+            new TextStartPart("0"),
+            new TextDeltaPart("0", "Fail"),
+            new TextEndPart("0"),
         ]);
 
         Assert.Equal(["Failed", "Fail"], chunks);
     }
 
-    private static async Task<IReadOnlyList<string>> Convert(UtilTextPart[] parts) =>
-        await TextStreams
-            .ToTextStream(ReadableStream<UtilTextPart>.FromArray(parts))
+    // Upstream passes a stream. The port also takes the async sequence that StreamTextResult.Stream() returns.
+    private static async Task<IReadOnlyList<string>> Convert(TextStreamPart[] parts)
+    {
+        var chunks = await TextStreams
+            .ToTextStream(ReadableStream<TextStreamPart>.FromArray(parts))
             .ToArrayAsync();
+        var fromSequence = await TextStreams
+            .ToTextStream(
+                new AsyncIterableStream<TextStreamPart>(
+                    ReadableStream<TextStreamPart>.FromArray(parts)
+                )
+            )
+            .ToArrayAsync();
+        Assert.Equal(chunks, fromSequence);
+        return chunks;
+    }
 }

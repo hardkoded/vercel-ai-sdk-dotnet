@@ -5912,13 +5912,7 @@ public class StreamTextResult
         var chunks = new List<string>();
         await foreach (var part in _buffer.Read(cancellationToken).ConfigureAwait(false))
         {
-            var (id, text) = part switch
-            {
-                TextDeltaPart delta => (delta.Id, delta.Text),
-                TextEndPart end => (end.Id, null),
-                _ => ((string?)null, (string?)null),
-            };
-            transformer.Transform(part.Type, id, text, chunks);
+            transformer.Transform(part, chunks);
             foreach (var chunk in chunks)
             {
                 yield return chunk;
