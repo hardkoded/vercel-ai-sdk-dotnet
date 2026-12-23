@@ -52,7 +52,7 @@ Each string chunk is encoded as its own UTF-8 body chunk.
 
 **Returns:** [TextStreamResponse](/api/Vercel.AI.Util/TextStreamResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L158)
 
 <a id="Vercel_AI_Util_TextStreams_PipeTextStreamToResponseAsync_"></a>
 <a id="Vercel_AI_Util_TextStreams_PipeTextStreamToResponseAsync_Vercel_AI_Util_ServerResponse_Vercel_AI_Util_ReadableStream_System_String__System_Nullable_System_Int32__System_String_Vercel_AI_Util_HeaderCollection_"></a>
@@ -79,10 +79,33 @@ Encodes `stream` as UTF-8 and writes it to `response`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L142)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L173)
 
 <a id="Vercel_AI_Util_TextStreams_ToTextStream_"></a>
-<a id="Vercel_AI_Util_TextStreams_ToTextStream_Vercel_AI_Util_ReadableStream_Vercel_AI_Util_TextStreamPart__"></a>
+<a id="Vercel_AI_Util_TextStreams_ToTextStream_System_Collections_Generic_IAsyncEnumerable_Vercel_AI_TextStreamPart__"></a>
+
+### `ToTextStream(IAsyncEnumerable<TextStreamPart>)`
+
+
+```csharp
+public static ReadableStream<string> ToTextStream(IAsyncEnumerable<TextStreamPart> stream)
+```
+
+
+Yields the `text-delta` text of `stream`, such as `StreamTextResult.Stream()`, as
+the `ReadableStream` overload does. Maps to `toTextStream`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `stream` | [IAsyncEnumerable&lt;TextStreamPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1) |  |
+
+**Returns:** `ReadableStream&lt;string&gt;`
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L85)
+
+<a id="Vercel_AI_Util_TextStreams_ToTextStream_Vercel_AI_Util_ReadableStream_Vercel_AI_TextStreamPart__"></a>
 
 ### `ToTextStream(ReadableStream<TextStreamPart>)`
 
@@ -93,8 +116,8 @@ public static ReadableStream<string> ToTextStream(ReadableStream<TextStreamPart>
 
 
 Yields the `text-delta` text of `stream`. After a `reset-step`, a text block that repeats
-what was already yielded for its id is not yielded again. A block that differs from it is yielded as new text. Maps to
-`toTextStream`.
+what was already yielded for its id is not yielded again. A block that differs from it is yielded as new text.
+Cancelling the returned stream cancels `stream`. Maps to `toTextStream`.
 
 **Parameters**
 
@@ -105,3 +128,27 @@ what was already yielded for its id is not yielded again. A block that differs f
 **Returns:** `ReadableStream&lt;string&gt;`
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L72)
+
+<a id="Vercel_AI_Util_TextStreams_ToTextStream_Vercel_AI_Util_ReadableStream_Vercel_AI_Util_TextStreamPart__"></a>
+
+### `ToTextStream(ReadableStream<TextStreamPart>)`
+
+
+```csharp
+public static ReadableStream<string> ToTextStream(ReadableStream<TextStreamPart> stream)
+```
+
+
+Yields the `text-delta` text of `stream`, as
+the overloads for the parts of `streamText` do, for parts that a caller builds as
+[TextStreamPart](/api/Vercel.AI.Util/TextStreamPart/).
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `stream` | `ReadableStream&lt;TextStreamPart&gt;` |  |
+
+**Returns:** `ReadableStream&lt;string&gt;`
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L97)

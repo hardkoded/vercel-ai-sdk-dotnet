@@ -4,7 +4,6 @@
 
 using System.Text;
 using Vercel.AI.Util;
-using UtilTextPart = Vercel.AI.Util.TextStreamPart;
 
 namespace Vercel.AI.Tests;
 
@@ -40,13 +39,13 @@ public sealed class TextAndServerResponseTests
     public async Task Responds_with_a_text_stream()
     {
         var text = TextStreams.ToTextStream(
-            ReadableStream<UtilTextPart>.FromArray(
-                new[]
+            ReadableStream<TextStreamPart>.FromArray(
+                new TextStreamPart[]
                 {
-                    new UtilTextPart("start"),
-                    new UtilTextPart("text-delta", "t1", "Hello"),
-                    new UtilTextPart("text-delta", "t1", ", world!"),
-                    new UtilTextPart("text-end", "t1"),
+                    new StartPart(),
+                    new TextDeltaPart("t1", "Hello"),
+                    new TextDeltaPart("t1", ", world!"),
+                    new TextEndPart("t1"),
                 }
             )
         );
@@ -103,13 +102,13 @@ public sealed class TextAndServerResponseTests
     {
         var response = new ServerResponse();
         var text = TextStreams.ToTextStream(
-            ReadableStream<UtilTextPart>.FromArray(
-                new[]
+            ReadableStream<TextStreamPart>.FromArray(
+                new TextStreamPart[]
                 {
-                    new UtilTextPart("start"),
-                    new UtilTextPart("text-delta", "t1", "Hello"),
-                    new UtilTextPart("text-delta", "t1", ", world!"),
-                    new UtilTextPart("text-end", "t1"),
+                    new StartPart(),
+                    new TextDeltaPart("t1", "Hello"),
+                    new TextDeltaPart("t1", ", world!"),
+                    new TextEndPart("t1"),
                 }
             )
         );
