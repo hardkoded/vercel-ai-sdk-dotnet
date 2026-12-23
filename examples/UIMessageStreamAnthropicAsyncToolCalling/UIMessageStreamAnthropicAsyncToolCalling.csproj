@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
     <PropertyGroup>
-        <Description>Chat endpoint that streams an async tool conversation as a UI message stream.</Description>
+        <Description>Blazor chat page and endpoint that stream an async tool conversation as a UI message stream.</Description>
     </PropertyGroup>
     <ItemGroup>
-        <ProjectReference Include="../Lib/Lib.csproj" />
+        <!-- Renders the replies, as the Response component of the upstream page does. -->
+        <PackageReference Include="Markdig" Version="1.8.0" />
     </ItemGroup>
 </Project>

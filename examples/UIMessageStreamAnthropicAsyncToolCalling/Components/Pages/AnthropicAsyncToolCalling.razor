@@ -1,0 +1,109 @@
+@* Copyright 2023 Vercel, Inc.
+   Copyright 2026 Darío Kondratiuk
+   SPDX-License-Identifier: Apache-2.0 *@
+@* Port of app/chat/anthropic-async-tool-calling/page.tsx. *@
+@page "/chat/anthropic-async-tool-calling"
+@implements IAsyncDisposable
+
+<main>
+    <h1>Anthropic Async Tool Calling</h1>
+    <p class="intro">
+        Claude can use other tools while a simulated test suite runs. Ask a follow-up to compare results
+        across turns.
+    </p>
+
+    @foreach (var message in _chat.Messages)
+    {
+        var steps = message.Parts.OfType<StepStartUIPart>().ToList();
+        var step = 0;
+
+        <div class="message" @key="message.Id">
+            <div class="role">@(message.Role == UIMessageRole.User ? "You" : "Claude")</div>
+            @foreach (var part in message.Parts)
+            {
+                if (part is StepStartUIPart)
+                {
+                    step++;
+                }
+                else if (part is TextUIPart text)
+                {
+                    <div class="text">@((MarkupString)ResponseMarkdown.ToHtml(text.Text))</div>
+                }
+                else if (UIMessageParts.IsStaticToolUIPart(part))
+                {
+                    var tool = (ToolUIPart)part;
+                    <AnthropicAsyncToolCallView @key="tool.ToolCallId" Part="tool" Step="step" Steps="steps" />
+                }
+            }
+        </div>
+    }
+
+    @if (_chat.Status == ChatStatus.Ready && NextPrompt is { } prompt)
+    {
+        <button type="button" class="prompt" @onclick="() => SendAsync(prompt)">@prompt</button>
+    }
+
+    @if (_chat.Error is not null)
+    {
+        <div class="error">
+            An error occurred.
+            <button type="button" @onclick="() => _chat.RegenerateAsync()">Retry</button>
+        </div>
+    }
+
+    <form @onsubmit="SubmitAsync">
+        <input placeholder="Say something..."
+               disabled="@(_chat.Status != ChatStatus.Ready)"
+               @bind="_input"
+               @bind:event="oninput" />
+    </form>
+</main>
+
+@code {
+    private static readonly string[] Prompts =
+    [
+        "Run the api tests. While they run, list the packages. Then tell me what failed.",
+        "Run the tests for the other package and compare the results.",
+    ];
+
+    private readonly BlazorChat _chat = new(
+        new ChatInit
+        {
+            // The server calls its own chat endpoint, at the address Program.cs listens on.
+            Transport = new DefaultChatTransport(
+                new DefaultChatTransportInitOptions { Api = "http://127.0.0.1:43124/chat" }
+            ),
+        },
+        new BlazorChatState()
+    );
+
+    private string _input = "";
+
+    private string? NextPrompt =>
+        Prompts.ElementAtOrDefault(_chat.Messages.Count(m => m.Role == UIMessageRole.User));
+
+    protected override void OnInitialized() => _chat.Changed += Refresh;
+
+    public async ValueTask DisposeAsync()
+    {
+        _chat.Changed -= Refresh;
+        await _chat.StopAsync();
+    }
+
+    // The response is processed off the renderer's thread.
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    private Task SendAsync(string text) => _chat.SendMessageAsync(new SendMessageInput { Text = text });
+
+    private Task SubmitAsync()
+    {
+        var text = _input;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return Task.CompletedTask;
+        }
+
+        _input = "";
+        return SendAsync(text);
+    }
+}
