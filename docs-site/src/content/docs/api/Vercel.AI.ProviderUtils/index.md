@@ -16,6 +16,10 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | --- | --- |
 | [AbortErrors](/api/Vercel.AI.ProviderUtils/AbortErrors/) | Recognizes abort and timeout failures that must not be retried. |
 | [ApiKeys](/api/Vercel.AI.ProviderUtils/ApiKeys/) | Resolves an API key from an explicit value or an environment variable. |
+| [AsyncToolExecutionUtils](/api/Vercel.AI.ProviderUtils/AsyncToolExecutionUtils/) | Experimental. Opt-in capability for wait tools, kept off the public members of Tool. Maps to EXPERIMENTALASYNCTOOLEXECUTION, the symbol property of a wait tool. |
+| [AsyncToolRunningResult](/api/Vercel.AI.ProviderUtils/AsyncToolRunningResult/) | The result that stands for a call while it runs. Maps to the return value of getRunningResult. |
+| [AsyncToolRunningResultOptions](/api/Vercel.AI.ProviderUtils/AsyncToolRunningResultOptions/) | The call that GetRunningResult(AsyncToolRunningResultOptions) decides about. |
+| [AsyncToolWaitResultOptions](/api/Vercel.AI.ProviderUtils/AsyncToolWaitResultOptions/) | The state that GetWaitResult(AsyncToolWaitResultOptions) answers for. |
 | [BatchResultDownloads](/api/Vercel.AI.ProviderUtils/BatchResultDownloads/) | Settings for downloading JSON Lines batch results. |
 | [BatchResultsApiBase](/api/Vercel.AI.ProviderUtils/BatchResultsApiBase/) | Batch API that downloads results. Start, status, cancel, and list throw unless a provider overrides them. |
 | [BinaryFieldPaths](/api/Vercel.AI.ProviderUtils/BinaryFieldPaths/) | The compiled paths, a trie that is walked while scanning. The edges of a node are the bytes of an object key (a key ends with its closing quote), the items of an array, and "a path ends here". |
@@ -98,7 +102,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [SandboxWriteBinaryFileOptions](/api/Vercel.AI.ProviderUtils/SandboxWriteBinaryFileOptions/) | Options of WriteBinaryFileAsync(SandboxWriteBinaryFileOptions). Maps to SandboxWriteBinaryFileOptions. |
 | [SandboxWriteFileOptions](/api/Vercel.AI.ProviderUtils/SandboxWriteFileOptions/) | Options of WriteFileAsync(SandboxWriteFileOptions). Maps to SandboxWriteFileOptions. |
 | [SandboxWriteTextFileOptions](/api/Vercel.AI.ProviderUtils/SandboxWriteTextFileOptions/) | Options of WriteTextFileAsync(SandboxWriteTextFileOptions). Maps to SandboxWriteTextFileOptions. |
-| [SecureJson](/api/Vercel.AI.ProviderUtils/SecureJson/) | Parses JSON and rejects proto and constructor.prototype payload keys. |
+| [SecureJson](/api/Vercel.AI.ProviderUtils/SecureJson/) | Parses JSON and rejects proto and constructor.prototype payload keys. Maps to secure-json-parse.ts. |
 | [SerializationError](/api/Vercel.AI.ProviderUtils/SerializationError/) | A value could not be serialized. Maps to SerializationError. |
 | [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/) | A serialized model id and config. Maps to the result of serializeModelOptions. |
 | [SpeechStreamClientFrame](/api/Vercel.AI.ProviderUtils/SpeechStreamClientFrame/) | Server-side classification of a client text frame. Maps to SpeechStreamClientFrame. |
@@ -135,6 +139,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 
 | Type | Summary |
 | --- | --- |
+| [IAsyncToolExecutionProtocol](/api/Vercel.AI.ProviderUtils/IAsyncToolExecutionProtocol/) | Experimental. Protocol supplied by a wait tool for running client tools across steps. Attach it with WithExperimentalAsyncToolExecution. A tool can be shared by concurrent calls, so keep per-call state out of fields. Maps to AsyncToolExecutionProtocol in async-tool-execution.ts. |
 | [ISandboxProcess](/api/Vercel.AI.ProviderUtils/ISandboxProcess/) | Handle to a long-running process started with SpawnAsync(SandboxSpawnOptions). Maps to SandboxProcess. |
 | [ISandboxSession](/api/Vercel.AI.ProviderUtils/ISandboxSession/) | Sandbox session that can execute commands and read and write files. Relative paths in every method resolve against the same base directory: the directory that RunAsync(SandboxRunOptions) and SpawnAsync(SandboxSpawnOptions) start in when no working directory is given. Absolute paths are used as is. Maps to SandboxSession (ExperimentalSandboxSession). |
 | [IWebSocketLike](/api/Vercel.AI.ProviderUtils/IWebSocketLike/) | The WebSocket surface used by providers. Maps to WebSocketLike. |
