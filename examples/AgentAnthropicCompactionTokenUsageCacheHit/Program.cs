@@ -42,20 +42,14 @@ var agent = new Agent(
             Tool.Function(
                 "getWeather",
                 "Get weather for a city.",
-                """{ "type": "object", "properties": { "city": { "type": "string" } }, "required": ["city"] }""",
-                (arguments, cancellationToken) =>
-                {
-                    var city = arguments.GetProperty("city").GetString();
-                    return Task.FromResult(
-                        JsonSerializer.Serialize(
-                            new
-                            {
-                                city,
-                                forecast = city == "Tokyo" ? "22C, sunny" : "14C, light rain",
-                            }
-                        )
-                    );
-                }
+                (CityInput input, CancellationToken cancellationToken) =>
+                    Task.FromResult(
+                        new
+                        {
+                            city = input.City,
+                            forecast = input.City == "Tokyo" ? "22C, sunny" : "14C, light rain",
+                        }
+                    )
             ),
         ],
 
@@ -103,3 +97,5 @@ static void Print(string label, object? value) =>
             + " "
             + JsonSerializer.Serialize(value, new JsonSerializerOptions { WriteIndented = true })
     );
+
+sealed record CityInput(string City);

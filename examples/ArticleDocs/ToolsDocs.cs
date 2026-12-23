@@ -76,20 +76,18 @@ namespace ArticleDocs;
 
 internal static class ToolsDocs
 {
+    #region articles-tools-1
+    private sealed record CityInput(string City);
+
     public static async Task Example1()
     {
-        #region articles-tools-1
         var client = new AiClient(GatewayProvider.Create());
 
         var weather = Tool.Function(
             "weather",
             "Returns a short forecast.",
-            """{ "type": "object", "properties": { "city": { "type": "string" } }, "required": ["city"] }""",
-            (arguments, cancellationToken) =>
-            {
-                var city = arguments.GetProperty("city").GetString();
-                return Task.FromResult(JsonSerializer.Serialize(new { city, forecast = "sunny" }));
-            }
+            (CityInput input, CancellationToken cancellationToken) =>
+                Task.FromResult(new { city = input.City, forecast = "sunny" })
         );
 
         var result = await client.GenerateTextAsync(
@@ -101,8 +99,8 @@ internal static class ToolsDocs
                 StopWhen = StopWhen.IsStepCount(4),
             }
         );
-        #endregion
     }
+    #endregion
 
     public static async Task Example2()
     {
@@ -125,13 +123,14 @@ internal static class ToolsDocs
         };
     }
 
-    public static async Task Example3(
-        string schema,
-        Func<JsonElement, CancellationToken, Task<string>> execute
-    )
+    public static async Task Example3()
     {
         #region articles-tools-3
-        var tool = Tool.Function("getWeather", "Get the weather", schema, execute);
+        var tool = Tool.Function(
+            "getWeather",
+            "Get the weather",
+            (CityInput input, CancellationToken cancellationToken) => Task.FromResult("sunny")
+        );
         tool.OnInputStart = options =>
         {
             Console.WriteLine("Tool call starting");
@@ -224,12 +223,17 @@ internal static class ToolsDocs
         #endregion
     }
 
+    private sealed record CodeInput(string Code);
+
     public static async Task Example9(AiClient client, ILanguageModel model, Tool getInventory)
     {
         #region articles-tools-9
         var codeMode = ToolCallerUtils.ToolCaller(
-            Tool.Function("code_mode", null, "{\"type\":\"object\"}", (_, _) =>
-                Task.FromResult("null")
+            Tool.Function(
+                "code_mode",
+                null,
+                (CodeInput input, CancellationToken cancellationToken) =>
+                    Task.FromResult(input.Code)
             ),
             ToolCallerDefinition.CreateLocal(tools => BuildCodeModeTool(tools))
         );
@@ -283,24 +287,27 @@ internal static class ToolsDocs
         #endregion
     }
 
-    public static async Task Example13(string schema)
-    {
-        #region articles-tools-13
-        var cityAttractions = Tool.Function("cityAttractions", null, schema, null);
-        cityAttractions.ExecuteStream = (input, options) =>
-            Attractions(input.GetProperty("city").GetString()!);
+    #region articles-tools-13
+    private sealed record AttractionsStatus(string Status, string Text);
 
-        static async IAsyncEnumerable<string> Attractions(string city)
+    public static void Example13()
+    {
+        var cityAttractions = Tool.Function<CityInput, AttractionsStatus>(
+            "cityAttractions",
+            null,
+            Attractions
+        );
+
+        static async IAsyncEnumerable<AttractionsStatus> Attractions(
+            CityInput input,
+            ToolExecutionOptions options
+        )
         {
-            yield return JsonSerializer.Serialize(
-                new { status = "loading", text = $"Getting attractions for {city}" }
-            );
-            yield return JsonSerializer.Serialize(
-                new { status = "success", text = $"Attractions in {city}" }
-            );
+            yield return new("loading", $"Getting attractions for {input.City}");
+            yield return new("success", $"Attractions in {input.City}");
         }
-        #endregion
     }
+    #endregion
 
     public static async Task Example14()
     {
@@ -529,20 +536,26 @@ internal static class ToolsDocs
     }
 
     #region articles-tools-29
-    private sealed record WeatherInput([Description("City name.")] string City);
+    private sealed record WeatherInput(
+        [Description("City name.")] string City,
+        TemperatureUnit Unit = TemperatureUnit.Celsius
+    );
+
+    private enum TemperatureUnit
+    {
+        Celsius,
+        Fahrenheit,
+    }
+
+    private sealed record Weather(string City, int Temperature, TemperatureUnit Unit);
 
     private static Tool WeatherTool() =>
-        new(
+        Tool.Function(
             "weather",
             "Returns a short forecast.",
-            JsonSchemas.FromType<WeatherInput>(),
-            (arguments, cancellationToken) =>
-            {
-                var input = arguments.Deserialize<WeatherInput>(JsonSchemas.TypeOptions)!;
-                return Task.FromResult(
-                    JsonSerializer.Serialize(new { input.City, forecast = "sunny" })
-                );
-            }
+            (WeatherInput input, CancellationToken cancellationToken) =>
+                Task.FromResult(new Weather(input.City, 21, input.Unit)),
+            needsApproval: (input, options) => Task.FromResult(input.City == "Atlantis")
         );
     #endregion
 }

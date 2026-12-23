@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AI_GATEWAY_API_KEY")))
@@ -22,21 +21,15 @@ var weatherAgent = new Agent(
             Tool.Function(
                 "weather",
                 "Returns the weather in a city.",
-                """{ "type": "object", "properties": { "city": { "type": "string" } }, "required": ["city"] }""",
-                (arguments, cancellationToken) =>
-                {
-                    var city = arguments.GetProperty("city").GetString();
-                    return Task.FromResult(
-                        JsonSerializer.Serialize(
-                            new
-                            {
-                                city,
-                                forecast = "sunny",
-                                temperature = 22,
-                            }
-                        )
-                    );
-                }
+                (CityInput input, CancellationToken cancellationToken) =>
+                    Task.FromResult(
+                        new
+                        {
+                            city = input.City,
+                            forecast = "sunny",
+                            temperature = 22,
+                        }
+                    )
             ),
         },
     }
@@ -44,4 +37,6 @@ var weatherAgent = new Agent(
 
 var result = await weatherAgent.GenerateAsync("What is the weather in Lisbon?");
 Console.WriteLine(result.Text);
+
+sealed record CityInput(string City);
 #endregion

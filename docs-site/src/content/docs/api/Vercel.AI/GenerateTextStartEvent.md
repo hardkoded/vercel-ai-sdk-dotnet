@@ -25,7 +25,7 @@ Passed to [OnStart](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_GenerateTextOp
 
 **Implements:** [IOperationStartEvent](/api/Vercel.AI/IOperationStartEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1959)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2049)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Limits which tools are available for the model to call. Maps to `activeTools`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2000)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2090)
 
 <a id="Vercel_AI_GenerateTextStartEvent_CallId_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_CallId"></a>
@@ -61,7 +61,7 @@ Unique identifier for this generation call, used to correlate events. Maps to `c
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1962)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2052)
 
 <a id="Vercel_AI_GenerateTextStartEvent_DurableContext_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_DurableContext"></a>
@@ -78,7 +78,7 @@ Identifies live model events and the run events reported after completion of a d
 
 **Value:** [DurableTelemetryEventContext](/api/Vercel.AI/DurableTelemetryEventContext/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2080)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2170)
 
 <a id="Vercel_AI_GenerateTextStartEvent_FrequencyPenalty_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_FrequencyPenalty"></a>
@@ -95,7 +95,7 @@ Frequency penalty. Maps to `frequencyPenalty`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2021)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2111)
 
 <a id="Vercel_AI_GenerateTextStartEvent_Headers_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_Headers"></a>
@@ -112,7 +112,7 @@ Additional HTTP headers sent with the request. Maps to `headers`.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2039)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2129)
 
 <a id="Vercel_AI_GenerateTextStartEvent_Instructions_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_Instructions"></a>
@@ -129,7 +129,7 @@ Instructions of the call. Maps to `instructions`.
 
 **Value:** [Instructions](/api/Vercel.AI.Prompt/Instructions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1974)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2064)
 
 <a id="Vercel_AI_GenerateTextStartEvent_MaxOutputTokens_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_MaxOutputTokens"></a>
@@ -146,7 +146,7 @@ Maximum output tokens. Maps to `maxOutputTokens`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2006)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2096)
 
 <a id="Vercel_AI_GenerateTextStartEvent_MaxRetries_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_MaxRetries"></a>
@@ -163,7 +163,7 @@ Maximum number of retries for failed requests. Maps to `maxRetries`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2033)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2123)
 
 <a id="Vercel_AI_GenerateTextStartEvent_Messages_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_Messages"></a>
@@ -180,7 +180,7 @@ Messages of the call, without the instructions. Maps to `messages`.
 
 **Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1977)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2067)
 
 <a id="Vercel_AI_GenerateTextStartEvent_ModelId_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_ModelId"></a>
@@ -197,7 +197,7 @@ The model identifier. Maps to `modelId`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1971)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2061)
 
 <a id="Vercel_AI_GenerateTextStartEvent_OperationId_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_OperationId"></a>
@@ -214,7 +214,7 @@ Identifies the operation type, `ai.generateText`. Maps to `operationId`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1965)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2055)
 
 <a id="Vercel_AI_GenerateTextStartEvent_Output_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_Output"></a>
@@ -231,7 +231,7 @@ The output specification for structured outputs, if configured. Maps to `output`
 
 **Value:** [OutputSpec](/api/Vercel.AI/OutputSpec/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2045)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2135)
 
 <a id="Vercel_AI_GenerateTextStartEvent_PresencePenalty_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_PresencePenalty"></a>
@@ -248,7 +248,7 @@ Presence penalty. Maps to `presencePenalty`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2018)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2108)
 
 <a id="Vercel_AI_GenerateTextStartEvent_Provider_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_Provider"></a>
@@ -265,7 +265,7 @@ The provider identifier. Maps to `provider`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1968)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2058)
 
 <a id="Vercel_AI_GenerateTextStartEvent_ProviderOptions_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_ProviderOptions"></a>
@@ -282,7 +282,7 @@ Additional provider-specific options. Maps to `providerOptions`.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2042)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2132)
 
 <a id="Vercel_AI_GenerateTextStartEvent_Reasoning_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_Reasoning"></a>
@@ -299,7 +299,7 @@ Reasoning effort. Maps to `reasoning`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2030)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2120)
 
 <a id="Vercel_AI_GenerateTextStartEvent_RuntimeContext_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_RuntimeContext"></a>
@@ -316,7 +316,7 @@ User-defined runtime context. Maps to `runtimeContext`.
 
 **Value:** [IReadOnlyDictionary&lt;string, object&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2055)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2145)
 
 <a id="Vercel_AI_GenerateTextStartEvent_Seed_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_Seed"></a>
@@ -333,7 +333,7 @@ Seed. Maps to `seed`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2027)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2117)
 
 <a id="Vercel_AI_GenerateTextStartEvent_StopSequences_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_StopSequences"></a>
@@ -350,7 +350,7 @@ Stop sequences. Maps to `stopSequences`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2024)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2114)
 
 <a id="Vercel_AI_GenerateTextStartEvent_Temperature_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_Temperature"></a>
@@ -367,7 +367,7 @@ Temperature. Maps to `temperature`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2009)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2099)
 
 <a id="Vercel_AI_GenerateTextStartEvent_Timeout_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_Timeout"></a>
@@ -384,7 +384,7 @@ Timeout configuration for the generation. Maps to `timeout`.
 
 **Value:** [TimeoutConfiguration](/api/Vercel.AI.Prompt/TimeoutConfiguration/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2036)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2126)
 
 <a id="Vercel_AI_GenerateTextStartEvent_Timestamp_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_Timestamp"></a>
@@ -401,7 +401,7 @@ Time at which the event occurred, in milliseconds since the Unix epoch. Set when
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2077)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2167)
 
 <a id="Vercel_AI_GenerateTextStartEvent_ToolChoice_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_ToolChoice"></a>
@@ -418,7 +418,7 @@ The tool choice strategy for this generation. Maps to `toolChoice`.
 
 **Value:** [ToolChoice](/api/Vercel.AI.Provider/ToolChoice/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1997)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2087)
 
 <a id="Vercel_AI_GenerateTextStartEvent_ToolOrder_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_ToolOrder"></a>
@@ -435,7 +435,7 @@ Controls the order in which tools are sent to the provider. Maps to `toolOrder`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2003)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2093)
 
 <a id="Vercel_AI_GenerateTextStartEvent_Tools_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_Tools"></a>
@@ -452,7 +452,7 @@ The tools available for this generation. Maps to `tools`.
 
 **Value:** [IReadOnlyList&lt;Tool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1980)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2070)
 
 <a id="Vercel_AI_GenerateTextStartEvent_ToolsContext_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_ToolsContext"></a>
@@ -469,7 +469,7 @@ Tool context, keyed by tool name. Maps to `toolsContext`.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2048)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2138)
 
 <a id="Vercel_AI_GenerateTextStartEvent_TopK_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_TopK"></a>
@@ -486,7 +486,7 @@ Top-k. Maps to `topK`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2015)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2105)
 
 <a id="Vercel_AI_GenerateTextStartEvent_TopP_"></a>
 <a id="Vercel_AI_GenerateTextStartEvent_TopP"></a>
@@ -503,4 +503,4 @@ Top-p. Maps to `topP`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2012)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2102)

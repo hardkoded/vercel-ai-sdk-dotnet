@@ -13,7 +13,7 @@ Unofficial port of vercel/ai. Apache-2.0. Not an official Vercel product. Parity
 - `streamText` → `StreamTextAsync` (returns `StreamTextResult`)
 - `streamObject` (deprecated) → `StreamObjectAsync<T>` (returns `StreamObjectResult<T>`; `Output` is `Object`, `Array`, `Enum` or `NoSchema`; read `PartialObjectStream()`, `ElementStream()`, `TextStream()`, `FullStream()`, and the `Object` task; `AllowSystemInMessages` and `ExperimentalDownload` as on `GenerateTextOptions`)
 - `AbortSignal` → `CancellationToken`
-- `tool()` → `Tool.Function(name, description, jsonSchema, execute)`
+- `tool()` → `Tool.Function(name, description, execute)`, with a typed input record. The schema comes from the type (`[Description]` sets a description), the input arrives deserialized, and the result is serialized (a string is sent as text). Variants: `(input, CancellationToken)`, `(input, ToolExecutionOptions)`, an `IAsyncEnumerable<T>` method for preliminary results, `needsApproval:`, `strict:`, `serializerOptions:`, `Tool.Function<TInput>(name, description)` for a tool without an executor, and `Tool.Function<TInput, TOutput>(name, description)` to also set `OutputSchema`. Never write a schema, input, or result as a JSON string; the `jsonSchema` string overloads are only for schemas known at run time, such as MCP tools. Typed output: `OutputSpec.Object<T>()` and `OutputSpec.Array<T>()`. Messages: `GeneratedToolCall.Create` / `GetInput<T>`, `ToolModelMessage.Create` / `GetOutput<T>`, `ToolInputExample.Create`
 - `stopWhen: isStepCount(n)` → `StopWhen.IsStepCount(n)`
 - `"openai/gpt-4.1-mini"` → `GenerateTextOptions.ModelId` (Gateway) or a provider’s `LanguageModel`
 
@@ -27,11 +27,15 @@ var result = await client.GenerateTextAsync(new GenerateTextOptions
     Prompt = "Summarize this incident in one sentence.",
     Tools = new[]
     {
-        Tool.Function("lookup", "Lookup a host", "{\"type\":\"object\"}", (args, ct) => Task.FromResult("{\"ok\":true}")),
+        Tool.Function("lookup", "Lookup a host", (LookupInput input, CancellationToken ct) =>
+            Task.FromResult(new { input.Host, ok = true })),
     },
     StopWhen = StopWhen.IsStepCount(4),
-    Output = OutputSpec.Object("{\"type\":\"object\"}", "report"),
+    Output = OutputSpec.Object<Report>(name: "report"),
 });
+
+record LookupInput(string Host);
+record Report(string Summary);
 ```
 
 `result.Text` is the last step. `result.Output` is the parsed JSON object when `Output` is set. The default stop condition is one model step; tools from that step still execute.

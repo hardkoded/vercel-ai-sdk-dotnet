@@ -87,7 +87,7 @@ Maximum UTF-8 input bytes per call. Null and infinity mean unlimited.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexEmbeddingModel.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexEmbeddingModel.cs#L63)
 
 <a id="Vercel_AI_Google_GoogleVertexEmbeddingModel_ModelId_"></a>
 <a id="Vercel_AI_Google_GoogleVertexEmbeddingModel_ModelId"></a>
@@ -155,7 +155,7 @@ Whether chunks may run at the same time.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexEmbeddingModel.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexEmbeddingModel.cs#L69)
 
 ## Methods
 
@@ -184,7 +184,7 @@ Embeds each value. Maps to `doEmbed`. `providerOptions` is keyed by provider id.
 
 **Returns:** [Task&lt;EmbeddingResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexEmbeddingModel.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexEmbeddingModel.cs#L145)
 
 <a id="Vercel_AI_Google_GoogleVertexEmbeddingModel_DoEmbedAsync_Vercel_AI_Operations_EmbeddingModelCall_System_Threading_CancellationToken_"></a>
 
@@ -207,7 +207,7 @@ Embeds one chunk.
 
 **Returns:** [Task&lt;EmbeddingModelResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexEmbeddingModel.cs#L178)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexEmbeddingModel.cs#L183)
 
 <a id="Vercel_AI_Google_GoogleVertexEmbeddingModel_TransformProviderOptionsAsync_"></a>
 <a id="Vercel_AI_Google_GoogleVertexEmbeddingModel_TransformProviderOptionsAsync_System_Nullable_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyList_System_String__System_Int32_System_Int32_System_Threading_CancellationToken_"></a>
@@ -236,4 +236,4 @@ Maps to `EXPERIMENTAL_EMBEDDING_MODEL_PROVIDER_OPTIONS_TRANSFORMER`.
 
 **Returns:** [Task&lt;JsonElement?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexEmbeddingModel.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexEmbeddingModel.cs#L79)

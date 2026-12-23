@@ -36,20 +36,7 @@ var result = Ai.StreamTextAsync(
     new StreamTextOptions
     {
         Model = vertexAnthropic.LanguageModel("claude-sonnet-4-6"),
-        Output = OutputSpec.Object(
-            """
-            {
-              "type": "object",
-              "properties": {
-                "name": { "type": "string" },
-                "ingredients": { "type": "array", "items": { "type": "string" } },
-                "steps": { "type": "array", "items": { "type": "string" } }
-              },
-              "required": ["name", "ingredients", "steps"],
-              "additionalProperties": false
-            }
-            """
-        ),
+        Output = OutputSpec.Object<Recipe>(),
         Prompt = "Create a vegetarian lasagna recipe.",
     }
 );
@@ -60,4 +47,6 @@ await foreach (var partialObject in result.PartialOutputStream())
 }
 
 Console.WriteLine("Recipe: " + await result.Output);
+
+sealed record Recipe(string Name, IReadOnlyList<string> Ingredients, IReadOnlyList<string> Steps);
 #endregion

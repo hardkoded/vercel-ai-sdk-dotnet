@@ -157,7 +157,7 @@ public bool ProviderOptionsSpecified { get; set; }
 ```
 
 
-True when the caller set [ProviderOptions](#Vercel_AI_Operations_UploadFileRequest_ProviderOptions), including an explicit null.
+Not needed: [ProviderOptions](#Vercel_AI_Operations_UploadFileRequest_ProviderOptions) is forwarded whenever it is set. Kept for compatibility.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 

@@ -2,7 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
+using System.ComponentModel;
 using Vercel.AI;
 using Vercel.AI.Cohere;
 
@@ -16,16 +16,9 @@ static Tool WeatherTool() =>
     Tool.Function(
         "weather",
         "Get the weather in a location",
-        """{ "type": "object", "properties": { "location": { "type": "string", "description": "The location to get the weather for" } }, "required": ["location"] }""",
-        (arguments, cancellationToken) =>
+        (LocationInput input, CancellationToken cancellationToken) =>
             Task.FromResult(
-                JsonSerializer.Serialize(
-                    new
-                    {
-                        location = arguments.GetProperty("location").GetString(),
-                        temperature = 72 + Random.Shared.Next(21) - 10,
-                    }
-                )
+                new { location = input.Location, temperature = 72 + Random.Shared.Next(21) - 10 }
             )
     );
 
@@ -60,3 +53,5 @@ Console.WriteLine();
 
 Console.WriteLine($"Token usage: {result.Usage.InputTokens} in, {result.Usage.OutputTokens} out");
 Console.WriteLine("Finish reason: " + result.FinishReason);
+
+sealed record LocationInput([Description("The location to get the weather for")] string Location);

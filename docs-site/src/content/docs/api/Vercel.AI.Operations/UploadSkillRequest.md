@@ -23,7 +23,7 @@ Options for `CancellationToken)`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L518)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L514)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Skills API or a provider that exposes one.
 
 **Value:** `ApiOrProvider&lt;ISkillStore, ISkillStoreProvider&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L521)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L517)
 
 <a id="Vercel_AI_Operations_UploadSkillRequest_DisplayTitle_"></a>
 <a id="Vercel_AI_Operations_UploadSkillRequest_DisplayTitle"></a>
@@ -59,7 +59,7 @@ Display title.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L527)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L523)
 
 <a id="Vercel_AI_Operations_UploadSkillRequest_Files_"></a>
 <a id="Vercel_AI_Operations_UploadSkillRequest_Files"></a>
@@ -76,7 +76,7 @@ Skill files.
 
 **Value:** [IReadOnlyList&lt;SkillFile&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L524)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L520)
 
 <a id="Vercel_AI_Operations_UploadSkillRequest_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_UploadSkillRequest_ProviderOptions"></a>
@@ -93,4 +93,4 @@ Provider options.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L530)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L526)

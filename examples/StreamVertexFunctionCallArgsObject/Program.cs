@@ -2,7 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
+using System.ComponentModel;
+using System.Text.Json.Serialization;
 using Vercel.AI;
 using Vercel.AI.Google;
 using Vercel.AI.Provider;
@@ -41,38 +42,8 @@ var result = Ai.StreamTextAsync(
             Tool.Function(
                 "createTask",
                 "Create a task with destination, options, and items",
-                """
-                {
-                  "type": "object",
-                  "properties": {
-                    "title": { "type": "string", "description": "Task title" },
-                    "destination": {
-                      "type": "object",
-                      "properties": {
-                        "to": { "type": "string", "enum": ["board", "chat"], "description": "Where to post the task" }
-                      },
-                      "required": ["to"]
-                    },
-                    "options": {
-                      "type": "object",
-                      "properties": { "priority": { "type": "string", "enum": ["low", "high"] } },
-                      "description": "Task options; pass an empty object for defaults"
-                    },
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": { "name": { "type": "string", "description": "Item name" } },
-                        "required": ["name"]
-                      },
-                      "description": "Checklist items"
-                    }
-                  },
-                  "required": ["title", "destination", "options", "items"]
-                }
-                """,
-                (arguments, cancellationToken) =>
-                    Task.FromResult($$"""{ "created": true, "input": {{arguments}} }""")
+                (TaskInput input, CancellationToken cancellationToken) =>
+                    Task.FromResult(new { created = true, input })
             ),
         },
         ToolChoice = ToolChoice.Required,
@@ -116,4 +87,38 @@ await foreach (var part in result.Stream())
             break;
     }
 }
+
+sealed record TaskInput(
+    [Description("Task title")] string Title,
+    TaskDestination Destination,
+    [Description("Task options; pass an empty object for defaults")] TaskOptions Options,
+    [Description("Checklist items")] IReadOnlyList<TaskItem> Items
+);
+
+sealed record TaskDestination([Description("Where to post the task")] TaskTarget To);
+
+enum TaskTarget
+{
+    [JsonStringEnumMemberName("board")]
+    Board,
+
+    [JsonStringEnumMemberName("chat")]
+    Chat,
+}
+
+sealed class TaskOptions
+{
+    public TaskPriority Priority { get; init; }
+}
+
+enum TaskPriority
+{
+    [JsonStringEnumMemberName("low")]
+    Low,
+
+    [JsonStringEnumMemberName("high")]
+    High,
+}
+
+sealed record TaskItem([Description("Item name")] string Name);
 #endregion

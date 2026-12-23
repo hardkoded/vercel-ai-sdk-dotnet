@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Google;
 using Vercel.AI.Provider;
@@ -32,28 +31,23 @@ var handbook = string.Join(
         )
 );
 
-const string OrderSchema =
-    """{ "type": "object", "properties": { "orderId": { "type": "string" } }, "required": ["orderId"] }""";
-
 // Register every tool with the SDK. Only the original refund tool is sent in the top-level tools
 // list; escalation is introduced by system_input later.
 var escalate = Tool.Function(
     "escalate",
     "Escalate an order for billing review.",
-    OrderSchema,
-    (arguments, cancellationToken) =>
-        Task.FromResult(
-            $$"""{ "orderId": "{{arguments.GetProperty("orderId").GetString()}}", "status": "escalated" }"""
-        )
+    (OrderInput input, CancellationToken cancellationToken) =>
+        Task.FromResult(new { orderId = input.OrderId, status = "escalated" })
 );
 escalate.ProviderOptions = new GoogleInteractionsToolOptions { OmitFromRequestTools = true };
 
 var tools = new[]
 {
-    Tool.Function("refund", "Refund an order.", OrderSchema, (arguments, cancellationToken) =>
-        Task.FromResult(
-            $$"""{ "orderId": "{{arguments.GetProperty("orderId").GetString()}}", "status": "refunded" }"""
-        )
+    Tool.Function(
+        "refund",
+        "Refund an order.",
+        (OrderInput input, CancellationToken cancellationToken) =>
+            Task.FromResult(new { orderId = input.OrderId, status = "refunded" })
     ),
     escalate,
 };
@@ -110,4 +104,6 @@ var second = await Ai.GenerateTextAsync(
 
 Console.WriteLine("Second turn: " + second.Text);
 Console.WriteLine("Tool results: " + second.Steps.Sum(step => step.ToolResults.Count));
+
+sealed record OrderInput(string OrderId);
 #endregion

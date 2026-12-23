@@ -24,7 +24,7 @@ Maps to the `tool-approval-response` output part.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GeneratedContent](/api/Vercel.AI.Provider/GeneratedContent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L319)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L354)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates an approval response.
 | `reason` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `providerExecuted` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L322)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L357)
 
 ## Properties
 
@@ -70,7 +70,7 @@ Id of the approval request this answers.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L339)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L374)
 
 <a id="Vercel_AI_Provider_GeneratedToolApprovalResponse_Approved_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolApprovalResponse_Approved"></a>
@@ -87,7 +87,7 @@ Whether the approval was granted or denied.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L345)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L380)
 
 <a id="Vercel_AI_Provider_GeneratedToolApprovalResponse_ProviderExecuted_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolApprovalResponse_ProviderExecuted"></a>
@@ -104,7 +104,7 @@ True when the tool call is provider-executed.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L351)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L386)
 
 <a id="Vercel_AI_Provider_GeneratedToolApprovalResponse_Reason_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolApprovalResponse_Reason"></a>
@@ -121,7 +121,7 @@ Reason for the approval or denial.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L348)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L383)
 
 <a id="Vercel_AI_Provider_GeneratedToolApprovalResponse_ToolCall_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolApprovalResponse_ToolCall"></a>
@@ -138,4 +138,4 @@ The tool call the response is for.
 
 **Value:** [GeneratedToolCall](/api/Vercel.AI.Provider/GeneratedToolCall/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L342)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L377)

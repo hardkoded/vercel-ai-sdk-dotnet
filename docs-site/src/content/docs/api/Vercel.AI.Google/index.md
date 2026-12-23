@@ -169,27 +169,37 @@ Google Gemini and Vertex provider.
 | [GoogleUsage](/api/Vercel.AI.Google/GoogleUsage/) | Converts Gemini usageMetadata. |
 | [GoogleUserPart](/api/Vercel.AI.Google/GoogleUserPart/) | A user content part. |
 | [GoogleUserTurn](/api/Vercel.AI.Google/GoogleUserTurn/) | A user turn. |
+| [GoogleVertexAnthropicModelId](/api/Vercel.AI.Google/GoogleVertexAnthropicModelId/) | Known Claude model ids on Vertex AI. Any other string is accepted too. Maps to GoogleVertexModelIds['anthropic']. |
 | [GoogleVertexAnthropicOptions](/api/Vercel.AI.Google/GoogleVertexAnthropicOptions/) | Settings for Anthropic on Vertex. |
 | [GoogleVertexAnthropicProvider](/api/Vercel.AI.Google/GoogleVertexAnthropicProvider/) | Anthropic on Vertex. Sends the Anthropic Messages body to rawPredict with anthropicversion in the body. Vertex does not accept URL sources or strict tools. Native output is opt-in. |
 | [GoogleVertexAuth](/api/Vercel.AI.Google/GoogleVertexAuth/) | Header construction for Vertex. Live Application Default Credentials are not contacted. |
 | [GoogleVertexCloudSpeechModel](/api/Vercel.AI.Google/GoogleVertexCloudSpeechModel/) | Cloud Text-to-Speech text:synthesize for Chirp 3 HD voices. |
 | [GoogleVertexEmbeddingModel](/api/Vercel.AI.Google/GoogleVertexEmbeddingModel/) | Vertex AI embedding model. Most models use :predict. gemini-embedding-2 and gemini-embedding-2-preview use :embedContent, one value per call. Maps to GoogleVertexEmbeddingModel. |
+| [GoogleVertexEmbeddingModelId](/api/Vercel.AI.Google/GoogleVertexEmbeddingModelId/) | Known embedding model ids on Vertex AI. Any other string is accepted too. Maps to GoogleVertexModelIds['embedding']. |
 | [GoogleVertexEmbeddingModelOptions](/api/Vercel.AI.Google/GoogleVertexEmbeddingModelOptions/) | Provider options of Google Vertex embedding models. Assign it to ProviderOptions as it is. Maps to GoogleVertexEmbeddingModelOptions of google-vertex-embedding-model-options.ts. |
 | [GoogleVertexEndpoints](/api/Vercel.AI.Google/GoogleVertexEndpoints/) | Vertex host and URL construction. Locations are single DNS labels so they cannot rewrite the host. |
 | [GoogleVertexGeminiTranscriptionModel](/api/Vercel.AI.Google/GoogleVertexGeminiTranscriptionModel/) | Vertex Gemini transcription through generateContent. |
+| [GoogleVertexGeminiTranscriptionModelId](/api/Vercel.AI.Google/GoogleVertexGeminiTranscriptionModelId/) | Known Gemini transcription model ids on Vertex AI. Any other string is accepted too. Maps to GoogleVertexModelIds['geminiTranscription']. |
 | [GoogleVertexImageModel](/api/Vercel.AI.Google/GoogleVertexImageModel/) | Gemini image generation on Vertex AI. The call runs through GoogleLanguageModel with the IMAGE response modality. Provider options are read from googleVertex, then vertex. Maps to GoogleVertexImageModel. |
+| [GoogleVertexImageModelId](/api/Vercel.AI.Google/GoogleVertexImageModelId/) | Known image model ids on Vertex AI. Any other string is accepted too. Maps to GoogleVertexModelIds['image']. |
 | [GoogleVertexImageModelOptions](/api/Vercel.AI.Google/GoogleVertexImageModelOptions/) | Vertex image options of Gemini image models: the language model options, written under googleVertex. ResponseModalities is ignored. Assign it to ProviderOptions as it is. Maps to GoogleVertexImageModelOptions. |
+| [GoogleVertexMaasModelId](/api/Vercel.AI.Google/GoogleVertexMaasModelId/) | Known Model as a Service (MaaS) model ids on Vertex AI. Any other string is accepted too. Maps to GoogleVertexModelIds['maas']. |
 | [GoogleVertexMaasProvider](/api/Vercel.AI.Google/GoogleVertexMaasProvider/) | Vertex MaaS OpenAI-compatible endpoint. |
+| [GoogleVertexModelId](/api/Vercel.AI.Google/GoogleVertexModelId/) | Known Gemini language model ids on Vertex AI. Any other string is accepted too. Maps to GoogleVertexModelIds['language']. |
 | [GoogleVertexNode](/api/Vercel.AI.Google/GoogleVertexNode/) | Port of google-vertex-provider.ts and the -provider-node.ts files of the Anthropic, MaaS and xAI partner providers: the providers that authenticate with Application Default Credentials. GoogleVertexProvider is the port of google-vertex-provider-base.ts. |
 | [GoogleVertexPartnerOptions](/api/Vercel.AI.Google/GoogleVertexPartnerOptions/) | Settings for the OpenAI-compatible MaaS and xAI endpoints on Vertex. |
 | [GoogleVertexProvider](/api/Vercel.AI.Google/GoogleVertexProvider/) | Google Vertex AI provider. |
 | [GoogleVertexRagStoreOptions](/api/Vercel.AI.Google/GoogleVertexRagStoreOptions/) | Arguments of String). |
+| [GoogleVertexSpeechModelId](/api/Vercel.AI.Google/GoogleVertexSpeechModelId/) | Known speech model ids on Vertex AI. Any other string is accepted too. Maps to GoogleVertexModelIds['speech']. |
 | [GoogleVertexSpeechTranscriptionModel](/api/Vercel.AI.Google/GoogleVertexSpeechTranscriptionModel/) | Cloud Speech-to-Text recognize. |
 | [GoogleVertexTools](/api/Vercel.AI.Google/GoogleVertexTools/) | The provider-defined tools Vertex AI supports. Maps to googleVertexTools in google-vertex-tools.ts. |
 | [GoogleVertexTranscriptionModelGeminiOptions](/api/Vercel.AI.Google/GoogleVertexTranscriptionModelGeminiOptions/) | Options of Gemini transcription models on Vertex, sent under googleVertex. Assign it to ProviderOptions as it is. Maps to GoogleVertexTranscriptionModelGeminiOptions. |
+| [GoogleVertexTranscriptionModelId](/api/Vercel.AI.Google/GoogleVertexTranscriptionModelId/) | Known Cloud Speech-to-Text transcription model ids on Vertex AI. Any other string is accepted too. Maps to GoogleVertexModelIds['transcription']. |
 | [GoogleVertexTranscriptionModelOptions](/api/Vercel.AI.Google/GoogleVertexTranscriptionModelOptions/) | Vertex Speech-to-Text (Chirp) transcription options, sent under googleVertex. Assign it to ProviderOptions as it is. Maps to GoogleVertexTranscriptionModelOptions. |
 | [GoogleVertexVideoModel](/api/Vercel.AI.Google/GoogleVertexVideoModel/) | Google Vertex video model (Veo). CancellationToken) starts a long-running prediction and CancellationToken) fetches it. The operation is a JSON object with the operationName. |
+| [GoogleVertexVideoModelId](/api/Vercel.AI.Google/GoogleVertexVideoModelId/) | Known video model ids on Vertex AI. Any other string is accepted too. Maps to GoogleVertexModelIds['video']. |
 | [GoogleVertexVideoModelOptions](/api/Vercel.AI.Google/GoogleVertexVideoModelOptions/) | Port of GoogleVertexVideoModelOptions (google-vertex-video-model-options.ts). Read from providerOptions.googleVertex, or the legacy providerOptions.vertex. |
+| [GoogleVertexXaiModelId](/api/Vercel.AI.Google/GoogleVertexXaiModelId/) | Known xAI model ids on Vertex AI. Any other string is accepted too. Maps to GoogleVertexModelIds['xai']. |
 | [GoogleVertexXaiProvider](/api/Vercel.AI.Google/GoogleVertexXaiProvider/) | xAI Grok models hosted on Vertex. |
 | [GoogleVideoMetadata](/api/Vercel.AI.Google/GoogleVideoMetadata/) | Metadata for preprocessing video file parts. |
 | [GoogleVideoModel](/api/Vercel.AI.Google/GoogleVideoModel/) | Veo video model. CancellationToken) posts predictLongRunning and CancellationToken) reads the operation. The operation is a JSON object with the operationName. |

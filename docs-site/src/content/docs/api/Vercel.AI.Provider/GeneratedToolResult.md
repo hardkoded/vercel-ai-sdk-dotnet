@@ -23,7 +23,7 @@ A tool result: one the provider produced itself, such as a web or file search, o
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GeneratedContent](/api/Vercel.AI.Provider/GeneratedContent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L489)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L524)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a provider-executed tool result.
 | `resultJson` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `isError` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L492)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L527)
 
 ## Properties
 
@@ -68,7 +68,7 @@ True when the tool is dynamic. Maps to the result's `dynamic`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L525)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L595)
 
 <a id="Vercel_AI_Provider_GeneratedToolResult_Error_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolResult_Error"></a>
@@ -85,7 +85,7 @@ The exception the tool threw, when the generation loop ran a client tool that fa
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L519)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L589)
 
 <a id="Vercel_AI_Provider_GeneratedToolResult_InputJson_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolResult_InputJson"></a>
@@ -102,7 +102,7 @@ The JSON input of the tool call this result answers. Maps to the result's `input
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L537)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L607)
 
 <a id="Vercel_AI_Provider_GeneratedToolResult_IsError_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolResult_IsError"></a>
@@ -119,7 +119,7 @@ Whether the tool failed.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L516)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L586)
 
 <a id="Vercel_AI_Provider_GeneratedToolResult_Preliminary_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolResult_Preliminary"></a>
@@ -136,7 +136,7 @@ True when the result is preliminary: the tool streamed it before its final resul
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L534)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L604)
 
 <a id="Vercel_AI_Provider_GeneratedToolResult_ProviderExecuted_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolResult_ProviderExecuted"></a>
@@ -153,7 +153,7 @@ False when the generation loop ran a client tool. A provider's own result is pro
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L531)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L601)
 
 <a id="Vercel_AI_Provider_GeneratedToolResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolResult_ProviderMetadata"></a>
@@ -170,7 +170,7 @@ Provider-specific metadata for this result, keyed by provider name.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L522)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L592)
 
 <a id="Vercel_AI_Provider_GeneratedToolResult_ResultJson_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolResult_ResultJson"></a>
@@ -187,7 +187,7 @@ JSON result.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L513)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L583)
 
 <a id="Vercel_AI_Provider_GeneratedToolResult_ToolCallId_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolResult_ToolCallId"></a>
@@ -204,7 +204,7 @@ Matching tool call id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L507)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L577)
 
 <a id="Vercel_AI_Provider_GeneratedToolResult_ToolMetadata_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolResult_ToolMetadata"></a>
@@ -221,7 +221,7 @@ Metadata of the tool, apart from provider metadata. Maps to the result's `toolMe
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L528)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L598)
 
 <a id="Vercel_AI_Provider_GeneratedToolResult_ToolName_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolResult_ToolName"></a>
@@ -238,4 +238,75 @@ Tool name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L510)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L580)
+
+## Methods
+
+<a id="Vercel_AI_Provider_GeneratedToolResult_Create_"></a>
+<a id="Vercel_AI_Provider_GeneratedToolResult_Create__1_System_String_System_String___0_System_Boolean_System_Text_Json_JsonSerializerOptions_System_Nullable_System_Text_Json_JsonElement__"></a>
+
+### `Create<TResult>(string, string, TResult, bool, JsonSerializerOptions?, JsonElement?)`
+
+
+```csharp
+public static GeneratedToolResult Create<TResult>(string toolCallId, string toolName, TResult result, bool isError = false, JsonSerializerOptions? serializerOptions = null, JsonElement? providerMetadata = null)
+```
+
+
+Creates a provider-executed tool result from a typed result.
+
+**Type parameters**
+
+| Name | Description |
+| --- | --- |
+| `TResult` |  |
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `toolCallId` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Matching tool call id. |
+| `toolName` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Tool name. |
+| `result` | `TResult` | The result, serialized to [ResultJson](#Vercel_AI_Provider_GeneratedToolResult_ResultJson). |
+| `isError` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) | Whether the tool failed. |
+| `serializerOptions` | [JsonSerializerOptions](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions) | Options that serialize the result. Defaults to [TypeOptions](/api/Vercel.AI.ProviderUtils/JsonSchemas/#Vercel_AI_ProviderUtils_JsonSchemas_TypeOptions). |
+| `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) | Provider-specific metadata of the result. |
+
+**Returns:** [GeneratedToolResult](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L548)
+
+<a id="Vercel_AI_Provider_GeneratedToolResult_GetResult_"></a>
+<a id="Vercel_AI_Provider_GeneratedToolResult_GetResult__1_System_Text_Json_JsonSerializerOptions_"></a>
+
+### `GetResult<TResult>(JsonSerializerOptions?)`
+
+
+```csharp
+public TResult? GetResult<TResult>(JsonSerializerOptions? serializerOptions = null)
+```
+
+
+Deserializes [ResultJson](#Vercel_AI_Provider_GeneratedToolResult_ResultJson). A [string](https://learn.microsoft.com/dotnet/api/system.string) also reads a result that is plain text.
+
+**Type parameters**
+
+| Name | Description |
+| --- | --- |
+| `TResult` |  |
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `serializerOptions` | [JsonSerializerOptions](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions) | Options that deserialize the result. Defaults to [TypeOptions](/api/Vercel.AI.ProviderUtils/JsonSchemas/#Vercel_AI_ProviderUtils_JsonSchemas_TypeOptions). |
+
+**Returns:** `TResult`
+
+**Exceptions**
+
+| Type | Condition |
+| --- | --- |
+| [JsonException](https://learn.microsoft.com/dotnet/api/system.text.json.jsonexception) | The result is not JSON or does not match `TResult`. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L571)

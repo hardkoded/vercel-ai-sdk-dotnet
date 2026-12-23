@@ -65,4 +65,36 @@ The example input, a JSON object.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L35)
+
+## Methods
+
+<a id="Vercel_AI_ToolInputExample_Create_"></a>
+<a id="Vercel_AI_ToolInputExample_Create__1___0_System_Text_Json_JsonSerializerOptions_"></a>
+
+### `Create<TInput>(TInput, JsonSerializerOptions?)`
+
+
+```csharp
+public static ToolInputExample Create<TInput>(TInput input, JsonSerializerOptions? serializerOptions = null)
+```
+
+
+Creates an example from a typed input.
+
+**Type parameters**
+
+| Name | Description |
+| --- | --- |
+| `TInput` |  |
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `input` | `TInput` | The example input, which serializes to a JSON object. |
+| `serializerOptions` | [JsonSerializerOptions](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions) | Options that serialize the input. Defaults to [TypeOptions](/api/Vercel.AI.ProviderUtils/JsonSchemas/#Vercel_AI_ProviderUtils_JsonSchemas_TypeOptions). |
+
+**Returns:** [ToolInputExample](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L26)

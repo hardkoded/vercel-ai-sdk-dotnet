@@ -36,24 +36,13 @@ var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
     {
         Model = vertexAnthropic.LanguageModel("claude-sonnet-4-6"),
-        Output = OutputSpec.Object(
-            """
-            {
-              "type": "object",
-              "properties": {
-                "name": { "type": "string" },
-                "ingredients": { "type": "array", "items": { "type": "string" } },
-                "steps": { "type": "array", "items": { "type": "string" } }
-              },
-              "required": ["name", "ingredients", "steps"],
-              "additionalProperties": false
-            }
-            """
-        ),
+        Output = OutputSpec.Object<Recipe>(),
         Prompt = "Create a vegetarian lasagna recipe.",
     }
 );
 
 Console.WriteLine("Recipe: " + result.Output);
 Console.WriteLine("Token usage: " + result.Usage);
+
+sealed record Recipe(string Name, IReadOnlyList<string> Ingredients, IReadOnlyList<string> Steps);
 #endregion

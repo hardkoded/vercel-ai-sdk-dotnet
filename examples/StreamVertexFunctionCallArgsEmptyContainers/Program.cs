@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Google;
 using Vercel.AI.Provider;
@@ -46,26 +45,8 @@ foreach (var streamFunctionCallArguments in new[] { true, false })
                 Tool.Function(
                     "t",
                     "",
-                    """
-                    {
-                      "type": "object",
-                      "properties": {
-                        "id": { "type": "string" },
-                        "emptyArr": { "type": "array", "items": { "type": "string" } },
-                        "emptyObj": { "type": "object", "properties": { "a": { "type": "string" } } },
-                        "emptyStr": { "type": "string" },
-                        "nested": {
-                          "type": "object",
-                          "properties": { "tags": { "type": "array", "items": { "type": "string" } } },
-                          "required": ["tags"]
-                        },
-                        "zero": { "type": "number" },
-                        "no": { "type": "boolean" }
-                      },
-                      "required": ["id"]
-                    }
-                    """,
-                    (arguments, cancellationToken) => Task.FromResult("""{ "ok": true }""")
+                    (ContainersInput input, CancellationToken cancellationToken) =>
+                        Task.FromResult(new { ok = true })
                 ),
             },
             ToolChoice = ToolChoice.Required,
@@ -92,4 +73,29 @@ foreach (var streamFunctionCallArguments in new[] { true, false })
         }
     }
 }
+
+// Only "id" is required. An init property that is not "required" is optional in the schema.
+sealed class ContainersInput
+{
+    public required string Id { get; init; }
+
+    public string[] EmptyArr { get; init; } = [];
+
+    public EmptyObject EmptyObj { get; init; } = new();
+
+    public string EmptyStr { get; init; } = "";
+
+    public Nested Nested { get; init; } = new([]);
+
+    public double Zero { get; init; }
+
+    public bool No { get; init; }
+}
+
+sealed class EmptyObject
+{
+    public string A { get; init; } = "";
+}
+
+sealed record Nested(string[] Tags);
 #endregion

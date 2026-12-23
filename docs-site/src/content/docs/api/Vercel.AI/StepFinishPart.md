@@ -23,7 +23,7 @@ A step finished.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [TextStreamPart](/api/Vercel.AI/TextStreamPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3481)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3571)
 
 ## Constructors
 
@@ -48,9 +48,27 @@ Creates a step-finish part.
 | `response` | [LanguageModelResponseMetadata](/api/Vercel.AI/LanguageModelResponseMetadata/) |  |
 | `rawFinishReason` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3484)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3574)
 
 ## Properties
+
+<a id="Vercel_AI_StepFinishPart_LateToolCallIds_"></a>
+<a id="Vercel_AI_StepFinishPart_LateToolCallIds"></a>
+
+### LateToolCallIds
+
+
+```csharp
+public IReadOnlyList<string>? LateToolCallIds { get; init; }
+```
+
+
+The ids of client tool calls from earlier steps whose results arrived in this step, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt; when
+there are none. Maps to `lateToolCallIds`.
+
+**Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3599)
 
 <a id="Vercel_AI_StepFinishPart_Performance_"></a>
 <a id="Vercel_AI_StepFinishPart_Performance"></a>
@@ -67,7 +85,7 @@ Performance metrics of the step. Maps to `performance`.
 
 **Value:** [StepPerformance](/api/Vercel.AI/StepPerformance/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3509)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3611)
 
 <a id="Vercel_AI_StepFinishPart_ProviderMetadata_"></a>
 <a id="Vercel_AI_StepFinishPart_ProviderMetadata"></a>
@@ -84,7 +102,7 @@ Provider metadata of the step. Maps to `providerMetadata`.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3506)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3608)
 
 <a id="Vercel_AI_StepFinishPart_RawFinishReason_"></a>
 <a id="Vercel_AI_StepFinishPart_RawFinishReason"></a>
@@ -101,7 +119,7 @@ The finish reason exactly as the provider reported it, or &lt;a href="https://le
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3503)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3605)
 
 <a id="Vercel_AI_StepFinishPart_Response_"></a>
 <a id="Vercel_AI_StepFinishPart_Response"></a>
@@ -118,7 +136,25 @@ Response metadata of the step: id, model id, timestamp, and headers. Maps to `re
 
 **Value:** [LanguageModelResponseMetadata](/api/Vercel.AI/LanguageModelResponseMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3500)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3602)
+
+<a id="Vercel_AI_StepFinishPart_RunningToolResults_"></a>
+<a id="Vercel_AI_StepFinishPart_RunningToolResults"></a>
+
+### RunningToolResults
+
+
+```csharp
+public IReadOnlyList<ToolModelMessage>? RunningToolResults { get; init; }
+```
+
+
+Acknowledgements sent to the model for tools that are still running, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt; when none are.
+Maps to `runningToolResults`.
+
+**Value:** [IReadOnlyList&lt;ToolModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3593)
 
 <a id="Vercel_AI_StepFinishPart_Step_"></a>
 <a id="Vercel_AI_StepFinishPart_Step"></a>
@@ -135,4 +171,4 @@ Completed step.
 
 **Value:** [StepResult](/api/Vercel.AI/StepResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3497)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3587)
