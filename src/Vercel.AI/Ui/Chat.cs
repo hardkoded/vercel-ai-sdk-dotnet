@@ -450,6 +450,10 @@ public abstract class AbstractChat
         // previous send has started its request.
         TaskCompletionSource<bool>? turn = null;
 
+        // upstream queues and resumes in one synchronous step. here a stop on another thread can run in
+        // between, so a stop from this point on cancels the resume of a queued message:
+        var stopGeneration = Volatile.Read(ref _stopGeneration);
+
         try
         {
             IReadOnlyList<UIMessagePart> parts;
@@ -523,10 +527,6 @@ public abstract class AbstractChat
                 {
                     _queuedMessageOptions[queuedMessage.Id] = options;
                 }
-
-                // upstream queues and resumes in one synchronous step. here a stop can run in between, as
-                // soon as the queued message is visible, so it has to cancel the resume:
-                var stopGeneration = Volatile.Read(ref _stopGeneration);
 
                 SetQueuedMessages([.. ExperimentalQueuedMessages, queuedMessage]);
 
