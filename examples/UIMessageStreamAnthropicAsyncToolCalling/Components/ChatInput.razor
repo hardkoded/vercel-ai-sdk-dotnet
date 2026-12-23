@@ -1,0 +1,32 @@
+@* Copyright 2023 Vercel, Inc.
+   Copyright 2026 Darío Kondratiuk
+   SPDX-License-Identifier: Apache-2.0 *@
+@* Port of components/chat-input.tsx, without the Stop button that this page does not use. *@
+<form @onsubmit="SubmitAsync">
+    <input placeholder="Say something..."
+           disabled="@(Status != ChatStatus.Ready)"
+           @bind="_text"
+           @bind:event="oninput" />
+</form>
+
+@code {
+    private string _text = "";
+
+    [Parameter, EditorRequired]
+    public ChatStatus Status { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<string> OnSubmit { get; set; }
+
+    private Task SubmitAsync()
+    {
+        var text = _text;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return Task.CompletedTask;
+        }
+
+        _text = "";
+        return OnSubmit.InvokeAsync(text);
+    }
+}

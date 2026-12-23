@@ -1,0 +1,94 @@
+@* Copyright 2023 Vercel, Inc.
+   Copyright 2026 Darío Kondratiuk
+   SPDX-License-Identifier: Apache-2.0 *@
+@* Port of components/ai-elements/response.tsx. The text comes from a model, so it is not trusted. *@
+@using Markdig
+@using Markdig.Renderers
+@using Markdig.Renderers.Html
+@using Markdig.Renderers.Html.Inlines
+@using Markdig.Syntax
+@using Markdig.Syntax.Inlines
+
+@if (ToHtml(Text) is { } html)
+{
+    <div class="text">@((MarkupString)html)</div>
+}
+else
+{
+    <div class="text plain">@Text</div>
+}
+
+@code {
+    private static readonly MarkdownPipeline s_pipeline = new MarkdownPipelineBuilder()
+        .DisableHtml()
+        .UsePipeTables()
+        .Build();
+
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = "";
+
+    private static string? ToHtml(string markdown)
+    {
+        MarkdownDocument document;
+        try
+        {
+            document = Markdown.Parse(markdown, s_pipeline);
+        }
+        catch (ArgumentException)
+        {
+            // Markdig rejects text that nests too deeply. It is shown as plain text.
+            return null;
+        }
+
+        using var writer = new StringWriter();
+        var renderer = new Markdig.Renderers.HtmlRenderer(writer);
+        s_pipeline.Setup(renderer);
+        renderer.ObjectRenderers.Replace<LinkInlineRenderer>(new WebLinkRenderer());
+        renderer.ObjectRenderers.Replace<AutolinkInlineRenderer>(new WebAutolinkRenderer());
+        renderer.Render(document);
+        return writer.ToString();
+    }
+
+    private static bool IsWebUrl(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https";
+
+    private static void OpenInNewTab(Inline link)
+    {
+        var attributes = link.GetAttributes();
+        attributes.AddPropertyIfNotExist("target", "_blank");
+        attributes.AddPropertyIfNotExist("rel", "noopener noreferrer");
+    }
+
+    private sealed class WebLinkRenderer : LinkInlineRenderer
+    {
+        protected override void Write(Markdig.Renderers.HtmlRenderer renderer, LinkInline link)
+        {
+            // Only the label of any other link is shown.
+            if (!IsWebUrl(link.Url))
+            {
+                renderer.WriteChildren(link);
+                return;
+            }
+
+            // An image would be fetched without a click, so it stays a link.
+            link.IsImage = false;
+            OpenInNewTab(link);
+            base.Write(renderer, link);
+        }
+    }
+
+    private sealed class WebAutolinkRenderer : AutolinkInlineRenderer
+    {
+        protected override void Write(Markdig.Renderers.HtmlRenderer renderer, AutolinkInline link)
+        {
+            if (!link.IsEmail && !IsWebUrl(link.Url))
+            {
+                renderer.WriteEscape(link.Url);
+                return;
+            }
+
+            OpenInNewTab(link);
+            base.Write(renderer, link);
+        }
+    }
+}

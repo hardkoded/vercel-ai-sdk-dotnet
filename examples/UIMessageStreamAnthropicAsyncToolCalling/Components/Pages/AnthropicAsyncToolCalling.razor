@@ -27,7 +27,7 @@
                 }
                 else if (part is TextUIPart text)
                 {
-                    <div class="text">@((MarkupString)ResponseMarkdown.ToHtml(text.Text))</div>
+                    <Response Text="@text.Text" />
                 }
                 else if (UIMessageParts.IsStaticToolUIPart(part))
                 {
@@ -51,12 +51,7 @@
         </div>
     }
 
-    <form @onsubmit="SubmitAsync">
-        <input placeholder="Say something..."
-               disabled="@(_chat.Status != ChatStatus.Ready)"
-               @bind="_input"
-               @bind:event="oninput" />
-    </form>
+    <ChatInput Status="_chat.Status" OnSubmit="SendAsync" />
 </main>
 
 @code {
@@ -77,8 +72,6 @@
         new BlazorChatState()
     );
 
-    private string _input = "";
-
     private string? NextPrompt =>
         Prompts.ElementAtOrDefault(_chat.Messages.Count(m => m.Role == UIMessageRole.User));
 
@@ -94,16 +87,4 @@
     private void Refresh() => _ = InvokeAsync(StateHasChanged);
 
     private Task SendAsync(string text) => _chat.SendMessageAsync(new SendMessageInput { Text = text });
-
-    private Task SubmitAsync()
-    {
-        var text = _input;
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return Task.CompletedTask;
-        }
-
-        _input = "";
-        return SendAsync(text);
-    }
 }

@@ -10,6 +10,7 @@ p { margin: 8px 0 0; }
 .text > :first-child { margin-top: 0; }
 .text > :last-child { margin-bottom: 0; }
 .text pre { overflow-x: auto; }
+.plain { white-space: pre-wrap; }
 .tool { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; font-size: .875rem; box-shadow: 0 1px 2px #0001; }
 .header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .icon { border-radius: 6px; padding: 4px 6px; background: #fef3c7; }
