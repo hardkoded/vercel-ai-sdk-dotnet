@@ -350,7 +350,7 @@ public static class UIMessageStreams
                     }
                 }
             ),
-            reason => source.CancelReason = reason
+            reason => source.CancelFromWrapper(reason)
         );
     }
 
