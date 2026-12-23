@@ -1,0 +1,98 @@
+@* Copyright 2023 Vercel, Inc.
+   Copyright 2026 Darío Kondratiuk
+   SPDX-License-Identifier: Apache-2.0 *@
+@* Port of components/tool/anthropic-async-tool-call-view.tsx. *@
+@using System.Text.Json
+
+<div class="tool">
+    <div class="header">
+        <span class="icon @Part.ToolName" aria-hidden="true">@Icon</span>
+        <code class="name">@Part.ToolName</code>
+        @if (Package is { Length: > 0 } package)
+        {
+            <code class="package">@package</code>
+        }
+        <div role="status" class="status">
+            @if (Part.State == ToolUIPartState.OutputError)
+            {
+                <span class="failed">✗ Error</span>
+            }
+            else if (Part.State == ToolUIPartState.OutputAvailable)
+            {
+                <span class="completed">✓ Completed</span>
+            }
+            else
+            {
+                <span class="running"><span class="spinner" aria-hidden="true"></span> @(Part.ToolName == "wait" ? "Waiting" : "Running")</span>
+            }
+        </div>
+    </div>
+
+    @if (Part.State == ToolUIPartState.OutputAvailable)
+    {
+        <p>@Output</p>
+    }
+    @if (Part.State == ToolUIPartState.OutputError)
+    {
+        <p class="failed">@Part.ErrorText</p>
+    }
+
+    <details>
+        <summary>
+            <code>…@ShortId</code>
+            · Step @Step@(IsAsync ? " · Async" : "")@(ResultStep >= 0 ? $" · Result in step {ResultStep + 1}" : "")
+        </summary>
+        <div class="details">
+            <span>Call ID</span>
+            <code>@Part.ToolCallId</code>
+            <span>Input</span>
+            <code>@Part.Input?.GetRawText()</code>
+        </div>
+    </details>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public ToolUIPart Part { get; set; } = null!;
+
+    /// <summary>The step of the call, starting at 1.</summary>
+    [Parameter, EditorRequired]
+    public int Step { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<StepStartUIPart> Steps { get; set; } = [];
+
+    private string Icon =>
+        Part.ToolName switch
+        {
+            "run_tests" => "🧪",
+            "list_packages" => "📦",
+            _ => "⏳",
+        };
+
+    private string? Package =>
+        Part.ToolName == "run_tests"
+        && Part.Input is { ValueKind: JsonValueKind.Object } input
+        && input.TryGetProperty("package", out var package)
+        && package.ValueKind == JsonValueKind.String
+            ? package.GetString()
+            : null;
+
+    private string? Output =>
+        Part.Output switch
+        {
+            { ValueKind: JsonValueKind.Array } list => string.Join(", ", list.EnumerateArray()),
+            { } value => value.ToString(),
+            null => null,
+        };
+
+    private string ShortId => Part.ToolCallId[Math.Max(0, Part.ToolCallId.Length - 8)..];
+
+    private bool IsAsync =>
+        Steps.ElementAtOrDefault(Step - 1)?.RunningToolResults?.Any(message =>
+            message.Results.Any(result => result.ToolCallId == Part.ToolCallId)
+        ) == true;
+
+    private int ResultStep =>
+        Steps.ToList().FindIndex(s => s.LateToolCallIds?.Contains(Part.ToolCallId) == true);
+}

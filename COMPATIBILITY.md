@@ -62,7 +62,7 @@ Names are the upstream exports an audit once found with no matching C# identifie
 
 These JavaScript packages are Node or browser products, not the model SDK:
 
-- `react`, `vue`, `svelte`, `angular`, `rsc` — replaced by the ASP.NET Core UI message stream, not by those frameworks
+- `react`, `vue`, `svelte`, `angular`, `rsc` — replaced by the ASP.NET Core UI message stream, not by those frameworks. An upstream example page built with `useChat` is ported, when it is, as a Blazor component over `AbstractChat` (see `examples/UIMessageStreamAnthropicAsyncToolCalling`)
 - `valibot` — JSON Schema plus `System.Text.Json`
 - `zod` and `zod3-to-json-schema` — no Zod-like schema builder. Typed C# classes and JSON Schema already describe tool inputs and structured output, and a runtime schema DSL is not idiomatic .NET. Decided in [#1982](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/1982). Do not open a follow-up issue for it.
 - `langchain`, `llamaindex`
