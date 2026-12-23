@@ -785,6 +785,10 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
     // After the input audio has ended, finish when no terminal signal arrives within this window.
     private const int DefaultFinishGraceMs = 3000;
 
+    // Speech that server VAD ended within this distance of the end of the sent audio counts as ending at the end
+    // of the audio.
+    private const int AudioEndToleranceMs = 250;
+
     private static readonly string[] OptionNamespaces = { "googleVertex", "vertex", "google" };
     private static readonly string[] ConfigFields =
     {
@@ -1074,6 +1078,8 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             UriKind.Absolute
         );
 
+        var manualActivityDetection = ManualActivityDetection(call.ProviderOptionsElement);
+
         // Mirrors the Developer API model: sending generationConfig.responseModalities suppresses the final
         // inputTranscription segments, so the setup omits generationConfig.
         var setup = new JsonObject
@@ -1082,10 +1088,19 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             ["inputAudioTranscription"] = TranscriptionConfig(call.ProviderOptionsElement, false)
                 ?? new JsonObject(),
         };
+        if (manualActivityDetection)
+        {
+            setup["realtimeInputConfig"] = new JsonObject
+            {
+                ["automaticActivityDetection"] = new JsonObject { ["disabled"] = true },
+            };
+        }
+
         var session = new LiveSession(
             call,
             setup,
             (int)(call.InputAudioFormat.Rate ?? 16000),
+            manualActivityDetection,
             vertex.FinishGraceMs ?? DefaultFinishGraceMs,
             warnings
         );
@@ -1145,6 +1160,27 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         return null;
     }
 
+    // The first namespace with options wins, as in upstream's parseOptions.
+    private static bool ManualActivityDetection(JsonElement providerOptions)
+    {
+        foreach (var name in OptionNamespaces)
+        {
+            if (GoogleJson.TryObject(providerOptions, name, out var options))
+            {
+                return GoogleJson.TryObject(options, "streaming", out var streaming)
+                    && GoogleJson.TryObject(
+                        streaming,
+                        "automaticActivityDetection",
+                        out var detection
+                    )
+                    && detection.TryGetProperty("disabled", out var disabled)
+                    && disabled.ValueKind == JsonValueKind.True;
+            }
+        }
+
+        return false;
+    }
+
     private static JsonObject? TranscriptionConfig(
         JsonElement providerOptions,
         bool forceWordTimestamp
@@ -1183,6 +1219,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         private readonly TranscriptionStreamCall _call;
         private readonly JsonObject _setup;
         private readonly int _inputAudioRate;
+        private readonly bool _manualActivityDetection;
         private readonly int _finishGraceMs;
         private readonly IReadOnlyList<OperationWarning> _warnings;
         private readonly object _gate = new object();
@@ -1202,10 +1239,16 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         private string? _language;
         private JsonElement? _usageMetadata;
 
+        // The latest server VAD signal (ACTIVITY_START / ACTIVITY_END).
+        private string? _lastVoiceActivityType;
+        private double? _lastVoiceActivityOffsetMs;
+        private long _sentAudioBytes;
+
         public LiveSession(
             TranscriptionStreamCall call,
             JsonObject setup,
             int inputAudioRate,
+            bool manualActivityDetection,
             int finishGraceMs,
             IReadOnlyList<OperationWarning> warnings
         )
@@ -1213,6 +1256,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             _call = call;
             _setup = setup;
             _inputAudioRate = inputAudioRate;
+            _manualActivityDetection = manualActivityDetection;
             _finishGraceMs = finishGraceMs;
             _warnings = warnings;
         }
@@ -1347,6 +1391,19 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             Queue.Complete(error);
             Cleanup();
         }
+
+        private double SentAudioMs => _sentAudioBytes / (_inputAudioRate * 2d) * 1000;
+
+        // Once the audio has ended, the server has transcribed all of it when server VAD ended the last speech at the
+        // end of the sent audio and no transcript is pending. VAD ends speech at the end of the audio when the audio
+        // ends mid-speech and, with manual activity detection, always (activityEnd closes the single turn). Earlier
+        // ACTIVITY_END offsets can mean the server is still processing buffered audio with further segments.
+        // Callers hold `_gate`.
+        private bool IsTranscriptionComplete =>
+            _lastVoiceActivityType == "ACTIVITY_END"
+            && _segmentBuffer.Length == 0
+            && _latestInterim.Length == 0
+            && (_lastVoiceActivityOffsetMs ?? 0) >= SentAudioMs - AudioEndToleranceMs;
 
         // Trailing transcripts can arrive after audioStreamEnd. Without a terminal signal, finish after a quiet
         // grace window. Transcript activity reschedules the timer.
@@ -1496,6 +1553,12 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
 
         private async Task SendAudioAsync(IWebSocketLike socket)
         {
+            // With manual activity detection, the audio stream is one user turn.
+            if (_manualActivityDetection && !IsFinishedOrCancelled)
+            {
+                socket.Send("{\"realtimeInput\":{\"activityStart\":{}}}");
+            }
+
             var reader = _call.Audio.GetReader();
             lock (_gate)
             {
@@ -1512,6 +1575,11 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
                     if (bytes is null || IsFinishedOrCancelled)
                     {
                         break;
+                    }
+
+                    lock (_gate)
+                    {
+                        _sentAudioBytes += bytes.Length;
                     }
 
                     socket.Send(
@@ -1544,15 +1612,27 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
                 }
             }
 
-            if (!IsFinishedOrCancelled)
+            lock (_gate)
             {
-                socket.Send("{\"realtimeInput\":{\"audioStreamEnd\":true}}");
-                lock (_gate)
+                if (IsFinishedOrCancelled)
                 {
-                    _audioEnded = true;
+                    return;
                 }
 
-                SchedulePendingFinish();
+                socket.Send(
+                    _manualActivityDetection
+                        ? "{\"realtimeInput\":{\"activityEnd\":{}}}"
+                        : "{\"realtimeInput\":{\"audioStreamEnd\":true}}"
+                );
+                _audioEnded = true;
+                if (IsTranscriptionComplete)
+                {
+                    Finish();
+                }
+                else
+                {
+                    SchedulePendingFinish();
+                }
             }
         }
 
@@ -1605,6 +1685,18 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             )
             {
                 _usageMetadata = usage.Clone();
+            }
+
+            if (
+                GoogleJson.TryObject(message, "voiceActivity", out var activity)
+                && GoogleJson.String(activity, "type") is { } activityType
+            )
+            {
+                _lastVoiceActivityType = activityType;
+                _lastVoiceActivityOffsetMs =
+                    GoogleVertexSpeechTranscriptionModel.ParseDuration(
+                        GoogleJson.String(activity, "audioOffset")
+                    ) * 1000;
             }
 
             if (
@@ -1696,7 +1788,12 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
                 serverContent is { } sc3
                 && sc3.TryGetProperty("turnComplete", out var tc)
                 && tc.ValueKind == JsonValueKind.True;
-            if (turnComplete)
+            // gemini-3.5-transcribe-live ends each segment with generationComplete and never sends turnComplete.
+            var generationComplete =
+                serverContent is { } sc5
+                && sc5.TryGetProperty("generationComplete", out var gc)
+                && gc.ValueKind == JsonValueKind.True;
+            if (generationComplete || turnComplete)
             {
                 CompleteSegment();
             }
@@ -1706,18 +1803,13 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             var interactionStatus = serverContent is { } sc4
                 ? GoogleJson.String(sc4, "interactionStatus")
                 : null;
-            bool ended;
-            lock (_gate)
-            {
-                ended = _audioEnded;
-            }
-
             if (
-                ended
+                _audioEnded
                 && (
                     interactionStatus == "IDLE"
                     || interactionStatus == "REQUIRES_ACTION"
                     || (turnComplete && interactionStatus is null)
+                    || IsTranscriptionComplete
                 )
             )
             {
