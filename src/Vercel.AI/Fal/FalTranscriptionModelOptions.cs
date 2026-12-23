@@ -26,8 +26,16 @@ public sealed class FalTranscriptionModelOptions : SharedProviderOptions
     /// <inheritdoc />
     protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
 
-    /// <summary>Language of the audio. Defaults to <c>en</c>.</summary>
+    /// <summary>
+    /// Language of the audio. Defaults to <c>en</c>. Set <see cref="LanguageIsNull"/> to detect the language automatically.
+    /// </summary>
     public string? Language { get; set; }
+
+    /// <summary>
+    /// Sends <c>language: null</c> (upstream's nullable), which detects the language automatically, when
+    /// <see cref="Language"/> is not set.
+    /// </summary>
+    public bool LanguageIsNull { get; set; }
 
     /// <summary>Diarizes the audio. Defaults to <c>true</c>.</summary>
     public bool? Diarize { get; set; }
@@ -44,13 +52,17 @@ public sealed class FalTranscriptionModelOptions : SharedProviderOptions
     /// <summary>Number of speakers. Detected when not set.</summary>
     public int? NumSpeakers { get; set; }
 
-    /// <summary>Returns the options under <c>fal</c>. Options that are not set are omitted.</summary>
+    /// <summary>Returns the options under <c>fal</c>. Options that are not set are omitted, except <c>language</c> when <see cref="LanguageIsNull"/> is set.</summary>
     public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
     {
         var json = new JsonObject();
         if (Language is { } languageValue)
         {
             json["language"] = languageValue;
+        }
+        else if (LanguageIsNull)
+        {
+            json["language"] = null;
         }
 
         if (Diarize is { } diarizeValue)

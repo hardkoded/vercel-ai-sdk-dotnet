@@ -2053,6 +2053,14 @@ If MiniMax fails one image of a batch, the other images are returned and a warni
 
 Upstream `provider('s1')` returns `{ speech }`. C# has no callable objects, so `FishAudioProvider.Call("s1")` returns a `FishAudioProviderCallResult` whose `Speech` property is the speech model.
 
+## fal transcription options
+
+Assign `FalTranscriptionModelOptions` to the `ProviderOptions` of a transcription call. `Language` defaults to `en`. Set `LanguageIsNull` to send `language: null`, which makes fal detect the language. A `Language` value wins over `LanguageIsNull`.
+
+```csharp
+var options = new FalTranscriptionModelOptions { LanguageIsNull = true };
+```
+
 ## Async API keys for Fal, Replicate, Fish Audio, Cartesia, and xAI
 
 `ApiKey` of `FalProvider`, `ReplicateProvider` (the Replicate API token), `FishAudioProvider`, `CartesiaProvider`, and `XaiProvider` is a `Resolvable<string>`: a string, a `Task<string>`, or a callback made with `Resolvable<string>.From(...)`. A callback is called before each request and may be asynchronous. Use it to supply refreshed credentials when keys rotate. A `Task<string>` resolves to the same key each time. Caching and refreshing the credentials is the callback's job. A string and an environment variable work as before.
