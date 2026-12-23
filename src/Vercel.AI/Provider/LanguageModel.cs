@@ -2321,7 +2321,7 @@ public class ToolModelMessage : ModelMessage
     public TResult? GetOutput<TResult>(JsonSerializerOptions? serializerOptions = null)
     {
         // A message with approval responses only has no output type.
-        if (OutputType is null or "" or "execution-denied")
+        if (Results.Count == 0 || OutputType == "execution-denied")
         {
             throw new InvalidOperationException("The message has no tool output.");
         }
@@ -2331,12 +2331,11 @@ public class ToolModelMessage : ModelMessage
             return ProviderUtils.TypedJson.Deserialize<TResult>(OutputJson, serializerOptions);
         }
 
-        return typeof(TResult) == typeof(string)
-            ? (TResult)(object)OutputJson
-            : ProviderUtils.TypedJson.Deserialize<TResult>(
-                JsonSerializer.Serialize(OutputJson),
-                serializerOptions
-            );
+        // The text is the string value, so the converters of the options read it too.
+        return ProviderUtils.TypedJson.Deserialize<TResult>(
+            JsonSerializer.Serialize(OutputJson),
+            serializerOptions
+        );
     }
 
     /// <summary>

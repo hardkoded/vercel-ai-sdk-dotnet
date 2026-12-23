@@ -44,7 +44,7 @@ Whether the model is asked for JSON. Text output is not. An output that derives 
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1002)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1008)
 
 ## Methods
 
@@ -80,7 +80,7 @@ Array output with the element schema as a string. Maps to `Output.array`.
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | `minItems` or `maxItems` is negative, or `minItems` is greater than `maxItems`. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L905)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L911)
 
 <a id="Vercel_AI_OutputSpec_Array_System_Text_Json_JsonElement_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_System_Func_System_Text_Json_JsonElement_System_Text_Json_JsonElement__"></a>
 
@@ -114,7 +114,7 @@ Array output. Each element is validated against `elementSchema`. The model answe
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | `minItems` or `maxItems` is negative, or `minItems` is greater than `maxItems`. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L891)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L897)
 
 <a id="Vercel_AI_OutputSpec_Array__1_System_String_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_"></a>
 
@@ -146,7 +146,7 @@ Array output with the element schema as a string, deserialized to `TElement`.
 
 **Returns:** `OutputSpec&lt;IReadOnlyList&lt;TElement&gt;&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L982)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L988)
 
 <a id="Vercel_AI_OutputSpec_Array__1_System_Text_Json_JsonElement_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_"></a>
 
@@ -179,7 +179,7 @@ with an inferred element type.
 
 **Returns:** `OutputSpec&lt;IReadOnlyList&lt;TElement&gt;&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L968)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L974)
 
 <a id="Vercel_AI_OutputSpec_Array__1_System_Text_Json_JsonSerializerOptions_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_"></a>
 
@@ -243,7 +243,7 @@ Choice output. The model answers with `{ "result": option }` and the output is t
 
 **Returns:** `OutputSpec&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L926)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L932)
 
 <a id="Vercel_AI_OutputSpec_CreateElementStreamTransform_"></a>
 <a id="Vercel_AI_OutputSpec_CreateElementStreamTransform"></a>
@@ -260,7 +260,7 @@ Creates a stateful function from a chunk to the elements that are new, or null f
 
 **Returns:** [Func&lt;EnrichedStreamPart, IEnumerable&lt;JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1028)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1034)
 
 <a id="Vercel_AI_OutputSpec_Json_"></a>
 <a id="Vercel_AI_OutputSpec_Json_System_String_System_String_"></a>
@@ -284,7 +284,7 @@ Unstructured JSON output. The output is the parsed JSON value. Maps to `Output.j
 
 **Returns:** `OutputSpec&lt;JsonElement&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L936)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L942)
 
 <a id="Vercel_AI_OutputSpec_Object_"></a>
 <a id="Vercel_AI_OutputSpec_Object_System_String_System_String_System_String_System_Func_System_Text_Json_JsonElement_System_Text_Json_JsonElement__"></a>
@@ -366,7 +366,7 @@ JSON object output from a schema string, deserialized to `TOutput`.
 
 **Returns:** `OutputSpec&lt;TOutput&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L955)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L961)
 
 <a id="Vercel_AI_OutputSpec_Object__1_System_Text_Json_JsonElement_System_String_System_String_"></a>
 
@@ -397,7 +397,7 @@ inferred output type.
 
 **Returns:** `OutputSpec&lt;TOutput&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L945)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L951)
 
 <a id="Vercel_AI_OutputSpec_Object__1_System_Text_Json_JsonSerializerOptions_System_String_System_String_"></a>
 
@@ -451,7 +451,7 @@ Parses the complete text into the output. Invalid JSON throws [JsonParseExceptio
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1005)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1011)
 
 <a id="Vercel_AI_OutputSpec_ParsePartialOutput_"></a>
 <a id="Vercel_AI_OutputSpec_ParsePartialOutput_System_String_"></a>
@@ -474,7 +474,7 @@ Parses the text so far into a partial output. Null means undefined: there is no 
 
 **Returns:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1014)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1020)
 
 <a id="Vercel_AI_OutputSpec_Text_"></a>
 <a id="Vercel_AI_OutputSpec_Text"></a>
