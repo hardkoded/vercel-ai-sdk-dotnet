@@ -83,7 +83,24 @@ Headers merged over the provider headers.
 
 **Value:** [IDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L126)
+
+<a id="Vercel_AI_Hume_HumeSpeechRequest_Instructions_"></a>
+<a id="Vercel_AI_Hume_HumeSpeechRequest_Instructions"></a>
+
+### Instructions
+
+
+```csharp
+public string? Instructions { get; set; }
+```
+
+
+How to speak the text. Sent as the utterance `description`. Maps to `instructions`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L117)
 
 <a id="Vercel_AI_Hume_HumeSpeechRequest_Language_"></a>
 <a id="Vercel_AI_Hume_HumeSpeechRequest_Language"></a>
@@ -100,7 +117,7 @@ Ignored. Hume does not accept a language.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L123)
 
 <a id="Vercel_AI_Hume_HumeSpeechRequest_OutputFormat_"></a>
 <a id="Vercel_AI_Hume_HumeSpeechRequest_OutputFormat"></a>
@@ -134,7 +151,7 @@ Speaking rate, when set.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L120)
 
 <a id="Vercel_AI_Hume_HumeSpeechRequest_Text_"></a>
 <a id="Vercel_AI_Hume_HumeSpeechRequest_Text"></a>

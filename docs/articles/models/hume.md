@@ -30,6 +30,8 @@ await File.WriteAllBytesAsync("speech.mp3", result.Audio);
 <sup><a href='/examples/ProviderDocs/HumeDocs.cs#L18-L26' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-hume-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+Set `Instructions` to describe how to speak the text, on `HumeSpeechRequest` or on `GenerateSpeechRequest`. Hume receives it as the utterance `description`.
+
 See the [Providers](providers.md) guide for authentication and provider options.
 
 ## Model capabilities
