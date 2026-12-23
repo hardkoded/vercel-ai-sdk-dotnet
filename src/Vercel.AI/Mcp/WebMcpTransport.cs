@@ -486,7 +486,8 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         JsonElement value;
         try
         {
-            value = SecureJsonParse.Parse(text);
+            // The reply writes the result again, so a lone surrogate counts as invalid.
+            value = SecureJson.ParseDecodable(text);
         }
         catch (JsonException)
         {

@@ -214,7 +214,7 @@ public static class SpeechStreamEnvelope
         JsonElement frame;
         try
         {
-            frame = SecureJsonParse.Parse(text);
+            frame = SecureJson.ParseDecodable(text);
         }
         catch (JsonException)
         {
@@ -453,7 +453,7 @@ public static class SpeechStreamEnvelope
         JsonElement part;
         try
         {
-            part = SecureJsonParse.Parse(text);
+            part = SecureJson.ParseDecodable(text);
         }
         catch (JsonException)
         {
