@@ -52,7 +52,7 @@ Each string chunk is encoded as its own UTF-8 body chunk.
 
 **Returns:** [TextStreamResponse](/api/Vercel.AI.Util/TextStreamResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L158)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L163)
 
 <a id="Vercel_AI_Util_TextStreams_PipeTextStreamToResponseAsync_"></a>
 <a id="Vercel_AI_Util_TextStreams_PipeTextStreamToResponseAsync_Vercel_AI_Util_ServerResponse_Vercel_AI_Util_ReadableStream_System_String__System_Nullable_System_Int32__System_String_Vercel_AI_Util_HeaderCollection_"></a>
@@ -79,7 +79,7 @@ Encodes `stream` as UTF-8 and writes it to `response`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L173)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L178)
 
 <a id="Vercel_AI_Util_TextStreams_ToTextStream_"></a>
 <a id="Vercel_AI_Util_TextStreams_ToTextStream_System_Collections_Generic_IAsyncEnumerable_Vercel_AI_TextStreamPart__"></a>
@@ -151,4 +151,4 @@ the overloads for the parts of `streamText` do, for parts that a caller builds a
 
 **Returns:** `ReadableStream&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L102)

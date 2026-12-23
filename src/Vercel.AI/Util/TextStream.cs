@@ -86,7 +86,12 @@ public static class TextStreams
         IAsyncEnumerable<Vercel.AI.TextStreamPart> stream
     )
     {
-        return ToTextStream(ReadableStream<Vercel.AI.TextStreamPart>.From(stream));
+        // An AsyncIterableStream is read through its stream, so a cancel reason reaches it.
+        return ToTextStream(
+            stream is AsyncIterableStream<Vercel.AI.TextStreamPart> iterable
+                ? iterable.Stream
+                : ReadableStream<Vercel.AI.TextStreamPart>.From(stream)
+        );
     }
 
     /// <summary>
