@@ -45,7 +45,8 @@ internal static class MultipartForm
     /// Converts an input dictionary to multipart form data. Maps to <c>convertToFormData</c>. A null value is
     /// skipped, a single-element array is added as a single value, and a multi-element array is added with a
     /// <c>[]</c> suffix unless <paramref name="useArrayBrackets"/> is false. A value is an
-    /// <see cref="HttpContent"/> (a blob, sent with the file name <c>blob</c>) or text.
+    /// <see cref="HttpContent"/> (a blob, sent with the file name <c>blob</c>), a <see cref="MultipartFile"/>, or
+    /// text.
     /// </summary>
     public static MultipartFormDataContent ConvertToFormData(
         IEnumerable<KeyValuePair<string, object?>> input,
@@ -112,7 +113,18 @@ internal static class MultipartForm
 #endif
         if (value is HttpContent blob)
         {
-            AddFile(formData, blob, name, "blob");
+            value = new MultipartFile(blob);
+        }
+
+        if (value is MultipartFile file)
+        {
+            var fileName = file.FileName;
+#if !NET
+            fileName = System
+                .Text.Encoding.GetEncoding("ISO-8859-1")
+                .GetString(System.Text.Encoding.UTF8.GetBytes(fileName));
+#endif
+            AddFile(formData, file.Content, name, fileName);
             return;
         }
 
@@ -127,3 +139,6 @@ internal static class MultipartForm
         formData.Add(content);
     }
 }
+
+/// <summary>A blob with a file name. Maps to a <c>File</c> value in <c>FormData</c>.</summary>
+internal sealed record MultipartFile(HttpContent Content, string FileName = "blob");
