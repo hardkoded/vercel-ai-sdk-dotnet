@@ -212,6 +212,7 @@
     </Folder>
     <Folder Name="/scripts/">
         <Project Path="scripts/Vercel.AI.Gateway.Scripts/Vercel.AI.Gateway.Scripts.csproj" />
+        <Project Path="scripts/Vercel.AI.ModelCapabilitiesDocs.Scripts/Vercel.AI.ModelCapabilitiesDocs.Scripts.csproj" />
     </Folder>
     <Folder Name="/tests/">
         <Project Path="tests/Vercel.AI.Tests/Vercel.AI.Tests.csproj" />

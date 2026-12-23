@@ -37,6 +37,10 @@ Provider tests should mock `HttpMessageHandler` and assert the request URL and a
 
 When the upstream commit in `COMPATIBILITY.md` moves, update that file and the provider notes in the same change.
 
+## Generated model tables
+
+The Vertex AI capability tables in `docs/articles/models/google-generative-ai.md` and `src/Vercel.AI/Google/GoogleVertexModelIds.cs` are generated from the model catalog. After you change the catalog, run `dotnet run --project scripts/Vercel.AI.ModelCapabilitiesDocs.Scripts` from the repo root and commit the result. CI runs it with `-- --check` and fails on stale files. To generate the tables of another provider, register it in `Providers.cs`, as upstream does in `tools/model-capabilities-docs/providers.mjs`.
+
 ## Porting an upstream commit
 
 Link every ported test with `[UpstreamTest]` (see `tests/parity/README.md`). Before you open the pull request, run `python3 build/check-commit-ports.py <upstream-sha>` on your branch. It lists the tests the commit adds or changes and marks each one COVERED, PARTIAL, ACKNOWLEDGED, AMBIGUOUS, or MISSING. Port every MISSING test, or list it under a `Not ported` heading in the PR body with the reason. Write each entry as the exact test title, the describe name, or `describe chain::title`. Then run it again with `--pr <number>` so it reads that heading. The script needs a `vercel/ai` clone that has the commit (default `/Users/dario/Code/vercel/ai`, or pass `--upstream-repo`).
