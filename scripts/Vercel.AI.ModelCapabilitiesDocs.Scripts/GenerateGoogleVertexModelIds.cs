@@ -19,10 +19,13 @@ internal static class GenerateGoogleVertexModelIds
     private const int LineWidth = 100;
 
     /// <summary>The file as checked in and as the matrix gives it.</summary>
-    public static GeneratedDocument Generate(string repoRoot)
+    public static async Task<GeneratedDocument> GenerateAsync(string repoRoot)
     {
         var path = Path.Combine(repoRoot, OutputPath);
-        return new(OutputPath, File.Exists(path) ? File.ReadAllText(path) : string.Empty, Render());
+        var source = File.Exists(path)
+            ? await File.ReadAllTextAsync(path).ConfigureAwait(false)
+            : string.Empty;
+        return new(OutputPath, source, Render());
     }
 
     private static string Render()

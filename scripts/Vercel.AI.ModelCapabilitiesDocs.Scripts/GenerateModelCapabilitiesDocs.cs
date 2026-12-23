@@ -28,7 +28,9 @@ internal static class GenerateModelCapabilitiesDocs
             )
             .ConfigureAwait(false);
         var updates = documents
-            .Append(GenerateGoogleVertexModelIds.Generate(repoRoot))
+            .Append(
+                await GenerateGoogleVertexModelIds.GenerateAsync(repoRoot).ConfigureAwait(false)
+            )
             .Where(document => document.Source != document.Content)
             .ToList();
 
@@ -40,8 +42,7 @@ internal static class GenerateModelCapabilitiesDocs
             }
             else
             {
-                await File.WriteAllTextAsync(Path.Combine(repoRoot, path), content)
-                    .ConfigureAwait(false);
+                await WriteAsync(Path.Combine(repoRoot, path), content).ConfigureAwait(false);
                 Console.WriteLine($"Updated {path}");
             }
         }
@@ -56,6 +57,21 @@ internal static class GenerateModelCapabilitiesDocs
 
         Console.WriteLine("Model capability documentation is up to date.");
         return 0;
+    }
+
+    // A unique temp file and a move, so that an interrupted run leaves no half-written document.
+    private static async Task WriteAsync(string path, string content)
+    {
+        var temporary = $"{path}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            await File.WriteAllTextAsync(temporary, content).ConfigureAwait(false);
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
     }
 
     private static async Task<GeneratedDocument> GenerateProviderDocsAsync(
