@@ -136,33 +136,27 @@ public static partial class AnthropicTools
             JsonSerializer.SerializeToElement(args),
             Parse(Wait)
         );
-        tool.AsyncToolExecution = new WaitProtocol(maxWaitSeconds);
-        return tool;
+        return tool.WithExperimentalAsyncToolExecution(new WaitProtocol(maxWaitSeconds));
     }
 
     // Maps to the `AsyncToolExecutionProtocol` of `wait_20261101`.
     private sealed class WaitProtocol(int? maxWaitSeconds) : IAsyncToolExecutionProtocol
     {
-        public RunningToolResult? GetRunningResult(
-            string toolCallId,
-            string toolName,
-            IReadOnlyDictionary<string, JsonElement>? providerOptions,
-            JsonElement? providerMetadata
-        )
+        public AsyncToolRunningResult? GetRunningResult(AsyncToolRunningResultOptions running)
         {
             if (
-                providerOptions?.TryGetValue("anthropic", out var options) != true
+                running.ProviderOptions?.TryGetValue("anthropic", out var options) != true
                 || options.ValueKind != JsonValueKind.Object
                 || !options.TryGetProperty("async", out var async)
                 || async.ValueKind != JsonValueKind.True
-                || IsIndirectCall(providerMetadata)
+                || IsIndirectCall(running.ProviderMetadata)
             )
             {
                 return null;
             }
 
-            return new RunningToolResult(
-                toolName + " (" + toolCallId + ") is still running.",
+            return new AsyncToolRunningResult(
+                running.ToolName + " (" + running.ToolCallId + ") is still running.",
                 new AnthropicToolResultProviderOptions
                 {
                     Status = AnthropicToolResultStatus.Running,
@@ -185,25 +179,26 @@ public static partial class AnthropicTools
             return double.IsPositiveInfinity(limit) ? null : limit * 1000;
         }
 
-        public string GetWaitResult(bool hasResults, bool hasRunningCalls, double elapsedMs)
+        public string GetWaitResult(AsyncToolWaitResultOptions wait)
         {
-            if (hasResults)
+            if (wait.HasResults)
             {
                 return "A result arrived.";
             }
 
-            return hasRunningCalls
+            return wait.HasRunningCalls
                 ? "No news. The wait ended after "
-                    + Math.Floor(elapsedMs / 1000).ToString(CultureInfo.InvariantCulture)
+                    + Math.Floor(wait.ElapsedMs / 1000).ToString(CultureInfo.InvariantCulture)
                     + " seconds."
                 : "No call is running.";
         }
 
         public bool CanSendResults(string? rawFinishReason) => rawFinishReason != "pause_turn";
 
-        private static bool IsIndirectCall(JsonElement? providerMetadata) =>
-            providerMetadata is { ValueKind: JsonValueKind.Object } metadata
-            && metadata.TryGetProperty("anthropic", out var anthropic)
+        private static bool IsIndirectCall(
+            IReadOnlyDictionary<string, JsonElement>? providerMetadata
+        ) =>
+            providerMetadata?.TryGetValue("anthropic", out var anthropic) == true
             && anthropic.ValueKind == JsonValueKind.Object
             && anthropic.TryGetProperty("caller", out var caller)
             && caller.ValueKind == JsonValueKind.Object

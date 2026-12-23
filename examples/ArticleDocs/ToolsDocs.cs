@@ -558,4 +558,30 @@ internal static class ToolsDocs
             needsApproval: (input, options) => Task.FromResult(input.City == "Atlantis")
         );
     #endregion
+
+    #region articles-tools-wait-protocol
+    private sealed class MyWaitProtocol : IAsyncToolExecutionProtocol
+    {
+        // Return null to run the call inline.
+        public AsyncToolRunningResult? GetRunningResult(AsyncToolRunningResultOptions options) =>
+            options.ToolName == "run_tests"
+                ? new AsyncToolRunningResult(
+                    "Still running.",
+                    new Dictionary<string, JsonElement>()
+                )
+                : null;
+
+        // How long one wait may be held, in milliseconds. Null means no limit.
+        public double? GetWaitTimeoutMs(JsonElement input) => 30_000;
+
+        public string GetWaitResult(AsyncToolWaitResultOptions options) =>
+            options.HasResults ? "A result arrived." : "No news.";
+
+        public bool CanSendResults(string? rawFinishReason) => true;
+    }
+
+    private static Tool WaitTool() =>
+        Tool.ProviderDefined("my-provider.wait", "wait", JsonSerializer.SerializeToElement(new { }))
+            .WithExperimentalAsyncToolExecution(new MyWaitProtocol());
+    #endregion
 }

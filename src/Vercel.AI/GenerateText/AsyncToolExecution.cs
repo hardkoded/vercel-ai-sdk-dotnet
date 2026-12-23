@@ -270,10 +270,13 @@ internal sealed class AsyncToolExecution
             }
 
             var result = waitProtocol.GetRunningResult(
-                call.ToolCallId,
-                call.ToolName,
-                tool.ProviderOptions,
-                call.ProviderMetadata
+                new AsyncToolRunningResultOptions
+                {
+                    ToolCallId = call.ToolCallId,
+                    ToolName = call.ToolName,
+                    ProviderOptions = tool.ProviderOptions,
+                    ProviderMetadata = Operations.OperationJson.ToDictionary(call.ProviderMetadata),
+                }
             );
             if (result == null)
             {
@@ -312,9 +315,12 @@ internal sealed class AsyncToolExecution
 
         var answer = JsonSerializer.Serialize(
             waitProtocol.GetWaitResult(
-                late.Count > 0,
-                hasRunningCalls,
-                Generation.DefaultNowMs() - startedAt
+                new AsyncToolWaitResultOptions
+                {
+                    HasResults = late.Count > 0,
+                    HasRunningCalls = hasRunningCalls,
+                    ElapsedMs = Generation.DefaultNowMs() - startedAt,
+                }
             )
         );
         var answering = waitTool.Copy();
