@@ -34,7 +34,6 @@ var uploaded = await UploadFile.UploadFileAsync(
         Filename = "prudence.mp4",
         MediaType = "video/mp4",
         ProviderOptions = new OpenAIFilesOptions { Purpose = "user_data" },
-        ProviderOptionsSpecified = true,
     }
 );
 

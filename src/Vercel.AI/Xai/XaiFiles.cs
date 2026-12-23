@@ -5,6 +5,8 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
@@ -174,7 +176,7 @@ public sealed class XaiFileDeleteResult
 }
 
 /// <summary>xAI Files API at <c>{base}/files</c>.</summary>
-public sealed class XaiFiles : IFileStore
+public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
 {
     /// <summary>Shortest accepted <c>expires_after</c>, in seconds.</summary>
     public const int MinimumExpiresAfter = 3600;
@@ -236,6 +238,75 @@ public sealed class XaiFiles : IFileStore
         string? id = null;
         result.ProviderReference.TryGetValue("xai", out id);
         return new UploadedFile(id ?? string.Empty, result.FileName);
+    }
+
+    /// <summary>
+    /// Uploads tagged data with <c>providerOptions.xai</c> (see <see cref="XaiFilesOptions"/>). Maps to
+    /// <c>uploadFile</c>. Stream data must be a <see cref="System.IO.Stream"/>, which the upload disposes.
+    /// </summary>
+    public async Task<UploadFileModelResult> UploadFileAsync(
+        UploadFileCall call,
+        CancellationToken cancellationToken
+    )
+    {
+        if (call == null)
+        {
+            throw new ArgumentNullException(nameof(call));
+        }
+
+        // the upload owns the caller's stream, also when it is rejected before any request
+        using var stream = call.Data.Data as Stream;
+        XaiFileUpload upload;
+        try
+        {
+            upload = ParseOptions(call.ProviderOptionsElement);
+            switch (call.Data.Type)
+            {
+                case "data":
+                    upload.Bytes = call.Data.Data as byte[];
+                    upload.Base64 = call.Data.Data as string;
+                    break;
+                case "text":
+                    upload.Bytes = Encoding.UTF8.GetBytes(call.Data.Data as string ?? string.Empty);
+                    break;
+                case "stream" when stream != null:
+                    upload.Stream = stream;
+                    break;
+                default:
+                    throw new UnsupportedFunctionalityException(
+                        "stream file data",
+                        "Stream data must be a System.IO.Stream."
+                    );
+            }
+        }
+        catch (Exception error)
+        {
+            (call.Data.Data as UploadStream)?.Cancel(error);
+            throw;
+        }
+
+        upload.FileName = call.Filename;
+        upload.MediaType = call.MediaType;
+        upload.Headers = call.Headers?.ToDictionary(pair => pair.Key, pair => pair.Value);
+        var result = await UploadAsync(upload, cancellationToken).ConfigureAwait(false);
+        var metadata = result.Metadata;
+        var xai = new JsonObject();
+        ProviderOptionsJson.Set(xai, "filename", metadata.FileName);
+        ProviderOptionsJson.Set(xai, "purpose", metadata.Purpose);
+        ProviderOptionsJson.Set(xai, "bytes", metadata.Bytes);
+        ProviderOptionsJson.Set(xai, "createdAt", metadata.CreatedAt);
+        ProviderOptionsJson.Set(xai, "status", metadata.Status);
+        ProviderOptionsJson.Set(xai, "expiresAt", metadata.ExpiresAt);
+        var fileName = metadata.FileName ?? call.Filename;
+        return new UploadFileModelResult(
+            new ProviderFileReference(result.ProviderReference["xai"], "xai"),
+            call.MediaType,
+            string.IsNullOrEmpty(fileName) ? null : fileName,
+            result.ByteSize,
+            result.CreatedAt?.UtcDateTime,
+            result.ExpiresAt?.UtcDateTime,
+            JsonSerializer.SerializeToElement(new JsonObject { ["xai"] = xai })
+        );
     }
 
     /// <summary>Posts multipart file contents to <c>/files</c>.</summary>
@@ -400,6 +471,60 @@ public sealed class XaiFiles : IFileStore
         }
     }
 
+    // Upstream parses a loose object: unknown keys are ignored, and a null field is rejected.
+    private static XaiFileUpload ParseOptions(JsonElement? providerOptions)
+    {
+        var upload = new XaiFileUpload();
+        if (
+            providerOptions is not { ValueKind: JsonValueKind.Object } options
+            || !options.TryGetProperty("xai", out var xai)
+            || xai.ValueKind == JsonValueKind.Null
+        )
+        {
+            return upload;
+        }
+
+        if (xai.ValueKind != JsonValueKind.Object)
+        {
+            throw InvalidOptions(xai);
+        }
+
+        upload.TeamId = OptionString(xai, "teamId");
+        // upstream checks filePath and never sends it
+        _ = OptionString(xai, "filePath");
+        if (xai.TryGetProperty("expiresAfter", out var value))
+        {
+            upload.ExpiresAfter =
+                value.ValueKind == JsonValueKind.Number
+                && value.TryGetDouble(out var seconds)
+                && IsValidExpiresAfter(seconds)
+                    ? seconds
+                    : throw InvalidOptions(xai);
+        }
+
+        return upload;
+    }
+
+    private static string? OptionString(JsonElement options, string name)
+    {
+        if (!options.TryGetProperty(name, out var value))
+        {
+            return null;
+        }
+
+        return value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : throw InvalidOptions(options);
+    }
+
+    private static InvalidArgumentException InvalidOptions(JsonElement values) =>
+        new("providerOptions", values, "invalid xai provider options");
+
+    private static bool IsValidExpiresAfter(double value) =>
+        value == Math.Truncate(value)
+        && value >= MinimumExpiresAfter
+        && value <= MaximumExpiresAfter;
+
     private static void ValidateExpiresAfter(double? expiresAfter)
     {
         if (expiresAfter == null)
@@ -407,12 +532,7 @@ public sealed class XaiFiles : IFileStore
             return;
         }
 
-        var value = expiresAfter.Value;
-        if (
-            value != Math.Truncate(value)
-            || value < MinimumExpiresAfter
-            || value > MaximumExpiresAfter
-        )
+        if (!IsValidExpiresAfter(expiresAfter.Value))
         {
             throw new ArgumentException(
                 "expiresAfter must be an integer number of seconds from "
