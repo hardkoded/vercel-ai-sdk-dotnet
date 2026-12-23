@@ -2171,6 +2171,16 @@ Streams send `tool-input-start`, `tool-input-delta`, `tool-input-end`, and `tool
 
 A tool result built from content parts (`new ToolModelMessage(toolCallId, toolName, parts)`) is sent as an `input_text` / `input_image` array in `function_call_output`. A text part becomes `input_text`. An image `FileContentPart` with a URL or inline data becomes `input_image`, and inline data is sent as a `data:` URL. Other parts are skipped.
 
+## xAI files
+
+`XaiProvider.Files()` returns an `XaiFiles` client for the Files API. It implements the operations `IFileStore`, so `UploadFile.UploadFileAsync` and `UploadFileAsync(UploadFileCall, ...)` take tagged upload data: `data` (bytes or base64), `text`, and `stream` with a `System.IO.Stream`, which the upload disposes. Upload options are `XaiFilesOptions`, or `providerOptions.xai`:
+
+- **teamId** _string_: sent as `team_id`.
+- **expiresAfter** _integer_: seconds after upload before the file expires, from 3600 to 2592000. It is sent as `expires_after` before the file part, because xAI rejects it after the file. Leave it unset to keep the file until it is deleted.
+- **filePath** _string_: accepted and checked, but not sent, as upstream does.
+
+Invalid options throw `InvalidArgumentException` before any request. `UploadAsync(XaiFileUpload, ...)` sends the same request without the operation.
+
 ## xAI Batch
 
 `XaiProvider.ExperimentalBatch()` (upstream `experimental_batch()`) returns the xAI batch API, which `Batch.StartBatchAsync` and the other batch functions use. Its provider id is `xai.batch`. The language and Responses models are not batch APIs.

@@ -206,7 +206,6 @@ public sealed class UploadAndSpeechTests
                 Data = new byte[] { 1 },
                 MediaType = "application/octet-stream",
                 ProviderOptions = options,
-                ProviderOptionsSpecified = true,
             }
         );
         Assert.Equal(

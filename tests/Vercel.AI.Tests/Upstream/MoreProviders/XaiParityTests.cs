@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
+using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.MoreProviders;
 using Vercel.AI.Xai;
 
@@ -102,9 +104,15 @@ public sealed class XaiParityTests
     public async Task Upload_sends_team_id()
     {
         var (files, handler) = Files(FileJson);
-        var upload = Bytes(new byte[] { 1 });
-        upload.TeamId = "team-123";
-        await files.UploadAsync(upload, CancellationToken.None).ConfigureAwait(false);
+        await files
+            .UploadFileAsync(
+                Call(
+                    new UploadData("data", new byte[] { 1 }),
+                    new XaiFilesOptions { TeamId = "team-123" }
+                ),
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
         Assert.Equal("team-123", Encoding.UTF8.GetString(Part(handler.Calls[0], "team_id").Data));
     }
 
@@ -204,9 +212,15 @@ public sealed class XaiParityTests
         var (files, handler) = Files(
             "{\"id\":\"file-abc123\",\"object\":\"file\",\"bytes\":3,\"created_at\":1234567890,\"filename\":\"upload\",\"expires_at\":1234740690}"
         );
-        var upload = Bytes(new byte[] { 1, 2, 3 });
-        upload.ExpiresAfter = 172800;
-        var result = await files.UploadAsync(upload, CancellationToken.None).ConfigureAwait(false);
+        var result = await files
+            .UploadFileAsync(
+                Call(
+                    new UploadData("data", new byte[] { 1, 2, 3 }),
+                    new XaiFilesOptions { ExpiresAfter = 172800 }
+                ),
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
         var names = new List<string>();
         foreach (var part in Parts(handler.Calls[0]))
         {
@@ -218,8 +232,11 @@ public sealed class XaiParityTests
             "172800",
             Encoding.UTF8.GetString(Part(handler.Calls[0], "expires_after").Data)
         );
-        Assert.Equal(1234740690L, result.Metadata.ExpiresAt);
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1234740690), result.ExpiresAt);
+        Assert.Equal(
+            1234740690L,
+            result.ProviderMetadata!.Value.GetProperty("xai").GetProperty("expiresAt").GetInt64()
+        );
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1234740690).UtcDateTime, result.ExpiresAt);
     }
 
     [Fact]
@@ -247,19 +264,21 @@ public sealed class XaiParityTests
             "{\"id\":\"file-stream1\",\"object\":\"file\",\"bytes\":3,\"created_at\":1234567890,\"filename\":\"batch.jsonl\"}"
         );
         var result = await files
-            .UploadAsync(
-                new XaiFileUpload
-                {
-                    Stream = new MemoryStream(Encoding.UTF8.GetBytes("{\"a\":1}\n{\"b\":2}\n")),
-                    MediaType = "application/jsonl",
-                    FileName = "batch.jsonl",
-                    ExpiresAfter = 172800,
-                    TeamId = "team-1",
-                },
+            .UploadFileAsync(
+                Call(
+                    new UploadData(
+                        "stream",
+                        new MemoryStream(Encoding.UTF8.GetBytes("{\"a\":1}\n{\"b\":2}\n"))
+                    ),
+                    new XaiFilesOptions { ExpiresAfter = 172800, TeamId = "team-1" },
+                    "application/jsonl",
+                    "batch.jsonl"
+                ),
                 CancellationToken.None
             )
             .ConfigureAwait(false);
-        Assert.Equal("file-stream1", result.ProviderReference["xai"]);
+        Assert.Equal("file-stream1", result.ProviderReference.Id);
+        Assert.Equal("xai", result.ProviderReference.Provider);
         Assert.Equal("https://api.x.ai/v1/files", handler.Calls[0].Uri.AbsoluteUri);
         Assert.Equal(HttpMethod.Post, handler.Calls[0].Method);
         Assert.Matches(
@@ -291,22 +310,20 @@ public sealed class XaiParityTests
     public async Task Upload_cancels_the_stream_before_an_invalid_expiry_is_sent()
     {
         var (files, handler) = Files(FileJson);
-        var cancelled = false;
+        var stream = new UploadStream();
         var error = await Assert
-            .ThrowsAsync<ArgumentException>(() =>
-                files.UploadAsync(
-                    new XaiFileUpload
-                    {
-                        Stream = new MemoryStream(),
-                        MediaType = "application/jsonl",
-                        ExpiresAfter = 100,
-                        CancelStream = _ => cancelled = true,
-                    },
+            .ThrowsAsync<InvalidArgumentException>(() =>
+                files.UploadFileAsync(
+                    Call(
+                        new UploadData("stream", stream),
+                        new XaiFilesOptions { ExpiresAfter = 100 },
+                        "application/jsonl"
+                    ),
                     CancellationToken.None
                 )
             )
             .ConfigureAwait(false);
-        Assert.True(cancelled);
+        Assert.True(stream.Cancelled);
         Assert.Empty(handler.Calls);
         Assert.False(string.IsNullOrEmpty(error.Message));
     }
@@ -321,15 +338,11 @@ public sealed class XaiParityTests
         foreach (var expiresAfter in new double[] { 100, 0.5, 3599.5, 2592001 })
         {
             var (files, handler) = Files(FileJson);
+            var options = new SharedProviderOptions { { "xai", new { expiresAfter } } };
             await Assert
-                .ThrowsAsync<ArgumentException>(() =>
-                    files.UploadAsync(
-                        new XaiFileUpload
-                        {
-                            Bytes = new byte[] { 1 },
-                            MediaType = "application/octet-stream",
-                            ExpiresAfter = expiresAfter,
-                        },
+                .ThrowsAsync<InvalidArgumentException>(() =>
+                    files.UploadFileAsync(
+                        Call(new UploadData("data", new byte[] { 1 }), options),
                         CancellationToken.None
                     )
                 )
@@ -518,6 +531,16 @@ public sealed class XaiParityTests
         Assert.Equal(HttpMethod.Delete, handler.Calls[0].Method);
         Assert.True(result.Deleted);
         Assert.Equal("file-abc123", result.ProviderReference["xai"]);
+    }
+
+    private static UploadFileCall Call(
+        UploadData data,
+        SharedProviderOptions options,
+        string mediaType = "application/octet-stream",
+        string? filename = null
+    )
+    {
+        return new UploadFileCall(data, mediaType, filename, default, null, options);
     }
 
     private static XaiFileUpload Bytes(byte[] data)

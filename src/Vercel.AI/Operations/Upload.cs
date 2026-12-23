@@ -241,7 +241,7 @@ public sealed class UploadFileRequest
     /// <summary>Provider options. Null when omitted.</summary>
     public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 
-    /// <summary>True when the caller set <see cref="ProviderOptions"/>, including an explicit null.</summary>
+    /// <summary>Not needed: <see cref="ProviderOptions"/> is forwarded whenever it is set. Kept for compatibility.</summary>
     public bool ProviderOptionsSpecified { get; set; }
 }
 
@@ -275,11 +275,7 @@ public static class UploadFile
                         request.Filename,
                         token,
                         request.Headers,
-                        OperationJson.ToDictionary(
-                            request.ProviderOptionsSpecified
-                                ? OperationJson.ToElement(request.ProviderOptions)
-                                : null
-                        )
+                        OperationJson.ToDictionary(OperationJson.ToElement(request.ProviderOptions))
                     ),
                     token
                 )
