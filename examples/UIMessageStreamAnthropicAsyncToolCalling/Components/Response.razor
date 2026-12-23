@@ -49,8 +49,8 @@ else
         return writer.ToString();
     }
 
-    private static bool IsWebUrl(string? url) =>
-        Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https";
+    private static bool IsAllowedUrl(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" or "mailto";
 
     private static void OpenInNewTab(Inline link)
     {
@@ -64,7 +64,7 @@ else
         protected override void Write(Markdig.Renderers.HtmlRenderer renderer, LinkInline link)
         {
             // Only the label of any other link is shown.
-            if (!IsWebUrl(link.Url))
+            if (!IsAllowedUrl(link.Url))
             {
                 renderer.WriteChildren(link);
                 return;
@@ -81,7 +81,7 @@ else
     {
         protected override void Write(Markdig.Renderers.HtmlRenderer renderer, AutolinkInline link)
         {
-            if (!link.IsEmail && !IsWebUrl(link.Url))
+            if (!link.IsEmail && !IsAllowedUrl(link.Url))
             {
                 renderer.WriteEscape(link.Url);
                 return;

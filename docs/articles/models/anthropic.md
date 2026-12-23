@@ -153,7 +153,7 @@ record RunTestsInput(string Package);
 - A request with an async tool and no wait tool throws `InvalidArgumentException`.
 - Async execution applies to directly called custom tools. Keep approval checks in your application: Claude can call other tools before a pending check finishes. Treat tool output as untrusted, including late results.
 
-The examples `GenerateTextAnthropicAsyncToolCalling`, `StreamTextAnthropicAsyncToolCalling`, `AgentAnthropicAsyncToolCalling` and `UIMessageStreamAnthropicAsyncToolCalling` run a slow test suite this way. The last one also has a Blazor chat page that shows the step each tool call ran in and the step its late result arrived in: run `dotnet run -f net10.0 --project examples/UIMessageStreamAnthropicAsyncToolCalling` and open `http://127.0.0.1:43124/chat/anthropic-async-tool-calling`.
+The examples `GenerateTextAnthropicAsyncToolCalling`, `StreamTextAnthropicAsyncToolCalling`, `AgentAnthropicAsyncToolCalling` and `UIMessageStreamAnthropicAsyncToolCalling` run a slow test suite this way. The last one also has a Blazor chat page that shows the step each tool call ran in and the step its late result arrived in: set `ANTHROPIC_API_KEY`, run `dotnet run -f net10.0 --project examples/UIMessageStreamAnthropicAsyncToolCalling` and open `http://127.0.0.1:43124/chat/anthropic-async-tool-calling`.
 
 ### Background tools in UI messages
 

@@ -11,7 +11,11 @@ using Vercel.AI.Ui;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseStaticWebAssets();
-builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+
+// A closed tab ends its circuit at once, which stops the response, as a closed tab stops it upstream.
+builder
+    .Services.AddRazorComponents()
+    .AddInteractiveServerComponents(options => options.DisconnectedCircuitMaxRetained = 0);
 var app = builder.Build();
 var agent = AnthropicAsyncToolCallingAgent.Create();
 
