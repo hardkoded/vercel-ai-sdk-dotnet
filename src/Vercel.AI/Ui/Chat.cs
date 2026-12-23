@@ -378,7 +378,8 @@ public abstract class AbstractChat
         }
 
         _queuedMessageOptions.TryGetValue(id, out var options);
-        await ResumeQueueAsync(skipWaitForUser: true, options).ConfigureAwait(false);
+        await ResumeQueueAsync(stopGeneration, skipWaitForUser: true, options)
+            .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -523,13 +524,17 @@ public abstract class AbstractChat
                     _queuedMessageOptions[queuedMessage.Id] = options;
                 }
 
+                // upstream queues and resumes in one synchronous step. here a stop can run in between, as
+                // soon as the queued message is visible, so it has to cancel the resume:
+                var stopGeneration = Volatile.Read(ref _stopGeneration);
+
                 SetQueuedMessages([.. ExperimentalQueuedMessages, queuedMessage]);
 
                 turn?.TrySetResult(true);
 
                 // a stopped response is not waiting for the user anymore, so resuming a
                 // paused queue skips that check:
-                await ResumeQueueAsync(skipWaitForUser: _isQueuePaused, options)
+                await ResumeQueueAsync(stopGeneration, skipWaitForUser: _isQueuePaused, options)
                     .ConfigureAwait(false);
                 return;
             }
@@ -847,8 +852,11 @@ public abstract class AbstractChat
     public async Task StopAsync()
     {
         Interlocked.Increment(ref _activeStopCount);
-        Interlocked.Increment(ref _stopGeneration);
-        _deferredApprovalSend = null;
+        lock (_gate)
+        {
+            Interlocked.Increment(ref _stopGeneration);
+            _deferredApprovalSend = null;
+        }
 
         try
         {
@@ -1060,25 +1068,41 @@ public abstract class AbstractChat
 
     // the user sending a message resumes a paused queue (after a stop, an error
     // or an interruption). an answered approval that was not sent yet goes
-    // first, the queue continues when its response finishes:
-    private async Task ResumeQueueAsync(bool skipWaitForUser, ChatRequestOptions? options)
+    // first, the queue continues when its response finishes. a stop that happened
+    // after the caller captured `stopGeneration` cancels the resume:
+    private async Task ResumeQueueAsync(
+        int stopGeneration,
+        bool skipWaitForUser,
+        ChatRequestOptions? options
+    )
     {
-        _isQueuePaused = false;
+        var hasUnsentApprovalResponse = HasUnsentApprovalResponse();
+        var isRequestInProgress = IsRequestInProgress();
 
-        if (HasUnsentApprovalResponse())
+        lock (_gate)
         {
-            if (!IsRequestInProgress())
+            if (stopGeneration != Volatile.Read(ref _stopGeneration))
             {
-                await SendMessageAsync(null, options).ConfigureAwait(false);
                 return;
             }
 
+            _isQueuePaused = false;
+
             // a pending sendAutomaticallyWhen decision can still send the approval.
             // if it does not, the queue sends it first when it settles:
-            _deferredApprovalSend = new DeferredApprovalSend(options);
+            if (hasUnsentApprovalResponse && isRequestInProgress)
+            {
+                _deferredApprovalSend = new DeferredApprovalSend(options);
+            }
         }
 
-        await SettleQueueAsync(skipWaitForUser: skipWaitForUser).ConfigureAwait(false);
+        if (hasUnsentApprovalResponse && !isRequestInProgress)
+        {
+            await SendMessageAsync(null, options).ConfigureAwait(false);
+            return;
+        }
+
+        await SettleQueueAsync(stopGeneration, skipWaitForUser).ConfigureAwait(false);
     }
 
     // editing a message or regenerating rewrites the history that the queued
