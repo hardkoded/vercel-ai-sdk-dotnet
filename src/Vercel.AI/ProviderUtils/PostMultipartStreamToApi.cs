@@ -4,6 +4,7 @@
 
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using Vercel.AI.Util;
 
@@ -181,6 +182,10 @@ public static class PostMultipartStreamToApi
         {
             _parts = parts;
             _boundary = boundary;
+            // the content carries its own type: a provider's fetch does not move the request header onto it
+            Headers.ContentType = MediaTypeHeaderValue.Parse(
+                "multipart/form-data; boundary=" + boundary
+            );
         }
 
         /// <summary>

@@ -17,6 +17,28 @@ internal static class XaiError
         return ProviderHttp.MapStatus(statusCode, ErrorToMessage(statusCode, body), body);
     }
 
+    /// <summary><c>xaiFailedResponseHandler</c> in the shape the <c>provider-utils</c> API functions take.</summary>
+    public static async Task<Exception> FailedResponseHandlerAsync(
+        HttpResponseMessage response,
+        string url,
+        object? requestBodyValues,
+        CancellationToken cancellationToken
+    )
+    {
+        var body = await CancellableReads
+            .ReadAsStringAsync(response.Content, cancellationToken)
+            .ConfigureAwait(false);
+        var statusCode = (int)response.StatusCode;
+        return ProviderHttp.MapStatusWithHeaders(
+            statusCode,
+            ErrorToMessage(statusCode, body),
+            body,
+            JsonStreams.ExtractResponseHeaders(response),
+            url,
+            requestBodyValues
+        );
+    }
+
     /// <summary>Error message for the OpenAI-compatible models: the xAI string shapes, then the shared OpenAI shape.</summary>
     internal static string? SelectErrorMessage(string? body)
     {
