@@ -44,7 +44,7 @@ Batch size. Defaults to 64.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L50)
 
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_ChunkLevel_"></a>
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_ChunkLevel"></a>
@@ -61,7 +61,7 @@ Level of the chunks. Defaults to `segment`.
 
 **Value:** `FalChunkLevel?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L44)
 
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_Diarize_"></a>
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_Diarize"></a>
@@ -78,7 +78,7 @@ Diarizes the audio. Defaults to `true`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L41)
 
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_Entries_"></a>
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_Entries"></a>
@@ -108,11 +108,29 @@ public string? Language { get; set; }
 ```
 
 
-Language of the audio. Defaults to `en`.
+Language of the audio. Defaults to `en`. Set [LanguageIsNull](#Vercel_AI_Fal_FalTranscriptionModelOptions_LanguageIsNull) to detect the language automatically.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L32)
+
+<a id="Vercel_AI_Fal_FalTranscriptionModelOptions_LanguageIsNull_"></a>
+<a id="Vercel_AI_Fal_FalTranscriptionModelOptions_LanguageIsNull"></a>
+
+### LanguageIsNull
+
+
+```csharp
+public bool LanguageIsNull { get; set; }
+```
+
+
+Sends `language: null` (upstream's nullable), which detects the language automatically, when
+[Language](#Vercel_AI_Fal_FalTranscriptionModelOptions_Language) is not set.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L38)
 
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_NumSpeakers_"></a>
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_NumSpeakers"></a>
@@ -129,7 +147,7 @@ Number of speakers. Detected when not set.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L53)
 
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_Version_"></a>
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_Version"></a>
@@ -146,7 +164,7 @@ Version of the model. Only `3`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L47)
 
 ## Methods
 
@@ -161,8 +179,8 @@ public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
 ```
 
 
-Returns the options under `fal`. Options that are not set are omitted.
+Returns the options under `fal`. Options that are not set are omitted, except `language` when [LanguageIsNull](#Vercel_AI_Fal_FalTranscriptionModelOptions_LanguageIsNull) is set.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L56)
