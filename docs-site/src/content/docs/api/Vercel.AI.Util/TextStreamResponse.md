@@ -23,7 +23,7 @@ HTTP response whose body is a UTF-8 text stream.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L10)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates the response.
 | `headers` | [HeaderCollection](/api/Vercel.AI.Util/HeaderCollection/) |  |
 | `body` | `ReadableStream&lt;byte\[\]&gt;` |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L13)
 
 ## Properties
 
@@ -68,7 +68,7 @@ UTF-8 encoded body chunks.
 
 **Value:** `ReadableStream&lt;byte\[\]&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L36)
 
 <a id="Vercel_AI_Util_TextStreamResponse_Headers_"></a>
 <a id="Vercel_AI_Util_TextStreamResponse_Headers"></a>
@@ -85,7 +85,7 @@ Response headers, including the default content type when the caller did not set
 
 **Value:** [HeaderCollection](/api/Vercel.AI.Util/HeaderCollection/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L33)
 
 <a id="Vercel_AI_Util_TextStreamResponse_Status_"></a>
 <a id="Vercel_AI_Util_TextStreamResponse_Status"></a>
@@ -102,7 +102,7 @@ HTTP status. Defaults to 200.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L27)
 
 <a id="Vercel_AI_Util_TextStreamResponse_StatusText_"></a>
 <a id="Vercel_AI_Util_TextStreamResponse_StatusText"></a>
@@ -119,4 +119,4 @@ HTTP status text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/TextStream.cs#L30)

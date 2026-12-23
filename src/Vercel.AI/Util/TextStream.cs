@@ -6,31 +6,6 @@ using System.Text;
 
 namespace Vercel.AI.Util;
 
-/// <summary>One part of a model text stream.</summary>
-public sealed class TextStreamPart
-{
-    /// <summary>Creates a part.</summary>
-    public TextStreamPart(string type, string? id = null, string? text = null, string? delta = null)
-    {
-        Type = type;
-        Id = id;
-        Text = text;
-        Delta = delta;
-    }
-
-    /// <summary>Part kind, such as <c>text-delta</c>.</summary>
-    public string Type { get; }
-
-    /// <summary>Part id.</summary>
-    public string? Id { get; }
-
-    /// <summary>Text carried by a <c>text-delta</c> part.</summary>
-    public string? Text { get; }
-
-    /// <summary>Delta carried by provider stream parts that use <c>delta</c> instead of <c>text</c>.</summary>
-    public string? Delta { get; }
-}
-
 /// <summary>HTTP response whose body is a UTF-8 text stream.</summary>
 public sealed class TextStreamResponse
 {
@@ -73,44 +48,6 @@ public static class TextStreams
         ReadableStream<Vercel.AI.TextStreamPart> stream
     )
     {
-        return ToTextStream(stream, static (transformer, part, output) =>
-            transformer.Transform(part, output)
-        );
-    }
-
-    /// <summary>
-    /// Yields the <c>text-delta</c> text of <paramref name="stream"/>, such as <c>StreamTextResult.Stream()</c>, as
-    /// the <c>ReadableStream</c> overload does. Maps to <c>toTextStream</c>.
-    /// </summary>
-    public static ReadableStream<string> ToTextStream(
-        IAsyncEnumerable<Vercel.AI.TextStreamPart> stream
-    )
-    {
-        // An AsyncIterableStream is read through its stream, so a cancel reason reaches it.
-        return ToTextStream(
-            stream is AsyncIterableStream<Vercel.AI.TextStreamPart> iterable
-                ? iterable.Stream
-                : ReadableStream<Vercel.AI.TextStreamPart>.From(stream)
-        );
-    }
-
-    /// <summary>
-    /// Yields the <c>text-delta</c> text of <paramref name="stream"/>, as
-    /// the overloads for the parts of <c>streamText</c> do, for parts that a caller builds as
-    /// <see cref="TextStreamPart"/>.
-    /// </summary>
-    public static ReadableStream<string> ToTextStream(ReadableStream<TextStreamPart> stream)
-    {
-        return ToTextStream(stream, static (transformer, part, output) =>
-            transformer.Transform(part.Type, part.Id, part.Text, output)
-        );
-    }
-
-    private static ReadableStream<string> ToTextStream<TPart>(
-        ReadableStream<TPart> stream,
-        Action<ToTextStreamTransformer, TPart, List<string>> transform
-    )
-    {
         var reader = stream.GetReader();
         var transformer = new ToTextStreamTransformer();
         return new ReadableStream<string>(
@@ -132,7 +69,7 @@ public static class TextStreams
                     }
                     else if (read.HasValue)
                     {
-                        transform(transformer, read.Value, chunks);
+                        transformer.Transform(read.Value, chunks);
                     }
 
                     foreach (var chunk in chunks)
@@ -153,6 +90,22 @@ public static class TextStreams
                 }
             },
             cancel: reason => reader.CancelAsync(reason)
+        );
+    }
+
+    /// <summary>
+    /// Yields the <c>text-delta</c> text of <paramref name="stream"/>, such as <c>StreamTextResult.Stream()</c>, as
+    /// the <c>ReadableStream</c> overload does. Maps to <c>toTextStream</c>.
+    /// </summary>
+    public static ReadableStream<string> ToTextStream(
+        IAsyncEnumerable<Vercel.AI.TextStreamPart> stream
+    )
+    {
+        // An AsyncIterableStream is read through its stream, so a cancel reason reaches it.
+        return ToTextStream(
+            stream is AsyncIterableStream<Vercel.AI.TextStreamPart> iterable
+                ? iterable.Stream
+                : ReadableStream<Vercel.AI.TextStreamPart>.From(stream)
         );
     }
 
@@ -225,7 +178,7 @@ public static class TextStreams
 }
 
 // The transform of upstream's toTextStream. It is a class of its own because TextStreams.ToTextStream and
-// StreamTextResult.TextStream read different part types and share it.
+// StreamTextResult.TextStream() share it.
 internal sealed class ToTextStreamTransformer
 {
     private readonly Dictionary<string, TextDigest> _emittedDigests = new(StringComparer.Ordinal);
@@ -246,7 +199,7 @@ internal sealed class ToTextStreamTransformer
         Transform(part.Type, id, text, output);
     }
 
-    public void Transform(string type, string? id, string? text, List<string> output)
+    private void Transform(string type, string? id, string? text, List<string> output)
     {
         id ??= string.Empty;
         text ??= string.Empty;
