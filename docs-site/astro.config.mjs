@@ -43,7 +43,7 @@ export default defineConfig({
                 { icon: "github", label: "GitHub", href: "https://github.com/hardkoded/vercel-ai-sdk-dotnet" },
             ],
             editLink: {
-                baseUrl: "https://github.com/hardkoded/vercel-ai-sdk-dotnet/edit/main/docs-site/src/content/docs/",
+                baseUrl: "https://github.com/hardkoded/vercel-ai-sdk-dotnet/edit/main/docs-site/",
             },
             credits: false,
             components: {
