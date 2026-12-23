@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -489,7 +490,7 @@ internal static partial class OpenAIResponsesApi
     private static object ReadAttribute(JsonElement value) =>
         value.ValueKind switch
         {
-            JsonValueKind.String => Text(value),
+            JsonValueKind.String => value.GetStringValue(),
             JsonValueKind.Number => value.GetDouble(),
             JsonValueKind.True => true,
             _ => false,
@@ -508,7 +509,10 @@ internal static partial class OpenAIResponsesApi
                 action.Str("working_directory"),
                 action.Obj("env") is { } env
                     ? env.EnumerateObject()
-                        .ToDictionary(property => property.Name, property => Text(property.Value))
+                        .ToDictionary(
+                            property => property.Name,
+                            property => property.Value.GetStringValue()
+                        )
                     : null
             )
         );
@@ -648,7 +652,11 @@ internal static partial class OpenAIResponsesApi
             { ValueKind: JsonValueKind.Object } value => new ErrorObject(
                 value.Str("type"),
                 value.Opt("code") is { } code
-                    ? (code.ValueKind == JsonValueKind.String ? Text(code) : code.GetRawText())
+                    ? (
+                        code.ValueKind == JsonValueKind.String
+                            ? code.GetStringValue()
+                            : code.GetRawText()
+                    )
                     : null,
                 value.Str("message")
             ),
@@ -905,7 +913,7 @@ internal static partial class OpenAIResponsesApi
     }
 
     private static IReadOnlyList<string> ReadStrings(JsonElement array) =>
-        [.. array.EnumerateArray().Select(Text)];
+        [.. array.EnumerateArray().Select(JsonStrings.GetStringValue)];
 
     private static IReadOnlyList<string>? ReadOptionalStrings(JsonElement? array) =>
         array is { ValueKind: JsonValueKind.Array } list ? ReadStrings(list) : null;
@@ -928,71 +936,12 @@ internal static partial class OpenAIResponsesApi
         element.Opt(name) is { ValueKind: JsonValueKind.Array } value ? value : null;
 
     private static string? Str(this JsonElement element, string name) =>
-        element.Opt(name) is { ValueKind: JsonValueKind.String } value ? Text(value) : null;
+        element.Opt(name) is { ValueKind: JsonValueKind.String } value
+            ? value.GetStringValue()
+            : null;
 
-    private static string Req(this JsonElement element, string name) => Text(element.Prop(name));
-
-    /// <summary>
-    /// The string value. A JavaScript string can hold a lone surrogate (<c>"\ud83d"</c>) and the API relays it, but <see cref="JsonElement.GetString"/> throws for it.
-    /// This reads those escapes one by one, so the value survives untouched.
-    /// </summary>
-    private static string Text(JsonElement value)
-    {
-        try
-        {
-            return value.GetString()!;
-        }
-        catch (InvalidOperationException)
-        {
-            var raw = value.GetRawText();
-            var text = new System.Text.StringBuilder(raw.Length);
-            for (var i = 1; i < raw.Length - 1; i++)
-            {
-                var c = raw[i];
-                if (c != '\\')
-                {
-                    text.Append(c);
-                    continue;
-                }
-
-                c = raw[++i];
-                switch (c)
-                {
-                    case 'u':
-                        text.Append(
-                            (char)
-                                int.Parse(
-                                    raw.Substring(i + 1, Math.Min(4, raw.Length - i - 2)),
-                                    NumberStyles.HexNumber,
-                                    CultureInfo.InvariantCulture
-                                )
-                        );
-                        i += 4;
-                        break;
-                    case 'b':
-                        text.Append('\b');
-                        break;
-                    case 'f':
-                        text.Append('\f');
-                        break;
-                    case 'n':
-                        text.Append('\n');
-                        break;
-                    case 'r':
-                        text.Append('\r');
-                        break;
-                    case 't':
-                        text.Append('\t');
-                        break;
-                    default:
-                        text.Append(c);
-                        break;
-                }
-            }
-
-            return text.ToString();
-        }
-    }
+    private static string Req(this JsonElement element, string name) =>
+        element.Prop(name).GetStringValue();
 
     private static double? Num(this JsonElement element, string name) =>
         element.Opt(name) is { ValueKind: JsonValueKind.Number } value ? value.GetDouble() : null;

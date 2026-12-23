@@ -694,16 +694,16 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                         var frame = new JsonObject
                         {
                             ["type"] = SpeechStreamEnvelope.SpeechStreamTextDeltaFrameType,
-                            ["delta"] = delta,
+                            ["delta"] = JsonStrings.Node(delta),
                         };
                         if (value.Voice is { } voice)
                         {
-                            frame["voice"] = voice;
+                            frame["voice"] = JsonStrings.Node(voice);
                         }
 
                         if (first && value.ProviderOptionsElement is { } options)
                         {
-                            frame["providerOptions"] = JsonNode.Parse(options.GetRawText());
+                            frame["providerOptions"] = options.ToNode();
                         }
 
                         first = false;
@@ -801,9 +801,8 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
         {
             try
             {
-                using var document = JsonDocument.Parse(text);
-                return document.RootElement.TryGetProperty("error", out var error)
-                    ? error.Clone()
+                return SecureJson.ParseEnvelope(text).TryGetProperty("error", out var error)
+                    ? error
                     : null;
             }
             catch (JsonException)

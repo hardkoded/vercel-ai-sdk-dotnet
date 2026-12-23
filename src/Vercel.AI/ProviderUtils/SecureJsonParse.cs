@@ -52,7 +52,7 @@ public static class SecureJson
         try
         {
             var value = Parse(text);
-            Decode(value);
+            Decode(value, values: true);
             return value;
         }
         catch (InvalidOperationException error)
@@ -61,17 +61,41 @@ public static class SecureJson
         }
     }
 
-    private static void Decode(JsonElement value)
+    /// <summary>
+    /// <see cref="Parse"/> for the stream envelopes. Keeps a lone surrogate in a string value, as <c>JSON.parse</c> does:
+    /// read the strings with <see cref="JsonStrings.GetStringValue"/> and write them with <see cref="JsonStrings"/>.
+    /// Rejects one in a property name, which <see cref="System.Text.Json"/> cannot look up.
+    /// </summary>
+    internal static JsonElement ParseEnvelope(string text)
+    {
+        if (text is null)
+        {
+            throw new ArgumentNullException(nameof(text));
+        }
+
+        try
+        {
+            var value = Parse(JsonStrings.EscapeLoneSurrogates(text));
+            Decode(value, values: false);
+            return value;
+        }
+        catch (InvalidOperationException error)
+        {
+            throw new JsonException(error.Message, error);
+        }
+    }
+
+    private static void Decode(JsonElement value, bool values)
     {
         switch (value.ValueKind)
         {
-            case JsonValueKind.String:
+            case JsonValueKind.String when values:
                 _ = value.GetString();
                 break;
             case JsonValueKind.Array:
                 foreach (var item in value.EnumerateArray())
                 {
-                    Decode(item);
+                    Decode(item, values);
                 }
 
                 break;
@@ -79,7 +103,7 @@ public static class SecureJson
                 foreach (var property in value.EnumerateObject())
                 {
                     _ = property.Name;
-                    Decode(property.Value);
+                    Decode(property.Value, values);
                 }
 
                 break;

@@ -133,7 +133,7 @@ The port does these as upstream does, although they look wrong. Change one only 
 
 ## Lone surrogates in JSON
 
-Upstream keeps a lone UTF-16 surrogate escape (`"\ud800"`) in a JSON string, and `SecureJson.Parse` accepts it too. `System.Text.Json` cannot decode or write such a string. So the speech and transcription stream envelopes treat a frame that holds one as malformed, and `WebMcpTransport` reports a tool result that holds one as invalid, where upstream accepts both. See [#2959](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/2959).
+Upstream keeps a lone UTF-16 surrogate escape (`"\ud800"`) in a JSON string, and `SecureJson.Parse` accepts it too. `System.Text.Json` cannot decode or write such a string, so the port needs its own read and write for it. The speech and transcription stream envelopes and the Gateway streaming speech and transcription models keep it in string values, as upstream does. They still reject one in a property name. Elsewhere it is not kept: `WebMcpTransport` reports a tool result that holds one as invalid, most response readers throw, and most request writers write U+FFFD or throw. See [#3000](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/3000).
 
 `SecureJson.Parse` also checks a member that a later member with the same name overrides. `JSON.parse` drops such a member upstream, but a `JsonElement` keeps it in its raw text, so the port rejects the input. See [#2965](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/2965).
 

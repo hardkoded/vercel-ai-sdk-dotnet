@@ -46,7 +46,7 @@ public sealed class TranscriptionStreamStartFrame
     /// <summary>Serializes the frame. Optional keys are omitted when null.</summary>
     public string ToJson()
     {
-        var format = new JsonObject { ["type"] = InputAudioFormat.Type };
+        var format = new JsonObject { ["type"] = JsonStrings.Node(InputAudioFormat.Type) };
         if (InputAudioFormat.Rate is { } rate)
         {
             format["rate"] = rate;
@@ -55,7 +55,7 @@ public sealed class TranscriptionStreamStartFrame
         var frame = new JsonObject { ["type"] = Type, ["inputAudioFormat"] = format };
         if (ProviderOptionsElement is { } options)
         {
-            frame["providerOptions"] = JsonNode.Parse(options.GetRawText());
+            frame["providerOptions"] = options.ToNode();
         }
 
         if (IncludeRawChunks is { } include)
@@ -124,7 +124,7 @@ public static class TranscriptionStreamEnvelope
         JsonElement frame;
         try
         {
-            frame = SecureJson.ParseDecodable(text);
+            frame = SecureJson.ParseEnvelope(text);
         }
         catch (JsonException)
         {
@@ -147,7 +147,7 @@ public static class TranscriptionStreamEnvelope
             );
         }
 
-        switch (type.GetString())
+        switch (type.GetStringValue())
         {
             case TranscriptionStreamStartFrameType:
                 if (
@@ -208,7 +208,7 @@ public static class TranscriptionStreamEnvelope
                 return new TranscriptionStreamClientFrame(
                     "start",
                     new TranscriptionStreamStartFrame(
-                        new AudioFormat(formatType.GetString()!, rate),
+                        new AudioFormat(formatType.GetStringValue(), rate),
                         OperationJson.ToDictionary(providerOptions),
                         includeRawChunks
                     )
@@ -239,11 +239,11 @@ public static class TranscriptionStreamEnvelope
                 break;
             case "transcript-delta":
                 SetIf(frame, "id", part.Id);
-                frame["delta"] = part.Delta;
+                frame["delta"] = JsonStrings.Node(part.Delta);
                 SetMetadata(frame, part);
                 break;
             case "transcript-partial":
-                frame["text"] = part.Text;
+                frame["text"] = JsonStrings.Node(part.Text);
                 SetIf(frame, "id", part.Id);
                 SetIf(frame, "startSecond", part.StartSecond);
                 SetIf(frame, "durationInSeconds", part.DurationInSeconds);
@@ -251,7 +251,7 @@ public static class TranscriptionStreamEnvelope
                 SetMetadata(frame, part);
                 break;
             case "transcript-final":
-                frame["text"] = part.Text;
+                frame["text"] = JsonStrings.Node(part.Text);
                 SetIf(frame, "id", part.Id);
                 SetIf(frame, "startSecond", part.StartSecond);
                 SetIf(frame, "endSecond", part.EndSecond);
@@ -259,14 +259,14 @@ public static class TranscriptionStreamEnvelope
                 SetMetadata(frame, part);
                 break;
             case "finish":
-                frame["text"] = part.Text;
+                frame["text"] = JsonStrings.Node(part.Text);
                 frame["segments"] = new JsonArray(
                     (part.Segments ?? Array.Empty<TranscriptSegment>())
                         .Select(segment =>
                             (JsonNode)
                                 new JsonObject
                                 {
-                                    ["text"] = segment.Text,
+                                    ["text"] = JsonStrings.Node(segment.Text),
                                     ["startSecond"] = segment.StartSecond,
                                     ["endSecond"] = segment.EndSecond,
                                 }
@@ -277,7 +277,7 @@ public static class TranscriptionStreamEnvelope
                 SetIf(frame, "durationInSeconds", part.DurationInSeconds);
                 if (part.UsageValue is { ValueKind: JsonValueKind.Object } rawUsage)
                 {
-                    frame["usage"] = JsonNode.Parse(rawUsage.GetRawText());
+                    frame["usage"] = rawUsage.ToNode();
                 }
                 else if (part.Usage is { } usage)
                 {
@@ -307,7 +307,7 @@ public static class TranscriptionStreamEnvelope
                     var headersNode = new JsonObject();
                     foreach (var pair in headers)
                     {
-                        headersNode[pair.Key] = pair.Value;
+                        headersNode[pair.Key] = JsonStrings.Node(pair.Value);
                     }
 
                     frame["headers"] = headersNode;
@@ -315,12 +315,12 @@ public static class TranscriptionStreamEnvelope
 
                 break;
             case "raw":
-                frame["rawValue"] = part.Raw is { } raw ? JsonNode.Parse(raw.GetRawText()) : null;
+                frame["rawValue"] = part.Raw is { } raw ? raw.ToNode() : null;
                 break;
             case "error":
                 if (part.ErrorValue is { } error)
                 {
-                    frame["error"] = JsonNode.Parse(error.GetRawText());
+                    frame["error"] = error.ToNode();
                 }
                 else
                 {
@@ -331,7 +331,7 @@ public static class TranscriptionStreamEnvelope
                             part.Error is null || part.Error.GetType() == typeof(Exception)
                                 ? "Error"
                                 : part.Error.GetType().Name,
-                        ["message"] = part.Error?.Message ?? string.Empty,
+                        ["message"] = JsonStrings.Node(part.Error?.Message ?? string.Empty),
                     };
                 }
 
@@ -355,7 +355,7 @@ public static class TranscriptionStreamEnvelope
         JsonElement part;
         try
         {
-            part = SecureJson.ParseDecodable(text);
+            part = SecureJson.ParseEnvelope(text);
         }
         catch (JsonException)
         {
@@ -371,7 +371,7 @@ public static class TranscriptionStreamEnvelope
             return null;
         }
 
-        var type = typeValue.GetString()!;
+        var type = typeValue.GetStringValue();
         switch (type)
         {
             case "stream-start":
@@ -567,7 +567,7 @@ public static class TranscriptionStreamEnvelope
                     {
                         map[header.Name] =
                             header.Value.ValueKind == JsonValueKind.String
-                                ? header.Value.GetString()!
+                                ? header.Value.GetStringValue()
                                 : header.Value.GetRawText();
                     }
 
@@ -583,7 +583,7 @@ public static class TranscriptionStreamEnvelope
                     if (
                         timestamp.ValueKind != JsonValueKind.String
                         || !DateTimeOffset.TryParse(
-                            timestamp.GetString(),
+                            timestamp.GetStringValue(),
                             CultureInfo.InvariantCulture,
                             DateTimeStyles.AssumeUniversal,
                             out var revived
@@ -630,7 +630,9 @@ public static class TranscriptionStreamEnvelope
             return message;
         }
 
-        return error.ValueKind == JsonValueKind.String ? error.GetString()! : error.GetRawText();
+        return error.ValueKind == JsonValueKind.String
+            ? error.GetStringValue()
+            : error.GetRawText();
     }
 
     private static ModelStreamPart WithMetadata(ModelStreamPart result, JsonElement part)
@@ -651,7 +653,7 @@ public static class TranscriptionStreamEnvelope
         return
             value.TryGetProperty(name, out var property)
             && property.ValueKind == JsonValueKind.String
-            ? property.GetString()
+            ? property.GetStringValue()
             : null;
     }
 
@@ -690,7 +692,7 @@ public static class TranscriptionStreamEnvelope
 
     private static JsonNode WarningToJson(OperationWarning warning)
     {
-        var node = new JsonObject { ["type"] = warning.Type };
+        var node = new JsonObject { ["type"] = JsonStrings.Node(warning.Type) };
         SetIf(node, "message", warning.Message);
         SetIf(node, "feature", warning.Feature);
         SetIf(node, "details", warning.Details);
@@ -702,7 +704,7 @@ public static class TranscriptionStreamEnvelope
     {
         if (part.ProviderMetadata is { } metadata)
         {
-            frame["providerMetadata"] = JsonNode.Parse(metadata.GetRawText());
+            frame["providerMetadata"] = metadata.ToNode();
         }
     }
 
@@ -710,7 +712,7 @@ public static class TranscriptionStreamEnvelope
     {
         if (value is not null)
         {
-            frame[name] = value;
+            frame[name] = JsonStrings.Node(value);
         }
     }
 

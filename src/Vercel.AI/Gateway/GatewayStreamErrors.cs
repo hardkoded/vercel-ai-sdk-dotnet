@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Gateway;
@@ -57,15 +58,15 @@ internal static class GatewayStreamErrors
             && message.ValueKind == JsonValueKind.String
             && payload.TryGetProperty("type", out var type)
             && type.ValueKind == JsonValueKind.String
-            && ServerErrorStatusCodes.TryGetValue(type.GetString()!, out var statusCode)
+            && ServerErrorStatusCodes.TryGetValue(type.GetStringValue(), out var statusCode)
         )
         {
             var response = new JsonObject
             {
                 ["error"] = new JsonObject
                 {
-                    ["message"] = message.GetString(),
-                    ["type"] = type.GetString(),
+                    ["message"] = JsonStrings.Node(message.GetStringValue()),
+                    ["type"] = type.GetStringValue(),
                 },
             };
             return GatewayErrors.Create(
@@ -107,15 +108,15 @@ internal static class GatewayStreamErrors
             && message.ValueKind == JsonValueKind.String
         )
         {
-            return message.GetString()!;
+            return message.GetStringValue();
         }
 
         // JSON-stringifies object payloads (a plain ToString would not show the payload).
         return payload.ValueKind switch
         {
-            JsonValueKind.String => payload.GetString()!,
+            JsonValueKind.String => payload.GetStringValue(),
             JsonValueKind.Null or JsonValueKind.Undefined => "unknown error",
-            _ => JsonSerializer.Serialize(payload),
+            _ => payload.ToNode()!.ToJsonString(),
         };
     }
 }

@@ -39,10 +39,7 @@ internal static class RedactGatewayRequestCredentials
     /// <summary>The telemetry view of a Gateway request body. Maps to the redactor of <c>withGatewayRequestTelemetryRedaction</c>.</summary>
     internal static JsonElement RedactBody(JsonElement body)
     {
-        if (
-            body.ValueKind != JsonValueKind.Object
-            || JsonNode.Parse(body.GetRawText()) is not JsonObject copy
-        )
+        if (body.ValueKind != JsonValueKind.Object || body.ToNode() is not JsonObject copy)
         {
             return body;
         }
