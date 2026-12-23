@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.ComponentModel;
 using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Anthropic;
@@ -33,10 +34,11 @@ var agent = new Agent(
             Tool.Function(
                 "readReport",
                 "Read a verbose service incident report by number (1, 2, 3).",
-                """{ "type": "object", "properties": { "reportId": { "type": "integer", "minimum": 1, "maximum": 3 } }, "required": ["reportId"] }""",
-                (arguments, cancellationToken) =>
+                (ReportInput input, CancellationToken cancellationToken) =>
                 {
-                    var reportId = arguments.GetProperty("reportId").GetInt32();
+                    var reportId = input.ReportId;
+                    ArgumentOutOfRangeException.ThrowIfLessThan(reportId, 1);
+                    ArgumentOutOfRangeException.ThrowIfGreaterThan(reportId, 3);
                     var padding = string.Concat(
                         Enumerable.Repeat(
                             $"log_entry_{reportId}: latency_ms=420 status=503 region=iad1\n",
@@ -187,3 +189,5 @@ static void Print(string label, object? value) =>
             + " "
             + JsonSerializer.Serialize(value, new JsonSerializerOptions { WriteIndented = true })
     );
+
+sealed record ReportInput([Description("Report number, from 1 to 3.")] int ReportId);

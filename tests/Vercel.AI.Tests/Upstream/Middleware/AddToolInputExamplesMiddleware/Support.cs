@@ -19,7 +19,7 @@ internal static class Support
 
     public static JsonElement Json(string json) => JsonDocument.Parse(json).RootElement.Clone();
 
-    public static ToolInputExample Example(string json) => new(Json(json));
+    public static ToolInputExample Example(string json) => ToolInputExample.Create(Json(json));
 
     public static LanguageModelTool Tool(
         string name,

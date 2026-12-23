@@ -75,11 +75,9 @@ Console.WriteLine(model?.Provider);
 Claude can keep working while a client tool is still running. Declare the wait tool with `AnthropicTools.Wait20261101(maxWaitSeconds)`, and answer an unfinished call with a result whose status is `Running`. Send the final output later as another result with the same tool call id. `maxWaitSeconds` is optional, from 1 to 86400.
 
 ```cs
-var runTests = new Tool(
+var runTests = Tool.Function<RunTestsInput>(
     "run_tests",
-    "Run the tests of a package",
-    JsonDocument.Parse("""{"type":"object","properties":{"package":{"type":"string"}}}""").RootElement,
-    execute: null
+    "Run the tests of a package"
 );
 
 var result = await Ai.GenerateTextAsync(
@@ -92,7 +90,7 @@ var result = await Ai.GenerateTextAsync(
             new UserModelMessage("Run the api tests. Reply with the failed test name."),
             new AssistantModelMessage([
                 new AssistantToolCallPart(
-                    new GeneratedToolCall("toolu_01", "run_tests", """{"package":"api"}""")
+                    GeneratedToolCall.Create("toolu_01", "run_tests", new RunTestsInput("api"))
                 ),
             ]),
             new ToolModelMessage("toolu_01", "run_tests", "Tests running.", false, "text")
@@ -105,6 +103,8 @@ var result = await Ai.GenerateTextAsync(
         ],
     }
 );
+
+record RunTestsInput(string Package);
 ```
 
 `AnthropicToolResultStatus` has `Running`, `Completed` and `Failed`. A result with an error output and any status is sent as `failed`.
@@ -120,19 +120,16 @@ The example above is for a loop you write yourself.
 `GenerateTextAsync`, `StreamTextAsync`, `Agent.GenerateAsync` and `Agent.Stream` run a client tool in the background when the tool sets `Async` in its Anthropic provider options and the wait tool is in `Tools`. Claude can take more steps while the tool runs.
 
 ```cs
-var runTests = new Tool(
+var runTests = Tool.Function(
     "run_tests",
     "Run the tests of a package",
-    JsonDocument.Parse("""{"type":"object","properties":{"package":{"type":"string"}}}""").RootElement,
-    execute: async (input, cancellationToken) =>
+    async (RunTestsInput input, CancellationToken cancellationToken) =>
     {
         await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
-        return "\"227 passed, 1 failed (test_login)\"";
+        return "227 passed, 1 failed (test_login)";
     }
-)
-{
-    ProviderOptions = new AnthropicToolOptions { Async = true },
-};
+);
+runTests.ProviderOptions = new AnthropicToolOptions { Async = true };
 
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -143,6 +140,8 @@ var result = await Ai.GenerateTextAsync(
         StopWhen = StopWhen.IsStepCount(8),
     }
 );
+
+record RunTestsInput(string Package);
 ```
 
 - While a call runs, the model receives a result with the status `Running`. The final result arrives in a later step under the same tool call id, when the model calls `wait` or ends its turn.

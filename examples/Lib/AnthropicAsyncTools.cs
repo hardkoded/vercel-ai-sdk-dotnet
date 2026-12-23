@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Anthropic;
 
@@ -21,13 +20,11 @@ public static class AnthropicAsyncTools
         var runTests = Tool.Function(
             "run_tests",
             "Run a package test suite. A run takes minutes.",
-            """{"type":"object","properties":{"package":{"type":"string"}},"required":["package"]}""",
-            async (arguments, cancellationToken) =>
+            async (RunTestsInput input, CancellationToken cancellationToken) =>
             {
                 // Simulate a slow, cancellable test run.
                 await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
-                var name = arguments.GetProperty("package").GetString();
-                return JsonSerializer.Serialize($"{name}: 227 passed, 1 failed (test_login)");
+                return $"{input.Package}: 227 passed, 1 failed (test_login)";
             }
         );
         runTests.ProviderOptions = new AnthropicToolOptions { Async = true };
@@ -35,10 +32,13 @@ public static class AnthropicAsyncTools
         var listPackages = Tool.Function(
             "list_packages",
             "List the packages in the repository.",
-            """{"type":"object","properties":{}}""",
-            (_, _) => Task.FromResult("""["api","web"]""")
+            (NoInput _, CancellationToken _) => Task.FromResult(new[] { "api", "web" })
         );
 
         return [runTests, listPackages, AnthropicTools.Wait20261101(maxWaitSeconds: 600)];
     }
+
+    private sealed record RunTestsInput(string Package);
+
+    private sealed record NoInput;
 }

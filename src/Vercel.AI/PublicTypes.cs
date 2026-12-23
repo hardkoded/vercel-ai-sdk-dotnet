@@ -20,12 +20,23 @@ public sealed class ToolInputExample
         Input = input;
     }
 
+    /// <summary>Creates an example from a typed input.</summary>
+    /// <param name="input">The example input, which serializes to a JSON object.</param>
+    /// <param name="serializerOptions">Options that serialize the input. Defaults to <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.</param>
+    public static ToolInputExample Create<TInput>(
+        TInput input,
+        JsonSerializerOptions? serializerOptions = null
+    )
+    {
+        return new ToolInputExample(ProviderUtils.TypedJson.ToElement(input, serializerOptions));
+    }
+
     /// <summary>The example input, a JSON object.</summary>
     public JsonElement Input { get; }
 }
 
 /// <summary>A tool the model can call. Maps to <c>tool()</c>.</summary>
-public sealed class Tool
+public sealed partial class Tool
 {
     /// <summary>Creates a function tool.</summary>
     public Tool(
@@ -373,6 +384,14 @@ public sealed class ExecutedTool
 
     /// <summary>JSON output.</summary>
     public string OutputJson { get; }
+
+    /// <summary>Deserializes <see cref="OutputJson"/>. A <see cref="string"/> also reads an output that is plain text, such as an error.</summary>
+    /// <param name="serializerOptions">Options that deserialize the output. Defaults to <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.</param>
+    /// <exception cref="JsonException">The output is not JSON or does not match <typeparamref name="TResult"/>.</exception>
+    public TResult? GetOutput<TResult>(JsonSerializerOptions? serializerOptions = null)
+    {
+        return ProviderUtils.TypedJson.DeserializeOutput<TResult>(OutputJson, serializerOptions);
+    }
 
     /// <summary>Whether execution failed or was denied.</summary>
     public bool IsError { get; }
@@ -817,6 +836,57 @@ public abstract class OutputSpec
     {
         using var document = JsonDocument.Parse(jsonSchema);
         return new ObjectOutput(document.RootElement.Clone(), name, description, transform);
+    }
+
+    /// <summary>
+    /// JSON object output whose schema comes from <typeparamref name="TOutput"/>, with <see cref="ProviderUtils.JsonSchemas.FromType{T}"/>,
+    /// deserialized to <typeparamref name="TOutput"/>. Maps to <c>Output.object</c>.
+    /// </summary>
+    /// <param name="serializerOptions">Options that shape the schema and deserialize the output. Defaults to <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.</param>
+    /// <param name="name">Name of the output, sent to the model.</param>
+    /// <param name="description">Description of the output, sent to the model.</param>
+    public static OutputSpec<TOutput> Object<TOutput>(
+        JsonSerializerOptions? serializerOptions = null,
+        string? name = null,
+        string? description = null
+    )
+    {
+        var schema = ProviderUtils.JsonSchemas.FromType<TOutput>(serializerOptions);
+        return new TypedOutput<TOutput>(
+            Object(schema, name, description),
+            serializerOptions ?? ProviderUtils.JsonSchemas.TypeOptions
+        );
+    }
+
+    /// <summary>
+    /// Array output whose element schema comes from <typeparamref name="TElement"/>, with <see cref="ProviderUtils.JsonSchemas.FromType{T}"/>,
+    /// deserialized to <typeparamref name="TElement"/>. Maps to <c>Output.array</c>.
+    /// </summary>
+    /// <param name="serializerOptions">Options that shape the schema and deserialize the elements. Defaults to <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.</param>
+    /// <param name="minItems">Smallest number of elements.</param>
+    /// <param name="maxItems">Largest number of elements.</param>
+    /// <param name="name">Name of the output, sent to the model.</param>
+    /// <param name="description">Description of the output, sent to the model.</param>
+    /// <exception cref="InvalidArgumentError"><paramref name="minItems"/> or <paramref name="maxItems"/> is negative, or <paramref name="minItems"/> is greater than <paramref name="maxItems"/>.</exception>
+    public static OutputSpec<IReadOnlyList<TElement>> Array<TElement>(
+        JsonSerializerOptions? serializerOptions = null,
+        int? minItems = null,
+        int? maxItems = null,
+        string? name = null,
+        string? description = null
+    )
+    {
+        var schema = ProviderUtils.JsonSchemas.FromType<TElement>(serializerOptions);
+        if (schema.ValueKind == JsonValueKind.True)
+        {
+            // The schema of any value, which the array wrapper needs as an object.
+            schema = JsonSerializer.SerializeToElement(new JsonObject());
+        }
+
+        return new TypedOutput<IReadOnlyList<TElement>>(
+            Array(schema, minItems, maxItems, name, description),
+            serializerOptions ?? ProviderUtils.JsonSchemas.TypeOptions
+        );
     }
 
     /// <summary>
@@ -1422,18 +1492,26 @@ public abstract class OutputSpec<TOutput> : OutputSpec
 
     internal OutputSpec() { }
 
+    internal virtual JsonSerializerOptions SerializerOptions => s_options;
+
     // Maps to the typed result of parseCompleteOutput. A mismatch throws JsonException.
     internal TOutput? Deserialize(JsonElement output)
     {
         return output.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined
             ? default
-            : output.Deserialize<TOutput>(s_options);
+            : output.Deserialize<TOutput>(SerializerOptions);
     }
 }
 
 // Gives a built-in output specification an output type. Every behavior is the one of the inner specification.
-internal sealed class TypedOutput<TOutput>(OutputSpec inner) : OutputSpec<TOutput>
+internal sealed class TypedOutput<TOutput>(
+    OutputSpec inner,
+    JsonSerializerOptions? serializerOptions = null
+) : OutputSpec<TOutput>
 {
+    internal override JsonSerializerOptions SerializerOptions =>
+        serializerOptions ?? base.SerializerOptions;
+
     internal override JsonElement? Schema => inner.Schema;
 
     internal override string? SchemaName => inner.SchemaName;

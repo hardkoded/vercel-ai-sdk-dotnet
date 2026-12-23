@@ -85,13 +85,14 @@ public sealed class ResultToolCallsTests
                 new GenerateTextOptions
                 {
                     Model = model,
-                    Tools = new[] { Tool.Function("tool1", null, ValueSchema, (input, _) =>
+                    Tools = new[]
+                    {
+                        Tool.Function("tool1", null, (ValueInput input, CancellationToken _) =>
                         {
-                            Assert.Equal("{\"value\":\"raw\"}", Compact(input));
-                            return Task.FromResult(
-                                "\"result:" + input.GetProperty("value").GetString() + "\""
-                            );
-                        }) },
+                            Assert.Equal(new ValueInput("raw"), input);
+                            return Task.FromResult($"result:{input.Value}");
+                        }),
+                    },
                     RefineToolInput = new Dictionary<
                         string,
                         Func<JsonElement, CancellationToken, Task<JsonElement>>
@@ -128,6 +129,8 @@ public sealed class ResultToolCallsTests
             Compact(toolExecutionStartEvents[0].ToolCall.ArgumentsJson)
         );
     }
+
+    private sealed record ValueInput(string Value);
 
     internal static AiClient Client() =>
         new(GatewayProvider.Create(new GatewayOptions { ApiKey = "test" }));

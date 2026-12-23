@@ -2,7 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
+using System.Text.Json.Serialization;
 using Vercel.AI.Gateway;
 using Vercel.AI.Provider;
 using Vercel.AI.Testing;
@@ -65,32 +65,26 @@ public sealed class SingleToolWithPreliminaryResultsTests
         );
     }
 
-    internal static Tool CityAttractions()
-    {
-        var tool = Tool.Function(
-            "cityAttractions",
-            null,
-            "{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]}",
-            null
-        );
-        tool.ExecuteStream = (input, _) => Stream(input.GetProperty("city").GetString()!);
-        return tool;
-    }
+    internal static Tool CityAttractions() =>
+        Tool.Function<CityInput, CityWeather>("cityAttractions", null, Stream);
 
-    private static async IAsyncEnumerable<string> Stream(string city)
+    internal sealed record CityInput(string City);
+
+    internal sealed record CityWeather(
+        string Status,
+        string Text,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+            int? Temperature = null
+    );
+
+    private static async IAsyncEnumerable<CityWeather> Stream(
+        CityInput input,
+        ToolExecutionOptions options
+    )
     {
         await Task.Yield();
-        yield return JsonSerializer.Serialize(
-            new { status = "loading", text = $"Getting weather for {city}" }
-        );
-        yield return JsonSerializer.Serialize(
-            new
-            {
-                status = "success",
-                text = $"The weather in {city} is 72°F",
-                temperature = 72,
-            }
-        );
+        yield return new CityWeather("loading", $"Getting weather for {input.City}");
+        yield return new CityWeather("success", $"The weather in {input.City} is 72°F", 72);
     }
 
     private static Task<GenerateTextResult<string>> Run()
@@ -105,10 +99,10 @@ public sealed class SingleToolWithPreliminaryResultsTests
                     OnGenerate = _ => new LanguageModelGenerateResult(
                         new GeneratedContent[]
                         {
-                            new GeneratedToolCall(
+                            GeneratedToolCall.Create(
                                 "call-1",
                                 "cityAttractions",
-                                "{ \"city\": \"San Francisco\" }"
+                                new CityInput("San Francisco")
                             ),
                         },
                         FinishReason.ToolCalls,

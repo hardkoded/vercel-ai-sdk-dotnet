@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Gateway;
 
@@ -18,12 +17,8 @@ var client = new AiClient(GatewayProvider.Create());
 var weather = Tool.Function(
     "weather",
     "Returns a short forecast.",
-    """{ "type": "object", "properties": { "city": { "type": "string" } }, "required": ["city"] }""",
-    (arguments, cancellationToken) =>
-    {
-        var city = arguments.GetProperty("city").GetString();
-        return Task.FromResult(JsonSerializer.Serialize(new { city, forecast = "sunny" }));
-    }
+    (CityInput input, CancellationToken cancellationToken) =>
+        Task.FromResult(new { city = input.City, forecast = "sunny" })
 );
 
 var result = await client.GenerateTextAsync(
@@ -38,3 +33,5 @@ var result = await client.GenerateTextAsync(
 #endregion
 
 Console.WriteLine(result.Text);
+
+sealed record CityInput(string City);

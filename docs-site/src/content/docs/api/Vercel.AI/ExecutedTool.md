@@ -23,7 +23,7 @@ The result of executing a tool.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L354)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L368)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a tool result.
 | `outputJson` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `isError` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L357)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L371)
 
 ## Properties
 
@@ -68,7 +68,7 @@ True when the tool is dynamic: a dynamic tool, a provider-executed dynamic call,
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L390)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L412)
 
 <a id="Vercel_AI_ExecutedTool_Error_"></a>
 <a id="Vercel_AI_ExecutedTool_Error"></a>
@@ -85,7 +85,7 @@ The exception the tool threw, when [IsError](#Vercel_AI_ExecutedTool_IsError) is
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L378)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L400)
 
 <a id="Vercel_AI_ExecutedTool_InputJson_"></a>
 <a id="Vercel_AI_ExecutedTool_InputJson"></a>
@@ -102,7 +102,7 @@ The JSON input of the tool call this result answers, after any repair and refine
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L387)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L409)
 
 <a id="Vercel_AI_ExecutedTool_IsError_"></a>
 <a id="Vercel_AI_ExecutedTool_IsError"></a>
@@ -119,7 +119,7 @@ Whether execution failed or was denied.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L375)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L397)
 
 <a id="Vercel_AI_ExecutedTool_OutputJson_"></a>
 <a id="Vercel_AI_ExecutedTool_OutputJson"></a>
@@ -136,7 +136,7 @@ JSON output.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L372)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L386)
 
 <a id="Vercel_AI_ExecutedTool_Preliminary_"></a>
 <a id="Vercel_AI_ExecutedTool_Preliminary"></a>
@@ -153,7 +153,7 @@ True when the result is preliminary: a tool streamed it before its final result.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L399)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L421)
 
 <a id="Vercel_AI_ExecutedTool_ProviderExecuted_"></a>
 <a id="Vercel_AI_ExecutedTool_ProviderExecuted"></a>
@@ -170,7 +170,7 @@ True when the provider ran the tool. Maps to the result's `providerExecuted`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L381)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L403)
 
 <a id="Vercel_AI_ExecutedTool_ProviderMetadata_"></a>
 <a id="Vercel_AI_ExecutedTool_ProviderMetadata"></a>
@@ -187,7 +187,7 @@ Provider-specific metadata of the result, keyed by provider name.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L384)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L406)
 
 <a id="Vercel_AI_ExecutedTool_Title_"></a>
 <a id="Vercel_AI_ExecutedTool_Title"></a>
@@ -204,7 +204,7 @@ Display title of the tool. Maps to the result's `title`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L393)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L415)
 
 <a id="Vercel_AI_ExecutedTool_ToolCallId_"></a>
 <a id="Vercel_AI_ExecutedTool_ToolCallId"></a>
@@ -221,7 +221,7 @@ Tool call id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L366)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L380)
 
 <a id="Vercel_AI_ExecutedTool_ToolMetadata_"></a>
 <a id="Vercel_AI_ExecutedTool_ToolMetadata"></a>
@@ -238,7 +238,7 @@ Metadata of the tool. It stays apart from [ProviderMetadata](#Vercel_AI_Executed
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L396)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L418)
 
 <a id="Vercel_AI_ExecutedTool_ToolName_"></a>
 <a id="Vercel_AI_ExecutedTool_ToolName"></a>
@@ -255,4 +255,41 @@ Tool name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L369)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L383)
+
+## Methods
+
+<a id="Vercel_AI_ExecutedTool_GetOutput_"></a>
+<a id="Vercel_AI_ExecutedTool_GetOutput__1_System_Text_Json_JsonSerializerOptions_"></a>
+
+### `GetOutput<TResult>(JsonSerializerOptions?)`
+
+
+```csharp
+public TResult? GetOutput<TResult>(JsonSerializerOptions? serializerOptions = null)
+```
+
+
+Deserializes [OutputJson](#Vercel_AI_ExecutedTool_OutputJson). A [string](https://learn.microsoft.com/dotnet/api/system.string) also reads an output that is plain text, such as an error.
+
+**Type parameters**
+
+| Name | Description |
+| --- | --- |
+| `TResult` |  |
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `serializerOptions` | [JsonSerializerOptions](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions) | Options that deserialize the output. Defaults to [TypeOptions](/api/Vercel.AI.ProviderUtils/JsonSchemas/#Vercel_AI_ProviderUtils_JsonSchemas_TypeOptions). |
+
+**Returns:** `TResult`
+
+**Exceptions**
+
+| Type | Condition |
+| --- | --- |
+| [JsonException](https://learn.microsoft.com/dotnet/api/system.text.json.jsonexception) | The output is not JSON or does not match `TResult`. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L391)

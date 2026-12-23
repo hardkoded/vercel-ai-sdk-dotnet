@@ -23,7 +23,7 @@ public sealed class WhenACallFromASingleToolThatNeedsApprovalIsApprovedTests
         var run = await RunAsync();
 
         var call = Assert.Single(run.ExecuteCalls);
-        Assert.Equal("{\"value\":\"value\"}", Compact(call.Input.GetRawText()));
+        Assert.Equal(new ValueInput("value"), call.Input);
         Assert.False(call.Options.AbortSignal.CanBeCanceled);
         Assert.Equal("call-1", call.Options.ToolCallId);
         Assert.NotNull(call.Options.Messages);
@@ -123,17 +123,16 @@ public sealed class WhenACallFromASingleToolThatNeedsApprovalIsApprovedTests
     private static async Task<(
         GenerateTextResult Result,
         TestLanguageModel Model,
-        List<(JsonElement Input, ToolExecutionOptions Options)> ExecuteCalls
+        List<(ValueInput Input, ToolExecutionOptions Options)> ExecuteCalls
     )> RunAsync()
     {
-        var executeCalls = new List<(JsonElement Input, ToolExecutionOptions Options)>();
+        var executeCalls = new List<(ValueInput Input, ToolExecutionOptions Options)>();
         var model = new TestLanguageModel { OnGenerate = _ => Text("Hello, world!") };
-        var tool = ValueTool(null);
-        tool.ExecuteWithOptions = (input, options) =>
+        var tool = Tool.Function("tool1", null, (ValueInput input, ToolExecutionOptions options) =>
         {
             executeCalls.Add((input, options));
             return Task.FromResult("result1");
-        };
+        });
         var result = await Client()
             .GenerateTextAsync(
                 new GenerateTextOptions
@@ -148,4 +147,6 @@ public sealed class WhenACallFromASingleToolThatNeedsApprovalIsApprovedTests
             );
         return (result, model, executeCalls);
     }
+
+    internal sealed record ValueInput(string Value);
 }

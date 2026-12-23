@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Anthropic;
 using Vercel.AI.Provider;
@@ -28,17 +27,13 @@ var agent = new Agent(
             Tool.Function(
                 "readLogs",
                 "Read verbose logs for a service.",
-                """{ "type": "object", "properties": { "service": { "type": "string" } }, "required": ["service"] }""",
-                (arguments, cancellationToken) =>
-                {
-                    var service = arguments.GetProperty("service").GetString();
-                    return Task.FromResult(
-                        $"[{service}] ERROR: db connection timeout\n"
+                (LogsInput input, CancellationToken cancellationToken) =>
+                    Task.FromResult(
+                        $"[{input.Service}] ERROR: db connection timeout\n"
                             + string.Concat(
-                                Enumerable.Repeat($"[{service}] DEBUG: heartbeat ok\n", 60)
+                                Enumerable.Repeat($"[{input.Service}] DEBUG: heartbeat ok\n", 60)
                             )
-                    );
-                }
+                    )
             ),
         ],
 
@@ -68,3 +63,5 @@ var result = await agent.GenerateAsync(
 );
 
 Console.WriteLine("Final answer: " + result.Text);
+
+sealed record LogsInput(string Service);

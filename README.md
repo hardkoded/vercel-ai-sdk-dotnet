@@ -104,45 +104,24 @@ var result = await client.GenerateTextAsync(
     new GenerateTextOptions
     {
         ModelId = "openai/gpt-6-astra",
-        Output = OutputSpec.Object(
-            """
-            {
-              "type": "object",
-              "properties": {
-                "recipe": {
-                  "type": "object",
-                  "properties": {
-                    "name": { "type": "string" },
-                    "ingredients": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "name": { "type": "string" },
-                          "amount": { "type": "string" }
-                        },
-                        "required": ["name", "amount"],
-                        "additionalProperties": false
-                      }
-                    },
-                    "steps": { "type": "array", "items": { "type": "string" } }
-                  },
-                  "required": ["name", "ingredients", "steps"],
-                  "additionalProperties": false
-                }
-              },
-              "required": ["recipe"],
-              "additionalProperties": false
-            }
-            """
-        ),
+        Output = OutputSpec.Object<RecipeResponse>(),
         Prompt = "Generate a lasagna recipe.",
     }
 );
 
 Console.WriteLine(result.Output);
+
+sealed record RecipeResponse(Recipe Recipe);
+
+sealed record Recipe(
+    string Name,
+    IReadOnlyList<Ingredient> Ingredients,
+    IReadOnlyList<string> Steps
+);
+
+sealed record Ingredient(string Name, string Amount);
 ```
-<sup><a href='/examples/GenerateStructuredData/Program.cs#L14-L58' title='Snippet source file'>snippet source</a> | <a href='#snippet-generate-structured-data' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/GenerateStructuredData/Program.cs#L14-L37' title='Snippet source file'>snippet source</a> | <a href='#snippet-generate-structured-data' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ### Agents
@@ -160,21 +139,15 @@ var weatherAgent = new Agent(
             Tool.Function(
                 "weather",
                 "Returns the weather in a city.",
-                """{ "type": "object", "properties": { "city": { "type": "string" } }, "required": ["city"] }""",
-                (arguments, cancellationToken) =>
-                {
-                    var city = arguments.GetProperty("city").GetString();
-                    return Task.FromResult(
-                        JsonSerializer.Serialize(
-                            new
-                            {
-                                city,
-                                forecast = "sunny",
-                                temperature = 22,
-                            }
-                        )
-                    );
-                }
+                (CityInput input, CancellationToken cancellationToken) =>
+                    Task.FromResult(
+                        new
+                        {
+                            city = input.City,
+                            forecast = "sunny",
+                            temperature = 22,
+                        }
+                    )
             ),
         },
     }
@@ -182,8 +155,10 @@ var weatherAgent = new Agent(
 
 var result = await weatherAgent.GenerateAsync("What is the weather in Lisbon?");
 Console.WriteLine(result.Text);
+
+sealed record CityInput(string City);
 ```
-<sup><a href='/examples/Agent/Program.cs#L14-L47' title='Snippet source file'>snippet source</a> | <a href='#snippet-agent' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/Agent/Program.cs#L13-L42' title='Snippet source file'>snippet source</a> | <a href='#snippet-agent' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Examples

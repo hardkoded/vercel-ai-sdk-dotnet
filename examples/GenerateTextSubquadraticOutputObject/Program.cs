@@ -17,38 +17,7 @@ var result = await Ai.GenerateTextAsync(
     {
         Model = SubquadraticProvider.Create().LanguageModel("subq-savant-1.4"),
         Reasoning = "low",
-        Output = OutputSpec.Object(
-            """
-            {
-              "type": "object",
-              "properties": {
-                "recipe": {
-                  "type": "object",
-                  "properties": {
-                    "name": { "type": "string" },
-                    "ingredients": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "name": { "type": "string" },
-                          "amount": { "type": "string" }
-                        },
-                        "required": ["name", "amount"],
-                        "additionalProperties": false
-                      }
-                    },
-                    "steps": { "type": "array", "items": { "type": "string" } }
-                  },
-                  "required": ["name", "ingredients", "steps"],
-                  "additionalProperties": false
-                }
-              },
-              "required": ["recipe"],
-              "additionalProperties": false
-            }
-            """
-        ),
+        Output = OutputSpec.Object<RecipeResponse>(),
         Prompt = "Generate a lasagna recipe.",
     }
 );
@@ -57,3 +26,13 @@ Console.WriteLine(result.Output);
 Console.WriteLine();
 Console.WriteLine($"Token usage: {result.Usage.InputTokens} in, {result.Usage.OutputTokens} out");
 Console.WriteLine("Finish reason: " + result.FinishReason);
+
+sealed record RecipeResponse(Recipe Recipe);
+
+sealed record Recipe(
+    string Name,
+    IReadOnlyList<Ingredient> Ingredients,
+    IReadOnlyList<string> Steps
+);
+
+sealed record Ingredient(string Name, string Amount);

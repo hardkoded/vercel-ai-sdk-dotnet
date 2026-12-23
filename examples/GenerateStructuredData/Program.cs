@@ -18,41 +18,20 @@ var result = await client.GenerateTextAsync(
     new GenerateTextOptions
     {
         ModelId = "openai/gpt-6-astra",
-        Output = OutputSpec.Object(
-            """
-            {
-              "type": "object",
-              "properties": {
-                "recipe": {
-                  "type": "object",
-                  "properties": {
-                    "name": { "type": "string" },
-                    "ingredients": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "name": { "type": "string" },
-                          "amount": { "type": "string" }
-                        },
-                        "required": ["name", "amount"],
-                        "additionalProperties": false
-                      }
-                    },
-                    "steps": { "type": "array", "items": { "type": "string" } }
-                  },
-                  "required": ["name", "ingredients", "steps"],
-                  "additionalProperties": false
-                }
-              },
-              "required": ["recipe"],
-              "additionalProperties": false
-            }
-            """
-        ),
+        Output = OutputSpec.Object<RecipeResponse>(),
         Prompt = "Generate a lasagna recipe.",
     }
 );
 
 Console.WriteLine(result.Output);
+
+sealed record RecipeResponse(Recipe Recipe);
+
+sealed record Recipe(
+    string Name,
+    IReadOnlyList<Ingredient> Ingredients,
+    IReadOnlyList<string> Steps
+);
+
+sealed record Ingredient(string Name, string Amount);
 #endregion

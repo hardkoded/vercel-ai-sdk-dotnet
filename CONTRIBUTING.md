@@ -18,7 +18,7 @@ This is an independent reimplementation of the public Vercel AI SDK. Do not copy
 | `AbortSignal` | `CancellationToken` |
 | `camelCase` options | PascalCase properties |
 | thrown errors | `AiSdkException` and the `ApiException` subclasses. A caller cancel is an `OperationCanceledException` (`ApiUserAbortException` derives from it) |
-| `tool()` | `Tool.Function` |
+| `tool()` | `Tool.Function` with a typed input |
 | `stopWhen: isStepCount(1)` | `StopWhen.IsStepCount(1)` |
 | `wrapLanguageModel` | `WrapLanguageModel` |
 | string model id | `GenerateTextOptions.ModelId`, resolved by Gateway |
@@ -46,6 +46,8 @@ The Vertex AI capability tables in `docs/articles/models/google-generative-ai.md
 Link every ported test with `[UpstreamTest]` (see `tests/parity/README.md`). Before you open the pull request, run `python3 build/check-commit-ports.py <upstream-sha>` on your branch. It lists the tests the commit adds or changes and marks each one COVERED, PARTIAL, ACKNOWLEDGED, AMBIGUOUS, or MISSING. Port every MISSING test, or list it under a `Not ported` heading in the PR body with the reason. Write each entry as the exact test title, the describe name, or `describe chain::title`. Then run it again with `--pr <number>` so it reads that heading. The script needs a `vercel/ai` clone that has the commit (default `/Users/dario/Code/vercel/ai`, or pass `--upstream-repo`).
 
 ## Examples
+
+New docs and examples use the typed API: `Tool.Function` with an input record, `OutputSpec.Object<T>()` and `OutputSpec.Array<T>()`, `JsonSchemas.FromType<T>()`, and the `Create` and `Get*` helpers of tool calls and results. Never write a schema, tool input, or tool result as a JSON string. The exception is a schema that is known only at run time.
 
 Every code block in `README.md` comes from a runnable project in `examples/`. Do not type code into the README by hand. Use the same way for new code in `docs/articles`. The guides in `docs/articles` already do: the provider guides take theirs from `examples/ProviderDocs` and the other guides from `examples/ArticleDocs`, which only compiles them. [MarkdownSnippets.MsBuild](https://github.com/SimonCropp/MarkdownSnippets) rewrites the markdown when `examples/GenerateText` builds, so the code cannot drift from the API. CI fails when the committed markdown does not match the build output.
 
