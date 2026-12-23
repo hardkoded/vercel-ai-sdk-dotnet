@@ -112,6 +112,7 @@ public static ReadableStream<T> From(IAsyncEnumerable<T> source)
 
 
 Creates a stream that reads `source`. Cancelling the stream cancels the enumerator's token and disposes it.
+An enumerator with a read in flight is disposed when that read ends.
 Mirrors `ReadableStream.from`.
 
 **Parameters**
@@ -122,7 +123,7 @@ Mirrors `ReadableStream.from`.
 
 **Returns:** [ReadableStream&lt;T&gt;](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L323)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L330)
 
 <a id="Vercel_AI_Util_ReadableStream_1_FromArray_"></a>
 <a id="Vercel_AI_Util_ReadableStream_1_FromArray_System_Collections_Generic_IReadOnlyList__0__"></a>
@@ -145,7 +146,7 @@ A stream that emits `values` and then closes.
 
 **Returns:** [ReadableStream&lt;T&gt;](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L405)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L447)
 
 <a id="Vercel_AI_Util_ReadableStream_1_GetReader_"></a>
 <a id="Vercel_AI_Util_ReadableStream_1_GetReader"></a>
@@ -180,7 +181,7 @@ Mirrors `ReadableStream.tee()`.
 
 **Returns:** `(ReadableStream&lt;T&gt; First, ReadableStream&lt;T&gt; Second)`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L252)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L258)
 
 <a id="Vercel_AI_Util_ReadableStream_1_ToArrayAsync_"></a>
 <a id="Vercel_AI_Util_ReadableStream_1_ToArrayAsync"></a>
@@ -197,4 +198,4 @@ Reads every chunk into a list.
 
 **Returns:** [Task&lt;List&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L219)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L225)

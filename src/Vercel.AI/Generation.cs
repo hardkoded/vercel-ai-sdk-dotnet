@@ -5543,6 +5543,22 @@ internal sealed class PartBuffer
         WakeReaders();
     }
 
+    // Maps to the cancel of the single-consumer stream in teeStream. A projection that is disposed before its first read
+    // never runs Read, so it stops the producer here.
+    public void StopBeforeRead()
+    {
+        if (Volatile.Read(ref _readers) != 0)
+        {
+            return;
+        }
+
+        OnConsumerStop?.Invoke();
+        if (_room.CurrentCount == 0)
+        {
+            _room.Release();
+        }
+    }
+
     public async IAsyncEnumerable<TextStreamPart> Read(
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
@@ -5901,7 +5917,7 @@ public class StreamTextResult
     public IAsyncEnumerable<string> TextStream(CancellationToken cancellationToken = default)
     {
         _buffer.Claim();
-        return ReadTextStream(cancellationToken);
+        return StopsWhenCancelledUnread(ReadTextStream(cancellationToken));
     }
 
     private async IAsyncEnumerable<string> ReadTextStream(
@@ -5946,7 +5962,7 @@ public class StreamTextResult
         }
 
         _buffer.Claim();
-        return ReadPartialOutputStream(cancellationToken);
+        return StopsWhenCancelledUnread(ReadPartialOutputStream(cancellationToken));
     }
 
     /// <summary>The deprecated alias of <see cref="PartialOutputStream"/>. Maps to <c>experimental_partialOutputStream</c>.</summary>
@@ -5980,7 +5996,7 @@ public class StreamTextResult
     )
     {
         _buffer.Claim();
-        return ReadElementStream(cancellationToken);
+        return StopsWhenCancelledUnread(ReadElementStream(cancellationToken));
     }
 
     private async IAsyncEnumerable<JsonElement> ReadElementStream(
@@ -6117,7 +6133,16 @@ public class StreamTextResult
     public IAsyncEnumerable<TextStreamPart> Stream(CancellationToken cancellationToken = default)
     {
         _buffer.Claim();
-        return _buffer.Read(cancellationToken);
+        return StopsWhenCancelledUnread(_buffer.Read(cancellationToken));
+    }
+
+    // A replayable result keeps its source when one stream is cancelled, as a tee branch does, so only a
+    // single-consumer result is wrapped.
+    internal IAsyncEnumerable<T> StopsWhenCancelledUnread<T>(IAsyncEnumerable<T> stream)
+    {
+        return _buffer.SingleConsumer
+            ? new CancelUnreadEnumerable<T>(stream, _buffer.StopBeforeRead)
+            : stream;
     }
 
     /// <summary>Full text from the last step. Completes when the stream finishes.</summary>

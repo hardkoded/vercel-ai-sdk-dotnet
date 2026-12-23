@@ -79,11 +79,13 @@ public static class UIMessageStreamExtensions
             throw new ArgumentNullException(nameof(result));
         }
 
-        return UIMessageStreamConverter.ToUIMessageStreamWithDefaultTools(
-            result.Stream(cancellationToken),
-            options,
-            result.Tools,
-            cancellationToken
+        return result.StopsWhenCancelledUnread(
+            UIMessageStreamConverter.ToUIMessageStreamWithDefaultTools(
+                result.Stream(cancellationToken),
+                options,
+                result.Tools,
+                cancellationToken
+            )
         );
     }
 
@@ -140,7 +142,8 @@ public static class UIMessageStreamExtensions
         );
         return WriteEncodedAsync(
             response,
-            UIMessageStreamResult.Encode(sse, cancellationToken),
+            // Wrapped again: disposing the unread keep-alive iterator does not reach the wrapper inside it.
+            UIMessageStreamResult.Encode(result.StopsWhenCancelledUnread(sse), cancellationToken),
             status,
             statusText,
             prepared,
@@ -390,11 +393,11 @@ public sealed partial class UIMessageStreamResult : IResult
         await writer.FlushAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    internal static async IAsyncEnumerable<string> ReadSseChunks(
+    internal static IAsyncEnumerable<string> ReadSseChunks(
         StreamTextResult result,
         Func<Exception, string>? onError,
         bool? redactToolErrors,
-        [EnumeratorCancellation] CancellationToken cancellationToken,
+        CancellationToken cancellationToken,
         bool sendSources = false
     )
     {
@@ -405,9 +408,21 @@ public sealed partial class UIMessageStreamResult : IResult
             SendSources = sendSources,
             Tools = result.Tools,
         };
+        // The stream is claimed here, not on the first read, so that a cancel before it stops the generation.
+        return result.StopsWhenCancelledUnread(
+            FrameSseChunks(result.Stream(cancellationToken), options, cancellationToken)
+        );
+    }
+
+    private static async IAsyncEnumerable<string> FrameSseChunks(
+        IAsyncEnumerable<TextStreamPart> parts,
+        UIMessageStreamOptions options,
+        [EnumeratorCancellation] CancellationToken cancellationToken
+    )
+    {
         await foreach (
             var chunk in UIMessageStreamConverter
-                .ToUIMessageStream(result.Stream(cancellationToken), options, cancellationToken)
+                .ToUIMessageStream(parts, options, cancellationToken)
                 .ConfigureAwait(false)
         )
         {

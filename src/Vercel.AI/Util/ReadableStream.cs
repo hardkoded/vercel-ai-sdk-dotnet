@@ -215,6 +215,12 @@ public class ReadableStream<T>
         return CancelCoreAsync(reason);
     }
 
+    // CancelAsync for a caller that leaves a locked stream to its reader. The lock is checked together with the cancel.
+    internal Task CancelUnlessLockedAsync(object? reason)
+    {
+        return CancelCoreAsync(reason, unlessLocked: true);
+    }
+
     /// <summary>Reads every chunk into a list.</summary>
     public async Task<List<T>> ToArrayAsync()
     {
@@ -318,6 +324,7 @@ public class ReadableStream<T>
 
     /// <summary>
     /// Creates a stream that reads <paramref name="source"/>. Cancelling the stream cancels the enumerator's token and disposes it.
+    /// An enumerator with a read in flight is disposed when that read ends.
     /// Mirrors <c>ReadableStream.from</c>.
     /// </summary>
     public static ReadableStream<T> From(IAsyncEnumerable<T> source)
@@ -335,68 +342,103 @@ public class ReadableStream<T>
 
         var cancellation = new CancellationTokenSource();
         var enumerator = source.GetAsyncEnumerator(cancellation.Token);
-        var disposed = 0;
-        Task? moving = null;
+        var gate = new object();
+        var cancelled = false;
+        TaskCompletionSource<bool>? reading = null;
 
-        async Task DisposeEnumeratorAsync()
+        // One disposal that every caller waits for.
+        var disposal = new Lazy<Task>(async () =>
+            await enumerator.DisposeAsync().ConfigureAwait(false)
+        );
+
+        // Moves once and hands the result to the controller.
+        async Task MoveAsync(ReadableStreamController<T> controller)
         {
-            if (Interlocked.Exchange(ref disposed, 1) == 0)
+            try
             {
-                await enumerator.DisposeAsync().ConfigureAwait(false);
+                if (await enumerator.MoveNextAsync().ConfigureAwait(false))
+                {
+                    controller.Enqueue(enumerator.Current);
+                    return;
+                }
             }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+            {
+                // The consumer cancelled the stream. The enumerator is disposed by the cancel.
+                return;
+            }
+            catch (Exception error)
+            {
+                await disposal.Value.ConfigureAwait(false);
+                controller.Error(error);
+                return;
+            }
+
+            await disposal.Value.ConfigureAwait(false);
+            controller.Close();
         }
 
         return new ReadableStream<T>(
             pull: async controller =>
             {
-                try
+                var read = new TaskCompletionSource<bool>(
+                    TaskCreationOptions.RunContinuationsAsynchronously
+                );
+                lock (gate)
                 {
-                    var move = enumerator.MoveNextAsync().AsTask();
-                    moving = move;
-                    if (await move.ConfigureAwait(false))
+                    if (cancelled)
                     {
-                        controller.Enqueue(enumerator.Current);
                         return;
                     }
-                }
-                catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
-                {
-                    // The consumer cancelled the stream. The cancel callback disposes the enumerator.
-                    return;
-                }
-                catch (Exception error)
-                {
-                    await DisposeEnumeratorAsync().ConfigureAwait(false);
-                    controller.Error(error);
-                    return;
+
+                    reading = read;
                 }
 
-                await DisposeEnumeratorAsync().ConfigureAwait(false);
-                controller.Close();
+                try
+                {
+                    await MoveAsync(controller).ConfigureAwait(false);
+                }
+                finally
+                {
+                    bool stop;
+                    lock (gate)
+                    {
+                        reading = null;
+                        stop = cancelled;
+                    }
+
+                    read.TrySetResult(true);
+
+                    // A cancel that arrived during the read leaves the disposal to the read, however late it ends.
+                    if (stop)
+                    {
+                        await disposal.Value.ConfigureAwait(false);
+                    }
+                }
             },
             cancel: async reason =>
             {
                 onCancel?.Invoke(reason);
+                Task? pending;
+                lock (gate)
+                {
+                    cancelled = true;
+                    pending = reading?.Task;
+                }
+
                 cancellation.Cancel();
-                var pending = moving;
-                if (pending != null && !pending.IsCompleted)
+                if (pending != null)
                 {
                     // An enumerator cannot be disposed while a read is in flight. A source that ignores its token gets a short grace period.
                     await Task.WhenAny(pending, Task.Delay(TimeSpan.FromSeconds(1)))
                         .ConfigureAwait(false);
                     if (!pending.IsCompleted)
                     {
-                        _ = pending.ContinueWith(
-                            static task => _ = task.Exception,
-                            CancellationToken.None,
-                            TaskContinuationOptions.OnlyOnFaulted,
-                            TaskScheduler.Default
-                        );
                         return;
                     }
                 }
 
-                await DisposeEnumeratorAsync().ConfigureAwait(false);
+                await disposal.Value.ConfigureAwait(false);
             }
         );
     }
@@ -514,12 +556,12 @@ public class ReadableStream<T>
         await CancelCoreAsync(reason).ConfigureAwait(false);
     }
 
-    private async Task CancelCoreAsync(object? reason)
+    private async Task CancelCoreAsync(object? reason, bool unlessLocked = false)
     {
         Func<object?, Task>? onCancel = null;
         lock (_gate)
         {
-            if (_closed || _errored || _cancelled)
+            if (_closed || _errored || _cancelled || (unlessLocked && _reader != null))
             {
                 return;
             }
@@ -758,6 +800,14 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
     public Task CancelAsync(object? reason = null)
     {
         return Stream.CancelAsync(reason);
+    }
+
+    // For a wrapper of this stream that is cancelled. An iterator that never started holds no reader, and disposing it
+    // does not reach this stream, so the stream is cancelled directly.
+    internal void CancelFromWrapper(object? reason)
+    {
+        CancelReason = reason;
+        _ = Stream.CancelUnlessLockedAsync(reason);
     }
 
     /// <summary>Starts an iterator that cancels the stream when exited early.</summary>
