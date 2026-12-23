@@ -1,6 +1,6 @@
 ---
 title: "SecureJson"
-description: "Parses JSON and rejects proto and constructor.prototype payload keys. Maps to secure-json-parse.ts."
+description: "Parses JSON and rejects proto and constructor.prototype payload keys."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public static class SecureJson
 ```
 
 
-Parses JSON and rejects `__proto__` and `constructor.prototype` payload keys. Maps to `secure-json-parse.ts`.
+Parses JSON and rejects `__proto__` and `constructor.prototype` payload keys.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SecureJsonParse.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L161)
 
 ## Methods
 
@@ -48,4 +48,4 @@ Parses `text` and returns a detached element.
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SecureJsonParse.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L176)

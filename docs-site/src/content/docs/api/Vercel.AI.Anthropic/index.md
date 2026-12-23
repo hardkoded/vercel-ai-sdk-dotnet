@@ -96,7 +96,6 @@ Anthropic Messages provider.
 | [AnthropicToolCapabilities](/api/Vercel.AI.Anthropic/AnthropicToolCapabilities/) | Maps to the tools section of AnthropicLanguageCapabilities. |
 | [AnthropicToolChange](/api/Vercel.AI.Anthropic/AnthropicToolChange/) | A change of the conversation's tool set: Add(string), Add(Tool) or Remove(string). Maps to an entry of toolChanges. |
 | [AnthropicToolDefinition](/api/Vercel.AI.Anthropic/AnthropicToolDefinition/) | A function or provider tool passed to AnthropicToolPreparer. |
-| [AnthropicToolOptions](/api/Vercel.AI.Anthropic/AnthropicToolOptions/) | Provider options of a tool. Assign it to Tool.ProviderOptions as it is. Maps to AnthropicToolOptions. |
 | [AnthropicToolPreparer](/api/Vercel.AI.Anthropic/AnthropicToolPreparer/) | Builds the Anthropic tools and toolchoice fields. |
 | [AnthropicToolResultProviderOptions](/api/Vercel.AI.Anthropic/AnthropicToolResultProviderOptions/) | Provider options of a tool result. Assign it to ProviderOptions of a tool result part as it is. Maps to AnthropicToolResultProviderOptions. |
 | [AnthropicTools](/api/Vercel.AI.Anthropic/AnthropicTools/) | Factories of the Anthropic provider-defined tools. Maps to anthropic.tools. |

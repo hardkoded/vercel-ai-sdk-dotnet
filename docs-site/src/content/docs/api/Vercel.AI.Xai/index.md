@@ -23,7 +23,6 @@ xAI provider.
 | [XaiFileResult](/api/Vercel.AI.Xai/XaiFileResult/) | Result of an xAI file upload or metadata read. |
 | [XaiFiles](/api/Vercel.AI.Xai/XaiFiles/) | xAI Files API at {base}/files. |
 | [XaiFileSearchOptions](/api/Vercel.AI.Xai/XaiFileSearchOptions/) | Arguments of String). Maps to fileSearchArgsSchema. |
-| [XaiFilesOptions](/api/Vercel.AI.Xai/XaiFilesOptions/) | xAI file upload options. Assign it to ProviderOptions of an upload as it is. Maps to XaiFilesOptions of xai-files-options.ts. |
 | [XaiFileUpload](/api/Vercel.AI.Xai/XaiFileUpload/) | Bytes, base64, or a stream uploaded to xAI. |
 | [XaiImageCapabilities](/api/Vercel.AI.Xai/XaiImageCapabilities/) | Image capabilities of an xAI model. Maps to ImageCapabilities of xai-model-catalog.ts. |
 | [XaiImageGenerationOptions](/api/Vercel.AI.Xai/XaiImageGenerationOptions/) | Arguments of String). Maps to imageGenerationArgsSchema. |

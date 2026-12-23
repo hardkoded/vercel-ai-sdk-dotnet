@@ -23,7 +23,7 @@ Bytes, base64, or a stream uploaded to xAI.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L15)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Base64 file contents. Decoded before they are sent.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L21)
 
 <a id="Vercel_AI_Xai_XaiFileUpload_Bytes_"></a>
 <a id="Vercel_AI_Xai_XaiFileUpload_Bytes"></a>
@@ -59,7 +59,7 @@ Inline file bytes.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L18)
 
 <a id="Vercel_AI_Xai_XaiFileUpload_CancelStream_"></a>
 <a id="Vercel_AI_Xai_XaiFileUpload_CancelStream"></a>
@@ -76,7 +76,7 @@ Called when [ExpiresAfter](#Vercel_AI_Xai_XaiFileUpload_ExpiresAfter) is rejecte
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L27)
 
 <a id="Vercel_AI_Xai_XaiFileUpload_ExpiresAfter_"></a>
 <a id="Vercel_AI_Xai_XaiFileUpload_ExpiresAfter"></a>
@@ -93,7 +93,7 @@ TTL in seconds. Integers from 3600 through 2592000 are accepted.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L39)
 
 <a id="Vercel_AI_Xai_XaiFileUpload_FileName_"></a>
 <a id="Vercel_AI_Xai_XaiFileUpload_FileName"></a>
@@ -110,7 +110,7 @@ File name. Omitted names are sent as `blob`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L33)
 
 <a id="Vercel_AI_Xai_XaiFileUpload_Headers_"></a>
 <a id="Vercel_AI_Xai_XaiFileUpload_Headers"></a>
@@ -127,7 +127,7 @@ Headers merged over the provider headers.
 
 **Value:** [IDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L42)
 
 <a id="Vercel_AI_Xai_XaiFileUpload_MediaType_"></a>
 <a id="Vercel_AI_Xai_XaiFileUpload_MediaType"></a>
@@ -144,7 +144,7 @@ File media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L30)
 
 <a id="Vercel_AI_Xai_XaiFileUpload_Stream_"></a>
 <a id="Vercel_AI_Xai_XaiFileUpload_Stream"></a>
@@ -161,7 +161,7 @@ Streamed file contents. Fields are written before these bytes.
 
 **Value:** [Stream](https://learn.microsoft.com/dotnet/api/system.io.stream)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L24)
 
 <a id="Vercel_AI_Xai_XaiFileUpload_TeamId_"></a>
 <a id="Vercel_AI_Xai_XaiFileUpload_TeamId"></a>
@@ -178,4 +178,4 @@ public string? TeamId { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L36)

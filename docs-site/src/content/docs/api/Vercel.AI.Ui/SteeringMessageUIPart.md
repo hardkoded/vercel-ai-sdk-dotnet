@@ -23,7 +23,7 @@ A user message that steered the run, shown at the step that received it. Maps to
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [UIMessagePart](/api/Vercel.AI.Ui/UIMessagePart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L407)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L398)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a steering message part.
 | `id` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `parts` | [IReadOnlyList&lt;UIMessagePart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L410)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L401)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The id of the steering message.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L418)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L409)
 
 <a id="Vercel_AI_Ui_SteeringMessageUIPart_Parts_"></a>
 <a id="Vercel_AI_Ui_SteeringMessageUIPart_Parts"></a>
@@ -83,4 +83,4 @@ The content of the user message: text and file parts.
 
 **Value:** [IReadOnlyList&lt;UIMessagePart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L421)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L412)
