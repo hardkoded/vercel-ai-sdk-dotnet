@@ -385,6 +385,42 @@ A call that stays invalid is kept in the step as a `GeneratedToolCall` with `Inv
 
 In the UI message stream an invalid call is a `tool-input-error` chunk, followed by a `tool-output-error` chunk. Other tool calls carry `title`, `toolMetadata`, and `dynamic` when they have them, and so do `tool-input-start` (`title`, `toolMetadata`, `dynamic`) and the tool output chunks (`toolMetadata`, `dynamic`). An invalid call is marked `dynamic` only when its tool is unknown, because the UI writer has no tool list.
 
+## Custom wait tools (experimental)
+
+A wait tool lets the model keep working while client tools run, and collect their results in a later step. `AnthropicTools.Wait20261101` is one, see [Anthropic](models/anthropic.md). To write your own for another provider, implement `IAsyncToolExecutionProtocol` (`Vercel.AI.ProviderUtils`) and attach it to a provider-defined tool. The protocol of any other tool is ignored. Your provider must know the tool id.
+
+<!-- snippet: articles-tools-wait-protocol -->
+<a id='snippet-articles-tools-wait-protocol'></a>
+```cs
+private sealed class MyWaitProtocol : IAsyncToolExecutionProtocol
+{
+    // Return null to run the call inline.
+    public AsyncToolRunningResult? GetRunningResult(AsyncToolRunningResultOptions options) =>
+        options.ToolName == "run_tests"
+            ? new AsyncToolRunningResult(
+                "Still running.",
+                new Dictionary<string, JsonElement>()
+            )
+            : null;
+
+    // How long one wait may be held, in milliseconds. Null means no limit.
+    public double? GetWaitTimeoutMs(JsonElement input) => 30_000;
+
+    public string GetWaitResult(AsyncToolWaitResultOptions options) =>
+        options.HasResults ? "A result arrived." : "No news.";
+
+    public bool CanSendResults(string? rawFinishReason) => true;
+}
+
+private static Tool WaitTool() =>
+    Tool.ProviderDefined("my-provider.wait", "wait", JsonSerializer.SerializeToElement(new { }))
+        .WithExperimentalAsyncToolExecution(new MyWaitProtocol());
+```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L549-L573' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-wait-protocol' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+`WithExperimentalAsyncToolExecution` returns a copy of the tool. The API can change in any release.
+
 ## Provider-defined tools
 
 A provider-defined tool is run by the provider, such as a web search. Declare it with `Tool.ProviderDefined(id, name, args)`. The `id` is `<provider>.<tool>` and `args` is a JSON object. The tool has no `Execute`, and the SDK never runs it.
