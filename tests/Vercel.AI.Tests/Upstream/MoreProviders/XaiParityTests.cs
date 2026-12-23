@@ -260,9 +260,13 @@ public sealed class XaiParityTests
     )]
     public async Task Upload_writes_stream_fields_before_the_file()
     {
-        var (files, handler) = Files(
-            "{\"id\":\"file-stream1\",\"object\":\"file\",\"bytes\":3,\"created_at\":1234567890,\"filename\":\"batch.jsonl\"}"
+        var handler = new ParityHandler(_ =>
+            ParityHandler.Json(
+                "{\"id\":\"file-stream1\",\"object\":\"file\",\"bytes\":3,\"created_at\":1234567890,\"filename\":\"batch.jsonl\"}"
+            )
         );
+        var lengths = new ContentLengthHandler(handler);
+        var files = Client(lengths);
         var result = await files
             .UploadFileAsync(
                 Call(
@@ -281,6 +285,8 @@ public sealed class XaiParityTests
         Assert.Equal("xai", result.ProviderReference.Provider);
         Assert.Equal("https://api.x.ai/v1/files", handler.Calls[0].Uri.AbsoluteUri);
         Assert.Equal(HttpMethod.Post, handler.Calls[0].Method);
+        // upstream's duplex: 'half': the body is a stream of unknown length, not a buffer
+        Assert.Null(Assert.Single(lengths.ContentLengths));
         Assert.Matches(
             "^multipart/form-data; boundary=ai-sdk-multipart-",
             handler.Calls[0].Header("Content-Type") ?? string.Empty
@@ -554,7 +560,7 @@ public sealed class XaiParityTests
         return (Client(handler), handler);
     }
 
-    private static XaiFiles Client(ParityHandler handler)
+    private static XaiFiles Client(HttpMessageHandler handler)
     {
         return new XaiFiles(
             new HttpClient(handler, disposeHandler: false),
@@ -676,6 +682,21 @@ public sealed class XaiParityTests
         }
 
         return -1;
+    }
+
+    /// <summary>Records the length each request body declares before anything reads it.</summary>
+    private sealed class ContentLengthHandler(HttpMessageHandler inner) : DelegatingHandler(inner)
+    {
+        public List<long?> ContentLengths { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            ContentLengths.Add(request.Content?.Headers.ContentLength);
+            return base.SendAsync(request, cancellationToken);
+        }
     }
 
     private sealed class FormPart

@@ -2183,13 +2183,13 @@ A tool result built from content parts (`new ToolModelMessage(toolCallId, toolNa
 
 ## xAI files
 
-`XaiProvider.Files()` returns an `XaiFiles` client for the Files API. It implements the operations `IFileStore`, so `UploadFile.UploadFileAsync` and `UploadFileAsync(UploadFileCall, ...)` take tagged upload data: `data` (bytes or base64), `text`, and `stream` with a `System.IO.Stream`, which the upload disposes. Upload options are `XaiFilesOptions`, or `providerOptions.xai`:
+`XaiProvider.Files()` returns an `XaiFiles` client for the Files API. It implements the operations `IFileStore`, so `UploadFile.UploadFileAsync` and `UploadFileAsync(UploadFileCall, ...)` take tagged upload data: `data` (bytes or base64), `text`, and `stream` with a `System.IO.Stream`, which the upload disposes. Stream data is sent as it is read, so the file is not held in memory, and the request has no `Content-Length`. Upload options are `XaiFilesOptions`, or `providerOptions.xai`:
 
 - **teamId** _string_: sent as `team_id`.
 - **expiresAfter** _integer_: seconds after upload before the file expires, from 3600 to 2592000. It is sent as `expires_after` before the file part, because xAI rejects it after the file. Leave it unset to keep the file until it is deleted.
 - **filePath** _string_: accepted and checked, but not sent, as upstream does.
 
-Invalid options throw `InvalidArgumentException` before any request. `UploadAsync(XaiFileUpload, ...)` sends the same request without the operation.
+Invalid options throw `InvalidArgumentException` before any request. `UploadAsync(XaiFileUpload, ...)` sends the same request without the operation. It streams `XaiFileUpload.Stream` too, and disposes that stream when the request fails.
 
 ## xAI Batch
 

@@ -22,7 +22,10 @@ public sealed class XaiFileUpload
     /// <summary>Base64 file contents. Decoded before they are sent.</summary>
     public string? Base64 { get; set; }
 
-    /// <summary>Streamed file contents. Fields are written before these bytes.</summary>
+    /// <summary>
+    /// Streamed file contents, sent as they are read and not buffered. Fields are written before these bytes.
+    /// A failed request disposes the stream.
+    /// </summary>
     public Stream? Stream { get; set; }
 
     /// <summary>Called when <see cref="ExpiresAfter"/> is rejected before any request.</summary>
@@ -334,13 +337,12 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
             throw;
         }
 
-        var bytes = await ReadAsync(upload, cancellationToken).ConfigureAwait(false);
         var fileName = string.IsNullOrEmpty(upload.FileName) ? "blob" : upload.FileName!;
-        var parts = new List<MultipartPart>();
+        var fields = new List<MultipartStreamFieldPart>();
         if (upload.ExpiresAfter is { } expires)
         {
-            parts.Add(
-                MultipartPart.Field(
+            fields.Add(
+                new MultipartStreamFieldPart(
                     "expires_after",
                     ((long)expires).ToString(CultureInfo.InvariantCulture)
                 )
@@ -349,27 +351,55 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
 
         if (upload.TeamId != null)
         {
-            parts.Add(MultipartPart.Field("team_id", upload.TeamId));
+            fields.Add(new MultipartStreamFieldPart("team_id", upload.TeamId));
         }
 
+        var headers = ProviderExchange.Merge(
+            await _headers(cancellationToken).ConfigureAwait(false),
+            upload.Headers
+        );
+        var url = ApiKeys.Combine(_baseUrl, "/files");
+        if (upload.Stream != null)
+        {
+            var streamed = await PostMultipartStreamToApi
+                .PostMultipartStreamToApiAsync(
+                    url.AbsoluteUri,
+                    [
+                        .. fields,
+                        new MultipartStreamFilePart(
+                            "file",
+                            upload.Stream,
+                            fileName,
+                            upload.MediaType
+                        ),
+                    ],
+                    ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                    XaiError.FailedResponseHandlerAsync,
+                    headers,
+                    cancellationToken,
+                    new ProviderHttp(_httpClient).ToFetchFunction()
+                )
+                .ConfigureAwait(false);
+            return ReadFile(streamed.RawValue.GetRawText(), fileName, upload.MediaType);
+        }
+
+        var parts = fields.Select(field => MultipartPart.Field(field.Name, field.Value)).ToList();
         parts.Add(
             MultipartPart.File(
                 "file",
                 fileName,
                 upload.MediaType ?? "application/octet-stream",
-                bytes
+                upload.Base64 != null
+                    ? Convert.FromBase64String(upload.Base64)
+                    : upload.Bytes ?? Array.Empty<byte>()
             )
         );
         var body = MultipartPart.Encode(parts);
-        var headers = ProviderExchange.Merge(
-            await _headers(cancellationToken).ConfigureAwait(false),
-            upload.Headers
-        );
         var response = await ProviderExchange
             .SendAsync(
                 _httpClient,
                 HttpMethod.Post,
-                ApiKeys.Combine(_baseUrl, "/files"),
+                url,
                 body,
                 headers,
                 cancellationToken,
@@ -558,30 +588,6 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         }
 
         return id!;
-    }
-
-    private static async Task<byte[]> ReadAsync(
-        XaiFileUpload upload,
-        CancellationToken cancellationToken
-    )
-    {
-        if (upload.Stream != null)
-        {
-            using (var buffer = new MemoryStream())
-            {
-                await upload
-                    .Stream.CopyToAsync(buffer, 81920, cancellationToken)
-                    .ConfigureAwait(false);
-                return buffer.ToArray();
-            }
-        }
-
-        if (upload.Base64 != null)
-        {
-            return Convert.FromBase64String(upload.Base64);
-        }
-
-        return upload.Bytes ?? Array.Empty<byte>();
     }
 
     private static XaiFileResult ReadFile(string json, string? uploadedName, string? mediaType)
