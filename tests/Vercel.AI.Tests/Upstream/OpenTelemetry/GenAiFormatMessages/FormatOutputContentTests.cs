@@ -59,7 +59,7 @@ public sealed class FormatOutputContentTests
                     new GeneratedCustom("anthropic.compaction"),
                     new GeneratedFile(file, "image/png"),
                     new GeneratedSource("source-1", "https://example.com", null),
-                    new GeneratedToolResult("call-1", "search", "{\"hits\":1}"),
+                    GeneratedToolResult.Create("call-1", "search", new { hits = 1 }),
                     new GeneratedToolResult("call-3", "search", "null", isError: true)
                     {
                         Error = new JsError("search failed"),

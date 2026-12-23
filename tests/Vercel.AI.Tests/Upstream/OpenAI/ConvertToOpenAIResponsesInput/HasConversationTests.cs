@@ -107,7 +107,7 @@ public sealed class HasConversationTests
                     ),
                 }
             ),
-            new ToolModelMessage("call_123", "getWeather", "{\"temp\":72}", false),
+            ToolModelMessage.Create("call_123", "getWeather", new { temp = 72 }),
         };
 
         var result = Convert(prompt, hasConversation: true);

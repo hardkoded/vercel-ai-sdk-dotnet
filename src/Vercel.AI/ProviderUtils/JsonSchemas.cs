@@ -22,7 +22,6 @@ public static class JsonSchemas
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-#if NET9_0_OR_GREATER
     /// <summary>
     /// The options <see cref="FromType{T}"/> uses by default, to deserialize what the model sends: web naming,
     /// enums as names, numbers only as numbers, and required non-optional constructor parameters. Read-only.
@@ -31,7 +30,7 @@ public static class JsonSchemas
 
     /// <summary>
     /// The schema of <typeparamref name="T"/>, with <see cref="DescriptionAttribute"/> on a property or record
-    /// parameter as its <c>description</c>. Objects disallow additional properties, as strict tool modes require. Not available on <c>netstandard2.0</c>.
+    /// parameter as its <c>description</c>. Objects disallow additional properties, as strict tool modes require.
     /// </summary>
     /// <param name="options">
     /// Options that shape the schema. Pass the ones you deserialize with. Defaults to <see cref="TypeOptions"/>.
@@ -113,7 +112,6 @@ public static class JsonSchemas
             .FirstOrDefault()
             ?.Description;
     }
-#endif
 
     /// <summary>Empty object schema used when a caller does not supply one.</summary>
     public static JsonObject EmptyObject()

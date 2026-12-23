@@ -239,6 +239,41 @@ public class GeneratedToolCall : GeneratedContent
         ProviderMetadata = providerMetadata;
     }
 
+    /// <summary>Creates a tool call from a typed input.</summary>
+    /// <param name="toolCallId">Provider id for this call.</param>
+    /// <param name="toolName">Tool name.</param>
+    /// <param name="input">The input, serialized to <see cref="ArgumentsJson"/>.</param>
+    /// <param name="providerMetadata">Provider-specific metadata for this call.</param>
+    /// <param name="serializerOptions">Options that serialize the input. Defaults to <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.</param>
+    /// <param name="providerExecuted">True when the provider executed the tool.</param>
+    public static GeneratedToolCall Create<TInput>(
+        string toolCallId,
+        string toolName,
+        TInput input,
+        JsonElement? providerMetadata = null,
+        JsonSerializerOptions? serializerOptions = null,
+        bool providerExecuted = false
+    )
+    {
+        return new GeneratedToolCall(
+            toolCallId,
+            toolName,
+            ProviderUtils.TypedJson.Serialize(input, serializerOptions),
+            providerMetadata
+        )
+        {
+            ProviderExecuted = providerExecuted,
+        };
+    }
+
+    /// <summary>Deserializes <see cref="ArgumentsJson"/>.</summary>
+    /// <param name="serializerOptions">Options that deserialize the input. Defaults to <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.</param>
+    /// <exception cref="JsonException">The arguments are not JSON or do not match <typeparamref name="TInput"/>.</exception>
+    public TInput? GetInput<TInput>(JsonSerializerOptions? serializerOptions = null)
+    {
+        return ProviderUtils.TypedJson.Deserialize<TInput>(ArgumentsJson, serializerOptions);
+    }
+
     /// <summary>Provider id for this call.</summary>
     public string ToolCallId { get; }
 
@@ -501,6 +536,41 @@ public sealed class GeneratedToolResult : GeneratedContent
         ToolName = toolName ?? string.Empty;
         ResultJson = resultJson ?? "null";
         IsError = isError;
+    }
+
+    /// <summary>Creates a provider-executed tool result from a typed result.</summary>
+    /// <param name="toolCallId">Matching tool call id.</param>
+    /// <param name="toolName">Tool name.</param>
+    /// <param name="result">The result, serialized to <see cref="ResultJson"/>.</param>
+    /// <param name="isError">Whether the tool failed.</param>
+    /// <param name="serializerOptions">Options that serialize the result. Defaults to <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.</param>
+    /// <param name="providerMetadata">Provider-specific metadata of the result.</param>
+    public static GeneratedToolResult Create<TResult>(
+        string toolCallId,
+        string toolName,
+        TResult result,
+        bool isError = false,
+        JsonSerializerOptions? serializerOptions = null,
+        JsonElement? providerMetadata = null
+    )
+    {
+        return new GeneratedToolResult(
+            toolCallId,
+            toolName,
+            ProviderUtils.TypedJson.Serialize(result, serializerOptions),
+            isError
+        )
+        {
+            ProviderMetadata = providerMetadata,
+        };
+    }
+
+    /// <summary>Deserializes <see cref="ResultJson"/>. A <see cref="string"/> also reads a result that is plain text.</summary>
+    /// <param name="serializerOptions">Options that deserialize the result. Defaults to <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.</param>
+    /// <exception cref="JsonException">The result is not JSON or does not match <typeparamref name="TResult"/>.</exception>
+    public TResult? GetResult<TResult>(JsonSerializerOptions? serializerOptions = null)
+    {
+        return ProviderUtils.TypedJson.DeserializeOutput<TResult>(ResultJson, serializerOptions);
     }
 
     /// <summary>Matching tool call id.</summary>
@@ -2201,6 +2271,66 @@ public class ToolModelMessage : ModelMessage
         ExecutionDeniedReason = OutputType == "execution-denied" ? outputJson : null;
         IsError = OutputType != "text" && OutputType != "json";
         ProviderMetadata = providerMetadata;
+    }
+
+    /// <summary>
+    /// Creates a tool result message from a typed result. A string result is sent as <c>text</c> (<c>error-text</c> for an error)
+    /// and any other result as <c>json</c> (<c>error-json</c>), as upstream's <c>createToolModelOutput</c> does.
+    /// </summary>
+    /// <param name="toolCallId">Matching tool call id.</param>
+    /// <param name="toolName">Tool name.</param>
+    /// <param name="result">The result of the tool.</param>
+    /// <param name="isError">Whether the tool failed.</param>
+    /// <param name="providerMetadata">Provider-specific metadata of the result.</param>
+    /// <param name="serializerOptions">Options that serialize the result. Defaults to <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.</param>
+    public static ToolModelMessage Create<TResult>(
+        string toolCallId,
+        string toolName,
+        TResult result,
+        bool isError = false,
+        JsonElement? providerMetadata = null,
+        JsonSerializerOptions? serializerOptions = null
+    )
+    {
+        return result is string text
+            ? new ToolModelMessage(
+                toolCallId,
+                toolName,
+                text,
+                isError,
+                isError ? "error-text" : "text",
+                providerMetadata
+            )
+            : new ToolModelMessage(
+                toolCallId,
+                toolName,
+                ProviderUtils.TypedJson.Serialize(result, serializerOptions),
+                isError,
+                isError ? "error-json" : "json",
+                providerMetadata
+            );
+    }
+
+    /// <summary>
+    /// Deserializes the output of the first result in this message. A <see cref="string"/> reads a <c>text</c> output as it is.
+    /// </summary>
+    /// <param name="serializerOptions">Options that deserialize the output. Defaults to <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.</param>
+    /// <exception cref="InvalidOperationException">The call was denied, or the message carries no result.</exception>
+    /// <exception cref="JsonException">The output does not match <typeparamref name="TResult"/>.</exception>
+    public TResult? GetOutput<TResult>(JsonSerializerOptions? serializerOptions = null)
+    {
+        // A message with approval responses only has no output type.
+        if (OutputType is null or "" or "execution-denied")
+        {
+            throw new InvalidOperationException("The message has no tool output.");
+        }
+
+        if (OutputType is "text" or "error-text" && typeof(TResult) == typeof(string))
+        {
+            return (TResult)(object)OutputJson;
+        }
+
+        return ProviderUtils.TypedJson.Deserialize<TResult>(OutputJson, serializerOptions);
     }
 
     /// <summary>

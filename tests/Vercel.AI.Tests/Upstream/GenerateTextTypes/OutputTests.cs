@@ -55,16 +55,11 @@ public sealed class OutputTests
     [Fact]
     public async Task Should_infer_object_output_type()
     {
-        var result = await Generate(
-            OutputSpec.Object<Dictionary<string, string>>(
-                """{"type":"object","properties":{"value":{"type":"string"}},"required":["value"]}"""
-            ),
-            """{"value":"a"}"""
-        );
+        var result = await Generate(OutputSpec.Object<ValueOutput>(), """{"value":"a"}""");
 
-        Dictionary<string, string>? output = result.Output;
+        ValueOutput? output = result.Output;
 
-        Assert.Equal("a", output!["value"]);
+        Assert.Equal("a", output!.Value);
     }
 
     // generate-text.test-d.ts > generateText types > output > should infer array output type
@@ -72,7 +67,7 @@ public sealed class OutputTests
     public async Task Should_infer_array_output_type()
     {
         var result = await Generate(
-            OutputSpec.Array<string>("""{"type":"string"}""", minItems: 1, maxItems: 3),
+            OutputSpec.Array<string>(minItems: 1, maxItems: 3),
             """{"elements":["a","b"]}"""
         );
 
@@ -129,4 +124,6 @@ public sealed class OutputTests
             output
         );
     }
+
+    private sealed record ValueOutput(string Value);
 }

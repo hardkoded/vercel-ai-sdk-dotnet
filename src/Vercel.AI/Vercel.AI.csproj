@@ -19,7 +19,7 @@
             Version="8.0.2"
         />
         <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.1" />
-        <PackageReference Include="System.Text.Json" Version="8.0.5" />
+        <PackageReference Include="System.Text.Json" Version="10.0.16" />
         <PackageReference Include="AngleSharp" Version="1.8.5" />
         <PackageReference Include="Defuddle" Version="0.2.0" />
         <PackageReference Include="Google.Apis.Auth" Version="1.73.0" />
@@ -28,7 +28,7 @@
         <Compile Remove="AspNetCore/**" />
         <!-- The chat transports need the chunk schema, the text transform and the UI message stream conversion, which do not use ASP.NET. -->
         <Compile Include="AspNetCore/UIMessageChunks.cs;AspNetCore/TextUIMessageStream.cs;AspNetCore/ToUIMessageStream.cs;AspNetCore/ToUIMessageChunk.cs;AspNetCore/HandleUIMessageStreamFinish.cs;AspNetCore/UIMessageStreamOutcome.cs;AspNetCore/GetResponseUIMessageId.cs" />
-        <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="8.0.0" />
+        <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
         <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
     </ItemGroup>
     <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">

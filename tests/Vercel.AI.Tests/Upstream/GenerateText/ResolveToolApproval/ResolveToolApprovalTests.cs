@@ -225,15 +225,13 @@ public sealed class ResolveToolApprovalTests
     )]
     public async Task Passes_tool_input_and_validated_context_to_a_tool_defined_approval_callback()
     {
-        var toolDefined = new List<(JsonElement Input, ToolNeedsApprovalOptions Options)>();
-        var tool = WeatherTool(
-            needsApprovalFunction: (input, options) =>
-            {
-                toolDefined.Add((input, options));
-                return Task.FromResult(true);
-            },
-            contextSchema: ApiKeySchema
-        );
+        var toolDefined = new List<(CityInput Input, ToolNeedsApprovalOptions Options)>();
+        var tool = Tool.Function<CityInput>("weather", null, needsApproval: (input, options) =>
+        {
+            toolDefined.Add((input, options));
+            return Task.FromResult(true);
+        });
+        tool.ContextSchema = ApiKeySchema;
 
         var result = await ResolveAsync(
             new[] { tool },
@@ -246,7 +244,7 @@ public sealed class ResolveToolApprovalTests
 
         AssertStatus(result, "user-approval");
         var call = Assert.Single(toolDefined);
-        Assert.Equal("{\"city\":\"Berlin\"}", call.Input.GetRawText());
+        Assert.Equal(new CityInput("Berlin"), call.Input);
         Assert.Equal("call-1", call.Options.ToolCallId);
         Assert.Same(Messages, call.Options.Messages);
         Assert.Equal("{\"apiKey\":\"secret\"}", call.Options.Context!.Value.GetRawText());
@@ -325,4 +323,6 @@ public sealed class ResolveToolApprovalTests
         Assert.Equal("tool context", error.Context.Field);
         Assert.Equal("weather", error.Context.EntityName);
     }
+
+    private sealed record CityInput(string City);
 }
