@@ -25,6 +25,8 @@ jobs:
         run: dotnet format analyzers Vercel.AI.slnx --verify-no-changes
       - name: Build
         run: dotnet build Vercel.AI.slnx -c Release --nologo
+      - name: Check the generated model capability tables
+        run: dotnet run --project scripts/Vercel.AI.ModelCapabilitiesDocs.Scripts -c Release --no-build -- --check
       - name: Check README and docs snippets
         run: |
           # The build rewrites the snippets in README.md and docs/articles from examples/*.
