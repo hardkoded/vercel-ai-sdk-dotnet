@@ -37,6 +37,8 @@ var agent = new Agent(
                 (ReportInput input, CancellationToken cancellationToken) =>
                 {
                     var reportId = input.ReportId;
+                    ArgumentOutOfRangeException.ThrowIfLessThan(reportId, 1);
+                    ArgumentOutOfRangeException.ThrowIfGreaterThan(reportId, 3);
                     var padding = string.Concat(
                         Enumerable.Repeat(
                             $"log_entry_{reportId}: latency_ms=420 status=503 region=iad1\n",

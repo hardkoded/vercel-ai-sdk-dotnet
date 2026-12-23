@@ -877,6 +877,12 @@ public abstract class OutputSpec
     )
     {
         var schema = ProviderUtils.JsonSchemas.FromType<TElement>(serializerOptions);
+        if (schema.ValueKind == JsonValueKind.True)
+        {
+            // The schema of any value, which the array wrapper needs as an object.
+            schema = JsonSerializer.SerializeToElement(new JsonObject());
+        }
+
         return new TypedOutput<IReadOnlyList<TElement>>(
             Array(schema, minItems, maxItems, name, description),
             serializerOptions ?? ProviderUtils.JsonSchemas.TypeOptions

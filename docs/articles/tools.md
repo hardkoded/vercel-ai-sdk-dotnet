@@ -437,7 +437,7 @@ private static Tool WaitTool() =>
     Tool.ProviderDefined("my-provider.wait", "wait", JsonSerializer.SerializeToElement(new { }))
         .WithExperimentalAsyncToolExecution(new MyWaitProtocol());
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L549-L573' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-wait-protocol' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L562-L586' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-wait-protocol' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `WithExperimentalAsyncToolExecution` returns a copy of the tool. The API can change in any release.

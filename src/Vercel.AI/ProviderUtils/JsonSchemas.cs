@@ -87,7 +87,21 @@ public static class JsonSchemas
         // The exporter lists enum names without a type, which some providers require.
         if (schema is JsonObject named && named.ContainsKey("enum") && !named.ContainsKey("type"))
         {
-            named["type"] = "string";
+            // A nullable enum lists null among its values.
+            named["type"] =
+                named["enum"] is JsonArray values && values.Any(value => value is null)
+                    ? new JsonArray("string", "null")
+                    : "string";
+        }
+
+        // A dictionary of any value stays open, as a Zod record does: its value schema is `{}`.
+        if (
+            context.TypeInfo.Kind == JsonTypeInfoKind.Dictionary
+            && schema is JsonObject dictionary
+            && dictionary["additionalProperties"] is not JsonObject
+        )
+        {
+            dictionary["additionalProperties"] = new JsonObject();
         }
 
         var property = context.PropertyInfo;

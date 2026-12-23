@@ -271,7 +271,11 @@ public class GeneratedToolCall : GeneratedContent
     /// <exception cref="JsonException">The arguments are not JSON or do not match <typeparamref name="TInput"/>.</exception>
     public TInput? GetInput<TInput>(JsonSerializerOptions? serializerOptions = null)
     {
-        return ProviderUtils.TypedJson.Deserialize<TInput>(ArgumentsJson, serializerOptions);
+        // A provider may send nothing for a call without arguments.
+        return ProviderUtils.TypedJson.Deserialize<TInput>(
+            string.IsNullOrWhiteSpace(ArgumentsJson) ? "{}" : ArgumentsJson,
+            serializerOptions
+        );
     }
 
     /// <summary>Provider id for this call.</summary>
@@ -2292,27 +2296,24 @@ public class ToolModelMessage : ModelMessage
         JsonSerializerOptions? serializerOptions = null
     )
     {
-        return result is string text
-            ? new ToolModelMessage(
-                toolCallId,
-                toolName,
-                text,
-                isError,
-                isError ? "error-text" : "text",
-                providerMetadata
-            )
-            : new ToolModelMessage(
-                toolCallId,
-                toolName,
-                ProviderUtils.TypedJson.Serialize(result, serializerOptions),
-                isError,
-                isError ? "error-json" : "json",
-                providerMetadata
-            );
+        var json = ProviderUtils.TypedJson.Serialize(result, serializerOptions);
+        using var document = JsonDocument.Parse(json);
+
+        // A value that serializes to a JSON string, such as an enum or a Guid, is text too.
+        var isText = document.RootElement.ValueKind == JsonValueKind.String;
+        return new ToolModelMessage(
+            toolCallId,
+            toolName,
+            isText ? document.RootElement.GetString() : json,
+            isError,
+            (isError ? "error-" : string.Empty) + (isText ? "text" : "json"),
+            providerMetadata
+        );
     }
 
     /// <summary>
-    /// Deserializes the output of the first result in this message. A <see cref="string"/> reads a <c>text</c> output as it is.
+    /// Deserializes the output of the first result in this message. A <c>text</c> output is read as a string value,
+    /// such as a <see cref="string"/>, an enum or a <see cref="Guid"/>.
     /// </summary>
     /// <param name="serializerOptions">Options that deserialize the output. Defaults to <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.</param>
     /// <exception cref="InvalidOperationException">The call was denied, or the message carries no result.</exception>
@@ -2325,12 +2326,17 @@ public class ToolModelMessage : ModelMessage
             throw new InvalidOperationException("The message has no tool output.");
         }
 
-        if (OutputType is "text" or "error-text" && typeof(TResult) == typeof(string))
+        if (OutputType is not ("text" or "error-text"))
         {
-            return (TResult)(object)OutputJson;
+            return ProviderUtils.TypedJson.Deserialize<TResult>(OutputJson, serializerOptions);
         }
 
-        return ProviderUtils.TypedJson.Deserialize<TResult>(OutputJson, serializerOptions);
+        return typeof(TResult) == typeof(string)
+            ? (TResult)(object)OutputJson
+            : ProviderUtils.TypedJson.Deserialize<TResult>(
+                JsonSerializer.Serialize(OutputJson),
+                serializerOptions
+            );
     }
 
     /// <summary>
