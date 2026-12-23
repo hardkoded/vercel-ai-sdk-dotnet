@@ -557,7 +557,7 @@ public static class GatewayErrors
                 && rawGeneration.ValueKind == JsonValueKind.String
             )
             {
-                malformedGeneration = rawGeneration.GetString();
+                malformedGeneration = ProviderUtils.JsonStrings.GetStringValue(rawGeneration);
             }
 
             return new GatewayResponseError(
@@ -703,12 +703,12 @@ public static class GatewayErrors
             return false;
         }
 
-        message = messageElement.GetString() ?? string.Empty;
+        message = ProviderUtils.JsonStrings.GetStringValue(messageElement);
         if (error.TryGetProperty("type", out var typeElement))
         {
             if (typeElement.ValueKind == JsonValueKind.String)
             {
-                type = typeElement.GetString();
+                type = ProviderUtils.JsonStrings.GetStringValue(typeElement);
             }
             else if (typeElement.ValueKind != JsonValueKind.Null)
             {
@@ -726,7 +726,7 @@ public static class GatewayErrors
             && generationElement.ValueKind == JsonValueKind.String
         )
         {
-            generationId = generationElement.GetString();
+            generationId = ProviderUtils.JsonStrings.GetStringValue(generationElement);
         }
 
         validationError = string.Empty;

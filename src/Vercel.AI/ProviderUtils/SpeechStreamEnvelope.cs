@@ -68,12 +68,12 @@ public sealed class SpeechStreamStartFrame
         var frame = new JsonObject { ["type"] = Type };
         if (Voice is { } voice)
         {
-            frame["voice"] = voice;
+            frame["voice"] = JsonStrings.Node(voice);
         }
 
         if (OutputFormat is { } format)
         {
-            var formatNode = new JsonObject { ["type"] = format.Type };
+            var formatNode = new JsonObject { ["type"] = JsonStrings.Node(format.Type) };
             if (format.Rate is { } rate)
             {
                 formatNode["rate"] = rate;
@@ -84,7 +84,7 @@ public sealed class SpeechStreamStartFrame
 
         if (Instructions is { } instructions)
         {
-            frame["instructions"] = instructions;
+            frame["instructions"] = JsonStrings.Node(instructions);
         }
 
         if (Speed is { } speed)
@@ -94,12 +94,12 @@ public sealed class SpeechStreamStartFrame
 
         if (Language is { } language)
         {
-            frame["language"] = language;
+            frame["language"] = JsonStrings.Node(language);
         }
 
         if (ProviderOptionsElement is { } options)
         {
-            frame["providerOptions"] = JsonNode.Parse(options.GetRawText());
+            frame["providerOptions"] = options.ToNode();
         }
 
         if (IncludeRawChunks is { } include)
@@ -214,7 +214,7 @@ public static class SpeechStreamEnvelope
         JsonElement frame;
         try
         {
-            frame = SecureJson.ParseDecodable(text);
+            frame = SecureJson.ParseEnvelope(text);
         }
         catch (JsonException)
         {
@@ -231,7 +231,7 @@ public static class SpeechStreamEnvelope
             return new SpeechStreamClientFrame("invalid", message: "frame type must be a string");
         }
 
-        switch (type.GetString())
+        switch (type.GetStringValue())
         {
             case SpeechStreamStartFrameType:
             {
@@ -381,7 +381,7 @@ public static class SpeechStreamEnvelope
                         SetIf(usageNode, "outputTokens", usage.OutputTokens);
                         if (usage.Raw is { } rawUsage)
                         {
-                            usageNode["raw"] = JsonNode.Parse(rawUsage.GetRawText());
+                            usageNode["raw"] = rawUsage.ToNode();
                         }
 
                         frame["usage"] = usageNode;
@@ -403,7 +403,7 @@ public static class SpeechStreamEnvelope
                         var headersNode = new JsonObject();
                         foreach (var pair in headers)
                         {
-                            headersNode[pair.Key] = pair.Value;
+                            headersNode[pair.Key] = JsonStrings.Node(pair.Value);
                         }
 
                         frame["headers"] = headersNode;
@@ -411,14 +411,12 @@ public static class SpeechStreamEnvelope
 
                     if (part.Body is { } body)
                     {
-                        frame["body"] = JsonNode.Parse(body.GetRawText());
+                        frame["body"] = body.ToNode();
                     }
 
                     break;
                 case "raw":
-                    frame["rawValue"] = part.RawValue is { } raw
-                        ? JsonNode.Parse(raw.GetRawText())
-                        : null;
+                    frame["rawValue"] = part.RawValue is { } raw ? raw.ToNode() : null;
                     break;
                 case "error":
                     // `Error` properties are not serializable as-is, so they travel as { name, message }.
@@ -428,7 +426,7 @@ public static class SpeechStreamEnvelope
                             part.Error is null || part.Error.GetType() == typeof(Exception)
                                 ? "Error"
                                 : part.Error.GetType().Name,
-                        ["message"] = part.Error?.Message ?? string.Empty,
+                        ["message"] = JsonStrings.Node(part.Error?.Message ?? string.Empty),
                     };
                     break;
                 default:
@@ -453,7 +451,7 @@ public static class SpeechStreamEnvelope
         JsonElement part;
         try
         {
-            part = SecureJson.ParseDecodable(text);
+            part = SecureJson.ParseEnvelope(text);
         }
         catch (JsonException)
         {
@@ -565,7 +563,7 @@ public static class SpeechStreamEnvelope
                     {
                         map[header.Name] =
                             header.Value.ValueKind == JsonValueKind.String
-                                ? header.Value.GetString()!
+                                ? header.Value.GetStringValue()
                                 : header.Value.GetRawText();
                     }
 
@@ -589,7 +587,7 @@ public static class SpeechStreamEnvelope
                 if (
                     timestamp.ValueKind != JsonValueKind.String
                     || !DateTimeOffset.TryParse(
-                        timestamp.GetString(),
+                        timestamp.GetStringValue(),
                         CultureInfo.InvariantCulture,
                         DateTimeStyles.AssumeUniversal,
                         out var revived
@@ -668,7 +666,7 @@ public static class SpeechStreamEnvelope
 
     private static JsonObject AudioFormatToJson(SpeechAudioFormat format)
     {
-        var node = new JsonObject { ["type"] = format.Type };
+        var node = new JsonObject { ["type"] = JsonStrings.Node(format.Type) };
         if (format.Rate is { } rate)
         {
             node["rate"] = rate;
@@ -769,7 +767,9 @@ public static class SpeechStreamEnvelope
             return message;
         }
 
-        return error.ValueKind == JsonValueKind.String ? error.GetString()! : error.GetRawText();
+        return error.ValueKind == JsonValueKind.String
+            ? error.GetStringValue()
+            : error.GetRawText();
     }
 
     private static void SetMetadata(SpeechModelStreamPart result, JsonElement part)
@@ -787,7 +787,7 @@ public static class SpeechStreamEnvelope
     {
         if (metadata is { } value)
         {
-            frame["providerMetadata"] = JsonNode.Parse(value.GetRawText());
+            frame["providerMetadata"] = value.ToNode();
         }
     }
 
@@ -796,7 +796,7 @@ public static class SpeechStreamEnvelope
         return
             value.TryGetProperty(name, out var property)
             && property.ValueKind == JsonValueKind.String
-            ? property.GetString()
+            ? property.GetStringValue()
             : null;
     }
 
@@ -835,7 +835,7 @@ public static class SpeechStreamEnvelope
 
     private static JsonNode WarningToJson(OperationWarning warning)
     {
-        var node = new JsonObject { ["type"] = warning.Type };
+        var node = new JsonObject { ["type"] = JsonStrings.Node(warning.Type) };
         SetIf(node, "message", warning.Message);
         SetIf(node, "feature", warning.Feature);
         SetIf(node, "details", warning.Details);
@@ -847,7 +847,7 @@ public static class SpeechStreamEnvelope
     {
         if (value is not null)
         {
-            frame[name] = value;
+            frame[name] = JsonStrings.Node(value);
         }
     }
 

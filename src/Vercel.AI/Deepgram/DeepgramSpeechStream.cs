@@ -368,76 +368,14 @@ internal static class DeepgramSpeechStream
     private static string Message(string type, string? text = null)
     {
         var builder = new StringBuilder("{\"type\":");
-        AppendJsonString(builder, type);
+        JsonStrings.AppendJsonString(builder, type);
         if (text is not null)
         {
             builder.Append(",\"text\":");
-            AppendJsonString(builder, text);
+            JsonStrings.AppendJsonString(builder, text);
         }
 
         return builder.Append('}').ToString();
-    }
-
-    private static void AppendJsonString(StringBuilder builder, string value)
-    {
-        builder.Append('"');
-        for (var index = 0; index < value.Length; index++)
-        {
-            var character = value[index];
-            switch (character)
-            {
-                case '"':
-                    builder.Append("\\\"");
-                    break;
-                case '\\':
-                    builder.Append("\\\\");
-                    break;
-                case '\b':
-                    builder.Append("\\b");
-                    break;
-                case '\f':
-                    builder.Append("\\f");
-                    break;
-                case '\n':
-                    builder.Append("\\n");
-                    break;
-                case '\r':
-                    builder.Append("\\r");
-                    break;
-                case '\t':
-                    builder.Append("\\t");
-                    break;
-                default:
-                    if (character < 0x20)
-                    {
-                        builder
-                            .Append("\\u")
-                            .Append(((int)character).ToString("x4", CultureInfo.InvariantCulture));
-                    }
-                    else if (
-                        char.IsHighSurrogate(character)
-                        && index + 1 < value.Length
-                        && char.IsLowSurrogate(value[index + 1])
-                    )
-                    {
-                        builder.Append(character).Append(value[++index]);
-                    }
-                    else if (char.IsSurrogate(character))
-                    {
-                        builder
-                            .Append("\\u")
-                            .Append(((int)character).ToString("x4", CultureInfo.InvariantCulture));
-                    }
-                    else
-                    {
-                        builder.Append(character);
-                    }
-
-                    break;
-            }
-        }
-
-        builder.Append('"');
     }
 
     // `Array.from(text).length`: a lone surrogate counts as one character.

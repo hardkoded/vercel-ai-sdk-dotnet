@@ -917,8 +917,29 @@ public static class OperationJson
     /// <summary>Converts a provider options dictionary to a JSON object, or null when there are none.</summary>
     internal static JsonElement? ToElement(IReadOnlyDictionary<string, JsonElement>? options)
     {
-        return options is null ? null : Serialize(options);
+        if (options is null)
+        {
+            return null;
+        }
+
+        if (!options.Values.Any(HoldsSurrogateEscape))
+        {
+            return Serialize(options);
+        }
+
+        // Serialize cannot write a lone surrogate. JsonStrings keeps it.
+        var node = new JsonObject();
+        foreach (var pair in options)
+        {
+            node[pair.Key] = pair.Value.ToNode();
+        }
+
+        return Parse(node.ToJsonString());
     }
+
+    private static bool HoldsSurrogateEscape(JsonElement value) =>
+        value.ValueKind != JsonValueKind.Undefined
+        && value.GetRawText().IndexOf("\\ud", StringComparison.OrdinalIgnoreCase) >= 0;
 
     /// <summary>
     /// Converts a JSON object to a provider options dictionary. An undefined element is no options, and any other value
