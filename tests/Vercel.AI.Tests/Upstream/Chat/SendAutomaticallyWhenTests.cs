@@ -711,6 +711,8 @@ public sealed class SendAutomaticallyWhenTests
     public async Task Should_send_message_when_a_tool_output_is_submitted()
     {
         var server = new ChatTestServer();
+        // the 2nd response is held back until the UI of the tool output was checked
+        var secondResponse = new ControlledByteStream();
         Respond(
             server,
             () =>
@@ -721,13 +723,7 @@ public sealed class SendAutomaticallyWhenTests
                     """{"type":"finish-step"}""",
                     """{"type":"finish"}"""
                 ),
-            () =>
-                HttpStream(
-                    """{"type":"start"}""",
-                    """{"type":"start-step"}""",
-                    """{"type":"finish-step"}""",
-                    """{"type":"finish"}"""
-                )
+            () => HeldResponse(secondResponse)
         );
 
         var callCount = 0;
@@ -763,6 +759,13 @@ public sealed class SendAutomaticallyWhenTests
             ToJson(chat.Messages)
         );
 
+        secondResponse.Complete(
+            FormatChunk(Json("""{"type":"start"}""")),
+            FormatChunk(Json("""{"type":"start-step"}""")),
+            FormatChunk(Json("""{"type":"finish-step"}""")),
+            FormatChunk(Json("""{"type":"finish"}"""))
+        );
+
         await WithTimeout(onFinishPromise.Promise);
 
         // 2nd call should happen after the stream is finished
@@ -786,6 +789,8 @@ public sealed class SendAutomaticallyWhenTests
     public async Task Should_send_message_when_a_tool_error_result_is_submitted()
     {
         var server = new ChatTestServer();
+        // the 2nd response is held back until the UI of the tool output was checked
+        var secondResponse = new ControlledByteStream();
         Respond(
             server,
             () =>
@@ -796,13 +801,7 @@ public sealed class SendAutomaticallyWhenTests
                     """{"type":"finish-step"}""",
                     """{"type":"finish"}"""
                 ),
-            () =>
-                HttpStream(
-                    """{"type":"start"}""",
-                    """{"type":"start-step"}""",
-                    """{"type":"finish-step"}""",
-                    """{"type":"finish"}"""
-                )
+            () => HeldResponse(secondResponse)
         );
 
         var callCount = 0;
@@ -846,6 +845,13 @@ public sealed class SendAutomaticallyWhenTests
             ToJson(chat.Messages)
         );
 
+        secondResponse.Complete(
+            FormatChunk(Json("""{"type":"start"}""")),
+            FormatChunk(Json("""{"type":"start-step"}""")),
+            FormatChunk(Json("""{"type":"finish-step"}""")),
+            FormatChunk(Json("""{"type":"finish"}"""))
+        );
+
         await WithTimeout(onFinishPromise.Promise);
 
         // 2nd call should happen after the stream is finished
@@ -881,11 +887,7 @@ public sealed class SendAutomaticallyWhenTests
                     """{"type":"finish-step"}""",
                     """{"type":"finish"}"""
                 ),
-            () =>
-                new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = new StreamContent(secondResponse),
-                }
+            () => HeldResponse(secondResponse)
         );
 
         var callCount = 0;

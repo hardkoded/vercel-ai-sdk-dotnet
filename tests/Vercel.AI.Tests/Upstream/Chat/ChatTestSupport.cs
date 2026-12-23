@@ -249,6 +249,17 @@ internal sealed class ControlledByteStream : Stream
 
     public void Complete() => _channel.Writer.TryComplete();
 
+    /// <summary>Writes the chunks of a response that was held back, then ends it.</summary>
+    public void Complete(params string[] chunks)
+    {
+        foreach (var chunk in chunks)
+        {
+            Write(chunk);
+        }
+
+        Complete();
+    }
+
     public void Error(Exception error) => _channel.Writer.TryComplete(error);
 
     public override bool CanRead => true;
@@ -331,6 +342,13 @@ internal static class ChatTestHelpers
         {
             Content = new StringContent(string.Concat(chunks), Encoding.UTF8, "text/event-stream"),
         };
+
+    /// <summary>
+    /// A response that sends nothing until the test writes to <paramref name="stream"/>. Use it to check the
+    /// messages before an automatic request can change them: upstream's event loop orders that by itself.
+    /// </summary>
+    public static HttpResponseMessage HeldResponse(ControlledByteStream stream) =>
+        new(HttpStatusCode.OK) { Content = new StreamContent(stream) };
 
     public static IAsyncEnumerable<JsonObject> Chunks(params JsonObject[] chunks) =>
         ToAsync(chunks);

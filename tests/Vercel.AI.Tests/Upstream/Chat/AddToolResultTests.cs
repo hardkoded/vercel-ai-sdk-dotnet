@@ -20,24 +20,21 @@ public sealed class AddToolResultTests
     public async Task Should_send_message_when_a_tool_result_is_submitted()
     {
         var server = new ChatTestServer();
-        StreamChunksSequence(
-            server,
-            [
-                Chunk("""{"type":"start"}"""),
-                Chunk("""{"type":"start-step"}"""),
-                Chunk(
-                    """{"type":"tool-input-available","toolCallId":"tool-call-0","toolName":"test-tool","input":{"testArg":"test-value"}}"""
-                ),
-                Chunk("""{"type":"finish-step"}"""),
-                Chunk("""{"type":"finish"}"""),
-            ],
-            [
-                Chunk("""{"type":"start"}"""),
-                Chunk("""{"type":"start-step"}"""),
-                Chunk("""{"type":"finish-step"}"""),
-                Chunk("""{"type":"finish"}"""),
-            ]
-        );
+        // the 2nd response is held back until the UI of the tool output was checked
+        var secondResponse = new ControlledByteStream();
+        var requestCount = 0;
+        server.Response = () =>
+            Interlocked.Increment(ref requestCount) == 1
+                ? StreamResponse(
+                    Chunk("""{"type":"start"}"""),
+                    Chunk("""{"type":"start-step"}"""),
+                    Chunk(
+                        """{"type":"tool-input-available","toolCallId":"tool-call-0","toolName":"test-tool","input":{"testArg":"test-value"}}"""
+                    ),
+                    Chunk("""{"type":"finish-step"}"""),
+                    Chunk("""{"type":"finish"}""")
+                )
+                : HeldResponse(secondResponse);
 
         var callCount = 0;
         var onFinishPromise = new ResolvablePromise<bool>();
@@ -102,6 +99,13 @@ public sealed class AddToolResultTests
             ]
             """,
             ToJson(chat.Messages)
+        );
+
+        secondResponse.Complete(
+            Chunk("""{"type":"start"}"""),
+            Chunk("""{"type":"start-step"}"""),
+            Chunk("""{"type":"finish-step"}"""),
+            Chunk("""{"type":"finish"}""")
         );
 
         await WithTimeout(onFinishPromise.Promise);
