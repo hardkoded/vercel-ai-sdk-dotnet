@@ -470,6 +470,8 @@ public sealed class GoogleVertexMaasProvider
                     ProviderName = "vertex.maas",
                     SupportsImages = true,
                     DownloadHttpClient = _options.DownloadHttpClient,
+                    TransformRequestBody = (body, _) =>
+                        TransformBody(body["model"]!.GetValue<string>(), body),
                 },
                 _options,
                 Handler
