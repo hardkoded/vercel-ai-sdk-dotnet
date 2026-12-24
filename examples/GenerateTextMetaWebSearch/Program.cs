@@ -46,5 +46,9 @@ Console.WriteLine();
 Console.WriteLine("Sources: " + result.Sources.Count);
 Console.WriteLine("Token usage: " + result.Usage);
 
-static Tool ToTool(Vercel.AI.Provider.LanguageModelTool tool) =>
-    Tool.ProviderDefined(tool.ProviderToolId!, tool.Name, tool.Args);
+static Tool ToTool(Vercel.AI.Provider.LanguageModelTool tool)
+{
+    var declared = Tool.ProviderDefined(tool.ProviderToolId!, tool.Name, tool.Args);
+    declared.IsProviderExecuted = true; // Meta runs the web search.
+    return declared;
+}

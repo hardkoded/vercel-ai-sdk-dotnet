@@ -274,7 +274,7 @@ internal static class DiceGameFixture
         rollDie.ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
             Json("{\"anthropic\":{\"allowedCallers\":[\"code_execution_20250825\"]}}")
         );
-        var codeExecution = Tool.ProviderDefined(
+        var codeExecution = Tool.ProviderExecuted(
             "anthropic.code_execution_20250825",
             "code_execution",
             Json("{}"),

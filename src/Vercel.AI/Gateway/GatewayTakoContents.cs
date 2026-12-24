@@ -32,7 +32,7 @@ public static class GatewayTakoContents
     /// </summary>
     public static Tool Create(GatewayTakoContentsConfig? config = null)
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "gateway.tako_contents",
             "tako_contents",
             (config ?? new GatewayTakoContentsConfig()).ToArgs(),

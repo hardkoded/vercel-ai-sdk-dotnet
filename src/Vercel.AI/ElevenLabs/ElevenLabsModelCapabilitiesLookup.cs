@@ -22,7 +22,8 @@ public sealed class ElevenLabsSpeechRuntimeCapabilities
 
 /// <summary>
 /// Transcription capabilities the ElevenLabs catalog declares beyond <see cref="TranscriptionCapabilities"/>.
-/// Upstream <c>capabilities.transcription.timestamps</c> and <c>capabilities.transcription.languageDetection</c>.
+/// Upstream <c>capabilities.transcription.timestamps</c>, <c>capabilities.transcription.languageDetection</c> and
+/// <c>capabilities.transcription.turnPrediction</c>.
 /// </summary>
 public sealed class ElevenLabsTranscriptionRuntimeCapabilities
 {
@@ -31,6 +32,9 @@ public sealed class ElevenLabsTranscriptionRuntimeCapabilities
 
     /// <summary>Upstream <c>languageDetection</c>.</summary>
     public ModelCapability LanguageDetection { get; init; } = ModelCapability.Unknown;
+
+    /// <summary>Upstream <c>turnPrediction</c>.</summary>
+    public ModelCapability TurnPrediction { get; init; } = ModelCapability.Unknown;
 }
 
 /// <summary>
@@ -129,6 +133,7 @@ public static class ElevenLabsModelCapabilitiesLookup
                 {
                     Timestamps = entry.Transcription.Timestamps,
                     LanguageDetection = entry.Transcription.LanguageDetection,
+                    TurnPrediction = entry.Transcription.TurnPrediction,
                 }
         );
     }

@@ -177,6 +177,10 @@
         <Project Path="examples/StreamSpeechDeepgramBasic/StreamSpeechDeepgramBasic.csproj" />
         <Project Path="examples/StreamTranscribeDeepgramFlux/StreamTranscribeDeepgramFlux.csproj" />
         <Project Path="examples/StreamTranscribeDeepgramFluxMultilingual/StreamTranscribeDeepgramFluxMultilingual.csproj" />
+        <Project Path="examples/StreamTranscribeElevenLabsTurnPrediction/StreamTranscribeElevenLabsTurnPrediction.csproj" />
+        <Project Path="examples/StreamTranscribeElevenLabsDiarization/StreamTranscribeElevenLabsDiarization.csproj" />
+        <Project Path="examples/StreamTranscribeElevenLabsEntityRedaction/StreamTranscribeElevenLabsEntityRedaction.csproj" />
+        <Project Path="examples/StreamTranscribeElevenLabsTranscriptEdit/StreamTranscribeElevenLabsTranscriptEdit.csproj" />
         <Project Path="examples/StreamTranscribeGoogleBasic/StreamTranscribeGoogleBasic.csproj" />
         <Project Path="examples/StreamTranscribeGooglePushToTalk/StreamTranscribeGooglePushToTalk.csproj" />
         <Project Path="examples/StreamTranscribeOpenAIGptLiveTranscribe/StreamTranscribeOpenAIGptLiveTranscribe.csproj" />
@@ -203,6 +207,7 @@
         <Project Path="examples/StreamTextMetaToolCall/StreamTextMetaToolCall.csproj" />
         <Project Path="examples/GenerateSpeechInworldBasic/GenerateSpeechInworldBasic.csproj" />
         <Project Path="examples/GenerateSpeechInworldDeliveryMode/GenerateSpeechInworldDeliveryMode.csproj" />
+        <Project Path="examples/TranscribeElevenLabsNumberFormat/TranscribeElevenLabsNumberFormat.csproj" />
         <Project Path="examples/TranscribeInworldBasic/TranscribeInworldBasic.csproj" />
         <Project Path="examples/TranscribeInworldProviderOptions/TranscribeInworldProviderOptions.csproj" />
         <Project Path="examples/Tools/Tools.csproj" />

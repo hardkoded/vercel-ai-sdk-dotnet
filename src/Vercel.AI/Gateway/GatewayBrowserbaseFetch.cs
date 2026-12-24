@@ -66,7 +66,7 @@ public static class GatewayBrowserbaseFetch
     /// </summary>
     public static Tool Create(GatewayBrowserbaseFetchConfig? config = null)
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "gateway.browserbase_fetch",
             "browserbase_fetch",
             (config ?? new GatewayBrowserbaseFetchConfig()).ToArgs(),

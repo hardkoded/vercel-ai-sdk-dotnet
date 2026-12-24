@@ -87,6 +87,8 @@ internal static class ElevenLabsProviderOptions
             ["diarize"] = new("Identify speakers in batch transcripts."),
             ["fileFormat"] = new("Input audio format for batch transcription."),
             ["sourceUrl"] = new("Transcribe a remote audio source in batch mode."),
+            ["numbersFormat"] = new("Write numbers as digits or words in batch transcripts."),
+            ["secondaryLanguageCodes"] = new("Other languages that may be spoken in batch audio."),
             ["streaming"] = new("Scribe realtime transcription settings."),
         };
 }
@@ -175,6 +177,22 @@ internal sealed class ElevenLabsTranscriptionModelEntry
     public IReadOnlyDictionary<string, ModelCapability> ProviderOptions { get; }
 }
 
+/// <summary>Per-model transcription facts. Maps to <c>TranscriptionModelFacts</c>.</summary>
+internal sealed class TranscriptionModelFacts
+{
+    /// <summary>Uses the realtime WebSocket endpoint.</summary>
+    public bool Streaming { get; init; }
+
+    /// <summary>Supports the <c>turn_prediction</c> commit strategy.</summary>
+    public bool TurnPrediction { get; init; }
+
+    /// <summary>Supports the batch <c>numbersFormat</c> option.</summary>
+    public bool NumbersFormat { get; init; }
+
+    /// <summary>Supports the batch <c>secondaryLanguageCodes</c> option.</summary>
+    public bool SecondaryLanguageCodes { get; init; }
+}
+
 /// <summary>Maps to the <c>requestConfig</c> of an <c>elevenLabsModelCatalog</c> record.</summary>
 internal sealed class ElevenLabsRequestConfig
 {
@@ -241,7 +259,32 @@ internal static class ElevenLabsModelCatalog
         "scribe_v2",
         "scribe_v2_realtime",
         "scribe_v3",
+        "scribe_v3_live",
     ];
+
+    // Maps to `batch` and `transcriptionModels`.
+    private static readonly TranscriptionModelFacts Batch = new TranscriptionModelFacts();
+
+    private static readonly IReadOnlyDictionary<
+        string,
+        TranscriptionModelFacts
+    > TranscriptionModels = new Dictionary<string, TranscriptionModelFacts>(StringComparer.Ordinal)
+    {
+        ["scribe_v1"] = Batch,
+        ["scribe_v1_experimental"] = Batch,
+        ["scribe_v2"] = Batch,
+        ["scribe_v2_realtime"] = new TranscriptionModelFacts { Streaming = true },
+        ["scribe_v3"] = new TranscriptionModelFacts
+        {
+            NumbersFormat = true,
+            SecondaryLanguageCodes = true,
+        },
+        ["scribe_v3_live"] = new TranscriptionModelFacts
+        {
+            Streaming = true,
+            TurnPrediction = true,
+        },
+    };
 
     /// <summary>Provider options that only apply to text-to-speech. Maps to <c>elevenLabsTextToSpeechOnlyOptions</c>.</summary>
     internal static readonly IReadOnlyList<string> ElevenLabsTextToSpeechOnlyOptions =
@@ -366,8 +409,9 @@ internal static class ElevenLabsModelCatalog
         string modelId
     )
     {
-        var streaming = modelId == "scribe_v2_realtime";
         var known = ElevenLabsTranscriptionModelIds.Contains(modelId);
+        var model = known ? TranscriptionModels[modelId] : null;
+        var streaming = model?.Streaming ?? false;
 
         var providerOptions = new Dictionary<string, ModelCapability>(StringComparer.Ordinal);
         foreach (var key in ElevenLabsProviderOptions.Transcription.Keys)
@@ -380,6 +424,12 @@ internal static class ElevenLabsModelCatalog
         providerOptions["languageCode"] = known
             ? ModelCapability.Supported
             : ModelCapability.Unknown;
+        providerOptions["numbersFormat"] = model is null
+            ? ModelCapability.Unknown
+            : ModelCapability.From(model.NumbersFormat);
+        providerOptions["secondaryLanguageCodes"] = model is null
+            ? ModelCapability.Unknown
+            : ModelCapability.From(model.SecondaryLanguageCodes);
         providerOptions["streaming"] = ModelCapability.From(streaming);
 
         return new ElevenLabsTranscriptionModelEntry(
@@ -392,7 +442,7 @@ internal static class ElevenLabsModelCatalog
                 Language = ModelCapability.Supported,
                 Timestamps = ModelCapability.From(streaming),
                 LanguageDetection = ModelCapability.From(streaming),
-                TurnPrediction = ModelCapability.Unsupported,
+                TurnPrediction = ModelCapability.From(model?.TurnPrediction ?? false),
             },
             providerOptions
         );

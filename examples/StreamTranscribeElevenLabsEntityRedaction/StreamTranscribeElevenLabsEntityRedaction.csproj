@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Detects and redacts entities in live transcripts with ElevenLabs Scribe v3 Live.</Description>
+    </PropertyGroup>
+</Project>

@@ -300,7 +300,7 @@ public sealed class SingleProviderExecutedToolCallAndResultTests
             {
                 Model = model,
                 Prompt = "test-input",
-                Tools = new[] { Tool.ProviderDefined("test.web_search", "web_search", args) },
+                Tools = new[] { Tool.ProviderExecuted("test.web_search", "web_search", args) },
                 StopWhen = StopWhen.IsStepCount(4),
                 NowMs = () => 0,
             }

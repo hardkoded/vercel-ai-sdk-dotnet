@@ -40,6 +40,32 @@ public enum ElevenLabsCommitStrategy
 
     /// <summary><c>vad</c>: voice activity detection.</summary>
     Vad,
+
+    /// <summary><c>turn_prediction</c>: the model predicts that the speaker has finished their turn. <c>scribe_v3_live</c> only.</summary>
+    TurnPrediction,
+}
+
+/// <summary>How numbers are written in a batch transcript. Maps to the <c>numbersFormat</c> enum.</summary>
+public enum ElevenLabsNumbersFormat
+{
+    /// <summary><c>digits</c>, for example <c>42</c>.</summary>
+    Digits,
+
+    /// <summary><c>words</c>, for example <c>forty-two</c>.</summary>
+    Words,
+}
+
+/// <summary>How redacted entities are written. Maps to the <c>entityRedactionMode</c> enum.</summary>
+public enum ElevenLabsEntityRedactionMode
+{
+    /// <summary><c>redacted</c>: <c>{REDACTED}</c>.</summary>
+    Redacted,
+
+    /// <summary><c>entity_type</c>: <c>{EMAIL_ADDRESS}</c>.</summary>
+    EntityType,
+
+    /// <summary><c>enumerated_entity_type</c>: <c>{EMAIL_ADDRESS_0}</c>. The API default.</summary>
+    EnumeratedEntityType,
 }
 
 /// <summary>Options for realtime transcription. Maps to <c>streaming</c> of <c>ElevenLabsTranscriptionModelOptions</c>.</summary>
@@ -48,8 +74,23 @@ public sealed class ElevenLabsTranscriptionStreamingOptions
     /// <summary>When the transcript is committed.</summary>
     public ElevenLabsCommitStrategy? CommitStrategy { get; set; }
 
+    /// <summary>Whether each word is labelled with its speaker. <c>scribe_v3_live</c> only.</summary>
+    public bool? Diarize { get; set; }
+
     /// <summary>Whether ElevenLabs logs the session.</summary>
     public bool? EnableLogging { get; set; }
+
+    /// <summary>
+    /// Entities to detect in each committed transcript: <c>all</c>, a category such as <c>pii</c>, or entity types such as
+    /// <c>email_address</c>. <c>scribe_v3_live</c> only.
+    /// </summary>
+    public IReadOnlyList<string>? EntityDetection { get; set; }
+
+    /// <summary>Entities to redact from each committed transcript. Takes the values of <see cref="EntityDetection"/>. <c>scribe_v3_live</c> only.</summary>
+    public IReadOnlyList<string>? EntityRedaction { get; set; }
+
+    /// <summary>How redacted entities are written.</summary>
+    public ElevenLabsEntityRedactionMode? EntityRedactionMode { get; set; }
 
     /// <summary>Whether background audio is filtered out.</summary>
     public bool? FilterBackgroundAudio { get; set; }
@@ -69,6 +110,9 @@ public sealed class ElevenLabsTranscriptionStreamingOptions
     /// <summary>Speech in milliseconds (50 to 2000) that counts as speech.</summary>
     public int? MinSpeechDurationMs { get; set; }
 
+    /// <summary>Whether to follow speakers who switch languages. <c>scribe_v3_live</c> only.</summary>
+    public bool? MultilangMode { get; set; }
+
     /// <summary>Whether disfluencies are left out.</summary>
     public bool? NoVerbatim { get; set; }
 
@@ -77,6 +121,9 @@ public sealed class ElevenLabsTranscriptionStreamingOptions
 
     /// <summary>Other languages the speaker may use.</summary>
     public IReadOnlyList<string>? SecondaryLanguages { get; set; }
+
+    /// <summary>An instruction of 1 to 2000 characters that ElevenLabs applies to each committed transcript. <c>scribe_v3_live</c> only.</summary>
+    public string? TranscriptEdit { get; set; }
 
     /// <summary>Seconds of silence (0.3 to 3) that commit a transcript with voice activity detection.</summary>
     public double? VadSilenceThresholdSecs { get; set; }
@@ -116,6 +163,12 @@ public sealed class ElevenLabsTranscriptionModelOptions : SharedProviderOptions
     /// <summary>The URL of the audio to transcribe, instead of the uploaded audio.</summary>
     public string? SourceUrl { get; set; }
 
+    /// <summary>How numbers are written in the transcript. <c>scribe_v3</c> only.</summary>
+    public ElevenLabsNumbersFormat? NumbersFormat { get; set; }
+
+    /// <summary>ISO 639-1 or ISO 639-3 codes of other languages that may be spoken. <c>scribe_v3</c> only.</summary>
+    public IReadOnlyList<string>? SecondaryLanguageCodes { get; set; }
+
     /// <summary>Options for realtime transcription.</summary>
     public ElevenLabsTranscriptionStreamingOptions? Streaming { get; set; }
 
@@ -139,12 +192,33 @@ public sealed class ElevenLabsTranscriptionModelOptions : SharedProviderOptions
             }
         );
         json.Set("sourceUrl", SourceUrl);
+        json.Set("numbersFormat", NumbersFormat?.ToString().ToLowerInvariant());
+        json.Set("secondaryLanguageCodes", SecondaryLanguageCodes);
         if (Streaming is { } streaming)
         {
             var streamingJson = new JsonObject();
             streamingJson.Set(
                 "commitStrategy",
-                streaming.CommitStrategy?.ToString().ToLowerInvariant()
+                streaming.CommitStrategy switch
+                {
+                    ElevenLabsCommitStrategy.Manual => "manual",
+                    ElevenLabsCommitStrategy.Vad => "vad",
+                    ElevenLabsCommitStrategy.TurnPrediction => "turn_prediction",
+                    _ => null,
+                }
+            );
+            streamingJson.Set("diarize", streaming.Diarize);
+            streamingJson.Set("entityDetection", streaming.EntityDetection);
+            streamingJson.Set("entityRedaction", streaming.EntityRedaction);
+            streamingJson.Set(
+                "entityRedactionMode",
+                streaming.EntityRedactionMode switch
+                {
+                    ElevenLabsEntityRedactionMode.Redacted => "redacted",
+                    ElevenLabsEntityRedactionMode.EntityType => "entity_type",
+                    ElevenLabsEntityRedactionMode.EnumeratedEntityType => "enumerated_entity_type",
+                    _ => null,
+                }
             );
             streamingJson.Set("enableLogging", streaming.EnableLogging);
             streamingJson.Set("filterBackgroundAudio", streaming.FilterBackgroundAudio);
@@ -153,9 +227,11 @@ public sealed class ElevenLabsTranscriptionModelOptions : SharedProviderOptions
             streamingJson.Set("keyterms", streaming.Keyterms);
             streamingJson.Set("minSilenceDurationMs", streaming.MinSilenceDurationMs);
             streamingJson.Set("minSpeechDurationMs", streaming.MinSpeechDurationMs);
+            streamingJson.Set("multilangMode", streaming.MultilangMode);
             streamingJson.Set("noVerbatim", streaming.NoVerbatim);
             streamingJson.Set("previousText", streaming.PreviousText);
             streamingJson.Set("secondaryLanguages", streaming.SecondaryLanguages);
+            streamingJson.Set("transcriptEdit", streaming.TranscriptEdit);
             streamingJson.Set("vadSilenceThresholdSecs", streaming.VadSilenceThresholdSecs);
             streamingJson.Set("vadThreshold", streaming.VadThreshold);
             json["streaming"] = streamingJson;
@@ -193,6 +269,8 @@ public sealed class ElevenLabsTranscriptionModelOptions : SharedProviderOptions
         Boolean(options, "diarize", "diarize");
         OneOf(options, "fileFormat", ["pcm_s16le_16", "other"]);
         Text(options, "sourceUrl", "sourceUrl");
+        OneOf(options, "numbersFormat", ["digits", "words"]);
+        Strings(options, "secondaryLanguageCodes", "secondaryLanguageCodes", null, null);
 
         if (!Optional(options, "streaming", out var streaming))
         {
@@ -204,7 +282,21 @@ public sealed class ElevenLabsTranscriptionModelOptions : SharedProviderOptions
             throw Invalid("streaming", "expected an object");
         }
 
-        OneOf(streaming, "commitStrategy", ["manual", "vad"], "streaming.commitStrategy");
+        OneOf(
+            streaming,
+            "commitStrategy",
+            ["manual", "vad", "turn_prediction"],
+            "streaming.commitStrategy"
+        );
+        Boolean(streaming, "diarize", "streaming.diarize");
+        TextOrStrings(streaming, "entityDetection", "streaming.entityDetection");
+        TextOrStrings(streaming, "entityRedaction", "streaming.entityRedaction");
+        OneOf(
+            streaming,
+            "entityRedactionMode",
+            ["redacted", "entity_type", "enumerated_entity_type"],
+            "streaming.entityRedactionMode"
+        );
         Boolean(streaming, "enableLogging", "streaming.enableLogging");
         Boolean(streaming, "filterBackgroundAudio", "streaming.filterBackgroundAudio");
         Boolean(streaming, "includeLanguageDetection", "streaming.includeLanguageDetection");
@@ -212,9 +304,19 @@ public sealed class ElevenLabsTranscriptionModelOptions : SharedProviderOptions
         Strings(streaming, "keyterms", "streaming.keyterms", 50, 20);
         Number(streaming, "minSilenceDurationMs", "streaming.minSilenceDurationMs", 50, 2000, true);
         Number(streaming, "minSpeechDurationMs", "streaming.minSpeechDurationMs", 50, 2000, true);
+        Boolean(streaming, "multilangMode", "streaming.multilangMode");
         Boolean(streaming, "noVerbatim", "streaming.noVerbatim");
         Text(streaming, "previousText", "streaming.previousText");
         Strings(streaming, "secondaryLanguages", "streaming.secondaryLanguages", null, null);
+        Text(streaming, "transcriptEdit", "streaming.transcriptEdit");
+        if (
+            Optional(streaming, "transcriptEdit", out var transcriptEdit)
+            && transcriptEdit.GetString()!.Length is < 1 or > 2000
+        )
+        {
+            throw Invalid("streaming.transcriptEdit", "expected 1 to 2000 characters");
+        }
+
         Number(
             streaming,
             "vadSilenceThresholdSecs",
@@ -247,6 +349,15 @@ public sealed class ElevenLabsTranscriptionModelOptions : SharedProviderOptions
         if (Optional(parent, name, out var value) && value.ValueKind != JsonValueKind.String)
         {
             throw Invalid(at, "expected a string");
+        }
+    }
+
+    // `z.union([z.string(), z.array(z.string())])`.
+    private static void TextOrStrings(JsonElement parent, string name, string at)
+    {
+        if (Optional(parent, name, out var value) && value.ValueKind != JsonValueKind.String)
+        {
+            Strings(parent, name, at, null, null);
         }
     }
 
@@ -333,5 +444,5 @@ public sealed class ElevenLabsTranscriptionModelOptions : SharedProviderOptions
     }
 
     private static InvalidArgumentError Invalid(string at, string reason) =>
-        new(Parameter, null, "invalid elevenlabs transcription options: " + at + ": " + reason);
+        new(Parameter, null, "invalid elevenlabs provider options: " + at + ": " + reason);
 }

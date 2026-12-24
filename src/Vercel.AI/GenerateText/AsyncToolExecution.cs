@@ -333,8 +333,8 @@ internal sealed class AsyncToolExecution
         );
     }
 
-    private static IAsyncToolExecutionProtocol? GetAsyncToolExecutionProtocol(Tool tool) =>
-        tool.IsProviderDefined ? tool.AsyncToolExecution : null;
+    internal static IAsyncToolExecutionProtocol? GetAsyncToolExecutionProtocol(Tool tool) =>
+        tool.IsProviderDefined && !tool.IsProviderExecuted ? tool.AsyncToolExecution : null;
 
     private static JsonElement ParseInput(GeneratedToolCall call)
     {

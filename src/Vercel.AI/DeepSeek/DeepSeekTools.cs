@@ -22,6 +22,6 @@ public static class DeepSeekTools
     public static Tool WebSearch(string name = "web_search")
     {
         using var document = JsonDocument.Parse("{}");
-        return Tool.ProviderDefined(WebSearchToolId, name, document.RootElement.Clone());
+        return Tool.ProviderExecuted(WebSearchToolId, name, document.RootElement.Clone());
     }
 }

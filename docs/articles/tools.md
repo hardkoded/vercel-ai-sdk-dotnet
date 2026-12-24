@@ -424,7 +424,7 @@ In the UI message stream an invalid call is a `tool-input-error` chunk, followed
 
 ## Custom wait tools (experimental)
 
-A wait tool lets the model keep working while client tools run, and collect their results in a later step. `AnthropicTools.Wait20261101` is one, see [Anthropic](models/anthropic.md). To write your own for another provider, implement `IAsyncToolExecutionProtocol` (`Vercel.AI.ProviderUtils`) and attach it to a provider-defined tool. The protocol of any other tool is ignored. Your provider must know the tool id.
+A wait tool lets the model keep working while client tools run, and collect their results in a later step. `AnthropicTools.Wait20261101` is one, see [Anthropic](models/anthropic.md). To write your own for another provider, implement `IAsyncToolExecutionProtocol` (`Vercel.AI.ProviderUtils`) and attach it to a provider-defined tool that the provider does not execute. The protocol of any other tool, including one with `IsProviderExecuted` set, is ignored. Your provider must know the tool id.
 
 <!-- snippet: articles-tools-wait-protocol -->
 <a id='snippet-articles-tools-wait-protocol'></a>
@@ -460,22 +460,22 @@ private static Tool WaitTool() =>
 
 ## Provider-defined tools
 
-A provider-defined tool is run by the provider, such as a web search. Declare it with `Tool.ProviderDefined(id, name, args)`. The `id` is `<provider>.<tool>` and `args` is a JSON object. The tool has no `Execute`, and the SDK never runs it.
+A provider-defined tool has an id and input that the provider defines. Declare it with `Tool.ProviderDefined(id, name, args)`. The `id` is `<provider>.<tool>` and `args` is a JSON object. The tool has no `Execute`. Set `IsProviderExecuted` when the provider runs it, such as a web search. The provider tool factories of the SDK set it.
 
 Namespaces: `var args = JsonDocument.Parse("{}")`.
 
 <!-- snippet: articles-tools-10 -->
 <a id='snippet-articles-tools-10'></a>
 ```cs
+var webSearch = Tool.ProviderDefined("xai.web_search", "web_search", args.RootElement);
+webSearch.IsProviderExecuted = true;
+
 var result = await client.GenerateTextAsync(
     new GenerateTextOptions
     {
         Model = model,
         Prompt = "What happened today?",
-        Tools = new[]
-        {
-            Tool.ProviderDefined("xai.web_search", "web_search", args.RootElement),
-        },
+        Tools = new[] { webSearch },
     }
 );
 ```

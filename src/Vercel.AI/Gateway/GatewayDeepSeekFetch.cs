@@ -54,7 +54,7 @@ public static class GatewayDeepSeekFetch
     /// </summary>
     public static Tool Create(GatewayDeepSeekFetchConfig? config = null)
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "gateway.deepseek_fetch",
             "deepseek_fetch",
             (config ?? new GatewayDeepSeekFetchConfig()).ToArgs(),

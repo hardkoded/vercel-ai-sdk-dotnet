@@ -27,6 +27,12 @@ public class ElevenLabsOptions : OpenAICompatibleOptions
 
     /// <summary>Milliseconds of send inactivity before a streaming speech keepalive. Test seam for <c>KEEPALIVE_INTERVAL_MS</c>.</summary>
     internal int KeepaliveIntervalMs { get; set; } = ElevenLabsSpeechStream.KeepaliveIntervalMs;
+
+    /// <summary>Replaces the finish timer of streaming transcription. Test seam for <c>setTimeout</c>.</summary>
+    internal Action<Action, int>? ScheduleTimeout { get; set; }
+
+    /// <summary>Replaces the clock of the finish timer of streaming transcription. Test seam for <c>Date.now</c>.</summary>
+    internal Func<long>? MonotonicMilliseconds { get; set; }
 }
 
 /// <summary>One string or number in a FastAPI validation issue location.</summary>
@@ -706,8 +712,15 @@ public sealed class ElevenLabsTranscriptionResult
     /// <summary>Response metadata.</summary>
     public ElevenLabsResponse Response { get; }
 
-    /// <summary>Provider metadata. <c>elevenlabs.words</c> carries the raw word items, with spacing and audio events, when the API returned words.</summary>
+    /// <summary>
+    /// Provider metadata. <c>elevenlabs.words</c> carries the raw word items, with spacing and audio events, when the API
+    /// returned words. <c>elevenlabs.languageProbability</c> and <c>elevenlabs.transcriptionId</c> carry the confidence of
+    /// the detected language and the id of the transcript.
+    /// </summary>
     public JsonElement? ProviderMetadata { get; }
+
+    /// <summary>Usage, <c>{"credits":n}</c>, when the response carried a numeric <c>character-cost</c> header.</summary>
+    public JsonElement? Usage { get; internal init; }
 }
 
 /// <summary>ElevenLabs provider.</summary>
@@ -2565,7 +2578,8 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     result.Response.Body,
                     timestamp: result.Response.Timestamp.UtcDateTime,
                     modelId: result.Response.ModelId
-                )
+                ),
+                usage: result.Usage
             );
         }
 
@@ -2596,6 +2610,8 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     "diarize",
                     "fileFormat",
                     "numSpeakers",
+                    "numbersFormat",
+                    "secondaryLanguageCodes",
                     "tagAudioEvents",
                     "timestampsGranularity",
                 }
@@ -2607,9 +2623,16 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                         new OperationWarning(
                             "unsupported",
                             feature: "providerOptions.elevenlabs." + option,
-                            details: "ElevenLabs realtime transcription does not support "
-                                + option
-                                + "."
+                            details: option switch
+                            {
+                                "diarize" =>
+                                    "ElevenLabs realtime transcription does not support diarize. Realtime diarization is providerOptions.elevenlabs.streaming.diarize, on the realtime models that support it.",
+                                "secondaryLanguageCodes" =>
+                                    "ElevenLabs realtime transcription reads secondary languages from providerOptions.elevenlabs.streaming.secondaryLanguages.",
+                                _ => "ElevenLabs realtime transcription does not support "
+                                    + option
+                                    + ".",
+                            }
                         )
                     );
                 }
@@ -2633,6 +2656,24 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     "providerOptions",
                     null,
                     "providerOptions.elevenlabs.streaming.filterBackgroundAudio cannot be combined with includeTimestamps or includeLanguageDetection"
+                );
+            }
+
+            // ElevenLabs closes the connection with `invalid_request` when a model that does not predict turns gets
+            // `commit_strategy=turn_prediction`.
+            if (
+                Child(streamingOptions, "commitStrategy")
+                    is { ValueKind: JsonValueKind.String } commitStrategy
+                && commitStrategy.GetString() == "turn_prediction"
+                && !ElevenLabsModelCatalog
+                    .GetElevenLabsTranscriptionModelEntry(ModelId)
+                    .Capabilities.TurnPrediction.IsSupported
+            )
+            {
+                throw new InvalidArgumentException(
+                    "providerOptions",
+                    null,
+                    $"providerOptions.elevenlabs.streaming.commitStrategy 'turn_prediction' is not supported by {ModelId}. Use 'vad' or 'manual'."
                 );
             }
 
@@ -2671,7 +2712,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     inputFormat.SampleRate,
                     url,
                     warnings,
-                    (_provider.Options as ElevenLabsOptions)?.WebSocket
+                    _provider.Options as ElevenLabsOptions
                 );
             return new TranscriptionStreamStart(
                 new ModelPartStream(session.Queue, session.Cancel),
@@ -2713,6 +2754,46 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 );
             }
 
+            // A listed model whose catalog row marks an option unsupported gets a warning and the option is not sent
+            // (ElevenLabs answers it with `invalid_parameters`). Unlisted model ids send it unchanged.
+            var optionSupport = ElevenLabsModelCatalog
+                .GetElevenLabsTranscriptionModelEntry(ModelId)
+                .ProviderOptions;
+            bool IsUnsupported(string name, JsonElement? value)
+            {
+                if (
+                    value is null
+                    || (
+                        value.Value.ValueKind == JsonValueKind.Array
+                        && value.Value.GetArrayLength() == 0
+                    )
+                    || optionSupport[name] != ModelCapability.Unsupported
+                )
+                {
+                    return false;
+                }
+
+                warnings.Add(
+                    new UnsupportedWarning(
+                        "providerOptions.elevenlabs." + name,
+                        $"{ModelId} does not support {name}, so it was not sent."
+                    )
+                );
+                return true;
+            }
+
+            var numbersFormat = Child(elevenlabs, "numbersFormat");
+            if (IsUnsupported("numbersFormat", numbersFormat))
+            {
+                numbersFormat = null;
+            }
+
+            var secondaryLanguageCodes = Child(elevenlabs, "secondaryLanguageCodes");
+            if (IsUnsupported("secondaryLanguageCodes", secondaryLanguageCodes))
+            {
+                secondaryLanguageCodes = null;
+            }
+
             var form = new MultipartFormDataContent();
             form.Add(new StringContent(ModelId), "model_id");
 
@@ -2750,6 +2831,16 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 ),
                 "diarize"
             );
+
+            // ElevenLabs reads list fields as repeated form fields.
+            if (secondaryLanguageCodes is { } codes)
+            {
+                foreach (var code in codes.EnumerateArray())
+                {
+                    AddField(form, "secondary_language_codes", code.GetString());
+                }
+            }
+
             if (elevenlabs != null)
             {
                 // Option defaults apply once the elevenlabs object is present, as in the upstream schema.
@@ -2770,6 +2861,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     "file_format",
                     FormValue(Child(elevenlabs, "fileFormat")) ?? "other"
                 );
+                AddField(form, "numbers_format", FormValue(numbersFormat));
             }
 
             var uri = ApiKeys.Combine(_provider.Options.BaseUrl, "/v1/speech-to-text");
@@ -2808,20 +2900,20 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 }
             }
 
-            JsonElement? providerMetadata = null;
+            var metadata = new JsonObject();
             if (words.ValueKind == JsonValueKind.Array)
             {
-                providerMetadata = JsonDocument
-                    .Parse(
-                        new JsonObject
-                        {
-                            ["elevenlabs"] = new JsonObject
-                            {
-                                ["words"] = JsonNode.Parse(words.GetRawText()),
-                            },
-                        }.ToJsonString()
-                    )
-                    .RootElement.Clone();
+                metadata["words"] = JsonNode.Parse(words.GetRawText());
+            }
+
+            if (Child(root, "language_probability") is { } languageProbability)
+            {
+                metadata["languageProbability"] = JsonNode.Parse(languageProbability.GetRawText());
+            }
+
+            if (Child(root, "transcription_id") is { } transcriptionId)
+            {
+                metadata["transcriptionId"] = JsonNode.Parse(transcriptionId.GetRawText());
             }
 
             var audioDuration = Child(root, "audio_duration_secs")
@@ -2836,8 +2928,38 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 audioDuration ?? duration,
                 warnings,
                 new ElevenLabsResponse(timestamp, ModelId, response.Headers, root.Clone()),
-                providerMetadata
-            );
+                JsonSerializer.SerializeToElement(new JsonObject { ["elevenlabs"] = metadata })
+            )
+            {
+                Usage = ReadCreditsUsage(response.Headers),
+            };
+        }
+
+        // ElevenLabs reports the credits the request used in its character-cost header; credits were formerly called
+        // characters.
+        private static JsonElement? ReadCreditsUsage(IReadOnlyDictionary<string, string> headers)
+        {
+            foreach (var header in headers)
+            {
+                if (
+                    string.Equals(header.Key, "character-cost", StringComparison.OrdinalIgnoreCase)
+                    && double.TryParse(
+                        header.Value,
+                        NumberStyles.Float,
+                        CultureInfo.InvariantCulture,
+                        out var credits
+                    )
+                    && !double.IsNaN(credits)
+                    && !double.IsInfinity(credits)
+                )
+                {
+                    return JsonSerializer.SerializeToElement(
+                        new JsonObject { ["credits"] = credits }
+                    );
+                }
+            }
+
+            return null;
         }
 
         private static void AddField(MultipartFormDataContent form, string name, string? value)

@@ -135,7 +135,7 @@ public static class GatewayExaSearch
     /// </summary>
     public static Tool Create(GatewayExaSearchConfig? config = null)
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "gateway.exa_search",
             "exa_search",
             (config ?? new GatewayExaSearchConfig()).ToArgs(),

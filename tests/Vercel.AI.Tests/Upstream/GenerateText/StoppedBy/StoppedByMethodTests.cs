@@ -73,7 +73,7 @@ public sealed class StoppedByMethodTests
                     ),
                 ],
                 [
-                    Tool.ProviderDefined(
+                    Tool.ProviderExecuted(
                         "test.mcp_tool",
                         "mcp_tool",
                         JsonDocument.Parse("{}").RootElement.Clone()

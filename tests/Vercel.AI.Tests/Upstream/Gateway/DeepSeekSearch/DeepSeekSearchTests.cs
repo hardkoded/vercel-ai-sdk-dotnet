@@ -53,6 +53,7 @@ public sealed class DeepSeekSearchTests
         );
 
         Assert.True(tool.IsProviderDefined);
+        Assert.True(tool.IsProviderExecuted);
         Assert.Equal("gateway.deepseek_search", tool.ProviderToolId);
         Assert.Null(tool.Execute);
         Assert.True(

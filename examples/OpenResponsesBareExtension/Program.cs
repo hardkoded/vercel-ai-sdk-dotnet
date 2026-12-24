@@ -114,6 +114,7 @@ var webSearch = Tool.ProviderDefined(
         )
         .RootElement
 );
+webSearch.IsProviderExecuted = true;
 
 var messages = new List<ModelMessage>
 {
