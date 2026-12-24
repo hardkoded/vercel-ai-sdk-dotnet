@@ -95,7 +95,7 @@ internal static class ExecuteToolsFromStream
                         && !toolCall.ProviderExecuted
                         && (
                             Generation.HasExecutor(tool)
-                            || (tool.IsProviderDefined && tool.AsyncToolExecution != null)
+                            || AsyncToolExecution.GetAsyncToolExecutionProtocol(tool) != null
                         )
                     )
                     {

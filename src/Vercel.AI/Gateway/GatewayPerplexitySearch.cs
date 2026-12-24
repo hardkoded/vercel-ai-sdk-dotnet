@@ -84,7 +84,7 @@ public static class GatewayPerplexitySearch
     /// </summary>
     public static Tool Create(GatewayPerplexitySearchConfig? config = null)
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "gateway.perplexity_search",
             "perplexity_search",
             (config ?? new GatewayPerplexitySearchConfig()).ToArgs(),

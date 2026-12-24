@@ -75,7 +75,7 @@ public sealed class ProviderExecutedToolResultReplayAcrossStepsTests
                 Prompt = "test-input",
                 Tools = new[]
                 {
-                    Tool.ProviderDefined("openai.tool_search", "toolSearch", args),
+                    Tool.ProviderExecuted("openai.tool_search", "toolSearch", args),
                     Tool.Function(
                         "get_weather",
                         null,

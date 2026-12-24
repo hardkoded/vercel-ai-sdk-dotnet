@@ -87,6 +87,7 @@ public sealed class TakoContentsTests
         );
 
         Assert.True(tool.IsProviderDefined);
+        Assert.True(tool.IsProviderExecuted);
         Assert.Equal("gateway.tako_contents", tool.ProviderToolId);
         Assert.Null(tool.Execute);
         Assert.True(

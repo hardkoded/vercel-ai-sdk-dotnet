@@ -81,7 +81,7 @@ public static class GoogleTools
         string name = "google_search"
     )
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "google.google_search",
             name,
             Args(
@@ -95,19 +95,19 @@ public static class GoogleTools
     /// <summary>The <c>google.enterprise_web_search</c> tool. Only available on Vertex AI. Maps to <c>enterpriseWebSearch</c>.</summary>
     public static Tool EnterpriseWebSearch(string name = "enterprise_web_search")
     {
-        return Tool.ProviderDefined("google.enterprise_web_search", name, Args());
+        return Tool.ProviderExecuted("google.enterprise_web_search", name, Args());
     }
 
     /// <summary>The <c>google.google_maps</c> tool. Maps to <c>googleMaps</c>.</summary>
     public static Tool GoogleMaps(string name = "google_maps")
     {
-        return Tool.ProviderDefined("google.google_maps", name, Args(), QueriesInputSchema);
+        return Tool.ProviderExecuted("google.google_maps", name, Args(), QueriesInputSchema);
     }
 
     /// <summary>The <c>google.url_context</c> tool. Maps to <c>urlContext</c>.</summary>
     public static Tool UrlContext(string name = "url_context")
     {
-        return Tool.ProviderDefined("google.url_context", name, Args(), UrlsInputSchema);
+        return Tool.ProviderExecuted("google.url_context", name, Args(), UrlsInputSchema);
     }
 
     /// <summary>The <c>google.file_search</c> tool. Maps to <c>fileSearch</c>.</summary>
@@ -124,7 +124,7 @@ public static class GoogleTools
             stores.Add(JsonValue.Create(store));
         }
 
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "google.file_search",
             name,
             Args(
@@ -142,7 +142,7 @@ public static class GoogleTools
     /// <summary>The <c>google.code_execution</c> tool. Maps to <c>codeExecution</c>.</summary>
     public static Tool CodeExecution(string name = "code_execution")
     {
-        return Tool.ProviderDefined("google.code_execution", name, Args());
+        return Tool.ProviderExecuted("google.code_execution", name, Args());
     }
 
     /// <summary>The <c>google.vertex_rag_store</c> tool. Maps to <c>vertexRagStore</c>.</summary>
@@ -156,7 +156,7 @@ public static class GoogleTools
             throw new ArgumentNullException(nameof(options));
         }
 
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "google.vertex_rag_store",
             name,
             Args(
@@ -193,7 +193,7 @@ public static class GoogleTools
             allowed = array;
         }
 
-        var tool = Tool.ProviderDefined(
+        var tool = Tool.ProviderExecuted(
             "google.mcp_server",
             name,
             Args(

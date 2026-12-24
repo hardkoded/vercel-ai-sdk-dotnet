@@ -19,7 +19,7 @@ public sealed class ProgrammaticToolCallingTests
 
     private static Tool DeferredProgramTool(JsonElement args, JsonElement schema)
     {
-        var tool = Tool.ProviderDefined("test.program", "program", args, schema);
+        var tool = Tool.ProviderExecuted("test.program", "program", args, schema);
         tool.SupportsDeferredResults = true;
         return tool;
     }

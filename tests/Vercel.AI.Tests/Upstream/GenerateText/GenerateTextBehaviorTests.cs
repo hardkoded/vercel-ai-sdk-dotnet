@@ -104,7 +104,7 @@ public sealed class GenerateTextBehaviorTests
                     Prompt = "Search the web.",
                     Tools = new[]
                     {
-                        Tool.ProviderDefined(
+                        Tool.ProviderExecuted(
                             "test.web_search",
                             "web_search",
                             JsonDocument.Parse("{}").RootElement,

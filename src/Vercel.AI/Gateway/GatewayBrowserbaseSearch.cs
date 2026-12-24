@@ -74,7 +74,7 @@ public static class GatewayBrowserbaseSearch
     /// </summary>
     public static Tool Create(GatewayBrowserbaseSearchConfig? config = null)
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "gateway.browserbase_search",
             "browserbase_search",
             (config ?? new GatewayBrowserbaseSearchConfig()).ToArgs(),

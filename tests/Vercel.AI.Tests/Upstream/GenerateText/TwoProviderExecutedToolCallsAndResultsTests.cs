@@ -128,7 +128,7 @@ public sealed class TwoProviderExecutedToolCallsAndResultsTests
                 Prompt = "test-input",
                 Tools = new[]
                 {
-                    Tool.ProviderDefined("test.web_search", "web_search", args.RootElement),
+                    Tool.ProviderExecuted("test.web_search", "web_search", args.RootElement),
                 },
                 StopWhen = StopWhen.IsStepCount(4),
             }

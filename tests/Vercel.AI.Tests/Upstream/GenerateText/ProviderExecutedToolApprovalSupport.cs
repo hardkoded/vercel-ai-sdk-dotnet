@@ -13,7 +13,7 @@ internal static class ProviderExecutedToolApprovalSupport
     public static Tool McpTool()
     {
         using var args = JsonDocument.Parse("{}");
-        return Tool.ProviderDefined("test.mcp_tool", "mcp_tool", args.RootElement.Clone());
+        return Tool.ProviderExecuted("test.mcp_tool", "mcp_tool", args.RootElement.Clone());
     }
 
     public static GenerateTextOptions Options(

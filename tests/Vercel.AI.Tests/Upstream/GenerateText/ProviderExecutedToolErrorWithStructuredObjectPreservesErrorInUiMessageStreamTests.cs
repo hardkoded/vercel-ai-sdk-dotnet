@@ -55,7 +55,7 @@ public sealed class ProviderExecutedToolErrorWithStructuredObjectPreservesErrorI
             {
                 Model = model,
                 Prompt = "test-input",
-                Tools = new[] { Tool.ProviderDefined("test.web_fetch", "web_fetch", args) },
+                Tools = new[] { Tool.ProviderExecuted("test.web_fetch", "web_fetch", args) },
                 StopWhen = StopWhen.IsStepCount(4),
             }
         );

@@ -123,7 +123,7 @@ public static class GatewayParallelSearch
     /// </summary>
     public static Tool Create(GatewayParallelSearchConfig? config = null)
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "gateway.parallel_search",
             "parallel_search",
             (config ?? new GatewayParallelSearchConfig()).ToArgs(),

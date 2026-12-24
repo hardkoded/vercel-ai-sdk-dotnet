@@ -251,12 +251,20 @@ public sealed partial class Tool
         return copy;
     }
 
-    /// <summary>Whether this is a provider-defined tool, which the provider executes. Maps to <c>{ type: 'provider', id, args }</c>.</summary>
+    /// <summary>Whether this is a provider tool. <see cref="IsProviderExecuted"/> says who executes it. Maps to <c>{ type: 'provider', id, args }</c>.</summary>
     public bool IsProviderDefined => ProviderToolId != null;
 
     /// <summary>
-    /// Declares a provider-defined tool. The provider executes it, so it has no <see cref="Execute"/>.
-    /// <paramref name="args"/> must be a JSON object. Maps to <see cref="LanguageModelTool.ProviderDefined"/>.
+    /// For a provider-defined tool: whether the provider executes it, such as web search. False for one the application
+    /// executes, such as a shell tool. The SDK's tool factories set it. Set it on a tool that you declare with
+    /// <see cref="ProviderDefined(string, string, JsonElement)"/> when the provider executes it.
+    /// Maps to <c>isProviderExecuted</c>.
+    /// </summary>
+    public bool IsProviderExecuted { get; set; }
+
+    /// <summary>
+    /// Declares a provider-defined tool, without an <see cref="Execute"/>. Set <see cref="IsProviderExecuted"/> when the
+    /// provider executes it. <paramref name="args"/> must be a JSON object. Maps to <see cref="LanguageModelTool.ProviderDefined"/>.
     /// </summary>
     public static Tool ProviderDefined(string id, string name, JsonElement args)
     {
@@ -275,6 +283,21 @@ public sealed partial class Tool
     )
     {
         return new Tool(id, name, args.Clone(), inputSchema.Clone());
+    }
+
+    // A provider-defined tool that the provider executes. Maps to `createProviderExecutedToolFactory`.
+    internal static Tool ProviderExecuted(
+        string id,
+        string name,
+        JsonElement args,
+        JsonElement? inputSchema = null
+    )
+    {
+        var tool = inputSchema is { } schema
+            ? ProviderDefined(id, name, args, schema)
+            : ProviderDefined(id, name, args);
+        tool.IsProviderExecuted = true;
+        return tool;
     }
 
     /// <summary>Creates a dynamic tool from a JSON schema string. Maps to <c>dynamicTool</c>.</summary>
