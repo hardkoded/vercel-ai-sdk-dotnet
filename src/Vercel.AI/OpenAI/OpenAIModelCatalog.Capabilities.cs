@@ -378,17 +378,7 @@ internal static partial class OpenAIModelCatalog
 
         foreach (var pair in TranscriptionEntries)
         {
-            var modelId = pair.Key;
-            var c = pair.Value.Capabilities;
-            Get(modelId).Transcription = new TranscriptionCapabilities
-            {
-                Transcription = ToCapability(c.Transcription),
-                Streaming = ToCapability(c.Streaming),
-                StreamingDelay = ToCapability(c.StreamingDelay),
-                Duration = ToCapability(c.Duration),
-                Segments = ToCapability(c.Segments),
-                Language = ToCapability(c.Language),
-            };
+            Get(pair.Key).Transcription = pair.Value.Capabilities;
         }
 
         Get("gpt-realtime-translate").SpeechTranslation = new SpeechTranslationCapabilities
@@ -415,9 +405,6 @@ internal static partial class OpenAIModelCatalog
 
         return entries;
     }
-
-    private static ModelCapability ToCapability(bool? value) =>
-        value is { } known ? ModelCapability.From(known) : ModelCapability.Unknown;
 
     private static IReadOnlyDictionary<string, OpenAIModelEntry> CreateImageEntries()
     {

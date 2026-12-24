@@ -111,6 +111,19 @@ public sealed class OpenAIImageCapabilities : ImageCapabilities
     public bool? Complexity { get; init; }
 }
 
+/// <summary>
+/// Transcription capabilities of an OpenAI model. Maps to <c>OpenAITranscriptionCapabilities</c> of
+/// <c>openai-model-catalog.ts</c>.
+/// </summary>
+public sealed class OpenAITranscriptionCapabilities : TranscriptionCapabilities
+{
+    /// <summary>Maps to <c>streamingKeywords</c>: the realtime session accepts <c>keywords</c>.</summary>
+    public ModelCapability StreamingKeywords { get; init; } = ModelCapability.Unknown;
+
+    /// <summary>Maps to <c>streamingPrompt</c>: the realtime session accepts a <c>prompt</c>.</summary>
+    public ModelCapability StreamingPrompt { get; init; } = ModelCapability.Unknown;
+}
+
 /// <summary>Public model capability lookup. Upstream <c>openaiModelCapabilities</c>.</summary>
 public static class OpenAIModelCapabilitiesLookup
 {

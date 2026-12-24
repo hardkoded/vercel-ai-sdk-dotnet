@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json.Nodes;
+using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream.ProviderUtils;
 using static Vercel.AI.Tests.Upstream.OpenAI.OpenAITranscriptionModel.OpenAITranscriptionTestSupport;
 
@@ -24,6 +26,77 @@ public sealed class DoStreamTests
             { "gpt-transcribe", false },
             { "gpt-transcribe-2026-01-01", false },
         };
+
+    [Theory]
+    [InlineData("gpt-live-transcribe", true, true)]
+    [InlineData("gpt-transcribe", true, true)]
+    [InlineData("whisper-1", false, true)]
+    [InlineData("gpt-4o-transcribe", false, true)]
+    [InlineData("gpt-4o-mini-transcribe", false, true)]
+    [InlineData("gpt-realtime-whisper", false, false)]
+    [UpstreamTest(
+        Prefix + "should report realtime hint support for %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8e8f022ed0b1f70a5d435e7230b4a61ce7e52ae8"
+    )]
+    public void Should_report_realtime_hint_support_for_model(
+        string modelId,
+        bool streamingKeywords,
+        bool streamingPrompt
+    )
+    {
+        var capabilities = Assert.IsType<OpenAITranscriptionCapabilities>(
+            OpenAIModelCapabilitiesLookup
+                .Get(modelId)
+                ?.Endpoints["transcription"]
+                .Capabilities.Transcription
+        );
+
+        Assert.Same(ModelCapability.From(streamingKeywords), capabilities.StreamingKeywords);
+        Assert.Same(ModelCapability.From(streamingPrompt), capabilities.StreamingPrompt);
+    }
+
+    [Theory]
+    [InlineData("whisper-1")]
+    [InlineData("gpt-4o-transcribe")]
+    [InlineData("gpt-4o-mini-transcribe")]
+    [UpstreamTest(
+        Prefix + "should stream %s with a prompt and warn about unsupported keywords",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8e8f022ed0b1f70a5d435e7230b4a61ce7e52ae8"
+    )]
+    public async Task Should_stream_model_with_a_prompt_and_warn_about_unsupported_keywords(
+        string modelId
+    )
+    {
+        MockWebSocket.Reset();
+        var model = Model(modelId);
+
+        var (_, parts, ws) = await StartAsync(
+            model,
+            providerOptions: "{\"openai\":{\"keywords\":[\"AC-42\"],\"prompt\":\"A customer support call.\"}}"
+        );
+
+        Assert.Equal("wss://api.openai.com/v1/realtime?intent=transcription", ws.Url.AbsoluteUri);
+        ws.Open();
+        await Wait.UntilAsync(() => ws.Sent.Count >= 1);
+
+        var sessionUpdate =
+            "{\"type\":\"session.update\",\"session\":{\"type\":\"transcription\",\"audio\":{\"input\":{\"format\":{\"type\":\"audio/pcm\",\"rate\":24000},"
+            + "\"transcription\":{\"model\":\""
+            + modelId
+            + "\",\"prompt\":\"A customer support call.\"},\"turn_detection\":null}}}}";
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(sessionUpdate), Sent(ws, 0)));
+
+        ws.Message(Completed("Hello"));
+        var result = await parts;
+        Assert.Equal("stream-start", result[0].Type);
+        var warning = Assert.Single(result[0].Warnings!);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("providerOptions.openai.keywords", warning.Feature);
+        var final = Assert.Single(result, part => part.Type == "transcript-final");
+        Assert.Equal(("item-1", "Hello"), (final.Id, final.Text));
+    }
 
     [Fact]
     [UpstreamTest(
@@ -96,11 +169,11 @@ public sealed class DoStreamTests
     [Theory]
     [MemberData(nameof(LanguagesCases))]
     [UpstreamTest(
-        Prefix + "should stream %s and send the language hint as a languages list",
+        Prefix + "should stream %s with languages, keywords and prompt",
         Coverage = UpstreamCoverage.Covered,
-        Commit = "8ba3940d3dd1f3cd3c4365bbaec505c6ef0eb1e3"
+        Commit = "8e8f022ed0b1f70a5d435e7230b4a61ce7e52ae8"
     )]
-    public async Task Should_stream_model_and_send_the_language_hint_as_a_languages_list(
+    public async Task Should_stream_model_with_languages_keywords_and_prompt(
         string modelId,
         bool supportsDelay
     )
@@ -110,7 +183,7 @@ public sealed class DoStreamTests
 
         var (_, parts, ws) = await StartAsync(
             model,
-            providerOptions: "{\"openai\":{\"language\":\"en\",\"streaming\":{\"delay\":\"low\"}}}"
+            providerOptions: "{\"openai\":{\"language\":\"en\",\"keywords\":[\"premium plan\",\"AC-42\"],\"prompt\":\"A customer support call.\",\"streaming\":{\"delay\":\"low\"}}}"
         );
 
         Assert.Equal("wss://api.openai.com/v1/realtime?intent=transcription", ws.Url.AbsoluteUri);
@@ -121,6 +194,7 @@ public sealed class DoStreamTests
             "\"model\":\""
             + modelId
             + "\",\"languages\":[\"en\"]"
+            + ",\"keywords\":[\"premium plan\",\"AC-42\"],\"prompt\":\"A customer support call.\""
             + (supportsDelay ? ",\"delay\":\"low\"" : string.Empty);
         var sessionUpdate =
             "{\"type\":\"session.update\",\"session\":{\"type\":\"transcription\",\"audio\":{\"input\":{\"format\":{\"type\":\"audio/pcm\",\"rate\":24000},"
@@ -369,10 +443,11 @@ public sealed class DoStreamTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should warn about unsupported non-streaming provider options",
-        Coverage = UpstreamCoverage.Covered
+        Prefix + "should omit unsupported hints and warn for gpt-realtime-whisper",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8e8f022ed0b1f70a5d435e7230b4a61ce7e52ae8"
     )]
-    public async Task Should_warn_about_unsupported_non_streaming_provider_options()
+    public async Task Should_omit_unsupported_hints_and_warn_for_gpt_realtime_whisper()
     {
         MockWebSocket.Reset();
         var model = Model("gpt-realtime-whisper");
@@ -383,6 +458,12 @@ public sealed class DoStreamTests
         );
         ws.Open();
         await Wait.UntilAsync(() => ws.Sent.Count >= 3);
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse("{\"model\":\"gpt-realtime-whisper\"}"),
+                Sent(ws, 0)!["session"]!["audio"]!["input"]!["transcription"]
+            )
+        );
         ws.Message(Completed("Hello"));
 
         var warnings = (await parts)[0].Warnings!;
@@ -391,19 +472,19 @@ public sealed class DoStreamTests
             {
                 (
                     "providerOptions.openai.languages",
-                    "OpenAI streaming transcription does not support languages."
+                    "OpenAI streaming transcription with gpt-realtime-whisper does not support languages."
                 ),
                 (
                     "providerOptions.openai.keywords",
-                    "OpenAI streaming transcription does not support keywords."
+                    "OpenAI streaming transcription with gpt-realtime-whisper does not support keywords."
                 ),
                 (
                     "providerOptions.openai.prompt",
-                    "OpenAI streaming transcription does not support prompt."
+                    "OpenAI streaming transcription with gpt-realtime-whisper does not support prompt."
                 ),
                 (
                     "providerOptions.openai.temperature",
-                    "OpenAI streaming transcription does not support temperature."
+                    "OpenAI streaming transcription with gpt-realtime-whisper does not support temperature."
                 ),
             },
             warnings.Select(warning => (warning.Feature!, warning.Details!)).ToArray()

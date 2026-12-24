@@ -346,7 +346,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
     {
         if (
             OpenAIModelCatalog.GetOpenAITranscriptionModelEntry(ModelId).Capabilities.Transcription
-            == false
+            == ModelCapability.Unsupported
         )
         {
             throw new UnsupportedFunctionalityException(
@@ -637,6 +637,8 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
         OpenAITranscriptionModelEntry entry,
         AudioFormat format,
         string? language,
+        JsonElement? keywords,
+        string? prompt,
         string? delay,
         JsonElement? include
     )
@@ -658,6 +660,16 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             {
                 transcription["language"] = language;
             }
+        }
+
+        if (keywords is { } hints)
+        {
+            transcription["keywords"] = JsonNode.Parse(hints.GetRawText());
+        }
+
+        if (prompt != null)
+        {
+            transcription["prompt"] = prompt;
         }
 
         if (delay != null)
@@ -745,7 +757,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
     )
     {
         var entry = OpenAIModelCatalog.GetOpenAITranscriptionModelEntry(ModelId);
-        if (entry.Capabilities.Streaming != true)
+        if (!entry.Capabilities.Streaming.IsSupported)
         {
             throw new UnsupportedFunctionalityException(
                 "streaming transcription with " + ModelId,
@@ -775,32 +787,36 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
 
         var warnings = new List<OperationWarning>();
 
-        // Options that only apply to the REST transcription endpoint.
+        var supportsKeywords = entry.Capabilities.StreamingKeywords.IsSupported;
+        var supportsPrompt = entry.Capabilities.StreamingPrompt.IsSupported;
+        var supportsDelay = entry.Capabilities.StreamingDelay?.IsSupported == true;
         foreach (
-            var option in new[]
+            var (option, supported) in new[]
             {
-                "include",
-                "languages",
-                "keywords",
-                "prompt",
-                "temperature",
-                "timestampGranularities",
+                ("include", false),
+                ("languages", false),
+                ("keywords", supportsKeywords),
+                ("prompt", supportsPrompt),
+                ("temperature", false),
+                ("timestampGranularities", false),
             }
         )
         {
-            if (OpenAIJson.Child(openai, option) != null)
+            if (!supported && OpenAIJson.Child(openai, option) != null)
             {
                 warnings.Add(
                     OperationWarning.Unsupported(
                         "providerOptions.openai." + option,
-                        "OpenAI streaming transcription does not support " + option + "."
+                        "OpenAI streaming transcription with "
+                            + ModelId
+                            + " does not support "
+                            + option
+                            + "."
                     )
                 );
             }
         }
 
-        // gpt-transcribe transcribes each committed turn, so it has no delay setting.
-        var supportsDelay = entry.Capabilities.StreamingDelay == true;
         var streaming = OpenAIJson.Child(openai, "streaming");
         var delay = OpenAIJson.String(streaming, "delay");
         if (!supportsDelay && delay != null)
@@ -824,6 +840,8 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             entry,
             call.InputAudioFormat,
             language,
+            supportsKeywords ? OpenAIJson.Child(openai, "keywords") : null,
+            supportsPrompt ? OpenAIJson.String(openai, "prompt") : null,
             supportsDelay ? delay : null,
             OpenAIJson.Child(streaming, "include")
         );

@@ -147,6 +147,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAITools](/api/Vercel.AI.OpenAI/OpenAITools/) | Factories for the OpenAI provider-defined tools, the port of upstream openaiTools. Each builds the LanguageModelTool that OpenAI Responses maps to a hosted tool. |
 | [OpenAIToolSearchToolOptions](/api/Vercel.AI.OpenAI/OpenAIToolSearchToolOptions/) | Options of ToolSearch(OpenAIToolSearchToolOptions). |
 | [OpenAITranscriptionCall](/api/Vercel.AI.OpenAI/OpenAITranscriptionCall/) | Transcription settings beyond the audio payload. |
+| [OpenAITranscriptionCapabilities](/api/Vercel.AI.OpenAI/OpenAITranscriptionCapabilities/) | Transcription capabilities of an OpenAI model. Maps to OpenAITranscriptionCapabilities of openai-model-catalog.ts. |
 | [OpenAITranscriptionModel](/api/Vercel.AI.OpenAI/OpenAITranscriptionModel/) | OpenAI audio transcription model. |
 | [OpenAITranscriptionModelOptions](/api/Vercel.AI.OpenAI/OpenAITranscriptionModelOptions/) | OpenAI transcription options. Assign it to ProviderOptions as it is. Routers that also call the OpenAI transcription API, such as Azure, accept these options under their own providerOptions key. Maps to OpenAITranscriptionModelOptions of openai-transcription-model-options.ts. |
 | [OpenAITranscriptionResponse](/api/Vercel.AI.OpenAI/OpenAITranscriptionResponse/) | Response metadata recorded for a transcription. |

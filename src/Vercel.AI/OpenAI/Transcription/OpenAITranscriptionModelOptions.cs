@@ -106,10 +106,10 @@ public sealed class OpenAITranscriptionModelOptions : SharedProviderOptions
     /// <summary>Expected languages for REST transcription, for example with <c>gpt-transcribe</c>. Use this instead of <see cref="Language"/>.</summary>
     public IReadOnlyList<string>? Languages { get; set; }
 
-    /// <summary>Vocabulary hints for REST transcription, such as names or technical terms.</summary>
+    /// <summary>Vocabulary hints such as names or technical terms. For streaming, supported by <c>gpt-live-transcribe</c> and <c>gpt-transcribe</c>.</summary>
     public IReadOnlyList<string>? Keywords { get; set; }
 
-    /// <summary>An optional text to guide the model's style or continue a previous audio segment.</summary>
+    /// <summary>Context about the audio, the desired style, or a previous segment. Not supported by <c>gpt-realtime-whisper</c>.</summary>
     public string? Prompt { get; set; }
 
     /// <summary>The sampling temperature, between 0 and 1. Defaults to 0.</summary>

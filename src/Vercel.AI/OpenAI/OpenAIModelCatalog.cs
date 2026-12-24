@@ -6,45 +6,6 @@ using Vercel.AI.Provider;
 
 namespace Vercel.AI.OpenAI;
 
-/// <summary>Capabilities of an OpenAI transcription model. <see langword="null"/> means unknown, as upstream's <c>'unknown'</c>.</summary>
-internal sealed class OpenAITranscriptionCapabilities
-{
-    internal OpenAITranscriptionCapabilities(
-        bool? transcription,
-        bool? streaming,
-        bool? streamingDelay,
-        bool? duration = null,
-        bool? segments = null,
-        bool? language = null
-    )
-    {
-        Transcription = transcription;
-        Streaming = streaming;
-        StreamingDelay = streamingDelay;
-        Duration = duration;
-        Segments = segments;
-        Language = language;
-    }
-
-    /// <summary>True when the response reports the audio duration.</summary>
-    public bool? Duration { get; }
-
-    /// <summary>True when the response carries segments.</summary>
-    public bool? Segments { get; }
-
-    /// <summary>True when the response reports the detected language.</summary>
-    public bool? Language { get; }
-
-    /// <summary>True when the model supports the REST transcription endpoint.</summary>
-    public bool? Transcription { get; }
-
-    /// <summary>True when the model supports realtime streaming transcription.</summary>
-    public bool? Streaming { get; }
-
-    /// <summary>True when the realtime session accepts a <c>delay</c> setting.</summary>
-    public bool? StreamingDelay { get; }
-}
-
 /// <summary>A catalog entry of an OpenAI transcription model. Maps to <c>OpenAITranscriptionModelEntry</c>.</summary>
 internal sealed class OpenAITranscriptionModelEntry
 {
@@ -203,34 +164,104 @@ internal static partial class OpenAIModelCatalog
         new Dictionary<string, OpenAITranscriptionModelEntry>(StringComparer.Ordinal)
         {
             ["whisper-1"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, true, false, true, true, true),
+                new OpenAITranscriptionCapabilities
+                {
+                    Transcription = ModelCapability.Supported,
+                    Streaming = ModelCapability.Supported,
+                    StreamingDelay = ModelCapability.Unsupported,
+                    StreamingKeywords = ModelCapability.Unsupported,
+                    StreamingPrompt = ModelCapability.Supported,
+                    Duration = ModelCapability.Supported,
+                    Segments = ModelCapability.Supported,
+                    Language = ModelCapability.Supported,
+                },
                 "language",
                 "verbose_json"
             ),
             ["gpt-4o-mini-transcribe"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, true, false, false, false, false),
+                new OpenAITranscriptionCapabilities
+                {
+                    Transcription = ModelCapability.Supported,
+                    Streaming = ModelCapability.Supported,
+                    StreamingDelay = ModelCapability.Unsupported,
+                    StreamingKeywords = ModelCapability.Unsupported,
+                    StreamingPrompt = ModelCapability.Supported,
+                    Duration = ModelCapability.Unsupported,
+                    Segments = ModelCapability.Unsupported,
+                    Language = ModelCapability.Unsupported,
+                },
                 "language"
             ),
             ["gpt-4o-transcribe"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, true, false, false, false, false),
+                new OpenAITranscriptionCapabilities
+                {
+                    Transcription = ModelCapability.Supported,
+                    Streaming = ModelCapability.Supported,
+                    StreamingDelay = ModelCapability.Unsupported,
+                    StreamingKeywords = ModelCapability.Unsupported,
+                    StreamingPrompt = ModelCapability.Supported,
+                    Duration = ModelCapability.Unsupported,
+                    Segments = ModelCapability.Unsupported,
+                    Language = ModelCapability.Unsupported,
+                },
                 "language"
             ),
             ["gpt-4o-transcribe-diarize"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, false, false, true, true, false),
+                new OpenAITranscriptionCapabilities
+                {
+                    Transcription = ModelCapability.Supported,
+                    Streaming = ModelCapability.Unsupported,
+                    StreamingDelay = ModelCapability.Unsupported,
+                    StreamingKeywords = ModelCapability.Unsupported,
+                    StreamingPrompt = ModelCapability.Unsupported,
+                    Duration = ModelCapability.Supported,
+                    Segments = ModelCapability.Supported,
+                    Language = ModelCapability.Unsupported,
+                },
                 "language",
                 "diarized_json",
                 "auto"
             ),
             ["gpt-transcribe"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, true, false, true, false, true),
+                new OpenAITranscriptionCapabilities
+                {
+                    Transcription = ModelCapability.Supported,
+                    Streaming = ModelCapability.Supported,
+                    StreamingDelay = ModelCapability.Unsupported,
+                    StreamingKeywords = ModelCapability.Supported,
+                    StreamingPrompt = ModelCapability.Supported,
+                    Duration = ModelCapability.Supported,
+                    Segments = ModelCapability.Unsupported,
+                    Language = ModelCapability.Supported,
+                },
                 "languages"
             ),
             ["gpt-live-transcribe"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(false, true, true, false, false, false),
+                new OpenAITranscriptionCapabilities
+                {
+                    Transcription = ModelCapability.Unsupported,
+                    Streaming = ModelCapability.Supported,
+                    StreamingDelay = ModelCapability.Supported,
+                    StreamingKeywords = ModelCapability.Supported,
+                    StreamingPrompt = ModelCapability.Supported,
+                    Duration = ModelCapability.Unsupported,
+                    Segments = ModelCapability.Unsupported,
+                    Language = ModelCapability.Unsupported,
+                },
                 "languages"
             ),
             ["gpt-realtime-whisper"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(false, true, true, false, false, false),
+                new OpenAITranscriptionCapabilities
+                {
+                    Transcription = ModelCapability.Unsupported,
+                    Streaming = ModelCapability.Supported,
+                    StreamingDelay = ModelCapability.Supported,
+                    StreamingKeywords = ModelCapability.Unsupported,
+                    StreamingPrompt = ModelCapability.Unsupported,
+                    Duration = ModelCapability.Unsupported,
+                    Segments = ModelCapability.Unsupported,
+                    Language = ModelCapability.Unsupported,
+                },
                 "language"
             ),
         };
@@ -252,7 +283,12 @@ internal static partial class OpenAIModelCatalog
         }
 
         return new OpenAITranscriptionModelEntry(
-            new OpenAITranscriptionCapabilities(null, null, null),
+            new OpenAITranscriptionCapabilities
+            {
+                StreamingDelay = ModelCapability.Unknown,
+                StreamingKeywords = ModelCapability.Unknown,
+                StreamingPrompt = ModelCapability.Unknown,
+            },
             "language"
         );
     }
