@@ -108,8 +108,11 @@ public static class OpenAIJsonSchema
             && propertyNames != null
         )
         {
-            // The pinned upstream requires an explicit string schema.
-            if (propertyNames is not JsonObject nameSchema || !IsString(nameSchema["type"]))
+            // Property names are always strings in JSON, so omitted type is a string schema.
+            if (
+                propertyNames is not JsonObject nameSchema
+                || (nameSchema["type"] is { } type && !IsString(type))
+            )
             {
                 throw new Provider.AiSdkException(
                     "JSON Schema propertyNames that does not use a string schema"
