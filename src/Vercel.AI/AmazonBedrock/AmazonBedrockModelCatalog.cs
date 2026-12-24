@@ -1681,6 +1681,7 @@ internal static class AmazonBedrockModelCatalog
                         "320–4096 pixels per side, divisible by 16; aspect ratio 1:4 to 4:1; fewer than 4,194,304 pixels.",
                     FileInput = ModelCapability.Supported,
                     MaskInput = ModelCapability.Supported,
+                    MaxImagesPerCall = 5,
                 },
             },
             ProviderOptions = new ModelProviderOptions

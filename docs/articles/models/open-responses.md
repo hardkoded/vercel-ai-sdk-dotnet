@@ -36,3 +36,16 @@ Console.WriteLine(result.Text);
 The API key is optional. When `OpenResponsesOptions.ApiKey` (or the `AI_GATEWAY_API_KEY` environment variable) holds a key, it is sent as a bearer token in the `Authorization` header. Without a key the header is omitted, so a local server that needs no authentication works.
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Provider Option Reference
+
+The following option definitions are generated from the provider catalog.
+
+<!-- model-capabilities:open-responses-provider-options:start -->
+
+| Operation | Option             | Description                                                                                                                                |
+| --------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| language  | `reasoningEffort`  | Provider-native reasoning effort. The value is passed through to the endpoint and takes precedence over the top-level `reasoning` setting. |
+| language  | `reasoningSummary` | Controls reasoning summary output from the model. Valid values: 'concise', 'detailed', 'auto'.                                             |
+
+<!-- model-capabilities:open-responses-provider-options:end -->

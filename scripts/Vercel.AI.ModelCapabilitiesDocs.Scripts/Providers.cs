@@ -49,6 +49,18 @@ internal static class Providers
         Subquadratic.SubquadraticDocs,
         Meta.MetaDocs,
         GmiCloud.GmicloudDocs,
+        Fireworks.FireworksDocs,
+        TogetherAi.TogetherAiDocs,
+        Zai.ZaiDocs,
+        Moonshotai.MoonshotaiDocs,
+        Minimax.MinimaxDocs,
+        Alibaba.AlibabaDocs,
+        OpenResponses.OpenResponsesDocs,
+        OpenaiCompatible.OpenaiCompatibleDocs,
+        AnthropicAws.AnthropicAwsDocs,
+        GoogleVertex.GoogleVertexDocs,
+        AmazonBedrock.AmazonBedrockDocs,
+        Azure.AzureDocs,
     ];
 }
 

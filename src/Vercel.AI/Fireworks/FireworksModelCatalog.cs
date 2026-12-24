@@ -98,6 +98,13 @@ public sealed class FireworksImageCapabilities : ImageCapabilities
     public bool Size { get; init; }
 }
 
+/// <summary>Embedding capabilities of a Fireworks model. Maps to the catalog's <c>EmbeddingCapabilities</c>.</summary>
+internal sealed class FireworksEmbeddingCapabilities : EmbeddingCapabilities
+{
+    /// <summary>Upstream <c>maxTokens</c>: maximum input tokens.</summary>
+    public int MaxTokens { get; init; }
+}
+
 /// <summary>Per-model Fireworks facts. Maps to <c>fireworks-model-catalog.ts</c>.</summary>
 internal static class FireworksModelCatalog
 {
@@ -200,6 +207,10 @@ internal static class FireworksModelCatalog
         "accounts/stability/models/sd3",
     ];
 
+    /// <summary>Entries of the Stability AI image models. Maps to <c>fireworksStabilityModelCatalog</c>.</summary>
+    internal static IReadOnlyDictionary<string, ModelEntry<object>> StabilityEntries =>
+        StabilityImageModelIds.ToDictionary(id => id, id => Entries[id], StringComparer.Ordinal);
+
     /// <summary>
     /// The APIs whose model id types list a language model. Maps to <c>fireworksLanguageModelDefinitions[modelId].endpoints</c>;
     /// empty for a model that is not listed.
@@ -246,7 +257,7 @@ internal static class FireworksModelCatalog
             entries[id] = CreateImageModelEntry(false, null);
         }
 
-        entries["nomic-ai/nomic-embed-text-v1.5"] = CreateEmbeddingModelEntry(768);
+        entries["nomic-ai/nomic-embed-text-v1.5"] = CreateEmbeddingModelEntry(768, 8192);
         return entries;
     }
 
@@ -334,14 +345,18 @@ internal static class FireworksModelCatalog
         };
     }
 
-    private static ModelEntry<object> CreateEmbeddingModelEntry(int defaultDimensions)
+    private static ModelEntry<object> CreateEmbeddingModelEntry(
+        int defaultDimensions,
+        int maxTokens
+    )
     {
         return new ModelEntry<object>
         {
             Capabilities = new ModelCapabilities
             {
-                Embedding = new EmbeddingCapabilities
+                Embedding = new FireworksEmbeddingCapabilities
                 {
+                    MaxTokens = maxTokens,
                     DefaultDimensions = defaultDimensions,
                     CustomDimensions = ModelCapability.Unknown,
                 },
