@@ -61,3 +61,56 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
 ```
 
 Language, image and video models are in the catalog. Language models report their endpoint as `chat`.
+
+<!-- model-capabilities:minimax-language:start -->
+
+| Model                    | Image Input | Object Generation | Tool Usage | Tool Streaming |
+| ------------------------ | ----------- | ----------------- | ---------- | -------------- |
+| `minimax-m3.1-flash`     | ✅           | ✅                 | ✅          | ✅              |
+| `minimax-m3`             | ❌           | ✅                 | ✅          | ✅              |
+| `minimax-m2.7`           | ❌           | ✅                 | ✅          | ✅              |
+| `minimax-m2.7-highspeed` | ❌           | ✅                 | ✅          | ✅              |
+| `minimax-m2.5`           | ❌           | ✅                 | ✅          | ✅              |
+| `minimax-m2.5-highspeed` | ❌           | ✅                 | ✅          | ✅              |
+| `minimax-m2.1`           | ❌           | ✅                 | ✅          | ✅              |
+| `minimax-m2.1-highspeed` | ❌           | ✅                 | ✅          | ✅              |
+| `minimax-m2`             | ❌           | ✅                 | ✅          | ✅              |
+
+<!-- model-capabilities:minimax-language:end -->
+
+See the [MiniMax docs](https://platform.minimax.io/docs) for a full list of available models. You can also pass any available provider model ID as a string.
+
+## Video Model Capabilities
+
+<!-- model-capabilities:minimax-video:start -->
+
+| Model            | Image Input | First Frame | Last Frame                                   | Reference Images | Reference Video | Audio | Aspect Ratio                               | Resolution | Duration | FPS | Seed |
+| ---------------- | ----------- | ----------- | -------------------------------------------- | ---------------- | --------------- | ----- | ------------------------------------------ | ---------- | -------- | --- | ---- |
+| `MiniMax-H3`     | ✅           | ✅           | Conditional: A first frame is also supplied. | ✅                | ✅               | ❌     | Conditional: No frame images are supplied. | ✅          | ✅        | ❌   | ❌    |
+| `MiniMax-H3-Max` | ✅           | ✅           | Conditional: A first frame is also supplied. | ❌                | ❌               | ❌     | Conditional: No frame images are supplied. | ✅          | ✅        | ❌   | ❌    |
+
+<!-- model-capabilities:minimax-video:end -->
+
+## Provider Option Reference
+
+The following option definitions are generated from the provider catalog.
+
+<!-- model-capabilities:minimax-provider-options:start -->
+
+| Operation | Option                  | Description                                                                                                                                                             |
+| --------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| image     | `area`                  | Output area: 1K, 2K, or 4K. Use without a pixel size.                                                                                                                   |
+| image     | `disablePromptEnhanced` | Disable prompt enhancement for text-to-image requests.                                                                                                                  |
+| image     | `outputCompression`     | JPEG or WebP compression quality, from 0 to 100.                                                                                                                        |
+| image     | `outputFormat`          | Output format: JPEG, PNG, or WebP.                                                                                                                                      |
+| language  | `effort`                | Reasoning effort for MiniMax M3.1 and later models. Higher levels can use more reasoning tokens and increase latency. Defaults to the server's setting.                 |
+| language  | `serviceTier`           | Request admission tier (`standard` or `priority`), sent as `service_tier`. Priority admission is billed at 1.5x the standard price. Omit to use the API's default tier. |
+| language  | `thinking`              | thinking                                                                                                                                                                |
+| video     | `resolution`            | Output resolution.                                                                                                                                                      |
+| video     | `ratio`                 | Aspect ratio of the generated video. Overrides the top-level `aspectRatio`.                                                                                             |
+| video     | `referenceAudioUrls`    | Reference audio URLs for reference-to-video generation.                                                                                                                 |
+| video     | `aigcWatermark`         | Whether to embed an AIGC watermark in the output. Defaults to `false`.                                                                                                  |
+| video     | `pollIntervalMs`        | Interval in milliseconds between task status polls. Default: 10000.                                                                                                     |
+| video     | `pollTimeoutMs`         | Maximum time in milliseconds to poll before timing out. Default: 600000.                                                                                                |
+
+<!-- model-capabilities:minimax-provider-options:end -->

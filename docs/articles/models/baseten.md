@@ -53,3 +53,43 @@ if (model is not null)
 ```
 
 The language endpoint is keyed `chat`. The catalog also lists the Baseten decision models.
+
+### Decision Model Capabilities
+
+<!-- model-capabilities:baseten-decision:start -->
+
+| Model                                        | Boolean | Choice | Score | Box | Image Input | Reasoning | Max Output Tokens |
+| -------------------------------------------- | ------- | ------ | ----- | --- | ----------- | --------- | ----------------- |
+| `decision-models/baseten-bison-latest`       | ✅       | ✅      | ✅     | ❌   | ✅           | ❌         | ❌                 |
+| `decision-models/baseten-groundhog-latest`   | ✅       | ✅      | ✅     | ❌   | ✅           | ❌         | ❌                 |
+| `decision-models/baseten-mammoth-27b-latest` | ✅       | ✅      | ✅     | ❌   | ✅           | ❌         | ❌                 |
+| `decision-models/baseten-elephant-9b-latest` | ✅       | ✅      | ✅     | ❌   | ✅           | ❌         | ❌                 |
+| `decision-models/baseten-joey-2b-latest`     | ✅       | ✅      | ✅     | ❌   | ✅           | ❌         | ❌                 |
+
+<!-- model-capabilities:baseten-decision:end -->
+
+### Language models
+
+<!-- model-capabilities:baseten-language:start -->
+
+<!-- model-capabilities:baseten-language:end -->
+
+## Provider Option Reference
+
+The following option definitions are generated from the provider catalog.
+
+<!-- model-capabilities:baseten-provider-options:start -->
+
+| Operation | Option             | Description                                                                                                                                                                                                    |
+| --------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| language  | `user`             | A unique identifier representing your end-user, which can help providers to monitor and detect abuse.                                                                                                          |
+| language  | `reasoningEffort`  | Reasoning effort for reasoning models. Defaults to `medium`. Set to `null` to send `"reasoning_effort": null`, for providers that treat an explicit `null` differently from an omitted field.                  |
+| language  | `textVerbosity`    | Controls the verbosity of the generated text. Defaults to `medium`.                                                                                                                                            |
+| language  | `strictJsonSchema` | Whether to use strict JSON schema validation. When true, the model uses constrained decoding to guarantee schema compliance. Only used when the provider supports structured outputs and a schema is provided. |
+| language  | `echo`             | Echo back the prompt in addition to the completion.                                                                                                                                                            |
+| language  | `logitBias`        | Modify the likelihood of specified tokens appearing in the completion. Accepts a JSON object that maps tokens (specified by their token ID in the GPT tokenizer) to an associated bias value from -100 to 100. |
+| language  | `suffix`           | The suffix that comes after a completion of inserted text.                                                                                                                                                     |
+| embedding | `dimensions`       | The number of dimensions the resulting output embeddings should have. Only supported in text-embedding-3 and later models.                                                                                     |
+| embedding | `user`             | A unique identifier representing your end-user, which can help providers to monitor and detect abuse.                                                                                                          |
+
+<!-- model-capabilities:baseten-provider-options:end -->

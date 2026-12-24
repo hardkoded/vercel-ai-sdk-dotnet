@@ -61,3 +61,40 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
     Console.WriteLine($"{endpoint}: {metadata.Operation}");
 }
 ```
+
+### Decision model capabilities
+
+<!-- model-capabilities:heygen-decision:start -->
+
+| Model                     | Boolean | Choice | Score | Box | Image Input | Reasoning | Max Output Tokens |
+| ------------------------- | ------- | ------ | ----- | --- | ----------- | --------- | ----------------- |
+| `heygen-decision-1`       | ✅       | ✅      | ✅     | ❌   | ✅           | ❌         | ❌                 |
+| `heygen-decision-1-turbo` | ✅       | ✅      | ✅     | ❌   | ✅           | ❌         | ❌                 |
+
+<!-- model-capabilities:heygen-decision:end -->
+
+### Video model capabilities
+
+<!-- model-capabilities:heygen-video:start -->
+
+| Model            | Image Input | First Frame | Last Frame | Reference Images | Reference Video | Audio                                                                | Aspect Ratio                                            | Resolution                                              | Duration | FPS                           | Seed |
+| ---------------- | ----------- | ----------- | ---------- | ---------------- | --------------- | -------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------- | -------- | ----------------------------- | ---- |
+| `heygen-video-1` | ✅           | ✅           | ❌          | ✅                | ✅               | Conditional: Audio is always generated; disabling it is unsupported. | Conditional: Supported outside reference-to-video mode. | Conditional: Supported outside reference-to-video mode. | ✅        | Conditional: Fixed at 24 fps. | ✅    |
+
+<!-- model-capabilities:heygen-video:end -->
+
+## Provider option reference
+
+<!-- model-capabilities:heygen-provider-options:start -->
+
+| Operation | Option              | Description                                                                                |
+| --------- | ------------------- | ------------------------------------------------------------------------------------------ |
+| video     | `mode`              | Inferred from the supplied image and references when omitted.                              |
+| video     | `resolution`        | Output size class. Takes precedence over the standard resolution option.                   |
+| video     | `promptEnhancement` | Defaults to quality. Use disabled to preserve the original prompt.                         |
+| video     | `image`             | First frame, including an existing HeyGen asset. Cannot be combined with a standard image. |
+| video     | `referenceImages`   | Additional references, appended after standard inputReferences of the same kind.           |
+| video     | `referenceVideos`   | referenceVideos                                                                            |
+| video     | `referenceAudio`    | referenceAudio                                                                             |
+
+<!-- model-capabilities:heygen-provider-options:end -->

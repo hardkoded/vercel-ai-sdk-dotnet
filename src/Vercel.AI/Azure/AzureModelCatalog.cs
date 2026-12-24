@@ -2,6 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using Vercel.AI.Provider;
+
 namespace Vercel.AI.Azure;
 
 /// <summary>Request routing of an Azure-owned model. Maps to <c>AzureRequestConfig</c> in <c>azure-model-catalog.ts</c>.</summary>
@@ -90,6 +92,71 @@ public static class AzureModelCatalog
             true
         ),
     };
+
+    /// <summary>
+    /// The <c>capabilities</c> of the entries of <c>azureModelCatalog</c>, in catalog order.
+    /// </summary>
+    internal static IReadOnlyList<KeyValuePair<string, ModelCapabilities>> Capabilities =>
+        [
+            .. Entries.Select(pair => new KeyValuePair<string, ModelCapabilities>(
+                pair.Key,
+                CreateCapabilities(pair.Value)
+            )),
+        ];
+
+    private static ModelCapabilities CreateCapabilities(AzureModelRequestConfig config)
+    {
+        if (config.MaiImage)
+        {
+            return new ModelCapabilities
+            {
+                Image = new ImageCapabilities
+                {
+                    SizesDescription = "Sides must be multiples of 16 and at least 768 pixels.",
+                    FileInput = ModelCapability.Supported,
+                    MaskInput = ModelCapability.Unsupported,
+                    MaxImagesPerCall = 1,
+                },
+            };
+        }
+
+        if (config.SpeechVoiceModel is not null)
+        {
+            return new ModelCapabilities
+            {
+                Speech = new SpeechCapabilities { Instructions = ModelCapability.Unsupported },
+            };
+        }
+
+        if (config.MaiStreamingTranscription)
+        {
+            return new ModelCapabilities
+            {
+                Transcription = new TranscriptionCapabilities
+                {
+                    Transcription = ModelCapability.Unsupported,
+                    Streaming = ModelCapability.Supported,
+                    Duration = ModelCapability.When(
+                        "Requires an audio format with a known byte rate."
+                    ),
+                    Segments = ModelCapability.Unsupported,
+                    Language = ModelCapability.When("Reports the configured language hint."),
+                },
+            };
+        }
+
+        return new ModelCapabilities
+        {
+            Transcription = new TranscriptionCapabilities
+            {
+                Transcription = ModelCapability.Supported,
+                Streaming = ModelCapability.Unsupported,
+                Duration = ModelCapability.Supported,
+                Segments = ModelCapability.From(config.TranscribeSupportsTimestamps),
+                Language = ModelCapability.Supported,
+            },
+        };
+    }
 
     /// <summary>Returns the entry for <paramref name="modelId"/>, case-insensitively, or null. Maps to <c>getAzureModelEntry</c>.</summary>
     public static AzureModelRequestConfig? GetAzureModelEntry(string modelId)

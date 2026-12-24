@@ -52,3 +52,108 @@ if (model is not null)
     }
 }
 ```
+
+### Language models
+
+<!-- model-capabilities:deepinfra-language:start -->
+
+| Model                                               | Image Input | Object Generation | Tool Usage | Tool Streaming |
+| --------------------------------------------------- | ----------- | ----------------- | ---------- | -------------- |
+| `deepseek-ai/DeepSeek-V3`                           | ❌           | ✅                 | ✅          | ✅              |
+| `deepseek-ai/DeepSeek-R1`                           | ❌           | ❌                 | ❌          | ❌              |
+| `deepseek-ai/DeepSeek-R1-Distill-Llama-70B`         | ❌           | ❌                 | ❌          | ❌              |
+| `deepseek-ai/DeepSeek-R1-Turbo`                     | ❌           | ❌                 | ❌          | ❌              |
+| `google/codegemma-7b-it`                            | ❌           | ❌                 | ❌          | ❌              |
+| `google/gemma-2-9b-it`                              | ❌           | ❌                 | ❌          | ❌              |
+| `meta-llama/Llama-3.2-11B-Vision-Instruct`          | ✅           | ✅                 | ❌          | ❌              |
+| `meta-llama/Llama-3.2-90B-Vision-Instruct`          | ✅           | ✅                 | ❌          | ❌              |
+| `meta-llama/Llama-3.3-70B-Instruct-Turbo`           | ❌           | ✅                 | ✅          | ✅              |
+| `meta-llama/Llama-3.3-70B-Instruct`                 | ❌           | ✅                 | ✅          | ✅              |
+| `meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8` | ✅           | ❌                 | ❌          | ❌              |
+| `meta-llama/Llama-4-Scout-17B-16E-Instruct`         | ✅           | ❌                 | ❌          | ❌              |
+| `meta-llama/Meta-Llama-3.1-405B-Instruct`           | ❌           | ✅                 | ✅          | ✅              |
+| `meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo`      | ❌           | ✅                 | ✅          | ✅              |
+| `meta-llama/Meta-Llama-3.1-70B-Instruct`            | ❌           | ✅                 | ✅          | ✅              |
+| `meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo`       | ❌           | ✅                 | ✅          | ❌              |
+| `meta-llama/Meta-Llama-3.1-8B-Instruct`             | ❌           | ✅                 | ✅          | ✅              |
+| `microsoft/WizardLM-2-8x22B`                        | ❌           | ❌                 | ❌          | ❌              |
+| `mistralai/Mixtral-8x7B-Instruct-v0.1`              | ❌           | ✅                 | ✅          | ❌              |
+| `nvidia/Llama-3.1-Nemotron-70B-Instruct`            | ❌           | ✅                 | ✅          | ❌              |
+| `Qwen/Qwen2-7B-Instruct`                            | ❌           | ✅                 | ❌          | ❌              |
+| `Qwen/Qwen2.5-72B-Instruct`                         | ❌           | ✅                 | ✅          | ✅              |
+| `Qwen/Qwen2.5-Coder-32B-Instruct`                   | ❌           | ✅                 | ❌          | ❌              |
+| `Qwen/QwQ-32B-Preview`                              | ❌           | ✅                 | ❌          | ❌              |
+
+<!-- model-capabilities:deepinfra-language:end -->
+
+### Image models
+
+<!-- model-capabilities:deepinfra-image:start -->
+
+| Model                                  | Dimensions Specification | Notes                                                    | Image Editing | Mask Input | Max Images Per Call |
+| -------------------------------------- | ------------------------ | -------------------------------------------------------- | ------------- | ---------- | ------------------- |
+| `stabilityai/sd3.5`                    | Aspect Ratio             | Premium quality base model, 8B parameters                | ✅             | ✅          | 1                   |
+| `black-forest-labs/FLUX-1.1-pro`       | Size                     | Latest state-of-art model with superior prompt following | ✅             | ✅          | 1                   |
+| `black-forest-labs/FLUX-1-schnell`     | Size                     | Fast generation in 1-4 steps                             | ✅             | ✅          | 1                   |
+| `black-forest-labs/FLUX-1-dev`         | Size                     | Optimized for anatomical accuracy                        | ✅             | ✅          | 1                   |
+| `black-forest-labs/FLUX-pro`           | Size                     | Flagship Flux model                                      | ✅             | ✅          | 1                   |
+| `black-forest-labs/FLUX.1-Kontext-dev` | Size                     | Image editing and transformation model                   | ✅             | ✅          | 1                   |
+| `black-forest-labs/FLUX.1-Kontext-pro` | Size                     | Professional image editing and transformation            | ✅             | ✅          | 1                   |
+| `stabilityai/sd3.5-medium`             | Aspect Ratio             | Balanced 2.5B parameter model                            | ✅             | ✅          | 1                   |
+| `stabilityai/sdxl-turbo`               | Aspect Ratio             | Optimized for fast generation                            | ✅             | ✅          | 1                   |
+| `Qwen/Qwen-Image-Edit`                 | Not declared             | Not declared                                             | ✅             | ✅          | 1                   |
+
+<!-- model-capabilities:deepinfra-image:end -->
+
+### Embedding models
+
+<!-- model-capabilities:deepinfra-embedding:start -->
+
+| Model                                                 | Dimensions | Max Tokens |
+| ----------------------------------------------------- | ---------- | ---------- |
+| `BAAI/bge-base-en-v1.5`                               | 768        | 512        |
+| `BAAI/bge-large-en-v1.5`                              | 1024       | 512        |
+| `BAAI/bge-m3`                                         | 1024       | 8192       |
+| `intfloat/e5-base-v2`                                 | 768        | 512        |
+| `intfloat/e5-large-v2`                                | 1024       | 512        |
+| `intfloat/multilingual-e5-large`                      | 1024       | 512        |
+| `sentence-transformers/all-MiniLM-L12-v2`             | 384        | 256        |
+| `sentence-transformers/all-MiniLM-L6-v2`              | 384        | 256        |
+| `sentence-transformers/all-mpnet-base-v2`             | 768        | 384        |
+| `sentence-transformers/clip-ViT-B-32`                 | 512        | 77         |
+| `sentence-transformers/clip-ViT-B-32-multilingual-v1` | 512        | 77         |
+| `sentence-transformers/multi-qa-mpnet-base-dot-v1`    | 768        | 512        |
+| `sentence-transformers/paraphrase-MiniLM-L6-v2`       | 384        | 128        |
+| `shibing624/text2vec-base-chinese`                    | 768        | 512        |
+| `thenlper/gte-base`                                   | 768        | 512        |
+| `thenlper/gte-large`                                  | 1024       | 512        |
+
+<!-- model-capabilities:deepinfra-embedding:end -->
+
+## Provider Option Reference
+
+The following option definitions are generated from the provider catalog.
+
+<!-- model-capabilities:deepinfra-provider-options:start -->
+
+| Operation | Option                | Description                                                                                                                                                                                                    |
+| --------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| embedding | `dimensions`          | The number of dimensions the resulting output embeddings should have. Only supported in text-embedding-3 and later models.                                                                                     |
+| embedding | `user`                | A unique identifier representing your end-user, which can help providers to monitor and detect abuse.                                                                                                          |
+| language  | `user`                | A unique identifier representing your end-user, which can help providers to monitor and detect abuse.                                                                                                          |
+| language  | `reasoningEffort`     | Reasoning effort for reasoning models. Defaults to `medium`. Set to `null` to send `"reasoning_effort": null`, for providers that treat an explicit `null` differently from an omitted field.                  |
+| language  | `textVerbosity`       | Controls the verbosity of the generated text. Defaults to `medium`.                                                                                                                                            |
+| language  | `strictJsonSchema`    | Whether to use strict JSON schema validation. When true, the model uses constrained decoding to guarantee schema compliance. Only used when the provider supports structured outputs and a schema is provided. |
+| language  | `echo`                | Echo back the prompt in addition to the completion.                                                                                                                                                            |
+| language  | `logitBias`           | Modify the likelihood of specified tokens appearing in the completion. Accepts a JSON object that maps tokens (specified by their token ID in the GPT tokenizer) to an associated bias value from -100 to 100. |
+| language  | `suffix`              | The suffix that comes after a completion of inserted text.                                                                                                                                                     |
+| image     | `negative_prompt`     | negative_prompt                                                                                                                                                                                                |
+| image     | `num_inference_steps` | num_inference_steps                                                                                                                                                                                            |
+| image     | `guidance_scale`      | guidance_scale                                                                                                                                                                                                 |
+| image     | `guidance`            | guidance                                                                                                                                                                                                       |
+| image     | `response_format`     | response_format                                                                                                                                                                                                |
+| image     | `quality`             | quality                                                                                                                                                                                                        |
+| image     | `style`               | style                                                                                                                                                                                                          |
+| image     | `user`                | user                                                                                                                                                                                                           |
+
+<!-- model-capabilities:deepinfra-provider-options:end -->

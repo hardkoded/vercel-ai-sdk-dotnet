@@ -151,6 +151,9 @@ internal sealed class ElevenLabsTranscriptionCapabilities
 
     /// <summary>Maps to <c>languageDetection</c>.</summary>
     public ModelCapability LanguageDetection { get; init; } = ModelCapability.Unknown;
+
+    /// <summary>Maps to <c>turnPrediction</c>.</summary>
+    public ModelCapability TurnPrediction { get; init; } = ModelCapability.Unknown;
 }
 
 /// <summary>The catalog entry of an ElevenLabs transcription model. Maps to the result of <c>getElevenLabsTranscriptionModelEntry</c>.</summary>
@@ -237,6 +240,7 @@ internal static class ElevenLabsModelCatalog
         "scribe_v1_experimental",
         "scribe_v2",
         "scribe_v2_realtime",
+        "scribe_v3",
     ];
 
     /// <summary>Provider options that only apply to text-to-speech. Maps to <c>elevenLabsTextToSpeechOnlyOptions</c>.</summary>
@@ -388,6 +392,7 @@ internal static class ElevenLabsModelCatalog
                 Language = ModelCapability.Supported,
                 Timestamps = ModelCapability.From(streaming),
                 LanguageDetection = ModelCapability.From(streaming),
+                TurnPrediction = ModelCapability.Unsupported,
             },
             providerOptions
         );

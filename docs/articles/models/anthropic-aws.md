@@ -1,0 +1,64 @@
+# Claude Platform on AWS
+
+`AnthropicAwsProvider` in the `Vercel.AI.Anthropic` namespace creates the Claude Platform on AWS models. They use the Anthropic Messages API, so they take the Anthropic model ids and the `anthropic` provider options. See [Anthropic](anthropic.md) for the provider options and [Providers](providers.md) for authentication.
+
+## Model capabilities
+
+Use `AnthropicAwsModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Anthropic` to look up a model's declared capabilities and provider options, grouped by endpoint.
+
+<!-- model-capabilities:anthropic-aws-language:start -->
+
+| Model               | Image Input | Object Generation | Tool Usage | Tool Streaming | Computer Use                                                          | Web Search | Tool Search | Compaction |
+| ------------------- | ----------- | ----------------- | ---------- | -------------- | --------------------------------------------------------------------- | ---------- | ----------- | ---------- |
+| `claude-opus-5-6`   | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_toolset_20260801.                      | ✅          | ✅           | ✅          |
+| `claude-opus-5-5`   | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_toolset_20260801.                      | ✅          | ✅           | ✅          |
+| `claude-opus-5`     | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_20251124 or computer_toolset_20260801. | ✅          | ✅           | ✅          |
+| `claude-sonnet-5-6` | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_toolset_20260801.                      | ✅          | ✅           | ✅          |
+| `claude-sonnet-5-5` | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_toolset_20260801.                      | ✅          | ✅           | ✅          |
+| `claude-sonnet-5`   | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_20251124 or computer_toolset_20260801. | ✅          | ✅           | ✅          |
+| `claude-haiku-5-5`  | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_toolset_20260801.                      | ✅          | ✅           | ✅          |
+| `claude-fable-5-2`  | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_toolset_20260801.                      | ✅          | ✅           | ✅          |
+| `claude-fable-5-1`  | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_20251124 or computer_toolset_20260801. | ✅          | ✅           | ✅          |
+| `claude-fable-5`    | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_20251124 or computer_toolset_20260801. | ✅          | ✅           | ✅          |
+| `claude-opus-4-8`   | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_20251124 or computer_toolset_20260801. | ✅          | ✅           | ✅          |
+| `claude-opus-4-7`   | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_20251124.                              | ✅          | ✅           | ✅          |
+| `claude-opus-4-6`   | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_20251124.                              | ✅          | ✅           | ✅          |
+| `claude-sonnet-4-6` | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_20251124.                              | ✅          | ✅           | ✅          |
+| `claude-opus-4-5`   | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_20250124 or computer_20251124.         | ✅          | ✅           | ❌          |
+| `claude-haiku-4-5`  | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_20250124.                              | ✅          | ✅           | ❌          |
+| `claude-sonnet-4-5` | ✅           | ✅                 | ✅          | ✅              | Conditional: Requires computer_20250124.                              | ✅          | ✅           | ❌          |
+
+<!-- model-capabilities:anthropic-aws-language:end -->
+
+## Provider Option Reference
+
+The following option definitions are generated from the provider catalog.
+
+<!-- model-capabilities:anthropic-aws-provider-options:start -->
+
+| Operation | Option                          | Description                                        |
+| --------- | ------------------------------- | -------------------------------------------------- |
+| language  | `thread`                        | Create or continue a short-lived message thread.   |
+| language  | `sendReasoning`                 | Whether to send reasoning to the model.            |
+| language  | `includePings`                  | Include transient ping events in streams.          |
+| language  | `midConversationSystemMessages` | Keep later system messages in the conversation.    |
+| language  | `structuredOutputMode`          | How structured outputs are generated.              |
+| language  | `thinking`                      | Extended thinking configuration.                   |
+| language  | `disableParallelToolUse`        | Use at most one tool per response.                 |
+| language  | `cacheControl`                  | Prompt cache control settings.                     |
+| language  | `metadata`                      | Request metadata, such as a user ID.               |
+| language  | `mcpServers`                    | MCP servers to use in the request.                 |
+| language  | `container`                     | Container and Agent Skills configuration.          |
+| language  | `toolStreaming`                 | Fine-grained streaming of tool inputs and outputs. |
+| language  | `effort`                        | Effort spent on thinking, text, and tool calls.    |
+| language  | `taskBudget`                    | Advisory token budget for an agentic task.         |
+| language  | `speed`                         | Fast mode for faster output token speeds.          |
+| language  | `serviceTier`                   | Service tier for the request.                      |
+| language  | `inferenceGeo`                  | Where model inference runs.                        |
+| language  | `fallbacks`                     | Server-side fallback models.                       |
+| language  | `anthropicBeta`                 | Additional beta features to enable.                |
+| language  | `safeguards`                    | Server-side safeguards to run.                     |
+| language  | `compaction`                    | On-demand conversation summary.                    |
+| language  | `contextManagement`             | Server-side context management.                    |
+
+<!-- model-capabilities:anthropic-aws-provider-options:end -->

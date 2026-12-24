@@ -253,10 +253,62 @@ Embeddings are dense number arrays, so `OutputType = AlibabaEmbeddingOutputType.
 
 When the response has no `usage`, the token count is left unset. `EmbeddingResult.Response` holds the raw headers and body.
 
-| Model | Default dimensions | Flexible dimensions | Max values per call |
-| --- | --- | --- | --- |
-| `text-embedding-v4` | 1024 | 64, 128, 256, 512, 768, 1024, 1536, 2048 | 10 |
-| `text-embedding-v3` | 1024 | 512, 768, 1024 | 10 |
+### Embedding Model Capabilities
+
+<!-- model-capabilities:alibaba-embedding:start -->
+
+| Model               | Default Dimensions | Flexible Dimensions                      | Max Values per Call |
+| ------------------- | ------------------ | ---------------------------------------- | ------------------- |
+| `text-embedding-v4` | 1024               | 64, 128, 256, 512, 768, 1024, 1536, 2048 | 10                  |
+| `text-embedding-v3` | 1024               | 512, 768, 1024                           | 10                  |
+
+<!-- model-capabilities:alibaba-embedding:end -->
+
+The table above lists the currently documented Alibaba text embedding models. You can also pass any available provider model ID as a string.
+
+## Video Model Capabilities
+
+### Text-to-Video
+
+<!-- model-capabilities:alibaba-video-t2v:start -->
+
+| Model                   | Audio    | Resolution        | Duration |
+| ----------------------- | -------- | ----------------- | -------- |
+| `wan2.6-t2v`            | Yes      | 720P, 1080P       | 2-15s    |
+| `wan2.5-t2v-preview`    | Yes      | 480P, 720P, 1080P | 5s, 10s  |
+| `wan2.7-t2v`            | Yes      | 720P, 1080P       | 2-15s    |
+| `wan2.7-t2v-2026-06-12` | Yes      | 720P, 1080P       | 2-15s    |
+| `happywan`              | Optional | 480P, 720P, 1080P | 2-45s    |
+| `happywan-prime`        | Optional | 480P, 720P, 1080P | 2-45s    |
+| `happywan-prime-us`     | Optional | 480P, 720P, 1080P | 2-45s    |
+
+<!-- model-capabilities:alibaba-video-t2v:end -->
+
+### Image-to-Video (First Frame)
+
+<!-- model-capabilities:alibaba-video-i2v:start -->
+
+| Model              | Audio    | Resolution  | Duration |
+| ------------------ | -------- | ----------- | -------- |
+| `wan2.6-i2v`       | Yes      | 720P, 1080P | 2-15s    |
+| `wan2.6-i2v-flash` | Optional | 720P, 1080P | 2-15s    |
+
+<!-- model-capabilities:alibaba-video-i2v:end -->
+
+### Reference-to-Video
+
+<!-- model-capabilities:alibaba-video-r2v:start -->
+
+| Model                   | Audio    | Resolution  | Duration                      |
+| ----------------------- | -------- | ----------- | ----------------------------- |
+| `wan2.6-r2v`            | Yes      | 720P, 1080P | 2-10s                         |
+| `wan2.6-r2v-flash`      | Optional | 720P, 1080P | 2-10s                         |
+| `wan2.7-r2v`            | Yes      | 720P, 1080P | 2-10s (with video ref), 2-15s |
+| `wan2.7-r2v-2026-06-12` | Yes      | 720P, 1080P | 2-10s (with video ref), 2-15s |
+
+<!-- model-capabilities:alibaba-video-r2v:end -->
+
+The tables above list models available in the Singapore International region. You can also pass any available provider model ID as a string.
 
 See the [Providers](providers.md) guide for authentication and provider options.
 
@@ -273,3 +325,68 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
     Console.WriteLine($"{endpoint}: {metadata.Operation}");
 }
 ```
+
+See the [Alibaba Cloud Model Studio docs](https://www.alibabacloud.com/help/en/model-studio/models) for a full list of available models. You can also pass any available provider model ID as a string.
+
+## Language Model Capabilities
+
+<!-- model-capabilities:alibaba-language:start -->
+
+<!-- model-capabilities:alibaba-language:end -->
+
+## Video Capability Reference
+
+<!-- model-capabilities:alibaba-video-all:start -->
+
+| Model                   | Text Input | Image Input | First Frame | Last Frame | Reference Images | Reference Video | Audio | Aspect Ratio | Resolution | Duration | FPS | Seed |
+| ----------------------- | ---------- | ----------- | ----------- | ---------- | ---------------- | --------------- | ----- | ------------ | ---------- | -------- | --- | ---- |
+| `wan2.6-t2v`            | ✅          | ❌           | ❌           | ❌          | ❌                | ❌               | ✅     | ❌            | ✅          | ✅        | ❌   | ✅    |
+| `wan2.5-t2v-preview`    | ✅          | ❌           | ❌           | ❌          | ❌                | ❌               | ✅     | ❌            | ✅          | ✅        | ❌   | ✅    |
+| `wan2.7-t2v`            | ✅          | ❌           | ❌           | ❌          | ❌                | ❌               | ✅     | ✅            | ✅          | ✅        | ❌   | ✅    |
+| `wan2.7-t2v-2026-06-12` | ✅          | ❌           | ❌           | ❌          | ❌                | ❌               | ✅     | ✅            | ✅          | ✅        | ❌   | ✅    |
+| `wan2.6-i2v`            | ✅          | ✅           | ✅           | ❌          | ❌                | ❌               | ✅     | ❌            | ✅          | ✅        | ❌   | ✅    |
+| `wan2.6-i2v-flash`      | ✅          | ✅           | ✅           | ❌          | ❌                | ❌               | ✅     | ❌            | ✅          | ✅        | ❌   | ✅    |
+| `wan2.6-r2v`            | ✅          | ❌           | ❌           | ❌          | ✅                | ✅               | ✅     | ❌            | ✅          | ✅        | ❌   | ✅    |
+| `wan2.6-r2v-flash`      | ✅          | ❌           | ❌           | ❌          | ✅                | ✅               | ✅     | ❌            | ✅          | ✅        | ❌   | ✅    |
+| `wan2.7-r2v`            | ✅          | ❌           | ✅           | ❌          | ✅                | ✅               | ✅     | ✅            | ✅          | ✅        | ❌   | ✅    |
+| `wan2.7-r2v-2026-06-12` | ✅          | ❌           | ✅           | ❌          | ✅                | ✅               | ✅     | ✅            | ✅          | ✅        | ❌   | ✅    |
+| `wan3.0-video`          | ✅          | ✅           | ✅           | ✅          | ✅                | ✅               | ✅     | ✅            | ✅          | ✅        | ❌   | ✅    |
+| `happywan`              | ✅          | ✅           | ✅           | ✅          | ✅                | ✅               | ✅     | ✅            | ✅          | ✅        | ❌   | ✅    |
+| `happywan-prime`        | ✅          | ✅           | ✅           | ✅          | ✅                | ✅               | ✅     | ✅            | ✅          | ✅        | ❌   | ✅    |
+| `happywan-prime-us`     | ✅          | ✅           | ✅           | ✅          | ✅                | ✅               | ✅     | ✅            | ✅          | ✅        | ❌   | ✅    |
+
+<!-- model-capabilities:alibaba-video-all:end -->
+
+## Provider Option Reference
+
+The following option definitions are generated from the provider catalog.
+
+<!-- model-capabilities:alibaba-provider-options:start -->
+
+| Operation | Option               | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| --------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| language  | `enableThinking`     | Enable thinking/reasoning mode for supported models. When enabled, the model generates reasoning content before the response.                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| language  | `thinkingBudget`     | Maximum number of reasoning tokens to generate.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| language  | `reasoningEffort`    | Reasoning effort level, sent as `reasoning_effort` as given: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`. Some models reject values they do not support, and some reject it together with `thinkingBudget`. `none` disables thinking on models that can turn it off.                                                                                                                                                                                                                                                                                              |
+| language  | `promptCacheOptions` | Request-level prompt cache settings, sent as `prompt_cache_options`. `mode: implicit` places an automatic cache breakpoint at the end of the input; `mode: explicit` caches only at `cacheControl` breakpoints. `ttl` (`5m` or `1h`, default `5m`) applies to every breakpoint in the request.                                                                                                                                                                                                                                                                                      |
+| language  | `preserveThinking`   | Whether to preserve reasoning from previous assistant messages. When enabled, historical reasoning is sent separately as `reasoning_content` and Alibaba receives `preserve_thinking: true`. Defaults to `true` for models that support preserved thinking; set to `false` to opt out.                                                                                                                                                                                                                                                                                              |
+| language  | `parallelToolCalls`  | Whether to enable parallel function calling during tool use.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| embedding | `textType`           | Differentiates query text from document text for asymmetric retrieval tasks. Defaults to `document`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| embedding | `dimension`          | The dimension of the output embedding vectors. Defaults to 1024. `text-embedding-v4` also supports 1536 and 2048 dimensions.                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| embedding | `outputType`         | The output vector type. Defaults to `dense`. Sparse-only output is not supported by the AI SDK embedding interface, which requires dense number arrays.                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| video     | `negativePrompt`     | Negative prompt to specify what to avoid (max 500 chars).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| video     | `audioUrl`           | URL to audio file for audio-video sync (WAV/MP3, 3-30s, max 15MB).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| video     | `promptExtend`       | Enable prompt extension/rewriting for better generation. Defaults to true.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| video     | `shotType`           | Shot type: 'single' for single-shot or 'multi' for multi-shot narrative (wan2.6 and earlier; wan2.7 models describe shot structure in the prompt).                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| video     | `watermark`          | Whether to add watermark to generated video. Defaults to false.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| video     | `audio`              | Enable audio generation (wan2.6 I2V/R2V and wan3 models; wan2.7 models always generate audio). Defaults to true on wan3.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| video     | `referenceUrls`      | Reference URLs for reference-to-video mode (wan2.6 models). Array of URLs to images (0-5) and/or videos (0-3), max 5 total. Use character identifiers (character1, character2) in prompts to reference them.                                                                                                                                                                                                                                                                                                                                                                        |
+| video     | `media`              | Explicit media array (wan2.7 and wan3 models). Overrides the automatic mapping from `inputReferences` and `frameImages`. Use `Image 1`, `Video 1`, etc. in prompts to reference media items (images, videos, and audio are counted separately, in array order). `reference_audio`, `file`, and `link` are wan3-only. `file` and `link` have no top-level call option, so they can only be passed here; audio references can also be passed as `inputReferences` with an `audio/*` media type. wan3 also rejects mixing `reference_*`/`file`/`link` with `first_frame`/`last_frame`. |
+| video     | `ratio`              | Aspect ratio (wan2.7 text-to-video and reference-to-video models, and every wan3 generation). `adaptive` and `21:9` are wan3-only, and `adaptive` is its default.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| video     | `referenceTaskType`  | Task type for wan3 models such as HappyWan. `auto` (the default) infers the task from the media. `edit` changes an input video and requires `ratio: 'adaptive'` and `duration: -1`. `extend` continues an input video and requires `ratio: 'adaptive'`. Text-to-video and image-to-video requests must use `auto`.                                                                                                                                                                                                                                                                  |
+| video     | `returnLastFrame`    | Return the last frame of the generated video as a JPEG (wan3 models such as HappyWan). Its URL is returned as `providerMetadata.alibaba.lastFrameUrl`. Defaults to false.                                                                                                                                                                                                                                                                                                                                                                                                           |
+| video     | `outputFormat`       | Output container for wan3 models such as HappyWan. Defaults to `mp4`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| video     | `pollIntervalMs`     | Polling interval in milliseconds. Defaults to 5000 (5 seconds).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| video     | `pollTimeoutMs`      | Maximum wait time in milliseconds for video generation. Defaults to 600000 (10 minutes).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+
+<!-- model-capabilities:alibaba-provider-options:end -->

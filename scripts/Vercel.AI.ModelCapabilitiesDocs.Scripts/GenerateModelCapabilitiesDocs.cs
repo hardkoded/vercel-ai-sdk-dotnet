@@ -24,7 +24,9 @@ internal static class GenerateModelCapabilitiesDocs
 
         // Finish generating and validating every document before writing files.
         var documents = await Task.WhenAll(
-                Providers.All.Select(provider => GenerateProviderDocsAsync(provider, repoRoot))
+                Providers
+                    .All.GroupBy(provider => provider.DocsPath, StringComparer.Ordinal)
+                    .Select(providers => GenerateProviderDocsAsync(providers, repoRoot))
             )
             .ConfigureAwait(false);
         var updates = documents
@@ -74,40 +76,44 @@ internal static class GenerateModelCapabilitiesDocs
         }
     }
 
+    // Providers can share a document, as Google and Google Vertex AI do, so each document is written once.
     private static async Task<GeneratedDocument> GenerateProviderDocsAsync(
-        ProviderDocs provider,
+        IGrouping<string, ProviderDocs> providers,
         string repoRoot
     )
     {
-        var source = await File.ReadAllTextAsync(Path.Combine(repoRoot, provider.DocsPath))
+        var source = await File.ReadAllTextAsync(Path.Combine(repoRoot, providers.Key))
             .ConfigureAwait(false);
         var content = source;
-        foreach (var table in provider.Tables)
+        foreach (var provider in providers)
         {
-            content = RenderTables.ReplaceGeneratedTable(
-                content,
-                table.Id,
-                RenderTables.RenderCapabilityTable(table.Entries ?? provider.Catalog, table)
-            );
+            foreach (var table in provider.Tables)
+            {
+                content = RenderTables.ReplaceGeneratedTable(
+                    content,
+                    table.Id,
+                    RenderTables.RenderCapabilityTable(table.Entries ?? provider.Catalog, table)
+                );
+            }
+
+            if (provider.ProviderOptionTables.Count > 0 && provider.ProviderOptions.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    $"Missing provider options for {provider.DocsPath}"
+                );
+            }
+
+            foreach (var table in provider.ProviderOptionTables)
+            {
+                content = RenderTables.ReplaceGeneratedTable(
+                    content,
+                    table.Id,
+                    RenderTables.RenderProviderOptionTable(provider.ProviderOptions, table.Section)
+                );
+            }
         }
 
-        if (provider.ProviderOptionTables.Count > 0 && provider.ProviderOptions.Count == 0)
-        {
-            throw new InvalidOperationException(
-                $"Missing provider options for {provider.DocsPath}"
-            );
-        }
-
-        foreach (var table in provider.ProviderOptionTables)
-        {
-            content = RenderTables.ReplaceGeneratedTable(
-                content,
-                table.Id,
-                RenderTables.RenderProviderOptionTable(provider.ProviderOptions, table.Section)
-            );
-        }
-
-        return new(provider.DocsPath, source, content);
+        return new(providers.Key, source, content);
     }
 }
 

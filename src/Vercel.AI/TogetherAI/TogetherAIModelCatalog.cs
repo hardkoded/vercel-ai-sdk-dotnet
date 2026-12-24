@@ -119,6 +119,28 @@ internal static class TogetherAIModelCatalog
         "black-forest-labs/FLUX.2-flex",
     };
 
+    // The order of the `imageModelDefinitions` rows.
+    private static readonly string[] ImageModelIds =
+    [
+        "stabilityai/stable-diffusion-xl-base-1.0",
+        "black-forest-labs/FLUX.1-dev",
+        "black-forest-labs/FLUX.1-dev-lora",
+        "black-forest-labs/FLUX.1-schnell",
+        "black-forest-labs/FLUX.1-canny",
+        "black-forest-labs/FLUX.1-depth",
+        "black-forest-labs/FLUX.1-redux",
+        "black-forest-labs/FLUX.1.1-pro",
+        "black-forest-labs/FLUX.1-pro",
+        "black-forest-labs/FLUX.1-schnell-Free",
+        "black-forest-labs/FLUX.1-kontext-pro",
+        "black-forest-labs/FLUX.1-kontext-max",
+        "black-forest-labs/FLUX.1-kontext-dev",
+        "black-forest-labs/FLUX.2-pro",
+        "black-forest-labs/FLUX.2-flex",
+        "black-forest-labs/FLUX.2-dev",
+        "google/gemini-3-pro-image",
+    ];
+
     // Maps to `editingDescription` of the image rows.
     private static readonly Dictionary<string, string> EditingDescriptions = new(
         StringComparer.Ordinal
@@ -132,18 +154,10 @@ internal static class TogetherAIModelCatalog
             "Single-image editing with adjustable steps and guidance",
     };
 
-    private static readonly HashSet<string> NoFileInputModels = new(StringComparer.Ordinal)
-    {
-        "stabilityai/stable-diffusion-xl-base-1.0",
-        "black-forest-labs/FLUX.1-dev",
-        "black-forest-labs/FLUX.1-dev-lora",
-        "black-forest-labs/FLUX.1-schnell",
-        "black-forest-labs/FLUX.1.1-pro",
-        "black-forest-labs/FLUX.1-pro",
-        "black-forest-labs/FLUX.1-schnell-Free",
-        "black-forest-labs/FLUX.2-dev",
-        "google/gemini-3-pro-image",
-    };
+    private static readonly HashSet<string> NoFileInputModels = new(
+        ImageModelIds.Except(FileInputModels),
+        StringComparer.Ordinal
+    );
 
     /// <summary>Returns the entry of an image model. Maps to <c>getTogetherAIImageModelEntry</c>.</summary>
     internal static ModelEntry<TogetherAIRequestConfig> GetTogetherAIImageModelEntry(string modelId)
@@ -367,7 +381,7 @@ internal static class TogetherAIModelCatalog
             }
         }
 
-        foreach (var id in FileInputModels.Concat(NoFileInputModels))
+        foreach (var id in ImageModelIds)
         {
             var image = GetTogetherAIImageModelEntry(id);
             var diffusion = image.RequestConfig!.Diffusion;

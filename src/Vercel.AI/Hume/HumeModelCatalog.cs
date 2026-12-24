@@ -6,6 +6,16 @@ using Vercel.AI.Provider;
 
 namespace Vercel.AI.Hume;
 
+/// <summary>Speech capabilities of Hume. Maps to the <c>speech</c> section of <c>getHumeSpeechModelEntry</c>.</summary>
+internal sealed class HumeSpeechCapabilities : SpeechCapabilities
+{
+    /// <summary>Upstream <c>speed</c>.</summary>
+    public ModelCapability Speed { get; init; } = ModelCapability.Unknown;
+
+    /// <summary>Upstream <c>outputFormats</c>.</summary>
+    public IReadOnlyList<string> OutputFormats { get; init; } = [];
+}
+
 /// <summary>Known options accepted under <c>providerOptions.hume</c>. Maps to <c>humeProviderOptions</c>.</summary>
 internal static class HumeProviderOptions
 {
@@ -29,17 +39,18 @@ internal static class HumeModelCatalog
     internal static readonly IReadOnlyDictionary<string, ModelEntry<object>> Entries =
         HumeSpeechModelIds.ToDictionary(id => id, GetHumeSpeechModelEntry, StringComparer.Ordinal);
 
-    /// <summary>
-    /// Returns the entry of a speech model. Maps to <c>getHumeSpeechModelEntry</c>. Upstream also declares
-    /// <c>instructions</c>, <c>speed</c> and <c>outputFormats</c>; the shared speech capabilities only hold
-    /// <c>instructions</c>.
-    /// </summary>
+    /// <summary>Returns the entry of a speech model. Maps to <c>getHumeSpeechModelEntry</c>.</summary>
     internal static ModelEntry<object> GetHumeSpeechModelEntry(string modelId) =>
         new()
         {
             Capabilities = new ModelCapabilities
             {
-                Speech = new SpeechCapabilities { Instructions = ModelCapability.Supported },
+                Speech = new HumeSpeechCapabilities
+                {
+                    Instructions = ModelCapability.Supported,
+                    Speed = ModelCapability.Supported,
+                    OutputFormats = ["mp3", "pcm", "wav"],
+                },
             },
             ProviderOptions = new ModelProviderOptions
             {

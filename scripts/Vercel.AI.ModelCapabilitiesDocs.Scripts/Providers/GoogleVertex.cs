@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Globalization;
 using Vercel.AI.Google;
 using Vercel.AI.Provider;
 
@@ -19,7 +18,7 @@ internal static class GoogleVertex
             [
                 new(
                     "google-vertex-language",
-                    capabilities => capabilities.Language,
+                    model => model.Capabilities?.Language,
                     [
                         Language("Image Input", language => language.Inputs.Image),
                         Language("Object Generation", language => language.ObjectGeneration),
@@ -29,12 +28,12 @@ internal static class GoogleVertex
                 ),
                 new(
                     "google-vertex-embedding",
-                    capabilities => capabilities.Embedding,
+                    model => model.Capabilities?.Embedding,
                     [
                         Embedding(
                             "Max Values Per Call",
                             embedding => embedding.MaxEmbeddingsPerCall,
-                            Text
+                            CapabilityColumn.Text
                         ),
                         Embedding("Parallel Calls", embedding => embedding.SupportsParallelCalls),
                         Embedding("Multimodal", embedding => embedding.Multimodal),
@@ -42,7 +41,7 @@ internal static class GoogleVertex
                 ),
                 new(
                     "google-vertex-image",
-                    capabilities => capabilities.Image,
+                    model => model.Capabilities?.Image,
                     [
                         Image("Image Generation", image => image.ImageGeneration),
                         Image("Image Editing", image => image.FileInput),
@@ -55,12 +54,14 @@ internal static class GoogleVertex
                 )
                 {
                     Filter = model =>
-                        (model.Capabilities.Image as GoogleVertexImageCapabilities)?.ImageGeneration
+                        (
+                            model.Capabilities?.Image as GoogleVertexImageCapabilities
+                        )?.ImageGeneration
                             is not null,
                 },
                 new(
                     "google-vertex-video",
-                    capabilities => capabilities.Video,
+                    model => model.Capabilities?.Video,
                     [
                         CapabilityColumn.Of<VideoCapabilities>("Audio Support", video =>
                             video.GenerateAudio
@@ -69,7 +70,7 @@ internal static class GoogleVertex
                 ),
                 new(
                     "google-vertex-speech",
-                    capabilities => capabilities.Speech,
+                    model => model.Capabilities?.Speech,
                     [
                         Speech("Multi-speaker", speech => speech.MultiSpeaker),
                         Speech("Style via instructions", speech => speech.Instructions),
@@ -77,31 +78,31 @@ internal static class GoogleVertex
                 ),
                 new(
                     "google-vertex-transcription",
-                    capabilities => capabilities.Transcription,
+                    model => model.Capabilities?.Transcription,
                     [
                         Transcription(
                             "Word timestamps",
                             transcription => transcription.WordTimestampDescription,
-                            Text
+                            CapabilityColumn.Text
                         ),
                         Transcription(
                             "Language detection",
                             transcription => transcription.LanguageDetectionDescription,
-                            Text
+                            CapabilityColumn.Text
                         ),
                     ]
                 )
                 {
                     Filter = model =>
                         (
-                            model.Capabilities.Transcription
+                            model.Capabilities?.Transcription
                             as GoogleVertexTranscriptionCapabilities
                         )?.WordTimestampDescription
                             is not null,
                 },
                 new(
                     "google-vertex-anthropic",
-                    capabilities => capabilities.Language,
+                    model => model.Capabilities?.Language,
                     [
                         Language("Image Input", language => language.Inputs.Image),
                         Language("Object Generation", language => language.ObjectGeneration),
@@ -117,7 +118,7 @@ internal static class GoogleVertex
                 },
                 new(
                     "google-vertex-xai",
-                    capabilities => capabilities.Language,
+                    model => model.Capabilities?.Language,
                     [Language("Reasoning", language => language.Reasoning.Support)]
                 )
                 {
@@ -125,12 +126,12 @@ internal static class GoogleVertex
                 },
                 new(
                     "google-vertex-maas",
-                    capabilities => capabilities.Language,
+                    model => model.Capabilities?.Language,
                     [
                         CapabilityColumn.Of<GoogleVertexMaasLanguageCapabilities>(
                             "Provider",
                             language => language.Publisher,
-                            Text
+                            CapabilityColumn.Text
                         ),
                     ]
                 )
@@ -139,7 +140,7 @@ internal static class GoogleVertex
                 },
                 new(
                     "google-vertex-transcription-all",
-                    capabilities => capabilities.Transcription,
+                    model => model.Capabilities?.Transcription,
                     [
                         Transcription("Transcription", transcription =>
                             transcription.Transcription
@@ -169,10 +170,6 @@ internal static class GoogleVertex
     private static List<CatalogModel> Models(
         IReadOnlyDictionary<string, ModelEntry<VertexRequestConfig>> catalog
     ) => [.. catalog.Select(pair => new CatalogModel(pair.Key, pair.Value.Capabilities))];
-
-    private static string Text(object? value) =>
-        Convert.ToString(value, CultureInfo.InvariantCulture)
-        ?? throw new InvalidOperationException("Missing capability value.");
 
     private static CapabilityColumn Language(
         string heading,

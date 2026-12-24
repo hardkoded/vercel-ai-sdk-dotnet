@@ -237,6 +237,11 @@ public sealed class MistralModelEntry
 /// <summary>Mistral model catalog. Maps to <c>mistral-model-catalog.ts</c>.</summary>
 public static class MistralModelCatalog
 {
+    // Declared first: static fields initialize in textual order, and LanguageModelDefinitions reads it.
+    private static readonly ModelCapability UnverifiedImage = ModelCapability.When(
+        "Image requests were accepted, but visual recognition was not verified by the audit."
+    );
+
     // Preserve the provider page's documented model set and image-input exceptions. Maps to languageModelDefinitions.
     // An image of null marks a known ID without declared capabilities, which retains the custom-model fallback.
     private static readonly (string ModelId, ModelCapability? Image)[] LanguageModelDefinitions =
@@ -281,10 +286,6 @@ public static class MistralModelCatalog
         ("zai-glm-5-3-flash", null),
         ("zai-glm-latest", null),
     ];
-
-    private static readonly ModelCapability UnverifiedImage = ModelCapability.When(
-        "Image requests were accepted, but visual recognition was not verified by the audit."
-    );
 
     /// <summary>The 2026-12-03 audit returned invalid-model and model-not-in-use errors. Maps to <c>mistralDiscontinuedModelIds</c>.</summary>
     public static IReadOnlyList<string> DiscontinuedModelIds { get; } =

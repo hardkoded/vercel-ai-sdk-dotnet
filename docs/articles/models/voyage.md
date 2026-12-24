@@ -77,3 +77,53 @@ if (model is not null)
     }
 }
 ```
+
+### Embedding models
+
+<!-- model-capabilities:voyage-embedding:start -->
+
+| Model             | Default Dimensions | Context Length | Custom Dimensions | Max Values per Call |
+| ----------------- | ------------------ | -------------- | ----------------- | ------------------- |
+| `voyage-4-large`  | 1024               | 32,000         | ✅                 | 128                 |
+| `voyage-4`        | 1024               | 32,000         | ✅                 | 128                 |
+| `voyage-4-lite`   | 1024               | 32,000         | ✅                 | 128                 |
+| `voyage-4-nano`   | 1024               | 32,000         | ✅                 | 128                 |
+| `voyage-code-3.5` | 1024               | 32,000         | ✅                 | 128                 |
+| `voyage-code-3`   | 1024               | 32,000         | ✅                 | 128                 |
+| `voyage-3-large`  | 1024               | 32,000         | ✅                 | 128                 |
+| `voyage-3.5`      | 1024               | 32,000         | ✅                 | 128                 |
+| `voyage-3.5-lite` | 1024               | 32,000         | ✅                 | 128                 |
+
+<!-- model-capabilities:voyage-embedding:end -->
+
+### Reranking models
+
+<!-- model-capabilities:voyage-reranking:start -->
+
+| Model             | Context Length | Text Documents | Object Documents | Top N |
+| ----------------- | -------------- | -------------- | ---------------- | ----- |
+| `rerank-2.5`      | 32,000         | ✅              | ✅                | ✅     |
+| `rerank-2.5-lite` | 32,000         | ✅              | ✅                | ✅     |
+| `rerank-2`        | 16,000         | ✅              | ✅                | ✅     |
+| `rerank-2-lite`   | 8,000          | ✅              | ✅                | ✅     |
+| `rerank-1`        | 8,000          | ✅              | ✅                | ✅     |
+| `rerank-lite-1`   | 4,000          | ✅              | ✅                | ✅     |
+
+<!-- model-capabilities:voyage-reranking:end -->
+
+## Provider Option Reference
+
+The following option definitions are generated from the provider catalog.
+
+<!-- model-capabilities:voyage-provider-options:start -->
+
+| Operation | Option            | Description     |
+| --------- | ----------------- | --------------- |
+| embedding | `inputType`       | inputType       |
+| embedding | `truncation`      | truncation      |
+| embedding | `outputDimension` | outputDimension |
+| embedding | `outputDtype`     | outputDtype     |
+| reranking | `returnDocuments` | returnDocuments |
+| reranking | `truncation`      | truncation      |
+
+<!-- model-capabilities:voyage-provider-options:end -->

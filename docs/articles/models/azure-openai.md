@@ -50,3 +50,84 @@ ProviderOptions = new AzureImageModelOptions
     Background = AzureImageBackground.Transparent,
 },
 ```
+
+## Image model capabilities
+
+The table lists supported DALL-E backing models and Azure MAI image IDs. For OpenAI-backed deployments, the supported sizes depend on the model version behind your deployment.
+
+<!-- model-capabilities:azure-image:start -->
+
+| Model                 | Sizes                                                  |
+| --------------------- | ------------------------------------------------------ |
+| `dall-e-3`            | 1024x1024, 1792x1024, 1024x1792                        |
+| `dall-e-2`            | 256x256, 512x512, 1024x1024                            |
+| `mai-image-2.5`       | Sides must be multiples of 16 and at least 768 pixels. |
+| `mai-image-2.5-flash` | Sides must be multiples of 16 and at least 768 pixels. |
+| `mai-image-2.5-pro`   | Sides must be multiples of 16 and at least 768 pixels. |
+| `mai-image-2.6`       | Sides must be multiples of 16 and at least 768 pixels. |
+| `mai-image-2.6-flash` | Sides must be multiples of 16 and at least 768 pixels. |
+| `mai-image-2.7`       | Sides must be multiples of 16 and at least 768 pixels. |
+| `mai-image-2.7-flash` | Sides must be multiples of 16 and at least 768 pixels. |
+
+<!-- model-capabilities:azure-image:end -->
+
+Azure deployment names are user-defined and do not identify the backing model. So for a deployment that is not a MAI image model, `SupportsFileInputs` and `SupportsMaskInputs` are `null` (unknown). If your application knows the capabilities of a deployment, you can advertise them with an image model middleware that sets `OverrideSupportsFileInputs` and `OverrideSupportsMaskInputs`.
+
+## Transcription model capabilities
+
+<!-- model-capabilities:azure-transcription:start -->
+
+| Model                        | Transcription | Streaming | Duration                                                      | Segments | Language                                           |
+| ---------------------------- | ------------- | --------- | ------------------------------------------------------------- | -------- | -------------------------------------------------- |
+| `whisper-1`                  | ✅             | ✅         | ✅                                                             | ✅        | ✅                                                  |
+| `gpt-4o-mini-transcribe`     | ✅             | ✅         | ❌                                                             | ❌        | ❌                                                  |
+| `gpt-4o-transcribe`          | ✅             | ✅         | ❌                                                             | ❌        | ❌                                                  |
+| `mai-transcribe-2.5`         | ✅             | ❌         | ✅                                                             | ✅        | ✅                                                  |
+| `mai-transcribe-2`           | ✅             | ❌         | ✅                                                             | ✅        | ✅                                                  |
+| `mai-transcribe-1.5`         | ✅             | ❌         | ✅                                                             | ❌        | ✅                                                  |
+| `mai-transcribe-2-streaming` | ❌             | ✅         | Conditional: Requires an audio format with a known byte rate. | ❌        | Conditional: Reports the configured language hint. |
+
+<!-- model-capabilities:azure-transcription:end -->
+
+## Speech model capabilities
+
+The table lists OpenAI TTS backing models and Azure MAI voice IDs. For OpenAI-backed deployments, instruction support depends on the model version behind your deployment.
+
+<!-- model-capabilities:azure-speech:start -->
+
+| Model                 | Instructions |
+| --------------------- | ------------ |
+| `tts-1`               | ❌            |
+| `tts-1-hd`            | ❌            |
+| `gpt-4o-mini-tts`     | ✅            |
+| `mai-voice-2.1-flash` | ❌            |
+| `mai-voice-2.1`       | ❌            |
+| `mai-voice-2-flash`   | ❌            |
+| `mai-voice-2`         | ❌            |
+
+<!-- model-capabilities:azure-speech:end -->
+
+## Provider Option Reference
+
+The following option definitions are generated from the provider catalog.
+
+<!-- model-capabilities:azure-provider-options:start -->
+
+| Operation     | Option            | Description                                     |
+| ------------- | ----------------- | ----------------------------------------------- |
+| image         | `api`             | Select the OpenAI or MAI image API.             |
+| image         | `autoAspectRatio` | Choose the aspect ratio automatically.          |
+| image         | `webGrounding`    | Ground image generation in web search.          |
+| image         | `background`      | Transparent or opaque image background.         |
+| speech        | `api`             | Select the OpenAI or Azure Speech API.          |
+| speech        | `style`           | Speaking style supported by the selected voice. |
+| speech        | `styleDegree`     | Intensity of the speaking style.                |
+| transcription | `api`             | Select the OpenAI, Azure Speech, or MAI API.    |
+| transcription | `language`        | Language hint for MAI streaming transcription.  |
+| transcription | `timestamps`      | Word, segment, or no timestamps.                |
+| transcription | `transcribeStyle` | Verbatim or cleaned transcription.              |
+| transcription | `locales`         | Language to use for transcription.              |
+| transcription | `diarization`     | Enable speaker diarization.                     |
+| transcription | `phraseList`      | Phrases to bias transcription toward.           |
+
+<!-- model-capabilities:azure-provider-options:end -->

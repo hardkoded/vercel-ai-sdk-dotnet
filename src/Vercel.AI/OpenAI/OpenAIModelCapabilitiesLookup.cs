@@ -222,7 +222,8 @@ public static class OpenAIModelCapabilitiesLookup
         return new ModelCapabilitiesResult("openai", modelId, endpoints);
     }
 
-    private static OpenAILanguageCapabilities CreateLanguageCapabilities(
+    /// <summary>The language capabilities of one endpoint of an entry. Also read by the documentation generator.</summary>
+    internal static OpenAILanguageCapabilities CreateLanguageCapabilities(
         OpenAILanguageModelEntry entry,
         bool responses
     )

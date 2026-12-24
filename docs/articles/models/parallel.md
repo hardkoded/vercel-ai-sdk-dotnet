@@ -65,3 +65,23 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
     Console.WriteLine($"{endpoint}: {metadata.Operation}");
 }
 ```
+
+### Decision model capabilities
+
+<!-- model-capabilities:parallel-decision:start -->
+
+| Model  | Boolean | Choice | Score | Box | Image Input | Reasoning | Max Output Tokens |
+| ------ | ------- | ------ | ----- | --- | ----------- | --------- | ----------------- |
+| `fast` | ✅       | ✅      | ✅     | ❌   | ❌           | ❌         | ❌                 |
+
+<!-- model-capabilities:parallel-decision:end -->
+
+### Provider option catalog
+
+<!-- model-capabilities:parallel-provider-options:start -->
+
+| Operation | Option            | Description                                               |
+| --------- | ----------------- | --------------------------------------------------------- |
+| decision  | `includeExcerpts` | Include evidence excerpts in citations. Defaults to true. |
+
+<!-- model-capabilities:parallel-provider-options:end -->

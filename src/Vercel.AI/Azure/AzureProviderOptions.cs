@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Azure;
 
@@ -14,6 +15,38 @@ namespace Vercel.AI.Azure;
 /// </summary>
 internal static class AzureProviderOptions
 {
+    /// <summary>Upstream <c>azureProviderOptions.image</c>.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Image =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["api"] = new("Select the OpenAI or MAI image API."),
+            ["autoAspectRatio"] = new("Choose the aspect ratio automatically."),
+            ["webGrounding"] = new("Ground image generation in web search."),
+            ["background"] = new("Transparent or opaque image background."),
+        };
+
+    /// <summary>Upstream <c>azureProviderOptions.speech</c>.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Speech =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["api"] = new("Select the OpenAI or Azure Speech API."),
+            ["style"] = new("Speaking style supported by the selected voice."),
+            ["styleDegree"] = new("Intensity of the speaking style."),
+        };
+
+    /// <summary>Upstream <c>azureProviderOptions.transcription</c>.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Transcription =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["api"] = new("Select the OpenAI, Azure Speech, or MAI API."),
+            ["language"] = new("Language hint for MAI streaming transcription."),
+            ["timestamps"] = new("Word, segment, or no timestamps."),
+            ["transcribeStyle"] = new("Verbatim or cleaned transcription."),
+            ["locales"] = new("Language to use for transcription."),
+            ["diarization"] = new("Enable speaker diarization."),
+            ["phraseList"] = new("Phrases to bias transcription toward."),
+        };
+
     /// <summary>
     /// Picks the entries of the <c>azure</c> provider options whose key is in <paramref name="keys"/>.
     /// Raw values are used so defaults are not injected. Null values are dropped.

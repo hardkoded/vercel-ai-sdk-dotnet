@@ -81,3 +81,90 @@ if (model is not null)
     }
 }
 ```
+
+### Speech model capabilities
+
+<!-- model-capabilities:elevenlabs-speech:start -->
+
+| Model                      | Speech | Streaming Speech                                           | Instructions |
+| -------------------------- | ------ | ---------------------------------------------------------- | ------------ |
+| `eleven_v4`                | ✅      | Conditional: Requires providerOptions.elevenlabs.dialogue. | ❌            |
+| `eleven_v4_turbo`          | ✅      | Conditional: Requires providerOptions.elevenlabs.dialogue. | ❌            |
+| `eleven_v3`                | ✅      | Conditional: Requires providerOptions.elevenlabs.dialogue. | ❌            |
+| `eleven_v3_conversational` | ✅      | Conditional: Requires providerOptions.elevenlabs.dialogue. | ❌            |
+| `eleven_multilingual_v2`   | ✅      | ✅                                                          | ❌            |
+| `eleven_flash_v2_5`        | ✅      | ✅                                                          | ❌            |
+| `eleven_flash_v2`          | ✅      | ✅                                                          | ❌            |
+| `eleven_turbo_v2_5`        | ✅      | ✅                                                          | ❌            |
+| `eleven_turbo_v2`          | ✅      | ✅                                                          | ❌            |
+| `eleven_monolingual_v1`    | ✅      | ❌                                                          | ❌            |
+| `eleven_multilingual_v1`   | ✅      | ❌                                                          | ❌            |
+| `music_v2_5`               | ✅      | ❌                                                          | ❌            |
+| `music_v2`                 | ✅      | ❌                                                          | ❌            |
+| `music_v1`                 | ✅      | ❌                                                          | ❌            |
+| `eleven_text_to_sound_v2`  | ✅      | ❌                                                          | ❌            |
+| `eleven_text_to_sound_v3`  | ✅      | ❌                                                          | ❌            |
+
+<!-- model-capabilities:elevenlabs-speech:end -->
+
+### Transcription model capabilities
+
+<!-- model-capabilities:elevenlabs-transcription:start -->
+
+| Model                    | Transcription | Streaming | Duration | Segments | Language |
+| ------------------------ | ------------- | --------- | -------- | -------- | -------- |
+| `scribe_v1`              | ✅             | ❌         | ✅        | ✅        | ✅        |
+| `scribe_v1_experimental` | ✅             | ❌         | ✅        | ✅        | ✅        |
+| `scribe_v2`              | ✅             | ❌         | ✅        | ✅        | ✅        |
+| `scribe_v2_realtime`     | ❌             | ✅         | ✅        | ✅        | ✅        |
+| `scribe_v3`              | ✅             | ❌         | ✅        | ✅        | ✅        |
+
+<!-- model-capabilities:elevenlabs-transcription:end -->
+
+### Streaming transcription model capabilities
+
+<!-- model-capabilities:elevenlabs-streaming-transcription:start -->
+
+| Model                | Streaming Transcription | Timestamps | Language Detection | Turn Prediction |
+| -------------------- | ----------------------- | ---------- | ------------------ | --------------- |
+| `scribe_v2_realtime` | ✅                       | ✅          | ✅                  | ❌               |
+
+<!-- model-capabilities:elevenlabs-streaming-transcription:end -->
+
+### Provider option catalog
+
+<!-- model-capabilities:elevenlabs-provider-options:start -->
+
+| Operation     | Option                            | Description                                                               |
+| ------------- | --------------------------------- | ------------------------------------------------------------------------- |
+| speech        | `withTimestamps`                  | Return character alignment for speech or lyric word timestamps for music. |
+| speech        | `languageCode`                    | Language code.                                                            |
+| speech        | `voiceSettings`                   | Voice settings.                                                           |
+| speech        | `pronunciationDictionaryLocators` | Pronunciation dictionary locators.                                        |
+| speech        | `seed`                            | Seed.                                                                     |
+| speech        | `previousText`                    | Previous text.                                                            |
+| speech        | `nextText`                        | Next text.                                                                |
+| speech        | `previousRequestIds`              | Previous request ids.                                                     |
+| speech        | `nextRequestIds`                  | Next request ids.                                                         |
+| speech        | `applyTextNormalization`          | Apply text normalization.                                                 |
+| speech        | `applyLanguageTextNormalization`  | Apply language text normalization.                                        |
+| speech        | `enableLogging`                   | Enable logging.                                                           |
+| speech        | `streaming`                       | WebSocket speech settings; not used by non-streaming generation.          |
+| speech        | `dialogue`                        | Voice settings for streaming text-to-dialogue.                            |
+| speech        | `inputs`                          | Text and voice pairs for non-streaming text-to-dialogue.                  |
+| speech        | `musicLengthMs`                   | Music length ms.                                                          |
+| speech        | `forceInstrumental`               | Force instrumental.                                                       |
+| speech        | `compositionPlan`                 | Native music composition plan; replaces the text prompt.                  |
+| speech        | `durationSeconds`                 | Duration seconds.                                                         |
+| speech        | `promptInfluence`                 | Prompt influence.                                                         |
+| speech        | `loop`                            | Loop.                                                                     |
+| transcription | `languageCode`                    | Language hint for transcription.                                          |
+| transcription | `tagAudioEvents`                  | Include audio event tags in batch transcripts.                            |
+| transcription | `numSpeakers`                     | Expected speaker count for batch transcription.                           |
+| transcription | `timestampsGranularity`           | Timestamp precision for batch transcription.                              |
+| transcription | `diarize`                         | Identify speakers in batch transcripts.                                   |
+| transcription | `fileFormat`                      | Input audio format for batch transcription.                               |
+| transcription | `sourceUrl`                       | Transcribe a remote audio source in batch mode.                           |
+| transcription | `streaming`                       | Scribe realtime transcription settings.                                   |
+
+<!-- model-capabilities:elevenlabs-provider-options:end -->

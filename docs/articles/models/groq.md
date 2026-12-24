@@ -42,6 +42,33 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 Use `GroqModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Groq` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
 
+<!-- model-capabilities:groq-language:start -->
+
+| Model                                           | Image Input | Object Generation | Tool Usage | Tool Streaming | Browser Search |
+| ----------------------------------------------- | ----------- | ----------------- | ---------- | -------------- | -------------- |
+| `gemma2-9b-it`                                  | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `llama-3.1-8b-instant`                          | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `llama-3.3-70b-versatile`                       | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `meta-llama/llama-guard-4-12b`                  | ✅           | ✅                 | ❌          | ❌              | ❌              |
+| `deepseek-r1-distill-llama-70b`                 | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `meta-llama/llama-4-maverick-17b-128e-instruct` | ✅           | ✅                 | ✅          | ✅              | ❌              |
+| `meta-llama/llama-4-scout-17b-16e-instruct`     | ✅           | ✅                 | ✅          | ✅              | ❌              |
+| `meta-llama/llama-prompt-guard-2-22m`           | ❌           | ✅                 | ❌          | ❌              | ❌              |
+| `meta-llama/llama-prompt-guard-2-86m`           | ❌           | ✅                 | ❌          | ❌              | ❌              |
+| `moonshotai/kimi-k2-instruct-0905`              | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `qwen/qwen3.6-27b`                              | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `llama-guard-3-8b`                              | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `llama3-70b-8192`                               | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `llama3-8b-8192`                                | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `mixtral-8x7b-32768`                            | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `qwen-qwq-32b`                                  | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `qwen-2.5-32b`                                  | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `deepseek-r1-distill-qwen-32b`                  | ❌           | ✅                 | ✅          | ✅              | ❌              |
+| `openai/gpt-oss-20b`                            | ❌           | ✅                 | ✅          | ✅              | ✅              |
+| `openai/gpt-oss-120b`                           | ❌           | ✅                 | ✅          | ✅              | ✅              |
+
+<!-- model-capabilities:groq-language:end -->
+
 ```csharp
 using Vercel.AI.Groq;
 
@@ -57,6 +84,19 @@ The shared `LanguageCapabilities` section does not carry everything Groq declare
 ```csharp
 var language = model?.Endpoints["chat"].Capabilities.Language as GroqLanguageCapabilities;
 ```
+
+## Transcription models
+
+### Model capabilities
+
+<!-- model-capabilities:groq-transcription:start -->
+
+| Model                    | Transcription | Streaming | Duration                                                     | Segments                                                     | Language                                                     |
+| ------------------------ | ------------- | --------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| `whisper-large-v3`       | ✅             | ❌         | Conditional: Returned when responseFormat is 'verbose_json'. | Conditional: Returned when responseFormat is 'verbose_json'. | Conditional: Returned when responseFormat is 'verbose_json'. |
+| `whisper-large-v3-turbo` | ✅             | ❌         | Conditional: Returned when responseFormat is 'verbose_json'. | Conditional: Returned when responseFormat is 'verbose_json'. | Conditional: Returned when responseFormat is 'verbose_json'. |
+
+<!-- model-capabilities:groq-transcription:end -->
 
 ## Errors
 

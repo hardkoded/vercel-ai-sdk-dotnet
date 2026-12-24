@@ -11,6 +11,7 @@ To extract typed values from text and files, see [Extraction](extraction.md).
 | [Alibaba](alibaba.md) | Language, Embedding, Video |
 | [Amazon Bedrock](amazon-bedrock.md) | Language, Embedding, Image, Reranking |
 | [Anthropic](anthropic.md) | Language, Decision |
+| [Claude Platform on AWS](anthropic-aws.md) | Language |
 | [AssemblyAI](assemblyai.md) | Speech |
 | [Azure OpenAI](azure-openai.md) | Speech, Transcription |
 | [Baseten](baseten.md) | Language |
