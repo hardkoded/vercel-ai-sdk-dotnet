@@ -81,6 +81,19 @@ internal static class CancellableReads
 #endif
     }
 
+    /// <summary>Opens <paramref name="content"/>. A task opened earlier is cached and takes no token, so the wait does.</summary>
+    internal static Task<Stream> ReadAsStreamAsync(
+        HttpContent content,
+        CancellationToken cancellationToken
+    )
+    {
+#if NET
+        return content.ReadAsStreamAsync(cancellationToken).WaitAsync(cancellationToken);
+#else
+        return WaitAsync(content.ReadAsStreamAsync(), cancellationToken);
+#endif
+    }
+
     internal static async Task<byte[]> ReadAsByteArrayAsync(
         HttpContent content,
         CancellationToken cancellationToken

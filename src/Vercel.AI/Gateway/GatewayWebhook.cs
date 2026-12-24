@@ -514,6 +514,10 @@ public static class GatewayWebhook
                         cancellationToken
                     )
                     .ConfigureAwait(false);
+
+                return await CancellableReads
+                    .ReadAsStreamAsync(content, cancellationToken)
+                    .ConfigureAwait(false);
             }
             catch (HttpRequestException error) when (IsBufferLimit(error))
             {
@@ -526,12 +530,6 @@ public static class GatewayWebhook
                 content.Dispose();
                 throw;
             }
-
-            return await content.ReadAsStreamAsync(
-#if NET
-                cancellationToken
-#endif
-            ).ConfigureAwait(false);
         }
 
         private static bool IsBufferLimit(HttpRequestException error) =>
