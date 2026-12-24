@@ -193,7 +193,8 @@ internal static partial class OpenAIResponsesApi
             "web_search_call" => new WebSearchCall(
                 item.Req("id"),
                 item.Req("status"),
-                ReadWebSearchAction(item.Obj("action"))
+                ReadWebSearchAction(item.Obj("action")),
+                ReadWebSearchResults(item.Opt("results"))
             ),
             "file_search_call" => new FileSearchCall(
                 item.Req("id"),
@@ -330,7 +331,8 @@ internal static partial class OpenAIResponsesApi
             "web_search_call" => new DoneWebSearchCall(
                 item.Req("id"),
                 item.Req("status"),
-                ReadWebSearchAction(item.Obj("action"))
+                ReadWebSearchAction(item.Obj("action")),
+                ReadWebSearchResults(item.Opt("results"))
             ),
             "file_search_call" => new DoneFileSearchCall(
                 item.Req("id"),
@@ -416,6 +418,34 @@ internal static partial class OpenAIResponsesApi
                                 )),
                         ]
                     )),
+            ]
+            : null;
+
+    /// <summary>The <c>results</c> of a <c>web_search_call</c>, or null when it has none.</summary>
+    internal static IReadOnlyList<WebSearchResult>? ReadWebSearchResults(JsonElement? results) =>
+        results is { ValueKind: JsonValueKind.Array } list
+            ?
+            [
+                .. list.EnumerateArray()
+                    .Select(result =>
+                        result.Req("type") == "image_result"
+                            ? (WebSearchResult)
+                                new WebSearchImageResult(
+                                    result.Req("image_url"),
+                                    result.Req("source_website_url"),
+                                    result.Str("thumbnail_url"),
+                                    result.Str("caption"),
+                                    result.Num("image_width"),
+                                    result.Num("image_height"),
+                                    result.Num("thumbnail_width"),
+                                    result.Num("thumbnail_height")
+                                )
+                            : new WebSearchTextResult(
+                                result.Str("url"),
+                                result.Str("title"),
+                                result.Str("snippet")
+                            )
+                    ),
             ]
             : null;
 

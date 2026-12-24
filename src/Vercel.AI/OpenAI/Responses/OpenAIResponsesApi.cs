@@ -65,6 +65,25 @@ internal static partial class OpenAIResponsesApi
     /// <summary>An <c>api</c> source.</summary>
     public sealed record WebSearchApiSource(string Name) : WebSearchSource;
 
+    /// <summary>A result of a <c>web_search_call</c>. Maps to <c>OpenAIResponsesWebSearchResult</c>.</summary>
+    public abstract record WebSearchResult;
+
+    /// <summary>An <c>image_result</c>.</summary>
+    public sealed record WebSearchImageResult(
+        string ImageUrl,
+        string SourceWebsiteUrl,
+        string? ThumbnailUrl,
+        string? Caption,
+        double? ImageWidth,
+        double? ImageHeight,
+        double? ThumbnailWidth,
+        double? ThumbnailHeight
+    ) : WebSearchResult;
+
+    /// <summary>A <c>text_result</c>.</summary>
+    public sealed record WebSearchTextResult(string? Url, string? Title, string? Snippet)
+        : WebSearchResult;
+
     /// <summary>The action of a <c>web_search_call</c>.</summary>
     public abstract record WebSearchAction;
 
@@ -135,8 +154,12 @@ internal static partial class OpenAIResponsesApi
     ) : IOutputItem;
 
     /// <summary>A <c>web_search_call</c> output item.</summary>
-    public sealed record WebSearchCall(string Id, string Status, WebSearchAction? Action)
-        : IOutputItem;
+    public sealed record WebSearchCall(
+        string Id,
+        string Status,
+        WebSearchAction? Action,
+        IReadOnlyList<WebSearchResult>? Results
+    ) : IOutputItem;
 
     /// <summary>A <c>code_interpreter_call</c> output item.</summary>
     public sealed record CodeInterpreterCall(
@@ -238,8 +261,12 @@ internal static partial class OpenAIResponsesApi
     public sealed record DoneLocalShellCall(LocalShellCall Call) : IDoneItem;
 
     /// <summary>A <c>web_search_call</c> item of a done chunk.</summary>
-    public sealed record DoneWebSearchCall(string Id, string Status, WebSearchAction? Action)
-        : IDoneItem;
+    public sealed record DoneWebSearchCall(
+        string Id,
+        string Status,
+        WebSearchAction? Action,
+        IReadOnlyList<WebSearchResult>? Results
+    ) : IDoneItem;
 
     /// <summary>A <c>code_interpreter_call</c> item of a done chunk.</summary>
     public sealed record DoneCodeInterpreterCall(

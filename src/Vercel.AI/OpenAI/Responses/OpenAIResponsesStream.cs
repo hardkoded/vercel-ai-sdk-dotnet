@@ -1508,7 +1508,8 @@ internal sealed class OpenAIResponsesStream
             case OpenAIResponsesApi.DoneWebSearchCall webSearch:
                 var webSearchResult = OpenAIResponsesOutput.MapWebSearchResult(
                     webSearch.Status,
-                    webSearch.Action
+                    webSearch.Action,
+                    webSearch.Results
                 );
                 parts.Add(
                     new ToolResultStreamPart(

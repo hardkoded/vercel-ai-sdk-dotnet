@@ -122,6 +122,15 @@ public sealed class OpenAIBatchBatchResultLifecycleTests
             ["id"] = "web-search",
             ["status"] = "completed",
             ["action"] = new JsonObject { ["type"] = "search", ["query"] = "weather in Paris" },
+            ["results"] = new JsonArray(
+                new JsonObject
+                {
+                    ["type"] = "image_result",
+                    ["image_url"] = "https://cdn.example/paris.jpg",
+                    ["source_website_url"] = "https://example.com/paris",
+                    ["caption"] = "Paris skyline",
+                }
+            ),
         };
         var fileSearch = new JsonObject
         {
@@ -216,7 +225,7 @@ public sealed class OpenAIBatchBatchResultLifecycleTests
         Assert.Equal("web-search", parts[1].ToolCallId);
         Assert.Equal("web_search", parts[1].ToolName);
         Assert.Equal(
-            "{\"action\":{\"type\":\"search\",\"query\":\"weather in Paris\"}}",
+            "{\"action\":{\"type\":\"search\",\"query\":\"weather in Paris\"},\"results\":[{\"type\":\"imageResult\",\"imageUrl\":\"https://cdn.example/paris.jpg\",\"sourceWebsiteUrl\":\"https://example.com/paris\",\"caption\":\"Paris skyline\"}]}",
             parts[1].Output!.Value.GetRawText()
         );
         Assert.True(parts[1].Dynamic);
