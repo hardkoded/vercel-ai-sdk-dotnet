@@ -10,7 +10,7 @@ namespace Vercel.AI.Anthropic;
 internal static class HasCircularSchemaReferenceChecker
 {
     // Keywords whose values are maps of name -> schema rather than a schema.
-    private static readonly HashSet<string> SchemaMapKeywords = new(StringComparer.Ordinal)
+    internal static readonly HashSet<string> SchemaMapKeywords = new(StringComparer.Ordinal)
     {
         "dependentSchemas",
         "patternProperties",
@@ -18,7 +18,7 @@ internal static class HasCircularSchemaReferenceChecker
     };
 
     // Keywords holding instance data, which can contain a literal `$ref` key.
-    private static readonly HashSet<string> DataKeywords = new(StringComparer.Ordinal)
+    internal static readonly HashSet<string> DataKeywords = new(StringComparer.Ordinal)
     {
         "const",
         "default",

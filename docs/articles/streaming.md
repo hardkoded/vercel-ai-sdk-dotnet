@@ -38,7 +38,7 @@ For `OutputSpec.Array`, enumerate `ElementStream()` to get each element once, as
 
 `OutputSpec.IsJson`, `ParseCompleteOutput(text)`, `ParsePartialOutput(text)` and `CreateElementStreamTransform()` are public virtual members. An output that overrides `IsJson` to return true is read as a structured output. An output that derives from `OutputSpec` can replace how the text so far becomes a partial output, and how a partial output becomes elements: `CreateElementStreamTransform()` returns a function from an `EnrichedStreamPart` (its `PartialOutput` is the partial array) to the new elements. An output that replaces `ParsePartialOutput` is read by the existing partial parser, not by the incremental array parser. Map to `parsePartialOutput` and `createElementStreamTransform`.
 
-`OutputSpec.Array(elementSchema, minItems, maxItems)` asks the model for `{ "elements": [...] }`, `OutputSpec.Choice(options)` for `{ "result": option }`, and `OutputSpec.Json()` for any JSON value. They map to `Output.array`, `Output.choice`, and `Output.json`.
+`OutputSpec.Array(elementSchema, minItems, maxItems)` asks the model for `{ "elements": [...] }`, `OutputSpec.Choice(options)` for `{ "result": option }`, and `OutputSpec.Json()` for any JSON value. They map to `Output.array`, `Output.choice`, and `Output.json`. The array wrapper moves the element schema under `properties.elements.items`, so a local `$ref` that is relative to the element schema, such as the ones `JsonSchemas.FromType<T>()` writes for a recursive type, is moved to `definitions` and stays valid.
 
 <!-- snippet: articles-streaming-2 -->
 <a id='snippet-articles-streaming-2'></a>
