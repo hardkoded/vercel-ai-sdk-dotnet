@@ -453,7 +453,8 @@ public sealed class AssistantMessagesTests
     [Fact]
     [UpstreamTest(
         "packages/amazon-bedrock/src/convert-to-amazon-bedrock-chat-messages.test.ts::assistant messages::should warn when it removes an assistant custom part",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "d7838ffa3c4a0629d00f62217f07e9cb869b9ef6"
     )]
     public void Should_warn_when_it_removes_an_assistant_custom_part()
     {
