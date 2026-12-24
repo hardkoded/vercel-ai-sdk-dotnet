@@ -467,15 +467,15 @@ Namespaces: `var args = JsonDocument.Parse("{}")`.
 <!-- snippet: articles-tools-10 -->
 <a id='snippet-articles-tools-10'></a>
 ```cs
+var webSearch = Tool.ProviderDefined("xai.web_search", "web_search", args.RootElement);
+webSearch.IsProviderExecuted = true;
+
 var result = await client.GenerateTextAsync(
     new GenerateTextOptions
     {
         Model = model,
         Prompt = "What happened today?",
-        Tools = new[]
-        {
-            Tool.ProviderDefined("xai.web_search", "web_search", args.RootElement),
-        },
+        Tools = new[] { webSearch },
     }
 );
 ```

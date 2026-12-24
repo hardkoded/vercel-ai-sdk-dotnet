@@ -258,15 +258,15 @@ internal static class ToolsDocs
     public static async Task Example10(AiClient client, ILanguageModel model, JsonDocument args)
     {
         #region articles-tools-10
+        var webSearch = Tool.ProviderDefined("xai.web_search", "web_search", args.RootElement);
+        webSearch.IsProviderExecuted = true;
+
         var result = await client.GenerateTextAsync(
             new GenerateTextOptions
             {
                 Model = model,
                 Prompt = "What happened today?",
-                Tools = new[]
-                {
-                    Tool.ProviderDefined("xai.web_search", "web_search", args.RootElement),
-                },
+                Tools = new[] { webSearch },
             }
         );
         #endregion

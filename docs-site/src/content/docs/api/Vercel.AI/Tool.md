@@ -279,11 +279,31 @@ public bool IsProviderDefined { get; }
 ```
 
 
-Whether this is a provider-defined tool, which the provider executes. Maps to `{ type: 'provider', id, args }`.
+Whether this is a provider tool. [IsProviderExecuted](#Vercel_AI_Tool_IsProviderExecuted) says who executes it. Maps to `{ type: 'provider', id, args }`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L255)
+
+<a id="Vercel_AI_Tool_IsProviderExecuted_"></a>
+<a id="Vercel_AI_Tool_IsProviderExecuted"></a>
+
+### IsProviderExecuted
+
+
+```csharp
+public bool IsProviderExecuted { get; set; }
+```
+
+
+For a provider-defined tool: whether the provider executes it, such as web search. False for one the application
+executes, such as a shell tool. The SDK's tool factories set it. Set it on a tool that you declare with
+`JsonElement)` when the provider executes it.
+Maps to `isProviderExecuted`.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L263)
 
 <a id="Vercel_AI_Tool_Meta_"></a>
 <a id="Vercel_AI_Tool_Meta"></a>
@@ -610,7 +630,7 @@ Creates a dynamic tool from a JSON schema string. Maps to `dynamicTool`.
 
 **Returns:** [Tool](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L281)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L304)
 
 <a id="Vercel_AI_Tool_Function_"></a>
 <a id="Vercel_AI_Tool_Function_System_String_System_String_System_String_System_Func_System_Text_Json_JsonElement_System_Threading_CancellationToken_System_Threading_Tasks_Task_System_String___System_Nullable_System_Boolean__"></a>
@@ -637,7 +657,7 @@ Creates a tool from a JSON schema string.
 
 **Returns:** [Tool](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L294)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L317)
 
 <a id="Vercel_AI_Tool_Function__1_System_String_System_String_System_Nullable_System_Boolean__System_Func___0_Vercel_AI_GenerateText_ToolNeedsApprovalOptions_System_Threading_Tasks_Task_System_Boolean___System_Text_Json_JsonSerializerOptions_"></a>
 
@@ -820,8 +840,8 @@ public static Tool ProviderDefined(string id, string name, JsonElement args)
 ```
 
 
-Declares a provider-defined tool. The provider executes it, so it has no [Execute](#Vercel_AI_Tool_Execute).
-`args` must be a JSON object. Maps to `JsonElement%7d)`.
+Declares a provider-defined tool, without an [Execute](#Vercel_AI_Tool_Execute). Set [IsProviderExecuted](#Vercel_AI_Tool_IsProviderExecuted) when the
+provider executes it. `args` must be a JSON object. Maps to `JsonElement%7d)`.
 
 **Parameters**
 
@@ -833,7 +853,7 @@ Declares a provider-defined tool. The provider executes it, so it has no [Execut
 
 **Returns:** [Tool](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L261)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L269)
 
 <a id="Vercel_AI_Tool_ProviderDefined_System_String_System_String_System_Text_Json_JsonElement_System_Text_Json_JsonElement_"></a>
 
@@ -859,4 +879,4 @@ schema, so a property the schema does not declare is dropped, as a Zod object do
 
 **Returns:** [Tool](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L270)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L278)
