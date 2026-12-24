@@ -32,6 +32,10 @@ await File.WriteAllBytesAsync("speech.mp3", result.Audio);
 
 Set `Instructions` to describe how to speak the text, on `HumeSpeechRequest` or on `GenerateSpeechRequest`. Hume receives it as the utterance `description`.
 
+`Voice` defaults to `d8ab67c6-953d-4bd8-9370-8fa53a0f1453` when it is null. An empty string is sent as given.
+
+`OutputFormat` supports `mp3`, `pcm` and `wav`, and defaults to `mp3` when it is null or empty. Any other value adds a warning and mp3 is used.
+
 See the [Providers](providers.md) guide for authentication and provider options.
 
 ## Model capabilities
