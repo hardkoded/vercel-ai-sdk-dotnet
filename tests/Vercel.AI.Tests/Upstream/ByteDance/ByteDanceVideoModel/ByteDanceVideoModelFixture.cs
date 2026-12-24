@@ -23,7 +23,7 @@ internal static class ByteDanceVideoModelFixture
     internal const string TaskId = "test-task-id-123";
     internal const string TextPart = "{\"type\":\"text\",\"text\":\"" + VideoPrompt + "\"}";
     internal const string Succeeded =
-        "{\"id\":\"test-task-id-123\",\"model\":\"seedance-1-0-pro-250528\",\"status\":\"succeeded\",\"content\":{\"video_url\":\"https://bytedance.cdn/files/video-output.mp4\",\"last_frame_url\":\"https://bytedance.cdn/files/video-output-last-frame.png\"},\"usage\":{\"completion_tokens\":100}}";
+        "{\"id\":\"test-task-id-123\",\"model\":\"seedance-1-0-pro-250528\",\"status\":\"succeeded\",\"content\":{\"video_url\":\"https://bytedance.cdn/files/video-output.mp4\",\"last_frame_url\":\"https://bytedance.cdn/files/video-output-last-frame.png\"},\"usage\":{\"completion_tokens\":100},\"resolution\":\"720p\",\"ratio\":\"16:9\",\"duration\":5}";
     internal const string DeprecatedPollMessage = "poll: { intervalMs, timeoutMs }";
 
     internal static ByteDanceVideoModelType VideoModel(
@@ -87,7 +87,10 @@ internal static class ByteDanceVideoModelFixture
         );
     }
 
-    internal static VideoModelCall Status(Dictionary<string, string>? headers = null)
+    internal static VideoModelCall Status(
+        Dictionary<string, string>? headers = null,
+        string operation = "{\"taskId\":\"test-task-id-123\"}"
+    )
     {
         return new VideoModelCall(
             null,
@@ -104,7 +107,7 @@ internal static class ByteDanceVideoModelFixture
             OperationJson.ToDictionary(OperationJson.Parse("{}")),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None,
-            operation: OperationJson.Parse("{\"taskId\":\"test-task-id-123\"}")
+            operation: OperationJson.Parse(operation)
         );
     }
 

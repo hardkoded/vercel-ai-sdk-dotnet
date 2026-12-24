@@ -214,7 +214,7 @@ public sealed class DoStartTests
             .ConfigureAwait(false);
         JsonAssert.Equal(
             Assert.IsType<JsonElement>(result.Operation),
-            "{\"taskId\":\"test-task-id-123\"}"
+            "{\"taskId\":\"test-task-id-123\",\"resolvedInputs\":{\"videoCount\":0}}"
         );
     }
 
