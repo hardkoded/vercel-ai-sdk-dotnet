@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Keeps Code Interpreter history in a follow-up request with OpenAI Responses and store: false.</Description>
+    </PropertyGroup>
+</Project>

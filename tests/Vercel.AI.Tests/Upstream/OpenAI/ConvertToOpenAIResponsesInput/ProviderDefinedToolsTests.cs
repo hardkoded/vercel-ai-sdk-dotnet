@@ -61,6 +61,93 @@ public sealed class ProviderDefinedToolsTests
         AssertInput("[{ \"id\": \"" + id + "\", \"type\": \"item_reference\" }]", result.Input);
     }
 
+    [Theory]
+    [InlineData("""[{"type":"logs","logs":"391"}]""")]
+    [InlineData("""[{"type":"image","url":"data:image/png;base64,AA=="}]""")]
+    [InlineData("null")]
+    [UpstreamTest(
+        P + "should replay Code Interpreter $name at the call position with store: false",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8a979bad6164a4bc20866b82854e23be445228b6"
+    )]
+    public void Should_replay_code_interpreter_name_at_the_call_position_with_store_false(
+        string outputs
+    )
+    {
+        var result = ConvertInput(
+            new ModelMessage[]
+            {
+                Assistant(
+                    ToolCall(
+                        "ci_1",
+                        "code_interpreter",
+                        """{"code":"print(17 * 23)","containerId":"cntr_1"}""",
+                        providerExecuted: true
+                    ),
+                    ToolCall("call_1", "checkpoint", "{}"),
+                    JsonResult("ci_1", "code_interpreter", "{\"outputs\":" + outputs + "}")
+                ),
+            },
+            store: false
+        );
+
+        AssertInput(
+            """
+            [
+              {
+                "type": "code_interpreter_call",
+                "id": "ci_1",
+                "status": "completed",
+                "code": "print(17 * 23)",
+                "container_id": "cntr_1",
+                "outputs":
+            """
+                + outputs
+                + """
+                  },
+                  { "type": "function_call", "call_id": "call_1", "name": "checkpoint", "arguments": "{}" }
+                ]
+                """,
+            result.Input
+        );
+        Assert.Empty(result.Warnings);
+    }
+
+    [Theory]
+    [InlineData("ci_2", """{"containerId":"cntr_1"}""", "[]")]
+    [InlineData("ci_1", "{", "[]")]
+    [InlineData("ci_1", """{"containerId":"cntr_1"}""", """[{"type":"unknown"}]""")]
+    [UpstreamTest(
+        P + "should warn on a Code Interpreter $name with store: false",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8a979bad6164a4bc20866b82854e23be445228b6"
+    )]
+    public void Should_warn_on_a_code_interpreter_name_with_store_false(
+        string id,
+        string input,
+        string outputs
+    )
+    {
+        var result = ConvertInput(
+            new ModelMessage[]
+            {
+                Assistant(
+                    ToolCall(id, "code_interpreter", input, providerExecuted: true),
+                    JsonResult("ci_1", "code_interpreter", "{\"outputs\":" + outputs + "}")
+                ),
+            },
+            store: false
+        );
+
+        Assert.Empty(result.Input);
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("other", warning.Type);
+        Assert.Equal(
+            "Results for OpenAI tool code_interpreter are not sent to the API when store is false",
+            warning.Message
+        );
+    }
+
     [Fact]
     [UpstreamTest(
         P + "should reconstruct hosted tool search call and output with store: false",

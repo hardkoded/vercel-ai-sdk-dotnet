@@ -2578,6 +2578,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     var reasoningMessages = new Dictionary<string, JsonObject>();
                     var emittedTextItemIds = new HashSet<string>();
                     var hasPrecedingReasoning = false;
+                    Dictionary<string, AssistantToolResultPart>? pendingToolResults = null;
                     foreach (var assistantPart in assistant.Parts)
                     {
                         if (assistantPart is AssistantReasoningPart reasoningPart)
@@ -2613,6 +2614,12 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
                         if (assistantPart is AssistantToolResultPart resultPart)
                         {
+                            // Skip results already consumed by their tool call.
+                            if (pendingToolResults?.ContainsKey(resultPart.ToolCallId) == false)
+                            {
+                                continue;
+                            }
+
                             AddAssistantToolResult(
                                 input,
                                 resultPart,
@@ -2834,6 +2841,57 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         // A provider-executed call has no client function to replay. Upstream references the stored item, or drops the call.
                         if (call.ProviderExecuted)
                         {
+                            if (
+                                !store
+                                && !hasConversation
+                                && (
+                                    toolNameMapping?.ToProviderToolName(call.ToolName)
+                                    ?? call.ToolName
+                                ) == "code_interpreter"
+                            )
+                            {
+                                // Responses combines the call and its outputs into one item at the call's position, even when other tools ran in between.
+                                if (pendingToolResults == null)
+                                {
+                                    pendingToolResults = new Dictionary<
+                                        string,
+                                        AssistantToolResultPart
+                                    >(StringComparer.Ordinal);
+                                    foreach (
+                                        var toolResult in assistant.Parts.OfType<AssistantToolResultPart>()
+                                    )
+                                    {
+                                        pendingToolResults[toolResult.ToolCallId] = toolResult;
+                                    }
+                                }
+
+                                pendingToolResults.TryGetValue(
+                                    call.ToolCallId,
+                                    out var codeInterpreterResult
+                                );
+                                var codeInterpreterItemId = OpenAIJson.String(
+                                    PartProviderOptionsFor(
+                                        AssistantCallOptions(assistant, call),
+                                        providerOptionsName
+                                    ),
+                                    "itemId"
+                                );
+                                if (
+                                    ConvertCodeInterpreterCall(
+                                        call,
+                                        codeInterpreterItemId ?? call.ToolCallId,
+                                        codeInterpreterResult
+                                    ) is
+                                    { } codeInterpreterCall
+                                )
+                                {
+                                    input.Add(codeInterpreterCall);
+                                    pendingToolResults.Remove(call.ToolCallId);
+                                }
+
+                                continue;
+                            }
+
                             if (
                                 store
                                 && OpenAIJson.String(
@@ -5239,6 +5297,91 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         return (JsonArray)tools.DeepClone();
+    }
+
+    // A code_interpreter call and its result replay as one code_interpreter_call item. Null when either is not valid.
+    private static JsonObject? ConvertCodeInterpreterCall(
+        GeneratedToolCall call,
+        string id,
+        AssistantToolResultPart? result
+    )
+    {
+        if (result?.ToolName != call.ToolName || result.Output.OutputType != "json")
+        {
+            return null;
+        }
+
+        JsonElement callInput;
+        JsonElement output;
+        try
+        {
+            callInput = SecureJson.ParseDecodable(call.ArgumentsJson);
+            output = SecureJson.ParseDecodable(result.Output.OutputJson);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+
+        if (
+            callInput.ValueKind != JsonValueKind.Object
+            || !callInput.TryGetProperty("containerId", out var containerId)
+            || containerId.ValueKind != JsonValueKind.String
+            || output.ValueKind != JsonValueKind.Object
+            || !output.TryGetProperty("outputs", out var outputsElement)
+        )
+        {
+            return null;
+        }
+
+        string? code = null;
+        if (
+            callInput.TryGetProperty("code", out var codeElement)
+            && codeElement.ValueKind != JsonValueKind.Null
+        )
+        {
+            if (codeElement.ValueKind != JsonValueKind.String)
+            {
+                return null;
+            }
+
+            code = codeElement.GetString();
+        }
+
+        JsonArray? outputs = null;
+        if (outputsElement.ValueKind != JsonValueKind.Null)
+        {
+            if (outputsElement.ValueKind != JsonValueKind.Array)
+            {
+                return null;
+            }
+
+            outputs = new JsonArray();
+            foreach (var entry in outputsElement.EnumerateArray())
+            {
+                var type = OpenAIJson.String(entry, "type");
+                var field =
+                    type == "logs" ? "logs"
+                    : type == "image" ? "url"
+                    : null;
+                if (field == null || OpenAIJson.String(entry, field) is not { } text)
+                {
+                    return null;
+                }
+
+                outputs.Add(new JsonObject { ["type"] = type, [field] = text });
+            }
+        }
+
+        return new JsonObject
+        {
+            ["type"] = "code_interpreter_call",
+            ["id"] = id,
+            ["status"] = "completed",
+            ["code"] = code,
+            ["container_id"] = containerId.GetString(),
+            ["outputs"] = outputs,
+        };
     }
 
     private static bool HasImageWebSearch(JsonObject tool) =>
