@@ -1659,7 +1659,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             prompt = InjectJsonInstructionIntoMessages(prompt, options.JsonSchema!.Value);
         }
 
-        AmazonBedrockMessages.Convert(ModelId, prompt, out var system, out var messages);
+        AmazonBedrockMessages.Convert(ModelId, prompt, out var system, out var messages, warnings);
         var body = new JsonObject { ["messages"] = messages };
         if (system != null)
         {
