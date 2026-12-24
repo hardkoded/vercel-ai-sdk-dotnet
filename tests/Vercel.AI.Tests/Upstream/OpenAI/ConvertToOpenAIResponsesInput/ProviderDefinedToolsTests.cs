@@ -67,7 +67,8 @@ public sealed class ProviderDefinedToolsTests
     [InlineData("null")]
     [UpstreamTest(
         P + "should replay Code Interpreter $name at the call position with store: false",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8a979bad6164a4bc20866b82854e23be445228b6"
     )]
     public void Should_replay_code_interpreter_name_at_the_call_position_with_store_false(
         string outputs
@@ -118,7 +119,8 @@ public sealed class ProviderDefinedToolsTests
     [InlineData("ci_1", """{"containerId":"cntr_1"}""", """[{"type":"unknown"}]""")]
     [UpstreamTest(
         P + "should warn on a Code Interpreter $name with store: false",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8a979bad6164a4bc20866b82854e23be445228b6"
     )]
     public void Should_warn_on_a_code_interpreter_name_with_store_false(
         string id,
