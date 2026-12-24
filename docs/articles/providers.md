@@ -767,6 +767,41 @@ An `uploaded` output never carries the signed upload URL. The Gateway video mode
 
 Videos arrive as `url`, `base64`, or `uploaded` outputs. An `uploaded` output has a media type and no URL or bytes. Byte files in `Image`, `FrameImages`, and `InputReferences` go out as base64, base64 files and URL files pass unchanged, and `ProviderOptions` on a file is kept. `VideoModelFile.FromBase64(base64, mediaType)` creates a file from base64 text, and `VideoModelFile.ProviderOptions` carries per-file options, like `ImageModelFile`. `MaxVideosPerCall` is `int.MaxValue`, so requests are never split client-side.
 
+## Gateway webhooks
+
+The AI Gateway signs the completion webhooks of batch and asynchronous video jobs. `GatewayWebhook.VerifyGatewayWebhookAsync` (upstream `verifyGatewayWebhook`) verifies the `x-ai-gateway-signature` header against a size-bounded raw request body and parses the event. The signing secret is `GatewayProviderMetadata.From(...).AsyncJob.WebhookSigningSecret` of the start response. Store it with the job. Do not log it.
+
+```csharp
+using Vercel.AI.Gateway;
+
+app.MapPost("/api/batch-webhook", async (HttpContext context) =>
+{
+    try
+    {
+        var webhookEvent = await GatewayWebhook.VerifyGatewayWebhookAsync(
+            new VerifyGatewayWebhookOptions { HttpRequest = context.Request, Secret = signingSecret },
+            context.RequestAborted
+        );
+        if (webhookEvent is GatewayBatchWebhookEvent { Type: "batch.completed" })
+        {
+            await EnqueueBatchResultFetchAsync(webhookEvent.Data.JobId);
+        }
+
+        return Results.NoContent();
+    }
+    catch (GatewayWebhookVerificationError error)
+    {
+        return Results.StatusCode(error.StatusCode);
+    }
+});
+```
+
+- `HttpRequest` takes an ASP.NET Core request (`net10.0`). `Request` takes an `HttpRequestMessage`, for other hosts and for `netstandard2.0`. Set one of them. Do not bind the body to a parameter before you verify it.
+- `MaxAgeSeconds` (default 300) rejects old and future timestamps. `double.PositiveInfinity` turns the check off.
+- `MaxBodyBytes` (default 64 KiB) bounds the raw body.
+- `GatewayWebhookVerificationError.StatusCode` is 401 for a signature or timestamp failure, 413 for an oversized body, and 400 for a body that was already read or is not valid UTF-8 JSON. It is never retryable.
+- A batch event is a `GatewayBatchWebhookEvent` and a video event is a `GatewayVideoWebhookEvent`. An unknown event type is a plain `GatewayWebhookEvent`. The payload shape is not validated. `Raw` holds the whole JSON.
+
 ## Gateway image models
 
 `GatewayProvider.ImageModel(id)` (upstream `GatewayImageModel`) posts the prompt, `n`, `size`, `aspectRatio`, `seed`, files, mask, and provider options to `/image-model`, and `GenerateImage` returns the decoded images. Large images cost memory: by default the whole body is buffered, decoded to text, parsed, and the base64 string is decoded again, which holds about four copies of the image at once.
