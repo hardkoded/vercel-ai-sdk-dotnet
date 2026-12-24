@@ -393,6 +393,7 @@ public sealed class DoGenerateTests
                 CancellationToken.None
             );
         Assert.Equal(new byte[100], result.Audio);
+        Assert.Equal("audio/mp3", result.MediaType);
     }
 
     [Fact]

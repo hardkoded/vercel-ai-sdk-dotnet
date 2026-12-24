@@ -708,6 +708,7 @@ public sealed class SpeechToTextParityTests
                     CancellationToken.None
                 );
             Assert.Equal(audio, result.Audio);
+            Assert.Equal("audio/" + format, result.MediaType);
         }
     }
 
@@ -724,6 +725,23 @@ public sealed class SpeechToTextParityTests
             .Speech()
             .GenerateAsync(new HumeSpeechRequest("Hello from the AI SDK!"), CancellationToken.None);
         Assert.Empty(result.Warnings);
+
+        // Upstream keeps mp3 for an empty outputFormat and sends an empty voice as given.
+        var empty = await provider
+            .Speech()
+            .GenerateAsync(
+                new HumeSpeechRequest("Hello from the AI SDK!")
+                {
+                    Voice = string.Empty,
+                    OutputFormat = string.Empty,
+                },
+                CancellationToken.None
+            );
+        Assert.Empty(empty.Warnings);
+        using var body = JsonDocument.Parse(handler.Calls[1].Text);
+        var voice = body.RootElement.GetProperty("utterances")[0].GetProperty("voice");
+        Assert.Equal(string.Empty, voice.GetProperty("id").GetString());
+        Assert.Equal("mp3", body.RootElement.GetProperty("format").GetProperty("type").GetString());
     }
 
     private static AudioInput Audio()
