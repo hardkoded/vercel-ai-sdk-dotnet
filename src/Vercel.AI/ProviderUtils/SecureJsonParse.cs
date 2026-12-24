@@ -239,15 +239,16 @@ public static class SecureJson
         {
             foreach (var property in node.EnumerateObject())
             {
-                if (property.NameEquals("__proto__"))
+                var name = Name(property);
+                if (name == "__proto__")
                 {
                     throw new JsonException("Object contains forbidden prototype property");
                 }
 
                 if (
-                    property.NameEquals("constructor")
+                    name == "constructor"
                     && property.Value.ValueKind == JsonValueKind.Object
-                    && property.Value.TryGetProperty("prototype", out _)
+                    && property.Value.EnumerateObject().Any(member => Name(member) == "prototype")
                 )
                 {
                     throw new JsonException("Object contains forbidden prototype property");
