@@ -27,6 +27,17 @@ internal static class Providers
         Baseten.BasetenDocs,
         DeepInfra.DeepInfraDocs,
         GoogleVertex.GoogleVertexDocs,
+        GoogleVertex.GoogleVertexDocs,
+        TypeSafeAi.TypeSafeAiDocs,
+        Parallel.ParallelDocs,
+        Topaz.TopazDocs,
+        QuiverAI.QuiveraiDocs,
+        Tencent.TencentDocs,
+        RevAI.RevaiDocs,
+        Hume.HumeDocs,
+        Inworld.InworldDocs,
+        Gladia.GladiaDocs,
+        FishAudio.FishAudioDocs,
     ];
 }
 

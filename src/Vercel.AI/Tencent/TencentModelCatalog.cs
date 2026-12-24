@@ -52,6 +52,13 @@ public sealed class ParsedTencentVideoModelId
         new(true, TencentKlingVideoKind.Standard, modelName, modelVersion);
 }
 
+/// <summary>Language capabilities of Tencent. Maps to the <c>language</c> section of <c>getTencentLanguageModelEntry</c>.</summary>
+internal sealed class TencentLanguageCapabilities : LanguageCapabilities
+{
+    /// <summary>Upstream <c>chatCompletions</c>.</summary>
+    public ModelCapability ChatCompletions { get; init; } = ModelCapability.Unknown;
+}
+
 /// <summary>Known Tencent model ids and the per-model policy. Upstream <c>tencent-model-catalog.ts</c>.</summary>
 public static class TencentModelCatalog
 {
@@ -223,7 +230,13 @@ public static class TencentModelCatalog
 
         return new ModelEntry<TencentRequestConfig>
         {
-            Capabilities = new ModelCapabilities { Language = new LanguageCapabilities() },
+            Capabilities = new ModelCapabilities
+            {
+                Language = new TencentLanguageCapabilities
+                {
+                    ChatCompletions = ModelCapability.Supported,
+                },
+            },
             ProviderOptions = new ModelProviderOptions { Language = options },
         };
     }

@@ -54,3 +54,23 @@ if (model is not null)
     }
 }
 ```
+
+### Speech model capabilities
+
+<!-- model-capabilities:hume-speech:start -->
+
+| Model     | Instructions | Speed | Output Formats |
+| --------- | ------------ | ----- | -------------- |
+| `default` | ✅            | ✅     | mp3, pcm, wav  |
+
+<!-- model-capabilities:hume-speech:end -->
+
+### Provider option catalog
+
+<!-- model-capabilities:hume-provider-options:start -->
+
+| Operation | Option    | Description                                                                                                                                         |
+| --------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| speech    | `context` | Context for the speech synthesis request. Can be either a generationId for retrieving a previous generation, or a list of utterances to synthesize. |
+
+<!-- model-capabilities:hume-provider-options:end -->

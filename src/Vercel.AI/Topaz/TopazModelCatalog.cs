@@ -97,11 +97,11 @@ internal static class TopazModelOptions
         ),
         new(
             "outputWidth",
-            "Output width and height in pixels, 1 to 32000. Takes precedence over the width derived from the `size` call option."
+            "Width of the output image in pixels, 1 to 32000. Takes precedence over the width derived from the `size` call option."
         ),
         new(
             "outputHeight",
-            "Output width and height in pixels, 1 to 32000. Takes precedence over the height derived from the `size` call option."
+            "Height of the output image in pixels, 1 to 32000. Takes precedence over the height derived from the `size` call option."
         ),
         new("outputFormat", "Output image format. Defaults to the Topaz API default."),
         new(
@@ -115,7 +115,7 @@ internal static class TopazModelOptions
         ),
         new(
             "pollTimeoutMillis",
-            "How long to wait for a job to finish before failing, in milliseconds. Defaults to 600000 (10 minutes)."
+            "How long to wait for the job to finish before failing, in milliseconds. Defaults to 600000 (10 minutes)."
         ),
     };
 
