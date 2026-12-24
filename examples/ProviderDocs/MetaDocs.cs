@@ -101,6 +101,10 @@ internal static class MetaDocs
         #endregion
     }
 
-    private static Tool ToTool(Vercel.AI.Provider.LanguageModelTool tool) =>
-        Tool.ProviderDefined(tool.ProviderToolId!, tool.Name, tool.Args);
+    private static Tool ToTool(Vercel.AI.Provider.LanguageModelTool tool)
+    {
+        var declared = Tool.ProviderDefined(tool.ProviderToolId!, tool.Name, tool.Args);
+        declared.IsProviderExecuted = true; // Meta runs the web search.
+        return declared;
+    }
 }

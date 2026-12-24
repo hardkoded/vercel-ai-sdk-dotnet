@@ -99,6 +99,7 @@ public sealed class TakoSearchTests
         var tool = GatewayTakoSearch.Create(config);
 
         Assert.True(tool.IsProviderDefined);
+        Assert.True(tool.IsProviderExecuted);
         Assert.Equal("gateway.tako_search", tool.ProviderToolId);
         Assert.Null(tool.Execute);
         Assert.True(

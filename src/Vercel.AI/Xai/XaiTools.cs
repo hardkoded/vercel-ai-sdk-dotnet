@@ -118,7 +118,7 @@ public static class XaiTools
     /// <summary>The <c>xai.code_execution</c> tool. Maps to <c>codeExecution</c>.</summary>
     public static Tool CodeExecution(string name = "code_execution")
     {
-        return Tool.ProviderDefined("xai.code_execution", name, Args());
+        return Tool.ProviderExecuted("xai.code_execution", name, Args());
     }
 
     /// <summary>The <c>xai.file_search</c> tool. Maps to <c>fileSearch</c>.</summary>
@@ -129,7 +129,7 @@ public static class XaiTools
             throw new ArgumentNullException(nameof(options));
         }
 
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "xai.file_search",
             name,
             Args(
@@ -145,7 +145,7 @@ public static class XaiTools
         string name = "image_generation"
     )
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "xai.image_generation",
             name,
             Args(
@@ -183,7 +183,7 @@ public static class XaiTools
             headers = node;
         }
 
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "xai.mcp",
             name,
             Args(
@@ -200,19 +200,19 @@ public static class XaiTools
     /// <summary>The <c>xai.view_image</c> tool. Maps to <c>viewImage</c>.</summary>
     public static Tool ViewImage(string name = "view_image")
     {
-        return Tool.ProviderDefined("xai.view_image", name, Args());
+        return Tool.ProviderExecuted("xai.view_image", name, Args());
     }
 
     /// <summary>The <c>xai.view_x_video</c> tool. Maps to <c>viewXVideo</c>.</summary>
     public static Tool ViewXVideo(string name = "view_x_video")
     {
-        return Tool.ProviderDefined("xai.view_x_video", name, Args());
+        return Tool.ProviderExecuted("xai.view_x_video", name, Args());
     }
 
     /// <summary>The <c>xai.web_search</c> tool. Maps to <c>webSearch</c>.</summary>
     public static Tool WebSearch(XaiWebSearchOptions? options = null, string name = "web_search")
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "xai.web_search",
             name,
             Args(
@@ -227,7 +227,7 @@ public static class XaiTools
     /// <summary>The <c>xai.x_search</c> tool. Maps to <c>xSearch</c>.</summary>
     public static Tool XSearch(XaiXSearchOptions? options = null, string name = "x_search")
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "xai.x_search",
             name,
             Args(

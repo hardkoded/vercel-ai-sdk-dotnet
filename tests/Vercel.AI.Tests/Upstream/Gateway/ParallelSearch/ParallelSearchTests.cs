@@ -35,6 +35,7 @@ public sealed class ParallelSearchTests
         );
 
         Assert.True(tool.IsProviderDefined);
+        Assert.True(tool.IsProviderExecuted);
         Assert.Equal("gateway.parallel_search", tool.ProviderToolId);
         Assert.Null(tool.Execute);
         Assert.True(

@@ -36,6 +36,7 @@ public sealed class BrowserbaseSearchTests
         );
 
         Assert.True(tool.IsProviderDefined);
+        Assert.True(tool.IsProviderExecuted);
         Assert.Equal("gateway.browserbase_search", tool.ProviderToolId);
         Assert.Null(tool.Execute);
         Assert.True(

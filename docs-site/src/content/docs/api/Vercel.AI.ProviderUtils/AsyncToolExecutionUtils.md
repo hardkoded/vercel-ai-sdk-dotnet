@@ -50,7 +50,7 @@ The protocol of `tool`, or null when it has none. Maps to
 
 **Returns:** [IAsyncToolExecutionProtocol](/api/Vercel.AI.ProviderUtils/IAsyncToolExecutionProtocol/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/AsyncToolExecutionProtocol.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/AsyncToolExecutionProtocol.cs#L108)
 
 <a id="Vercel_AI_ProviderUtils_AsyncToolExecutionUtils_WithExperimentalAsyncToolExecution_"></a>
 <a id="Vercel_AI_ProviderUtils_AsyncToolExecutionUtils_WithExperimentalAsyncToolExecution_Vercel_AI_Tool_Vercel_AI_ProviderUtils_IAsyncToolExecutionProtocol_"></a>
@@ -64,7 +64,8 @@ public static Tool WithExperimentalAsyncToolExecution(this Tool tool, IAsyncTool
 
 
 A copy of `tool` that runs client tools across steps with `protocol`.
-Only a provider-defined tool can be a wait tool. The protocol of any other tool is ignored.
+Only a provider-defined tool that the provider does not execute ([IsProviderExecuted](/api/Vercel.AI/Tool/#Vercel_AI_Tool_IsProviderExecuted)) can be a
+wait tool. The protocol of any other tool is ignored.
 Maps to `{ ...tool, [EXPERIMENTAL_ASYNC_TOOL_EXECUTION]: protocol }`.
 
 **Parameters**
@@ -76,4 +77,4 @@ Maps to `{ ...tool, [EXPERIMENTAL_ASYNC_TOOL_EXECUTION]: protocol }`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/AsyncToolExecutionProtocol.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/AsyncToolExecutionProtocol.cs#L89)

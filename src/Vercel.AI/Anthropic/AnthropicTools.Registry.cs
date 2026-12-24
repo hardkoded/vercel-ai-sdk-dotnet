@@ -299,6 +299,21 @@ public static partial class AnthropicTools
             JsonSerializer.SerializeToElement(new JsonObject()),
             Parse(json)
         );
+        // The tools that upstream builds with `createProviderExecutedToolFactory`.
+        tool.IsProviderExecuted =
+            id
+                is "anthropic.advisor_20260301"
+                    or "anthropic.code_execution_20250522"
+                    or "anthropic.code_execution_20250825"
+                    or "anthropic.code_execution_20260120"
+                    or "anthropic.tool_search_bm25_20251119"
+                    or "anthropic.tool_search_regex_20251119"
+                    or "anthropic.web_fetch_20250910"
+                    or "anthropic.web_fetch_20260209"
+                    or "anthropic.web_fetch_20260318"
+                    or "anthropic.web_search_20250305"
+                    or "anthropic.web_search_20260209"
+                    or "anthropic.web_search_20260318";
         tool.OutputSchema = id switch
         {
             "anthropic.web_fetch_20250910" => WebFetch20250910OutputSchema(),

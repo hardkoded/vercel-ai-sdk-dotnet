@@ -41,6 +41,7 @@ public sealed class BrowserbaseFetchTests
         );
 
         Assert.True(tool.IsProviderDefined);
+        Assert.True(tool.IsProviderExecuted);
         Assert.Equal("gateway.browserbase_fetch", tool.ProviderToolId);
         Assert.Null(tool.Execute);
         Assert.True(

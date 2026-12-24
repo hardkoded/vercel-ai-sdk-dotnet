@@ -98,7 +98,7 @@ public sealed class ProviderExecutedToolWithPreliminaryResultTests
                 Prompt = "test-input",
                 Tools = new[]
                 {
-                    Tool.ProviderDefined("test.image_generation", "image_generation", args),
+                    Tool.ProviderExecuted("test.image_generation", "image_generation", args),
                 },
                 StopWhen = StopWhen.IsStepCount(4),
                 NowMs = () => 0,

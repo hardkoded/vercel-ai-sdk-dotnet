@@ -245,7 +245,7 @@ public static class GatewayTakoSearch
     /// </summary>
     public static Tool Create(GatewayTakoSearchConfig? config = null)
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "gateway.tako_search",
             "tako_search",
             (config ?? new GatewayTakoSearchConfig()).ToArgs(),

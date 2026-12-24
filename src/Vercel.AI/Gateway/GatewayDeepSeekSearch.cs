@@ -70,7 +70,7 @@ public static class GatewayDeepSeekSearch
     /// </summary>
     public static Tool Create(GatewayDeepSeekSearchConfig? config = null)
     {
-        return Tool.ProviderDefined(
+        return Tool.ProviderExecuted(
             "gateway.deepseek_search",
             "deepseek_search",
             (config ?? new GatewayDeepSeekSearchConfig()).ToArgs(),

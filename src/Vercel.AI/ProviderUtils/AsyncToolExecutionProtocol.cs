@@ -82,7 +82,8 @@ public static class AsyncToolExecutionUtils
 {
     /// <summary>
     /// A copy of <paramref name="tool"/> that runs client tools across steps with <paramref name="protocol"/>.
-    /// Only a provider-defined tool can be a wait tool. The protocol of any other tool is ignored.
+    /// Only a provider-defined tool that the provider does not execute (<see cref="Tool.IsProviderExecuted"/>) can be a
+    /// wait tool. The protocol of any other tool is ignored.
     /// Maps to <c>{ ...tool, [EXPERIMENTAL_ASYNC_TOOL_EXECUTION]: protocol }</c>.
     /// </summary>
     public static Tool WithExperimentalAsyncToolExecution(
