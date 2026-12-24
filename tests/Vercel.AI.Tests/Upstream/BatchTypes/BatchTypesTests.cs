@@ -52,6 +52,23 @@ public sealed class BatchTypesTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "re-exports verifyGatewayWebhook and GatewayWebhookVerificationError",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "b76cfed5f7b2359e2d6d869ee4fc8fd60da640bd"
+    )]
+    public void Re_exports_verifyGatewayWebhook_and_GatewayWebhookVerificationError()
+    {
+        // One assembly holds both packages, so these only have to compile and keep their types.
+        Func<VerifyGatewayWebhookOptions, CancellationToken, Task<GatewayWebhookEvent>> verify =
+            Vercel.AI.Gateway.GatewayWebhook.VerifyGatewayWebhookAsync;
+        Func<Exception?, bool> isInstance = GatewayWebhookVerificationError.IsInstance;
+
+        Assert.NotNull(verify);
+        Assert.True(isInstance(new GatewayWebhookVerificationError()));
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "infers the parsed output of text batch results from the output specification",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit

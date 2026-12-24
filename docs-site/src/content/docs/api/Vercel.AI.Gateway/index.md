@@ -22,8 +22,10 @@ Vercel AI Gateway provider.
 | [DeepSeekSearchResult](/api/Vercel.AI.Gateway/DeepSeekSearchResult/) | One DeepSeek search result. Maps to DeepSeekSearchResult. |
 | [GatewayAccessPolicyDeniedError](/api/Vercel.AI.Gateway/GatewayAccessPolicyDeniedError/) | An AI Gateway access policy that applies to the request does not allow the requested model or provider. |
 | [GatewayAsyncJobMetadata](/api/Vercel.AI.Gateway/GatewayAsyncJobMetadata/) | Metadata for an asynchronous AI Gateway job. Maps to GatewayAsyncJobMetadata. |
+| [GatewayAsyncJobWebhookDataBase](/api/Vercel.AI.Gateway/GatewayAsyncJobWebhookDataBase/) | Job fields of an AI Gateway webhook event. Maps to GatewayAsyncJobWebhookDataBase. |
 | [GatewayAuthenticationError](/api/Vercel.AI.Gateway/GatewayAuthenticationError/) | Authentication failed. |
 | [GatewayBatchApi](/api/Vercel.AI.Gateway/GatewayBatchApi/) | AI Gateway batch API. Downloads the JSONL results of a batch. |
+| [GatewayBatchWebhookEvent](/api/Vercel.AI.Gateway/GatewayBatchWebhookEvent/) | Terminal webhook event of a batch job. Maps to GatewayBatchWebhookEvent. |
 | [GatewayBrowserbaseFetch](/api/Vercel.AI.Gateway/GatewayBrowserbaseFetch/) | Declares the Gateway Browserbase Fetch tool: fetches a page through Browserbase and returns the raw body, Markdown, or JSON extracted with a schema. The AI Gateway executes it for any model. Maps to gatewayTools.browserbaseFetch. |
 | [GatewayBrowserbaseFetchConfig](/api/Vercel.AI.Gateway/GatewayBrowserbaseFetchConfig/) | Configuration of the Gateway Browserbase Fetch tool. Maps to BrowserbaseFetchConfig. |
 | [GatewayBrowserbaseSearch](/api/Vercel.AI.Gateway/GatewayBrowserbaseSearch/) | Declares the Gateway Browserbase Search tool: a web search through Browserbase. The AI Gateway executes it for any model. Maps to gatewayTools.browserbaseSearch. |
@@ -123,6 +125,11 @@ Vercel AI Gateway provider.
 | [GatewayTranscriptionModelId](/api/Vercel.AI.Gateway/GatewayTranscriptionModelId/) | Known AI Gateway model ids. Maps to GatewayTranscriptionModelId; any other string is accepted too. |
 | [GatewayVideoModel](/api/Vercel.AI.Gateway/GatewayVideoModel/) | Gateway video model. CancellationToken) reads the first data event of an SSE response from /video-model. CancellationToken) and CancellationToken) use /video-model/start and /video-model/status. Maps to GatewayVideoModel in gateway-video-model.ts. |
 | [GatewayVideoModelId](/api/Vercel.AI.Gateway/GatewayVideoModelId/) | Known AI Gateway model ids. Maps to GatewayVideoModelId; any other string is accepted too. |
+| [GatewayVideoWebhookEvent](/api/Vercel.AI.Gateway/GatewayVideoWebhookEvent/) | Terminal webhook event of an asynchronous video job. Maps to GatewayVideoWebhookEvent. |
+| [GatewayWebhook](/api/Vercel.AI.Gateway/GatewayWebhook/) | Verifies AI Gateway webhook deliveries. Maps to gateway-webhook.ts. |
+| [GatewayWebhookError](/api/Vercel.AI.Gateway/GatewayWebhookError/) | Error details of a failed AI Gateway webhook event. Maps to GatewayWebhookError. |
+| [GatewayWebhookEvent](/api/Vercel.AI.Gateway/GatewayWebhookEvent/) | Verified AI Gateway webhook event. Maps to GatewayWebhookEvent. A batch event is a GatewayBatchWebhookEvent and a video event is a GatewayVideoWebhookEvent. An event type this version does not know is a plain GatewayWebhookEvent. |
+| [GatewayWebhookVerificationError](/api/Vercel.AI.Gateway/GatewayWebhookVerificationError/) | A webhook delivery failed verification: a missing or invalid signature, a stale timestamp, an oversized body, or a malformed payload. It is never retryable. |
 | [TakoCard](/api/Vercel.AI.Gateway/TakoCard/) | A card of a Tako search response. Maps to TakoCard. |
 | [TakoCardSource](/api/Vercel.AI.Gateway/TakoCardSource/) | A source of a TakoCard. |
 | [TakoContentItem](/api/Vercel.AI.Gateway/TakoContentItem/) | One content item: the Tako Search content shape (TakoResultContent) plus export fields. Card data also allows array columns, whose cells are arrays of objects. Maps to TakoContentItem. |
@@ -156,6 +163,7 @@ Vercel AI Gateway provider.
 | [TakoWebSourceConfig](/api/Vercel.AI.Gateway/TakoWebSourceConfig/) | Options of the web source. Maps to TakoWebSourceConfig. |
 | [V4Json](/api/Vercel.AI.Gateway/V4Json/) | Serializes call options and parses results in the Language Model V4 JSON shape the Gateway expects. |
 | [VercelRequestContext](/api/Vercel.AI.Gateway/VercelRequestContext/) | The ambient Vercel request context. Maps to the @vercel/request-context object that Vercel stores on globalThis[Symbol.for('@vercel/request-context')] and that getContext in @vercel/oidc reads. A .NET host supplies it with String%7d), for example from ASP.NET Core middleware. |
+| [VerifyGatewayWebhookOptions](/api/Vercel.AI.Gateway/VerifyGatewayWebhookOptions/) | Options of GatewayWebhook.VerifyGatewayWebhookAsync. Maps to VerifyGatewayWebhookOptions. |
 
 ## Structs
 

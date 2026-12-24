@@ -712,6 +712,18 @@ public sealed class GatewayErrorTypeTests
 {
     [Fact]
     [UpstreamTest(
+        "packages/gateway/src/errors/gateway-error-types.test.ts::isRetryable::should be false for GatewayWebhookVerificationError",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "b76cfed5f7b2359e2d6d869ee4fc8fd60da640bd"
+    )]
+    public void Webhook_verification_errors_are_not_retryable()
+    {
+        Assert.False(new GatewayWebhookVerificationError().IsRetryable);
+        Assert.False(new GatewayWebhookVerificationError(statusCode: 500).IsRetryable);
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/gateway/src/errors/gateway-error-types.test.ts::isRetryable::should be true for GatewayInternalServerError (500)",
         Coverage = UpstreamCoverage.Covered
     )]

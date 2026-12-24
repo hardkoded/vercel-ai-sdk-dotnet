@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Vercel.AI;
 using Vercel.AI.Alibaba;
 using Vercel.AI.AmazonBedrock;
@@ -1506,6 +1507,47 @@ internal static class ProvidersDocs
                 },
             }
         );
+        #endregion
+    }
+
+    public static void Example74(
+        Microsoft.AspNetCore.Builder.WebApplication app,
+        Func<string, CancellationToken, Task<(string JobId, string SigningSecret)?>> findJobAsync,
+        Func<string, CancellationToken, Task> enqueueBatchResultFetchAsync
+    )
+    {
+        #region articles-providers-74
+        // Each job has its own secret. Put a token of your own in the webhook URL to find it.
+        app.MapPost("/api/batch-webhook", async (string token, HttpContext context) =>
+        {
+            var job = await findJobAsync(token, context.RequestAborted);
+            if (job is null)
+            {
+                return Results.Unauthorized();
+            }
+
+            try
+            {
+                var webhookEvent = await GatewayWebhook.VerifyGatewayWebhookAsync(
+                    new VerifyGatewayWebhookOptions
+                    {
+                        HttpRequest = context.Request,
+                        Secret = job.Value.SigningSecret,
+                    },
+                    context.RequestAborted
+                );
+                if (webhookEvent is GatewayBatchWebhookEvent { Type: "batch.completed" })
+                {
+                    await enqueueBatchResultFetchAsync(job.Value.JobId, context.RequestAborted);
+                }
+
+                return Results.NoContent();
+            }
+            catch (GatewayWebhookVerificationError error)
+            {
+                return Results.StatusCode(error.StatusCode);
+            }
+        });
         #endregion
     }
 }

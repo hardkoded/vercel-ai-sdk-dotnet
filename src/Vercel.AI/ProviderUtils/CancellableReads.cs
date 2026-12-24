@@ -60,6 +60,72 @@ internal static class CancellableReads
         }
     }
 
+    /// <summary>Buffers <paramref name="content"/>. More than <paramref name="maxBytes"/> throws <see cref="HttpRequestException"/>.</summary>
+    internal static async Task LoadIntoBufferAsync(
+        HttpContent content,
+        long maxBytes,
+        CancellationToken cancellationToken
+    )
+    {
+#if NET
+        await content.LoadIntoBufferAsync(maxBytes, cancellationToken).ConfigureAwait(false);
+#else
+        await WaitAsync(Buffered(content.LoadIntoBufferAsync(maxBytes)), cancellationToken)
+            .ConfigureAwait(false);
+
+        static async Task<bool> Buffered(Task load)
+        {
+            await load.ConfigureAwait(false);
+            return true;
+        }
+#endif
+    }
+
+    /// <summary>
+    /// Opens <paramref name="content"/>. A task opened earlier is cached and takes no token, so the wait does.
+    /// A stream that opens after the caller cancels is disposed.
+    /// </summary>
+    internal static async Task<Stream> ReadAsStreamAsync(
+        HttpContent content,
+        CancellationToken cancellationToken
+    )
+    {
+#if NET
+        var open = content.ReadAsStreamAsync(cancellationToken);
+#else
+        var open = content.ReadAsStreamAsync();
+#endif
+        try
+        {
+#if NET
+            return await open.WaitAsync(cancellationToken).ConfigureAwait(false);
+#else
+            return await WaitAsync(open, cancellationToken).ConfigureAwait(false);
+#endif
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Also runs at once when the open finished while the wait was being cancelled.
+            _ = open.ContinueWith(
+                static t =>
+                {
+                    if (t.Status == TaskStatus.RanToCompletion)
+                    {
+                        t.Result.Dispose();
+                    }
+                    else
+                    {
+                        _ = t.Exception;
+                    }
+                },
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default
+            );
+            throw;
+        }
+    }
+
     internal static async Task<byte[]> ReadAsByteArrayAsync(
         HttpContent content,
         CancellationToken cancellationToken

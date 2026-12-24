@@ -356,6 +356,30 @@ public sealed class GatewayResponseError : GatewayError
     }
 }
 
+/// <summary>
+/// A webhook delivery failed verification: a missing or invalid signature, a stale timestamp, an oversized body, or a
+/// malformed payload. It is never retryable.
+/// </summary>
+public sealed class GatewayWebhookVerificationError : GatewayError
+{
+    /// <summary>Creates a webhook verification error.</summary>
+    public GatewayWebhookVerificationError(
+        string? message = null,
+        int statusCode = 401,
+        Exception? cause = null
+    )
+        : base(message ?? "Webhook verification failed", statusCode, cause, null, false) { }
+
+    /// <inheritdoc />
+    public override string Type => "webhook_verification_error";
+
+    /// <summary>True when <paramref name="error"/> is this error.</summary>
+    public static new bool IsInstance(Exception? error)
+    {
+        return error is GatewayWebhookVerificationError;
+    }
+}
+
 /// <summary>The client timed out before the Gateway responded.</summary>
 public sealed class GatewayTimeoutError : GatewayError
 {
