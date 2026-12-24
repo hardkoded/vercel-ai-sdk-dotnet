@@ -29,6 +29,9 @@ string[] sentences =
     "Note to self: book a venue for the team offsite.",
     "Then ask Sam whether the second week of March works for everyone.",
 ];
+
+// One deadline covers speech generation and transcription.
+using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
 var xai = XaiProvider.Create();
 var clips = await Task.WhenAll(
     sentences.Select(async text =>
@@ -41,7 +44,7 @@ var clips = await Task.WhenAll(
                 OutputFormat = "pcm",
                 ProviderOptions = new XaiSpeechModelOptions { SampleRate = 16000 },
             },
-            CancellationToken.None
+            timeout.Token
         );
         return speech.Audio.Data;
     })
@@ -67,7 +70,6 @@ var feed = Task.Run(async () =>
     audio.Complete();
 });
 
-using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
 var result = StreamTranscribe.Start(
     new StreamTranscribeRequest
     {
