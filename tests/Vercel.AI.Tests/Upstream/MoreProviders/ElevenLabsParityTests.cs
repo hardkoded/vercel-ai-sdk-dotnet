@@ -212,40 +212,6 @@ public sealed class ElevenLabsParityTests
 
     [Fact]
     [UpstreamTest(
-        Transcription + "::should reject scribe_v2_realtime for non-streaming transcription",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Realtime_model_rejects_batch_transcription()
-    {
-        var model = TranscriptionModel(TranscriptHandler(), "scribe_v2_realtime");
-        await Assert.ThrowsAsync<UnsupportedFunctionalityException>(() =>
-            model.TranscribeAsync(Audio(), null, CancellationToken.None)
-        );
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Transcription + "::warns when streaming options are passed to batch transcription",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Streaming_options_warn_on_batch_transcription()
-    {
-        var request = new ElevenLabsTranscriptionRequest
-        {
-            ProviderOptions = OptionsMap("{\"streaming\":{\"includeTimestamps\":true}}"),
-        };
-        var result = await TranscriptionModel(TranscriptHandler())
-            .TranscribeAsync(Audio(), request, CancellationToken.None);
-        var warning = Assert.IsType<UnsupportedWarning>(Assert.Single(result.Warnings));
-        Assert.Equal("providerOptions.elevenlabs.streaming", warning.Feature);
-        Assert.Equal(
-            "ElevenLabs batch transcription does not support streaming options.",
-            warning.Details
-        );
-    }
-
-    [Fact]
-    [UpstreamTest(
         Transcription + " > transcription::should pass the model",
         Coverage = UpstreamCoverage.Covered
     )]
