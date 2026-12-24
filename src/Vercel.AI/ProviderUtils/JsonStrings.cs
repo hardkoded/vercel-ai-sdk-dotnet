@@ -222,7 +222,7 @@ internal static class JsonStrings
     }
 
     // The text of a string token that JsonDocument already validated, quotes included.
-    private static string Unescape(string raw)
+    public static string Unescape(string raw)
     {
         var text = new StringBuilder(raw.Length);
         for (var i = 1; i < raw.Length - 1; i++)

@@ -1173,8 +1173,7 @@ public static class GoogleInteractionsInput
         try
         {
             // secureJsonParse: rejects __proto__ and constructor.prototype keys.
-            SecureJson.Parse(input);
-            var parsed = JsonNode.Parse(input);
+            var parsed = JsonNode.Parse(SecureJson.Parse(input).GetRawText());
             if (parsed is JsonObject)
             {
                 return parsed;

@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -24,7 +25,10 @@ public static class SecureJson
         Regex.InfiniteMatchTimeout
     );
 
-    /// <summary>Parses <paramref name="text"/> and returns a detached element.</summary>
+    /// <summary>
+    /// Parses <paramref name="text"/> and returns a detached element. When the text may hold a forbidden key, a member
+    /// that a later member with the same name overrides is removed first, as <c>JSON.parse</c> drops it.
+    /// </summary>
     public static JsonElement Parse(string text)
     {
         if (text is null)
@@ -34,12 +38,24 @@ public static class SecureJson
 
         using (var document = JsonDocument.Parse(text))
         {
-            if (SuspectProto.IsMatch(text) || SuspectConstructor.IsMatch(text))
+            if (!SuspectProto.IsMatch(text) && !SuspectConstructor.IsMatch(text))
             {
-                RejectForbidden(document.RootElement);
+                return document.RootElement.Clone();
             }
 
-            return document.RootElement.Clone();
+            if (!HasOverriddenMembers(document.RootElement))
+            {
+                RejectForbidden(document.RootElement);
+                return document.RootElement.Clone();
+            }
+
+            var builder = new StringBuilder(text.Length);
+            AppendWithoutOverriddenMembers(builder, document.RootElement);
+            using (var filtered = JsonDocument.Parse(builder.ToString()))
+            {
+                RejectForbidden(filtered.RootElement);
+                return filtered.RootElement.Clone();
+            }
         }
     }
 
@@ -107,6 +123,113 @@ public static class SecureJson
                 }
 
                 break;
+        }
+    }
+
+    private static bool HasOverriddenMembers(JsonElement node)
+    {
+        if (node.ValueKind == JsonValueKind.Object)
+        {
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in node.EnumerateObject())
+            {
+                if (!names.Add(Name(property)) || HasOverriddenMembers(property.Value))
+                {
+                    return true;
+                }
+            }
+        }
+        else if (node.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in node.EnumerateArray())
+            {
+                if (HasOverriddenMembers(item))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // Keeps the raw text of every scalar. A repeated name keeps its first position and takes its last value.
+    private static void AppendWithoutOverriddenMembers(StringBuilder builder, JsonElement node)
+    {
+        if (node.ValueKind == JsonValueKind.Object)
+        {
+            var indexes = new Dictionary<string, int>(StringComparer.Ordinal);
+            var members = new List<JsonProperty>();
+            foreach (var property in node.EnumerateObject())
+            {
+                var name = Name(property);
+                if (indexes.TryGetValue(name, out var index))
+                {
+                    members[index] = property;
+                }
+                else
+                {
+                    indexes.Add(name, members.Count);
+                    members.Add(property);
+                }
+            }
+
+            builder.Append('{');
+            for (var index = 0; index < members.Count; index++)
+            {
+                if (index > 0)
+                {
+                    builder.Append(',');
+                }
+
+                JsonStrings.AppendJsonString(builder, Name(members[index]));
+                builder.Append(':');
+                AppendWithoutOverriddenMembers(builder, members[index].Value);
+            }
+
+            builder.Append('}');
+        }
+        else if (node.ValueKind == JsonValueKind.Array)
+        {
+            var first = true;
+            builder.Append('[');
+            foreach (var item in node.EnumerateArray())
+            {
+                if (!first)
+                {
+                    builder.Append(',');
+                }
+
+                first = false;
+                AppendWithoutOverriddenMembers(builder, item);
+            }
+
+            builder.Append(']');
+        }
+        else
+        {
+            builder.Append(node.GetRawText());
+        }
+    }
+
+    // System.Text.Json cannot decode a name with a lone surrogate escape. Its raw text is read from the member instead:
+    // ToString() is "name":value as written.
+    private static string Name(JsonProperty property)
+    {
+        try
+        {
+            return property.Name;
+        }
+        catch (InvalidOperationException)
+        {
+            var member = property.ToString();
+            var end = 1;
+            while (member[end] != '"')
+            {
+                end += member[end] == '\\' ? 2 : 1;
+            }
+
+            return JsonStrings.Unescape(member.Substring(0, end + 1));
         }
     }
 
