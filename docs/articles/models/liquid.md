@@ -65,3 +65,14 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
     Console.WriteLine($"{endpoint}: {metadata.Operation}");
 }
 ```
+
+### Decision model capabilities
+
+<!-- model-capabilities:liquid-decision:start -->
+
+| Model        | Boolean | Choice | Score | Box | Image Input | Reasoning | Max Output Tokens |
+| ------------ | ------- | ------ | ----- | --- | ----------- | --------- | ----------------- |
+| `d1.2`       | ✅       | ✅      | ✅     | ✅   | ✅           | ❌         | ❌                 |
+| `d1.2-ultra` | ✅       | ✅      | ✅     | ✅   | ✅           | ❌         | ❌                 |
+
+<!-- model-capabilities:liquid-decision:end -->

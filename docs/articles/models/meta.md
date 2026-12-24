@@ -201,16 +201,20 @@ Meta models can also be used through the OpenAI provider with a custom base URL.
 
 ### Language model capabilities
 
-| Model | Image Input | Object Generation | Tool Usage | Tool Streaming | Reasoning | Reasoning Efforts |
-| --- | --- | --- | --- | --- | --- | --- |
-| `muse-wonder-1.0` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh, max |
-| `muse-spark-1.3` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh, max |
-| `muse-spark-1.3-contributor` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh, max |
-| `muse-spark-1.2` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh |
-| `muse-spark-1.2-contributor` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh |
-| `muse-spark-1.1` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh |
-| `muse-ember-1.1` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh, max |
-| `muse-ember-1.0` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh, max |
+<!-- model-capabilities:meta-language:start -->
+
+| Model                        | Image Input | Object Generation | Tool Usage | Tool Streaming | Reasoning | Reasoning Efforts                      |
+| ---------------------------- | ----------- | ----------------- | ---------- | -------------- | --------- | -------------------------------------- |
+| `muse-wonder-1.0`            | ✅           | ✅                 | ✅          | ✅              | ✅         | minimal, low, medium, high, xhigh, max |
+| `muse-spark-1.3`             | ✅           | ✅                 | ✅          | ✅              | ✅         | minimal, low, medium, high, xhigh, max |
+| `muse-spark-1.3-contributor` | ✅           | ✅                 | ✅          | ✅              | ✅         | minimal, low, medium, high, xhigh, max |
+| `muse-spark-1.2`             | ✅           | ✅                 | ✅          | ✅              | ✅         | minimal, low, medium, high, xhigh      |
+| `muse-spark-1.2-contributor` | ✅           | ✅                 | ✅          | ✅              | ✅         | minimal, low, medium, high, xhigh      |
+| `muse-spark-1.1`             | ✅           | ✅                 | ✅          | ✅              | ✅         | minimal, low, medium, high, xhigh      |
+| `muse-ember-1.1`             | ✅           | ✅                 | ✅          | ✅              | ✅         | minimal, low, medium, high, xhigh, max |
+| `muse-ember-1.0`             | ✅           | ✅                 | ✅          | ✅              | ✅         | minimal, low, medium, high, xhigh, max |
+
+<!-- model-capabilities:meta-language:end -->
 
 ## Image models
 
@@ -257,9 +261,13 @@ The following options are available:
 
 ### Image model capabilities
 
-| Model | Sizes | Image Editing | Mask Input | Max Images Per Call |
-| --- | --- | --- | --- | --- |
-| `muse-image-1.0` | A `WxH` string that sets the aspect ratio. The output resolution is fixed. | Yes | No | 10 |
+<!-- model-capabilities:meta-image:start -->
+
+| Model            | Sizes                                                                      | Image Editing | Mask Input | Max Images Per Call |
+| ---------------- | -------------------------------------------------------------------------- | ------------- | ---------- | ------------------- |
+| `muse-image-1.0` | A `WxH` string that sets the aspect ratio. The output resolution is fixed. | ✅             | ❌          | 10                  |
+
+<!-- model-capabilities:meta-image:end -->
 
 ## Video models
 
@@ -328,9 +336,13 @@ A create request that Meta rejects permanently (for example `400` `content_polic
 
 ### Video model capabilities
 
-| Model | Image Input | First Frame | Last Frame | Reference Images | Reference Video | Audio | Aspect Ratio | Resolution | Duration | FPS | Seed |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `muse-video-2.0` | Yes | Conditional: sent as an ordinary reference image; steer its role in the prompt. | No | Yes | Yes | Conditional: audio is always generated; disabling it is unsupported. | Yes | Yes | Yes | Conditional: fixed at 24 fps. | No |
+<!-- model-capabilities:meta-video:start -->
+
+| Model            | Image Input | First Frame                                                                     | Last Frame | Reference Images | Reference Video | Audio                                                                | Aspect Ratio | Resolution | Duration | FPS                           | Seed |
+| ---------------- | ----------- | ------------------------------------------------------------------------------- | ---------- | ---------------- | --------------- | -------------------------------------------------------------------- | ------------ | ---------- | -------- | ----------------------------- | ---- |
+| `muse-video-2.0` | ✅           | Conditional: Sent as an ordinary reference image; steer its role in the prompt. | ❌          | ✅                | ✅               | Conditional: Audio is always generated; disabling it is unsupported. | ✅            | ✅          | ✅        | Conditional: Fixed at 24 fps. | ❌    |
+
+<!-- model-capabilities:meta-video:end -->
 
 ## Realtime models
 
@@ -365,22 +377,59 @@ Without delegation, the model answers from its own knowledge alone. Use `context
 
 ### Realtime provider options
 
-Set these under `ProviderOptions["meta"]` of the session config.
-
-| Option | Description |
-| --- | --- |
-| `createResponse` | Reply as soon as a user turn ends. Set to `false` to wait for `response-create`. |
-| `delegation` | Who handles delegated work: `client` (your agent) or `responses` (a Muse model, with `web_search`). |
-| `delegationInstructions` | What the delegated backend can do. |
-| `maxOutputTokens` | Maximum tokens in each reply. |
-| `preseededHistory` | Earlier turns to start the conversation from. |
-| `safetyIdentifier` | Stable end-user identifier for abuse detection. Meta rejects `responses` delegation without it. |
+Set the realtime options under `ProviderOptions["meta"]` of the session config. The [provider option reference](#provider-option-reference) lists them.
 
 ### Realtime model capabilities
 
-| Model | Conversation | Transports | Connections |
-| --- | --- | --- | --- |
-| `muse-realtime-voice-1.0` | turn-based | websocket | server-websocket |
+<!-- model-capabilities:meta-realtime:start -->
+
+| Model                     | Conversation | Transports | Connections      |
+| ------------------------- | ------------ | ---------- | ---------------- |
+| `muse-realtime-voice-1.0` | turn-based   | websocket  | server-websocket |
+
+<!-- model-capabilities:meta-realtime:end -->
+
+## Provider option reference
+
+<!-- model-capabilities:meta-provider-options:start -->
+
+| Operation | Option                   | Description                                                                                                     |
+| --------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| language  | `include`                | Additional output to include, such as encrypted reasoning for stored responses.                                 |
+| language  | `instructions`           | Developer-level instructions for the request.                                                                   |
+| language  | `maxToolCalls`           | Maximum number of built-in tool calls.                                                                          |
+| language  | `metadata`               | Metadata to store with the response.                                                                            |
+| language  | `parallelToolCalls`      | Allow multiple tool calls in a single turn.                                                                     |
+| language  | `previousResponseId`     | Previous response ID to continue from.                                                                          |
+| language  | `promptCacheKey`         | Groups similar requests to improve cache hit rates.                                                             |
+| language  | `promptCacheRetention`   | Prompt cache retention policy.                                                                                  |
+| language  | `reasoningEffort`        | Reasoning effort. Reasoning cannot be disabled; `none` is sent as `minimal`.                                    |
+| language  | `reasoningSummary`       | Reasoning summary level. Defaults to `detailed`.                                                                |
+| language  | `safetyIdentifier`       | Stable end-user identifier for abuse detection.                                                                 |
+| language  | `store`                  | Store the response for later retrieval. Defaults to `false`.                                                    |
+| language  | `strictJsonSchema`       | Use strict JSON schema validation.                                                                              |
+| language  | `systemMessageMode`      | Role used for system messages.                                                                                  |
+| image     | `outputFormat`           | File type of the generated images.                                                                              |
+| image     | `reasoningStrength`      | How much the image generator refines its output.                                                                |
+| image     | `moderation`             | Moderation level.                                                                                               |
+| image     | `temperature`            | Sampling temperature for the planning step.                                                                     |
+| image     | `user`                   | End-user identifier for abuse detection.                                                                        |
+| image     | `toolEnablement`         | Tools the image generator may use before it renders.                                                            |
+| video     | `referenceImages`        | Up to 20 reference images (`fileId` or `imageUrl`), named `@Image1`, `@Image2`, ... in the prompt.              |
+| video     | `referenceVideos`        | Up to 5 reference videos (`videoUrl`, `fileId`, or `videoId`), named `@Video1`, `@Video2`, ... in the prompt.   |
+| video     | `referenceAudios`        | Up to 5 reference voice or music clips (`audioUrl` or `fileId`), named `@Audio1`, `@Audio2`, ... in the prompt. |
+| video     | `previousVideo`          | A clip to continue from its final frame (`videoUrl`, `fileId`, or `videoId`).                                   |
+| video     | `ratio`                  | Output aspect ratio (`16:9`, `9:16`, `4:3`, `3:4`, `1:1`, or `21:9`). Overrides `aspectRatio`.                  |
+| video     | `resolution`             | Output resolution tier (`720p`). Overrides `resolution`.                                                        |
+| video     | `safetyIdentifier`       | Stable end-user identifier, up to 64 characters, for abuse detection.                                           |
+| realtime  | `createResponse`         | Reply as soon as a user turn ends. Set to `false` to wait for `response-create`.                                |
+| realtime  | `delegation`             | Who handles delegated work: `client` (your agent) or `responses` (a Muse model, with `web_search`).             |
+| realtime  | `delegationInstructions` | What the delegated backend can do.                                                                              |
+| realtime  | `maxOutputTokens`        | Maximum tokens in each reply.                                                                                   |
+| realtime  | `preseededHistory`       | Earlier turns to start the conversation from.                                                                   |
+| realtime  | `safetyIdentifier`       | Stable end-user identifier for abuse detection. Meta rejects `responses` delegation without it.                 |
+
+<!-- model-capabilities:meta-provider-options:end -->
 
 ## Workflow serialization
 

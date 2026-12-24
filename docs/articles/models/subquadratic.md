@@ -88,3 +88,38 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
     Console.WriteLine($"{endpoint}: {metadata.Operation}");
 }
 ```
+
+### Language model capabilities
+
+<!-- model-capabilities:subquadratic-language:start -->
+
+| Model                | Image Input | Object Generation | Tool Usage | Tool Streaming | JSON Schema | Reasoning | Reasoning Efforts | Temperature                                    |
+| -------------------- | ----------- | ----------------- | ---------- | -------------- | ----------- | --------- | ----------------- | ---------------------------------------------- |
+| `subq-savant-1.4`    | ✅           | ✅                 | ✅          | ✅              | ✅           | ✅         | low, high, max    | Conditional: Only 1; other values are omitted. |
+| `subq-savant-latest` | ✅           | ✅                 | ✅          | ✅              | ✅           | ✅         | low, high, max    | Conditional: Only 1; other values are omitted. |
+
+<!-- model-capabilities:subquadratic-language:end -->
+
+### Decision model capabilities
+
+<!-- model-capabilities:subquadratic-decision:start -->
+
+| Model              | Boolean | Choice | Score | Box | Image Input | Reasoning | Max Output Tokens |
+| ------------------ | ------- | ------ | ----- | --- | ----------- | --------- | ----------------- |
+| `subq-snap-1.2`    | ✅       | ✅      | ✅     | ❌   | ✅           | ❌         | ❌                 |
+| `subq-snap-latest` | ✅       | ✅      | ✅     | ❌   | ✅           | ❌         | ❌                 |
+
+<!-- model-capabilities:subquadratic-decision:end -->
+
+## Provider option reference
+
+<!-- model-capabilities:subquadratic-provider-options:start -->
+
+| Operation | Option             | Description                                                                                                                                                                                    |
+| --------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| language  | `user`             | A unique identifier representing your end-user, which can help providers to monitor and detect abuse.                                                                                          |
+| language  | `reasoningEffort`  | Reasoning effort sent as `reasoning_effort`, unchanged. SubQ accepts `low`, `high`, and `max`; `minimal`, `medium`, and `xhigh` run as `low`, `high`, and `max`. Reasoning cannot be disabled. |
+| language  | `textVerbosity`    | Controls the verbosity of the generated text. Defaults to `medium`.                                                                                                                            |
+| language  | `strictJsonSchema` | Whether to use strict JSON schema validation. When true, the model uses constrained decoding to guarantee schema compliance. Only used when a schema is provided.                              |
+
+<!-- model-capabilities:subquadratic-provider-options:end -->

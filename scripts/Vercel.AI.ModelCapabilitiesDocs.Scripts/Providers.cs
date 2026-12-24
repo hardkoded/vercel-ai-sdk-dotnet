@@ -38,6 +38,17 @@ internal static class Providers
         Inworld.InworldDocs,
         Gladia.GladiaDocs,
         FishAudio.FishAudioDocs,
+        GoogleVertex.GoogleVertexDocs,
+        ElevenLabs.ElevenLabsDocs,
+        Deepgram.DeepgramDocs,
+        Cartesia.CartesiaDocs,
+        AssemblyAI.AssemblyaiDocs,
+        Prodia.ProdiaDocs,
+        HeyGen.HeyGenDocs,
+        Liquid.LiquidDocs,
+        Subquadratic.SubquadraticDocs,
+        Meta.MetaDocs,
+        GmiCloud.GmicloudDocs,
     ];
 }
 

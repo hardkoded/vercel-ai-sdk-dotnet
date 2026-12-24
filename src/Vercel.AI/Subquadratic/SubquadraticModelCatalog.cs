@@ -6,6 +6,13 @@ using Vercel.AI.Provider;
 
 namespace Vercel.AI.Subquadratic;
 
+/// <summary>Language capabilities of a SubQ model. Maps to the catalog's <c>capabilities.language</c>.</summary>
+internal sealed class SubquadraticLanguageCapabilities : LanguageCapabilities
+{
+    /// <summary>Upstream <c>structuredOutput.jsonSchema</c>.</summary>
+    public bool JsonSchema { get; init; }
+}
+
 /// <summary>Known SubQ model ids, the adapter limits, the request defaults and the capability catalog. Upstream <c>subquadratic-model-catalog.ts</c>.</summary>
 public static class SubquadraticModelCatalog
 {
@@ -98,7 +105,7 @@ public static class SubquadraticModelCatalog
         {
             Capabilities = new ModelCapabilities
             {
-                Language = new LanguageCapabilities
+                Language = new SubquadraticLanguageCapabilities
                 {
                     Inputs = new LanguageInputCapabilities
                     {
@@ -122,6 +129,7 @@ public static class SubquadraticModelCatalog
                         TopP = ModelCapability.Supported,
                         Logprobs = ModelCapability.Unsupported,
                     },
+                    JsonSchema = true,
                 },
             },
             ProviderOptions = new ModelProviderOptions
