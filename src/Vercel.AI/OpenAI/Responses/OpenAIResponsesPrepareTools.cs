@@ -232,8 +232,7 @@ internal static class OpenAIResponsesPrepareTools
             }
 
             var openaiOptions = GetOpenAIToolOptions(tool, options.ProviderOptionsName);
-            var outputSchema = OpenAIJson.Child(openaiOptions, "outputSchema") ?? tool.OutputSchema;
-            if (outputSchema != null)
+            if (OpenAIJson.Child(openaiOptions, "outputSchema") != null)
             {
                 options.OutputSchemaToolNames?.Add(tool.Name);
             }
@@ -260,7 +259,6 @@ internal static class OpenAIResponsesPrepareTools
             var function = PrepareFunctionTool(
                 tool,
                 openaiOptions,
-                outputSchema,
                 ResolveAsync(
                     OpenAIJson.Bool(openaiOptions, "async"),
                     options.SupportsAsyncToolCalling,
@@ -417,7 +415,7 @@ internal static class OpenAIResponsesPrepareTools
                         : new List<CallWarning>();
                 namespaceTools.Add(
                     ToAdditionalFunctionTool(
-                        PrepareFunctionTool(tool, openaiOptions, null, null, toolWarnings)
+                        PrepareFunctionTool(tool, openaiOptions, null, toolWarnings)
                     )
                 );
             }
@@ -500,7 +498,7 @@ internal static class OpenAIResponsesPrepareTools
                 var toolWarnings = omitFromRequestTools ? warnings : new List<CallWarning>();
                 return new AdditionalToolResolution(
                     ToAdditionalFunctionTool(
-                        PrepareFunctionTool(tool, openaiOptions, null, null, toolWarnings)
+                        PrepareFunctionTool(tool, openaiOptions, null, toolWarnings)
                     ),
                     omitFromRequestTools ? warnings : new List<CallWarning>()
                 );
@@ -742,13 +740,14 @@ internal static class OpenAIResponsesPrepareTools
     private static JsonObject PrepareFunctionTool(
         LanguageModelTool tool,
         JsonElement? openaiOptions,
-        JsonElement? outputSchema,
         bool? async,
         List<CallWarning> warnings
     )
     {
         var input = OpenAIJsonSchema.Normalize(tool.InputSchema);
-        var output = outputSchema is { } schema ? OpenAIJsonSchema.Normalize(schema) : null;
+        var output = OpenAIJson.Child(openaiOptions, "outputSchema") is { } schema
+            ? OpenAIJsonSchema.Normalize(schema)
+            : null;
         foreach (
             var warning in input.Warnings.Concat(
                 output?.Warnings ?? Array.Empty<OpenAICallWarning>()

@@ -62,7 +62,9 @@ public sealed class AddToolInputExamplesMiddleware : LanguageModelMiddleware
             transformed.Add(
                 new LanguageModelTool(tool.Name, description, tool.InputSchema, tool.Strict)
                 {
+#pragma warning disable CS0618 // Obsolete, but a custom model may still read it, so the copy keeps it.
                     OutputSchema = tool.OutputSchema,
+#pragma warning restore CS0618
                     ProviderOptions = tool.ProviderOptions,
                     InputExamples = _remove ? null : tool.InputExamples,
                 }
