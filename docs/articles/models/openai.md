@@ -98,7 +98,7 @@ Use the tool-call class on a tool call part (`ItemId`, `Async`, `Namespace` and 
 
 ## Structured output schemas
 
-OpenAI structured output does not accept `propertyNames` or regex lookaround in `pattern`, so both are removed before the schema is sent, with a `compatibility` warning. A non-null `propertyNames` that is a boolean or has no explicit `type: "string"` is rejected with an `AiSdkException`. A singleton local reference `allOf` (`{ "allOf": [{ "$ref": "#/definitions/person" }] }`, which Zod 4 emits for recursive schemas) becomes a direct `$ref`. At the schema root, the referenced definition is expanded in place, because OpenAI requires an object at the root.
+OpenAI structured output does not accept `propertyNames` or regex lookaround in `pattern`, so both are removed before the schema is sent, with a `compatibility` warning. A `propertyNames` without a `type` counts as a string schema. A boolean `propertyNames`, or one with another `type`, is rejected with an `AiSdkException`. A singleton local reference `allOf` (`{ "allOf": [{ "$ref": "#/definitions/person" }] }`, which Zod 4 emits for recursive schemas) becomes a direct `$ref`. At the schema root, the referenced definition is expanded in place, because OpenAI requires an object at the root.
 
 ## Model capabilities
 

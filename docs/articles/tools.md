@@ -298,7 +298,7 @@ Providers keep the error status:
 
 - OpenAI Chat Completions and Responses send `error-text` and `error-json` as `{"error": <value>}`. `execution-denied` stays the reason, or `Tool call execution denied.` when there is none.
 - OpenAI Responses honors `promptCacheBreakpoint` on a scalar tool result (`text`, `json`, `error-text`, `error-json`, `execution-denied`). Set it in the provider options of the `ToolModelMessage` (`ProviderMetadata`) or of its output (`OutputProviderOptions`); the output's wins. The result is then sent as an `input_text` array with `prompt_cache_breakpoint`.
-- A `LanguageModelTool` with `OutputSchema` is sent to OpenAI Responses as `output_schema`. Its `text` and `execution-denied` results are then sent as JSON string literals, because OpenAI parses the result as JSON.
+- A tool with `outputSchema` in its `openai` (or `azure`) provider options, such as from `OpenAIToolOptions.OutputSchema`, is sent to OpenAI Responses as `output_schema`. The `text` and `execution-denied` results of such a tool are sent as JSON string literals, because OpenAI parses the result as JSON. `Tool.OutputSchema` is not sent.
 - Google sends `error-text`, `error-json`, and `execution-denied` on `functionResponse.response.error`. Successful results stay on `response.content`.
 
 ## Tool order

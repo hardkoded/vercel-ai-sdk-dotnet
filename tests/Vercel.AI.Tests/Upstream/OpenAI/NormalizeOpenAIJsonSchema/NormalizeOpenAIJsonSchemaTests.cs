@@ -35,6 +35,28 @@ public sealed class NormalizeOpenAIJsonSchemaTests
 
     [Fact]
     [UpstreamTest(
+        "packages/openai/src/normalize-openai-json-schema.test.ts::normalizeOpenAIJsonSchema::removes propertyNames schemas without an explicit type and warns",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void RemovesPropertyNamesWithoutExplicitType()
+    {
+        var result = OpenAIJsonSchema.Normalize(
+            JsonNode.Parse(
+                "{\"type\":\"object\",\"properties\":{\"constrained\":{\"type\":\"object\",\"propertyNames\":{\"minLength\":1},\"additionalProperties\":{\"type\":\"string\"}},\"enumerated\":{\"type\":\"object\",\"propertyNames\":{\"enum\":[\"a\",\"b\"]},\"additionalProperties\":{\"type\":\"string\"}}}}"
+            )!
+        );
+        OpenAITestSupport.Equal(
+            result.Schema,
+            "{\"type\":\"object\",\"properties\":{\"constrained\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"}},\"enumerated\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"}}}}"
+        );
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("compatibility", warning.Type);
+        Assert.Equal("JSON Schema propertyNames", warning.Feature);
+        Assert.Equal(OpenAIJsonSchema.PropertyNamesDetails, warning.Details);
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/openai/src/normalize-openai-json-schema.test.ts::normalizeOpenAIJsonSchema::rejects non-string propertyNames schemas",
         Coverage = UpstreamCoverage.Covered
     )]

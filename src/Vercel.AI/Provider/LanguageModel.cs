@@ -851,8 +851,12 @@ public sealed class LanguageModelTool
     public IReadOnlyList<ToolInputExample>? InputExamples { get; init; }
 
     /// <summary>
-    /// JSON Schema for the tool result. OpenAI Responses parses the result as JSON, so text results of this tool are sent as JSON string literals.
+    /// Not read by any provider. To send an output schema to OpenAI Responses, set <c>outputSchema</c> in the tool's
+    /// <c>openai</c> provider options, for example with <c>OpenAIToolOptions.OutputSchema</c>.
     /// </summary>
+    [Obsolete(
+        "No provider reads it. Set outputSchema in the tool's openai provider options, for example with OpenAIToolOptions.OutputSchema."
+    )]
     public JsonElement? OutputSchema { get; init; }
 
     /// <summary>
