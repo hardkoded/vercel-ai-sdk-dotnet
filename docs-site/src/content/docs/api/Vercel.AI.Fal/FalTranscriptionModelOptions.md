@@ -40,11 +40,29 @@ public int? BatchSize { get; set; }
 ```
 
 
-Batch size. Defaults to 64.
+Batch size. Defaults to 64. Set [BatchSizeIsNull](#Vercel_AI_Fal_FalTranscriptionModelOptions_BatchSizeIsNull) to leave it out of the request.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L62)
+
+<a id="Vercel_AI_Fal_FalTranscriptionModelOptions_BatchSizeIsNull_"></a>
+<a id="Vercel_AI_Fal_FalTranscriptionModelOptions_BatchSizeIsNull"></a>
+
+### BatchSizeIsNull
+
+
+```csharp
+public bool BatchSizeIsNull { get; set; }
+```
+
+
+Sends `batchSize: null` (upstream's nullable), which leaves the batch size out of the request, when
+[BatchSize](#Vercel_AI_Fal_FalTranscriptionModelOptions_BatchSize) is not set.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L68)
 
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_ChunkLevel_"></a>
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_ChunkLevel"></a>
@@ -57,11 +75,29 @@ public FalChunkLevel? ChunkLevel { get; set; }
 ```
 
 
-Level of the chunks. Defaults to `segment`.
+Level of the chunks. Defaults to `segment`. Set [ChunkLevelIsNull](#Vercel_AI_Fal_FalTranscriptionModelOptions_ChunkLevelIsNull) to send an explicit null.
 
 **Value:** `FalChunkLevel?`
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L44)
+
+<a id="Vercel_AI_Fal_FalTranscriptionModelOptions_ChunkLevelIsNull_"></a>
+<a id="Vercel_AI_Fal_FalTranscriptionModelOptions_ChunkLevelIsNull"></a>
+
+### ChunkLevelIsNull
+
+
+```csharp
+public bool ChunkLevelIsNull { get; set; }
+```
+
+
+Sends `chunkLevel: null` (upstream's nullable), which returns `word` chunks, when
+[ChunkLevel](#Vercel_AI_Fal_FalTranscriptionModelOptions_ChunkLevel) is not set.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L50)
 
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_Diarize_"></a>
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_Diarize"></a>
@@ -147,7 +183,7 @@ Number of speakers. Detected when not set.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L71)
 
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_Version_"></a>
 <a id="Vercel_AI_Fal_FalTranscriptionModelOptions_Version"></a>
@@ -160,11 +196,29 @@ public string? Version { get; set; }
 ```
 
 
-Version of the model. Only `3`.
+Version of the model. Only `3`, the default. Set [VersionIsNull](#Vercel_AI_Fal_FalTranscriptionModelOptions_VersionIsNull) to leave it out of the request.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L53)
+
+<a id="Vercel_AI_Fal_FalTranscriptionModelOptions_VersionIsNull_"></a>
+<a id="Vercel_AI_Fal_FalTranscriptionModelOptions_VersionIsNull"></a>
+
+### VersionIsNull
+
+
+```csharp
+public bool VersionIsNull { get; set; }
+```
+
+
+Sends `version: null` (upstream's nullable), which leaves the version out of the request, when
+[Version](#Vercel_AI_Fal_FalTranscriptionModelOptions_Version) is not set.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L59)
 
 ## Methods
 
@@ -179,8 +233,8 @@ public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
 ```
 
 
-Returns the options under `fal`. Options that are not set are omitted, except `language` when [LanguageIsNull](#Vercel_AI_Fal_FalTranscriptionModelOptions_LanguageIsNull) is set.
+Returns the options under `fal`. Options that are not set are omitted, except those whose `IsNull` property is set, which are written as null.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalTranscriptionModelOptions.cs#L74)

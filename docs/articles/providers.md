@@ -2065,6 +2065,16 @@ Assign `FalTranscriptionModelOptions` to the `ProviderOptions` of a transcriptio
 var options = new FalTranscriptionModelOptions { LanguageIsNull = true };
 ```
 
+`ChunkLevel`, `Version` and `BatchSize` have the same switch, and an explicit null is not the same as leaving the option unset:
+
+| Property | Unset | `...IsNull = true` |
+| --- | --- | --- |
+| `ChunkLevel` | `chunk_level: "segment"` | `chunk_level: "word"` |
+| `Version` | `version: "3"` | left out |
+| `BatchSize` | `batch_size: 64` | left out |
+
+The unset defaults apply only when `providerOptions.fal` is set. A value wins over its `IsNull` property.
+
 ## Async API keys for Fal, Replicate, Fish Audio, Cartesia, and xAI
 
 `ApiKey` of `FalProvider`, `ReplicateProvider` (the Replicate API token), `FishAudioProvider`, `CartesiaProvider`, and `XaiProvider` is a `Resolvable<string>`: a string, a `Task<string>`, or a callback made with `Resolvable<string>.From(...)`. A callback is called before each request and may be asynchronous. Use it to supply refreshed credentials when keys rotate. A `Task<string>` resolves to the same key each time. Caching and refreshing the credentials is the callback's job. A string and an environment variable work as before.
