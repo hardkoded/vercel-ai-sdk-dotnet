@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Writes numbers as words with ElevenLabs Scribe v3.</Description>
+    </PropertyGroup>
+</Project>

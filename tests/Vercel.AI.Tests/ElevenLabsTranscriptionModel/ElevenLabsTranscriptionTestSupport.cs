@@ -168,6 +168,11 @@ internal static class ElevenLabsTranscriptionTestSupport
                 node["durationInSeconds"] = duration;
             }
 
+            if (part.ProviderMetadata is { } metadata)
+            {
+                node["providerMetadata"] = JsonNode.Parse(metadata.GetRawText());
+            }
+
             array.Add(node);
         }
 
