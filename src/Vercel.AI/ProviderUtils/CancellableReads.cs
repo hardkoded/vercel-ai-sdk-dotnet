@@ -81,17 +81,49 @@ internal static class CancellableReads
 #endif
     }
 
-    /// <summary>Opens <paramref name="content"/>. A task opened earlier is cached and takes no token, so the wait does.</summary>
-    internal static Task<Stream> ReadAsStreamAsync(
+    /// <summary>
+    /// Opens <paramref name="content"/>. A task opened earlier is cached and takes no token, so the wait does.
+    /// A stream that opens after the caller cancels is disposed.
+    /// </summary>
+    internal static async Task<Stream> ReadAsStreamAsync(
         HttpContent content,
         CancellationToken cancellationToken
     )
     {
 #if NET
-        return content.ReadAsStreamAsync(cancellationToken).WaitAsync(cancellationToken);
+        var open = content.ReadAsStreamAsync(cancellationToken);
 #else
-        return WaitAsync(content.ReadAsStreamAsync(), cancellationToken);
+        var open = content.ReadAsStreamAsync();
 #endif
+        try
+        {
+#if NET
+            return await open.WaitAsync(cancellationToken).ConfigureAwait(false);
+#else
+            return await WaitAsync(open, cancellationToken).ConfigureAwait(false);
+#endif
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Also runs at once when the open finished while the wait was being cancelled.
+            _ = open.ContinueWith(
+                static t =>
+                {
+                    if (t.Status == TaskStatus.RanToCompletion)
+                    {
+                        t.Result.Dispose();
+                    }
+                    else
+                    {
+                        _ = t.Exception;
+                    }
+                },
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default
+            );
+            throw;
+        }
     }
 
     internal static async Task<byte[]> ReadAsByteArrayAsync(
