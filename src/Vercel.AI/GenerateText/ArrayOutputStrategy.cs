@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Anthropic;
 
 namespace Vercel.AI.GenerateText;
 
@@ -12,8 +13,8 @@ public static class OutputStrategies
 {
     /// <summary>
     /// Wraps an element schema in <c>{ elements: array }</c> and lifts root <c>definitions</c> or <c>$defs</c>
-    /// so root-relative references stay valid. A reference to another part of the element schema, such as
-    /// <c>#/properties/first</c>, is rewritten to the place the element schema moves to.
+    /// so root-relative references stay valid. Any other local reference, such as <c>#</c> for a recursive type, is
+    /// relative to the element schema, so its target is copied into <c>definitions</c>.
     /// </summary>
     public static JsonElement WrapArrayOutputSchema(
         JsonElement elementSchema,
@@ -47,8 +48,7 @@ public static class OutputStrategies
             items[property.Name] = clone;
         }
 
-        // JsonSchemaExporter refers to a repeated or recursive type by its path, unlike zod, which uses definitions.
-        RebaseReferences(items);
+        definitions = LiftElementReferences(elementSchema, items, definitions, defs);
 
         var root = new JsonObject { ["$schema"] = "http://json-schema.org/draft-07/schema#" };
         if (definitions != null)
@@ -79,57 +79,131 @@ public static class OutputStrategies
         return JsonSerializer.SerializeToElement(root);
     }
 
-    private static void RebaseReferences(JsonNode? node)
+    // The element schema moves to `properties.elements.items`, so a pointer such as `#` or `#/properties/node`
+    // would read the wrapper. System.Text.Json writes these for recursive types, where Zod uses `definitions`.
+    private static JsonNode? LiftElementReferences(
+        JsonElement elementSchema,
+        JsonObject items,
+        JsonNode? definitions,
+        JsonNode? defs
+    )
     {
-        if (node is JsonArray array)
-        {
-            foreach (var item in array)
-            {
-                RebaseReferences(item);
-            }
+        var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        var lifted = definitions as JsonObject;
+        var existing = lifted?.Select(entry => entry.Value).ToList() ?? [];
 
-            return;
+        Visit(items);
+        foreach (var definition in existing)
+        {
+            Visit(definition);
         }
 
-        if (node is not JsonObject schema)
+        if (defs is JsonObject defsMap)
         {
-            return;
+            VisitMap(defsMap);
         }
 
-        if (
-            schema["$ref"] is JsonValue value
-            && value.TryGetValue<string>(out var reference)
-            && (reference == "#" || reference.StartsWith("#/", StringComparison.Ordinal))
-            && !reference.StartsWith("#/definitions/", StringComparison.Ordinal)
-            && !reference.StartsWith("#/$defs/", StringComparison.Ordinal)
-        )
-        {
-            schema["$ref"] = "#/properties/elements/items" + reference.Substring(1);
-        }
+        return lifted ?? definitions;
 
-        foreach (var property in schema)
+        void Visit(JsonNode? node)
         {
-            // Literal values are data, not schemas.
-            if (property.Key is "const" or "enum" or "default" or "examples")
+            if (node is JsonArray array)
             {
-                continue;
-            }
-
-            // The keys of these are names, which may be any of the keywords above.
-            if (
-                property.Key is "properties" or "patternProperties"
-                && property.Value is JsonObject named
-            )
-            {
-                foreach (var child in named)
+                foreach (var item in array)
                 {
-                    RebaseReferences(child.Value);
+                    Visit(item);
                 }
 
-                continue;
+                return;
             }
 
-            RebaseReferences(property.Value);
+            if (node is not JsonObject schema)
+            {
+                return;
+            }
+
+            foreach (var property in schema.ToList())
+            {
+                if (property.Key == "$ref")
+                {
+                    if (
+                        property.Value is JsonValue value
+                        && value.TryGetValue<string>(out var pointer)
+                        && Lift(pointer) is { } reference
+                    )
+                    {
+                        schema["$ref"] = reference;
+                    }
+                }
+                else if (
+                    property.Value is JsonObject map
+                    && (
+                        HasCircularSchemaReferenceChecker.SchemaMapKeywords.Contains(property.Key)
+                        || property.Key is "definitions" or "$defs"
+                    )
+                )
+                {
+                    VisitMap(map);
+                }
+                else if (!HasCircularSchemaReferenceChecker.DataKeywords.Contains(property.Key))
+                {
+                    Visit(property.Value);
+                }
+            }
+        }
+
+        void VisitMap(JsonObject map)
+        {
+            foreach (var entry in map.ToList())
+            {
+                Visit(entry.Value);
+            }
+        }
+
+        // Returns the new reference, or null to keep the pointer as it is.
+        string? Lift(string pointer)
+        {
+            if (
+                pointer.StartsWith("#/definitions/", StringComparison.Ordinal)
+                || pointer.StartsWith("#/$defs/", StringComparison.Ordinal)
+            )
+            {
+                return null;
+            }
+
+            if (!names.TryGetValue(pointer, out var name))
+            {
+                if (
+                    HasCircularSchemaReferenceChecker.ResolveSchemaPointer(elementSchema, pointer)
+                    is not { } target
+                )
+                {
+                    return null;
+                }
+
+                lifted ??= [];
+                var index = 0;
+                do
+                {
+                    name = $"__schema{index++}";
+                } while (lifted.ContainsKey(name));
+
+                var copy = JsonNode.Parse(target.GetRawText());
+                if (copy is JsonObject copied)
+                {
+                    // The root's definitions are already at the root of the wrapper.
+                    copied.Remove("$schema");
+                    copied.Remove("definitions");
+                    copied.Remove("$defs");
+                }
+
+                // Recorded before the visit, so a copy that references itself ends the recursion.
+                names[pointer] = name;
+                lifted[name] = copy;
+                Visit(copy);
+            }
+
+            return "#/definitions/" + name;
         }
     }
 }

@@ -7,6 +7,7 @@ using Vercel.AI.Gateway;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
 using Vercel.AI.Testing;
+using JsonSchemas = Vercel.AI.ProviderUtils.JsonSchemas;
 
 namespace Vercel.AI.Tests.Upstream.GenerateText;
 
@@ -254,8 +255,7 @@ public sealed class ArrayOutputStrategyTests
             using var document = JsonDocument.Parse(
                 "{\"type\":\"object\",\"properties\":{\"shared\":{\"$ref\":\""
                     + reference
-                    // .NET-only: the paths that JsonSchemaExporter writes move with the element schema.
-                    + "\"},\"again\":{\"$ref\":\"#/properties/shared\"},\"self\":{\"$ref\":\"#\"}},\"required\":[\"shared\"],\"additionalProperties\":false,\""
+                    + "\"}},\"required\":[\"shared\"],\"additionalProperties\":false,\""
                     + keyword
                     + "\":{\"Shared\":{\"type\":\"string\"}}}"
             );
@@ -276,17 +276,59 @@ public sealed class ArrayOutputStrategyTests
                     .GetProperty("$ref")
                     .GetString()
             );
-            Assert.Equal(
-                "#/properties/elements/items/properties/shared",
-                items.GetProperty("properties").GetProperty("again").GetProperty("$ref").GetString()
-            );
-            Assert.Equal(
-                "#/properties/elements/items",
-                items.GetProperty("properties").GetProperty("self").GetProperty("$ref").GetString()
-            );
             Assert.False(items.TryGetProperty(keyword, out _));
         }
+
+        AssertElementReferencesStayValid(JsonSchemas.FromType<TreeNode>());
+        AssertElementReferencesStayValid(JsonSchemas.FromType<TreeHolder>());
     }
+
+    // System.Text.Json references a recursive type by a pointer into the element schema, not by a definition.
+    private static void AssertElementReferencesStayValid(JsonElement elementSchema)
+    {
+        var result = OutputStrategies.WrapArrayOutputSchema(elementSchema);
+
+        var references = new List<string>();
+        CollectReferences(result, references);
+        Assert.NotEmpty(references);
+        var definitions = result.GetProperty("definitions");
+        foreach (var reference in references)
+        {
+            Assert.StartsWith("#/definitions/", reference);
+            var name = reference["#/definitions/".Length..];
+            Assert.True(definitions.TryGetProperty(name, out var definition));
+            Assert.Equal(JsonValueKind.Object, definition.ValueKind);
+        }
+    }
+
+    private static void CollectReferences(JsonElement node, List<string> references)
+    {
+        if (node.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in node.EnumerateArray())
+            {
+                CollectReferences(item, references);
+            }
+        }
+        else if (node.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in node.EnumerateObject())
+            {
+                if (property.NameEquals("$ref"))
+                {
+                    references.Add(property.Value.GetString()!);
+                }
+                else
+                {
+                    CollectReferences(property.Value, references);
+                }
+            }
+        }
+    }
+
+    private sealed record TreeNode(string Name, TreeNode[] Children);
+
+    private sealed record TreeHolder(TreeNode Root);
 }
 
 public sealed class ValidateToolContextTests

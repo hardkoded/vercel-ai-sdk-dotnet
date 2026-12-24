@@ -23,7 +23,7 @@ Array output schema wrapping. Maps to the array branch of `getOutputStrategy`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ArrayOutputStrategy.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ArrayOutputStrategy.cs#L12)
 
 ## Methods
 
@@ -39,8 +39,8 @@ public static JsonElement WrapArrayOutputSchema(JsonElement elementSchema, int? 
 
 
 Wraps an element schema in `{ elements: array }` and lifts root `definitions` or `$defs`
-so root-relative references stay valid. A reference to another part of the element schema, such as
-`#/properties/first`, is rewritten to the place the element schema moves to.
+so root-relative references stay valid. Any other local reference, such as `#` for a recursive type, is
+relative to the element schema, so its target is copied into `definitions`.
 
 **Parameters**
 
@@ -52,4 +52,4 @@ so root-relative references stay valid. A reference to another part of the eleme
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ArrayOutputStrategy.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ArrayOutputStrategy.cs#L19)
