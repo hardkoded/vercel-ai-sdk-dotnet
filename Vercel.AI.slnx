@@ -177,6 +177,8 @@
         <Project Path="examples/StreamSpeechDeepgramBasic/StreamSpeechDeepgramBasic.csproj" />
         <Project Path="examples/StreamTranscribeDeepgramFlux/StreamTranscribeDeepgramFlux.csproj" />
         <Project Path="examples/StreamTranscribeDeepgramFluxMultilingual/StreamTranscribeDeepgramFluxMultilingual.csproj" />
+        <Project Path="examples/StreamTranscribeGoogleBasic/StreamTranscribeGoogleBasic.csproj" />
+        <Project Path="examples/StreamTranscribeGooglePushToTalk/StreamTranscribeGooglePushToTalk.csproj" />
         <Project Path="examples/TranscribeCohereBasic/TranscribeCohereBasic.csproj" />
         <Project Path="examples/TranscribeCohereTranscriptMode/TranscribeCohereTranscriptMode.csproj" />
         <Project Path="examples/TranscribeCohereWordTimestamps/TranscribeCohereWordTimestamps.csproj" />
