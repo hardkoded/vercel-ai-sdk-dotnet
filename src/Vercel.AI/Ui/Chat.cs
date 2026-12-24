@@ -393,44 +393,13 @@ public abstract class AbstractChat
         CancellationToken cancellationToken = default
     )
     {
+        // upstream starts a request in one synchronous step. here a stop on another thread can run in
+        // between, so a stop from this point on cancels the request of this send:
+        var stopGeneration = Volatile.Read(ref _stopGeneration);
+
         if (message == null)
         {
-            var messageId = _pendingApprovalMessageId;
-
-            if (messageId == null)
-            {
-                messageId = LastMessage?.Id;
-
-                // When hydrating a chat with an already-responded approval, continue the most recent
-                // matching assistant message so result chunks can resolve its tool invocation.
-                for (var i = State.Messages.Count - 1; i >= 0; i--)
-                {
-                    var candidate = State.Messages[i];
-                    if (
-                        candidate.Role == UIMessageRole.Assistant
-                        && candidate.Parts.Any(part =>
-                            part is ToolUIPart { State: ToolUIPartState.ApprovalResponded }
-                        )
-                    )
-                    {
-                        messageId = candidate.Id;
-                        break;
-                    }
-                }
-            }
-
-            var consumesPendingApproval =
-                messageId != null && messageId == _pendingApprovalMessageId;
-            var pendingApprovalMessageIndex = consumesPendingApproval
-                ? IndexOfMessage(messageId!)
-                : -1;
-
-            await MakeRequestForToolApprovalAsync(
-                    messageId,
-                    pendingApprovalMessageIndex,
-                    options,
-                    cancellationToken
-                )
+            await SendApprovalResponsesAsync(options, stopGeneration, cancellationToken)
                 .ConfigureAwait(false);
             return;
         }
@@ -449,10 +418,6 @@ public abstract class AbstractChat
         // same two guarantees: the tick lets a following StopAsync run first, and the turn is released once the
         // previous send has started its request.
         TaskCompletionSource<bool>? turn = null;
-
-        // upstream queues and resumes in one synchronous step. here a stop on another thread can run in
-        // between, so a stop from this point on cancels the resume of a queued message:
-        var stopGeneration = Volatile.Read(ref _stopGeneration);
 
         try
         {
@@ -545,6 +510,9 @@ public abstract class AbstractChat
                 if (stopTask != null)
                 {
                     await stopTask.ConfigureAwait(false);
+                    // the stop of this edit does not cancel its own request. like upstream, neither
+                    // does another stop that runs while that one is waited for:
+                    stopGeneration = Volatile.Read(ref _stopGeneration);
                 }
 
                 var messageIndex = IndexOfMessage(message.MessageId);
@@ -596,7 +564,12 @@ public abstract class AbstractChat
 
             // the request has set its status when MakeRequestAsync returns its task, so the next send sees it
             var request = MakeRequestAsync(
-                new MakeRequestOptions("submit-message", message.MessageId, options),
+                new MakeRequestOptions(
+                    "submit-message",
+                    message.MessageId,
+                    options,
+                    stopGeneration
+                ),
                 cancellationToken
             );
             turn?.TrySetResult(true);
@@ -623,6 +596,9 @@ public abstract class AbstractChat
             await stopTask.ConfigureAwait(false);
         }
 
+        // the stop of this regeneration does not cancel its own request:
+        var stopGeneration = Volatile.Read(ref _stopGeneration);
+
         var messageId = options?.MessageId;
         var messageIndex = messageId == null ? State.Messages.Count - 1 : IndexOfMessage(messageId);
 
@@ -646,7 +622,7 @@ public abstract class AbstractChat
             .ToList();
 
         await MakeRequestAsync(
-                new MakeRequestOptions("regenerate-message", messageId, options),
+                new MakeRequestOptions("regenerate-message", messageId, options, stopGeneration),
                 cancellationToken
             )
             .ConfigureAwait(false);
@@ -658,7 +634,12 @@ public abstract class AbstractChat
         CancellationToken cancellationToken = default
     ) =>
         MakeRequestAsync(
-            new MakeRequestOptions(TriggerResumeStream, null, options),
+            new MakeRequestOptions(
+                TriggerResumeStream,
+                null,
+                options,
+                Volatile.Read(ref _stopGeneration)
+            ),
             cancellationToken
         );
 
@@ -749,11 +730,12 @@ public abstract class AbstractChat
                     // no await to avoid deadlocking
                     FireAndForget(
                         RunAutomaticRequestAsync(
-                            () =>
+                            generation =>
                                 MakeRequestForToolApprovalAsync(
                                     messages[messageIndex].Id,
                                     messageIndex,
                                     response.Options,
+                                    generation,
                                     CancellationToken.None
                                 ),
                             shouldSend
@@ -821,12 +803,13 @@ public abstract class AbstractChat
                     // no await to avoid deadlocking
                     FireAndForget(
                         RunAutomaticRequestAsync(
-                            () =>
+                            generation =>
                                 MakeRequestAsync(
                                     new MakeRequestOptions(
                                         "submit-message",
                                         messages[messageIndex].Id,
-                                        output.Options
+                                        output.Options,
+                                        generation
                                     ),
                                     CancellationToken.None
                                 ),
@@ -852,17 +835,18 @@ public abstract class AbstractChat
     public async Task StopAsync()
     {
         Interlocked.Increment(ref _activeStopCount);
+        ActiveResumeRequest? activeResumeRequest;
+        ActiveResponse? activeResponse;
         lock (_gate)
         {
             Interlocked.Increment(ref _stopGeneration);
             _deferredApprovalSend = null;
+            activeResumeRequest = _activeResumeRequest;
+            activeResponse = _activeResponse;
         }
 
         try
         {
-            var activeResumeRequest = _activeResumeRequest;
-            var activeResponse = _activeResponse;
-
             AbortController[] preparations;
             lock (_gate)
             {
@@ -1098,7 +1082,8 @@ public abstract class AbstractChat
 
         if (hasUnsentApprovalResponse && !isRequestInProgress)
         {
-            await SendMessageAsync(null, options).ConfigureAwait(false);
+            await SendApprovalResponsesAsync(options, stopGeneration, CancellationToken.None)
+                .ConfigureAwait(false);
             return;
         }
 
@@ -1125,6 +1110,9 @@ public abstract class AbstractChat
     // a pending sendAutomaticallyWhen decision can still start a request, so the
     // queue waits for it like for a response in progress. a stop invalidates the
     // decisions that were pending, so they no longer hold the queue:
+    private bool IsStoppedSince(int stopGeneration) =>
+        stopGeneration != Volatile.Read(ref _stopGeneration);
+
     private bool IsRequestInProgress()
     {
         lock (_gate)
@@ -1206,7 +1194,12 @@ public abstract class AbstractChat
         _deferredApprovalSend = null;
         if (deferredApprovalSend != null && HasUnsentApprovalResponse())
         {
-            await SendMessageAsync(null, deferredApprovalSend.Options).ConfigureAwait(false);
+            await SendApprovalResponsesAsync(
+                    deferredApprovalSend.Options,
+                    expected,
+                    CancellationToken.None
+                )
+                .ConfigureAwait(false);
             return;
         }
 
@@ -1224,8 +1217,52 @@ public abstract class AbstractChat
         State.PushMessage(message);
 
         await MakeRequestAsync(
-                new MakeRequestOptions("submit-message", null, options),
+                new MakeRequestOptions("submit-message", null, options, expected),
                 CancellationToken.None
+            )
+            .ConfigureAwait(false);
+    }
+
+    // sendMessage() without a message sends the answered tool approvals:
+    private async Task SendApprovalResponsesAsync(
+        ChatRequestOptions? options,
+        int stopGeneration,
+        CancellationToken cancellationToken
+    )
+    {
+        var messageId = _pendingApprovalMessageId;
+
+        if (messageId == null)
+        {
+            messageId = LastMessage?.Id;
+
+            // When hydrating a chat with an already-responded approval, continue the most recent
+            // matching assistant message so result chunks can resolve its tool invocation.
+            for (var i = State.Messages.Count - 1; i >= 0; i--)
+            {
+                var candidate = State.Messages[i];
+                if (
+                    candidate.Role == UIMessageRole.Assistant
+                    && candidate.Parts.Any(part =>
+                        part is ToolUIPart { State: ToolUIPartState.ApprovalResponded }
+                    )
+                )
+                {
+                    messageId = candidate.Id;
+                    break;
+                }
+            }
+        }
+
+        var consumesPendingApproval = messageId != null && messageId == _pendingApprovalMessageId;
+        var pendingApprovalMessageIndex = consumesPendingApproval ? IndexOfMessage(messageId!) : -1;
+
+        await MakeRequestForToolApprovalAsync(
+                messageId,
+                pendingApprovalMessageIndex,
+                options,
+                stopGeneration,
+                cancellationToken
             )
             .ConfigureAwait(false);
     }
@@ -1288,7 +1325,10 @@ public abstract class AbstractChat
         return result;
     }
 
-    private async Task<bool> RunAutomaticRequestAsync(Func<Task> request, bool? shouldSend = null)
+    private async Task<bool> RunAutomaticRequestAsync(
+        Func<int, Task> request,
+        bool? shouldSend = null
+    )
     {
         var stopGeneration = Volatile.Read(ref _stopGeneration);
         var startedWhileStopping = Volatile.Read(ref _activeStopCount) > 0;
@@ -1313,7 +1353,7 @@ public abstract class AbstractChat
     }
 
     private async Task<bool> StartAutomaticRequestAsync(
-        Func<Task> request,
+        Func<int, Task> request,
         int stopGeneration,
         bool startedWhileStopping
     )
@@ -1329,7 +1369,7 @@ public abstract class AbstractChat
             return false;
         }
 
-        await request().ConfigureAwait(false);
+        await request(stopGeneration).ConfigureAwait(false);
         return true;
     }
 
@@ -1337,6 +1377,7 @@ public abstract class AbstractChat
         string? messageId,
         int messageIndex,
         ChatRequestOptions? options,
+        int stopGeneration,
         CancellationToken cancellationToken
     )
     {
@@ -1349,7 +1390,7 @@ public abstract class AbstractChat
         }
 
         await MakeRequestAsync(
-                new MakeRequestOptions("submit-message", messageId, options),
+                new MakeRequestOptions("submit-message", messageId, options, stopGeneration),
                 cancellationToken
             )
             .ConfigureAwait(false);
@@ -1397,6 +1438,12 @@ public abstract class AbstractChat
         var messageId = request.MessageId;
         var isResume = trigger == TriggerResumeStream;
 
+        // a stop on another thread came after the caller decided to start this request:
+        if (IsStoppedSince(request.StopGeneration))
+        {
+            return;
+        }
+
         if (!isResume)
         {
             _resumableStreamState = null;
@@ -1412,8 +1459,19 @@ public abstract class AbstractChat
 
         if (activeResumeRequest != null)
         {
-            _activeResumeRequest?.AbortController.Abort();
-            _activeResumeRequest = activeResumeRequest;
+            ActiveResumeRequest? previousResumeRequest;
+            lock (_gate)
+            {
+                if (IsStoppedSince(request.StopGeneration))
+                {
+                    return;
+                }
+
+                previousResumeRequest = _activeResumeRequest;
+                _activeResumeRequest = activeResumeRequest;
+            }
+
+            previousResumeRequest?.AbortController.Abort();
         }
 
         bool IsCurrentRequest() =>
@@ -1498,8 +1556,6 @@ public abstract class AbstractChat
             }
         }
 
-        SetStatus(ChatStatus.Submitted);
-
         var lastMessage = LastMessage;
         var responseMessageIndex =
             trigger == "submit-message" && messageId != null
@@ -1563,17 +1619,35 @@ public abstract class AbstractChat
                 completionTask
             );
 
-            activeResponse = response;
-
             response.AbortController.Signal.AddAbortHandler(() => isAbort = true);
 
-            _activeResponse = response;
+            // StopAsync raises the generation and reads the response under this lock, so it either finds this
+            // response or this request sees the stop. upstream sets the status before this, but the response
+            // has to be known first: a stop must not miss a request that shows as submitted
+            lock (_gate)
+            {
+                if (!isResume && IsStoppedSince(request.StopGeneration))
+                {
+                    return;
+                }
+
+                activeResponse = response;
+                _activeResponse = response;
+            }
+
+            SetStatus(ChatStatus.Submitted);
 
             IAsyncEnumerable<JsonObject> stream;
 
             if (isResume)
             {
                 stream = resumeStream!;
+            }
+            else if (IsStoppedSince(request.StopGeneration))
+            {
+                // stopped while the status changed, so the request never reaches the transport
+                abortController.Abort();
+                throw new OperationCanceledException();
             }
             else
             {
@@ -1801,9 +1875,14 @@ public abstract class AbstractChat
         if (!isAbort && !isError && activeResponse?.State.FinishReason != "interrupted")
         {
             var stopGeneration = Volatile.Read(ref _stopGeneration);
-            var sentAutomatically = await RunAutomaticRequestAsync(() =>
+            var sentAutomatically = await RunAutomaticRequestAsync(generation =>
                     MakeRequestAsync(
-                        new MakeRequestOptions("submit-message", LastMessage?.Id, request.Options),
+                        new MakeRequestOptions(
+                            "submit-message",
+                            LastMessage?.Id,
+                            request.Options,
+                            generation
+                        ),
                         CancellationToken.None
                     )
                 )
@@ -1882,7 +1961,8 @@ public abstract class AbstractChat
     private sealed class MakeRequestOptions(
         string trigger,
         string? messageId,
-        ChatRequestOptions? options
+        ChatRequestOptions? options,
+        int stopGeneration
     )
     {
         public string Trigger { get; } = trigger;
@@ -1890,5 +1970,8 @@ public abstract class AbstractChat
         public string? MessageId { get; } = messageId;
 
         public ChatRequestOptions? Options { get; } = options;
+
+        // a stop after this generation cancels the request:
+        public int StopGeneration { get; } = stopGeneration;
     }
 }
