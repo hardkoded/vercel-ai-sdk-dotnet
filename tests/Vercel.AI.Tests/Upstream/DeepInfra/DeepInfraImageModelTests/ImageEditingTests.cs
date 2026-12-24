@@ -37,7 +37,7 @@ public sealed class ImageEditingTests
             "https://edit.example.com/openai/images/edits",
             capture.Requests[0].Uri!.AbsoluteUri
         );
-        Assert.Contains("name=model", capture.Requests[0].Body, StringComparison.Ordinal);
+        Assert.Contains("name=\"model\"", capture.Requests[0].Body, StringComparison.Ordinal);
         Assert.Contains(
             "black-forest-labs/FLUX.1-Kontext-dev",
             capture.Requests[0].Body,
@@ -56,7 +56,7 @@ public sealed class ImageEditingTests
         var capture = new RequestCaptureHandler { ResponseBody = EditResponse };
         var model = EditModel(capture);
         var files = new[] { Png() };
-        var mask = ImageModelFile.FromFile(new byte[] { 255, 255, 255, 0 }, "image/png");
+        var mask = ImageModelFile.FromUrl("data:image/png;base64,bWFzaw==");
         var result = await model.DoGenerateAsync(
             new ImageCallOptions("Add a flamingo to the pool") { Files = files, Mask = mask },
             CancellationToken.None
@@ -66,7 +66,12 @@ public sealed class ImageEditingTests
             "https://edit.example.com/openai/images/edits",
             capture.Requests[0].Uri!.AbsoluteUri
         );
-        Assert.Contains("name=mask", capture.Requests[0].Body, StringComparison.Ordinal);
+        Assert.Contains(
+            "name=\"mask\"; filename=\"blob\"",
+            capture.Requests[0].Body,
+            StringComparison.Ordinal
+        );
+        Assert.Contains("\r\n\r\nmask\r\n", capture.Requests[0].Body, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -77,14 +82,26 @@ public sealed class ImageEditingTests
     public async Task Edits_send_every_image_under_the_same_field()
     {
         var capture = new RequestCaptureHandler { ResponseBody = EditResponse };
-        var model = EditModel(capture);
-        var files = new[] { Png(), Png() };
+        // The first request downloads the URL input.
+        capture.Bodies.Enqueue("downloaded");
+        var options = new OpenAICompatibleOptions
+        {
+            ApiKey = "secret",
+            ImageBaseUrl = "https://edit.example.com/inference",
+            DownloadHttpClient = new HttpClient(capture),
+        };
+        var model = DeepInfraProvider.Create(options, capture).ImageModel(EditModelId);
+        var files = new[] { Png(), ImageModelFile.FromUrl("https://example.com/two.png") };
         var result = await model.DoGenerateAsync(
             new ImageCallOptions("Combine these images") { Files = files },
             CancellationToken.None
         );
         Assert.Equal(EditedImage, Assert.Single(result.Images).Data);
-        Assert.Equal(2, Regex.Matches(capture.Requests[0].Body, "name=image;").Count);
+        Assert.Equal("https://example.com/two.png", capture.Requests[0].Uri!.AbsoluteUri);
+        Assert.False(capture.Requests[0].Headers.ContainsKey("Authorization"));
+        var parts = capture.Requests[^1].Body.Split("name=\"image\"; filename=\"blob\"");
+        Assert.Equal(3, parts.Length);
+        Assert.Contains("downloaded", parts[2], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -122,7 +139,10 @@ public sealed class ImageEditingTests
         var capture = new RequestCaptureHandler { ResponseBody = EditResponse };
         var model = EditModel(capture);
         var files = new[] { Png() };
-        var providerOptions = ChatTestSupport.Bag("deepinfra", "{\"guidance\":7.5}");
+        var providerOptions = ChatTestSupport.Bag(
+            "deepinfra",
+            "{\"guidance\":7.5,\"tags\":[\"a\",\"b\"]}"
+        );
         await model.DoGenerateAsync(
             new ImageCallOptions("Edit with custom options")
             {
@@ -135,6 +155,8 @@ public sealed class ImageEditingTests
             "https://edit.example.com/openai/images/edits",
             capture.Requests[0].Uri!.AbsoluteUri
         );
-        Assert.Matches("name=guidance\\r\\n\\r\\n7.5\\r\\n", capture.Requests[0].Body);
+        Assert.Matches("name=\"guidance\"\r\n\r\n7.5\r\n", capture.Requests[0].Body);
+        Assert.Matches("name=\"tags\"\r\n\r\na\r\n", capture.Requests[0].Body);
+        Assert.Matches("name=\"tags\"\r\n\r\nb\r\n", capture.Requests[0].Body);
     }
 }

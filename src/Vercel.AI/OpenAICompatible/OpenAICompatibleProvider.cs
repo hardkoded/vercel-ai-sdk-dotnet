@@ -1077,11 +1077,6 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
         return body;
     }
 
-    // The provider's fetch, else the process-wide one unless the caller supplied a download client.
-    private Vercel.AI.Util.DownloadFetch? DownloadFetch =>
-        _provider.Options.DownloadFetch
-        ?? (_provider.Options.DownloadHttpClient == null ? Vercel.AI.Util.Download.Fetch : null);
-
     // Maps to the `convertToFormData` call for `/images/edits` in openai-compatible-image-model.ts. Provider
     // options come last, so they can replace a field, and a null one removes it.
     private async Task<MultipartFormDataContent> BuildEditFormAsync(
@@ -1133,7 +1128,13 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
         if (file.Type == "url")
         {
             var (data, mediaType) = await ImageFileDownload
-                .DownloadBlobAsync(_provider, headers, file.Url!, cancellationToken, DownloadFetch)
+                .DownloadBlobAsync(
+                    _provider,
+                    headers,
+                    file.Url!,
+                    cancellationToken,
+                    ImageFileDownload.ConfigFetch(_provider.Options)
+                )
                 .ConfigureAwait(false);
             return new MultipartFile(
                 OpenAICompatibleImages.FileContent(ImageModelFile.FromFile(data, mediaType))
@@ -1217,7 +1218,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
                             cancellationToken,
                             ProviderExchange.DownloadClient(_provider.Options),
                             ProviderExchange.UserAgentOnly(headers),
-                            DownloadFetch
+                            ImageFileDownload.ConfigFetch(_provider.Options)
                         )
                         .ConfigureAwait(false);
                     var mediaType = MediaTypes.DetectMediaType(download.Bytes, "image")
