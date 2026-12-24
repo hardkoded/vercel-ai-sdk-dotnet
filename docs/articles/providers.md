@@ -3493,12 +3493,13 @@ await foreach (var part in result.FullStream)
 
 `OpenAIProvider.TranscriptionModel(id)` returns an `OpenAITranscriptionModel`. It implements `ITranscriptionModel` and `ITranscriptionCaller`, so it works with `Transcribe` and `StreamTranscribe`. What a model can do comes from `OpenAIModelCatalog.GetOpenAITranscriptionModelEntry`, which resolves a dated snapshot such as `gpt-realtime-whisper-2026-01-01` to its base model:
 
-| Model | Transcription | Streaming | Delay | Language option |
-| --- | --- | --- | --- | --- |
-| `whisper-1`, `gpt-4o-mini-transcribe`, `gpt-4o-transcribe`, `gpt-4o-transcribe-diarize` | yes | no | no | `language` |
-| `gpt-transcribe` | yes | yes | no | `languages` |
-| `gpt-live-transcribe` | no | yes | yes | `languages` |
-| `gpt-realtime-whisper` | no | yes | yes | `language` |
+| Model | Transcription | Streaming | Delay | Streaming keywords | Streaming prompt | Language option |
+| --- | --- | --- | --- | --- | --- | --- |
+| `whisper-1`, `gpt-4o-mini-transcribe`, `gpt-4o-transcribe` | yes | yes | no | no | yes | `language` |
+| `gpt-4o-transcribe-diarize` | yes | no | no | no | no | `language` |
+| `gpt-transcribe` | yes | yes | no | yes | yes | `languages` |
+| `gpt-live-transcribe` | no | yes | yes | yes | yes | `languages` |
+| `gpt-realtime-whisper` | no | yes | yes | no | no | `language` |
 
 Calling `TranscribeAsync` on a model without transcription, or streaming a model without streaming, throws `UnsupportedFunctionalityException`. Unknown model ids are tried against the API.
 
@@ -3552,9 +3553,9 @@ var result = StreamTranscribe.Start(
 <sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1334-L1352' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-64' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-- **Session.** The stream sends `session.update` when the socket opens, then `input_audio_buffer.append` for each audio chunk, and `input_audio_buffer.commit` when the audio ends. `TranscriptionStreamStart.Request.Body` holds the `session.update` message. The `language` option is sent as `language`, or as a one-entry `languages` list for models whose language field is `languages`. `streaming.delay` is sent for models with a delay setting, and `streaming.include` is sent as the session `include`.
+- **Session.** The stream sends `session.update` when the socket opens, then `input_audio_buffer.append` for each audio chunk, and `input_audio_buffer.commit` when the audio ends. `TranscriptionStreamStart.Request.Body` holds the `session.update` message. The `language` option is sent as `language`, or as a one-entry `languages` list for models whose language field is `languages`. `keywords` (`gpt-live-transcribe` and `gpt-transcribe`) and `prompt` (those two, `gpt-4o-transcribe`, `gpt-4o-mini-transcribe` and `whisper-1`) are sent as vocabulary hints and context about the audio. `streaming.delay` is sent for models with a delay setting, and `streaming.include` is sent as the session `include`.
 - **Parts.** `conversation.item.input_audio_transcription.delta` becomes a `transcript-delta` part. `conversation.item.input_audio_transcription.completed` becomes a `transcript-final` part and then `finish`, with no segments and the `language` option as `Language`. An `error` event ends the stream with an `AiSdkException` that carries the server message. A close before the transcript completes ends the stream without an error. With `IncludeRawChunks`, every event is also emitted as a `raw` part.
-- **Warnings.** The REST-only options `include`, `languages`, `keywords`, `prompt`, `temperature` and `timestampGranularities` produce `unsupported` warnings named `providerOptions.openai.{option}`. `streaming.delay` on a model without a delay setting, such as `gpt-transcribe`, produces `providerOptions.openai.streaming.delay`.
+- **Warnings.** The REST-only options `include`, `languages`, `temperature` and `timestampGranularities`, and `keywords` or `prompt` on a model that does not accept them (unknown model ids included), are not sent and produce `unsupported` warnings named `providerOptions.openai.{option}`. `streaming.delay` on a model without a delay setting, such as `gpt-transcribe`, produces `providerOptions.openai.streaming.delay`.
 - **Authentication.** A native WebSocket cannot send headers, so the bearer token goes in the `openai-insecure-api-key.{token}` subprotocol next to `realtime`, and the `Authorization` header is removed because OpenAI rejects handshakes that send both. Other headers are passed on. The scheme is case-insensitive, and a per-call header overrides the provider header whatever its casing. Without an `Authorization` header only `realtime` is requested.
 - **Custom socket.** `OpenAIOptions.WebSocket` sets the `WebSocketFactory`. It defaults to `ClientWebSocket`. Backpressure pauses audio reads while the socket buffer is full, and cancelling the stream closes the socket and cancels the audio (`AudioChunkStream(onCancel)`).
 

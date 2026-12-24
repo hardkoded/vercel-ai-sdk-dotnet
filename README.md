@@ -181,6 +181,7 @@ Every code block in this README comes from a project in [examples](examples). Ea
 | [Agent](examples/Agent) | Run an agent that calls a tool. |
 | [Providers](examples/Providers) | Call a model through the Gateway and through a provider directly. |
 | [StreamText](examples/StreamText) | Stream text as the model writes it. |
+| [StreamTranscribeOpenAIGptLiveTranscribe](examples/StreamTranscribeOpenAIGptLiveTranscribe) | Transcribe live audio with OpenAI `gpt-live-transcribe` and vocabulary hints. |
 | [StreamTranscribeDeepgramBasic](examples/StreamTranscribeDeepgramBasic) | Transcribe paced live audio with Deepgram streaming transcription. |
 | [GenerateSpeechAssemblyAIBasic](examples/GenerateSpeechAssemblyAIBasic) | Generates speech with AssemblyAI assemblyai-tts-1 and saves it to a file. |
 | [TranscribeAssemblyAIBasic](examples/TranscribeAssemblyAIBasic) | Transcribes a local audio file with AssemblyAI assemblyai-stt-3-7. |

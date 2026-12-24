@@ -24,7 +24,7 @@ fields its catalog declares, and its lookup returns that instance, so a caller r
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [CohereTranscriptionCapabilities](/api/Vercel.AI.Cohere/CohereTranscriptionCapabilities/), [MistralTranscriptionCapabilities](/api/Vercel.AI.Mistral/MistralTranscriptionCapabilities/), [XaiTranscriptionCapabilities](/api/Vercel.AI.Xai/XaiTranscriptionCapabilities/)
+**Derived:** [CohereTranscriptionCapabilities](/api/Vercel.AI.Cohere/CohereTranscriptionCapabilities/), [MistralTranscriptionCapabilities](/api/Vercel.AI.Mistral/MistralTranscriptionCapabilities/), [OpenAITranscriptionCapabilities](/api/Vercel.AI.OpenAI/OpenAITranscriptionCapabilities/), [XaiTranscriptionCapabilities](/api/Vercel.AI.Xai/XaiTranscriptionCapabilities/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L334)
 

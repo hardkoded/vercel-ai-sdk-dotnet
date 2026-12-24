@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Transcribes live audio with OpenAI gpt-live-transcribe and vocabulary hints.</Description>
+    </PropertyGroup>
+</Project>

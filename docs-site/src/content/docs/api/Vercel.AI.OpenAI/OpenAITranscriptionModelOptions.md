@@ -93,7 +93,7 @@ public IReadOnlyList<string>? Keywords { get; set; }
 ```
 
 
-Vocabulary hints for REST transcription, such as names or technical terms.
+Vocabulary hints such as names or technical terms. For streaming, supported by `gpt-live-transcribe` and `gpt-transcribe`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
@@ -144,7 +144,7 @@ public string? Prompt { get; set; }
 ```
 
 
-An optional text to guide the model's style or continue a previous audio segment.
+Context about the audio, the desired style, or a previous segment. Not supported by `gpt-realtime-whisper`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
