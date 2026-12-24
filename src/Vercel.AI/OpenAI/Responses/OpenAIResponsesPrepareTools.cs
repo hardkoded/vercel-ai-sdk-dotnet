@@ -882,6 +882,19 @@ internal static class OpenAIResponsesPrepareTools
                 }
 
                 Set(result, "external_web_access", Arg("externalWebAccess"));
+                if (Object("imageSettings") is { } imageSettings)
+                {
+                    var mappedImageSettings = new JsonObject();
+                    Set(mappedImageSettings, "caption", imageSettings["caption"]?.DeepClone());
+                    Set(
+                        mappedImageSettings,
+                        "max_results",
+                        imageSettings["maxResults"]?.DeepClone()
+                    );
+                    result["image_settings"] = mappedImageSettings;
+                }
+
+                Set(result, "search_content_types", Arg("searchContentTypes"));
                 Set(result, "search_context_size", Arg("searchContextSize"));
                 Set(result, "user_location", Arg("userLocation"));
                 return result;

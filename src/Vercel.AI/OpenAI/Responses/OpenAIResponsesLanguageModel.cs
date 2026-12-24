@@ -890,6 +890,16 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             include.Add("web_search_call.action.sources");
         }
 
+        // When web search requests image results, the results are included automatically
+        // (OpenAI requires `web_search_call.results` for image-only searches and omits image results without it).
+        if (
+            prepared.Tools?.OfType<JsonObject>().Any(HasImageWebSearch) == true
+            && !include.Contains("web_search_call.results")
+        )
+        {
+            include.Add("web_search_call.results");
+        }
+
         // When a code interpreter tool is present, the outputs are included automatically.
         if (
             options.Tools?.Any(tool => tool.ProviderToolId == "openai.code_interpreter") == true
@@ -1644,7 +1654,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 {
                                     ["status"] = webSearchCall.Status,
                                 }.ToJsonString()
-                                : OpenAIResponsesOutput.WebSearchResult(webSearchCall.Action),
+                                : OpenAIResponsesOutput.WebSearchResult(
+                                    webSearchCall.Action,
+                                    webSearchCall.Results
+                                ),
                             webSearchFailed
                         )
                     );
@@ -5228,7 +5241,12 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         return (JsonArray)tools.DeepClone();
     }
 
-    // A web search result replays as a web_search_call item. A result without a valid action has no such item.
+    private static bool HasImageWebSearch(JsonObject tool) =>
+        tool["type"]?.GetValue<string>() == "web_search"
+        && tool["search_content_types"] is JsonArray types
+        && types.Any(type => type?.GetValue<string>() == "image");
+
+    // A web search result replays as a web_search_call item. A result without a valid action or results has no such item.
     private static JsonObject? ConvertWebSearchToolResultOutput(ToolModelMessage output, string id)
     {
         if (output.OutputType != "json")
@@ -5246,7 +5264,28 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             return null;
         }
 
-        if (root is not JsonObject value || value["action"] is not JsonObject action)
+        if (root is not JsonObject value)
+        {
+            return null;
+        }
+
+        var action = value["action"] as JsonObject;
+        if (action == null && value.ContainsKey("action"))
+        {
+            return null;
+        }
+
+        JsonArray? results = null;
+        if (value.ContainsKey("results"))
+        {
+            results = ConvertWebSearchResults(value["results"]);
+            if (results == null)
+            {
+                return null;
+            }
+        }
+
+        if (action == null && results == null)
         {
             return null;
         }
@@ -5255,6 +5294,18 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         if (sources != null && !IsValidWebSearchSources(sources))
         {
             return null;
+        }
+
+        var item = new JsonObject
+        {
+            ["type"] = "web_search_call",
+            ["id"] = id,
+            ["status"] = "completed",
+        };
+        if (action == null)
+        {
+            item["results"] = results;
+            return item;
         }
 
         JsonObject converted;
@@ -5308,13 +5359,112 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 return null;
         }
 
-        return new JsonObject
+        item["action"] = converted;
+        if (results != null)
         {
-            ["type"] = "web_search_call",
-            ["id"] = id,
-            ["status"] = "completed",
-            ["action"] = converted,
-        };
+            item["results"] = results;
+        }
+
+        return item;
+    }
+
+    // Maps the `results` of a web search tool output back to the wire format. Returns null when they are not valid.
+    private static JsonArray? ConvertWebSearchResults(JsonNode? results)
+    {
+        if (results is not JsonArray array)
+        {
+            return null;
+        }
+
+        var converted = new JsonArray();
+        foreach (var entry in array)
+        {
+            if (entry is not JsonObject result || result["type"] is not JsonValue typeValue)
+            {
+                return null;
+            }
+
+            var mapped = new JsonObject();
+            var valid = typeValue.TryGetValue<string>(out var type) switch
+            {
+                true when type == "imageResult" => CopyResultString(
+                    result,
+                    "imageUrl",
+                    mapped,
+                    "image_url",
+                    required: true
+                )
+                    && CopyResultString(
+                        result,
+                        "sourceWebsiteUrl",
+                        mapped,
+                        "source_website_url",
+                        required: true
+                    )
+                    && CopyResultString(result, "thumbnailUrl", mapped, "thumbnail_url")
+                    && CopyResultString(result, "caption", mapped, "caption")
+                    && CopyResultNumber(result, "imageWidth", mapped, "image_width")
+                    && CopyResultNumber(result, "imageHeight", mapped, "image_height")
+                    && CopyResultNumber(result, "thumbnailWidth", mapped, "thumbnail_width")
+                    && CopyResultNumber(result, "thumbnailHeight", mapped, "thumbnail_height"),
+                true when type == "textResult" => CopyResultString(result, "url", mapped, "url")
+                    && CopyResultString(result, "title", mapped, "title")
+                    && CopyResultString(result, "snippet", mapped, "snippet"),
+                _ => false,
+            };
+            if (!valid)
+            {
+                return null;
+            }
+
+            mapped.Insert(0, "type", type == "imageResult" ? "image_result" : "text_result");
+            converted.Add((JsonNode)mapped);
+        }
+
+        return converted;
+    }
+
+    private static bool CopyResultString(
+        JsonObject source,
+        string name,
+        JsonObject target,
+        string targetName,
+        bool required = false
+    )
+    {
+        if (!source.ContainsKey(name))
+        {
+            return !required;
+        }
+
+        if (source[name] is not JsonValue value || !value.TryGetValue<string>(out var text))
+        {
+            return false;
+        }
+
+        target[targetName] = text;
+        return true;
+    }
+
+    private static bool CopyResultNumber(
+        JsonObject source,
+        string name,
+        JsonObject target,
+        string targetName
+    )
+    {
+        if (!source.ContainsKey(name))
+        {
+            return true;
+        }
+
+        if (source[name] is not JsonValue value || !value.TryGetValue<double>(out _))
+        {
+            return false;
+        }
+
+        target[targetName] = value.DeepClone();
+        return true;
     }
 
     private static bool IsValidWebSearchSources(JsonNode sources) =>

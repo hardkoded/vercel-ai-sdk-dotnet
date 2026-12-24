@@ -229,6 +229,32 @@ internal static class OpenAIResponsesSchema
         ("find_in_page", Object(("url", Nullish(String)), ("pattern", Nullish(String))))
     );
 
+    private static readonly Rule WebSearchResults = Array(
+        Union(
+            (
+                "image_result",
+                Object(
+                    ("image_url", String),
+                    ("source_website_url", String),
+                    ("thumbnail_url", Nullish(String)),
+                    ("caption", Nullish(String)),
+                    ("image_width", Nullish(Number)),
+                    ("image_height", Nullish(Number)),
+                    ("thumbnail_width", Nullish(Number)),
+                    ("thumbnail_height", Nullish(Number))
+                )
+            ),
+            (
+                "text_result",
+                Object(
+                    ("url", Nullish(String)),
+                    ("title", Nullish(String)),
+                    ("snippet", Nullish(String))
+                )
+            )
+        )
+    );
+
     private static readonly Rule FileSearchResults = Array(
         Object(
             ("attributes", Record(Either(String, Number, Boolean))),
@@ -267,7 +293,12 @@ internal static class OpenAIResponsesSchema
         ),
         (
             "web_search_call",
-            Object(("id", String), ("status", String), ("action", Nullish(WebSearchAction)))
+            Object(
+                ("id", String),
+                ("status", String),
+                ("action", Nullish(WebSearchAction)),
+                ("results", Nullish(WebSearchResults))
+            )
         ),
         (
             "file_search_call",
@@ -791,7 +822,12 @@ internal static class OpenAIResponsesSchema
         ("image_generation_call", Object(("id", String), ("result", String))),
         (
             "web_search_call",
-            Object(("id", String), ("status", String), ("action", Nullish(WebSearchAction)))
+            Object(
+                ("id", String),
+                ("status", String),
+                ("action", Nullish(WebSearchAction)),
+                ("results", Nullish(WebSearchResults))
+            )
         ),
         (
             "file_search_call",

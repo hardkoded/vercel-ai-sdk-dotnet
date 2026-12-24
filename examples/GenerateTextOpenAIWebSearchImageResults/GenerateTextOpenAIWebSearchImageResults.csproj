@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Reads image results of the OpenAI web search tool.</Description>
+    </PropertyGroup>
+</Project>
