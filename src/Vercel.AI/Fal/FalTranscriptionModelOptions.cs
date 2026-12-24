@@ -40,19 +40,37 @@ public sealed class FalTranscriptionModelOptions : SharedProviderOptions
     /// <summary>Diarizes the audio. Defaults to <c>true</c>.</summary>
     public bool? Diarize { get; set; }
 
-    /// <summary>Level of the chunks. Defaults to <c>segment</c>.</summary>
+    /// <summary>Level of the chunks. Defaults to <c>segment</c>. Set <see cref="ChunkLevelIsNull"/> to send an explicit null.</summary>
     public FalChunkLevel? ChunkLevel { get; set; }
 
-    /// <summary>Version of the model. Only <c>3</c>.</summary>
+    /// <summary>
+    /// Sends <c>chunkLevel: null</c> (upstream's nullable), which returns <c>word</c> chunks, when
+    /// <see cref="ChunkLevel"/> is not set.
+    /// </summary>
+    public bool ChunkLevelIsNull { get; set; }
+
+    /// <summary>Version of the model. Only <c>3</c>, the default. Set <see cref="VersionIsNull"/> to leave it out of the request.</summary>
     public string? Version { get; set; }
 
-    /// <summary>Batch size. Defaults to 64.</summary>
+    /// <summary>
+    /// Sends <c>version: null</c> (upstream's nullable), which leaves the version out of the request, when
+    /// <see cref="Version"/> is not set.
+    /// </summary>
+    public bool VersionIsNull { get; set; }
+
+    /// <summary>Batch size. Defaults to 64. Set <see cref="BatchSizeIsNull"/> to leave it out of the request.</summary>
     public int? BatchSize { get; set; }
+
+    /// <summary>
+    /// Sends <c>batchSize: null</c> (upstream's nullable), which leaves the batch size out of the request, when
+    /// <see cref="BatchSize"/> is not set.
+    /// </summary>
+    public bool BatchSizeIsNull { get; set; }
 
     /// <summary>Number of speakers. Detected when not set.</summary>
     public int? NumSpeakers { get; set; }
 
-    /// <summary>Returns the options under <c>fal</c>. Options that are not set are omitted, except <c>language</c> when <see cref="LanguageIsNull"/> is set.</summary>
+    /// <summary>Returns the options under <c>fal</c>. Options that are not set are omitted, except those whose <c>IsNull</c> property is set, which are written as null.</summary>
     public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
     {
         var json = new JsonObject();
@@ -74,15 +92,27 @@ public sealed class FalTranscriptionModelOptions : SharedProviderOptions
         {
             json["chunkLevel"] = ProviderOptionsJson.Lower(chunkLevelValue);
         }
+        else if (ChunkLevelIsNull)
+        {
+            json["chunkLevel"] = null;
+        }
 
         if (Version is { } versionValue)
         {
             json["version"] = versionValue;
         }
+        else if (VersionIsNull)
+        {
+            json["version"] = null;
+        }
 
         if (BatchSize is { } batchSizeValue)
         {
             json["batchSize"] = batchSizeValue;
+        }
+        else if (BatchSizeIsNull)
+        {
+            json["batchSize"] = null;
         }
 
         if (NumSpeakers is { } numSpeakersValue)
