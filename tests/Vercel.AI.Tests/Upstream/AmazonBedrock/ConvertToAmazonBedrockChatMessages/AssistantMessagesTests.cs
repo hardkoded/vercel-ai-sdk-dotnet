@@ -452,6 +452,46 @@ public sealed class AssistantMessagesTests
 
     [Fact]
     [UpstreamTest(
+        "packages/amazon-bedrock/src/convert-to-amazon-bedrock-chat-messages.test.ts::assistant messages::should warn when it removes an assistant custom part",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_warn_when_it_removes_an_assistant_custom_part()
+    {
+        var warnings = new List<CallWarning>();
+        AmazonBedrockMessages.Convert(
+            ModelId,
+            new ModelMessage[]
+            {
+                new SystemModelMessage("You are a helpful assistant."),
+                new AssistantModelMessage(
+                    new AssistantContentPart[]
+                    {
+                        new AssistantCustomPart(
+                            "openai.compaction",
+                            Options("openai", """{"itemId":"cmp_1","encryptedContent":"opaque"}""")
+                        ),
+                    }
+                ),
+                new UserModelMessage("Continue"),
+            },
+            out var system,
+            out var messages,
+            warnings
+        );
+
+        AssertJson("""[{"text":"You are a helpful assistant."}]""", system);
+        AssertJson("""[{"role":"user","content":[{"text":"Continue"}]}]""", messages);
+        var warning = Assert.Single(warnings);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("custom content part 'openai.compaction'", warning.Feature);
+        Assert.Equal(
+            "Amazon Bedrock cannot replay custom content of kind 'openai.compaction'. It was removed from the assistant message.",
+            warning.Message
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/amazon-bedrock/src/convert-to-amazon-bedrock-chat-messages.test.ts::assistant messages::should properly convert reasoning content type",
         Coverage = UpstreamCoverage.Covered
     )]

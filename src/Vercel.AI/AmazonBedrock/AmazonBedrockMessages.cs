@@ -22,6 +22,15 @@ public static class AmazonBedrockMessages
         IReadOnlyList<ModelMessage> prompt,
         out JsonArray? system,
         out JsonArray messages
+    ) => Convert(modelId, prompt, out system, out messages, []);
+
+    // Upstream's `warnings` argument. Internal, so the public signature stays as it was.
+    internal static void Convert(
+        string modelId,
+        IReadOnlyList<ModelMessage> prompt,
+        out JsonArray? system,
+        out JsonArray messages,
+        List<CallWarning> warnings
     )
     {
         var isMistral = AmazonBedrockToolIds.IsMistralModel(modelId);
@@ -232,6 +241,20 @@ public static class AmazonBedrockMessages
                                     ["input"] = ToolInput(call.ArgumentsJson),
                                 },
                             }
+                        );
+                    }
+                    else if (part is AssistantCustomPart custom)
+                    {
+                        // Converse has no block for provider-specific custom content
+                        // (e.g. an OpenAI compaction item), so it cannot be replayed.
+                        // Warn instead of dropping it silently: the content it stands
+                        // for is lost from the conversation.
+                        warnings.Add(
+                            new CallWarning(
+                                "unsupported",
+                                $"custom content part '{custom.Kind}'",
+                                $"Amazon Bedrock cannot replay custom content of kind '{custom.Kind}'. It was removed from the assistant message."
+                            )
                         );
                     }
                     else if (part is AssistantToolResultPart toolResult)
