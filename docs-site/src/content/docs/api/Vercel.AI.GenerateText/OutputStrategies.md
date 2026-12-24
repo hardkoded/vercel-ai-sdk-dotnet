@@ -39,7 +39,8 @@ public static JsonElement WrapArrayOutputSchema(JsonElement elementSchema, int? 
 
 
 Wraps an element schema in `{ elements: array }` and lifts root `definitions` or `$defs`
-so root-relative references stay valid.
+so root-relative references stay valid. A reference to another part of the element schema, such as
+`#/properties/first`, is rewritten to the place the element schema moves to.
 
 **Parameters**
 
@@ -51,4 +52,4 @@ so root-relative references stay valid.
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ArrayOutputStrategy.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ArrayOutputStrategy.cs#L18)

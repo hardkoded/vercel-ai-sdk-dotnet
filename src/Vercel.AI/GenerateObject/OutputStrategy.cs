@@ -100,8 +100,8 @@ internal abstract class ObjectOutputStrategy
         var derived = JsonSchemas.FromType(type, serializerOptions);
         if (derived.ValueKind == JsonValueKind.True)
         {
-            // The schema of any value, as an object for the array wrapper and the validator.
-            derived = JsonSerializer.SerializeToElement(new JsonObject());
+            // The type has no shape: use the schema of asSchema(undefined). OpenAI needs an object root.
+            derived = JsonSerializer.SerializeToElement(JsonSchemas.EmptyObject());
         }
 
         return (derived, serializerOptions ?? JsonSchemas.TypeOptions);

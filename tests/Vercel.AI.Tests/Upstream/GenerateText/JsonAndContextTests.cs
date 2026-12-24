@@ -254,7 +254,8 @@ public sealed class ArrayOutputStrategyTests
             using var document = JsonDocument.Parse(
                 "{\"type\":\"object\",\"properties\":{\"shared\":{\"$ref\":\""
                     + reference
-                    + "\"}},\"required\":[\"shared\"],\"additionalProperties\":false,\""
+                    // .NET-only: the paths that JsonSchemaExporter writes move with the element schema.
+                    + "\"},\"again\":{\"$ref\":\"#/properties/shared\"},\"self\":{\"$ref\":\"#\"}},\"required\":[\"shared\"],\"additionalProperties\":false,\""
                     + keyword
                     + "\":{\"Shared\":{\"type\":\"string\"}}}"
             );
@@ -274,6 +275,14 @@ public sealed class ArrayOutputStrategyTests
                     .GetProperty("shared")
                     .GetProperty("$ref")
                     .GetString()
+            );
+            Assert.Equal(
+                "#/properties/elements/items/properties/shared",
+                items.GetProperty("properties").GetProperty("again").GetProperty("$ref").GetString()
+            );
+            Assert.Equal(
+                "#/properties/elements/items",
+                items.GetProperty("properties").GetProperty("self").GetProperty("$ref").GetString()
             );
             Assert.False(items.TryGetProperty(keyword, out _));
         }
