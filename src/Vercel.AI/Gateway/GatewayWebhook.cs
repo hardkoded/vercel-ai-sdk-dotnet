@@ -355,7 +355,7 @@ public static class GatewayWebhook
         CancellationToken cancellationToken
     )
     {
-        var body = await request.OpenBodyAsync().ConfigureAwait(false);
+        var body = await request.OpenBodyAsync(cancellationToken).ConfigureAwait(false);
         if (body == null)
         {
             return [];
@@ -434,13 +434,13 @@ public static class GatewayWebhook
     // The two request types the options accept, seen as the parts of a web `Request` that verification reads.
     private sealed class IncomingRequest
     {
-        private readonly Func<Task<Stream?>> _openBody;
+        private readonly Func<CancellationToken, Task<Stream?>> _openBody;
         private readonly bool _ownsBody;
 
         private IncomingRequest(
             string? signature,
             long? contentLength,
-            Func<Task<Stream?>> openBody,
+            Func<CancellationToken, Task<Stream?>> openBody,
             bool ownsBody
         )
         {
@@ -465,7 +465,7 @@ public static class GatewayWebhook
                 return new IncomingRequest(
                     values.Count == 0 ? null : string.Join(", ", values.ToArray()),
                     http.ContentLength,
-                    () => Task.FromResult<Stream?>(http.Body),
+                    _ => Task.FromResult<Stream?>(http.Body),
                     ownsBody: false
                 );
             }
@@ -489,15 +489,22 @@ public static class GatewayWebhook
                     ? string.Join(", ", header)
                     : null,
                 message.Content?.Headers.ContentLength,
-                async () =>
+                async cancellationToken =>
                     message.Content == null
                         ? null
-                        : await message.Content.ReadAsStreamAsync().ConfigureAwait(false),
+                        : await message
+                            .Content.ReadAsStreamAsync(
+#if NET
+                                cancellationToken
+#endif
+                            )
+                            .ConfigureAwait(false),
                 ownsBody: true
             );
         }
 
-        public Task<Stream?> OpenBodyAsync() => _openBody();
+        public Task<Stream?> OpenBodyAsync(CancellationToken cancellationToken) =>
+            _openBody(cancellationToken);
 
         // Stops an oversized upload. The ASP.NET Core server owns its request body, so only a message body is closed.
         public void CancelBody(Stream body)

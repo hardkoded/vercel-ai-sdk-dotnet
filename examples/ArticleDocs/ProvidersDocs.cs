@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Vercel.AI;
 using Vercel.AI.Alibaba;
 using Vercel.AI.AmazonBedrock;
@@ -1506,6 +1507,40 @@ internal static class ProvidersDocs
                 },
             }
         );
+        #endregion
+    }
+
+    public static void Example74(
+        Microsoft.AspNetCore.Builder.WebApplication app,
+        string signingSecret,
+        Func<string, Task> enqueueBatchResultFetchAsync
+    )
+    {
+        #region articles-providers-74
+        app.MapPost("/api/batch-webhook", async (HttpContext context) =>
+        {
+            try
+            {
+                var webhookEvent = await GatewayWebhook.VerifyGatewayWebhookAsync(
+                    new VerifyGatewayWebhookOptions
+                    {
+                        HttpRequest = context.Request,
+                        Secret = signingSecret,
+                    },
+                    context.RequestAborted
+                );
+                if (webhookEvent is GatewayBatchWebhookEvent { Type: "batch.completed" })
+                {
+                    await enqueueBatchResultFetchAsync(webhookEvent.Data.JobId);
+                }
+
+                return Results.NoContent();
+            }
+            catch (GatewayWebhookVerificationError error)
+            {
+                return Results.StatusCode(error.StatusCode);
+            }
+        });
         #endregion
     }
 }

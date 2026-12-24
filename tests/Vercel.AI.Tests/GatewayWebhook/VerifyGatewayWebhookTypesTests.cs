@@ -15,6 +15,21 @@ public sealed class VerifyGatewayWebhookTypesTests
     private const string Prefix =
         "packages/gateway/src/gateway-webhook.test-d.ts::verifyGatewayWebhook types::";
 
+    [Fact]
+    [UpstreamTest(
+        Prefix + "accepts request and secret options and returns GatewayWebhookEvent",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public void Accepts_request_and_secret_options_and_returns_GatewayWebhookEvent()
+    {
+        // This only has to compile and keep the signature.
+        Func<VerifyGatewayWebhookOptions, CancellationToken, Task<GatewayWebhookEvent>> verify =
+            Gateway.GatewayWebhook.VerifyGatewayWebhookAsync;
+
+        Assert.NotNull(verify);
+    }
+
     [Theory]
     [InlineData("batch.completed", "completed", typeof(GatewayBatchWebhookEvent))]
     [InlineData("batch.failed", "failed", typeof(GatewayBatchWebhookEvent))]
