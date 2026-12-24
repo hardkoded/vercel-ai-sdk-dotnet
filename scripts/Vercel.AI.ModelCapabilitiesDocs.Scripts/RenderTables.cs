@@ -101,9 +101,9 @@ internal static class RenderTables
     )
     {
         var rows = new List<IReadOnlyList<string>>();
-        foreach (var (modelId, capabilities) in entries)
+        foreach (var model in entries)
         {
-            var section = table.Capability(capabilities);
+            var section = table.Capability(model);
             if (section is null)
             {
                 continue;
@@ -126,7 +126,7 @@ internal static class RenderTables
                 continue;
             }
 
-            rows.Add([$"`{table.FormatModelId?.Invoke(modelId) ?? modelId}`", .. cells]);
+            rows.Add([$"`{table.FormatModelId?.Invoke(model.Id) ?? model.Id}`", .. cells]);
         }
 
         return rows;

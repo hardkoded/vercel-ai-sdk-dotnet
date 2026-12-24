@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Globalization;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.ModelCapabilitiesDocs.Scripts;
@@ -16,8 +17,15 @@ internal static class Providers
     public static IReadOnlyList<ProviderDocs> All { get; } = [GoogleVertex.GoogleVertexDocs];
 }
 
-/// <summary>A model of a catalog. A catalog keeps the order of its entries.</summary>
-internal sealed record CatalogModel(string Id, ModelCapabilities Capabilities);
+/// <summary>
+/// A model of a catalog. A catalog keeps the order of its entries. <c>Entry</c> is the catalog's own entry, for a
+/// catalog whose capability sections are not held by <see cref="ModelCapabilities"/>.
+/// </summary>
+internal sealed record CatalogModel(
+    string Id,
+    ModelCapabilities? Capabilities,
+    object? Entry = null
+);
 
 /// <summary>The provider option definitions of one operation.</summary>
 internal sealed record ProviderOptionGroup(
@@ -32,6 +40,21 @@ internal sealed record CapabilityColumn(
     Func<object?, string>? Format = null
 )
 {
+    /// <summary>Upstream <c>String</c>, as a column format.</summary>
+    public static string Text(object? value) =>
+        value switch
+        {
+            bool flag => flag ? "true" : "false",
+            _ => Convert.ToString(value, CultureInfo.InvariantCulture)
+                ?? throw new InvalidOperationException("Missing capability value."),
+        };
+
+    /// <summary>Upstream <c>v =&gt; v.join(', ')</c>, as a column format.</summary>
+    public static string Join(object? value) =>
+        value is System.Collections.IEnumerable values and not string
+            ? string.Join(", ", values.Cast<object?>().Select(Text))
+            : throw new InvalidOperationException($"Invalid capability list: {value}");
+
     /// <summary>A column that reads a member of a capability section of type <typeparamref name="T"/>.</summary>
     public static CapabilityColumn Of<T>(
         string heading,
@@ -43,7 +66,7 @@ internal sealed record CapabilityColumn(
 /// <summary>A generated capability table. <c>Capability</c> selects the section a model must declare.</summary>
 internal sealed record CapabilityTable(
     string Id,
-    Func<ModelCapabilities, object?> Capability,
+    Func<CatalogModel, object?> Capability,
     IReadOnlyList<CapabilityColumn> Columns
 )
 {
