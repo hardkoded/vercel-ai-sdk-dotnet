@@ -2,11 +2,13 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.OpenAI;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
+using ImageModelFile = Vercel.AI.Operations.ImageModelFile;
 
 namespace Vercel.AI.DeepInfra;
 
@@ -91,15 +93,15 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
         var warnings = new List<CallWarning>();
         if (options.Files != null && options.Files.Count > 0)
         {
+            var headers = await _provider
+                .CreateHeadersAsync(options.Headers, cancellationToken)
+                .ConfigureAwait(false);
             var edited = await _provider
                 .PostMultipartAsync(
                     EditUri(),
-                    BuildEditForm(options, warnings),
-                    (
-                        await _provider
-                            .CreateHeadersAsync(options.Headers, cancellationToken)
-                            .ConfigureAwait(false)
-                    ),
+                    await BuildEditFormAsync(options, warnings, headers, cancellationToken)
+                        .ConfigureAwait(false),
+                    headers,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -183,58 +185,71 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
         return new Uri(origin.Replace("/inference", "/openai") + "/images/edits");
     }
 
-    private MultipartFormDataContent BuildEditForm(
+    // Maps to the `convertToFormData` call for `/images/edits`, with `useArrayBrackets: false`. Provider
+    // options come last, so they can replace a field, and a null one removes it.
+    private async Task<MultipartFormDataContent> BuildEditFormAsync(
         ImageCallOptions options,
-        List<CallWarning> warnings
+        List<CallWarning> warnings,
+        IReadOnlyDictionary<string, string?> headers,
+        CancellationToken cancellationToken
     )
     {
-        var form = new MultipartFormDataContent();
-        form.Add(new StringContent(ModelId), "model");
-        form.Add(new StringContent(options.Prompt), "prompt");
-        var index = 0;
+        var args = new JsonObject();
+        OpenAICompatibleImages.MergeOptions(args, Provider, options.ProviderOptions, warnings);
+
+        var images = new List<MultipartFile>();
         foreach (var file in options.Files!)
         {
-            form.Add(
-                OpenAICompatibleImages.FileContent(file),
-                "image",
-                file.FileName ?? ("image-" + index.ToString(CultureInfo.InvariantCulture) + ".png")
-            );
-            index++;
-        }
-
-        if (options.Mask != null)
-        {
-            form.Add(
-                OpenAICompatibleImages.FileContent(options.Mask),
-                "mask",
-                options.Mask.FileName ?? "mask.png"
+            images.Add(
+                await FileToBlobAsync(file, headers, cancellationToken).ConfigureAwait(false)
             );
         }
 
-        form.Add(new StringContent(options.Count.ToString(CultureInfo.InvariantCulture)), "n");
-        if (!string.IsNullOrEmpty(options.Size))
+        var input = new Dictionary<string, object?>
         {
-            form.Add(new StringContent(options.Size!), "size");
+            ["model"] = ModelId,
+            ["prompt"] = options.Prompt,
+            ["image"] = images,
+            ["mask"] =
+                options.Mask == null
+                    ? null
+                    : await FileToBlobAsync(options.Mask, headers, cancellationToken)
+                        .ConfigureAwait(false),
+            ["n"] = options.Count,
+            ["size"] = string.IsNullOrEmpty(options.Size) ? null : options.Size,
+        };
+        foreach (var pair in args)
+        {
+            input[pair.Key] = pair.Value is JsonObject nested ? nested.ToJsonString() : pair.Value;
         }
 
-        var extra = new JsonObject();
-        OpenAICompatibleImages.MergeOptions(extra, Provider, options.ProviderOptions, warnings);
-        foreach (var pair in extra)
+        return MultipartForm.ConvertToFormData(input, useArrayBrackets: false);
+    }
+
+    // Maps to `fileToBlob`.
+    private async Task<MultipartFile> FileToBlobAsync(
+        ImageModelFile file,
+        IReadOnlyDictionary<string, string?> headers,
+        CancellationToken cancellationToken
+    )
+    {
+        if (file.Type == "url")
         {
-            if (pair.Value != null)
-            {
-                form.Add(
-                    new StringContent(
-                        pair.Value is JsonValue value && value.TryGetValue<string>(out var text)
-                            ? text
-                            : pair.Value.ToJsonString()
-                    ),
-                    pair.Key
-                );
-            }
+            var (data, mediaType) = await ImageFileDownload
+                .DownloadBlobAsync(
+                    _provider,
+                    headers,
+                    file.Url!,
+                    cancellationToken,
+                    ImageFileDownload.ConfigFetch(_provider.Options)
+                )
+                .ConfigureAwait(false);
+            return new MultipartFile(
+                OpenAICompatibleImages.FileContent(ImageModelFile.FromFile(data, mediaType))
+            );
         }
 
-        return form;
+        return new MultipartFile(OpenAICompatibleImages.FileContent(file), file.FileName ?? "blob");
     }
 
     private static ImageGenerationResult ReadEditedImages(

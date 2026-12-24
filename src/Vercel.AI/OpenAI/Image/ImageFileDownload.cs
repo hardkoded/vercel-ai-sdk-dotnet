@@ -10,10 +10,18 @@ namespace Vercel.AI.OpenAI;
 /// <summary>
 /// Downloads an image file named by a URL for an image edit. Maps to <c>downloadBlob</c> called with the
 /// <c>downloadFetch</c> transport in <c>openai-image-model.ts</c> and <c>azure-mai-image-model.ts</c>, and with
-/// <c>config.fetch</c> in <c>openai-compatible-image-model.ts</c>.
+/// <c>config.fetch</c> in <c>openai-compatible-image-model.ts</c> and <c>deepinfra-image-model.ts</c>.
 /// </summary>
 internal static class ImageFileDownload
 {
+    /// <summary>
+    /// Maps to <c>config.fetch</c>: the provider's fetch, else the process-wide one unless the caller
+    /// supplied a download client.
+    /// </summary>
+    public static Vercel.AI.Util.DownloadFetch? ConfigFetch(OpenAICompatibleOptions options) =>
+        options.DownloadFetch
+        ?? (options.DownloadHttpClient == null ? Vercel.AI.Util.Download.Fetch : null);
+
     /// <summary>
     /// The URL is untrusted. The request carries only the user agent, never the provider credentials or headers,
     /// and every redirect hop is validated before it is requested.

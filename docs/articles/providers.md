@@ -1952,6 +1952,8 @@ These image models report `SupportsFileInputs` and `SupportsMaskInputs` (map to 
 - `QuiverAIImageModel`: `arrow-1`, `arrow-1.1`, `arrow-1.1-max`, `arrow-2`, `arrow-2-telos`, `arrow-2.5` and `arrow-2.5-telos` take files (`true`) and no mask (`false`). Any other id is `null`.
 - `ReplicateImageModel`: `black-forest-labs/flux-fill-pro` and `flux-fill-dev` take files and a mask (`true`, `true`). `black-forest-labs/flux-2-pro` and `flux-2-dev` take files and no mask (`true`, `false`). Any other id is `null`.
 
+A `DeepInfraImageModel` edit posts a multipart form. Several input images are sent as repeated `image` fields, and an array provider option is sent as repeated fields. A URL file or mask is downloaded first, without the provider headers, with `DownloadFetch` or else the client the provider downloads with, so that transport must not add credentials of its own. The default transport does not validate resolved DNS addresses. If the URLs come from untrusted users, set `DownloadFetch = new GuardedFetch()`.
+
 ## Replicate image models
 
 ### Cancellation
