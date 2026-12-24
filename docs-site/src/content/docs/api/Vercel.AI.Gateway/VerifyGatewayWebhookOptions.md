@@ -1,6 +1,6 @@
 ---
 title: "VerifyGatewayWebhookOptions"
-description: "Options of CancellationToken). Maps to VerifyGatewayWebhookOptions."
+description: "Options of GatewayWebhook.VerifyGatewayWebhookAsync. Maps to VerifyGatewayWebhookOptions."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class VerifyGatewayWebhookOptions
 ```
 
 
-Options of `CancellationToken)`. Maps to `VerifyGatewayWebhookOptions`.
+Options of `GatewayWebhook.VerifyGatewayWebhookAsync`. Maps to `VerifyGatewayWebhookOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
@@ -38,8 +38,8 @@ public HttpRequest? HttpRequest { get; set; }
 ```
 
 
-Incoming ASP.NET Core request. Its raw body is read once, with a size limit. Do not bind the body to a
-parameter before you verify it. Set this or [Request](#Vercel_AI_Gateway_VerifyGatewayWebhookOptions_Request).
+Incoming ASP.NET Core request, on `net10.0` only. Its raw body is read once, with a size limit. Do not
+bind the body to a parameter before you verify it. Set this or [Request](#Vercel_AI_Gateway_VerifyGatewayWebhookOptions_Request).
 
 **Value:** [HttpRequest](https://learn.microsoft.com/dotnet/api/microsoft.aspnetcore.http.httprequest)
 

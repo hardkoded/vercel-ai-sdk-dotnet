@@ -774,21 +774,28 @@ The AI Gateway signs the completion webhooks of batch and asynchronous video job
 <!-- snippet: articles-providers-74 -->
 <a id='snippet-articles-providers-74'></a>
 ```cs
-app.MapPost("/api/batch-webhook", async (HttpContext context) =>
+// Each job has its own secret. Put a token of your own in the webhook URL to find it.
+app.MapPost("/api/batch-webhook", async (string token, HttpContext context) =>
 {
+    var job = await findJobAsync(token, context.RequestAborted);
+    if (job is null)
+    {
+        return Results.Unauthorized();
+    }
+
     try
     {
         var webhookEvent = await GatewayWebhook.VerifyGatewayWebhookAsync(
             new VerifyGatewayWebhookOptions
             {
                 HttpRequest = context.Request,
-                Secret = signingSecret,
+                Secret = job.Value.SigningSecret,
             },
             context.RequestAborted
         );
         if (webhookEvent is GatewayBatchWebhookEvent { Type: "batch.completed" })
         {
-            await enqueueBatchResultFetchAsync(webhookEvent.Data.JobId);
+            await enqueueBatchResultFetchAsync(job.Value.JobId, context.RequestAborted);
         }
 
         return Results.NoContent();
@@ -799,10 +806,10 @@ app.MapPost("/api/batch-webhook", async (HttpContext context) =>
     }
 });
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1519-L1544' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-74' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1519-L1551' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-74' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-- `HttpRequest` takes an ASP.NET Core request (`net10.0`). `Request` takes an `HttpRequestMessage`, for other hosts and for `netstandard2.0`. Set one of them. Do not bind the body to a parameter before you verify it. A consumed body that had no `Content-Length` reads as empty, so it fails as an invalid signature, not as an already read body.
+- `HttpRequest` takes an ASP.NET Core request (`net10.0`). `Request` takes an `HttpRequestMessage`, for other hosts and for `netstandard2.0`. Set one of them. Do not bind the body to a parameter before you verify it. A consumed forward-only body that had no `Content-Length` reads as empty, so it fails as an invalid signature (401), not as an already read body (400).
 - `MaxAgeSeconds` (default 300) rejects old and future timestamps. `double.PositiveInfinity` turns the check off.
 - `MaxBodyBytes` (default 64 KiB) bounds the raw body.
 - `GatewayWebhookVerificationError.StatusCode` is 401 for a signature or timestamp failure, 413 for an oversized body, and 400 for a body that was already read or is not valid UTF-8 JSON. It is never retryable.

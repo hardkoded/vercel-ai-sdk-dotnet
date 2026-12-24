@@ -60,6 +60,27 @@ internal static class CancellableReads
         }
     }
 
+    /// <summary>Buffers <paramref name="content"/>. More than <paramref name="maxBytes"/> throws <see cref="HttpRequestException"/>.</summary>
+    internal static async Task LoadIntoBufferAsync(
+        HttpContent content,
+        long maxBytes,
+        CancellationToken cancellationToken
+    )
+    {
+#if NET
+        await content.LoadIntoBufferAsync(maxBytes, cancellationToken).ConfigureAwait(false);
+#else
+        await WaitAsync(Buffered(content.LoadIntoBufferAsync(maxBytes)), cancellationToken)
+            .ConfigureAwait(false);
+
+        static async Task<bool> Buffered(Task load)
+        {
+            await load.ConfigureAwait(false);
+            return true;
+        }
+#endif
+    }
+
     internal static async Task<byte[]> ReadAsByteArrayAsync(
         HttpContent content,
         CancellationToken cancellationToken

@@ -1512,26 +1512,33 @@ internal static class ProvidersDocs
 
     public static void Example74(
         Microsoft.AspNetCore.Builder.WebApplication app,
-        string signingSecret,
-        Func<string, Task> enqueueBatchResultFetchAsync
+        Func<string, CancellationToken, Task<(string JobId, string SigningSecret)?>> findJobAsync,
+        Func<string, CancellationToken, Task> enqueueBatchResultFetchAsync
     )
     {
         #region articles-providers-74
-        app.MapPost("/api/batch-webhook", async (HttpContext context) =>
+        // Each job has its own secret. Put a token of your own in the webhook URL to find it.
+        app.MapPost("/api/batch-webhook", async (string token, HttpContext context) =>
         {
+            var job = await findJobAsync(token, context.RequestAborted);
+            if (job is null)
+            {
+                return Results.Unauthorized();
+            }
+
             try
             {
                 var webhookEvent = await GatewayWebhook.VerifyGatewayWebhookAsync(
                     new VerifyGatewayWebhookOptions
                     {
                         HttpRequest = context.Request,
-                        Secret = signingSecret,
+                        Secret = job.Value.SigningSecret,
                     },
                     context.RequestAborted
                 );
                 if (webhookEvent is GatewayBatchWebhookEvent { Type: "batch.completed" })
                 {
-                    await enqueueBatchResultFetchAsync(webhookEvent.Data.JobId);
+                    await enqueueBatchResultFetchAsync(job.Value.JobId, context.RequestAborted);
                 }
 
                 return Results.NoContent();

@@ -45,18 +45,25 @@ public sealed class BodySizeLimitTests
         );
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     [UpstreamTest(
         Prefix + "rejects when streamed body exceeds maxBodyBytes without content-length",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
-    public async Task Rejects_when_streamed_body_exceeds_maxBodyBytes_without_content_length()
+    public async Task Rejects_when_streamed_body_exceeds_maxBodyBytes_without_content_length(
+        bool selfSerializing
+    )
     {
         var largeBody =
             $$$"""{"type":"batch.completed","data":{"jobId":"job_1","status":"completed","padding":"{{{new string('x', 2048)}}}"}}""";
         var stream = new ForwardOnlyStream(Encoding.UTF8.GetBytes(largeBody));
-        var options = Options(CreateRequest(new StreamContent(stream), SignPayload(largeBody)));
+        HttpContent content = selfSerializing
+            ? new SelfSerializingContent(stream)
+            : new StreamContent(stream);
+        var options = Options(CreateRequest(content, SignPayload(largeBody)));
         options.MaxBodyBytes = 1024;
         Assert.Null(options.Request!.Content!.Headers.ContentLength);
 

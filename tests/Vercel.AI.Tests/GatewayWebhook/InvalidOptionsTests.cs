@@ -37,11 +37,11 @@ public sealed class InvalidOptionsTests
     [Fact]
     [UpstreamTest(
         Prefix + "throws InvalidArgumentError for non-positive or non-finite maxBodyBytes",
-        Coverage = UpstreamCoverage.Covered,
+        Coverage = UpstreamCoverage.Partial,
         Note = "MaxBodyBytes is a long, so an infinite value cannot be passed.",
         Commit = Commit
     )]
-    public async Task Throws_InvalidArgumentError_for_non_positive_or_non_finite_maxBodyBytes()
+    public async Task Partial_throws_InvalidArgumentError_for_non_positive_or_non_finite_maxBodyBytes()
     {
         var options = Options(CreateSignedRequest(CompletedJob));
         options.MaxBodyBytes = 0;

@@ -99,7 +99,7 @@ public sealed class GatewayVideoWebhookEvent : GatewayWebhookEvent
         : base(raw) { }
 }
 
-/// <summary>Options of <see cref="GatewayWebhook.VerifyGatewayWebhookAsync"/>. Maps to <c>VerifyGatewayWebhookOptions</c>.</summary>
+/// <summary>Options of <c>GatewayWebhook.VerifyGatewayWebhookAsync</c>. Maps to <c>VerifyGatewayWebhookOptions</c>.</summary>
 public sealed class VerifyGatewayWebhookOptions
 {
     /// <summary>
@@ -110,8 +110,8 @@ public sealed class VerifyGatewayWebhookOptions
 
 #if NET
     /// <summary>
-    /// Incoming ASP.NET Core request. Its raw body is read once, with a size limit. Do not bind the body to a
-    /// parameter before you verify it. Set this or <see cref="Request"/>.
+    /// Incoming ASP.NET Core request, on <c>net10.0</c> only. Its raw body is read once, with a size limit. Do not
+    /// bind the body to a parameter before you verify it. Set this or <see cref="Request"/>.
     /// </summary>
     public HttpRequest? HttpRequest { get; set; }
 #endif
@@ -149,7 +149,8 @@ public static class GatewayWebhook
     /// </summary>
     /// <exception cref="GatewayWebhookVerificationError">
     /// Verification failed. <see cref="GatewayError.StatusCode"/> is 401 for a signature or timestamp failure, 413 for
-    /// an oversized body, and 400 for a body that was already read or is malformed.
+    /// an oversized body, and 400 for a body that was already read or is malformed. A consumed forward-only body
+    /// without <c>Content-Length</c> reads as empty, so it fails with 401.
     /// </exception>
     /// <exception cref="InvalidArgumentError">An option is invalid.</exception>
     public static async Task<GatewayWebhookEvent> VerifyGatewayWebhookAsync(
@@ -355,7 +356,7 @@ public static class GatewayWebhook
         CancellationToken cancellationToken
     )
     {
-        var body = await request.OpenBodyAsync(cancellationToken).ConfigureAwait(false);
+        var body = await request.OpenBodyAsync(maxBytes, cancellationToken).ConfigureAwait(false);
         if (body == null)
         {
             return [];
@@ -379,7 +380,6 @@ public static class GatewayWebhook
 
             if (result.Length + read > maxBytes)
             {
-                request.CancelBody(body);
                 throw TooLarge(maxBytes);
             }
 
@@ -434,20 +434,17 @@ public static class GatewayWebhook
     // The two request types the options accept, seen as the parts of a web `Request` that verification reads.
     private sealed class IncomingRequest
     {
-        private readonly Func<CancellationToken, Task<Stream?>> _openBody;
-        private readonly bool _ownsBody;
+        private readonly Func<long, CancellationToken, Task<Stream?>> _openBody;
 
         private IncomingRequest(
             string? signature,
             long? contentLength,
-            Func<CancellationToken, Task<Stream?>> openBody,
-            bool ownsBody
+            Func<long, CancellationToken, Task<Stream?>> openBody
         )
         {
             Signature = signature;
             ContentLength = contentLength;
             _openBody = openBody;
-            _ownsBody = ownsBody;
         }
 
         public string? Signature { get; }
@@ -465,8 +462,7 @@ public static class GatewayWebhook
                 return new IncomingRequest(
                     values.Count == 0 ? null : string.Join(", ", values.ToArray()),
                     http.ContentLength,
-                    _ => Task.FromResult<Stream?>(http.Body),
-                    ownsBody: false
+                    (_, _) => Task.FromResult<Stream?>(http.Body)
                 );
             }
 
@@ -489,41 +485,94 @@ public static class GatewayWebhook
                     ? string.Join(", ", header)
                     : null,
                 message.Content?.Headers.ContentLength,
-                async cancellationToken =>
-                    message.Content == null
-                        ? null
-                        : await message
-                            .Content.ReadAsStreamAsync(
-#if NET
-                                cancellationToken
-#endif
-                            )
-                            .ConfigureAwait(false),
-                ownsBody: true
+                (maxBytes, cancellationToken) =>
+                    OpenMessageBodyAsync(message.Content, maxBytes, cancellationToken)
             );
         }
 
-        public Task<Stream?> OpenBodyAsync(CancellationToken cancellationToken) =>
-            _openBody(cancellationToken);
+        public Task<Stream?> OpenBodyAsync(long maxBytes, CancellationToken cancellationToken) =>
+            _openBody(maxBytes, cancellationToken);
 
-        // Stops an oversized upload. The ASP.NET Core server owns its request body, so only a message body is closed.
-        public void CancelBody(Stream body)
+        // `ReadAsStreamAsync` buffers a content that only serializes itself, so buffer it under the limit first.
+        private static async Task<Stream?> OpenMessageBodyAsync(
+            HttpContent? content,
+            long maxBytes,
+            CancellationToken cancellationToken
+        )
         {
-            if (_ownsBody)
+            if (content == null)
             {
-                body.Dispose();
+                return null;
             }
+
+            try
+            {
+                await CancellableReads
+                    .LoadIntoBufferAsync(
+                        content,
+                        Math.Min(maxBytes, int.MaxValue),
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false);
+            }
+            catch (HttpRequestException error) when (IsBufferLimit(error))
+            {
+                // Closes the upload, as upstream cancels its reader.
+                content.Dispose();
+                throw TooLarge(maxBytes);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                content.Dispose();
+                throw;
+            }
+
+            return await content.ReadAsStreamAsync(
+#if NET
+                cancellationToken
+#endif
+            ).ConfigureAwait(false);
         }
+
+        private static bool IsBufferLimit(HttpRequestException error) =>
+#if NET
+            error.HttpRequestError == HttpRequestError.ConfigurationLimitExceeded;
+#else
+            // An I/O failure is wrapped with its cause. The size limit has none.
+            error.InnerException == null;
+#endif
     }
 }
 
 // Reads fields of a payload whose shape was not validated.
 internal static class WebhookJson
 {
-    public static JsonElement Property(JsonElement value, string name) =>
-        value.ValueKind == JsonValueKind.Object && value.TryGetProperty(name, out var property)
-            ? property
-            : default;
+    public static JsonElement Property(JsonElement value, string name)
+    {
+        JsonElement found = default;
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            return found;
+        }
+
+        // Not TryGetProperty: it throws on a member name with a lone surrogate escape. The last duplicate wins.
+        foreach (var property in value.EnumerateObject())
+        {
+            try
+            {
+                if (property.NameEquals(name))
+                {
+                    found = property.Value;
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                // Such a name is never one of the ASCII names asked for.
+            }
+        }
+
+        return found;
+    }
 
     public static string? String(JsonElement value, string name) =>
         Property(value, name) is { ValueKind: JsonValueKind.String } property

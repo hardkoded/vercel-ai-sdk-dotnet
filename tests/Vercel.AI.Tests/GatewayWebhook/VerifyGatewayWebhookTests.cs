@@ -42,6 +42,10 @@ public sealed class VerifyGatewayWebhookTests
         var webhookEvent = await Gateway.GatewayWebhook.VerifyGatewayWebhookAsync(options);
 
         AssertPayload(payload, webhookEvent);
+        Assert.Equal("anthropic/claude-haiku-4.5", webhookEvent.Data.ModelId);
+        Assert.Equal(1791320400000, webhookEvent.Data.CreatedAt);
+        Assert.Equal(1791324000000, webhookEvent.Data.CompletedAt);
+        Assert.Equal("2026-10-06T18:00:00.000Z", webhookEvent.CreatedAt);
     }
 
     [Fact]
@@ -59,7 +63,10 @@ public sealed class VerifyGatewayWebhookTests
             {"type":"batch.cancelled","data":{"jobId":"job_01JCANCEL","status":"cancelled"}}
             """;
 
-        AssertPayload(failedPayload, await Verify(CreateSignedRequest(failedPayload)));
+        var failed = await Verify(CreateSignedRequest(failedPayload));
+        AssertPayload(failedPayload, failed);
+        Assert.Equal("Upstream batch expired", failed.Data.Error!.Message);
+        Assert.Equal("batch_expired", failed.Data.Error.Code);
         AssertPayload(cancelledPayload, await Verify(CreateSignedRequest(cancelledPayload)));
     }
 
@@ -75,7 +82,10 @@ public sealed class VerifyGatewayWebhookTests
             {"type":"video.generation.completed","data":{"jobId":"job_01M0BR9PFAW07NGK9813RGPJJ2","modelId":"alibaba/wan-v2.6-t2v","status":"completed","createdAt":1787100977641,"completedAt":1787101050089}}
             """;
 
-        AssertPayload(payload, await Verify(CreateSignedRequest(payload)));
+        var webhookEvent = await Verify(CreateSignedRequest(payload));
+        AssertPayload(payload, webhookEvent);
+        Assert.Equal("alibaba/wan-v2.6-t2v", webhookEvent.Data.ModelId);
+        Assert.Equal(1787101050089, webhookEvent.Data.CompletedAt);
     }
 
     [Fact]

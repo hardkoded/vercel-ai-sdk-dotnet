@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -150,6 +151,30 @@ internal sealed class ForwardOnlyStream(byte[] bytes) : Stream
     protected override void Dispose(bool disposing)
     {
         Closed = true;
+        base.Dispose(disposing);
+    }
+}
+
+/// <summary>A content that only serializes itself, like <c>JsonContent</c>: <c>ReadAsStreamAsync</c> buffers all of it.</summary>
+internal sealed class SelfSerializingContent(Stream source) : HttpContent
+{
+    protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+    {
+        using (source)
+        {
+            await source.CopyToAsync(stream);
+        }
+    }
+
+    protected override bool TryComputeLength(out long length)
+    {
+        length = 0;
+        return false;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        source.Dispose();
         base.Dispose(disposing);
     }
 }

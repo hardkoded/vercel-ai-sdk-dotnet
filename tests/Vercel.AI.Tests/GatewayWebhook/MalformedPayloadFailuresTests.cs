@@ -73,11 +73,11 @@ public sealed class MalformedPayloadFailuresTests
     [Fact]
     [UpstreamTest(
         Prefix + "rejects prototype pollution payloads safely via safeParseJSON",
-        Coverage = UpstreamCoverage.Covered,
+        Coverage = UpstreamCoverage.Partial,
         Note = "C# objects have no prototype, so the check that none was polluted has no form.",
         Commit = Commit
     )]
-    public async Task Rejects_prototype_pollution_payloads_safely_via_safeParseJSON()
+    public async Task Partial_rejects_prototype_pollution_payloads_safely_via_safeParseJSON()
     {
         var request = CreateSignedRequest(
             """{"__proto__":{"polluted":true},"type":"batch.completed","data":{"jobId":"job_1","status":"completed"}}"""

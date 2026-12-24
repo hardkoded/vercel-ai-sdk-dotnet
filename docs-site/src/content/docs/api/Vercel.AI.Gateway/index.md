@@ -163,7 +163,7 @@ Vercel AI Gateway provider.
 | [TakoWebSourceConfig](/api/Vercel.AI.Gateway/TakoWebSourceConfig/) | Options of the web source. Maps to TakoWebSourceConfig. |
 | [V4Json](/api/Vercel.AI.Gateway/V4Json/) | Serializes call options and parses results in the Language Model V4 JSON shape the Gateway expects. |
 | [VercelRequestContext](/api/Vercel.AI.Gateway/VercelRequestContext/) | The ambient Vercel request context. Maps to the @vercel/request-context object that Vercel stores on globalThis[Symbol.for('@vercel/request-context')] and that getContext in @vercel/oidc reads. A .NET host supplies it with String%7d), for example from ASP.NET Core middleware. |
-| [VerifyGatewayWebhookOptions](/api/Vercel.AI.Gateway/VerifyGatewayWebhookOptions/) | Options of CancellationToken). Maps to VerifyGatewayWebhookOptions. |
+| [VerifyGatewayWebhookOptions](/api/Vercel.AI.Gateway/VerifyGatewayWebhookOptions/) | Options of GatewayWebhook.VerifyGatewayWebhookAsync. Maps to VerifyGatewayWebhookOptions. |
 
 ## Structs
 

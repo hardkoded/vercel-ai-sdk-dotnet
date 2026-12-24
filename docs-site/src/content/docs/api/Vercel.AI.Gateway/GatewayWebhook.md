@@ -55,7 +55,7 @@ Maps to `verifyGatewayWebhook`.
 
 | Type | Condition |
 | --- | --- |
-| [GatewayWebhookVerificationError](/api/Vercel.AI.Gateway/GatewayWebhookVerificationError/) | Verification failed. [StatusCode](/api/Vercel.AI.Gateway/GatewayError/#Vercel_AI_Gateway_GatewayError_StatusCode) is 401 for a signature or timestamp failure, 413 for an oversized body, and 400 for a body that was already read or is malformed. |
+| [GatewayWebhookVerificationError](/api/Vercel.AI.Gateway/GatewayWebhookVerificationError/) | Verification failed. [StatusCode](/api/Vercel.AI.Gateway/GatewayError/#Vercel_AI_Gateway_GatewayError_StatusCode) is 401 for a signature or timestamp failure, 413 for an oversized body, and 400 for a body that was already read or is malformed. A consumed forward-only body without `Content-Length` reads as empty, so it fails with 401. |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | An option is invalid. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayWebhook.cs#L155)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayWebhook.cs#L156)
