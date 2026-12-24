@@ -178,17 +178,6 @@ public sealed class AiClient : IAiClient
         };
     }
 
-    private static JsonElement? ParseSchema(string? schema)
-    {
-        if (string.IsNullOrEmpty(schema))
-        {
-            return null;
-        }
-
-        using var document = JsonDocument.Parse(schema);
-        return document.RootElement.Clone();
-    }
-
     /// <inheritdoc />
     public async Task<GenerateObjectResult<T>> GenerateObjectAsync<T>(
         GenerateObjectOptions<T> options,
@@ -225,6 +214,11 @@ public sealed class AiClient : IAiClient
         var telemetryDispatcher = TelemetryDispatcher.Create(options);
         try
         {
+            var (schema, serializerOptions) = ObjectOutputStrategy.AsSchema<T>(
+                options.Output,
+                options.Schema,
+                options.SerializerOptions
+            );
             if (options.OnStart != null || telemetryDispatcher.OnStart != null)
             {
                 var startEvent = new GenerateObjectStartEvent(
@@ -261,7 +255,7 @@ public sealed class AiClient : IAiClient
                         StreamObjectOutput.NoSchema => "no-schema",
                         _ => "object",
                     },
-                    Schema = ParseSchema(options.Schema),
+                    Schema = schema,
                     SchemaName = options.SchemaName,
                     SchemaDescription = options.SchemaDescription,
                 };
@@ -291,7 +285,7 @@ public sealed class AiClient : IAiClient
                 Output = options.Output switch
                 {
                     StreamObjectOutput.Array => OutputSpec.Array(
-                        options.Schema!,
+                        schema!.Value,
                         name: options.SchemaName,
                         description: options.SchemaDescription,
                         transform: options.Transform
@@ -299,7 +293,7 @@ public sealed class AiClient : IAiClient
                     StreamObjectOutput.Enum => OutputSpec.Choice(options.EnumValues!),
                     StreamObjectOutput.NoSchema => OutputSpec.Json(),
                     _ => OutputSpec.Object(
-                        options.Schema!,
+                        schema!.Value,
                         options.SchemaName,
                         options.SchemaDescription,
                         options.Transform
@@ -397,7 +391,7 @@ public sealed class AiClient : IAiClient
             {
                 value = JsonSerializer.Deserialize<T>(
                     generated.Output!.Value.GetRawText(),
-                    options.SerializerOptions
+                    serializerOptions
                 );
             }
             catch (Exception error) when (error is JsonException or NotSupportedException)

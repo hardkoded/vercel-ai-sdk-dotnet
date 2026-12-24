@@ -14,6 +14,9 @@ public sealed class OutputArrayArrayWith3ElementsTests
 {
     private const string Id = Prefix + "output = \"array\" > array with 3 elements::";
 
+    // A record makes the content required, as z.object does upstream.
+    private sealed record ContentResult(string Content);
+
     private readonly StreamObjectResult<List<ContentResult>> _result;
     private List<ContentResult>? _onFinishObject;
     private readonly TaskCompletionSource _finished = new();
@@ -47,10 +50,8 @@ public sealed class OutputArrayArrayWith3ElementsTests
                 // finish
                 Finish(),
             ]),
-            Schema = ContentSchema,
             Output = StreamObjectOutput.Array,
             Prompt = "prompt",
-            SerializerOptions = Json,
             OnFinish = (@event, _) =>
             {
                 _onFinishObject = @event.Object;

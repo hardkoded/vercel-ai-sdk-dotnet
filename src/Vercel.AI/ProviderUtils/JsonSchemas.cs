@@ -35,18 +35,12 @@ public static class JsonSchemas
     /// <param name="options">
     /// Options that shape the schema. Pass the ones you deserialize with. Defaults to <see cref="TypeOptions"/>.
     /// </param>
-    public static JsonElement FromType<T>(JsonSerializerOptions? options = null)
-    {
-        var serializer = options ?? TypeOptions;
-        if (serializer.TypeInfoResolver is null)
-        {
-            // Copy, so that the caller's options stay writable.
-            serializer = new JsonSerializerOptions(serializer)
-            {
-                TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
-            };
-        }
+    public static JsonElement FromType<T>(JsonSerializerOptions? options = null) =>
+        FromType(typeof(T), options);
 
+    internal static JsonElement FromType(Type type, JsonSerializerOptions? options)
+    {
+        var serializer = WithResolver(options);
         var exporter = new System.Text.Json.Schema.JsonSchemaExporterOptions
         {
             TreatNullObliviousAsNonNullable = true,
@@ -54,7 +48,7 @@ public static class JsonSchemas
         };
         var schema = System.Text.Json.Schema.JsonSchemaExporter.GetJsonSchemaAsNode(
             serializer,
-            typeof(T),
+            type,
             exporter
         );
         if (schema is JsonObject root)
@@ -63,6 +57,27 @@ public static class JsonSchemas
         }
 
         return JsonSerializer.SerializeToElement(schema);
+    }
+
+    // The element type of a collection, or JsonElement (any value) for a type that does not name one.
+    internal static Type ElementType(Type type, JsonSerializerOptions? options)
+    {
+        var info = WithResolver(options).GetTypeInfo(type);
+        return info.Kind == JsonTypeInfoKind.Enumerable && info.ElementType is { } element
+            ? element
+            : typeof(JsonElement);
+    }
+
+    private static JsonSerializerOptions WithResolver(JsonSerializerOptions? options)
+    {
+        var serializer = options ?? TypeOptions;
+        // Copy, so that the caller's options stay writable.
+        return serializer.TypeInfoResolver is null
+            ? new JsonSerializerOptions(serializer)
+            {
+                TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+            }
+            : serializer;
     }
 
     private static JsonSerializerOptions CreateTypeOptions()

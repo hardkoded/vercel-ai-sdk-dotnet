@@ -74,7 +74,9 @@ public sealed class StreamObjectOptions<T>
 
     /// <summary>
     /// JSON Schema for the generated object. For array output it is the schema of one element. Not supported for enum and
-    /// no-schema output.
+    /// no-schema output. When null, the schema comes from <typeparamref name="T"/> (for an array, from its element type)
+    /// with <see cref="ProviderUtils.JsonSchemas.FromType{T}"/>, and <see cref="SerializerOptions"/> default to
+    /// <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.
     /// </summary>
     public string? Schema { get; set; }
 
@@ -93,7 +95,7 @@ public sealed class StreamObjectOptions<T>
     /// <summary>The enum values that the model should use. Only for enum output. Maps to <c>enum</c>.</summary>
     public IReadOnlyList<string>? EnumValues { get; set; }
 
-    /// <summary>Serializer settings used to materialize <typeparamref name="T"/>.</summary>
+    /// <summary>Serializer settings used to shape the schema, when <see cref="Schema"/> is null, and to materialize <typeparamref name="T"/>.</summary>
     public JsonSerializerOptions? SerializerOptions { get; set; }
 
     /// <summary>Maximum output tokens.</summary>
@@ -729,12 +731,11 @@ internal static class StreamObject
         );
         OperationRetry.ResolveMaxRetries(options.MaxRetries);
 
-        JsonElement? schema = null;
-        if (options.Schema != null)
-        {
-            using var document = JsonDocument.Parse(options.Schema);
-            schema = document.RootElement.Clone();
-        }
+        var (schema, serializerOptions) = ObjectOutputStrategy.AsSchema<T>(
+            options.Output,
+            options.Schema,
+            options.SerializerOptions
+        );
 
         var outputStrategy = ObjectOutputStrategy.Create(
             options.Output,
@@ -746,9 +747,15 @@ internal static class StreamObject
         var result = new StreamObjectResult<T>(outputStrategy, buffer);
         _ = Task.Run(
             () =>
-                new Driver<T>(model, options, telemetry, outputStrategy, result, buffer).RunAsync(
-                    cancellationToken
-                ),
+                new Driver<T>(
+                    model,
+                    options,
+                    serializerOptions,
+                    telemetry,
+                    outputStrategy,
+                    result,
+                    buffer
+                ).RunAsync(cancellationToken),
             CancellationToken.None
         );
         return result;
@@ -757,6 +764,7 @@ internal static class StreamObject
     private sealed class Driver<T>(
         ILanguageModel model,
         StreamObjectOptions<T> options,
+        JsonSerializerOptions? serializerOptions,
         IAiTelemetry? telemetry,
         ObjectOutputStrategy outputStrategy,
         StreamObjectResult<T> result,
@@ -1343,7 +1351,7 @@ internal static class StreamObject
             {
                 materialized = JsonSerializer.Deserialize<T>(
                     element.GetRawText(),
-                    options.SerializerOptions
+                    serializerOptions
                 );
             }
             catch (Exception cause) when (cause is JsonException or NotSupportedException)

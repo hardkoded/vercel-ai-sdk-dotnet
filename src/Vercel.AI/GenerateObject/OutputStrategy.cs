@@ -71,6 +71,42 @@ internal abstract class ObjectOutputStrategy
     /// <summary>Maps to <c>createElementStream</c>. Returns the elements of one partial array not yet published.</summary>
     public abstract IReadOnlyList<JsonElement> NewElements(JsonElement partial, ref int published);
 
+    /// <summary>
+    /// Maps to <c>asSchema(schema)</c> in <c>getOutputStrategy</c>. Without a schema string, the schema of an object or array
+    /// output comes from <typeparamref name="T"/>, which carries it as a zod schema does upstream. The returned serializer
+    /// options are the ones that match the schema, to deserialize <typeparamref name="T"/> with.
+    /// </summary>
+    public static (JsonElement? Schema, JsonSerializerOptions? SerializerOptions) AsSchema<T>(
+        StreamObjectOutput output,
+        string? schema,
+        JsonSerializerOptions? serializerOptions
+    )
+    {
+        if (schema != null)
+        {
+            using var document = JsonDocument.Parse(schema);
+            return (document.RootElement.Clone(), serializerOptions);
+        }
+
+        if (output is not (StreamObjectOutput.Object or StreamObjectOutput.Array))
+        {
+            return (null, serializerOptions);
+        }
+
+        var type =
+            output == StreamObjectOutput.Array
+                ? JsonSchemas.ElementType(typeof(T), serializerOptions)
+                : typeof(T);
+        var derived = JsonSchemas.FromType(type, serializerOptions);
+        if (derived.ValueKind == JsonValueKind.True)
+        {
+            // The schema of any value, as an object for the array wrapper and the validator.
+            derived = JsonSerializer.SerializeToElement(new JsonObject());
+        }
+
+        return (derived, serializerOptions ?? JsonSchemas.TypeOptions);
+    }
+
     /// <summary>Maps to <c>getOutputStrategy</c>.</summary>
     public static ObjectOutputStrategy Create(
         StreamObjectOutput output,
