@@ -39,6 +39,17 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 Use `DeepSeekModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.DeepSeek` to look up a model's declared capabilities and provider options, grouped by endpoint. The `chat` endpoint always has an entry, and `responses` too when the model is served there. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
 
+<!-- model-capabilities:deepseek-language:start -->
+
+| Model                          | Text Generation | Object Generation | Image Input | Tool Usage | Tool Streaming |
+| ------------------------------ | --------------- | ----------------- | ----------- | ---------- | -------------- |
+| `deepseek-flash`               | ✅               | ✅                 | ❌           | ✅          | ✅              |
+| `deepseek-v4-flash`            | ✅               | ✅                 | ❌           | ✅          | ✅              |
+| `deepseek-v4-pro`              | ✅               | ✅                 | ❌           | ✅          | ✅              |
+| `deepseek-v4-flash-vision-exp` | ✅               | ✅                 | ✅           | ✅          | ✅              |
+
+<!-- model-capabilities:deepseek-language:end -->
+
 ```csharp
 using Vercel.AI.DeepSeek;
 

@@ -39,6 +39,15 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 Use `CerebrasModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Cerebras` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
 
+<!-- model-capabilities:cerebras-language:start -->
+
+| Model          | Image Input | Object Generation | Tool Usage | Tool Streaming | Reasoning |
+| -------------- | ----------- | ----------------- | ---------- | -------------- | --------- |
+| `gpt-oss-120b` | ❌           | ✅                 | ✅          | ✅              | ✅         |
+| `gemma-4-31b`  | ✅           | ✅                 | ✅          | ✅              | ✅         |
+
+<!-- model-capabilities:cerebras-language:end -->
+
 ```csharp
 using Vercel.AI.Cerebras;
 

@@ -58,9 +58,16 @@ internal static class Providers
         GoogleVertex.GoogleVertexDocs,
         AmazonBedrock.AmazonBedrockDocs,
         Azure.AzureDocs,
+        Perplexity.PerplexityDocs,
+        Cerebras.CerebrasDocs,
+        DeepSeek.DeepSeekDocs,
+        Cohere.CohereDocs,
+        Groq.GroqDocs,
         Openai.OpenaiDocs,
         Anthropic.AnthropicDocs,
         Google.GoogleDocs,
+        Mistral.MistralDocs,
+        Xai.XaiDocs,
     ];
 }
 
@@ -132,6 +139,21 @@ internal sealed record CapabilityColumn(
             Of<VideoCapabilities>("Seed", video => video.Seed),
         ];
 
+    /// <summary>The language feature columns that upstream providers share, from image input to tool streaming.</summary>
+    public static IReadOnlyList<CapabilityColumn> Language =>
+        [
+            Of<LanguageCapabilities>("Image Input", language => language.Inputs.Image),
+            Of<LanguageCapabilities>("Object Generation", language => language.ObjectGeneration),
+            Of<LanguageCapabilities>("Tool Usage", language => language.Tools.Usage),
+            Of<LanguageCapabilities>("Tool Streaming", language => language.Tools.Streaming),
+        ];
+
+    /// <summary>Upstream <c>formatCodeList</c>, as a column format.</summary>
+    public static string CodeList(object? value) =>
+        value is System.Collections.IEnumerable values and not string
+            ? string.Join(", ", values.Cast<object?>().Select(item => $"`{Text(item)}`"))
+            : throw new InvalidOperationException($"Invalid capability list: {value}");
+
     /// <summary>Upstream <c>v =&gt; v ?? 'Not declared'</c>, as a column format.</summary>
     public static string TextOrNotDeclared(object? value) =>
         value is null ? "Not declared" : Text(value);
@@ -149,12 +171,6 @@ internal sealed record CapabilityColumn(
         value is int number
             ? number.ToString("N0", CultureInfo.GetCultureInfo("en-US"))
             : TextOrNotDeclared(value);
-
-    /// <summary>Upstream <c>formatCodeList</c>, as a column format.</summary>
-    public static string CodeList(object? value) =>
-        value is IEnumerable<string> values
-            ? string.Join(", ", values.Select(item => $"`{item}`"))
-            : throw new InvalidOperationException($"Invalid capability list: {value}");
 
     /// <summary>Upstream <c>formatOptionalSupport</c>, as a column format.</summary>
     public static string OptionalSupport(object? value) =>

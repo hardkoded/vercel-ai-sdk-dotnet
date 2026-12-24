@@ -64,6 +64,22 @@ foreach (var entry in metadata!.RelevantSpans)
 }
 ```
 
+### Reranking model capabilities
+
+<!-- model-capabilities:cohere-reranking:start -->
+
+| Model                      | Text Documents | Object Documents                                                                 | Top N | Relevant Spans |
+| -------------------------- | -------------- | -------------------------------------------------------------------------------- | ----- | -------------- |
+| `rerank-v5.0-pro`          | ✅              | Conditional: Objects are converted to JSON strings with a compatibility warning. | ✅     | ✅              |
+| `rerank-v5.0-fast`         | ✅              | Conditional: Objects are converted to JSON strings with a compatibility warning. | ✅     | ✅              |
+| `rerank-v4.0-pro`          | ✅              | Conditional: Objects are converted to JSON strings with a compatibility warning. | ✅     | ❌              |
+| `rerank-v4.0-fast`         | ✅              | Conditional: Objects are converted to JSON strings with a compatibility warning. | ✅     | ❌              |
+| `rerank-v3.5`              | ✅              | Conditional: Objects are converted to JSON strings with a compatibility warning. | ✅     | ❌              |
+| `rerank-english-v3.0`      | ✅              | Conditional: Objects are converted to JSON strings with a compatibility warning. | ✅     | ❌              |
+| `rerank-multilingual-v3.0` | ✅              | Conditional: Objects are converted to JSON strings with a compatibility warning. | ✅     | ❌              |
+
+<!-- model-capabilities:cohere-reranking:end -->
+
 ## Chat options
 
 Pass the `cohere` provider options to a chat call. `CohereLanguageModelChatOptions` types `SafetyMode` (`CohereSafetyMode`), `CitationMode` (`CohereCitationMode`), `StrictTools`, `Logprobs` and `Priority`, and you assign it to `ProviderOptions` as it is. A parameter is only sent when its option is set.
@@ -150,6 +166,22 @@ var result = await model.DoEmbedAsync(
 ```
 
 Images have to be base64 data URIs in `image/jpeg`, `image/png`, `image/webp`, or `image/gif` format. Cohere rejects other URLs. Embed v3.0 models accept one image per call, without text, and require `inputType: "image"`. Embed v4.0 and newer models accept several images, and text and images in the same input. The port does not enforce these limits: a request that breaks them gets Cohere's error. `CohereEmbeddingCapabilities.ImageInput` and the `content` entry of the model's embedding provider options report this per model.
+
+### Embedding model capabilities
+
+<!-- model-capabilities:cohere-embedding:start -->
+
+| Model                           | Default Dimensions | Supported Dimensions            | Custom Dimensions | Image Input                                                                 |
+| ------------------------------- | ------------------ | ------------------------------- | ----------------- | --------------------------------------------------------------------------- |
+| `embed-v5.0-pro`                | 2048               | 256, 512, 768, 1024, 1536, 2048 | ✅                 | ✅                                                                           |
+| `embed-v5.0-fast`               | 2048               | 256, 512, 768, 1024, 1536, 2048 | ✅                 | ✅                                                                           |
+| `embed-v4.0`                    | 1536               | 256, 512, 1024, 1536            | ✅                 | ✅                                                                           |
+| `embed-english-v3.0`            | 1024               | 1024                            | ❌                 | Conditional: One image per call, without text, and with inputType: 'image'. |
+| `embed-multilingual-v3.0`       | 1024               | 1024                            | ❌                 | Conditional: One image per call, without text, and with inputType: 'image'. |
+| `embed-english-light-v3.0`      | 384                | 384                             | ❌                 | Conditional: One image per call, without text, and with inputType: 'image'. |
+| `embed-multilingual-light-v3.0` | 384                | 384                             | ❌                 | Conditional: One image per call, without text, and with inputType: 'image'. |
+
+<!-- model-capabilities:cohere-embedding:end -->
 
 ## Transcription
 
@@ -245,12 +277,18 @@ Transcribe 2 models always request the `verbose_json` response format, so `Durat
 
 Cohere does not report the language that a model detects. `Language` is `null` unless you request a language code from a Transcribe 2 model, which returns that code. `Segments` is always empty.
 
-| Model | Duration | Word timestamps | Language detection | Clean transcripts |
-| --- | --- | --- | --- | --- |
-| `cohere-transcribe-2.0` | yes | yes | yes | yes |
-| `cohere-transcribe-2.0-nano` | yes | yes | yes | yes |
-| `cohere-transcribe-03-2026` | no | no | no | no |
-| `cohere-transcribe-arabic-07-2026` | no | no | no | no |
+### Model capabilities
+
+<!-- model-capabilities:cohere-transcription:start -->
+
+| Model                              | Duration | Word Timestamps | Language Detection | Clean Transcripts |
+| ---------------------------------- | -------- | --------------- | ------------------ | ----------------- |
+| `cohere-transcribe-2.0`            | ✅        | ✅               | ✅                  | ✅                 |
+| `cohere-transcribe-2.0-nano`       | ✅        | ✅               | ✅                  | ✅                 |
+| `cohere-transcribe-03-2026`        | ❌        | ❌               | ❌                  | ❌                 |
+| `cohere-transcribe-arabic-07-2026` | ❌        | ❌               | ❌                  | ❌                 |
+
+<!-- model-capabilities:cohere-transcription:end -->
 
 `CohereTranscriptionCapabilities` (read from `CohereModelCapabilitiesLookup.Get(modelId).Endpoints["transcription"].Capabilities.Transcription` with a cast) adds `WordTimestamps`, `LanguageDetection`, and `CleanTranscripts` to the shared transcription capabilities.
 
@@ -265,6 +303,27 @@ See the [Providers](providers.md) guide for authentication and provider options.
 ## Model capabilities
 
 Use `CohereModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Cohere` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+<!-- model-capabilities:cohere-language:start -->
+
+| Model                         | Image Input | Object Generation | Tool Usage | Tool Streaming |
+| ----------------------------- | ----------- | ----------------- | ---------- | -------------- |
+| `command-a-plus-05-2026`      | ✅           | ✅                 | ✅          | ✅              |
+| `command-a-03-2025`           | ❌           | ✅                 | ✅          | ✅              |
+| `command-a-reasoning-08-2025` | ❌           | ✅                 | ✅          | ✅              |
+| `command-a-vision-07-2025`    | ✅           | ✅                 | ❌          | ❌              |
+| `command-a-translate-08-2025` | ❌           | ✅                 | ✅          | ✅              |
+| `command-r7b-12-2024`         | ❌           | ✅                 | ✅          | ✅              |
+| `command-r7b-arabic-02-2025`  | ❌           | ✅                 | ✅          | ✅              |
+| `command-r-plus-08-2024`      | ❌           | ✅                 | ✅          | ✅              |
+| `command-r-08-2024`           | ❌           | ✅                 | ✅          | ✅              |
+| `command-nightly`             | ❌           | ✅                 | ✅          | ✅              |
+| `north-mini-code-1.0`         | ❌           | ❌                 | ✅          | ✅              |
+| `north-small-translate-1.0`   | ❌           | ❌                 | ❌          | ❌              |
+| `c4ai-aya-expanse-32b`        | ❌           | ❌                 | ❌          | ❌              |
+| `c4ai-aya-vision-32b`         | ✅           | ❌                 | ❌          | ❌              |
+
+<!-- model-capabilities:cohere-language:end -->
 
 ```csharp
 using Vercel.AI.Cohere;

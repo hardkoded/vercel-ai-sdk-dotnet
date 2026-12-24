@@ -57,6 +57,21 @@ ProviderOptions = new XaiVideoModelOptions
 
 Use `XaiModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Xai` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
 
+<!-- model-capabilities:xai-language:start -->
+
+| Model                     | Image Input | Object Generation | Tool Usage | Tool Streaming | Reasoning |
+| ------------------------- | ----------- | ----------------- | ---------- | -------------- | --------- |
+| `grok-4.7`                | ✅           | ✅                 | ✅          | ✅              | ✅         |
+| `grok-4.6`                | ✅           | ✅                 | ✅          | ✅              | ✅         |
+| `grok-4.5`                | ✅           | ✅                 | ✅          | ✅              | ✅         |
+| `grok-4.20-reasoning`     | ✅           | ✅                 | ✅          | ✅              | ✅         |
+| `grok-4.20-non-reasoning` | ✅           | ✅                 | ✅          | ✅              | ❌         |
+| `grok-4-1`                | ❌           | ✅                 | ✅          | ✅              | ✅         |
+| `grok-4`                  | ✅           | ✅                 | ✅          | ✅              | ✅         |
+| `grok-3-mini`             | ✅           | ✅                 | ✅          | ✅              | ✅         |
+
+<!-- model-capabilities:xai-language:end -->
+
 ```csharp
 using Vercel.AI.Xai;
 
@@ -68,3 +83,39 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
 ```
 
 Language models report their endpoint as `responses`. The three video models (`grok-imagine-video`, `grok-imagine-video-1.5`, `grok-imagine-video-1.5-lite`) report an empty `VideoCapabilities`. Details xAI declares beyond the shared capability types are on derived types you read with a cast: `XaiLanguageCapabilities` (`Reasoning.PortableEfforts`), `XaiImageCapabilities` (`Resolutions`, `AspectRatios`), `XaiSpeechCapabilities` (`Language`, `Speed`, `OutputFormats`) and `XaiTranscriptionCapabilities` (`WordTimestamps`, `Diarization`, `Multichannel`).
+
+## Speech models
+
+<!-- model-capabilities:xai-speech:start -->
+
+| Model     | Language | Speed | Output Formats             |
+| --------- | -------- | ----- | -------------------------- |
+| `default` | ✅        | ✅     | mp3, wav, pcm, mulaw, alaw |
+
+<!-- model-capabilities:xai-speech:end -->
+
+## Transcription models
+
+<!-- model-capabilities:xai-transcription:start -->
+
+| Model                       | Request/Response | Streaming | Word Timestamps | Diarization | Multichannel |
+| --------------------------- | ---------------- | --------- | --------------- | ----------- | ------------ |
+| `default`                   | ✅                | ✅         | ✅               | ✅           | ✅            |
+| `grok-voice-transcribe-2.0` | ✅                | ✅         | ✅               | ✅           | ✅            |
+
+<!-- model-capabilities:xai-transcription:end -->
+
+Word timestamps, diarization results, and segments are only returned on the request/response path. Streaming transcription emits partial and final transcript text with utterance-level timing, but does not surface per-word timestamps, speaker labels, or segments.
+
+## Image models
+
+<!-- model-capabilities:xai-image:start -->
+
+| Model                    | Resolution         | Aspect Ratios                                                                                                              | Image Editing |
+| ------------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `grok-imagine-image-2.0` | `1k`, `1.5k`, `2k` | `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `2:1`, `1:2`, `19.5:9`, `9:19.5`, `20:9`, `9:20`, `21:9`, `5:2`, `auto` | ✅             |
+| `grok-imagine-image`     | `1k`, `2k`         | `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `2:1`, `1:2`, `19.5:9`, `9:19.5`, `20:9`, `9:20`, `21:9`, `5:2`, `auto` | ✅             |
+
+<!-- model-capabilities:xai-image:end -->
+
+`grok-imagine-image-2.0` is xAI's latest image model.
