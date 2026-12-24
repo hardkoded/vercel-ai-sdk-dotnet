@@ -51,3 +51,38 @@ if (model is not null)
     }
 }
 ```
+
+<!-- model-capabilities:huggingface-language:start -->
+
+| Model                                           | Image Input | Object Generation | Tool Usage | Tool Streaming |
+| ----------------------------------------------- | ----------- | ----------------- | ---------- | -------------- |
+| `meta-llama/Llama-3.1-8B-Instruct`              | ❌           | ✅                 | ✅          | ✅              |
+| `meta-llama/Llama-3.1-70B-Instruct`             | ❌           | ✅                 | ✅          | ✅              |
+| `meta-llama/Llama-3.3-70B-Instruct`             | ❌           | ✅                 | ✅          | ✅              |
+| `meta-llama/Llama-4-Maverick-17B-128E-Instruct` | ❌           | ✅                 | ✅          | ✅              |
+| `deepseek-ai/DeepSeek-V3.1`                     | ❌           | ✅                 | ✅          | ✅              |
+| `deepseek-ai/DeepSeek-V3-0324`                  | ❌           | ✅                 | ✅          | ✅              |
+| `deepseek-ai/DeepSeek-R1`                       | ❌           | ✅                 | ✅          | ✅              |
+| `deepseek-ai/DeepSeek-R1-Distill-Llama-70B`     | ❌           | ✅                 | ✅          | ✅              |
+| `Qwen/Qwen3-32B`                                | ❌           | ✅                 | ✅          | ✅              |
+| `Qwen/Qwen3-Coder-480B-A35B-Instruct`           | ❌           | ✅                 | ✅          | ✅              |
+| `Qwen/Qwen2.5-VL-7B-Instruct`                   | ✅           | ✅                 | ✅          | ✅              |
+| `google/gemma-3-27b-it`                         | ❌           | ✅                 | ✅          | ✅              |
+| `moonshotai/Kimi-K2-Instruct`                   | ❌           | ✅                 | ✅          | ✅              |
+
+<!-- model-capabilities:huggingface-language:end -->
+
+## Provider Option Reference
+
+The following option definitions are generated from the provider catalog.
+
+<!-- model-capabilities:huggingface-provider-options:start -->
+
+| Operation | Option             | Description      |
+| --------- | ------------------ | ---------------- |
+| language  | `metadata`         | metadata         |
+| language  | `instructions`     | instructions     |
+| language  | `strictJsonSchema` | strictJsonSchema |
+| language  | `reasoningEffort`  | reasoningEffort  |
+
+<!-- model-capabilities:huggingface-provider-options:end -->
