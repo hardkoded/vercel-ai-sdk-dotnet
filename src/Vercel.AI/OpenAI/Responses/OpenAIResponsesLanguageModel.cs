@@ -5311,12 +5311,12 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             return null;
         }
 
-        JsonNode? inputNode;
-        JsonNode? outputNode;
+        JsonElement callInput;
+        JsonElement output;
         try
         {
-            inputNode = JsonNode.Parse(call.ArgumentsJson);
-            outputNode = JsonNode.Parse(result.Output.OutputJson);
+            callInput = SecureJson.ParseDecodable(call.ArgumentsJson);
+            output = SecureJson.ParseDecodable(result.Output.OutputJson);
         }
         catch (JsonException)
         {
@@ -5324,45 +5324,52 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         if (
-            inputNode is not JsonObject callInput
-            || !IsString(callInput["containerId"])
-            || (callInput["code"] is { } code && !IsString(code))
-            || outputNode is not JsonObject output
-            || !output.TryGetPropertyValue("outputs", out var outputsNode)
+            callInput.ValueKind != JsonValueKind.Object
+            || !callInput.TryGetProperty("containerId", out var containerId)
+            || containerId.ValueKind != JsonValueKind.String
+            || output.ValueKind != JsonValueKind.Object
+            || !output.TryGetProperty("outputs", out var outputsElement)
         )
         {
             return null;
         }
 
-        JsonArray? outputs = null;
-        if (outputsNode != null)
+        string? code = null;
+        if (
+            callInput.TryGetProperty("code", out var codeElement)
+            && codeElement.ValueKind != JsonValueKind.Null
+        )
         {
-            if (outputsNode is not JsonArray array)
+            if (codeElement.ValueKind != JsonValueKind.String)
+            {
+                return null;
+            }
+
+            code = codeElement.GetString();
+        }
+
+        JsonArray? outputs = null;
+        if (outputsElement.ValueKind != JsonValueKind.Null)
+        {
+            if (outputsElement.ValueKind != JsonValueKind.Array)
             {
                 return null;
             }
 
             outputs = new JsonArray();
-            foreach (var entry in array)
+            foreach (var entry in outputsElement.EnumerateArray())
             {
-                var type = entry is JsonObject typed ? typed["type"] : null;
+                var type = OpenAIJson.String(entry, "type");
                 var field =
-                    !IsString(type) ? null
-                    : type!.GetValue<string>() == "logs" ? "logs"
-                    : type.GetValue<string>() == "image" ? "url"
+                    type == "logs" ? "logs"
+                    : type == "image" ? "url"
                     : null;
-                if (field == null || !IsString(entry![field]))
+                if (field == null || OpenAIJson.String(entry, field) is not { } text)
                 {
                     return null;
                 }
 
-                outputs.Add(
-                    new JsonObject
-                    {
-                        ["type"] = type!.DeepClone(),
-                        [field] = entry[field]!.DeepClone(),
-                    }
-                );
+                outputs.Add(new JsonObject { ["type"] = type, [field] = text });
             }
         }
 
@@ -5371,13 +5378,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             ["type"] = "code_interpreter_call",
             ["id"] = id,
             ["status"] = "completed",
-            ["code"] = callInput["code"]?.DeepClone(),
-            ["container_id"] = callInput["containerId"]!.DeepClone(),
+            ["code"] = code,
+            ["container_id"] = containerId.GetString(),
             ["outputs"] = outputs,
         };
-
-        static bool IsString(JsonNode? node) =>
-            node is JsonValue value && value.TryGetValue<string>(out _);
     }
 
     private static bool HasImageWebSearch(JsonObject tool) =>
