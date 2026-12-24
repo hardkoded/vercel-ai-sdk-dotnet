@@ -63,6 +63,32 @@ The shared `LanguageCapabilities` section does not carry everything Anthropic de
 var language = model?.Endpoints["messages"].Capabilities.Language as AnthropicLanguageCapabilities;
 ```
 
+<!-- model-capabilities:anthropic-language:start -->
+
+| Model               | Image Input | Object Generation | Tool Usage | Computer Use                                                          | Web Search | Tool Search | Compaction |
+| ------------------- | ----------- | ----------------- | ---------- | --------------------------------------------------------------------- | ---------- | ----------- | ---------- |
+| `claude-opus-5-6`   | ✅           | ✅                 | ✅          | Conditional: Requires computer_toolset_20260801.                      | ✅          | ✅           | ✅          |
+| `claude-opus-5-5`   | ✅           | ✅                 | ✅          | Conditional: Requires computer_toolset_20260801.                      | ✅          | ✅           | ✅          |
+| `claude-opus-5`     | ✅           | ✅                 | ✅          | Conditional: Requires computer_20251124 or computer_toolset_20260801. | ✅          | ✅           | ✅          |
+| `claude-sonnet-5-6` | ✅           | ✅                 | ✅          | Conditional: Requires computer_toolset_20260801.                      | ✅          | ✅           | ✅          |
+| `claude-sonnet-5-5` | ✅           | ✅                 | ✅          | Conditional: Requires computer_toolset_20260801.                      | ✅          | ✅           | ✅          |
+| `claude-sonnet-5`   | ✅           | ✅                 | ✅          | Conditional: Requires computer_20251124 or computer_toolset_20260801. | ✅          | ✅           | ✅          |
+| `claude-haiku-5-5`  | ✅           | ✅                 | ✅          | Conditional: Requires computer_toolset_20260801.                      | ✅          | ✅           | ✅          |
+| `claude-fable-5-2`  | ✅           | ✅                 | ✅          | Conditional: Requires computer_toolset_20260801.                      | ✅          | ✅           | ✅          |
+| `claude-fable-5-1`  | ✅           | ✅                 | ✅          | Conditional: Requires computer_20251124 or computer_toolset_20260801. | ✅          | ✅           | ✅          |
+| `claude-fable-5`    | ✅           | ✅                 | ✅          | Conditional: Requires computer_20251124 or computer_toolset_20260801. | ✅          | ✅           | ✅          |
+| `claude-opus-4-8`   | ✅           | ✅                 | ✅          | Conditional: Requires computer_20251124 or computer_toolset_20260801. | ✅          | ✅           | ✅          |
+| `claude-opus-4-7`   | ✅           | ✅                 | ✅          | Conditional: Requires computer_20251124.                              | ✅          | ✅           | ✅          |
+| `claude-opus-4-6`   | ✅           | ✅                 | ✅          | Conditional: Requires computer_20251124.                              | ✅          | ✅           | ✅          |
+| `claude-sonnet-4-6` | ✅           | ✅                 | ✅          | Conditional: Requires computer_20251124.                              | ✅          | ✅           | ✅          |
+| `claude-opus-4-5`   | ✅           | ✅                 | ✅          | Conditional: Requires computer_20250124 or computer_20251124.         | ✅          | ✅           | ❌          |
+| `claude-haiku-4-5`  | ✅           | ✅                 | ✅          | Conditional: Requires computer_20250124.                              | ✅          | ✅           | ❌          |
+| `claude-sonnet-4-5` | ✅           | ✅                 | ✅          | Conditional: Requires computer_20250124.                              | ✅          | ✅           | ❌          |
+
+<!-- model-capabilities:anthropic-language:end -->
+
+The table above lists popular models. See the [Anthropic docs](https://docs.anthropic.com/en/docs/about-claude/models) for a full list of available models. You can also pass any available provider model ID as a string.
+
 For Claude Platform on AWS, use `AnthropicAwsModelCapabilitiesLookup.Get(modelId)`. It looks up the same Anthropic catalog and returns the same endpoints with the provider `anthropic-aws`.
 
 ```csharp

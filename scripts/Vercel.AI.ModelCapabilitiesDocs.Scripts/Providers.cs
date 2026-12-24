@@ -58,6 +58,9 @@ internal static class Providers
         GoogleVertex.GoogleVertexDocs,
         AmazonBedrock.AmazonBedrockDocs,
         Azure.AzureDocs,
+        Openai.OpenaiDocs,
+        Anthropic.AnthropicDocs,
+        Google.GoogleDocs,
     ];
 }
 
@@ -146,6 +149,16 @@ internal sealed record CapabilityColumn(
         value is int number
             ? number.ToString("N0", CultureInfo.GetCultureInfo("en-US"))
             : TextOrNotDeclared(value);
+
+    /// <summary>Upstream <c>formatCodeList</c>, as a column format.</summary>
+    public static string CodeList(object? value) =>
+        value is IEnumerable<string> values
+            ? string.Join(", ", values.Select(item => $"`{item}`"))
+            : throw new InvalidOperationException($"Invalid capability list: {value}");
+
+    /// <summary>Upstream <c>formatOptionalSupport</c>, as a column format.</summary>
+    public static string OptionalSupport(object? value) =>
+        RenderTables.FormatSupport(value ?? ModelCapability.Unknown);
 
     /// <summary>A column that reads a member of a capability section of type <typeparamref name="T"/>.</summary>
     public static CapabilityColumn Of<T>(

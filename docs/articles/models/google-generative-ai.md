@@ -57,29 +57,34 @@ var language = model?.Endpoints["generateContent"].Capabilities.Language as Goog
 
 The request builder reads the same catalog for ids it lists. It falls back to Gemini family and version rules for any other id (prefixed ids, Vertex AI paths, and new Gemini models), so new models keep working before they are listed.
 
-| Model | Image input | Object generation | Tool usage | Tool streaming | Google Search | URL context |
-| --- | --- | --- | --- | --- | --- | --- |
-| `gemini-nano-banana-3` | ✅ | ❌ | ❌ | ❌ | ✅ | ❌ |
-| `gemini-nano-banana-2.1` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| `gemini-4-argon` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-4-carbon` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-4-hydrogen` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-4-neon` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.8-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.7-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.6-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.5-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.5-flash-lite` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.1-pro-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.1-flash-image-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| `gemini-3.1-flash-lite-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3-pro-image-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| `gemini-3-flash-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-2.5-pro` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-2.5-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-2.5-flash-lite` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+<!-- model-capabilities:google-language:start -->
 
-A ❔ cell is not declared. A ⚠️ cell is conditional; read the condition from the lookup result.
+| Model                            | Image Input | Object Generation | Tool Usage | Tool Streaming | Google Search | URL Context |
+| -------------------------------- | ----------- | ----------------- | ---------- | -------------- | ------------- | ----------- |
+| `gemini-nano-banana-3`           | ✅           | ❌                 | ❌          | ❌              | ✅             | ❌           |
+| `gemini-nano-banana-2.1`         | ✅           | ✅                 | ✅          | ✅              | ✅             | ❌           |
+| `gemini-4-argon`                 | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-4-carbon`                | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-4-hydrogen`              | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-helium`                  | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-4-neon`                  | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-3.8-flash`               | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-3.7-flash`               | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-3.6-flash`               | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-3.5-flash`               | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-3.5-flash-lite`          | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-3.1-pro-preview`         | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-3.1-flash-image-preview` | ✅           | ✅                 | ✅          | ✅              | ✅             | ❌           |
+| `gemini-3.1-flash-lite-preview`  | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-3-pro-image-preview`     | ✅           | ✅                 | ✅          | ✅              | ✅             | ❌           |
+| `gemini-3-flash-preview`         | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-2.5-pro`                 | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-2.5-flash`               | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+| `gemini-2.5-flash-lite`          | ✅           | ✅                 | ✅          | ✅              | ✅             | ✅           |
+
+<!-- model-capabilities:google-language:end -->
+
+The table above lists popular models. See the [Google Generative AI docs](https://ai.google.dev/gemini-api/docs/models/) for a full list of available models. You can also pass any available provider model ID as a string.
 
 ## Vertex AI model capabilities
 

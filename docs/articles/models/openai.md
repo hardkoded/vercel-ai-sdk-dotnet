@@ -138,6 +138,182 @@ The catalog keeps discontinued model ids for compatibility: GPT-4.1 nano, GPT-5 
 
 `gpt-image-2` accepts the standard size presets and custom dimensions. `gpt-transcribe` reports the audio duration. `gpt-4o-mini-tts` supports speech `instructions`; `tts-1` and `tts-1-hd` do not.
 
+### Language models
+
+<!-- model-capabilities:openai-language:start -->
+
+| Model                 | Image Input | Audio Input                      | Video Input                      | Object Generation | Tool Usage |
+| --------------------- | ----------- | -------------------------------- | -------------------------------- | ----------------- | ---------- |
+| `gpt-6.3-astra`       | ✅           | Conditional: Responses API only. | Conditional: Responses API only. | ✅                 | ✅          |
+| `gpt-6.2-astra`       | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-6.2-sol`         | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-6-astra`         | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-6.1-sol`         | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-6.1-terra`       | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-6-luna`          | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-6-sol`           | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.6`             | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.6-luna`        | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.6-sol`         | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.6-terra`       | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.5`             | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.4-pro`         | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.4`             | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.4-mini`        | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.4-nano`        | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.3-chat-latest` | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.2-pro`         | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.2-chat-latest` | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.2`             | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.1-codex-mini`  | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.1-codex`       | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.1-chat-latest` | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5.1`             | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5-pro`           | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5`               | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5-mini`          | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5-nano`          | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5-codex`         | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-5-chat-latest`   | ✅           | ❌                                | ❌                                | ❌                 | ❌          |
+| `gpt-4.1`             | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-4.1-mini`        | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-4.1-nano`        | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-4o`              | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+| `gpt-4o-mini`         | ✅           | ❌                                | ❌                                | ✅                 | ✅          |
+
+<!-- model-capabilities:openai-language:end -->
+
+The table above lists popular models. See the [OpenAI docs](https://platform.openai.com/docs/models) for a full list of available models. You can also pass any available provider model ID as a string.
+
+### Request capabilities
+
+Reasoning and sampling support depend on the selected model and request options. Conditional cells describe when a parameter is supported. Every reasoning model lists the reasoning efforts it accepts. "Not declared" means the model does not reason.
+
+<!-- model-capabilities:openai-language-request:start -->
+
+| Model                 | Reasoning | Reasoning Efforts                               | Temperature                                      | Top P                                            |
+| --------------------- | --------- | ----------------------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| `gpt-6.3-astra`       | ✅         | `low`, `medium`, `high`, `xhigh`, `max`         | ❌                                                | ❌                                                |
+| `gpt-6.2-astra`       | ✅         | `low`, `medium`, `high`, `xhigh`, `max`         | ❌                                                | ❌                                                |
+| `gpt-6.2-sol`         | ✅         | `low`, `medium`, `high`, `xhigh`, `max`         | ❌                                                | ❌                                                |
+| `gpt-6-astra`         | ✅         | `low`, `medium`, `high`, `xhigh`, `max`         | ❌                                                | ❌                                                |
+| `gpt-6.1-sol`         | ✅         | `low`, `medium`, `high`, `xhigh`, `max`         | ❌                                                | ❌                                                |
+| `gpt-6.1-terra`       | ✅         | `none`, `low`, `medium`, `high`, `xhigh`, `max` | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-6-luna`          | ✅         | `none`, `low`, `medium`, `high`, `xhigh`, `max` | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-6-sol`           | ✅         | `none`, `low`, `medium`, `high`, `xhigh`, `max` | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5.6`             | ✅         | `none`, `low`, `medium`, `high`, `xhigh`, `max` | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5.6-luna`        | ✅         | `none`, `low`, `medium`, `high`, `xhigh`, `max` | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5.6-sol`         | ✅         | `none`, `low`, `medium`, `high`, `xhigh`, `max` | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5.6-terra`       | ✅         | `none`, `low`, `medium`, `high`, `xhigh`, `max` | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5.5`             | ✅         | `none`, `low`, `medium`, `high`, `xhigh`        | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5.4-pro`         | ✅         | `medium`, `high`, `xhigh`                       | ❌                                                | ❌                                                |
+| `gpt-5.4`             | ✅         | `none`, `low`, `medium`, `high`, `xhigh`        | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5.4-mini`        | ✅         | `none`, `low`, `medium`, `high`, `xhigh`        | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5.4-nano`        | ✅         | `none`, `low`, `medium`, `high`, `xhigh`        | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5.3-chat-latest` | ✅         | `medium`                                        | ❌                                                | ❌                                                |
+| `gpt-5.2-pro`         | ✅         | `medium`, `high`, `xhigh`                       | ❌                                                | ❌                                                |
+| `gpt-5.2-chat-latest` | ✅         | `medium`                                        | ❌                                                | ❌                                                |
+| `gpt-5.2`             | ✅         | `none`, `low`, `medium`, `high`, `xhigh`        | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5.1-codex-mini`  | ✅         | `none`, `low`, `medium`, `high`                 | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5.1-codex`       | ✅         | `none`, `low`, `medium`, `high`                 | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5.1-chat-latest` | ✅         | `medium`                                        | ❌                                                | ❌                                                |
+| `gpt-5.1`             | ✅         | `none`, `low`, `medium`, `high`                 | Conditional: Only when reasoning effort is none. | Conditional: Only when reasoning effort is none. |
+| `gpt-5-pro`           | ✅         | `high`                                          | ❌                                                | ❌                                                |
+| `gpt-5`               | ✅         | `minimal`, `low`, `medium`, `high`              | ❌                                                | ❌                                                |
+| `gpt-5-mini`          | ✅         | `minimal`, `low`, `medium`, `high`              | ❌                                                | ❌                                                |
+| `gpt-5-nano`          | ✅         | `minimal`, `low`, `medium`, `high`              | ❌                                                | ❌                                                |
+| `gpt-5-codex`         | ✅         | `low`, `medium`, `high`                         | ❌                                                | ❌                                                |
+| `gpt-5-chat-latest`   | ❌         | Not declared                                    | ✅                                                | ✅                                                |
+| `gpt-4.1`             | ❌         | Not declared                                    | ✅                                                | ✅                                                |
+| `gpt-4.1-mini`        | ❌         | Not declared                                    | ✅                                                | ✅                                                |
+| `gpt-4.1-nano`        | ❌         | Not declared                                    | ✅                                                | ✅                                                |
+| `gpt-4o`              | ❌         | Not declared                                    | ✅                                                | ✅                                                |
+| `gpt-4o-mini`         | ❌         | Not declared                                    | ✅                                                | ✅                                                |
+
+<!-- model-capabilities:openai-language-request:end -->
+
+### Realtime models
+
+<!-- model-capabilities:openai-realtime:start -->
+
+| Model          | Conversation | Transports        |
+| -------------- | ------------ | ----------------- |
+| `gpt-live-1`   | continuous   | websocket, webrtc |
+| `gpt-live-1.1` | continuous   | websocket, webrtc |
+| `gpt-live-1.2` | continuous   | websocket, webrtc |
+| `gpt-realtime` | turn-based   | websocket         |
+
+<!-- model-capabilities:openai-realtime:end -->
+
+### Embedding models
+
+<!-- model-capabilities:openai-embedding:start -->
+
+| Model                    | Default Dimensions | Custom Dimensions |
+| ------------------------ | ------------------ | ----------------- |
+| `text-embedding-3-large` | 3072               | ✅                 |
+| `text-embedding-3-small` | 1536               | ✅                 |
+| `text-embedding-ada-002` | 1536               | ❌                 |
+
+<!-- model-capabilities:openai-embedding:end -->
+
+### Image models
+
+<!-- model-capabilities:openai-image:start -->
+
+| Model                    | Generation Formats        | Complexity | Sizes                                  |
+| ------------------------ | ------------------------- | ---------- | -------------------------------------- |
+| `gpt-image-2.6-flare`    | png, jpeg, webp, gif, svg | ✅          | Standard presets and custom dimensions |
+| `gpt-image-2.6-sunburst` | png, jpeg, webp, gif, svg | ✅          | Standard presets and custom dimensions |
+| `gpt-image-2.5-flare`    | png, jpeg, webp           | ❌          | Standard presets and custom dimensions |
+| `gpt-image-2.5-sunburst` | png, jpeg, webp           | ❌          | Standard presets and custom dimensions |
+| `gpt-image-2`            | png, jpeg, webp           | ❌          | Standard presets and custom dimensions |
+| `gpt-image-1.5`          | png, jpeg, webp           | ❌          | 1024x1024, 1536x1024, 1024x1536        |
+| `gpt-image-1-mini`       | png, jpeg, webp           | ❌          | 1024x1024, 1536x1024, 1024x1536        |
+| `gpt-image-1`            | png, jpeg, webp           | ❌          | 1024x1024, 1536x1024, 1024x1536        |
+| `dall-e-3`               | png                       | ❌          | 1024x1024, 1792x1024, 1024x1792        |
+| `dall-e-2`               | png                       | ❌          | 256x256, 512x512, 1024x1024            |
+
+<!-- model-capabilities:openai-image:end -->
+
+### Transcription models
+
+<!-- model-capabilities:openai-transcription:start -->
+
+| Model                       | Transcription | Streaming | Duration | Segments | Language |
+| --------------------------- | ------------- | --------- | -------- | -------- | -------- |
+| `whisper-1`                 | ✅             | ✅         | ✅        | ✅        | ✅        |
+| `gpt-4o-mini-transcribe`    | ✅             | ✅         | ❌        | ❌        | ❌        |
+| `gpt-4o-transcribe`         | ✅             | ✅         | ❌        | ❌        | ❌        |
+| `gpt-4o-transcribe-diarize` | ✅             | ❌         | ✅        | ✅        | ❌        |
+| `gpt-transcribe`            | ✅             | ✅         | ✅        | ❌        | ✅        |
+| `gpt-live-transcribe`       | ❌             | ✅         | ❌        | ❌        | ❌        |
+| `gpt-realtime-whisper`      | ❌             | ✅         | ❌        | ❌        | ❌        |
+
+<!-- model-capabilities:openai-transcription:end -->
+
+### Speech translation models
+
+<!-- model-capabilities:openai-speech-translation:start -->
+
+| Model                    | Translated Audio | Translated Text | Source Transcript |
+| ------------------------ | ---------------- | --------------- | ----------------- |
+| `gpt-realtime-translate` | ✅                | ✅               | ✅                 |
+
+<!-- model-capabilities:openai-speech-translation:end -->
+
+### Speech models
+
+<!-- model-capabilities:openai-speech:start -->
+
+| Model             | Instructions |
+| ----------------- | ------------ |
+| `tts-1`           | ❌            |
+| `tts-1-hd`        | ❌            |
+| `gpt-4o-mini-tts` | ✅            |
+
+<!-- model-capabilities:openai-speech:end -->
+
 ## Typed image options
 
 `OpenAIImageModelOptions` builds the `openai` image options with validation (`Quality`, `Background`, `OutputFormat`, `Svg`, `Complexity`, `OutputCompression`, `User`, `SafetyIdentifier`). `OpenAIImageModelGenerationOptions` adds `Style`, `FrameCount`, `FrameDurationMs` and `Moderation`, and `OpenAIImageModelEditOptions` adds `InputFidelity`, `Markup` and `Moderation`. Pass `options.ToProviderOptions()` as the request provider options. It throws `InvalidArgumentException` for a value OpenAI does not accept.
