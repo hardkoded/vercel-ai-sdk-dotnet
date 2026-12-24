@@ -190,6 +190,10 @@ internal static class OpenAIResponsesToolArgs
           "filters":{"type":"object","properties":{
              "allowedDomains":{"type":"array","items":{"type":"string"}},
              "blockedDomains":{"type":"array","items":{"type":"string"}}}},
+          "imageSettings":{"type":"object","properties":{
+             "caption":{"type":"boolean"},
+             "maxResults":{"type":"integer","minimum":1}}},
+          "searchContentTypes":{"type":"array","items":{"enum":["text","image"]},"minItems":1},
           "searchContextSize":{"enum":["low","medium","high"]},
           "userLocation":{}}}
         """

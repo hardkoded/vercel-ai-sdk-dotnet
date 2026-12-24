@@ -1046,11 +1046,24 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                     }
                     else
                     {
-                        searchResult.Output = OpenAIJson.Element(
-                            MapWebSearchOutput(
-                                entry.TryGetProperty("action", out var action) ? action : default
-                            )
+                        var searchOutput = MapWebSearchOutput(
+                            entry.TryGetProperty("action", out var action) ? action : default
                         );
+                        if (
+                            OpenAIResponsesOutput.MapWebSearchResults(
+                                OpenAIResponsesApi.ReadWebSearchResults(
+                                    entry.TryGetProperty("results", out var searchResults)
+                                        ? searchResults
+                                        : null
+                                )
+                            ) is
+                            { } mappedResults
+                        )
+                        {
+                            searchOutput["results"] = mappedResults;
+                        }
+
+                        searchResult.Output = OpenAIJson.Element(searchOutput);
                     }
 
                     content.Add(searchResult);

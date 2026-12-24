@@ -135,4 +135,55 @@ public sealed class WebSearchTests
                 + ",{\"type\":\"web_search\",\"external_web_access\":false,\"search_context_size\":\"medium\"}]"
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/openai/src/responses/openai-responses-prepare-tools.test.ts::prepareResponsesTools > web search::should prepare web_search tool with searchContentTypes and imageSettings",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "a4646a769b08918b3e7c2da695894482584dc1a1"
+    )]
+    public void Should_prepare_web_search_tool_with_searchContentTypes_and_imageSettings()
+    {
+        var result = Prepare(
+            null,
+            ProviderTool(
+                "openai.web_search",
+                "web_search",
+                "{\"searchContentTypes\":[\"image\"],\"imageSettings\":{\"maxResults\":5,\"caption\":false}}"
+            )
+        );
+
+        Assert.Null(result.ToolChoice);
+        AssertTools(
+            result,
+            "[{\"type\":\"web_search\",\"image_settings\":{\"caption\":false,\"max_results\":5},\"search_content_types\":[\"image\"]}]"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/openai/src/responses/openai-responses-prepare-tools.test.ts::prepareResponsesTools > web search::should reject invalid web_search imageSettings and empty searchContentTypes",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "a4646a769b08918b3e7c2da695894482584dc1a1"
+    )]
+    public void Should_reject_invalid_web_search_imageSettings_and_empty_searchContentTypes()
+    {
+        Assert.ThrowsAny<Exception>(() =>
+            Prepare(
+                null,
+                ProviderTool("openai.web_search", "web_search", "{\"searchContentTypes\":[]}")
+            )
+        );
+
+        Assert.ThrowsAny<Exception>(() =>
+            Prepare(
+                null,
+                ProviderTool(
+                    "openai.web_search",
+                    "web_search",
+                    "{\"imageSettings\":{\"maxResults\":0}}"
+                )
+            )
+        );
+    }
 }

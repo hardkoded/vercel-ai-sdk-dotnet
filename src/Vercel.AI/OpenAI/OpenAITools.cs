@@ -61,11 +61,31 @@ public sealed class OpenAIWebSearchToolOptions
     /// <summary>Domains the search must not use.</summary>
     public IReadOnlyList<string>? BlockedDomains { get; set; }
 
+    /// <summary>Image-specific settings applied when searching for image results.</summary>
+    public OpenAIWebSearchImageSettings? ImageSettings { get; set; }
+
+    /// <summary>
+    /// Content types to include in web search results: <c>text</c>, <c>image</c>, or both. With <c>image</c>, the request
+    /// includes <c>web_search_call.results</c> and the tool output has them in <c>results</c>.
+    /// Add <c>text</c> alongside <c>image</c> for supporting text results.
+    /// </summary>
+    public IReadOnlyList<string>? SearchContentTypes { get; set; }
+
     /// <summary>Search context size: <c>low</c>, <c>medium</c>, or <c>high</c>.</summary>
     public string? SearchContextSize { get; set; }
 
     /// <summary>Approximate user location.</summary>
     public OpenAIApproximateLocation? UserLocation { get; set; }
+}
+
+/// <summary>Image settings of <see cref="OpenAIWebSearchToolOptions"/>. Maps to the upstream <c>imageSettings</c> arg.</summary>
+public sealed class OpenAIWebSearchImageSettings
+{
+    /// <summary>Whether to include short captions or descriptions for image results when available.</summary>
+    public bool? Caption { get; set; }
+
+    /// <summary>Maximum number of image results to return (must be at least 1).</summary>
+    public int? MaxResults { get; set; }
 }
 
 /// <summary>An approximate user location for the OpenAI web search tools.</summary>
@@ -427,6 +447,23 @@ public static class OpenAITools
                 args["filters"] = filters;
             }
 
+            if (options.ImageSettings is { } imageSettings)
+            {
+                var settings = new JsonObject();
+                if (imageSettings.Caption is { } caption)
+                {
+                    settings["caption"] = caption;
+                }
+
+                if (imageSettings.MaxResults is { } maxResults)
+                {
+                    settings["maxResults"] = maxResults;
+                }
+
+                args["imageSettings"] = settings;
+            }
+
+            SetList(args, "searchContentTypes", options.SearchContentTypes);
             Set(args, "searchContextSize", options.SearchContextSize);
             if (options.UserLocation is { } location)
             {

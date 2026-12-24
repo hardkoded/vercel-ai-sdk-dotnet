@@ -572,20 +572,24 @@ internal static class OpenAIResponsesOutput
     /// </summary>
     public static (bool IsError, string Result) MapWebSearchResult(
         string status,
-        OpenAIResponsesApi.WebSearchAction? action
+        OpenAIResponsesApi.WebSearchAction? action,
+        IReadOnlyList<OpenAIResponsesApi.WebSearchResult>? results
     ) =>
         status == "completed"
-            ? (false, WebSearchResult(action))
+            ? (false, WebSearchResult(action, results))
             : (true, new JsonObject { ["status"] = status }.ToJsonString());
 
     /// <summary>The result a <c>web_search_call</c> reports.</summary>
-    public static string WebSearchResult(OpenAIResponsesApi.WebSearchAction? action)
+    public static string WebSearchResult(
+        OpenAIResponsesApi.WebSearchAction? action,
+        IReadOnlyList<OpenAIResponsesApi.WebSearchResult>? results
+    )
     {
         var result = new JsonObject();
         switch (action)
         {
             case null:
-                return "{}";
+                break;
             case OpenAIResponsesApi.WebSearchSearch searchAction:
                 var search = new JsonObject { ["type"] = "search" };
                 if (searchAction.Query is { } query)
@@ -639,7 +643,69 @@ internal static class OpenAIResponsesOutput
                 break;
         }
 
+        if (MapWebSearchResults(results) is { } mappedResults)
+        {
+            result["results"] = mappedResults;
+        }
+
         return result.ToJsonString();
+    }
+
+    /// <summary>The <c>results</c> of a web search tool output, or null when the call has none.</summary>
+    public static JsonArray? MapWebSearchResults(
+        IReadOnlyList<OpenAIResponsesApi.WebSearchResult>? results
+    )
+    {
+        if (results == null)
+        {
+            return null;
+        }
+
+        var array = new JsonArray();
+        foreach (var item in results)
+        {
+            var mapped = new JsonObject();
+            switch (item)
+            {
+                case OpenAIResponsesApi.WebSearchImageResult image:
+                    mapped["type"] = "imageResult";
+                    mapped["imageUrl"] = image.ImageUrl;
+                    mapped["sourceWebsiteUrl"] = image.SourceWebsiteUrl;
+                    AddIfPresent(mapped, "thumbnailUrl", image.ThumbnailUrl);
+                    AddIfPresent(mapped, "caption", image.Caption);
+                    AddIfPresent(mapped, "imageWidth", image.ImageWidth);
+                    AddIfPresent(mapped, "imageHeight", image.ImageHeight);
+                    AddIfPresent(mapped, "thumbnailWidth", image.ThumbnailWidth);
+                    AddIfPresent(mapped, "thumbnailHeight", image.ThumbnailHeight);
+                    break;
+                case OpenAIResponsesApi.WebSearchTextResult text:
+                    mapped["type"] = "textResult";
+                    AddIfPresent(mapped, "url", text.Url);
+                    AddIfPresent(mapped, "title", text.Title);
+                    AddIfPresent(mapped, "snippet", text.Snippet);
+                    break;
+            }
+
+            array.Add((JsonNode)mapped);
+        }
+
+        return array;
+    }
+
+    private static void AddIfPresent(JsonObject target, string name, string? value)
+    {
+        if (value != null)
+        {
+            target[name] = value;
+        }
+    }
+
+    private static void AddIfPresent(JsonObject target, string name, double? value)
+    {
+        if (value is { } number)
+        {
+            target[name] = number;
+        }
     }
 
     /// <summary>The input a <c>tool_search_call</c> reports: its arguments and call id.</summary>

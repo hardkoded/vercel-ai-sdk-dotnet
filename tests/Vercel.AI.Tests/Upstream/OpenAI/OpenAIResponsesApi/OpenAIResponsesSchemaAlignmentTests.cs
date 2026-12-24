@@ -120,6 +120,32 @@ public sealed class OpenAIResponsesSchemaAlignmentTests
                 )
         );
 
+    private static void Verdict_Aligns_web_search_call_results() =>
+        AssertAligned(
+            [
+                """[{"type":"image_result","image_url":"u","source_website_url":"s","thumbnail_url":null,"image_width":1},{"type":"text_result","url":"u","title":null}]""",
+                "null",
+            ],
+            [
+                """[{"type":"image_result","image_url":"u"}]""",
+                """[{"type":"text_result","url":1}]""",
+                """[{"type":"other"}]""",
+            ],
+            results =>
+                Item(
+                    "done",
+                    "{\"type\":\"web_search_call\",\"id\":\"w\",\"status\":\"completed\",\"results\":"
+                        + results
+                        + "}"
+                ),
+            results =>
+                Output(
+                    "{\"type\":\"web_search_call\",\"id\":\"w\",\"status\":\"completed\",\"results\":"
+                        + results
+                        + "}"
+                )
+        );
+
     private static void Verdict_Aligns_code_interpreter_outputs() =>
         AssertAligned(
             ["""[{"type":"logs","logs":"l"},{"type":"image","url":"u"}]""", "null"],
@@ -304,6 +330,21 @@ public sealed class OpenAIResponsesSchemaAlignmentTests
             PropertyType<A.WebSearchCall>("Action")
         );
         Verdict_Aligns_web_search_call_actions();
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "aligns web_search_call results",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "a4646a769b08918b3e7c2da695894482584dc1a1"
+    )]
+    public void Aligns_web_search_call_results()
+    {
+        AssertEqualTypes(
+            PropertyType<A.DoneWebSearchCall>("Results"),
+            PropertyType<A.WebSearchCall>("Results")
+        );
+        Verdict_Aligns_web_search_call_results();
     }
 
     [Fact]
