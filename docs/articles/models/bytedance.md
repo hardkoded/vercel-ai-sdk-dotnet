@@ -43,6 +43,16 @@ Pass these under `providerOptions.bytedance` of a video call.
 
 Reference inputs in `InputReferences` route by media type: `video/*` becomes a reference video, `audio/*` a reference audio, and anything else a reference image. Seedance 2.0 accepts up to 3 reference videos and 3 reference audio clips of up to 15 seconds each. Seedance 2.5 and 2.6 accept up to 10 of each, with a total length of up to 30 seconds.
 
+## Video provider metadata
+
+A completed video status includes `ProviderMetadata` under `bytedance`:
+
+- `taskId` is the ID of the ModelArk generation task.
+- `usage` is the token usage that the API reports (`completion_tokens`).
+- `lastFrameUrl` is the URL of the last frame of the video, when `returnLastFrame` is enabled and the API returns it.
+- `resolution` (string, for example `720p`), `ratio` (string) and `duration` (number of seconds) describe the rendered video, when the API reports them. The resolution can differ from the requested one: when no resolution is sent, or `null` is passed through `providerOptions`, the model renders at its default.
+- `resolvedInputs` describes the request that was actually sent, which can differ from what you passed: `FrameImages` drop reference inputs, `InputReferences` replace `referenceImages` and `referenceVideos`, and a raw `content` provider option replaces the generated content. `videoCount` is the number of video inputs (`video_url` entries) sent. `resolvedInputs` is omitted for an operation started by an earlier version.
+
 ## Model capabilities
 
 Use `ByteDanceModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.ByteDance` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.

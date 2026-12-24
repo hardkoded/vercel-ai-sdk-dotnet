@@ -21,12 +21,15 @@ public sealed class ProviderMetadataTests
     private const string Prefix =
         "packages/bytedance/src/bytedance-video-model.test.ts::ByteDanceVideoModel > providerMetadata::";
 
+    // The operation lacks `resolvedInputs`, as one started by an earlier version does.
     [Fact]
     [UpstreamTest(
-        Prefix + "should include task ID, usage, and last frame URL in completed status",
-        Coverage = UpstreamCoverage.Covered
+        Prefix
+            + "should include task ID, usage, last frame URL and rendered output in completed status",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5dbc429291dd537321cdbc562dbae7b6126890f4"
     )]
-    public async Task Should_include_task_ID__usage__and_last_frame_URL_in_completed_status()
+    public async Task Should_include_task_ID__usage__last_frame_URL_and_rendered_output_in_completed_status()
     {
         var result = await VideoModel(VideoHandler())
             .DoStatusAsync(Status(), CancellationToken.None)
@@ -34,7 +37,7 @@ public sealed class ProviderMetadataTests
         Assert.Equal("completed", result.Status);
         JsonAssert.Equal(
             result.ProviderMetadata!.Value,
-            "{\"bytedance\":{\"taskId\":\"test-task-id-123\",\"usage\":{\"completion_tokens\":100},\"lastFrameUrl\":\"https://bytedance.cdn/files/video-output-last-frame.png\"}}"
+            "{\"bytedance\":{\"taskId\":\"test-task-id-123\",\"usage\":{\"completion_tokens\":100},\"lastFrameUrl\":\"https://bytedance.cdn/files/video-output-last-frame.png\",\"resolution\":\"720p\",\"ratio\":\"16:9\",\"duration\":5}}"
         );
     }
 }

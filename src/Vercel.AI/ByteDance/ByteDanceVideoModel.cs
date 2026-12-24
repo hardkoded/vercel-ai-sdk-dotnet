@@ -13,7 +13,7 @@ namespace Vercel.AI.ByteDance;
 
 /// <summary>
 /// ByteDance Seedance video model. <see cref="DoStartAsync"/> creates a task and <see cref="DoStatusAsync"/> reads it.
-/// The operation is a JSON object with the <c>taskId</c>.
+/// The operation is a JSON object with the <c>taskId</c> and the <c>resolvedInputs</c> that were sent.
 /// </summary>
 public sealed class ByteDanceVideoModel : IVideoModel
 {
@@ -92,6 +92,10 @@ public sealed class ByteDanceVideoModel : IVideoModel
         "id",
         "model",
         "status",
+        "output_format",
+        "resolution",
+        "ratio",
+        "duration",
         "content",
         "usage",
         "error",
@@ -181,7 +185,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
         call = call ?? throw new ArgumentNullException(nameof(call));
         var timestamp = _clock();
         var warnings = new List<OperationWarning>();
-        var body = Build(call, warnings);
+        var (body, resolvedInputs) = Build(call, warnings);
         if (call.WebhookUrl != null)
         {
             body["callback_url"] = call.WebhookUrl;
@@ -207,7 +211,13 @@ public sealed class ByteDanceVideoModel : IVideoModel
             throw new AiSdkException("No task ID returned from API");
         }
 
-        var operation = OperationJson.Parse(new JsonObject { ["taskId"] = taskId }.ToJsonString());
+        var operation = OperationJson.Parse(
+            new JsonObject
+            {
+                ["taskId"] = taskId,
+                ["resolvedInputs"] = resolvedInputs,
+            }.ToJsonString()
+        );
         return new VideoStartResult(operation, warnings, response: Response(response, timestamp));
     }
 
@@ -219,9 +229,10 @@ public sealed class ByteDanceVideoModel : IVideoModel
     {
         call = call ?? throw new ArgumentNullException(nameof(call));
         var timestamp = _clock();
-        var taskId = call.Operation is JsonElement { ValueKind: JsonValueKind.Object } operation
-            ? String(operation, "taskId")
-            : null;
+        var operation = call.Operation is JsonElement { ValueKind: JsonValueKind.Object } value
+            ? value
+            : default;
+        var taskId = String(operation, "taskId");
         if (taskId == null)
         {
             throw new InvalidArgumentException(
@@ -280,6 +291,33 @@ public sealed class ByteDanceVideoModel : IVideoModel
                 metadata["lastFrameUrl"] = lastFrameUrl;
             }
 
+            // Absent on operations started by versions that did not record it.
+            if (
+                operation.TryGetProperty("resolvedInputs", out var resolvedInputs)
+                && resolvedInputs.ValueKind != JsonValueKind.Null
+            )
+            {
+                metadata["resolvedInputs"] = JsonNode.Parse(resolvedInputs.GetRawText());
+            }
+
+            if (String(root, "resolution") is { } resolution)
+            {
+                metadata["resolution"] = resolution;
+            }
+
+            if (String(root, "ratio") is { } ratio)
+            {
+                metadata["ratio"] = ratio;
+            }
+
+            if (
+                root.TryGetProperty("duration", out var duration)
+                && duration.ValueKind == JsonValueKind.Number
+            )
+            {
+                metadata["duration"] = JsonNode.Parse(duration.GetRawText());
+            }
+
             return new VideoStatusResult(
                 "completed",
                 new[]
@@ -327,7 +365,10 @@ public sealed class ByteDanceVideoModel : IVideoModel
         );
     }
 
-    private JsonObject Build(VideoModelCall call, List<OperationWarning> warnings)
+    private (JsonObject Body, JsonObject ResolvedInputs) Build(
+        VideoModelCall call,
+        List<OperationWarning> warnings
+    )
     {
         var options =
             call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
@@ -469,7 +510,18 @@ public sealed class ByteDanceVideoModel : IVideoModel
             }
         }
 
-        return body;
+        // Counted from the final body: frame images drop references, inputReferences replace the
+        // legacy reference options, and a raw `content` provider option replaces the built content.
+        var videoCount = body["content"] is JsonArray entries
+            ? entries.Count(entry =>
+                entry is JsonObject part
+                && part["type"] is JsonValue type
+                && type.TryGetValue(out string? name)
+                && name == "video_url"
+            )
+            : 0;
+
+        return (body, new JsonObject { ["videoCount"] = videoCount });
     }
 
     // Frames replace every reference. Input references replace the provider reference lists.
