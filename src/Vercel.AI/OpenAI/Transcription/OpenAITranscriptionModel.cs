@@ -662,17 +662,17 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             }
         }
 
-        if (keywords is { } hints)
+        if (entry.Capabilities.StreamingKeywords.IsSupported && keywords is { } hints)
         {
             transcription["keywords"] = JsonNode.Parse(hints.GetRawText());
         }
 
-        if (prompt != null)
+        if (entry.Capabilities.StreamingPrompt.IsSupported && prompt != null)
         {
             transcription["prompt"] = prompt;
         }
 
-        if (delay != null)
+        if (entry.Capabilities.StreamingDelay?.IsSupported == true && delay != null)
         {
             transcription["delay"] = delay;
         }
@@ -787,16 +787,13 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
 
         var warnings = new List<OperationWarning>();
 
-        var supportsKeywords = entry.Capabilities.StreamingKeywords.IsSupported;
-        var supportsPrompt = entry.Capabilities.StreamingPrompt.IsSupported;
-        var supportsDelay = entry.Capabilities.StreamingDelay?.IsSupported == true;
         foreach (
             var (option, supported) in new[]
             {
                 ("include", false),
                 ("languages", false),
-                ("keywords", supportsKeywords),
-                ("prompt", supportsPrompt),
+                ("keywords", entry.Capabilities.StreamingKeywords.IsSupported),
+                ("prompt", entry.Capabilities.StreamingPrompt.IsSupported),
                 ("temperature", false),
                 ("timestampGranularities", false),
             }
@@ -817,9 +814,10 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             }
         }
 
+        // gpt-transcribe transcribes each committed turn, so it has no delay setting.
         var streaming = OpenAIJson.Child(openai, "streaming");
         var delay = OpenAIJson.String(streaming, "delay");
-        if (!supportsDelay && delay != null)
+        if (entry.Capabilities.StreamingDelay?.IsSupported != true && delay != null)
         {
             warnings.Add(
                 OperationWarning.Unsupported(
@@ -840,9 +838,9 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             entry,
             call.InputAudioFormat,
             language,
-            supportsKeywords ? OpenAIJson.Child(openai, "keywords") : null,
-            supportsPrompt ? OpenAIJson.String(openai, "prompt") : null,
-            supportsDelay ? delay : null,
+            OpenAIJson.Child(openai, "keywords"),
+            OpenAIJson.String(openai, "prompt"),
+            delay,
             OpenAIJson.Child(streaming, "include")
         );
         var connection = GetOpenAIRealtimeConnection(headers);
