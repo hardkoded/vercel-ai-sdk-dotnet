@@ -5978,11 +5978,11 @@ public class StreamTextResult
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
-        await foreach (var (chunk, isNewStep, _) in ReadPartialOutputs(cancellationToken))
+        await foreach (var (chunk, _, _) in ReadPartialOutputs(cancellationToken))
         {
-            if (!isNewStep)
+            if (chunk?.PartialOutput is { } partial)
             {
-                yield return chunk!.Value.PartialOutput!.Value;
+                yield return partial;
             }
         }
     }
@@ -6066,6 +6066,7 @@ public class StreamTextResult
     }
 
     // The partial output after each text delta of the first text block of a step that changes it. A step start is reported with isNewStep.
+    // A reset step is passed on for the element transform.
     // The partial outputs of a structured output are on the text deltas. Text output has none, so the text so far is the partial output.
     private async IAsyncEnumerable<(
         EnrichedStreamPart? Chunk,
@@ -6091,6 +6092,13 @@ public class StreamTextResult
             if (startsRetry && part is not TextDeltaPart)
             {
                 yield return (null, false, true);
+                continue;
+            }
+
+            // The element transform restarts its counter on a reset step. The chunk has no partial output.
+            if (part is ResetStepPart)
+            {
+                yield return (new EnrichedStreamPart(part), false, false);
                 continue;
             }
 

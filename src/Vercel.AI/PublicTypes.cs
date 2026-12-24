@@ -1291,7 +1291,17 @@ public abstract class OutputSpec
         {
             var publishedElements = 0;
             return chunk =>
-                PublishNewElements(chunk, publishedElements, count => publishedElements = count);
+            {
+                // A reset step drops what the step streamed, so the retry is published from its first element.
+                if (chunk.Part is ResetStepPart)
+                {
+                    publishedElements = 0;
+                }
+
+                return PublishNewElements(chunk, publishedElements, count =>
+                    publishedElements = count
+                );
+            };
         }
 
         private IEnumerable<JsonElement> PublishNewElements(
@@ -3772,16 +3782,16 @@ public sealed class FinishPart : TextStreamPart
     public StoppedBy? StoppedBy { get; }
 }
 
-/// <summary>A text delta with the partial output that it produces, as the element transform reads it. Maps to <c>EnrichedStreamPart</c>.</summary>
+/// <summary>A stream part with the partial output that it produces, as the element transform reads it. Maps to <c>EnrichedStreamPart</c>.</summary>
 public readonly struct EnrichedStreamPart
 {
-    private readonly TextDeltaPart? _part;
+    private readonly TextStreamPart? _part;
     private readonly JsonElement? _partialOutput;
 
-    internal EnrichedStreamPart(TextDeltaPart part)
+    internal EnrichedStreamPart(TextStreamPart part, JsonElement? partialOutput = null)
     {
         _part = part;
-        _partialOutput = null;
+        _partialOutput = partialOutput;
     }
 
     /// <summary>Creates a chunk that carries <paramref name="partialOutput"/>.</summary>
@@ -3791,8 +3801,11 @@ public readonly struct EnrichedStreamPart
         _partialOutput = partialOutput;
     }
 
-    internal Util.ArrayOutputSnapshot? ArraySnapshot => _part?.ArraySnapshot;
+    // Maps to part. Null for a chunk that was created from a partial output alone.
+    internal TextStreamPart? Part => _part;
+
+    internal Util.ArrayOutputSnapshot? ArraySnapshot => (_part as TextDeltaPart)?.ArraySnapshot;
 
     /// <summary>The partial output of the chunk, if any. Maps to <c>partialOutput</c>.</summary>
-    public JsonElement? PartialOutput => _partialOutput ?? _part?.PartialOutput;
+    public JsonElement? PartialOutput => _partialOutput ?? (_part as TextDeltaPart)?.PartialOutput;
 }

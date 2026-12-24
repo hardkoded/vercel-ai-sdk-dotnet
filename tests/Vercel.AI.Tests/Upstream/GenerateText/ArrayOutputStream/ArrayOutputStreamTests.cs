@@ -140,6 +140,35 @@ public sealed class ArrayOutputStreamTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "publishes every recovered element after reset-step",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "f1338f12d1d36be4ecd327d45a2d565614471991"
+    )]
+    public void Publishes_every_recovered_element_after_reset_step()
+    {
+        EnrichedStreamPart[] stream =
+        [
+            new(
+                new TextDeltaPart("1", "{\"elements\":[1,2,3"),
+                JsonSerializer.SerializeToElement(new[] { 1, 2 })
+            ),
+            new(new ResetStepPart()),
+            new(
+                new TextDeltaPart("2", "{\"elements\":[4,5]}"),
+                JsonSerializer.SerializeToElement(new[] { 4, 5 })
+            ),
+        ];
+
+        var transform = OutputSpec.Array(NumberSchema).CreateElementStreamTransform()!;
+
+        Assert.Equal(
+            new[] { "1", "2", "4", "5" },
+            stream.SelectMany(chunk => transform(chunk)).Select(element => element.GetRawText())
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "isolates concurrent streams that reuse an Output.array specification",
         Coverage = UpstreamCoverage.Covered
     )]
