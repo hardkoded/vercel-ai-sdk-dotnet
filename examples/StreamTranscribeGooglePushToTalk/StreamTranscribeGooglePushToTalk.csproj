@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Transcribes push-to-talk audio as one turn with Gemini live transcription.</Description>
+    </PropertyGroup>
+</Project>
