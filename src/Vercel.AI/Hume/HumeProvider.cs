@@ -366,7 +366,7 @@ public sealed class HumeProvider : OpenAICompatibleProvider
             }
 
             var warnings = new List<HumeWarning>();
-            var format = request.OutputFormat ?? "mp3";
+            var format = string.IsNullOrEmpty(request.OutputFormat) ? "mp3" : request.OutputFormat;
             if (
                 !string.Equals(format, "mp3", StringComparison.Ordinal)
                 && !string.Equals(format, "pcm", StringComparison.Ordinal)
@@ -396,9 +396,7 @@ public sealed class HumeProvider : OpenAICompatibleProvider
                 );
             }
 
-            var voice = string.IsNullOrEmpty(request.Voice)
-                ? HumeSpeechRequest.DefaultVoiceId
-                : request.Voice;
+            var voice = request.Voice ?? HumeSpeechRequest.DefaultVoiceId;
             var utterance = new JsonObject
             {
                 ["text"] = request.Text,
@@ -450,7 +448,7 @@ public sealed class HumeProvider : OpenAICompatibleProvider
                 .ConfigureAwait(false);
             var mediaType = "audio/" + format;
             if (
-                response.ResponseHeaders.TryGetValue("Content-Type", out var contentType)
+                response.ResponseHeaders.TryGetValue("content-type", out var contentType)
                 && contentType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)
             )
             {

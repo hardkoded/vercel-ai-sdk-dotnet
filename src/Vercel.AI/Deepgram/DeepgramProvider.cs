@@ -728,7 +728,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 .ConfigureAwait(false);
             var mediaType = "audio/mpeg";
             if (
-                response.ResponseHeaders.TryGetValue("Content-Type", out var contentType)
+                response.ResponseHeaders.TryGetValue("content-type", out var contentType)
                 && contentType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)
             )
             {
