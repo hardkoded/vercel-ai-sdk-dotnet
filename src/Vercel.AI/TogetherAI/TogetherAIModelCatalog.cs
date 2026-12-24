@@ -154,18 +154,10 @@ internal static class TogetherAIModelCatalog
             "Single-image editing with adjustable steps and guidance",
     };
 
-    private static readonly HashSet<string> NoFileInputModels = new(StringComparer.Ordinal)
-    {
-        "stabilityai/stable-diffusion-xl-base-1.0",
-        "black-forest-labs/FLUX.1-dev",
-        "black-forest-labs/FLUX.1-dev-lora",
-        "black-forest-labs/FLUX.1-schnell",
-        "black-forest-labs/FLUX.1.1-pro",
-        "black-forest-labs/FLUX.1-pro",
-        "black-forest-labs/FLUX.1-schnell-Free",
-        "black-forest-labs/FLUX.2-dev",
-        "google/gemini-3-pro-image",
-    };
+    private static readonly HashSet<string> NoFileInputModels = new(
+        ImageModelIds.Except(FileInputModels),
+        StringComparer.Ordinal
+    );
 
     /// <summary>Returns the entry of an image model. Maps to <c>getTogetherAIImageModelEntry</c>.</summary>
     internal static ModelEntry<TogetherAIRequestConfig> GetTogetherAIImageModelEntry(string modelId)

@@ -39,7 +39,7 @@ When the upstream commit in `COMPATIBILITY.md` moves, update that file and the p
 
 ## Generated model tables
 
-The Vertex AI capability tables in `docs/articles/models/google-generative-ai.md` and `src/Vercel.AI/Google/GoogleVertexModelIds.cs` are generated from the model catalog. After you change the catalog, run `dotnet run --project scripts/Vercel.AI.ModelCapabilitiesDocs.Scripts` from the repo root and commit the result. CI runs it with `-- --check` and fails on stale files. To generate the tables of another provider, register it in `Providers.cs`, as upstream does in `tools/model-capabilities-docs/providers.mjs`.
+The model capability and provider option tables in `docs/articles/models/`, between `<!-- model-capabilities:<id>:start -->` markers, and `src/Vercel.AI/Google/GoogleVertexModelIds.cs` are generated from the model catalogs. Do not edit them by hand. After you change the catalog, run `dotnet run --project scripts/Vercel.AI.ModelCapabilitiesDocs.Scripts` from the repo root and commit the result. CI runs it with `-- --check` and fails on stale files. To generate the tables of a new provider, register it in `Providers.cs`, as upstream does in `tools/model-capabilities-docs/providers.mjs`.
 
 ## Porting an upstream commit
 
