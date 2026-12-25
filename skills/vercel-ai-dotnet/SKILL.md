@@ -88,7 +88,7 @@ Verify AI Gateway batch and video completion webhooks with `GatewayWebhook.Verif
 
 Each package exposes `CreateXxx()` / `AddXxx()` and reads the same environment variable as the JavaScript provider. Gateway uses `AI_GATEWAY_API_KEY` and `https://ai-gateway.vercel.sh/v4/ai`. OpenAI-compatible providers share `Vercel.AI.OpenAICompatible`.
 
-Stream live audio with `StreamTranscription.Start(new StreamTranscriptionRequest { ... })`. `StreamTranscribe` and `StreamTranscribeRequest` are its `[Obsolete]` aliases; do not use them in new code.
+Stream live audio with `StreamTranscription.Start(new StreamTranscriptionRequest { ... })`.
 
 OpenAI transcription (`OpenAIProvider.TranscriptionModel(id)`, cast to `ITranscriptionCaller`) streams `gpt-transcribe`, `gpt-live-transcribe` and `gpt-realtime-whisper` over the Realtime WebSocket with `StreamTranscription`; set `OpenAIOptions.WebSocket` for a custom socket. `providerOptions.openai` takes `include`, `languages` and `keywords` for REST calls; streaming also sends `keywords` (`gpt-live-transcribe`, `gpt-transcribe`) and `prompt` (not `gpt-realtime-whisper`). See `docs/articles/providers.md`.
 

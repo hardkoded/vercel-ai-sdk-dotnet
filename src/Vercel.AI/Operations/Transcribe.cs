@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
 
@@ -750,7 +749,7 @@ public sealed class TranscribeRequest : OperationRequest
 }
 
 /// <summary>Options for <see cref="StreamTranscription.Start"/>.</summary>
-public class StreamTranscriptionRequest : OperationRequest
+public sealed class StreamTranscriptionRequest : OperationRequest
 {
     /// <summary>Model instance. Takes precedence over <see cref="ModelId"/>.</summary>
     public ITranscriptionCaller? Model { get; set; }
@@ -775,7 +774,7 @@ public class StreamTranscriptionRequest : OperationRequest
 }
 
 /// <summary>Streaming transcription result.</summary>
-public class StreamTranscriptionResult
+public sealed class StreamTranscriptionResult
 {
     private readonly PendingPromise<string> _text = new PendingPromise<string>();
     private readonly PendingPromise<IReadOnlyList<TranscriptSegment>> _segments =
@@ -1575,15 +1574,6 @@ public static class StreamTranscription
         CancellationToken cancellationToken = default
     )
     {
-        var (model, token) = Prepare(request, cancellationToken);
-        return new StreamTranscriptionResult(model, request, token);
-    }
-
-    internal static (ITranscriptionCaller Model, CancellationToken Token) Prepare(
-        StreamTranscriptionRequest request,
-        CancellationToken cancellationToken
-    )
-    {
         if (request == null)
         {
             throw new ArgumentNullException(nameof(request));
@@ -1614,7 +1604,7 @@ public static class StreamTranscription
         var token = request.CancellationToken.CanBeCanceled
             ? request.CancellationToken
             : cancellationToken;
-        return (model, token);
+        return new StreamTranscriptionResult(model, request, token);
     }
 
     private sealed class MissingTranscriptionCaller : ITranscriptionCaller
@@ -1657,47 +1647,4 @@ public static class StreamTranscription
             return Task.FromResult<TranscriptionStreamStart?>(null);
         }
     }
-}
-
-/// <summary>Deprecated alias of <see cref="StreamTranscription"/>. Maps to <c>experimental_streamTranscribe</c>.</summary>
-[Obsolete("Use StreamTranscription instead.")]
-public static class StreamTranscribe
-{
-    /// <summary>Logs a deprecation warning, then starts a transcription stream the way <see cref="StreamTranscription"/> does.</summary>
-    public static StreamTranscribeResult Start(
-        StreamTranscribeRequest request,
-        CancellationToken cancellationToken = default
-    )
-    {
-        LogWarnings.Log(
-            new LogWarningsOptions(
-                new ModelWarning[]
-                {
-                    new DeprecatedWarning(
-                        "experimental_streamTranscribe",
-                        "Use streamTranscription instead."
-                    ),
-                }
-            )
-        );
-
-        var (model, token) = StreamTranscription.Prepare(request, cancellationToken);
-        return new StreamTranscribeResult(model, request, token);
-    }
-}
-
-/// <summary>Deprecated alias of <see cref="StreamTranscriptionRequest"/>.</summary>
-[Obsolete("Use StreamTranscriptionRequest instead.")]
-public sealed class StreamTranscribeRequest : StreamTranscriptionRequest { }
-
-/// <summary>Deprecated alias of <see cref="StreamTranscriptionResult"/>.</summary>
-[Obsolete("Use StreamTranscriptionResult instead.")]
-public sealed class StreamTranscribeResult : StreamTranscriptionResult
-{
-    internal StreamTranscribeResult(
-        ITranscriptionCaller model,
-        StreamTranscriptionRequest request,
-        CancellationToken cancellationToken
-    )
-        : base(model, request, cancellationToken) { }
 }

@@ -1,6 +1,7 @@
 # Porting an upstream change
 
 - Port every test that the upstream commit adds or changes. Keep its name, steps, and assertions.
+- The port is v0, so it can break its public API. When upstream renames an export and keeps the old name as a deprecated alias, port only the new name. Do not add an `[Obsolete]` alias.
 - Before you report a port as ready, run `python3 build/check-commit-ports.py <upstream-sha> --pr <n>`. It must show no MISSING or AMBIGUOUS test. Every test it lists as ACKNOWLEDGED must be named under "Not ported" in the PR body. A changed test that already had a link needs a manual look.
 - A test that needs a real model or a testbed page is still a test to port. Port the page too. Run it as a real-model test (`[Category("RealModel")]`).
 - When the port adds or changes public API or user-visible behavior, update `docs/articles/` in the same PR. Mirror what upstream's `docs/**/*.mdx` say about that member, in the port's C# names. The published site is Astro Starlight in `docs-site/`. It copies those articles and generates the API reference. Do not add DocFX output.

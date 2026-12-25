@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Operations](/api/Vercel.AI.Operations/)
 
 
 ```csharp
-public class StreamTranscriptionResult
+public sealed class StreamTranscriptionResult
 ```
 
 
@@ -23,9 +23,7 @@ Streaming transcription result.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [StreamTranscribeResult](/api/Vercel.AI.Operations/StreamTranscribeResult/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L778)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L777)
 
 ## Properties
 
@@ -44,7 +42,7 @@ Duration. Accessing it claims the stream.
 
 **Value:** [Task&lt;double?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L859)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L858)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_FullStream_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_FullStream"></a>
@@ -61,7 +59,7 @@ Single-consumer part stream.
 
 **Value:** `OperationFullStream&lt;ModelStreamPart&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L899)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L898)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_Language_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_Language"></a>
@@ -78,7 +76,7 @@ Language. Accessing it claims the stream.
 
 **Value:** [Task&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L849)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L848)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_ProviderMetadata"></a>
@@ -95,7 +93,7 @@ Provider metadata. Accessing it claims the stream.
 
 **Value:** [Task&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L889)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L888)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_Responses_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_Responses"></a>
@@ -112,7 +110,7 @@ Responses. Accessing it claims the stream.
 
 **Value:** [Task&lt;IReadOnlyList&lt;ProviderResponse&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L879)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L878)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_Segments_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_Segments"></a>
@@ -129,7 +127,7 @@ Segments. Accessing it claims the stream.
 
 **Value:** [Task&lt;IReadOnlyList&lt;TranscriptSegment&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L839)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L838)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_Text_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_Text"></a>
@@ -146,7 +144,7 @@ Final transcript. Accessing it claims the stream.
 
 **Value:** [Task&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L829)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L828)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_Warnings_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionResult_Warnings"></a>
@@ -163,4 +161,4 @@ Warnings. Accessing it claims the stream.
 
 **Value:** [Task&lt;IReadOnlyList&lt;OperationWarning&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L869)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L868)
