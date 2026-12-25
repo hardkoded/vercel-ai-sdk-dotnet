@@ -202,7 +202,10 @@ public sealed class ProviderHttp
                 );
             }
 
-            return new ProviderTextResponse(body ?? string.Empty, CopyHeaders(response));
+            return new ProviderTextResponse(body ?? string.Empty, CopyHeaders(response))
+            {
+                StatusCode = (int)response.StatusCode,
+            };
         }
         finally
         {
@@ -1018,6 +1021,9 @@ public sealed class ProviderTextResponse
 
     /// <summary>Response headers.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
+
+    /// <summary>HTTP status code of the response.</summary>
+    internal int StatusCode { get; init; } = 200;
 }
 
 /// <summary>An open SSE response: the data payloads, the response headers, and the response to release.</summary>

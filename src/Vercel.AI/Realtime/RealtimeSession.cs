@@ -1552,12 +1552,11 @@ public abstract class AbstractRealtimeSession : IDisposable
         JsonElement payload;
         try
         {
-            using var document = JsonDocument.Parse(
+            payload = SecureJson.Parse(
                 await response.Content.ReadAsStringAsync().ConfigureAwait(false)
             );
-            payload = document.RootElement.Clone();
         }
-        catch (JsonException)
+        catch (Exception error) when (error is JsonException or InvalidOperationException)
         {
             throw new InvalidOperationException("Invalid realtime setup response");
         }

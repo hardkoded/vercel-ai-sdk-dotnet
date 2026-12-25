@@ -102,39 +102,28 @@ public sealed class XaiRealtimeModel
         }
 
         var headers = await _config.Headers(cancellationToken).ConfigureAwait(false);
+        var endpoint = ApiKeys.Combine(_config.BaseUrl, "/realtime/client_secrets");
         var response = await ProviderExchange
             .SendAsync(
                 _config.HttpClient ?? DefaultHttpClient.Value,
                 HttpMethod.Post,
-                ApiKeys.Combine(_config.BaseUrl, "/realtime/client_secrets"),
+                endpoint,
                 ProviderExchange.Json(body.ToJsonString()),
                 headers,
                 cancellationToken,
                 XaiError.FailedResponseHandler
             )
             .ConfigureAwait(false);
-        using (
-            var document = JsonDocument.Parse(
-                string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
-            )
-        )
-        {
-            var token =
-                document.RootElement.TryGetProperty("value", out var value)
-                && value.ValueKind == JsonValueKind.String
-                    ? value.GetStringValue() ?? string.Empty
-                    : string.Empty;
-            long? expires = null;
-            if (
-                document.RootElement.TryGetProperty("expires_at", out var expiresValue)
-                && expiresValue.ValueKind == JsonValueKind.Number
-            )
-            {
-                expires = expiresValue.GetInt64();
-            }
-
-            return new XaiClientSecret(token, ClientSecretWebSocketUrl(), expires);
-        }
+        var (token, expires) = ResponseHandlers.ParseJsonResponse(
+            response.Body,
+            response.StatusCode,
+            endpoint.AbsoluteUri,
+            response.Headers,
+            ParseClientSecretResponse,
+            body,
+            holdsSecret: true
+        );
+        return new XaiClientSecret(token, ClientSecretWebSocketUrl(), expires);
     }
 
     /// <summary>
@@ -271,6 +260,35 @@ public sealed class XaiRealtimeModel
         }
 
         return new RealtimeModelV4ServerConnection(url, defined);
+    }
+
+    // Maps to xaiClientSecretResponseSchema.
+    private static (string Token, long? ExpiresAt) ParseClientSecretResponse(JsonElement response)
+    {
+        if (
+            response.ValueKind != JsonValueKind.Object
+            || !response.TryGetProperty("value", out var value)
+            || value.ValueKind != JsonValueKind.String
+        )
+        {
+            throw new InvalidDataException("The response has no client secret value.");
+        }
+
+        long? expiresAt = null;
+        if (
+            response.TryGetProperty("expires_at", out var expires)
+            && expires.ValueKind != JsonValueKind.Null
+        )
+        {
+            if (expires.ValueKind != JsonValueKind.Number)
+            {
+                throw new InvalidDataException("expires_at is not a number.");
+            }
+
+            expiresAt = expires.TryGetInt64(out var seconds) ? seconds : (long)expires.GetDouble();
+        }
+
+        return (value.GetStringValue()!, expiresAt);
     }
 
     // xAI selects the voice model from the `model` query parameter on the

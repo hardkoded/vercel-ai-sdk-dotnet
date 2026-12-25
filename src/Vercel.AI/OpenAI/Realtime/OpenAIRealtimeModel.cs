@@ -177,27 +177,25 @@ public sealed class OpenAIRealtimeModel
         }
 
         var headers = await _config.Headers(cancellationToken).ConfigureAwait(false);
+        var endpoint = ApiKeys.Combine(_config.BaseUrl, "realtime/client_secrets");
         var response = await _http
             .SendJsonStringAsync(
                 HttpMethod.Post,
-                ApiKeys.Combine(_config.BaseUrl, "realtime/client_secrets"),
+                endpoint,
                 body.ToJsonString(),
                 headers,
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
-        var token = document.RootElement.TryGetProperty("value", out var value)
-            ? value.GetStringValue() ?? string.Empty
-            : string.Empty;
-        long? expires = null;
-        if (
-            document.RootElement.TryGetProperty("expires_at", out var expiresElement)
-            && expiresElement.TryGetInt64(out var seconds)
-        )
-        {
-            expires = seconds;
-        }
+        var (token, expires) = ResponseHandlers.ParseJsonResponse(
+            response.Body,
+            response.StatusCode,
+            endpoint.AbsoluteUri,
+            response.Headers,
+            ParseClientSecretResponse,
+            body,
+            holdsSecret: true
+        );
 
         var host = new Uri(_config.BaseUrl).Authority;
         var url = "wss://" + host + "/v1/realtime?model=" + Uri.EscapeDataString(ModelId);
@@ -342,6 +340,35 @@ public sealed class OpenAIRealtimeModel
         return RemoveUndefinedEntries(
             await provider.CreateOpenAIHeadersAsync(null, cancellationToken).ConfigureAwait(false)
         );
+    }
+
+    // Maps to openaiClientSecretResponseSchema.
+    private static (string Token, long? ExpiresAt) ParseClientSecretResponse(JsonElement response)
+    {
+        if (
+            response.ValueKind != JsonValueKind.Object
+            || !response.TryGetProperty("value", out var value)
+            || value.ValueKind != JsonValueKind.String
+        )
+        {
+            throw new InvalidDataException("The response has no client secret value.");
+        }
+
+        long? expiresAt = null;
+        if (
+            response.TryGetProperty("expires_at", out var expires)
+            && expires.ValueKind != JsonValueKind.Null
+        )
+        {
+            if (expires.ValueKind != JsonValueKind.Number)
+            {
+                throw new InvalidDataException("expires_at is not a number.");
+            }
+
+            expiresAt = expires.TryGetInt64(out var seconds) ? seconds : (long)expires.GetDouble();
+        }
+
+        return (value.GetStringValue()!, expiresAt);
     }
 
     private static Dictionary<string, string> RemoveUndefinedEntries(

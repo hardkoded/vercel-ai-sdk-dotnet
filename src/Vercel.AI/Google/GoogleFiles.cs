@@ -118,6 +118,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
             file["display_name"] = options.DisplayName;
         }
 
+        var uploadEndpoint = baseOrigin + "/upload/v1beta/files";
         using var initContent = new ByteArrayContent(
             Encoding.UTF8.GetBytes(new JsonObject { ["file"] = file }.ToJsonString())
         );
@@ -126,7 +127,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
         using (
             var initResponse = await http.SendUncheckedAsync(
                     HttpMethod.Post,
-                    new Uri(baseOrigin + "/upload/v1beta/files"),
+                    new Uri(uploadEndpoint),
                     initContent,
                     initHeaders,
                     cancellationToken
@@ -157,6 +158,8 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
 
         using var uploadContent = new ByteArrayContent(fileBytes);
         string uploadBody;
+        IReadOnlyDictionary<string, string> uploadHeaders;
+        int uploadStatus;
         using (
             var uploadResponse = await http.SendUncheckedAsync(
                     HttpMethod.Post,
@@ -184,9 +187,19 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
                         + uploadBody
                 );
             }
+
+            uploadHeaders = JsonStreams.ExtractResponseHeaders(uploadResponse);
+            uploadStatus = (int)uploadResponse.StatusCode;
         }
 
-        var current = ParseUploadedFile(uploadBody);
+        // The upload URL grants access to the upload session, so errors report the endpoint instead.
+        var current = ResponseHandlers.ParseJsonResponse(
+            uploadBody,
+            uploadStatus,
+            uploadEndpoint,
+            uploadHeaders,
+            ParseUploadResponse
+        );
 
         var pollIntervalMs = options.PollIntervalMs ?? 2000;
         var pollTimeoutMs = options.PollTimeoutMs ?? 300000;
@@ -281,32 +294,53 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
         );
     }
 
-    // Upstream casts the upload body to { file: GoogleFileResource }. A body without a usable file is an invalid response here.
-    private static GoogleFileResource ParseUploadedFile(string body)
+    // Maps to googleFileUploadResponseSchema.
+    private static GoogleFileResource ParseUploadResponse(JsonElement response)
     {
-        try
+        if (
+            response.ValueKind != JsonValueKind.Object
+            || !response.TryGetProperty("file", out var file)
+            || file.ValueKind != JsonValueKind.Object
+        )
         {
-            using var document = JsonDocument.Parse(body);
+            throw new InvalidDataException("The response has no file.");
+        }
+
+        foreach (var name in new[] { "name", "uri", "state" })
+        {
             if (
-                document.RootElement.ValueKind == JsonValueKind.Object
-                && document.RootElement.TryGetProperty("file", out var file)
-                && file.ValueKind == JsonValueKind.Object
+                !file.TryGetProperty(name, out var value)
+                || value.ValueKind != JsonValueKind.String
+                || value.GetStringValue()!.Length == 0
             )
             {
-                var resource = GoogleFileResource.From(file);
-                if (
-                    resource.Name.Length > 0
-                    && resource.Uri.Length > 0
-                    && resource.State.Length > 0
-                )
-                {
-                    return resource;
-                }
+                throw new InvalidDataException("The file has no " + name + ".");
             }
         }
-        catch (JsonException) { }
 
-        throw new ApiException("Invalid JSON response", 200, body);
+        foreach (
+            var name in new[]
+            {
+                "displayName",
+                "mimeType",
+                "sizeBytes",
+                "createTime",
+                "updateTime",
+                "expirationTime",
+                "sha256Hash",
+            }
+        )
+        {
+            if (
+                file.TryGetProperty(name, out var value)
+                && value.ValueKind is not (JsonValueKind.String or JsonValueKind.Null)
+            )
+            {
+                throw new InvalidDataException("The file " + name + " is not a string.");
+            }
+        }
+
+        return GoogleFileResource.From(file);
     }
 
     private static string? HeaderValue(HttpResponseMessage response, string name) =>
@@ -401,7 +435,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
 
         public string? DisplayName { get; private init; }
 
-        public string MimeType { get; private init; } = string.Empty;
+        public string? MimeType { get; private init; }
 
         public string? SizeBytes { get; private init; }
 
@@ -429,7 +463,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
             {
                 Name = Text("name") ?? string.Empty,
                 DisplayName = Text("displayName"),
-                MimeType = Text("mimeType") ?? string.Empty,
+                MimeType = Text("mimeType"),
                 SizeBytes = Text("sizeBytes"),
                 CreateTime = Text("createTime"),
                 UpdateTime = Text("updateTime"),

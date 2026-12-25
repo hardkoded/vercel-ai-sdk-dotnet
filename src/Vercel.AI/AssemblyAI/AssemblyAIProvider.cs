@@ -1330,28 +1330,22 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                         cancellationToken
                     )
                     .ConfigureAwait(false);
-                using (var document = JsonDocument.Parse(response.Body))
+                var transcript = ResponseHandlers.ParseJsonResponse(
+                    response.Body,
+                    response.StatusCode,
+                    url.AbsoluteUri,
+                    response.Headers,
+                    ParseTranscriptStatusResponse
+                );
+                switch (ReadString(transcript, "status"))
                 {
-                    var status = ReadString(document.RootElement, "status");
-                    switch (status)
-                    {
-                        case "completed":
-                            return response;
-                        case "error":
-                            throw new AiSdkException(
-                                "Transcription failed: "
-                                    + (ReadString(document.RootElement, "error") ?? "Unknown error")
-                            );
-                        case "queued":
-                        case "processing":
-                            break;
-                        default:
-                            throw new AiSdkException(
-                                "Unexpected AssemblyAI transcript status: "
-                                    + (status ?? "missing")
-                                    + "."
-                            );
-                    }
+                    case "completed":
+                        return response;
+                    case "error":
+                        throw new AiSdkException(
+                            "Transcription failed: "
+                                + (ReadString(transcript, "error") ?? "Unknown error")
+                        );
                 }
 
                 if (options?.PollDelay != null)
@@ -1363,6 +1357,22 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                     await Task.Delay(3000, cancellationToken).ConfigureAwait(false);
                 }
             }
+        }
+
+        // Maps to the id and status of assemblyaiTranscriptionResponseSchema.
+        private static JsonElement ParseTranscriptStatusResponse(JsonElement value)
+        {
+            if (
+                value.ValueKind != JsonValueKind.Object
+                || ReadString(value, "id") is null
+                || ReadString(value, "status")
+                    is not ("queued" or "processing" or "completed" or "error")
+            )
+            {
+                throw new InvalidDataException("The response is not a transcript.");
+            }
+
+            return value;
         }
 
         private JsonObject Body(

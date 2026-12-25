@@ -11,6 +11,7 @@ using Vercel.AI.GenerateObject;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenTelemetry;
 
@@ -897,7 +898,9 @@ public class LegacyOpenTelemetry : ITelemetry
                     {
                         try
                         {
-                            return JsonNode.Parse(e.ObjectText)?.ToJsonString();
+                            return JsonParsing.IsParsable(e.ObjectText)
+                                ? JsonNode.Parse(e.ObjectText)?.ToJsonString()
+                                : e.ObjectText;
                         }
                         catch (JsonException)
                         {

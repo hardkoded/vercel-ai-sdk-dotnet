@@ -18,8 +18,6 @@ namespace Vercel.AI.Fal;
 /// </summary>
 public sealed class FalVideoModel : IVideoModel
 {
-    private const string StillInProgress = "Request is still in progress";
-
     private readonly FalProvider _provider;
     private readonly Func<DateTimeOffset> _clock;
 
@@ -156,7 +154,7 @@ public sealed class FalVideoModel : IVideoModel
                 .ConfigureAwait(false);
             return BuildResult(response, timestamp);
         }
-        catch (ApiException exception) when (exception.Message == StillInProgress)
+        catch (ApiException exception) when (exception.Message == FalError.StillInProgress)
         {
             return new VideoStatusResult(
                 "pending",
@@ -273,24 +271,6 @@ public sealed class FalVideoModel : IVideoModel
         }
 
         return body;
-    }
-
-    private static ApiException StatusFailedResponseHandler(int statusCode, string body)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(body);
-            if (String(document.RootElement, "detail") == StillInProgress)
-            {
-                return new ApiException(StillInProgress, statusCode, body);
-            }
-        }
-        catch (JsonException)
-        {
-            // Not JSON, so it is not the in-progress marker.
-        }
-
-        return FalError.FailedResponseHandler(statusCode, body);
     }
 
     private static void CopyIfPresent(
@@ -415,7 +395,7 @@ public sealed class FalVideoModel : IVideoModel
                 cancellationToken,
                 ProviderExchange.DownloadClient(_provider.Options),
                 ProviderExchange.UserAgentOnly(headers),
-                failedResponseHandler: StatusFailedResponseHandler
+                failedResponseHandler: FalError.QueueFailedResponseHandler
             )
             .ConfigureAwait(false);
     }

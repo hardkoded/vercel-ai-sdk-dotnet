@@ -612,19 +612,45 @@ public sealed class GoogleRealtimeModel
         };
         var uri = GoogleSpeechTranslation.LiveBaseUrl(_config.BaseUrl);
         uri.Path = uri.Path.TrimEnd('/') + "/v1alpha/auth_tokens";
+        // The request URL contains the API key, which must not end up in errors.
+        var authTokensUrl = uri.Uri.ToString();
         uri.Query = "key=" + Uri.EscapeDataString(key!);
-        var response = await (_config.Http ?? DefaultHttp.Value)
-            .SendJsonStringAsync(
-                HttpMethod.Post,
-                uri.Uri,
-                body.ToJsonString(),
-                null,
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
+        ProviderTextResponse response;
+        try
+        {
+            response = await (_config.Http ?? DefaultHttp.Value)
+                .SendJsonStringAsync(
+                    HttpMethod.Post,
+                    uri.Uri,
+                    body.ToJsonString(),
+                    null,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+        }
+        catch (ApiException error) when (error.StatusCode is { } status)
+        {
+            // The shared error names the request URL, which holds the key.
+            throw ProviderHttp.MapStatusWithHeaders(
+                status,
+                error.Message,
+                error.ResponseBody,
+                error.ResponseHeaders,
+                authTokensUrl
+            );
+        }
+
+        var (token, expireTime) = ResponseHandlers.ParseJsonResponse(
+            response.Body,
+            response.StatusCode,
+            authTokensUrl,
+            response.Headers,
+            ParseAuthTokenResponse,
+            body,
+            holdsSecret: true
+        );
         long? expiresAt = null;
-        if (GoogleJson.String(document.RootElement, "expireTime") is { } expireTime)
+        if (expireTime is not null)
         {
             expiresAt = DateTimeOffset
                 .Parse(expireTime, CultureInfo.InvariantCulture)
@@ -632,7 +658,7 @@ public sealed class GoogleRealtimeModel
         }
 
         return new GoogleRealtimeClientSecret(
-            GoogleJson.String(document.RootElement, "name") ?? string.Empty,
+            token,
             GoogleSpeechTranslation
                 .LiveWebSocketUrl(_config.BaseUrl, RealtimeWebSocketPath)
                 .Uri.ToString(),
@@ -759,6 +785,35 @@ public sealed class GoogleRealtimeModel
         url.Scheme = url.Scheme == "https" ? "wss" : "ws";
         url.Path = url.Path.TrimEnd('/') + "/ws/" + RealtimeServerWebSocketPath;
         return url.Uri.ToString();
+    }
+
+    // Maps to googleAuthTokenResponseSchema.
+    private static (string Name, string? ExpireTime) ParseAuthTokenResponse(JsonElement response)
+    {
+        if (
+            response.ValueKind != JsonValueKind.Object
+            || !response.TryGetProperty("name", out var name)
+            || name.ValueKind != JsonValueKind.String
+        )
+        {
+            throw new InvalidDataException("The response has no token name.");
+        }
+
+        string? expireTime = null;
+        if (
+            response.TryGetProperty("expireTime", out var expires)
+            && expires.ValueKind != JsonValueKind.Null
+        )
+        {
+            if (expires.ValueKind != JsonValueKind.String)
+            {
+                throw new InvalidDataException("expireTime is not a string.");
+            }
+
+            expireTime = expires.GetStringValue();
+        }
+
+        return (name.GetStringValue()!, expireTime);
     }
 
     private static string Iso(DateTimeOffset value)

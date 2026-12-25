@@ -14,7 +14,6 @@ namespace Vercel.AI.Fal;
 /// <summary>Fal transcription model. Submits the audio to the Fal queue and polls until the transcript is ready.</summary>
 public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionCaller
 {
-    private const string InProgress = "Request is still in progress";
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(1);
 
@@ -241,10 +240,17 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
             try
             {
                 return await _provider
-                    .SendAsync(HttpMethod.Get, statusUri, null, headers, cancellationToken)
+                    .SendAsync(
+                        HttpMethod.Get,
+                        statusUri,
+                        null,
+                        headers,
+                        cancellationToken,
+                        FalError.QueueFailedResponseHandler
+                    )
                     .ConfigureAwait(false);
             }
-            catch (ApiException error) when (IsInProgress(error.ResponseBody)) { }
+            catch (ApiException error) when (error.Message == FalError.StillInProgress) { }
 
             if (elapsed.Elapsed > Timeout)
             {
@@ -252,22 +258,6 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
             }
 
             await Task.Delay(PollInterval, cancellationToken).ConfigureAwait(false);
-        }
-    }
-
-    private static bool IsInProgress(string? body)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(body ?? string.Empty);
-            return document.RootElement.ValueKind == JsonValueKind.Object
-                && document.RootElement.TryGetProperty("detail", out var detail)
-                && detail.ValueKind == JsonValueKind.String
-                && detail.GetStringValue() == InProgress;
-        }
-        catch (JsonException)
-        {
-            return false;
         }
     }
 
