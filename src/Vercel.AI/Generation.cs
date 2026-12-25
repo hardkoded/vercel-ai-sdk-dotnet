@@ -537,7 +537,13 @@ internal static class Generation
                 }
 
                 // The model gets a snapshot, because the step appends its own response to `messages` afterwards.
-                var stepTools = prepareStepTools(options, update, asyncTools.HistoryTools);
+                // `messages` is `prepareStepResult?.messages ?? stepInputMessages`, with the instructions in front.
+                var stepTools = prepareStepTools(
+                    options,
+                    update,
+                    asyncTools.HistoryTools,
+                    messages
+                );
                 var stepPromptMessages = ToolCallerConfiguration.AppendToolCallerMessages(
                     messages.ToArray(),
                     stepTools.ToolCallerMessages
@@ -1715,7 +1721,13 @@ internal static class Generation
                 }
 
                 // The model gets a snapshot, because the step appends its own response to `messages` afterwards.
-                var stepTools = prepareStepTools(options, update, asyncTools.HistoryTools);
+                // `messages` is `prepareStepResult?.messages ?? stepInputMessages`, with the instructions in front.
+                var stepTools = prepareStepTools(
+                    options,
+                    update,
+                    asyncTools.HistoryTools,
+                    messages
+                );
                 var stepMessages = ToolCallerConfiguration
                     .AppendToolCallerMessages(messages.ToArray(), stepTools.ToolCallerMessages)
                     .ToArray();

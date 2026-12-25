@@ -17,6 +17,7 @@ internal static class StepToolPreparation
         GenerateTextOptions,
         PrepareStepUpdate?,
         IReadOnlyList<Tool>?,
+        IReadOnlyList<ModelMessage>,
         StepTools
     > CreateStepToolPreparer(
         IReadOnlyList<Tool>? tools,
@@ -28,14 +29,14 @@ internal static class StepToolPreparation
         var search = Vercel.AI.Operations.PrepareToolSearch.UsesToolSearch(tools)
             ? Vercel.AI.Operations.PrepareToolSearch.CreateToolSearchState(tools, callers)
             : null;
-        return (options, update, historyTools) =>
+        return (options, update, historyTools, messages) =>
         {
             // activeTools from prepareStep applies to this step only.
             var activeTools = update?.ActiveTools ?? options.ActiveTools;
             // Keep declarations needed for history without enabling new calls.
             var history = activeTools != null ? historyTools : null;
             var stepOptions = StepOptions(options, update, history);
-            var callerTools = PrepareToolCallerTools(stepOptions, callers, search);
+            var callerTools = PrepareToolCallerTools(stepOptions, callers, search, messages);
             var modelOptions = callerTools?.ModelOptions ?? stepOptions;
             var choice =
                 history != null && activeTools!.Count == 0
@@ -124,7 +125,8 @@ internal static class StepToolPreparation
     private static ToolCallerStepTools? PrepareToolCallerTools(
         GenerateTextOptions stepOptions,
         IReadOnlyDictionary<string, IReadOnlyList<string>>? resolvedToolCallers,
-        Vercel.AI.Operations.PrepareToolSearchStep? prepareToolSearch
+        Vercel.AI.Operations.PrepareToolSearchStep? prepareToolSearch,
+        IReadOnlyList<ModelMessage> messages
     )
     {
         if (resolvedToolCallers == null && prepareToolSearch == null)
@@ -132,14 +134,15 @@ internal static class StepToolPreparation
             return null;
         }
 
-        // Maps to `prepareToolSearch(stepActiveTools, { toolsContext, experimental_sandbox })`, which runs before prepareToolsForToolCallers.
+        // Maps to `prepareToolSearch(stepActiveTools, { toolsContext, experimental_sandbox, messages })`, which runs before prepareToolsForToolCallers.
         var stepTools = ActiveTools(stepOptions);
         if (prepareToolSearch != null)
         {
             stepTools = prepareToolSearch(
                 stepTools,
                 stepOptions.ToolsContext,
-                stepOptions.ExperimentalSandbox
+                stepOptions.ExperimentalSandbox,
+                messages
             );
         }
 
