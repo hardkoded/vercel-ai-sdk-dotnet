@@ -403,16 +403,15 @@ public static class AmazonBedrockMessages
                     throw new AiSdkException(functionality + " is not supported.");
                 }
 
+                var format = DocumentFormat(mediaType);
+                var enableCitations = CitationsEnabled(file.ProviderOptions);
                 var document = new JsonObject
                 {
-                    ["format"] = DocumentFormat(mediaType),
+                    ["format"] = format,
                     ["name"] = documentNames.Next(file.FileName),
-                    ["source"] = new JsonObject
-                    {
-                        ["bytes"] = System.Convert.ToBase64String(file.Data),
-                    },
+                    ["source"] = DocumentSource(file.Data, format, enableCitations),
                 };
-                if (CitationsEnabled(file.ProviderOptions))
+                if (enableCitations)
                 {
                     document["citations"] = new JsonObject { ["enabled"] = true };
                 }
@@ -637,21 +636,9 @@ public static class AmazonBedrockMessages
 
     private static JsonObject FileBlock(FileContentPart file, DocumentNames documentNames)
     {
-        JsonObject source;
-        if (file.Text != null)
-        {
-            // Maps to the upstream 'text' file data case: the text becomes the document source bytes.
-            source = new JsonObject
-            {
-                ["bytes"] = System.Convert.ToBase64String(
-                    System.Text.Encoding.UTF8.GetBytes(file.Text)
-                ),
-            };
-        }
-        else
-        {
-            source = MediaSource(file, "File URL data");
-        }
+        // Maps to the upstream 'text' file data case: the UTF-8 bytes of the text are the file data.
+        var data = file.Text != null ? System.Text.Encoding.UTF8.GetBytes(file.Text) : file.Data;
+        var urlSource = data == null ? MediaSource(file, "File URL data") : null;
 
         // Maps to resolveFullMediaType: a top-level-only media type such as "image" takes its subtype from the bytes.
         var mediaType = MediaTypes.ResolveFullMediaType(file.MediaType ?? string.Empty, file.Data);
@@ -663,7 +650,7 @@ public static class AmazonBedrockMessages
                 ["image"] = new JsonObject
                 {
                     ["format"] = ImageFormat(mediaType),
-                    ["source"] = source,
+                    ["source"] = urlSource ?? BytesSource(data!),
                 },
             };
         }
@@ -675,24 +662,50 @@ public static class AmazonBedrockMessages
                 ["video"] = new JsonObject
                 {
                     ["format"] = VideoFormat(mediaType),
-                    ["source"] = source,
+                    ["source"] = urlSource ?? BytesSource(data!),
                 },
             };
         }
 
+        var documentFormat = DocumentFormat(mediaType);
+        var enableCitations = CitationsEnabled(file.ProviderOptions);
         var document = new JsonObject
         {
-            ["format"] = DocumentFormat(mediaType),
+            ["format"] = documentFormat,
             ["name"] = documentNames.Next(file.FileName),
-            ["source"] = source,
+            ["source"] = urlSource ?? DocumentSource(data!, documentFormat, enableCitations),
         };
-        if (CitationsEnabled(file.ProviderOptions))
+        if (enableCitations)
         {
             document["citations"] = new JsonObject { ["enabled"] = true };
         }
 
         return new JsonObject { ["document"] = document };
     }
+
+    /// <summary>
+    /// Maps to <c>getAmazonBedrockDocumentSource</c>. Bedrock parses the bytes of a citation-enabled document as a
+    /// PDF, so plain text has to be sent as text. Without citations it only accepts bytes.
+    /// </summary>
+    private static JsonObject DocumentSource(byte[] data, string format, bool enableCitations)
+    {
+        if (enableCitations && format == "txt")
+        {
+            var text = System.Text.Encoding.UTF8.GetString(data);
+            // TextDecoder drops a byte order mark.
+            if (text.Length > 0 && text[0] == '\uFEFF')
+            {
+                text = text.Substring(1);
+            }
+
+            return new JsonObject { ["text"] = text };
+        }
+
+        return BytesSource(data);
+    }
+
+    private static JsonObject BytesSource(byte[] data) =>
+        new() { ["bytes"] = System.Convert.ToBase64String(data) };
 
     /// <summary>Maps to <c>shouldEnableCitations</c>: <c>citations.enabled</c> from <c>amazonBedrock</c>, then <c>bedrock</c>.</summary>
     private static bool CitationsEnabled(IReadOnlyDictionary<string, JsonElement>? providerOptions)
@@ -708,7 +721,7 @@ public static class AmazonBedrockMessages
     {
         if (file.Data != null)
         {
-            return new JsonObject { ["bytes"] = System.Convert.ToBase64String(file.Data) };
+            return BytesSource(file.Data);
         }
 
         if (
