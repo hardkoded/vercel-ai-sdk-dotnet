@@ -373,14 +373,16 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
                             upload.MediaType
                         ),
                     ],
-                    ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                    ResponseHandlers.CreateJsonResponseHandler(value =>
+                        XaiFilesApi.XaiFilesResponseSchema(JsonSerializer.SerializeToElement(value))
+                    ),
                     XaiError.FailedResponseHandlerAsync,
                     headers,
                     cancellationToken,
                     new ProviderHttp(_httpClient).ToFetchFunction()
                 )
                 .ConfigureAwait(false);
-            return ReadFile(streamed.RawValue.GetRawText(), fileName, upload.MediaType);
+            return ReadFile(streamed.Value, fileName, upload.MediaType);
         }
 
         var parts = fields.Select(field => MultipartPart.Field(field.Name, field.Value)).ToList();
@@ -406,7 +408,11 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
                 XaiError.FailedResponseHandler
             )
             .ConfigureAwait(false);
-        return ReadFile(response.Body, fileName, upload.MediaType);
+        return ReadFile(
+            Validate(response, url, XaiFilesApi.XaiFilesResponseSchema),
+            fileName,
+            upload.MediaType
+        );
     }
 
     /// <summary>Reads file metadata.</summary>
@@ -416,18 +422,19 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
     )
     {
         var id = RequireId(file);
+        var url = ApiKeys.Combine(_baseUrl, "/files/" + PathSegments.Encode(id));
         var response = await ProviderExchange
             .SendAsync(
                 _httpClient,
                 HttpMethod.Get,
-                ApiKeys.Combine(_baseUrl, "/files/" + PathSegments.Encode(id)),
+                url,
                 null,
                 await _headers(cancellationToken).ConfigureAwait(false),
                 cancellationToken,
                 XaiError.FailedResponseHandler
             )
             .ConfigureAwait(false);
-        return ReadFile(response.Body, null, null);
+        return ReadFile(Validate(response, url, XaiFilesApi.XaiFilesResponseSchema), null, null);
     }
 
     /// <summary>Downloads file bytes.</summary>
@@ -473,32 +480,23 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
     )
     {
         var id = RequireId(file);
+        var url = ApiKeys.Combine(_baseUrl, "/files/" + PathSegments.Encode(id));
         var response = await ProviderExchange
             .SendAsync(
                 _httpClient,
                 HttpMethod.Delete,
-                ApiKeys.Combine(_baseUrl, "/files/" + PathSegments.Encode(id)),
+                url,
                 null,
                 await _headers(cancellationToken).ConfigureAwait(false),
                 cancellationToken,
                 XaiError.FailedResponseHandler
             )
             .ConfigureAwait(false);
-        using (
-            var document = JsonDocument.Parse(
-                string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
-            )
-        )
-        {
-            var deletedId = ReadString(document.RootElement, "id") ?? id;
-            var deleted =
-                document.RootElement.TryGetProperty("deleted", out var flag)
-                && flag.ValueKind == JsonValueKind.True;
-            return new XaiFileDeleteResult(
-                new Dictionary<string, string> { ["xai"] = deletedId },
-                deleted
-            );
-        }
+        var deleted = Validate(response, url, XaiFilesApi.XaiFileDeleteResponseSchema);
+        return new XaiFileDeleteResult(
+            new Dictionary<string, string> { ["xai"] = deleted.Id },
+            deleted.Deleted
+        );
     }
 
     // Upstream parses a loose object: unknown keys are ignored, and a null field is rejected.
@@ -590,73 +588,40 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         return id!;
     }
 
-    private static XaiFileResult ReadFile(string json, string? uploadedName, string? mediaType)
-    {
-        using (var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json))
-        {
-            var root = document.RootElement;
-            var fileName = ReadString(root, "filename");
-            var purpose = ReadString(root, "purpose");
+    private static T Validate<T>(
+        ProviderExchangeResult response,
+        Uri url,
+        Func<JsonElement, T> schema
+    ) =>
+        XaiFilesApi.Parse(
+            response.Body,
+            response.StatusCode,
+            url.AbsoluteUri,
+            response.Headers,
+            schema
+        );
 
-            long? bytes = null;
-            if (
-                root.TryGetProperty("bytes", out var bytesValue)
-                && bytesValue.ValueKind == JsonValueKind.Number
-            )
-            {
-                bytes = bytesValue.GetInt64();
-            }
-
-            long? created = null;
-            if (
-                root.TryGetProperty("created_at", out var createdValue)
-                && createdValue.ValueKind == JsonValueKind.Number
-            )
-            {
-                created = createdValue.GetInt64();
-            }
-
-            var status = ReadString(root, "status");
-
-            long? expires = null;
-            if (
-                root.TryGetProperty("expires_at", out var expiresValue)
-                && expiresValue.ValueKind == JsonValueKind.Number
-            )
-            {
-                expires = expiresValue.GetInt64();
-            }
-
-            var id = ReadString(root, "id") ?? string.Empty;
-            return new XaiFileResult(
-                new Dictionary<string, string> { ["xai"] = id },
-                new XaiFileMetadata(fileName, purpose, bytes, created, status, expires),
-                fileName ?? uploadedName,
-                mediaType,
-                bytes,
-                created == null
-                    ? (DateTimeOffset?)null
-                    : DateTimeOffset.FromUnixTimeSeconds(created.Value),
-                expires == null
-                    ? (DateTimeOffset?)null
-                    : DateTimeOffset.FromUnixTimeSeconds(expires.Value)
-            );
-        }
-    }
-
-    private static string? ReadString(JsonElement element, string name)
-    {
-        if (
-            element.ValueKind == JsonValueKind.Object
-            && element.TryGetProperty(name, out var value)
-            && value.ValueKind == JsonValueKind.String
-        )
-        {
-            return value.GetString();
-        }
-
-        return null;
-    }
+    private static XaiFileResult ReadFile(
+        XaiFilesResponse response,
+        string? uploadedName,
+        string? mediaType
+    ) =>
+        new(
+            new Dictionary<string, string> { ["xai"] = response.Id },
+            new XaiFileMetadata(
+                response.FileName,
+                response.Purpose,
+                response.Bytes,
+                response.CreatedAt,
+                response.Status,
+                response.ExpiresAt
+            ),
+            response.FileName ?? uploadedName,
+            mediaType,
+            response.Bytes,
+            response.CreatedAt is { } created ? DateTimeOffset.FromUnixTimeSeconds(created) : null,
+            response.ExpiresAt is { } expires ? DateTimeOffset.FromUnixTimeSeconds(expires) : null
+        );
 
     private sealed class MultipartPart
     {

@@ -202,7 +202,15 @@ public static class PostMultipartStreamToApi
                 }
 
                 _isReleased = true;
-                _released.Cancel();
+                try
+                {
+                    _released.Cancel();
+                }
+                catch (ObjectDisposedException)
+                {
+                    // the transport already disposed the request content: nothing is left to cancel
+                }
+
                 unfinished = _parts
                     .OfType<MultipartStreamFilePart>()
                     .Where(part => part.Stream is not null)
