@@ -510,7 +510,7 @@ internal static class KlingAIV4Tasks
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()!
+            ? value.GetStringValue()!
             : throw Invalid(body);
     }
 
@@ -521,7 +521,9 @@ internal static class KlingAIV4Tasks
             return null;
         }
 
-        return value.ValueKind == JsonValueKind.String ? value.GetString() : throw Invalid(body);
+        return value.ValueKind == JsonValueKind.String
+            ? value.GetStringValue()
+            : throw Invalid(body);
     }
 
     private static double? OptionalNumber(JsonElement element, string name, string body)

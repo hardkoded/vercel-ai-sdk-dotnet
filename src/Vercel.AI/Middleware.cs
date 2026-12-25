@@ -996,9 +996,7 @@ public sealed class DefaultSettingsMiddleware : LanguageModelMiddleware
         var node = new System.Text.Json.Nodes.JsonObject();
         foreach (var property in defaults.EnumerateObject())
         {
-            node[property.Name] = System.Text.Json.Nodes.JsonNode.Parse(
-                property.Value.GetRawText()
-            );
+            node[property.Name] = property.Value.ToNode();
         }
 
         foreach (var property in overrides.EnumerateObject())
@@ -1007,7 +1005,7 @@ public sealed class DefaultSettingsMiddleware : LanguageModelMiddleware
                 ? System.Text.Json.Nodes.JsonNode.Parse(
                     MergeObjects(existing, property.Value).GetRawText()
                 )
-                : System.Text.Json.Nodes.JsonNode.Parse(property.Value.GetRawText());
+                : property.Value.ToNode();
         }
 
         using var document = JsonDocument.Parse(node.ToJsonString());

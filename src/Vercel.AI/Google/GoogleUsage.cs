@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -127,12 +128,12 @@ public static class GoogleUsage
         var sum = new JsonObject();
         foreach (var property in left.Value.EnumerateObject())
         {
-            sum[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+            sum[property.Name] = property.Value.ToNode();
         }
 
         foreach (var property in right.Value.EnumerateObject())
         {
-            sum[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+            sum[property.Name] = property.Value.ToNode();
         }
 
         foreach (var name in CountFields)
@@ -289,7 +290,7 @@ public static class GoogleUsage
         {
             var modality =
                 item.TryGetProperty("modality", out var m) && m.ValueKind == JsonValueKind.String
-                    ? m.GetString() ?? string.Empty
+                    ? m.GetStringValue() ?? string.Empty
                     : string.Empty;
             var count = Number(item, "tokenCount") ?? 0;
             var index = totals.FindIndex(entry => entry.Key == modality);

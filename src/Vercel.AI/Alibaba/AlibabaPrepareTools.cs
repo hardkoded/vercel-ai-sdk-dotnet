@@ -5,6 +5,7 @@
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Alibaba;
 
@@ -60,7 +61,7 @@ internal static class AlibabaPrepareTools
                 function["description"] = tool.Description;
             }
 
-            function["parameters"] = JsonNode.Parse(tool.InputSchema.GetRawText());
+            function["parameters"] = tool.InputSchema.ToNode();
             if (tool.Strict is { } strict)
             {
                 function["strict"] = strict;

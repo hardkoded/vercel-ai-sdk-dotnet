@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -45,7 +46,7 @@ public sealed class OpenAIResponsesFunctionToolDefinition : OpenAIResponsesAddit
             json["description"] = Description;
         }
 
-        json["parameters"] = JsonNode.Parse(Parameters.GetRawText());
+        json["parameters"] = Parameters.ToNode();
         if (Strict != null)
         {
             json["strict"] = Strict;

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.ScaleDown;
 
@@ -62,7 +63,7 @@ internal static class ScaleDownDecisionApi
             }
 
             var answer = pair.Value;
-            switch (Property(answer, "type", JsonValueKind.String).GetString())
+            switch (Property(answer, "type", JsonValueKind.String).GetStringValue())
             {
                 case "noul":
                     answers[pair.Name] = new ScaleDownAnswer
@@ -75,7 +76,7 @@ internal static class ScaleDownDecisionApi
                     answers[pair.Name] = new ScaleDownAnswer
                     {
                         Type = "choice",
-                        Choice = Property(answer, "choice", JsonValueKind.String).GetString(),
+                        Choice = Property(answer, "choice", JsonValueKind.String).GetStringValue(),
                         Probabilities = Numbers(
                             Property(answer, "probabilities", JsonValueKind.Object)
                         ),
@@ -102,7 +103,7 @@ internal static class ScaleDownDecisionApi
         string? model = null;
         if (IsPresent(root, "model"))
         {
-            model = Property(root, "model", JsonValueKind.String).GetString();
+            model = Property(root, "model", JsonValueKind.String).GetStringValue();
         }
 
         var hasUsage = false;
@@ -182,7 +183,7 @@ internal static class ScaleDownDecisionApi
                 throw new FormatException("Invalid legend.");
             }
 
-            values[item.Name] = item.Value.GetString()!;
+            values[item.Name] = item.Value.GetStringValue()!;
         }
 
         return values;

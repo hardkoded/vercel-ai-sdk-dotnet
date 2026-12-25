@@ -180,7 +180,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
         {
             if (index >= startIndex && index < endIndex)
             {
-                sliced.Add(JsonNode.Parse(entry.GetRawText()));
+                sliced.Add(entry.ToNode());
             }
 
             index++;
@@ -191,15 +191,14 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
         {
             if (property.Name != CohereProvider.ProviderName)
             {
-                copy[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                copy[property.Name] = property.Value.ToNode();
                 continue;
             }
 
             var options = new JsonObject();
             foreach (var inner in property.Value.EnumerateObject())
             {
-                options[inner.Name] =
-                    inner.Name == "content" ? sliced : JsonNode.Parse(inner.Value.GetRawText());
+                options[inner.Name] = inner.Name == "content" ? sliced : inner.Value.ToNode();
             }
 
             copy[property.Name] = options;
@@ -316,7 +315,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
         body["input_type"] = InputType(providerOptions);
         if (Option(providerOptions, "truncate") is { } truncate)
         {
-            body["truncate"] = truncate.GetString();
+            body["truncate"] = truncate.GetStringValue();
         }
 
         if (Option(providerOptions, "outputDimension") is { } outputDimension)
@@ -427,7 +426,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 
     private static string InputType(IReadOnlyDictionary<string, JsonElement>? providerOptions)
     {
-        var type = Option(providerOptions, "inputType")?.GetString() ?? "search_query";
+        var type = Option(providerOptions, "inputType")?.GetStringValue() ?? "search_query";
         return
             type
                 is "search_document"
@@ -480,7 +479,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                     throw new AiSdkException(invalid);
                 }
 
-                parts.Add(JsonNode.Parse(part.GetRawText()));
+                parts.Add(part.ToNode());
             }
 
             entries.Add(parts);
@@ -500,7 +499,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             return false;
         }
 
-        return type.GetString() switch
+        return type.GetStringValue() switch
         {
             "text" => part.TryGetProperty("text", out var text)
                 && text.ValueKind == JsonValueKind.String,
@@ -524,7 +523,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             return "float";
         }
 
-        var type = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        var type = value.ValueKind == JsonValueKind.String ? value.GetStringValue() : null;
         return type is "float" or "int8" or "uint8" or "binary" or "ubinary"
             ? type
             : throw new AiSdkException(
@@ -891,7 +890,7 @@ public sealed class CohereRerankingModel : IRerankingModel, Operations.IRerankCa
             var id =
                 root.TryGetProperty("id", out var idValue)
                 && idValue.ValueKind == JsonValueKind.String
-                    ? idValue.GetString()
+                    ? idValue.GetStringValue()
                     : null;
             JsonElement? providerMetadata = null;
             if (request.RelevantSpans is not null)

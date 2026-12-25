@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Provider;
 
@@ -18,7 +19,7 @@ internal static class PassthroughProviderOptionsJson
         {
             foreach (var property in additionalProperties)
             {
-                json[property.Key] = JsonNode.Parse(property.Value.GetRawText());
+                json[property.Key] = property.Value.ToNode();
             }
         }
 

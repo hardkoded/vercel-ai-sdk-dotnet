@@ -411,7 +411,9 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
             foreach (var item in value.EnumerateArray())
             {
                 texts.Add(
-                    item.ValueKind == JsonValueKind.String ? item.GetString()! : throw Invalid()
+                    item.ValueKind == JsonValueKind.String
+                        ? item.GetStringValue()!
+                        : throw Invalid()
                 );
             }
 
@@ -430,7 +432,7 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
             throw Invalid();
         }
 
-        var text = value.GetString()!;
+        var text = value.GetStringValue()!;
         return text.Length == 0
             ? new ExtractionAnswer(field.Type)
             : new ExtractionAnswer(field.Type, text: text);

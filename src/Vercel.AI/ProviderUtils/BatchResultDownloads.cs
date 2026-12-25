@@ -95,7 +95,7 @@ public abstract class BatchResultsApiBase : IBatchApi
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

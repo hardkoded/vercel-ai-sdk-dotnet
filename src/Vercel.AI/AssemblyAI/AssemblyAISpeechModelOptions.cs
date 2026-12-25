@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.AssemblyAI;
 
@@ -89,7 +90,7 @@ public sealed class AssemblyAISpeechModelOptions : SharedProviderOptions
     {
         if (options.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null)
         {
-            var text = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+            var text = value.ValueKind == JsonValueKind.String ? value.GetStringValue() : null;
             if (text is null || Array.IndexOf(allowed, text) < 0)
             {
                 throw Invalid(name, value, string.Join(", ", allowed));

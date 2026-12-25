@@ -233,10 +233,10 @@ public static class AmazonBedrockAnthropicRequests
                     document.RootElement.ValueKind == JsonValueKind.Object
                     && document.RootElement.TryGetProperty("message", out var messageElement)
                     && messageElement.ValueKind == JsonValueKind.String
-                    && !string.IsNullOrEmpty(messageElement.GetString())
+                    && !string.IsNullOrEmpty(messageElement.GetStringValue())
                 )
                 {
-                    message = messageElement.GetString() ?? message;
+                    message = messageElement.GetStringValue() ?? message;
                 }
             }
             catch (JsonException) { }

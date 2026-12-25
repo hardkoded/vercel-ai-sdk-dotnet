@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mcp;
 
@@ -104,7 +105,7 @@ public sealed partial class McpClient
         return
             id.ValueKind == JsonValueKind.String
             && int.TryParse(
-                id.GetString(),
+                id.GetStringValue(),
                 NumberStyles.Integer,
                 CultureInfo.InvariantCulture,
                 out var parsed
@@ -135,7 +136,7 @@ public sealed partial class McpClient
             return false;
         }
 
-        value = field.GetString();
+        value = field.GetStringValue();
         return true;
     }
 

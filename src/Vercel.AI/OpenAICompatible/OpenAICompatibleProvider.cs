@@ -926,7 +926,7 @@ public sealed class OpenAICompatibleEmbeddingModel : IEmbeddingModel
             && endUser.ValueKind == JsonValueKind.String
         )
         {
-            user = endUser.GetString();
+            user = endUser.GetStringValue();
         }
     }
 
@@ -1175,7 +1175,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
                 var url =
                     item.TryGetProperty("url", out var urlElement)
                     && urlElement.ValueKind == JsonValueKind.String
-                        ? urlElement.GetString()
+                        ? urlElement.GetStringValue()
                         : null;
                 byte[]? bytes = null;
                 if (
@@ -1183,7 +1183,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
                     && b64.ValueKind == JsonValueKind.String
                 )
                 {
-                    bytes = Convert.FromBase64String(b64.GetString() ?? string.Empty);
+                    bytes = Convert.FromBase64String(b64.GetStringValue() ?? string.Empty);
                 }
 
                 if (bytes == null && url == null)
@@ -1310,7 +1310,7 @@ public static class OpenAICompatibleImages
 
         foreach (var property in bag.EnumerateObject())
         {
-            body[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+            body[property.Name] = property.Value.ToNode();
         }
     }
 }

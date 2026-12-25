@@ -548,7 +548,7 @@ public sealed class XaiVideoModel : IVideoModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -913,7 +913,7 @@ public sealed class XaiVideoModel : IVideoModel
         {
             foreach (var pair in xaiOptions.AdditionalProperties)
             {
-                body[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                body[pair.Key] = pair.Value.ToNode();
             }
         }
 
@@ -1046,7 +1046,7 @@ public sealed class XaiVideoModel : IVideoModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.Number
-            ? JsonNode.Parse(value.GetRawText())
+            ? value.ToNode()
             : null;
     }
 }

@@ -65,8 +65,8 @@ internal static class BlackForestLabsApi
                 {
                     message =
                         detail.ValueKind == JsonValueKind.String
-                            ? detail.GetString()
-                            : JsonNode.Parse(detail.GetRawText())!.ToJsonString();
+                            ? detail.GetStringValue()
+                            : detail.ToNode()!.ToJsonString();
                 }
                 else
                 {
@@ -176,7 +176,7 @@ internal static class BlackForestLabsApi
     internal static bool IsUrl(JsonElement value)
     {
         return value.ValueKind == JsonValueKind.String
-            && Uri.TryCreate(value.GetString(), UriKind.Absolute, out _);
+            && Uri.TryCreate(value.GetStringValue(), UriKind.Absolute, out _);
     }
 
     internal static bool NullableNumber(JsonElement root, string name)
@@ -189,7 +189,7 @@ internal static class BlackForestLabsApi
     internal static string? StringProperty(JsonElement root, string name)
     {
         return root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

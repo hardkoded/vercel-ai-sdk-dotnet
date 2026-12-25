@@ -62,7 +62,8 @@ internal static class XaiFilesApi
         int statusCode,
         string url,
         IReadOnlyDictionary<string, string> responseHeaders,
-        Func<JsonElement, T> schema
+        Func<JsonElement, T> schema,
+        object? requestBodyValues = null
     )
     {
         var parsed = JsonParsing.SafeParse(body);
@@ -87,6 +88,7 @@ internal static class XaiFilesApi
         throw new ApiException("Invalid JSON response", statusCode, body, cause)
         {
             Url = url,
+            RequestBodyValues = requestBodyValues,
             ResponseHeaders = responseHeaders,
         };
     }
@@ -95,7 +97,7 @@ internal static class XaiFilesApi
         value.ValueKind == JsonValueKind.Object
         && value.TryGetProperty(name, out var property)
         && property.ValueKind == JsonValueKind.String
-            ? property.GetString()!
+            ? property.GetStringValue()!
             : throw Expected(name, "string");
 
     // nullish: the field may be missing or null
@@ -109,7 +111,7 @@ internal static class XaiFilesApi
         return property.ValueKind switch
         {
             JsonValueKind.Null => null,
-            JsonValueKind.String => property.GetString(),
+            JsonValueKind.String => property.GetStringValue(),
             _ => throw Expected(name, "string"),
         };
     }

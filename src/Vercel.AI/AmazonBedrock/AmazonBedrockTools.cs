@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Anthropic;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.AmazonBedrock;
 
@@ -291,7 +292,7 @@ public static class AmazonBedrockTools
             {
                 if (AnthropicTools.Factories.TryGetValue(tool.ProviderToolId!, out var toolFactory))
                 {
-                    var schema = JsonNode.Parse(toolFactory().InputSchema.GetRawText());
+                    var schema = toolFactory().InputSchema.ToNode();
                     bedrockTools.Add(
                         new JsonObject
                         {
@@ -409,7 +410,7 @@ public static class AmazonBedrockTools
                 ["json"] =
                     strictSchemaEnforcement && includeStrict && tool.Strict == true
                         ? AnthropicJsonSchema.Sanitize(tool.InputSchema)
-                        : JsonNode.Parse(tool.InputSchema.GetRawText()),
+                        : tool.InputSchema.ToNode(),
             };
             bedrockTools.Add(new JsonObject { ["toolSpec"] = spec });
         }
@@ -572,14 +573,14 @@ public static class AmazonBedrockTools
 
         if (type.ValueKind == JsonValueKind.String)
         {
-            return type.GetString() == "object";
+            return type.GetStringValue() == "object";
         }
 
         if (type.ValueKind == JsonValueKind.Array)
         {
             foreach (var item in type.EnumerateArray())
             {
-                if (item.ValueKind == JsonValueKind.String && item.GetString() == "object")
+                if (item.ValueKind == JsonValueKind.String && item.GetStringValue() == "object")
                 {
                     return true;
                 }

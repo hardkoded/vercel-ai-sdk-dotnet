@@ -30,7 +30,7 @@ internal static class MiniMaxVideoError
                 && error.ValueKind == JsonValueKind.Object
                 && error.TryGetProperty("message", out var message)
                 && message.ValueKind == JsonValueKind.String
-                && message.GetString() is { } text
+                && message.GetStringValue() is { } text
             )
             {
                 return text;

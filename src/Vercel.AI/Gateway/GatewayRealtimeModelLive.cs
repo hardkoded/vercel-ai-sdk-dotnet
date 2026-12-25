@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
 
@@ -244,7 +245,7 @@ public sealed class GatewayRealtimeModelLive
             case JsonElement { ValueKind: JsonValueKind.Object } element
                 when element.TryGetProperty("type", out var type)
                     && type.ValueKind == JsonValueKind.String:
-                return ReadServerEvent(element, type.GetString()!);
+                return ReadServerEvent(element, type.GetStringValue()!);
             default:
                 return new RealtimeModelV4ServerEvent("error")
                 {
@@ -693,7 +694,7 @@ public sealed class GatewayRealtimeModelLive
     {
         string? Text(JsonElement parent, string name) =>
             parent.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String
-                ? v.GetString()
+                ? v.GetStringValue()
                 : null;
         double? Number(JsonElement parent, string name) =>
             parent.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number

@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAICompatible;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Cerebras;
 
@@ -33,7 +34,7 @@ public sealed class CerebrasMetadataExtractor : OpenAICompatibleMetadataExtracto
             value.ValueKind == JsonValueKind.Object
             && value.TryGetProperty("service_tier", out var tier)
             && tier.ValueKind == JsonValueKind.String
-            ? tier.GetString()
+            ? tier.GetStringValue()
             : null;
     }
 

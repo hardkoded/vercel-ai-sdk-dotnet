@@ -218,7 +218,7 @@ public sealed class SubquadraticChatLanguageModel : ILanguageModel
     )
     {
         var metadata = providerMetadata is { ValueKind: JsonValueKind.Object } existing
-            ? (JsonObject)JsonNode.Parse(existing.GetRawText())!
+            ? (JsonObject)existing.ToNode()!
             : new JsonObject();
         var subquadratic = metadata[SubquadraticProvider.ProviderId] is JsonObject current
             ? (JsonObject)current.DeepClone()
@@ -256,7 +256,9 @@ public sealed class SubquadraticChatLanguageModel : ILanguageModel
                     && encrypted.ValueKind == JsonValueKind.String
                 )
                 {
-                    parts.Add(new AssistantReasoningPart(encrypted.GetString()!, providerOptions));
+                    parts.Add(
+                        new AssistantReasoningPart(encrypted.GetStringValue()!, providerOptions)
+                    );
                     messageChanged = true;
                 }
                 else

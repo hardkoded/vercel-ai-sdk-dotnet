@@ -122,7 +122,7 @@ public sealed class XaiRealtimeModel
             var token =
                 document.RootElement.TryGetProperty("value", out var value)
                 && value.ValueKind == JsonValueKind.String
-                    ? value.GetString() ?? string.Empty
+                    ? value.GetStringValue() ?? string.Empty
                     : string.Empty;
             long? expires = null;
             if (

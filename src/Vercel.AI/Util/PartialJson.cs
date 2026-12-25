@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Util;
 
@@ -77,7 +78,7 @@ public static class PartialJson
     {
         try
         {
-            value = JsonNode.Parse(text);
+            value = JsonStrings.ParseNode(text);
             return true;
         }
         catch (System.Text.Json.JsonException)

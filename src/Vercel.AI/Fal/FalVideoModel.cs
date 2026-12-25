@@ -198,7 +198,7 @@ public sealed class FalVideoModel : IVideoModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -268,7 +268,7 @@ public sealed class FalVideoModel : IVideoModel
 
             foreach (var pair in falOptions.AdditionalProperties)
             {
-                body[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                body[pair.Key] = pair.Value.ToNode();
             }
         }
 
@@ -302,7 +302,7 @@ public sealed class FalVideoModel : IVideoModel
     {
         if (source.ValueKind == JsonValueKind.Object && source.TryGetProperty(name, out var value))
         {
-            target[field] = JsonNode.Parse(value.GetRawText());
+            target[field] = value.ToNode();
         }
     }
 

@@ -266,7 +266,7 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                 && message.ValueKind == JsonValueKind.String
             )
             {
-                return message.GetString()!;
+                return message.GetStringValue()!;
             }
         }
         catch (JsonException)
@@ -301,7 +301,8 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             };
             if (entry.TryGetProperty("token", out var token))
             {
-                copy["token"] = token.ValueKind == JsonValueKind.Null ? null : token.GetString();
+                copy["token"] =
+                    token.ValueKind == JsonValueKind.Null ? null : token.GetStringValue();
             }
 
             entries.Add(copy);

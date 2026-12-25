@@ -103,7 +103,7 @@ internal static class MistralConversationPrepareTools
                     function["description"] = tool.Description;
                 }
 
-                function["parameters"] = JsonNode.Parse(tool.InputSchema.GetRawText());
+                function["parameters"] = tool.InputSchema.ToNode();
                 if (tool.Strict != null)
                 {
                     function["strict"] = tool.Strict;

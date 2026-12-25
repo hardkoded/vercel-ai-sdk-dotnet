@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mcp;
 
@@ -51,7 +52,7 @@ public sealed class McpElicitationRequest
 
         request = new McpElicitationRequest
         {
-            Message = message.GetString()!,
+            Message = message.GetStringValue()!,
             RequestedSchema = schema.Clone(),
         };
         problem = string.Empty;
@@ -90,7 +91,7 @@ public sealed class McpElicitResult
             var content = new JsonObject();
             foreach (var pair in Content)
             {
-                content[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                content[pair.Key] = pair.Value.ToNode();
             }
 
             result["content"] = content;

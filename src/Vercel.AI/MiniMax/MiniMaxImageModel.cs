@@ -230,7 +230,7 @@ public sealed class MiniMaxImageModel : IImageModel
                 var message =
                     error.TryGetProperty("message", out var text)
                     && text.ValueKind == JsonValueKind.String
-                        ? text.GetString()
+                        ? text.GetStringValue()
                         : null;
                 warnings.Add(
                     new OperationWarning(
@@ -302,7 +302,7 @@ public sealed class MiniMaxImageModel : IImageModel
             // Core merges only per-image metadata; keep request usage once per call.
             if (index == 0 && rawUsage is { } reported)
             {
-                entry["usage"] = JsonNode.Parse(reported.GetRawText());
+                entry["usage"] = reported.ToNode();
             }
 
             imageMetadata.Add(entry);
@@ -356,7 +356,7 @@ public sealed class MiniMaxImageModel : IImageModel
             return null;
         }
 
-        if (value.ValueKind != JsonValueKind.String || !allowed.Contains(value.GetString()!))
+        if (value.ValueKind != JsonValueKind.String || !allowed.Contains(value.GetStringValue()!))
         {
             throw new InvalidArgumentException(
                 "providerOptions.minimax." + name,
@@ -365,7 +365,7 @@ public sealed class MiniMaxImageModel : IImageModel
             );
         }
 
-        return value.GetString();
+        return value.GetStringValue();
     }
 
     private static bool? ReadBool(JsonElement? options, string name)
@@ -423,7 +423,7 @@ public sealed class MiniMaxImageModel : IImageModel
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

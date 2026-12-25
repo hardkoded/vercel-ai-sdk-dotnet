@@ -273,7 +273,7 @@ public sealed class AmazonBedrockEmbeddingModel : IEmbeddingModel
             bag is { } element
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

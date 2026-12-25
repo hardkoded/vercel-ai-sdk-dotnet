@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using static Vercel.AI.Tencent.TencentVideoInputs;
 
 namespace Vercel.AI.Tencent;
@@ -359,7 +360,7 @@ internal static class TencentVodVideo
             && value.ValueKind == JsonValueKind.Number
         )
         {
-            target[name] = JsonNode.Parse(value.GetRawText());
+            target[name] = value.ToNode();
         }
     }
 
@@ -390,7 +391,7 @@ internal static class TencentVodVideo
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

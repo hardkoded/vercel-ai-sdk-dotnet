@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.DeepSeek;
 
@@ -151,12 +152,13 @@ internal static class DeepSeekResponsesApi
 
     private static Rule Literal(string expected) =>
         value =>
-            value is { ValueKind: JsonValueKind.String } && value.Value.GetString() == expected;
+            value is { ValueKind: JsonValueKind.String }
+            && value.Value.GetStringValue() == expected;
 
     private static Rule Enum(params string[] allowed) =>
         value =>
             value is { ValueKind: JsonValueKind.String }
-            && allowed.Contains(value.Value.GetString());
+            && allowed.Contains(value.Value.GetStringValue());
 
     private static Rule Array(Rule item) =>
         value =>

@@ -357,9 +357,9 @@ public sealed class XaiImageModel : IImageModel
                         item.TryGetProperty("file_output", out var fileOutput)
                         && fileOutput.ValueKind == JsonValueKind.Object
                             ? new XaiFileOutput(
-                                fileOutput.GetProperty("file_id").GetString()
+                                fileOutput.GetProperty("file_id").GetStringValue()
                                     ?? throw new InvalidOperationException(),
-                                fileOutput.GetProperty("filename").GetString()
+                                fileOutput.GetProperty("filename").GetStringValue()
                                     ?? throw new InvalidOperationException(),
                                 Number(fileOutput, "expires_at"),
                                 Text(fileOutput, "public_url"),
@@ -403,7 +403,7 @@ public sealed class XaiImageModel : IImageModel
     private static string? Text(JsonElement item, string name)
     {
         return item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

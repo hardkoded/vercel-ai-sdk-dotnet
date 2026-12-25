@@ -151,7 +151,7 @@ public sealed class MiniMaxChatLanguageModel : AnthropicLanguageModel
             options.ProviderOptions != null
             && options.ProviderOptions.TryGetValue(MiniMaxProvider.ProviderId, out var existing)
             && existing.ValueKind == JsonValueKind.Object
-            && JsonNode.Parse(existing.GetRawText()) is JsonObject existingObject
+            && existing.ToNode() is JsonObject existingObject
         )
         {
             minimax = existingObject;

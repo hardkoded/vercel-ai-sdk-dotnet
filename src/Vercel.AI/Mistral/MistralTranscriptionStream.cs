@@ -413,7 +413,7 @@ internal static class MistralTranscriptionStream
             }
 
             // Unknown events (including turn events) remain available as raw chunks.
-            var type = typeElement.GetString()!;
+            var type = typeElement.GetStringValue()!;
             if (!HandledEvents.Contains(type))
             {
                 return Task.CompletedTask;
@@ -579,7 +579,7 @@ internal static class MistralTranscriptionStream
             var metadata = new JsonObject();
             if (usage is { } rawUsage)
             {
-                metadata["usage"] = JsonNode.Parse(rawUsage.GetRawText());
+                metadata["usage"] = rawUsage.ToNode();
             }
 
             var metadataSegments = new JsonArray();
@@ -654,7 +654,7 @@ internal static class MistralTranscriptionStream
                 throw new AiSdkException("Invalid Mistral realtime transcription event.");
             }
 
-            return value.GetString()!;
+            return value.GetStringValue()!;
         }
 
         private static string? OptionalString(JsonElement element, string name)
@@ -672,7 +672,7 @@ internal static class MistralTranscriptionStream
                 throw new AiSdkException("Invalid Mistral realtime transcription event.");
             }
 
-            return value.GetString();
+            return value.GetStringValue();
         }
 
         private static double? OptionalNumber(JsonElement element, string name)

@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenResponses;
 
@@ -510,7 +511,7 @@ internal sealed class OpenResponsesStream
         return OpenAIJson.Child(error, "code") is { } code
             ? code.ValueKind switch
             {
-                JsonValueKind.String => code.GetString(),
+                JsonValueKind.String => code.GetStringValue(),
                 JsonValueKind.Number => code.TryGetInt64(out var number)
                     ? (object)number
                     : code.GetDouble(),

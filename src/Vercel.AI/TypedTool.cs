@@ -201,7 +201,7 @@ public sealed partial class Tool
         {
             using var document = JsonDocument.Parse(json);
             return document.RootElement.ValueKind == JsonValueKind.String
-                ? new TextToolModelOutput(document.RootElement.GetString()!)
+                ? new TextToolModelOutput(document.RootElement.GetStringValue()!)
                 : new JsonToolModelOutput(document.RootElement.Clone());
         }
         catch (JsonException)

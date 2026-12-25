@@ -35,7 +35,7 @@ internal static class PerplexityDecisionState
                     parts.Add(JsonValue.Create(text.Text));
                     break;
                 case DecisionModelJsonPart json:
-                    parts.Add(JsonNode.Parse(json.Value.GetRawText()));
+                    parts.Add(json.Value.ToNode());
                     break;
                 case DecisionModelFilePart file:
                     parts.Add(Image(file));

@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.AmazonBedrock;
 
@@ -142,7 +143,7 @@ public sealed class AmazonBedrockImageModelOptions : SharedProviderOptions
             throw Invalid(key, values, name + " must be a string");
         }
 
-        var text = value.GetString()!;
+        var text = value.GetStringValue()!;
         if (allowed != null && Array.IndexOf(allowed, text) < 0)
         {
             throw Invalid(key, values, name + " must be one of " + string.Join(", ", allowed));

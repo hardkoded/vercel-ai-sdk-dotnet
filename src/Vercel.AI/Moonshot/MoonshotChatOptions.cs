@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Moonshot;
 
@@ -76,7 +77,7 @@ public sealed class MoonshotAISystemMessageProviderOptions : MoonshotAIMessagePr
     {
         var json = new JsonObject { ["type"] = "function", ["name"] = tool.Name };
         ProviderOptionsJson.Set(json, "description", tool.Description);
-        json["inputSchema"] = JsonNode.Parse(tool.InputSchema.GetRawText());
+        json["inputSchema"] = tool.InputSchema.ToNode();
         ProviderOptionsJson.Set(json, "strict", tool.Strict);
         return json;
     }
@@ -434,7 +435,7 @@ internal static class MoonshotChatOptions
 
     private static string AsString(JsonElement value, InvalidArgumentException invalid)
     {
-        return value.ValueKind == JsonValueKind.String ? value.GetString()! : throw invalid;
+        return value.ValueKind == JsonValueKind.String ? value.GetStringValue()! : throw invalid;
     }
 
     // The allowed values are listed in the order of the enum members.
@@ -474,7 +475,7 @@ internal static class MoonshotChatOptions
             value.ValueKind != JsonValueKind.Object
             || !value.TryGetProperty("type", out var type)
             || type.ValueKind != JsonValueKind.String
-            || type.GetString() != "content"
+            || type.GetStringValue() != "content"
             || !value.TryGetProperty("content", out var content)
         )
         {
@@ -483,7 +484,7 @@ internal static class MoonshotChatOptions
 
         if (content.ValueKind == JsonValueKind.String)
         {
-            return new MoonshotAIPredictionOptions { Content = content.GetString() };
+            return new MoonshotAIPredictionOptions { Content = content.GetStringValue() };
         }
         if (content.ValueKind == JsonValueKind.Array)
         {
@@ -494,7 +495,7 @@ internal static class MoonshotChatOptions
                     part.ValueKind != JsonValueKind.Object
                     || !part.TryGetProperty("type", out var partType)
                     || partType.ValueKind != JsonValueKind.String
-                    || partType.GetString() != "text"
+                    || partType.GetStringValue() != "text"
                     || !part.TryGetProperty("text", out var text)
                     || text.ValueKind != JsonValueKind.String
                 )
@@ -502,7 +503,7 @@ internal static class MoonshotChatOptions
                     throw invalid;
                 }
 
-                parts.Add(text.GetString()!);
+                parts.Add(text.GetStringValue()!);
             }
 
             return new MoonshotAIPredictionOptions { ContentParts = parts };
@@ -611,7 +612,7 @@ internal static class MoonshotChatOptions
                 case "name":
                     name =
                         property.Value.ValueKind == JsonValueKind.String
-                            ? property.Value.GetString()
+                            ? property.Value.GetStringValue()
                             : throw invalid;
                     break;
                 case "partial":
@@ -649,7 +650,7 @@ internal static class MoonshotChatOptions
                 tool.ValueKind != JsonValueKind.Object
                 || !tool.TryGetProperty("type", out var type)
                 || type.ValueKind != JsonValueKind.String
-                || type.GetString() != "function"
+                || type.GetStringValue() != "function"
                 || !tool.TryGetProperty("name", out var name)
                 || name.ValueKind != JsonValueKind.String
                 || !tool.TryGetProperty("inputSchema", out var inputSchema)
@@ -664,7 +665,7 @@ internal static class MoonshotChatOptions
             {
                 description =
                     descriptionElement.ValueKind == JsonValueKind.String
-                        ? descriptionElement.GetString()
+                        ? descriptionElement.GetStringValue()
                         : throw invalid;
             }
 
@@ -680,7 +681,12 @@ internal static class MoonshotChatOptions
             }
 
             tools.Add(
-                new LanguageModelTool(name.GetString()!, description, inputSchema.Clone(), strict)
+                new LanguageModelTool(
+                    name.GetStringValue()!,
+                    description,
+                    inputSchema.Clone(),
+                    strict
+                )
             );
         }
 

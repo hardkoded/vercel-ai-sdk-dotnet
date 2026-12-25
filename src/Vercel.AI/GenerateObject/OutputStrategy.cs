@@ -129,8 +129,7 @@ internal abstract class ObjectOutputStrategy
         response as StepResponse
         ?? new StepResponse(response.Id, response.Timestamp, response.ModelId, response.Headers);
 
-    protected static JsonNode SchemaNode(JsonElement schema) =>
-        JsonNode.Parse(schema.GetRawText())!;
+    protected static JsonNode SchemaNode(JsonElement schema) => schema.ToNode()!;
 
     // Validates against the schema, then applies the transform, like a schema with a transform. A throwing transform is a validation failure.
     protected static ProviderUtils.JsonParseResult ValidateWithTransform(
@@ -464,7 +463,7 @@ internal abstract class ObjectOutputStrategy
                 );
             }
 
-            return enumValues.Contains(result.GetString()!)
+            return enumValues.Contains(result.GetStringValue()!)
                 ? ObjectValidationResult<JsonElement>.Ok(result.Clone())
                 : ObjectValidationResult<JsonElement>.Fail(
                     new ProviderUtils.TypeValidationException(
@@ -496,7 +495,7 @@ internal abstract class ObjectOutputStrategy
                 );
             }
 
-            var result = resultElement.GetString()!;
+            var result = resultElement.GetStringValue()!;
             var possibleEnumValues = enumValues
                 .Where(v => v.StartsWith(result, StringComparison.Ordinal))
                 .ToArray();

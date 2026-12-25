@@ -28,7 +28,8 @@ internal static class MiniMaxMediaPart
         {
             if (options != null && AnthropicJson.Property(options.Value, "detail") is { } detail)
             {
-                var value = detail.ValueKind == JsonValueKind.String ? detail.GetString() : null;
+                var value =
+                    detail.ValueKind == JsonValueKind.String ? detail.GetStringValue() : null;
                 if (value != "low" && value != "default" && value != "high")
                 {
                     throw new InvalidArgumentException(
@@ -99,7 +100,7 @@ internal static class MiniMaxMediaPart
                     {
                         if (property.Value.ValueKind == JsonValueKind.String)
                         {
-                            reference[property.Name] = property.Value.GetString()!;
+                            reference[property.Name] = property.Value.GetStringValue()!;
                         }
                     }
                 }

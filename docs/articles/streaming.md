@@ -95,6 +95,8 @@ The response is `text/event-stream` with `x-vercel-ai-ui-message-stream: v1`. Ch
 
 `keepAliveMs` is optional. When it is set, the response writes `: stream-open` before the start event and `: keep-alive` whenever the next part is still pending after that many milliseconds. Omit it, or pass null, and the stream contains no comment lines.
 
+A provider can split an emoji between two deltas, so one delta ends with half of a UTF-16 surrogate pair. The halves are kept as upstream keeps them: join the text before you show it, and the emoji is whole. The UI message stream writes a half as a `\udXXX` escape.
+
 ## A stream that ends without output
 
 When a provider stream ends without a finish part and without any output (no text, reasoning, tool input, or tool call), `StreamTextAsync` does not record an empty step. It reports a `NoOutputGeneratedException` (`AI_NoOutputGeneratedError`) with the message `No output generated. The model stream ended without a finish chunk.` `OnError` receives it, the stream ends with an `ErrorPart` (its `Error` is the `NoOutputGeneratedException`) and then completes without throwing, and `Text`, `Steps`, `FinishReason`, and `Usage` fault with it. `OnStepEnd` is not called for that step, but steps that finished before it keep their callbacks. When a later step of a tool loop ends this way, the whole call fails.

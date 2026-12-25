@@ -361,6 +361,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         var url = ApiKeys.Combine(_baseUrl, "/files");
         if (upload.Stream != null)
         {
+            var json = ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true);
             var streamed = await PostMultipartStreamToApi
                 .PostMultipartStreamToApiAsync(
                     url.AbsoluteUri,
@@ -373,16 +374,27 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
                             upload.MediaType
                         ),
                     ],
-                    ResponseHandlers.CreateJsonResponseHandler(value =>
-                        XaiFilesApi.XaiFilesResponseSchema(JsonSerializer.SerializeToElement(value))
-                    ),
+                    async (response, requestUrl, requestBodyValues, token) =>
+                    {
+                        // validate the parsed element: a converted value would replace lone surrogates
+                        var parsed = await json(response, requestUrl, requestBodyValues, token)
+                            .ConfigureAwait(false);
+                        return XaiFilesApi.Parse(
+                            parsed.RawValue.GetRawText(),
+                            (int)response.StatusCode,
+                            requestUrl,
+                            parsed.ResponseHeaders,
+                            XaiFilesApi.XaiFilesResponseSchema,
+                            requestBodyValues
+                        );
+                    },
                     XaiError.FailedResponseHandlerAsync,
                     headers,
                     cancellationToken,
                     new ProviderHttp(_httpClient).ToFetchFunction()
                 )
                 .ConfigureAwait(false);
-            return ReadFile(streamed.Value, fileName, upload.MediaType);
+            return ReadFile(streamed, fileName, upload.MediaType);
         }
 
         var parts = fields.Select(field => MultipartPart.Field(field.Name, field.Value)).ToList();
@@ -541,7 +553,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         }
 
         return value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : throw InvalidOptions(options);
     }
 

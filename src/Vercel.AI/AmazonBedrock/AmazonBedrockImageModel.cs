@@ -289,7 +289,7 @@ public sealed class AmazonBedrockImageModel : IImageModel
             root.ValueKind == JsonValueKind.Object
             && root.TryGetProperty("status", out var statusElement)
             && statusElement.ValueKind == JsonValueKind.String
-                ? statusElement.GetString()
+                ? statusElement.GetStringValue()
                 : null;
         if (status == "Request Moderated")
         {
@@ -305,7 +305,7 @@ public sealed class AmazonBedrockImageModel : IImageModel
                 {
                     reasons.Add(
                         reason.ValueKind == JsonValueKind.String
-                            ? reason.GetString()!
+                            ? reason.GetStringValue()!
                             : reason.GetRawText()
                     );
                 }
@@ -328,7 +328,7 @@ public sealed class AmazonBedrockImageModel : IImageModel
         {
             foreach (var image in imagesElement.EnumerateArray())
             {
-                generated.Add(image.GetString());
+                generated.Add(image.GetStringValue());
             }
         }
 

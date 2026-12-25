@@ -619,7 +619,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
         {
             result.StopSequences = stops
                 .EnumerateArray()
-                .Select(stop => stop.GetString() ?? string.Empty)
+                .Select(stop => stop.GetStringValue() ?? string.Empty)
                 .ToList();
         }
 
@@ -718,7 +718,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
         var content = OpenAIJson.Child(message, "content");
         if (role == "system" && content is { ValueKind: JsonValueKind.String } system)
         {
-            return new SystemModelMessage(system.GetString()!);
+            return new SystemModelMessage(system.GetStringValue()!);
         }
 
         if (role == "user" && content is { ValueKind: JsonValueKind.Array } parts)
@@ -766,7 +766,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
             return new FileContentPart(
                 mediaType,
                 null,
-                System.Convert.FromBase64String(text.GetString()!),
+                System.Convert.FromBase64String(text.GetStringValue()!),
                 fileName
             )
             {
@@ -806,7 +806,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                     mediaType,
                     reference
                         .EnumerateObject()
-                        .ToDictionary(p => p.Name, p => p.Value.GetString() ?? string.Empty),
+                        .ToDictionary(p => p.Name, p => p.Value.GetStringValue() ?? string.Empty),
                     fileName,
                     options
                 );
@@ -1232,7 +1232,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
         return item;
     }
 
-    private static JsonNode? Node(JsonElement element) => JsonNode.Parse(element.GetRawText());
+    private static JsonNode? Node(JsonElement element) => element.ToNode();
 
     private static void AddProviderToolCall(
         List<BatchContentPart> content,
@@ -1366,7 +1366,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                 && code.ValueKind is JsonValueKind.String or JsonValueKind.Number
                     ? (
                         code.ValueKind == JsonValueKind.String
-                            ? code.GetString()
+                            ? code.GetStringValue()
                             : code.GetRawText()
                     )
                     : null;

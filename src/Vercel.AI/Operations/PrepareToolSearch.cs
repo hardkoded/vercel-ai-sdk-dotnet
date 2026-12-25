@@ -170,7 +170,7 @@ public static class PrepareToolSearch
             input.ValueKind == JsonValueKind.Object
             && input.TryGetProperty("query", out var queryValue)
             && queryValue.ValueKind == JsonValueKind.String
-                ? queryValue.GetString() ?? string.Empty
+                ? queryValue.GetStringValue() ?? string.Empty
                 : string.Empty;
         var availableTools = candidates
             .Select(candidate => new ToolSearchCandidate(

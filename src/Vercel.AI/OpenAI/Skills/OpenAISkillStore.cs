@@ -143,27 +143,27 @@ public sealed class OpenAISkillStore : ISkillStore
         using var document = JsonDocument.Parse(Encoding.UTF8.GetString(raw));
         var root = document.RootElement;
         var id = root.TryGetProperty("id", out var idElement)
-            ? idElement.GetString() ?? string.Empty
+            ? idElement.GetStringValue() ?? string.Empty
             : string.Empty;
         var name =
             root.TryGetProperty("name", out var nameElement)
             && nameElement.ValueKind == JsonValueKind.String
-                ? nameElement.GetString()
+                ? nameElement.GetStringValue()
                 : null;
         var description =
             root.TryGetProperty("description", out var descriptionElement)
             && descriptionElement.ValueKind == JsonValueKind.String
-                ? descriptionElement.GetString()
+                ? descriptionElement.GetStringValue()
                 : null;
         var latest =
             root.TryGetProperty("latest_version", out var latestElement)
             && latestElement.ValueKind == JsonValueKind.String
-                ? latestElement.GetString()
+                ? latestElement.GetStringValue()
                 : null;
         var defaultVersion =
             root.TryGetProperty("default_version", out var defaultElement)
             && defaultElement.ValueKind == JsonValueKind.String
-                ? defaultElement.GetString()
+                ? defaultElement.GetStringValue()
                 : null;
         long? created = OpenAIJson.Unix(root, "created_at");
         return new OpenAISkillUpload(

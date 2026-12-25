@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
 
@@ -1231,7 +1232,7 @@ internal sealed class TakoSearchOutputConverter : JsonConverter<TakoSearchOutput
         if (
             root.TryGetProperty("error", out var code)
             && code.ValueKind == JsonValueKind.String
-            && Array.IndexOf(GatewayToolErrorCodes, code.GetString()) >= 0
+            && Array.IndexOf(GatewayToolErrorCodes, code.GetStringValue()) >= 0
             && root.TryGetProperty("message", out var message)
             && message.ValueKind == JsonValueKind.String
         )

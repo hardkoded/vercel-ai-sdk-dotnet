@@ -434,7 +434,7 @@ internal static class WebSocketChatTransportJson
                 throw new InvalidOperationException("Invalid WebSocket chat request frame.");
             }
 
-            var type = typeElement.GetString();
+            var type = typeElement.GetStringValue();
             var hasRequestId =
                 value.TryGetProperty("requestId", out var requestIdElement)
                 && requestIdElement.ValueKind == JsonValueKind.String;
@@ -447,7 +447,7 @@ internal static class WebSocketChatTransportJson
                 }
 
                 return SafeValidateWebSocketChatTransportRequestResult.Ok(
-                    new WebSocketChatTransportAbortRequest(requestIdElement.GetString()!)
+                    new WebSocketChatTransportAbortRequest(requestIdElement.GetStringValue()!)
                 );
             }
 
@@ -464,15 +464,15 @@ internal static class WebSocketChatTransportJson
                 throw new InvalidOperationException("Invalid WebSocket chat request frame.");
             }
 
-            var requestId = requestIdElement.GetString()!;
+            var requestId = requestIdElement.GetStringValue()!;
             var headerMap = headers
                 .EnumerateObject()
-                .ToDictionary(item => item.Name, item => item.Value.GetString()!);
-            var bodyObject = JsonNode.Parse(body.GetRawText())!.AsObject();
+                .ToDictionary(item => item.Name, item => item.Value.GetStringValue()!);
+            var bodyObject = body.ToNode()!.AsObject();
             JsonNode? metadata =
                 value.TryGetProperty("metadata", out var metadataElement)
                 && metadataElement.ValueKind != JsonValueKind.Undefined
-                    ? JsonNode.Parse(metadataElement.GetRawText())
+                    ? metadataElement.ToNode()
                     : null;
 
             if (type == WebSocketChatTransportFrameType.Resume)
@@ -491,7 +491,7 @@ internal static class WebSocketChatTransportJson
                 }
 
                 return SafeValidateWebSocketChatTransportRequestResult.Ok(
-                    new WebSocketChatTransportResumeRequest(requestId, id.GetString()!)
+                    new WebSocketChatTransportResumeRequest(requestId, id.GetStringValue()!)
                     {
                         LastSequence = lastSequence,
                         Headers = headerMap,
@@ -506,13 +506,13 @@ internal static class WebSocketChatTransportJson
                 type != WebSocketChatTransportFrameType.Send
                 || !value.TryGetProperty("trigger", out var trigger)
                 || trigger.ValueKind != JsonValueKind.String
-                || trigger.GetString()
+                || trigger.GetStringValue()
                     is not (ChatTrigger.SubmitMessage or ChatTrigger.RegenerateMessage)
                 || (
                     value.TryGetProperty("messageId", out var messageIdElement)
                     && (
                         messageIdElement.ValueKind != JsonValueKind.String
-                        || (messageId = messageIdElement.GetString()) is null
+                        || (messageId = messageIdElement.GetStringValue()) is null
                     )
                 )
             )
@@ -542,8 +542,8 @@ internal static class WebSocketChatTransportJson
             return SafeValidateWebSocketChatTransportRequestResult.Ok(
                 new WebSocketChatTransportSendRequest(
                     requestId,
-                    id.GetString()!,
-                    trigger.GetString()!
+                    id.GetStringValue()!,
+                    trigger.GetStringValue()!
                 )
                 {
                     MessageId = messageId,
@@ -1564,8 +1564,8 @@ public class WebSocketChatTransport : IChatTransport
             throw new InvalidOperationException("Invalid WebSocket chat response frame.");
         }
 
-        var type = typeElement.GetString()!;
-        var requestId = requestIdElement.GetString()!;
+        var type = typeElement.GetStringValue()!;
+        var requestId = requestIdElement.GetStringValue()!;
 
         ActiveRequest? request;
         lock (_gate)
@@ -1663,7 +1663,7 @@ public class WebSocketChatTransport : IChatTransport
                         );
                     }
 
-                    errorText = errorTextElement.GetString();
+                    errorText = errorTextElement.GetStringValue();
                 }
 
                 FailRequest(

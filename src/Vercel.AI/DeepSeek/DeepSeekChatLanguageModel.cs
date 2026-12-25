@@ -188,7 +188,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -216,7 +216,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number
-            ? new JsonObject { [name] = JsonNode.Parse(value.GetRawText()) }
+            ? new JsonObject { [name] = value.ToNode() }
             : null;
     }
 
@@ -316,7 +316,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
         {
             code = codeValue.ValueKind switch
             {
-                JsonValueKind.String => codeValue.GetString(),
+                JsonValueKind.String => codeValue.GetStringValue(),
                 JsonValueKind.Number when codeValue.TryGetInt64(out var number) => number,
                 _ => null,
             };
@@ -324,7 +324,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
 
         var (statusCode, isRetryable) = GetDeepSeekStreamErrorMetadata(type, code);
         return new ProviderStreamError(
-            error.GetProperty("message").GetString()!,
+            error.GetProperty("message").GetStringValue()!,
             chunk.Clone(),
             type,
             code,
@@ -546,7 +546,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
             {
                 var jsonSchema = new JsonObject
                 {
-                    ["schema"] = JsonNode.Parse(schema.GetRawText()),
+                    ["schema"] = schema.ToNode(),
                     ["strict"] = deepseekOptions.StrictJsonSchema ?? true,
                     ["name"] = options.JsonSchemaName ?? "response",
                 };
@@ -664,8 +664,8 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
                         String(toolCall, "id") is { Length: > 0 } id
                             ? id
                             : JsonValues.GenerateId(string.Empty),
-                        function.GetProperty("name").GetString()!,
-                        function.GetProperty("arguments").GetString()!
+                        function.GetProperty("name").GetStringValue()!,
+                        function.GetProperty("arguments").GetStringValue()!
                     )
                 );
             }
@@ -716,7 +716,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
             && logprobs.ValueKind == JsonValueKind.Object
         )
         {
-            inner["logprobs"] = JsonNode.Parse(logprobs.GetRawText());
+            inner["logprobs"] = logprobs.ToNode();
         }
 
         if (String(root, "system_fingerprint") is { } systemFingerprint)
@@ -1085,7 +1085,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
             {
                 foreach (var item in items.EnumerateArray())
                 {
-                    target.Add(JsonNode.Parse(item.GetRawText()));
+                    target.Add(item.ToNode());
                 }
             }
         }

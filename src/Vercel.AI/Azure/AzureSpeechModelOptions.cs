@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.OpenAI;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Azure;
@@ -70,8 +71,8 @@ public sealed class AzureSpeechModelOptions
                 case "api":
                     options.Api =
                         value.ValueKind == JsonValueKind.String
-                        && value.GetString() is "openai" or "speech"
-                            ? value.GetString()
+                        && value.GetStringValue() is "openai" or "speech"
+                            ? value.GetStringValue()
                             : throw Invalid(
                                 azure,
                                 "api: Invalid option: expected one of \"openai\"|\"speech\"."
@@ -81,7 +82,7 @@ public sealed class AzureSpeechModelOptions
                     options.Instructions = value.ValueKind switch
                     {
                         JsonValueKind.Null => null,
-                        JsonValueKind.String => value.GetString(),
+                        JsonValueKind.String => value.GetStringValue(),
                         _ => throw Invalid(azure, "instructions: Invalid input: expected string."),
                     };
                     break;
@@ -93,8 +94,9 @@ public sealed class AzureSpeechModelOptions
                     break;
                 case "style":
                     options.Style =
-                        value.ValueKind == JsonValueKind.String && value.GetString()!.Length > 0
-                            ? value.GetString()
+                        value.ValueKind == JsonValueKind.String
+                        && value.GetStringValue()!.Length > 0
+                            ? value.GetStringValue()
                             : throw Invalid(
                                 azure,
                                 "style: Too small: expected string to have >=1 characters."

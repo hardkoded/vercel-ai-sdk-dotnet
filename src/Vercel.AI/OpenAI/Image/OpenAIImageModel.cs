@@ -373,7 +373,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                 throw SvgTypeError("svg.model", modelElement, "a string");
             }
 
-            model = modelElement.GetString();
+            model = modelElement.GetStringValue();
         }
 
         if (model is { Length: 0 })
@@ -400,7 +400,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                     throw SvgTypeError("svg.reasoning.effort", effortElement, "a string");
                 }
 
-                effort = effortElement.GetString();
+                effort = effortElement.GetStringValue();
             }
 
             if (effort != null && Array.IndexOf(s_svgEfforts, effort) < 0)
@@ -811,7 +811,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         var resolvedMediaType = GetImageMediaType(
             root.TryGetProperty("output_format", out var format)
             && format.ValueKind == JsonValueKind.String
-                ? format.GetString()
+                ? format.GetStringValue()
             : requestedOutputFormat == "svg" ? "svg"
             : null
         );
@@ -835,7 +835,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                     images.Add(
                         new GeneratedImage(
                             resolvedMediaType,
-                            Convert.FromBase64String(b64.GetString() ?? string.Empty),
+                            Convert.FromBase64String(b64.GetStringValue() ?? string.Empty),
                             null
                         )
                     );
@@ -845,7 +845,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                     && url.ValueKind == JsonValueKind.String
                 )
                 {
-                    images.Add(new GeneratedImage(resolvedMediaType, null, url.GetString()));
+                    images.Add(new GeneratedImage(resolvedMediaType, null, url.GetStringValue()));
                 }
 
                 var entry = new JsonObject();
@@ -854,7 +854,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                     && revised.ValueKind == JsonValueKind.String
                 )
                 {
-                    entry["revisedPrompt"] = revised.GetString();
+                    entry["revisedPrompt"] = revised.GetStringValue();
                 }
 
                 if (
@@ -934,7 +934,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             && value.ValueKind == JsonValueKind.Number
         )
         {
-            target[targetName] = JsonNode.Parse(value.GetRawText());
+            target[targetName] = value.ToNode();
         }
     }
 
@@ -950,7 +950,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             && value.ValueKind == JsonValueKind.String
         )
         {
-            target[targetName] = value.GetString();
+            target[targetName] = value.GetStringValue();
         }
     }
 

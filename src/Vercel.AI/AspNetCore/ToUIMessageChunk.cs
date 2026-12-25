@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenTelemetry;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Ui;
 using Vercel.AI.Util;
 
@@ -112,7 +113,7 @@ public static partial class UIMessageStreamConverter
                 {
                     ["type"] = "text-delta",
                     ["id"] = text.Id,
-                    ["delta"] = text.Text,
+                    ["delta"] = JsonStrings.Node(text.Text),
                 };
                 AddProviderMetadata(textChunk, text.ProviderMetadata);
                 return textChunk;
@@ -148,7 +149,7 @@ public static partial class UIMessageStreamConverter
                 {
                     ["type"] = "reasoning-delta",
                     ["id"] = reasoning.Id,
-                    ["delta"] = reasoning.Text,
+                    ["delta"] = JsonStrings.Node(reasoning.Text),
                 };
                 AddProviderMetadata(reasoningChunk, reasoning.ProviderMetadata);
                 return reasoningChunk;
@@ -282,7 +283,7 @@ public static partial class UIMessageStreamConverter
                 {
                     ["type"] = "tool-input-delta",
                     ["toolCallId"] = inputDelta.Id,
-                    ["inputTextDelta"] = inputDelta.Delta,
+                    ["inputTextDelta"] = JsonStrings.Node(inputDelta.Delta),
                 };
             case ToolCallPart call:
                 var toolInput = new JsonObject
@@ -335,14 +336,12 @@ public static partial class UIMessageStreamConverter
                 if (
                     approvalRequest.ToolCall.InputSchemaInput is { } inputSchemaInput
                     && !JsonNode.DeepEquals(
-                        JsonNode.Parse(inputSchemaInput.GetRawText()),
+                        inputSchemaInput.ToNode(),
                         ParseJson(approvalRequest.ToolCall.ArgumentsJson)
                     )
                 )
                 {
-                    approvalRequestChunk["inputSchemaInput"] = JsonNode.Parse(
-                        inputSchemaInput.GetRawText()
-                    );
+                    approvalRequestChunk["inputSchemaInput"] = inputSchemaInput.ToNode();
                 }
 
                 if (approvalRequest.Reason != null)
@@ -586,7 +585,7 @@ public static partial class UIMessageStreamConverter
     {
         if (metadata is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } element)
         {
-            payload["messageMetadata"] = JsonNode.Parse(element.GetRawText());
+            payload["messageMetadata"] = element.ToNode();
         }
     }
 
@@ -649,7 +648,7 @@ public static partial class UIMessageStreamConverter
             return;
         }
 
-        var node = JsonNode.Parse(element.GetRawText());
+        var node = element.ToNode();
         if (node != null)
         {
             payload["providerMetadata"] = node;
@@ -663,7 +662,7 @@ public static partial class UIMessageStreamConverter
         {
             using var document = JsonDocument.Parse(outputJson);
             return document.RootElement.ValueKind == JsonValueKind.String
-                ? document.RootElement.GetString()!
+                ? document.RootElement.GetStringValue()!
                 : outputJson;
         }
         catch (JsonException)

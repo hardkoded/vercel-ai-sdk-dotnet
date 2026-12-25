@@ -475,7 +475,7 @@ internal sealed class OpenAIResponsesStream
                 {
                     if (rawResponse.TryGetProperty(name, out var value))
                     {
-                        response[name] = JsonNode.Parse(value.GetRawText());
+                        response[name] = value.ToNode();
                     }
                 }
             }
@@ -783,7 +783,7 @@ internal sealed class OpenAIResponsesStream
                     var input = new JsonObject();
                     if (toolSearchCall.Arguments is { } toolSearchArguments)
                     {
-                        input["arguments"] = JsonNode.Parse(toolSearchArguments.GetRawText());
+                        input["arguments"] = toolSearchArguments.ToNode();
                     }
 
                     input["call_id"] = isHosted ? null : toolCallId;

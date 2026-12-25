@@ -17,6 +17,6 @@ internal static class MistralError
     /// <summary>Maps to <c>mistralFailedResponseHandler</c>.</summary>
     internal static ResponseHandler<Exception> MistralFailedResponseHandler { get; } =
         ResponseHandlers.CreateJsonErrorResponseHandler(ErrorSchema, data =>
-            data.GetProperty("message").GetString()!
+            data.GetProperty("message").GetStringValue()!
         );
 }

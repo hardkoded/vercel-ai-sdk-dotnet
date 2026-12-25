@@ -157,7 +157,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
         call = call ?? throw new ArgumentNullException(nameof(call));
         var startResult = await DoStartAsync(call, cancellationToken).ConfigureAwait(false);
         var operation = (JsonElement)startResult.Operation!;
-        var taskId = operation.GetProperty("taskId").GetString()!;
+        var taskId = operation.GetProperty("taskId").GetStringValue()!;
         var minimax = ReadOptions(call.ProviderOptionsElement);
         var pollIntervalMs = minimax.PollIntervalMs ?? DefaultPollIntervalMs;
         var pollTimeoutMs = minimax.PollTimeoutMs ?? DefaultPollTimeoutMs;
@@ -212,7 +212,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
                 }
             }
 
-            var metadata = JsonNode.Parse(result.ProviderMetadata!.Value.GetRawText())!.AsObject();
+            var metadata = result.ProviderMetadata!.Value.ToNode()!.AsObject();
             var minimaxMetadata = metadata["minimax"]!.AsObject();
             minimaxMetadata["resolvedInputs"] = new JsonObject
             {
@@ -318,7 +318,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -403,7 +403,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
             {
                 values.ReferenceAudioUrls.Add(
                     url.ValueKind == JsonValueKind.String
-                        ? url.GetString()!
+                        ? url.GetStringValue()!
                         : throw Invalid("referenceAudioUrls", audio, "must be an array of strings.")
                 );
             }
@@ -426,8 +426,8 @@ public sealed class MiniMaxVideoModel : IVideoModel
             return null;
         }
 
-        return value.ValueKind == JsonValueKind.String && allowed.Contains(value.GetString()!)
-            ? value.GetString()
+        return value.ValueKind == JsonValueKind.String && allowed.Contains(value.GetStringValue()!)
+            ? value.GetStringValue()
             : throw Invalid(name, value, "must be one of " + string.Join(", ", allowed) + ".");
     }
 
@@ -1030,7 +1030,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
                 "MiniMax operations are objects with a taskId."
             );
         var resolvedInputs = operation.TryGetProperty("resolvedInputs", out var inputs)
-            ? JsonNode.Parse(inputs.GetRawText())
+            ? inputs.ToNode()
             : null;
         var statusUrl = ApiKeys.Combine(
             Config.BaseUrl,
@@ -1133,7 +1133,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
                     && error.TryGetProperty("code", out var codeElement)
                     && codeElement.ValueKind != JsonValueKind.Null
                         ? codeElement.ValueKind == JsonValueKind.String
-                            ? codeElement.GetString()
+                            ? codeElement.GetStringValue()
                             : codeElement.GetRawText()
                         : null;
                 return Failure(
@@ -1187,7 +1187,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
             && value.ValueKind == JsonValueKind.Number
         )
         {
-            target[field] = JsonNode.Parse(value.GetRawText());
+            target[field] = value.ToNode();
         }
     }
 

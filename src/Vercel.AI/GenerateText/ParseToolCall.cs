@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.GenerateText;
@@ -421,12 +422,7 @@ public static class ToolCallParser
         if (tool.IsProviderDefined && tool.InputSchema.ValueKind == JsonValueKind.Object)
         {
             input = ParseJson(
-                JsonSchemaProjection
-                    .Project(
-                        tool.InputSchema,
-                        System.Text.Json.Nodes.JsonNode.Parse(input.GetRawText())
-                    )
-                    ?.ToJsonString()
+                JsonSchemaProjection.Project(tool.InputSchema, input.ToNode())?.ToJsonString()
                     ?? "null"
             );
         }

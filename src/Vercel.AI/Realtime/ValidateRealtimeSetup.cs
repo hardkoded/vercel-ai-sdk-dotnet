@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI;
 
@@ -90,7 +91,7 @@ public static class RealtimeSetupValidator
                         throw new InvalidOperationException(Invalid);
                     }
 
-                    description = d.GetString();
+                    description = d.GetStringValue();
                 }
 
                 tools.Add(new RealtimeModelV4ToolDefinition(name, description, parameters.Clone()));
@@ -102,6 +103,6 @@ public static class RealtimeSetupValidator
 
     private static string? String(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
 }

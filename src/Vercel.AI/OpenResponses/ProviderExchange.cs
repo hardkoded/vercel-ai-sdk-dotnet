@@ -474,7 +474,7 @@ internal static class ProviderExchange
                     return false;
                 }
 
-                message = messageValue.GetString() ?? string.Empty;
+                message = messageValue.GetStringValue() ?? string.Empty;
                 code = codeValue.GetInt32();
                 return true;
             }

@@ -293,7 +293,7 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
                     ? null
                     : JsonValue.Create(options.JsonSchemaDescription)
             );
-            format["schema"] = JsonNode.Parse(schema.GetRawText());
+            format["schema"] = schema.ToNode();
             body["text"] = new JsonObject { ["format"] = format };
         }
         else if (options.JsonResponse)

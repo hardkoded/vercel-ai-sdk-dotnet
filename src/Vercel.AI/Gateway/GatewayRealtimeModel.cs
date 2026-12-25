@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
 
@@ -435,7 +436,7 @@ public sealed class GatewayRealtimeModel
             {
                 var toolJson = new JsonObject { ["type"] = "function", ["name"] = tool.Name };
                 SetIfNotNull(toolJson, "description", tool.Description);
-                toolJson["parameters"] = JsonNode.Parse(tool.Parameters.GetRawText());
+                toolJson["parameters"] = tool.Parameters.ToNode();
                 tools.Add(toolJson);
             }
 

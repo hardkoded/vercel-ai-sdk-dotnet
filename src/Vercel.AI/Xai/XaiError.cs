@@ -61,13 +61,13 @@ internal static class XaiError
                 root.ValueKind == JsonValueKind.Object
                 && root.TryGetProperty("error", out var error)
                 && error.ValueKind == JsonValueKind.String
-                && error.GetString() is { } text
+                && error.GetStringValue() is { } text
             )
             {
                 return
                     root.TryGetProperty("code", out var code)
                     && code.ValueKind == JsonValueKind.String
-                    ? code.GetString() + ": " + text
+                    ? code.GetStringValue() + ": " + text
                     : text;
             }
         }

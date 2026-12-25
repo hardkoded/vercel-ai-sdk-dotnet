@@ -154,7 +154,7 @@ public sealed class MetaImageModel : IImageModel
         return value switch
         {
             string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } json => json.GetString(),
+            JsonElement { ValueKind: JsonValueKind.String } json => json.GetStringValue(),
             _ => null,
         };
     }
@@ -175,7 +175,7 @@ public sealed class MetaImageModel : IImageModel
                 {
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        yield return new(property.Name, property.Value.GetString()!);
+                        yield return new(property.Name, property.Value.GetStringValue()!);
                     }
                 }
 
@@ -404,7 +404,7 @@ public sealed class MetaImageModel : IImageModel
         }
 
         return new ImageModelResult(
-            data.Select(image => (object?)image.GetProperty("b64_json").GetString()).ToArray(),
+            data.Select(image => (object?)image.GetProperty("b64_json").GetStringValue()).ToArray(),
             warnings,
             usage,
             OperationJson.Parse(
@@ -455,7 +455,7 @@ public sealed class MetaImageModel : IImageModel
 
     private static string? Text(JsonElement item, string name) =>
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
 
     private static double? Number(JsonElement item, string name) =>

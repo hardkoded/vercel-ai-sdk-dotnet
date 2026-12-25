@@ -932,7 +932,7 @@ internal static class KlingAIV4Video
         {
             requestOptions["watermark_info"] = new JsonObject
             {
-                ["enabled"] = JsonNode.Parse(watermarkEnabled.GetRawText()),
+                ["enabled"] = watermarkEnabled.ToNode(),
             };
         }
 
@@ -1107,6 +1107,6 @@ internal static class KlingAIV4Video
 
     private static string? Str(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
 }

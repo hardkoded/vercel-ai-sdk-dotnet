@@ -9,6 +9,7 @@ using Vercel.AI.Gateway;
 using Vercel.AI.GenerateObject;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 using ImageModelFile = Vercel.AI.Operations.ImageModelFile;
 
@@ -172,7 +173,7 @@ public sealed class AiClient : IAiClient
     {
         return output.ValueKind switch
         {
-            JsonValueKind.String => output.GetString(),
+            JsonValueKind.String => output.GetStringValue(),
             JsonValueKind.Null or JsonValueKind.Undefined => null,
             _ => output.GetRawText(),
         };
@@ -820,7 +821,7 @@ public sealed class AiClient : IAiClient
             && outputWithReason.TryGetProperty("reason", out var reasonElement)
         )
         {
-            reason = reasonElement.GetString();
+            reason = reasonElement.GetStringValue();
         }
 
         return new RubricResult(score, reason);

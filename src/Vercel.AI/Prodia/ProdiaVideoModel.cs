@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Prodia;
@@ -124,7 +125,7 @@ public sealed class ProdiaVideoModel : IVideoModel
                 );
             }
 
-            config["resolution"] = resolution.GetString();
+            config["resolution"] = resolution.GetStringValue();
         }
 
         var job = ProdiaApi.Job(ModelId, config);

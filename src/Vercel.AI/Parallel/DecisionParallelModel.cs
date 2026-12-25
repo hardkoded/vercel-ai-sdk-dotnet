@@ -311,7 +311,7 @@ public sealed class DecisionParallelModel : IDecisionCaller
                     values.Add(JsonValue.Create(text.Text));
                     break;
                 default:
-                    values.Add(JsonNode.Parse(((DecisionModelJsonPart)part).Value.GetRawText()));
+                    values.Add(((DecisionModelJsonPart)part).Value.ToNode());
                     break;
             }
         }
@@ -324,7 +324,7 @@ public sealed class DecisionParallelModel : IDecisionCaller
         value switch
         {
             string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetStringValue(),
             _ => null,
         };
 
@@ -348,7 +348,7 @@ public sealed class DecisionParallelModel : IDecisionCaller
                 {
                     if (pair.Value.ValueKind == JsonValueKind.String)
                     {
-                        map[pair.Name] = pair.Value.GetString()!;
+                        map[pair.Name] = pair.Value.GetStringValue()!;
                     }
                 }
 
@@ -562,7 +562,7 @@ public sealed class DecisionParallelModel : IDecisionCaller
 
         var metadataNode = new JsonObject
         {
-            ["citations"] = JsonNode.Parse(value.Citations.GetRawText()),
+            ["citations"] = value.Citations.ToNode(),
             ["confidence"] = confidence,
             ["decisionId"] = value.DecisionId,
             ["legend"] = legend,

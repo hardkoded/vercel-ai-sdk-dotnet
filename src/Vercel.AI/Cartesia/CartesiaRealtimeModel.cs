@@ -179,7 +179,7 @@ public sealed class CartesiaRealtimeModel
                 && tokenElement.ValueKind == JsonValueKind.String
             )
             {
-                token = tokenElement.GetString();
+                token = tokenElement.GetStringValue();
             }
         }
 
@@ -461,7 +461,7 @@ public sealed class CartesiaRealtimeModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var property)
             && property.ValueKind == JsonValueKind.String
-            ? property.GetString()
+            ? property.GetStringValue()
             : null;
     }
 
@@ -502,12 +502,12 @@ public sealed class CartesiaRealtimeModel
         var events = new JsonArray();
         foreach (var transcriptEvent in state.Events)
         {
-            events.Add(JsonNode.Parse(transcriptEvent.GetRawText()));
+            events.Add(transcriptEvent.ToNode());
         }
 
         var completedRaw = new JsonObject
         {
-            ["event"] = JsonNode.Parse(raw.GetRawText()),
+            ["event"] = raw.ToNode(),
             ["transcriptEvents"] = events,
             ["duration"] = state.Duration,
         };

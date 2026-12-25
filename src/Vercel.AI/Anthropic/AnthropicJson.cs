@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -76,7 +77,7 @@ internal static class AnthropicJson
 
     public static JsonObject ParseObject(string json)
     {
-        return JsonNode.Parse(json) as JsonObject ?? new JsonObject();
+        return JsonStrings.ParseNode(json) as JsonObject ?? new JsonObject();
     }
 
     public static bool IsObject(JsonElement element)
@@ -121,7 +122,7 @@ internal static class AnthropicJson
         }
 
         return value.Value.ValueKind == JsonValueKind.String
-            ? value.Value.GetString()
+            ? value.Value.GetStringValue()
             : value.Value.ToString();
     }
 
@@ -180,7 +181,7 @@ internal static class AnthropicJson
 
     public static JsonNode Node(JsonElement element)
     {
-        return JsonNode.Parse(element.GetRawText()) ?? new JsonObject();
+        return element.ToNode() ?? new JsonObject();
     }
 
     // Maps JSON.stringify: no whitespace, and non-ASCII text is not escaped.

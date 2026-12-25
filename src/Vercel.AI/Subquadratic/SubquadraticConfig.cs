@@ -68,7 +68,7 @@ internal static class SubquadraticConfig
                             RestoreHeader(
                                 providerOptions,
                                 property.Name,
-                                property.Value.GetString()!
+                                property.Value.GetStringValue()!
                             );
                         }
                     }
@@ -111,7 +111,7 @@ internal static class SubquadraticConfig
         return value switch
         {
             string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetStringValue(),
             _ => null,
         };
     }

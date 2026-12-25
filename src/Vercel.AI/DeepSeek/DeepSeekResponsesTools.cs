@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.DeepSeek;
 
@@ -80,7 +81,7 @@ internal static class DeepSeekResponsesTools
             function["parameters"] =
                 tool.InputSchema.ValueKind == JsonValueKind.Undefined
                     ? new JsonObject()
-                    : JsonNode.Parse(tool.InputSchema.GetRawText());
+                    : tool.InputSchema.ToNode();
             prepared.Add(function);
         }
 

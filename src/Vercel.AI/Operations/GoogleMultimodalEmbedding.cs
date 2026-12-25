@@ -7,6 +7,7 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Operations;
 
@@ -89,7 +90,7 @@ public sealed class GoogleMultimodalEmbedding : IEmbeddingCaller
         var sliced = new JsonArray();
         for (var i = startIndex; i < endIndex && i < content.Value.GetArrayLength(); i++)
         {
-            sliced.Add(JsonNode.Parse(content.Value[i].GetRawText()));
+            sliced.Add(content.Value[i].ToNode());
         }
 
         // Copy the other properties without parsing the unsliced content array.
@@ -98,15 +99,14 @@ public sealed class GoogleMultimodalEmbedding : IEmbeddingCaller
         {
             if (property.Name != "google")
             {
-                copy[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                copy[property.Name] = property.Value.ToNode();
                 continue;
             }
 
             var google = new JsonObject();
             foreach (var inner in property.Value.EnumerateObject())
             {
-                google[inner.Name] =
-                    inner.Name == "content" ? sliced : JsonNode.Parse(inner.Value.GetRawText());
+                google[inner.Name] = inner.Name == "content" ? sliced : inner.Value.ToNode();
             }
 
             copy["google"] = google;
@@ -301,7 +301,7 @@ public sealed class GoogleMultimodalEmbedding : IEmbeddingCaller
 
         foreach (var part in entry.Value.EnumerateArray())
         {
-            parts.Add(JsonNode.Parse(part.GetRawText()));
+            parts.Add(part.ToNode());
         }
 
         return parts;

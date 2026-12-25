@@ -115,7 +115,7 @@ public sealed class CohereTranscriptionModelOptions : SharedProviderOptions
                 case "language":
                     options.Language =
                         value.ValueKind == JsonValueKind.String
-                            ? value.GetString()
+                            ? value.GetStringValue()
                             : throw Invalid("language must be a string", value);
                     break;
                 case "temperature":
@@ -128,9 +128,9 @@ public sealed class CohereTranscriptionModelOptions : SharedProviderOptions
                 case "transcriptMode":
                     options.TranscriptMode =
                         value.ValueKind == JsonValueKind.String
-                        && value.GetString() is "verbatim" or "clean"
+                        && value.GetStringValue() is "verbatim" or "clean"
                             ? (
-                                value.GetString() == "clean"
+                                value.GetStringValue() == "clean"
                                     ? CohereTranscriptMode.Clean
                                     : CohereTranscriptMode.Verbatim
                             )

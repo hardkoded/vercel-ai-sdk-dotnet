@@ -135,7 +135,7 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
         {
             foreach (var segment in segmentItems.EnumerateArray())
             {
-                var text = segment.GetProperty("text").GetString()!;
+                var text = segment.GetProperty("text").GetStringValue()!;
                 var start = segment.GetProperty("start").GetDouble();
                 var end = segment.GetProperty("end").GetDouble();
                 segments.Add(new TranscriptSegment(text, start, end));
@@ -152,7 +152,7 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
                     };
                     if (type != null)
                     {
-                        providerSegment["type"] = type.Value.GetString();
+                        providerSegment["type"] = type.Value.GetStringValue();
                     }
 
                     if (score != null)
@@ -162,7 +162,7 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
 
                     if (speakerId != null)
                     {
-                        providerSegment["speakerId"] = speakerId.Value.GetString();
+                        providerSegment["speakerId"] = speakerId.Value.GetStringValue();
                     }
 
                     providerSegments.Add(providerSegment);
@@ -192,9 +192,9 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
         }
 
         return new TranscriptionModelResult(
-            root.GetProperty("text").GetString(),
+            root.GetProperty("text").GetStringValue(),
             segments,
-            Present(root, "language")?.GetString(),
+            Present(root, "language")?.GetStringValue(),
             promptAudioSeconds
                 ?? (segments.Count > 0 ? segments[segments.Count - 1].EndSecond : null),
             warnings,
@@ -205,7 +205,7 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
                 response.ResponseHeaders,
                 root.Clone(),
                 timestamp: timestamp,
-                modelId: root.GetProperty("model").GetString()
+                modelId: root.GetProperty("model").GetStringValue()
             ),
             usage: usage
         );
@@ -224,7 +224,7 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
     {
         if (Present(usage, field) is { } value)
         {
-            target[name] = JsonNode.Parse(value.GetRawText());
+            target[name] = value.ToNode();
         }
     }
 

@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAICompatible;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Moonshot;
 
@@ -35,7 +36,7 @@ internal sealed class MoonshotChatStreamMetadata : OpenAICompatibleStreamMetadat
             && responseObject.ValueKind == JsonValueKind.String
         )
         {
-            _responseObject = responseObject.GetString();
+            _responseObject = responseObject.GetStringValue();
         }
 
         if (
@@ -66,7 +67,7 @@ internal sealed class MoonshotChatStreamMetadata : OpenAICompatibleStreamMetadat
             _hasLogprobs = true;
             foreach (var entry in content.EnumerateArray())
             {
-                _logprobs.Add(JsonNode.Parse(entry.GetRawText()));
+                _logprobs.Add(entry.ToNode());
             }
         }
 
@@ -80,7 +81,7 @@ internal sealed class MoonshotChatStreamMetadata : OpenAICompatibleStreamMetadat
 
         if (delta.TryGetProperty("role", out var role) && role.ValueKind == JsonValueKind.String)
         {
-            _messageRole = role.GetString();
+            _messageRole = role.GetStringValue();
         }
 
         if (
@@ -102,7 +103,7 @@ internal sealed class MoonshotChatStreamMetadata : OpenAICompatibleStreamMetadat
                     && type.ValueKind == JsonValueKind.String
                 )
                 {
-                    _toolCallTypes[toolIndex] = type.GetString()!;
+                    _toolCallTypes[toolIndex] = type.GetStringValue()!;
                 }
             }
         }

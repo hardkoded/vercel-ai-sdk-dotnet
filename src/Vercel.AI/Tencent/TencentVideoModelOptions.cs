@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tencent;
 
@@ -468,7 +469,7 @@ public sealed class TencentVideoModelOptions : SharedProviderOptions
         {
             return Get(name) is { } value
                 ? value.ValueKind == JsonValueKind.String
-                    ? value.GetString()
+                    ? value.GetStringValue()
                     : throw Invalid(name + " must be a string.")
                 : null;
         }

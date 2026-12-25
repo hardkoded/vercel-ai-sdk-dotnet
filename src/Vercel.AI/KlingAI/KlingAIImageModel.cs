@@ -141,7 +141,7 @@ public sealed class KlingAIImageModel : IImageModel
                 && fileOptions.ValueKind == JsonValueKind.Object
                 && fileOptions.TryGetProperty("id", out var fileId)
                 && fileId.ValueKind == JsonValueKind.String
-                    ? fileId.GetString()
+                    ? fileId.GetStringValue()
                     : null;
             var id = (
                 klingaiOptions?.FileIds is { } fileIds && index < fileIds.Count

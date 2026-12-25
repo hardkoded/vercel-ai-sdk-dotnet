@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tencent;
 
@@ -33,7 +34,7 @@ internal static class TencentTokenHubError
                 return
                     error.TryGetProperty("message", out var nested)
                     && nested.ValueKind == JsonValueKind.String
-                    ? nested.GetString()
+                    ? nested.GetStringValue()
                     : null;
             }
 
@@ -42,7 +43,7 @@ internal static class TencentTokenHubError
                 && code.ValueKind is JsonValueKind.Number or JsonValueKind.String
                 && root.TryGetProperty("message", out var message)
                 && message.ValueKind == JsonValueKind.String
-                ? message.GetString()
+                ? message.GetStringValue()
                 : null;
         }
         catch (JsonException)
@@ -86,7 +87,7 @@ internal static class TencentTokenHubError
             var failed = code.ValueKind switch
             {
                 JsonValueKind.Number => code.GetDouble() != 0,
-                JsonValueKind.String => code.GetString() != "0",
+                JsonValueKind.String => code.GetStringValue() != "0",
                 _ => throw new ApiException("Invalid JSON response", 200, response.Body)
                 {
                     Url = url,
@@ -98,7 +99,7 @@ internal static class TencentTokenHubError
                 var message =
                     root.TryGetProperty("message", out var value)
                     && value.ValueKind == JsonValueKind.String
-                        ? value.GetString()
+                        ? value.GetStringValue()
                         : null;
                 throw new ApiException(
                     message ?? "TokenHub request failed with code " + code.ToString(),

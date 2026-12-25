@@ -131,7 +131,8 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             perplexity = entry;
         }
 
-        var encodingFormat = Option(perplexity, "encodingFormat")?.GetString() ?? "base64_int8";
+        var encodingFormat = Option(perplexity, "encodingFormat")?.GetStringValue()
+            ?? "base64_int8";
         var input = new JsonArray();
         foreach (var value in call.Values)
         {
@@ -173,7 +174,10 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
         foreach (var item in root.GetProperty("data").EnumerateArray())
         {
             embeddings.Add(
-                Decode(item.GetProperty("embedding").GetString() ?? string.Empty, encodingFormat)
+                Decode(
+                    item.GetProperty("embedding").GetStringValue() ?? string.Empty,
+                    encodingFormat
+                )
             );
         }
 
@@ -233,6 +237,6 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 
     private static JsonNode? Copy(JsonElement element, string name)
     {
-        return Option(element, name) is { } value ? JsonNode.Parse(value.GetRawText()) : null;
+        return Option(element, name) is { } value ? value.ToNode() : null;
     }
 }

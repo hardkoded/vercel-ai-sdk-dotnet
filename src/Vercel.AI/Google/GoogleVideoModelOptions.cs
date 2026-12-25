@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -55,7 +56,7 @@ public sealed class GoogleVideoModelOptions : SharedProviderOptions
         var json = new JsonObject();
         foreach (var pair in AdditionalProperties)
         {
-            json[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+            json[pair.Key] = pair.Value.ToNode();
         }
 
         ProviderOptionsJson.Set(json, "pollIntervalMs", PollIntervalMs);
@@ -72,7 +73,7 @@ public sealed class GoogleVideoModelOptions : SharedProviderOptions
                     && image.Raw.ValueKind == JsonValueKind.Object
                 )
                 {
-                    return JsonNode.Parse(image.Raw.GetRawText());
+                    return image.Raw.ToNode();
                 }
 
                 var node = new JsonObject();
@@ -210,7 +211,7 @@ public sealed class GoogleVideoModelOptions : SharedProviderOptions
     private static string Text(JsonProperty property)
     {
         return property.Value.ValueKind == JsonValueKind.String
-            ? property.Value.GetString()!
+            ? property.Value.GetStringValue()!
             : throw new FormatException(property.Name + " must be a string.");
     }
 }

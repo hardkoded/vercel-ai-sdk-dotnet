@@ -56,7 +56,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
             var node = new JsonObject();
             foreach (var pair in options.ProviderOptions)
             {
-                node[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                node[pair.Key] = pair.Value.ToNode();
             }
 
             providerOptions = JsonDocument.Parse(node.ToJsonString()).RootElement.Clone();
@@ -118,7 +118,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
 
         if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
-            body["providerOptions"] = JsonNode.Parse(call.ProviderOptionsElement.GetRawText());
+            body["providerOptions"] = call.ProviderOptionsElement.ToNode();
         }
 
         var callHeaders = new Dictionary<string, string?>();
@@ -213,7 +213,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                 ? metadata.Clone()
                 : null;
         return new SpeechModelResult(
-            ByteEncoding.FromBase64(audio.GetString()!),
+            ByteEncoding.FromBase64(audio.GetStringValue()!),
             warnings,
             providerMetadata,
             new ProviderResponse(

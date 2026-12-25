@@ -525,9 +525,7 @@ internal static class UIMessageValidation
 
     private static JsonNode? ToSchema(JsonElement schema)
     {
-        return schema.ValueKind == JsonValueKind.Undefined
-            ? null
-            : JsonNode.Parse(schema.GetRawText());
+        return schema.ValueKind == JsonValueKind.Undefined ? null : schema.ToNode();
     }
 
     private static JsonElement? ValidateOptional(
@@ -557,9 +555,6 @@ internal static class UIMessageValidation
 
     private static bool IsDeepEqual(JsonElement left, JsonElement right)
     {
-        return JsonNode.DeepEquals(
-            JsonNode.Parse(left.GetRawText()),
-            JsonNode.Parse(right.GetRawText())
-        );
+        return JsonNode.DeepEquals(left.ToNode(), right.ToNode());
     }
 }

@@ -88,12 +88,12 @@ public sealed class AlibabaEmbeddingModelOptions : SharedProviderOptions
         return new AlibabaEmbeddingModelOptions
         {
             TextType = AlibabaOptionWire.FromWire<AlibabaEmbeddingTextType>(
-                Read(value, "textType")?.GetString(),
+                Read(value, "textType")?.GetStringValue(),
                 AlibabaOptionWire.ToWire
             ),
             Dimension = Read(value, "dimension")?.GetInt32(),
             OutputType = AlibabaOptionWire.FromWire<AlibabaEmbeddingOutputType>(
-                Read(value, "outputType")?.GetString(),
+                Read(value, "outputType")?.GetStringValue(),
                 AlibabaOptionWire.ToWire
             ),
         };

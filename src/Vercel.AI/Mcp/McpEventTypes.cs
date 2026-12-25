@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mcp;
 
@@ -560,7 +561,7 @@ public static class McpEventTypes
     );
 
     internal static JsonNode? ToNode(JsonElement element) =>
-        element.ValueKind == JsonValueKind.Undefined ? null : JsonNode.Parse(element.GetRawText());
+        element.ValueKind == JsonValueKind.Undefined ? null : element.ToNode();
 
     internal static bool IsIsoDateTime(string value) =>
         IsoDateTime.IsMatch(value)
@@ -601,7 +602,7 @@ public static class McpEventTypes
         string? refresh = null;
         if (refreshBefore.ValueKind == JsonValueKind.String)
         {
-            refresh = refreshBefore.GetString()!;
+            refresh = refreshBefore.GetStringValue()!;
             if (!IsIsoDateTime(refresh))
             {
                 throw new FormatException("refreshBefore must be an ISO date time with offset");
@@ -654,7 +655,7 @@ public static class McpEventTypes
             string? cursor = null;
             if (hasCursor && cursorElement.ValueKind == JsonValueKind.String)
             {
-                cursor = cursorElement.GetString();
+                cursor = cursorElement.GetStringValue();
             }
             else if (hasCursor && cursorElement.ValueKind != JsonValueKind.Null)
             {
@@ -666,7 +667,7 @@ public static class McpEventTypes
             {
                 if (property.Name is not ("eventId" or "name" or "timestamp" or "data" or "cursor"))
                 {
-                    additional[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                    additional[property.Name] = property.Value.ToNode();
                 }
             }
 
@@ -675,7 +676,7 @@ public static class McpEventTypes
                 EventId = eventId,
                 Name = name,
                 Timestamp = timestamp,
-                Data = (JsonObject)JsonNode.Parse(data.GetRawText())!,
+                Data = (JsonObject)data.ToNode()!,
                 Cursor = cursor,
                 HasCursor = hasCursor,
                 AdditionalProperties = additional,
@@ -754,13 +755,13 @@ public static class McpEventTypes
         {
             if (
                 mode.ValueKind != JsonValueKind.String
-                || mode.GetString() is not ("webhook" or "poll" or "push")
+                || mode.GetStringValue() is not ("webhook" or "poll" or "push")
             )
             {
                 throw new FormatException("delivery must contain webhook, poll or push");
             }
 
-            modes.Add(mode.GetString()!);
+            modes.Add(mode.GetStringValue()!);
         }
 
         if (modes.Count == 0)
@@ -776,7 +777,7 @@ public static class McpEventTypes
                 is not ("name" or "description" or "delivery" or "inputSchema" or "payloadSchema")
             )
             {
-                additional[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                additional[property.Name] = property.Value.ToNode();
             }
         }
 
@@ -832,7 +833,7 @@ public static class McpEventTypes
             throw new FormatException(name + " must be a string");
         }
 
-        return value.GetString()!;
+        return value.GetStringValue()!;
     }
 
     private static string? OptionalString(JsonElement obj, string name)
@@ -847,6 +848,6 @@ public static class McpEventTypes
             throw new FormatException(name + " must be a string");
         }
 
-        return value.GetString();
+        return value.GetStringValue();
     }
 }

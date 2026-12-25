@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Compaction;
 
@@ -975,7 +976,11 @@ public static class ModelMessageValidation
 
                 return true;
             case JsonValueKind.String:
-                return string.Equals(left.GetString(), right.GetString(), StringComparison.Ordinal);
+                return string.Equals(
+                    left.GetStringValue(),
+                    right.GetStringValue(),
+                    StringComparison.Ordinal
+                );
             case JsonValueKind.Number:
                 return left.GetDouble().Equals(right.GetDouble());
             default:

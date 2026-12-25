@@ -144,7 +144,7 @@ public sealed class ReplicateVideoModel : IVideoModel
         var prediction = ParsePrediction(response.Body);
         var operation = new JsonObject
         {
-            ["getUrl"] = prediction.GetProperty("urls").GetProperty("get").GetString(),
+            ["getUrl"] = prediction.GetProperty("urls").GetProperty("get").GetStringValue(),
         };
         return new VideoStartResult(
             OperationJson.Parse(operation.ToJsonString()),
@@ -165,7 +165,7 @@ public sealed class ReplicateVideoModel : IVideoModel
             call.Operation is JsonElement { ValueKind: JsonValueKind.Object } operation
             && operation.TryGetProperty("getUrl", out var url)
             && url.ValueKind == JsonValueKind.String
-                ? url.GetString()
+                ? url.GetStringValue()
                 : null;
         if (string.IsNullOrEmpty(getUrl))
         {
@@ -181,7 +181,7 @@ public sealed class ReplicateVideoModel : IVideoModel
             .GetResponseUrlAsync(getUrl!, call.Headers, cancellationToken)
             .ConfigureAwait(false);
         var prediction = ParsePrediction(response.Body);
-        var status = prediction.GetProperty("status").GetString();
+        var status = prediction.GetProperty("status").GetStringValue();
 
         if (status == "failed")
         {
@@ -213,11 +213,11 @@ public sealed class ReplicateVideoModel : IVideoModel
             var metadata = new JsonObject
             {
                 ["videos"] = new JsonArray(new JsonObject { ["url"] = output }),
-                ["predictionId"] = prediction.GetProperty("id").GetString(),
+                ["predictionId"] = prediction.GetProperty("id").GetStringValue(),
             };
             if (prediction.TryGetProperty("metrics", out var metrics))
             {
-                metadata["metrics"] = JsonNode.Parse(metrics.GetRawText());
+                metadata["metrics"] = metrics.ToNode();
             }
 
             return new VideoStatusResult(
@@ -299,7 +299,7 @@ public sealed class ReplicateVideoModel : IVideoModel
 
             foreach (var pair in options.AdditionalProperties)
             {
-                input[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                input[pair.Key] = pair.Value.ToNode();
             }
         }
 
@@ -374,7 +374,7 @@ public sealed class ReplicateVideoModel : IVideoModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

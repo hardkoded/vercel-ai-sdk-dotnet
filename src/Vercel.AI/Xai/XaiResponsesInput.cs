@@ -139,7 +139,7 @@ internal static class XaiResponsesInput
             return null;
         }
 
-        var detail = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        var detail = value.ValueKind == JsonValueKind.String ? value.GetStringValue() : null;
         if (detail == null || Array.IndexOf(ImageDetails, detail) < 0)
         {
             throw new InvalidArgumentError(

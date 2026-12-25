@@ -166,7 +166,7 @@ public sealed class ByteDanceImageModel : IImageModel
                     .Where(option => !HandledOptions.Contains(option.Name))
             )
             {
-                body[option.Name] = JsonNode.Parse(option.Value.GetRawText());
+                body[option.Name] = option.Value.ToNode();
             }
         }
 
@@ -198,7 +198,7 @@ public sealed class ByteDanceImageModel : IImageModel
         var root = document.RootElement;
         var images = root.GetProperty("data")
             .EnumerateArray()
-            .Select(item => (object?)item.GetProperty("b64_json").GetString())
+            .Select(item => (object?)item.GetProperty("b64_json").GetStringValue())
             .ToList();
         OperationUsage? usage = null;
         if (
@@ -287,7 +287,7 @@ public sealed class ByteDanceImageModel : IImageModel
     private static JsonNode? Value(JsonElement options, string name)
     {
         return options.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null
-            ? JsonNode.Parse(value.GetRawText())
+            ? value.ToNode()
             : null;
     }
 

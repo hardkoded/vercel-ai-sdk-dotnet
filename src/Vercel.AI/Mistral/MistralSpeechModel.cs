@@ -133,7 +133,7 @@ public sealed class MistralSpeechModel : ISpeechModel
                 throw new FormatException();
             }
 
-            audioData = audio.GetString()!;
+            audioData = audio.GetStringValue()!;
             audioBytes = Convert.FromBase64String(audioData);
         }
         catch (Exception error) when (error is JsonException or FormatException)

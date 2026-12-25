@@ -44,7 +44,7 @@ public static class JsonRpcMessages
         {
             if (
                 method.ValueKind != JsonValueKind.String
-                || string.IsNullOrEmpty(method.GetString())
+                || string.IsNullOrEmpty(method.GetStringValue())
             )
             {
                 throw new AiSdkException("JSON-RPC method must be a string.");
@@ -130,7 +130,7 @@ public static class JsonRpcMessages
             return null;
         }
 
-        return value.GetString();
+        return value.GetStringValue();
     }
 }
 
@@ -247,7 +247,7 @@ public static class CallToolResults
                 throw new AiSdkException("Call tool content is malformed.");
             }
 
-            var kind = type.GetString();
+            var kind = type.GetStringValue();
             if (kind == "text")
             {
                 if (
@@ -265,7 +265,7 @@ public static class CallToolResults
                     || mime.ValueKind != JsonValueKind.String
                     || !part.TryGetProperty("data", out var data)
                     || data.ValueKind != JsonValueKind.String
-                    || !IsBase64(data.GetString() ?? string.Empty)
+                    || !IsBase64(data.GetStringValue() ?? string.Empty)
                 )
                 {
                     throw new AiSdkException("Image content requires base64 data and a mime type.");
@@ -531,7 +531,7 @@ public static class McpToolHeaders
             }
             else if (binding.ValueType == "string")
             {
-                text = value.GetString() ?? string.Empty;
+                text = value.GetStringValue() ?? string.Empty;
             }
             else if (value.ValueKind == JsonValueKind.True)
             {
@@ -574,7 +574,7 @@ public static class McpToolHeaders
             }
 
             var token =
-                headerName.ValueKind == JsonValueKind.String ? headerName.GetString() : null;
+                headerName.ValueKind == JsonValueKind.String ? headerName.GetStringValue() : null;
             if (string.IsNullOrEmpty(token) || !HttpToken.IsMatch(token!))
             {
                 error = "x-mcp-header must be a non-empty HTTP token";
@@ -589,7 +589,7 @@ public static class McpToolHeaders
 
             var valueType =
                 value.TryGetProperty("type", out var type) && type.ValueKind == JsonValueKind.String
-                    ? type.GetString()
+                    ? type.GetStringValue()
                     : null;
             if (valueType != "boolean" && valueType != "integer" && valueType != "string")
             {
@@ -840,7 +840,7 @@ public static class McpAppFingerprint
         var result = new System.Text.Json.Nodes.JsonObject();
         foreach (var pair in permissions)
         {
-            result[pair.Key] = System.Text.Json.Nodes.JsonNode.Parse(pair.Value.GetRawText());
+            result[pair.Key] = pair.Value.ToNode();
         }
 
         return result;

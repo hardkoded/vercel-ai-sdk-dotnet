@@ -275,7 +275,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         return new OpenAIResponsesAllowedTools(
-            nameArray.EnumerateArray().Select(name => name.GetString()!).ToArray(),
+            nameArray.EnumerateArray().Select(name => name.GetStringValue()!).ToArray(),
             mode switch
             {
                 "auto" => OpenAIResponsesAllowedToolsMode.Auto,
@@ -332,7 +332,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
         if (comparisonResponseId is { } comparison)
         {
-            parsed["comparison_response_id"] = comparison.GetString();
+            parsed["comparison_response_id"] = comparison.GetStringValue();
         }
 
         return parsed;
@@ -860,10 +860,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             {
                 if (
                     value.ValueKind == JsonValueKind.String
-                    && !include.Contains(value.GetString()!)
+                    && !include.Contains(value.GetStringValue()!)
                 )
                 {
-                    include.Add(value.GetString()!);
+                    include.Add(value.GetStringValue()!);
                 }
             }
         }
@@ -1276,7 +1276,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     if (typedChunk == null)
                     {
                         state.MarkParseError();
-                        var node = JsonNode.Parse(data) as JsonObject;
+                        var node = JsonStrings.ParseNode(data) as JsonObject;
                         yield return node != null && IsOpenAIChatCompletionChunk(node)
                             ? new ErrorStreamPart(
                                 CreateChatCompletionsMismatchError(
@@ -4148,7 +4148,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     ["type"] = "program",
                     ["caller_id"] = OpenAIJson.String(caller, "callerId"),
                 }
-                : JsonNode.Parse(caller.GetRawText())
+                : caller.ToNode()
             : null;
 
     // A provider-executed program call replays as an item reference when stored, else as a program item.
@@ -4593,7 +4593,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             );
         }
 
-        switch (type.GetString())
+        switch (type.GetStringValue())
         {
             case "function":
                 ValidateFunctionDefinition(definition);
@@ -4606,11 +4606,11 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 break;
             default:
                 throw new AiSdkException(
-                    "Invalid additionalTools: unsupported type '" + type.GetString() + "'."
+                    "Invalid additionalTools: unsupported type '" + type.GetStringValue() + "'."
                 );
         }
 
-        return JsonNode.Parse(definition.GetRawText())!;
+        return definition.ToNode()!;
     }
 
     private static void ValidateFunctionDefinition(JsonElement definition)
@@ -4689,12 +4689,12 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             throw new AiSdkException("Invalid additionalTools: a custom format needs a type.");
         }
 
-        var isGrammar = type.GetString() == "grammar";
-        if (!isGrammar && type.GetString() != "text")
+        var isGrammar = type.GetStringValue() == "grammar";
+        if (!isGrammar && type.GetStringValue() != "text")
         {
             throw new AiSdkException(
                 "Invalid additionalTools: unsupported custom format type '"
-                    + type.GetString()
+                    + type.GetStringValue()
                     + "'."
             );
         }
@@ -4710,7 +4710,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 case "syntax"
                     when isGrammar
                         && property.Value.ValueKind == JsonValueKind.String
-                        && property.Value.GetString() is "regex" or "lark":
+                        && property.Value.GetStringValue() is "regex" or "lark":
                     hasSyntax = true;
                     break;
                 case "definition"
@@ -4758,7 +4758,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             nested.ValueKind != JsonValueKind.Object
                             || !nested.TryGetProperty("type", out var nestedType)
                             || nestedType.ValueKind != JsonValueKind.String
-                            || nestedType.GetString() != "function"
+                            || nestedType.GetStringValue() != "function"
                         )
                         {
                             throw new AiSdkException(
@@ -4787,14 +4787,14 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     }
 
     private static bool IsNonEmptyString(JsonElement value) =>
-        value.ValueKind == JsonValueKind.String && value.GetString()!.Length > 0;
+        value.ValueKind == JsonValueKind.String && value.GetStringValue()!.Length > 0;
 
     // The input of a custom tool call is text. A string input is sent as is and any other input as JSON.
     private static string CustomToolCallInput(string argumentsJson)
     {
         using var document = JsonDocument.Parse(argumentsJson);
         return document.RootElement.ValueKind == JsonValueKind.String
-            ? document.RootElement.GetString()!
+            ? document.RootElement.GetStringValue()!
             : JsonSerializer.Serialize(document.RootElement);
     }
 
@@ -4905,7 +4905,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         {
             if (callIdElement.ValueKind == JsonValueKind.String)
             {
-                callId = callIdElement.GetString();
+                callId = callIdElement.GetStringValue();
             }
             else if (callIdElement.ValueKind != JsonValueKind.Null)
             {
@@ -4923,7 +4923,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         };
         if (root.TryGetProperty("arguments", out var arguments))
         {
-            item["arguments"] = JsonNode.Parse(arguments.GetRawText());
+            item["arguments"] = arguments.ToNode();
         }
 
         input.Add(item);
@@ -5020,7 +5020,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         var candidate = value;
         if (value.ValueKind == JsonValueKind.Object)
         {
-            var withExecution = JsonNode.Parse(value.GetRawText())!.AsObject();
+            var withExecution = value.ToNode()!.AsObject();
             withExecution["execution"] = execution;
             candidate = JsonSerializer.SerializeToElement(withExecution);
         }
@@ -5278,7 +5278,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         return document.RootElement.ValueKind == JsonValueKind.Object
             && document.RootElement.TryGetProperty("type", out var type)
             && type.ValueKind == JsonValueKind.String
-            && type.GetString() == "execution-denied";
+            && type.GetStringValue() == "execution-denied";
     }
 
     // The tools of a tool search output: an object with a tools array of objects.
@@ -5345,7 +5345,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 return null;
             }
 
-            code = codeElement.GetString();
+            code = codeElement.GetStringValue();
         }
 
         JsonArray? outputs = null;
@@ -5379,7 +5379,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             ["id"] = id,
             ["status"] = "completed",
             ["code"] = code,
-            ["container_id"] = containerId.GetString(),
+            ["container_id"] = containerId.GetStringValue(),
             ["outputs"] = outputs,
         };
     }
@@ -5879,7 +5879,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             var providerOptions = new JsonObject();
             foreach (var option in part.ProviderOptions)
             {
-                providerOptions[option.Key] = JsonNode.Parse(option.Value.GetRawText());
+                providerOptions[option.Key] = option.Value.ToNode();
             }
 
             node["providerOptions"] = providerOptions;
@@ -6300,7 +6300,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             || OpenAIJson.String(breakpoint, "mode") != "explicit"
             || OpenAIJson.Child(breakpoint, "ttl") is { } ttl
                 && (
-                    ttl.ValueKind != JsonValueKind.String || ttl.GetString() is not ("30m" or "12h")
+                    ttl.ValueKind != JsonValueKind.String
+                    || ttl.GetStringValue() is not ("30m" or "12h")
                 )
         )
         {

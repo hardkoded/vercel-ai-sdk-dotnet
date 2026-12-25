@@ -18,6 +18,6 @@ internal static class VoyageError
     /// <summary>Maps to <c>voyageFailedResponseHandler</c>.</summary>
     internal static ResponseHandler<Exception> VoyageFailedResponseHandler { get; } =
         ResponseHandlers.CreateJsonErrorResponseHandler(ErrorSchema, data =>
-            data.GetProperty("detail").GetString()!
+            data.GetProperty("detail").GetStringValue()!
         );
 }

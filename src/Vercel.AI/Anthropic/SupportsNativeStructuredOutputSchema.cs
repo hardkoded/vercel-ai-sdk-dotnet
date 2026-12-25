@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -86,10 +87,10 @@ internal static class SupportsNativeStructuredOutputSchemaChecker
         if (
             node.TryGetProperty("$ref", out var reference)
             && reference.ValueKind == JsonValueKind.String
-            && reference.GetString()!.StartsWith("#", StringComparison.Ordinal)
+            && reference.GetStringValue()!.StartsWith("#", StringComparison.Ordinal)
         )
         {
-            var pointer = reference.GetString()!;
+            var pointer = reference.GetStringValue()!;
             if (!refStats.TryGetValue(pointer, out var resolved))
             {
                 var target = HasCircularSchemaReferenceChecker.ResolveSchemaPointer(root, pointer);
@@ -124,7 +125,7 @@ internal static class SupportsNativeStructuredOutputSchemaChecker
                 {
                     if (name.ValueKind == JsonValueKind.String)
                     {
-                        required.Add(name.GetString()!);
+                        required.Add(name.GetStringValue()!);
                     }
                 }
             }
@@ -217,11 +218,12 @@ internal static class SupportsNativeStructuredOutputSchemaChecker
         var isObjectType =
             node.TryGetProperty("type", out var type)
             && (
-                type.ValueKind == JsonValueKind.String && type.GetString() == "object"
+                type.ValueKind == JsonValueKind.String && type.GetStringValue() == "object"
                 || type.ValueKind == JsonValueKind.Array
                     && type.EnumerateArray()
                         .Any(item =>
-                            item.ValueKind == JsonValueKind.String && item.GetString() == "object"
+                            item.ValueKind == JsonValueKind.String
+                            && item.GetStringValue() == "object"
                         )
             );
         var closed =

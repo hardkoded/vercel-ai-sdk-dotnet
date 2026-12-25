@@ -124,7 +124,7 @@ public sealed class TopazImageModel : IImageModel
                 {
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        RestoreHeader(options, property.Name, property.Value.GetString()!);
+                        RestoreHeader(options, property.Name, property.Value.GetStringValue()!);
                     }
                 }
             }
@@ -170,7 +170,7 @@ public sealed class TopazImageModel : IImageModel
     {
         return config.TryGetValue(key, out var value)
             ? value is JsonElement { ValueKind: JsonValueKind.String } element
-                ? element.GetString()
+                ? element.GetStringValue()
                 : value as string
             : null;
     }
@@ -787,7 +787,7 @@ public sealed class TopazImageModel : IImageModel
     {
         if (value != null)
         {
-            target[name] = JsonNode.Parse(value.Value.GetRawText());
+            target[name] = value.Value.ToNode();
         }
     }
 

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Operations;
 
@@ -67,12 +68,14 @@ public sealed class DecisionInput
     /// <summary>The string itself, or the JSON text of an object or array.</summary>
     public override string ToString()
     {
-        return Value.ValueKind == JsonValueKind.String ? Value.GetString()! : Value.GetRawText();
+        return Value.ValueKind == JsonValueKind.String
+            ? Value.GetStringValue()!
+            : Value.GetRawText();
     }
 
     internal JsonNode? ToNode()
     {
-        return JsonNode.Parse(Value.GetRawText());
+        return Value.ToNode();
     }
 }
 

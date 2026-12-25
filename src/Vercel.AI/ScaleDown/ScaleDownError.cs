@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.ScaleDown;
@@ -50,7 +51,7 @@ internal static class ScaleDownError
 
         if (detail.ValueKind == JsonValueKind.String)
         {
-            message = detail.GetString()!;
+            message = detail.GetStringValue()!;
             return true;
         }
 
@@ -71,7 +72,7 @@ internal static class ScaleDownError
                 return false;
             }
 
-            messages.Add(msg.GetString()!);
+            messages.Add(msg.GetStringValue()!);
         }
 
         message = string.Join(", ", messages);

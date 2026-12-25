@@ -338,8 +338,8 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
             string name,
             params string[] allowed
         ) =>
-            value.ValueKind == JsonValueKind.String && allowed.Contains(value.GetString())
-                ? value.GetString()!
+            value.ValueKind == JsonValueKind.String && allowed.Contains(value.GetStringValue())
+                ? value.GetStringValue()!
                 : throw InvalidOptions(options, name + " has an unsupported value");
 
         private static InvalidArgumentError InvalidOptions(JsonElement options, string detail) =>

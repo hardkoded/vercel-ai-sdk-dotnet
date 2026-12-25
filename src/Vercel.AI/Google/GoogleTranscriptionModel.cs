@@ -175,10 +175,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         if (GoogleJson.TryObject(root, "usage", out var usage))
         {
             metadata = JsonSerializer.SerializeToElement(
-                new JsonObject
-                {
-                    ["google"] = new JsonObject { ["usage"] = JsonNode.Parse(usage.GetRawText()) },
-                }
+                new JsonObject { ["google"] = new JsonObject { ["usage"] = usage.ToNode() } }
             );
         }
 
@@ -679,10 +676,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
                 part.ProviderMetadata = JsonSerializer.SerializeToElement(
                     new JsonObject
                     {
-                        ["google"] = new JsonObject
-                        {
-                            ["usageMetadata"] = JsonNode.Parse(usage.GetRawText()),
-                        },
+                        ["google"] = new JsonObject { ["usageMetadata"] = usage.ToNode() },
                     }
                 );
             }

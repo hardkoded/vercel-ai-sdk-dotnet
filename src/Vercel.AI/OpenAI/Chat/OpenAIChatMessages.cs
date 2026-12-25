@@ -590,7 +590,7 @@ public static class OpenAIChatMessages
         var json = new JsonObject();
         foreach (var option in options)
         {
-            json[option.Key] = JsonNode.Parse(option.Value.GetRawText());
+            json[option.Key] = option.Value.ToNode();
         }
 
         return JsonSerializer.SerializeToElement(json);
@@ -627,7 +627,7 @@ public static class OpenAIChatMessages
             );
         }
 
-        return name.GetString();
+        return name.GetStringValue();
     }
 
     private static string? Name(IReadOnlyDictionary<string, JsonElement>? providerOptions)

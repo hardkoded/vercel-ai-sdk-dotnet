@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Azure;
 
@@ -64,7 +65,7 @@ public sealed class AzureImageModelOptions : AzureImageModelMaiOptions
                 case "api" when property.Value.ValueKind != JsonValueKind.Null:
                     var api =
                         property.Value.ValueKind == JsonValueKind.String
-                            ? property.Value.GetString()
+                            ? property.Value.GetStringValue()
                             : null;
                     if (api is not ("openai" or "mai"))
                     {
@@ -86,7 +87,7 @@ public sealed class AzureImageModelOptions : AzureImageModelMaiOptions
                 case "background" when property.Value.ValueKind != JsonValueKind.Null:
                     var background =
                         property.Value.ValueKind == JsonValueKind.String
-                            ? property.Value.GetString()
+                            ? property.Value.GetStringValue()
                             : null;
                     if (background is not ("transparent" or "opaque" or "auto"))
                     {

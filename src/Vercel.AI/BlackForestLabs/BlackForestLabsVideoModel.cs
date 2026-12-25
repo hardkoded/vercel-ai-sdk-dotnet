@@ -154,7 +154,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
                 {
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        RestoreHeader(options, property.Name, property.Value.GetString()!);
+                        RestoreHeader(options, property.Name, property.Value.GetStringValue()!);
                     }
                 }
             }
@@ -200,7 +200,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
     {
         return config.TryGetValue(key, out var value)
             ? value is JsonElement { ValueKind: JsonValueKind.String } element
-                ? element.GetString()
+                ? element.GetStringValue()
                 : value as string
             : null;
     }
@@ -289,7 +289,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
         call = call ?? throw new ArgumentNullException(nameof(call));
         var started = await DoStartAsync(call, cancellationToken).ConfigureAwait(false);
         var operation = (JsonElement)started.Operation!;
-        var requestId = operation.GetProperty("requestId").GetString();
+        var requestId = operation.GetProperty("requestId").GetStringValue();
         var pollIntervalMillis = _provider.PollIntervalMillis ?? DefaultPollIntervalMillis;
         var pollTimeoutMillis = _provider.PollTimeoutMillis ?? DefaultPollTimeoutMillis;
         var statusCall = new VideoModelCall(
@@ -387,8 +387,8 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
         var root = submit.RootElement;
         var operation = new JsonObject
         {
-            ["requestId"] = root.GetProperty("id").GetString(),
-            ["pollingUrl"] = root.GetProperty("polling_url").GetString(),
+            ["requestId"] = root.GetProperty("id").GetStringValue(),
+            ["pollingUrl"] = root.GetProperty("polling_url").GetStringValue(),
         };
         AddNumber(operation, "cost", Number(root, "cost"));
         AddNumber(operation, "inputMegapixels", Number(root, "input_mp"));
@@ -467,7 +467,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
                 );
             }
 
-            var sample = result.Value.GetProperty("sample").GetString()!;
+            var sample = result.Value.GetProperty("sample").GetStringValue()!;
             var metadata = new JsonObject { ["id"] = operation.RequestId, ["videoUrl"] = sample };
             AddNumber(metadata, "seed", Number(result.Value, "seed"));
             AddNumber(metadata, "start_time", Number(result.Value, "start_time"));
@@ -561,7 +561,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
                 if (root.TryGetProperty(name, out var value))
                 {
                     valid &= value.ValueKind == JsonValueKind.String;
-                    found ??= value.GetString();
+                    found ??= value.GetStringValue();
                 }
             }
 
@@ -607,8 +607,8 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
         return details.ValueKind switch
         {
             JsonValueKind.Null or JsonValueKind.Undefined => null,
-            JsonValueKind.String => details.GetString(),
-            _ => JsonNode.Parse(details.GetRawText())!.ToJsonString(),
+            JsonValueKind.String => details.GetStringValue(),
+            _ => details.ToNode()!.ToJsonString(),
         };
     }
 
@@ -1376,7 +1376,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
     {
         if (value != null)
         {
-            target[name] = JsonNode.Parse(value.Value.GetRawText());
+            target[name] = value.Value.ToNode();
         }
     }
 
@@ -1497,7 +1497,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
                     case "draftCache":
                         options.DraftCache =
                             value.ValueKind == JsonValueKind.String
-                                ? value.GetString()
+                                ? value.GetStringValue()
                                 : throw Invalid("draftCache must be a string.");
                         break;
                     case "version":
@@ -1516,8 +1516,8 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
         {
             return
                 value.ValueKind == JsonValueKind.String
-                && Array.IndexOf(allowed, value.GetString()) >= 0
-                ? value.GetString()!
+                && Array.IndexOf(allowed, value.GetStringValue()) >= 0
+                ? value.GetStringValue()!
                 : throw Invalid(name + " must be one of " + string.Join(", ", allowed) + ".");
         }
 
@@ -1535,7 +1535,9 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
             var items = value.EnumerateArray().ToList();
             if (items.All(item => item.ValueKind == JsonValueKind.String))
             {
-                return items.Select(item => (JsonNode?)JsonValue.Create(item.GetString())).ToList();
+                return items
+                    .Select(item => (JsonNode?)JsonValue.Create(item.GetStringValue()))
+                    .ToList();
             }
 
             var timed = new List<JsonNode?>();
@@ -1569,7 +1571,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
                 }
 
                 previous = time;
-                timed.Add(JsonNode.Parse(item.GetRawText()));
+                timed.Add(item.ToNode());
             }
 
             return timed;

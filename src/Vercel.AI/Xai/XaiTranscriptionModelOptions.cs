@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Xai;
 
@@ -178,8 +179,8 @@ public sealed class XaiTranscriptionModelOptions : SharedProviderOptions
                 case "audioFormat":
                     options.AudioFormat =
                         value.ValueKind == JsonValueKind.String
-                        && value.GetString() is "pcm" or "mulaw" or "alaw" or "opus"
-                            ? value.GetString()
+                        && value.GetStringValue() is "pcm" or "mulaw" or "alaw" or "opus"
+                            ? value.GetStringValue()
                             : throw Invalid(
                                 xai,
                                 "audioFormat must be one of pcm, mulaw, alaw, opus"
@@ -219,12 +220,15 @@ public sealed class XaiTranscriptionModelOptions : SharedProviderOptions
                     break;
                 case "keyterm":
                     options.Keyterm =
-                        value.ValueKind == JsonValueKind.String ? new[] { value.GetString()! }
+                        value.ValueKind == JsonValueKind.String ? new[] { value.GetStringValue()! }
                         : value.ValueKind == JsonValueKind.Array
                         && value
                             .EnumerateArray()
                             .All(item => item.ValueKind == JsonValueKind.String)
-                            ? value.EnumerateArray().Select(item => item.GetString()!).ToArray()
+                            ? value
+                                .EnumerateArray()
+                                .Select(item => item.GetStringValue()!)
+                                .ToArray()
                         : throw Invalid(xai, "keyterm must be a string or an array of strings");
                     break;
                 case "fillerWords":
@@ -318,7 +322,7 @@ public sealed class XaiTranscriptionModelOptions : SharedProviderOptions
     private static string String(JsonElement xai, JsonElement value, string name)
     {
         return value.ValueKind == JsonValueKind.String
-            ? value.GetString()!
+            ? value.GetStringValue()!
             : throw Invalid(xai, name + " must be a string");
     }
 

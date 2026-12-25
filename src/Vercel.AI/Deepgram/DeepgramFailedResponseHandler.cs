@@ -16,6 +16,6 @@ internal static class DeepgramFailedResponseHandler
 
     internal static ResponseHandler<Exception> Instance { get; } =
         ResponseHandlers.CreateJsonErrorResponseHandler(ErrorSchema, data =>
-            data.GetProperty("err_msg").GetString()!
+            data.GetProperty("err_msg").GetStringValue()!
         );
 }

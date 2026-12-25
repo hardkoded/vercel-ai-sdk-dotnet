@@ -13,7 +13,9 @@ using Vercel.AI.GenerateObject;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
+using ToolExecution = Vercel.AI.GenerateText.ToolExecution;
 #if NET
 using Microsoft.AspNetCore.Http;
 using Vercel.AI.AspNetCore;
@@ -2960,7 +2962,7 @@ internal static class Generation
             {
                 if (provider.Value.ValueKind != JsonValueKind.Object)
                 {
-                    merged[provider.Name] = JsonNode.Parse(provider.Value.GetRawText());
+                    merged[provider.Name] = provider.Value.ToNode();
                     continue;
                 }
 
@@ -2972,7 +2974,7 @@ internal static class Generation
 
                 foreach (var property in provider.Value.EnumerateObject())
                 {
-                    target[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                    target[property.Name] = property.Value.ToNode();
                 }
             }
         }
@@ -5340,7 +5342,7 @@ internal sealed class OutputTransformStream
             // For string partials (text output), compare directly to avoid unnecessary serialization overhead.
             var currentValue =
                 partial.ValueKind == JsonValueKind.String
-                    ? partial.GetString()
+                    ? partial.GetStringValue()
                     : partial.GetRawText();
             if (!_hasPublishedValue || currentValue != _lastPublishedValue)
             {

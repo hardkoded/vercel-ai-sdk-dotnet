@@ -21,7 +21,7 @@ internal sealed class GoogleInteractionsEvent
         Raw = raw;
         try
         {
-            Value = JsonNode.Parse(raw) as JsonObject;
+            Value = JsonStrings.ParseNode(raw) as JsonObject;
         }
         catch (JsonException)
         {

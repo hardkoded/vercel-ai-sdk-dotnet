@@ -342,7 +342,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
                 detail.ValueKind == JsonValueKind.Object
                 && detail.TryGetProperty("modality", out var modality)
                 && modality.ValueKind == JsonValueKind.String
-                && modality.GetString() == "AUDIO"
+                && modality.GetStringValue() == "AUDIO"
                 && detail.TryGetProperty("tokenCount", out var count)
                 && count.ValueKind == JsonValueKind.Number
                 && count.TryGetInt32(out var tokens)
@@ -369,7 +369,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
             }
         }
 
-        return current.ValueKind == JsonValueKind.String ? current.GetString() : null;
+        return current.ValueKind == JsonValueKind.String ? current.GetStringValue() : null;
     }
 
     // Maps to `createGoogleLiveSpeechTranslationStream`.

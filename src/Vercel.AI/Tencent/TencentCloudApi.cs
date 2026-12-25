@@ -286,12 +286,12 @@ public static class TencentCloudApi
             var code =
                 error.TryGetProperty("Code", out var codeValue)
                 && codeValue.ValueKind == JsonValueKind.String
-                    ? codeValue.GetString()
+                    ? codeValue.GetStringValue()
                     : null;
             var message =
                 error.TryGetProperty("Message", out var messageValue)
                 && messageValue.ValueKind == JsonValueKind.String
-                    ? messageValue.GetString()
+                    ? messageValue.GetStringValue()
                     : null;
             if (code == null || message == null)
             {
@@ -341,7 +341,7 @@ public static class TencentCloudApi
                 && message.ValueKind == JsonValueKind.String
             )
             {
-                return code.GetString() + ": " + message.GetString();
+                return code.GetStringValue() + ": " + message.GetStringValue();
             }
         }
         catch (JsonException) { }

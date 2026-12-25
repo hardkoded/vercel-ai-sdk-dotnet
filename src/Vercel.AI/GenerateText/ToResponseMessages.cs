@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.GenerateText;
@@ -258,7 +259,7 @@ internal static class ToResponseMessages
             using var document = JsonDocument.Parse(result.ResultJson);
             if (document.RootElement.ValueKind == JsonValueKind.String)
             {
-                return document.RootElement.GetString() ?? string.Empty;
+                return document.RootElement.GetStringValue() ?? string.Empty;
             }
         }
         catch (JsonException) { }

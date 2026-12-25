@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -107,7 +108,7 @@ public sealed class AnthropicCacheControlValidator
             );
             if (value != null && value.Value.ValueKind == JsonValueKind.Object)
             {
-                return JsonNode.Parse(value.Value.GetRawText()) as JsonObject;
+                return value.Value.ToNode() as JsonObject;
             }
         }
 

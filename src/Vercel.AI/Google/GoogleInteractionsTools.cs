@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -78,7 +79,7 @@ public static class GoogleInteractionsTools
                         ["type"] = "function",
                         ["name"] = tool.Name,
                         ["description"] = tool.Description ?? string.Empty,
-                        ["parameters"] = JsonNode.Parse(tool.InputSchema.GetRawText()),
+                        ["parameters"] = tool.InputSchema.ToNode(),
                     }
                 );
                 continue;
@@ -231,7 +232,7 @@ public static class GoogleInteractionsTools
     {
         if (Arg(args, name) is { } value)
         {
-            target[key] = JsonNode.Parse(value.GetRawText());
+            target[key] = value.ToNode();
         }
     }
 }

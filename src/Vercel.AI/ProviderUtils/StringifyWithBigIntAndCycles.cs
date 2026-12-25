@@ -49,7 +49,7 @@ public static class StringifyWithBigIntAndCyclesUtil
             case JsonNode json:
                 return json.DeepClone();
             case JsonElement element:
-                return JsonNode.Parse(element.GetRawText());
+                return element.ToNode();
             case BigInteger big:
                 return JsonValue.Create(big.ToString(CultureInfo.InvariantCulture));
             case string or bool or char:

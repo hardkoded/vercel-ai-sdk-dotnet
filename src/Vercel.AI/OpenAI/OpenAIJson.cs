@@ -110,12 +110,12 @@ internal static class OpenAIJson
                 var merged = new JsonObject();
                 foreach (var property in first.EnumerateObject())
                 {
-                    merged[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                    merged[property.Name] = property.Value.ToNode();
                 }
 
                 foreach (var property in second.EnumerateObject())
                 {
-                    merged[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                    merged[property.Name] = property.Value.ToNode();
                 }
 
                 return Element(merged);
@@ -151,7 +151,7 @@ internal static class OpenAIJson
             return null;
         }
 
-        return child.Value.ValueKind == JsonValueKind.String ? child.Value.GetString() : null;
+        return child.Value.ValueKind == JsonValueKind.String ? child.Value.GetStringValue() : null;
     }
 
     public static bool? Bool(JsonElement? element, string name)
@@ -247,7 +247,7 @@ internal static class OpenAIJson
             return null;
         }
 
-        return JsonNode.Parse(element.Value.GetRawText());
+        return element.Value.ToNode();
     }
 
     public static JsonElement? OpenAIObject(JsonElement? providerOptions)
@@ -276,7 +276,7 @@ internal static class OpenAIJson
             return null;
         }
 
-        return JsonNode.Parse(breakpoint.Value.GetRawText()) as JsonObject;
+        return breakpoint.Value.ToNode() as JsonObject;
     }
 
     /// <summary>
@@ -305,7 +305,7 @@ internal static class OpenAIJson
             }
         }
 
-        return found == null ? null : JsonNode.Parse(found.Value.GetRawText()) as JsonObject;
+        return found == null ? null : found.Value.ToNode() as JsonObject;
     }
 
     public static string? ImageDetail(JsonElement? providerOptions)
@@ -334,7 +334,7 @@ internal static class OpenAIJson
                     && detail.ValueKind == JsonValueKind.String
                 )
                 {
-                    found = detail.GetString();
+                    found = detail.GetStringValue();
                 }
             }
         }
@@ -358,7 +358,7 @@ internal static class OpenAIJson
                 case "prompt_tokens":
                 case "completion_tokens":
                 case "total_tokens":
-                    projected[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                    projected[property.Name] = property.Value.ToNode();
                     break;
                 case "prompt_tokens_details":
                     projected[property.Name] = ProjectDetails(
@@ -386,7 +386,7 @@ internal static class OpenAIJson
     {
         if (details.ValueKind != JsonValueKind.Object)
         {
-            return JsonNode.Parse(details.GetRawText());
+            return details.ToNode();
         }
 
         var projected = new JsonObject();
@@ -394,7 +394,7 @@ internal static class OpenAIJson
         {
             if (Array.IndexOf(names, property.Name) >= 0)
             {
-                projected[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                projected[property.Name] = property.Value.ToNode();
             }
         }
 

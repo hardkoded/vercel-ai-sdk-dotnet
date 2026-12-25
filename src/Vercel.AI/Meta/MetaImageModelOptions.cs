@@ -238,7 +238,7 @@ public sealed class MetaImageModelOptions : SharedProviderOptions
 
     private static string? ReadString(JsonElement values, string name) =>
         values.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
 
     private static bool? ReadBool(JsonElement values, string name) =>

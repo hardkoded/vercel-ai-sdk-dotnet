@@ -139,7 +139,7 @@ public sealed class FalImageModel : IImageModel
             var url =
                 image.TryGetProperty("url", out var urlElement)
                 && urlElement.ValueKind == JsonValueKind.String
-                    ? urlElement.GetString()!
+                    ? urlElement.GetStringValue()!
                     : throw new InvalidResponseDataException(
                         response.Body,
                         "Fal image has no url."
@@ -157,7 +157,7 @@ public sealed class FalImageModel : IImageModel
         {
             if (!ResponseFieldsOutsideMetadata.Contains(property.Name))
             {
-                fal[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                fal[property.Name] = property.Value.ToNode();
             }
         }
 
@@ -289,7 +289,7 @@ public sealed class FalImageModel : IImageModel
         {
             if (option.Key != "useMultipleImages")
             {
-                body[ApiName(option.Key)] = JsonNode.Parse(option.Value.GetRawText());
+                body[ApiName(option.Key)] = option.Value.ToNode();
             }
         }
 
@@ -469,7 +469,7 @@ public sealed class FalImageModel : IImageModel
     {
         if (source.TryGetProperty(name, out var value))
         {
-            target[targetName] = JsonNode.Parse(value.GetRawText());
+            target[targetName] = value.ToNode();
         }
     }
 
@@ -529,7 +529,7 @@ public sealed class FalImageModel : IImageModel
                     lines.Add(
                         string.Join(".", loc.EnumerateArray().Select(part => part.ToString()))
                             + ": "
-                            + msg.GetString()
+                            + msg.GetStringValue()
                     );
                 }
 
@@ -539,7 +539,7 @@ public sealed class FalImageModel : IImageModel
             return
                 root.TryGetProperty("message", out var message)
                 && message.ValueKind == JsonValueKind.String
-                ? message.GetString()
+                ? message.GetStringValue()
                 : null;
         }
         catch (JsonException)

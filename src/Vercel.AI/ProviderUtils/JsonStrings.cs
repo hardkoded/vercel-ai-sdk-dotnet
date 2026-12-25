@@ -26,11 +26,11 @@ internal static class JsonStrings
         );
 
     /// <summary><see cref="JsonElement.GetString"/> for a string that may hold a lone surrogate escape.</summary>
-    public static string GetStringValue(this JsonElement value)
+    public static string? GetStringValue(this JsonElement value)
     {
         try
         {
-            return value.GetString()!;
+            return value.GetString();
         }
         catch (InvalidOperationException) when (value.ValueKind == JsonValueKind.String)
         {
@@ -49,6 +49,18 @@ internal static class JsonStrings
         return IsWellFormed(value)
             ? JsonValue.Create(value)
             : JsonValue.Create(value, EscapedString);
+    }
+
+    /// <summary><c>JSON.parse</c> to a node tree, keeping lone surrogates in string values.</summary>
+    public static JsonNode? ParseNode(string json)
+    {
+        if (json.IndexOf("\\ud", StringComparison.OrdinalIgnoreCase) < 0 && IsWellFormed(json))
+        {
+            return JsonNode.Parse(json);
+        }
+
+        using var document = JsonDocument.Parse(EscapeLoneSurrogates(json));
+        return document.RootElement.ToNode();
     }
 
     /// <summary><c>JsonNode.Parse</c> of an element, keeping lone surrogates in its string values.</summary>

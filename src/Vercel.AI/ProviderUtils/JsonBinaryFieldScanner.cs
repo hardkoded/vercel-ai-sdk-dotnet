@@ -381,7 +381,7 @@ public sealed class JsonBinaryFieldScanner
         switch (value.ValueKind)
         {
             case JsonValueKind.String:
-                var text = value.GetString()!;
+                var text = value.GetStringValue()!;
                 return binaries.TryGetValue(text, out var bytes) ? bytes : text;
             case JsonValueKind.Array:
                 var list = new List<object?>();

@@ -37,6 +37,7 @@ Also check these points. Upstream parity, the last but one point, wins over the 
 - **Secrets.** Do not put an API key, a bearer token, or a signed header into an exception message, a warning, provider metadata, or a log line. Redact before you copy a request or response into an error. Do not follow a URL from outside text without checking the scheme.
 - **Shared state.** A provider or model instance is shared across calls. Keep per-call state in the call, not in a field. Use `Interlocked` or a lock for a counter or a cache that concurrent calls touch. Do not add a mutable `static`.
 - **Regex.** Use `\z`, not `$`, when a whole-string match must reject a trailing newline. Give a regex that matches outside text a match timeout.
+- **Lone surrogates.** A provider delta can end inside an emoji. Read a JSON string with `JsonElement.GetStringValue()` (`JsonStrings`), not `GetString()`. Parse a response into nodes with `JsonStrings.ParseNode` or `element.ToNode()`, and write such a string with `JsonStrings.Node`.
 - **JSON and culture.** Use `CultureInfo.InvariantCulture` when you format or parse a number or date for a wire format. Do not swallow a `JsonException` to hide a bad provider response. Report it as an error.
 - **Compatibility.** Code in `src/` must build for `netstandard2.0` and `net10.0`. Use a polyfill from `src/Polyfill` when a newer API is missing.
 - **Upstream parity.** Check each fix against upstream first. If upstream behaves the same on purpose, report it. Do not "fix" it in the port.

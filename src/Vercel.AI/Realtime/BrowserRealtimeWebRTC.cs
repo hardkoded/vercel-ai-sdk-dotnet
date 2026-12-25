@@ -863,16 +863,16 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
                 root.ValueKind != JsonValueKind.Object
                 || !root.TryGetProperty("sdp", out var sdp)
                 || sdp.ValueKind != JsonValueKind.String
-                || string.IsNullOrWhiteSpace(sdp.GetString())
+                || string.IsNullOrWhiteSpace(sdp.GetStringValue())
                 || !root.TryGetProperty("sessionId", out var sessionId)
                 || sessionId.ValueKind != JsonValueKind.String
-                || string.IsNullOrWhiteSpace(sessionId.GetString())
+                || string.IsNullOrWhiteSpace(sessionId.GetStringValue())
             )
             {
                 return null;
             }
 
-            return sdp.GetString();
+            return sdp.GetStringValue();
         }
         catch (JsonException)
         {
@@ -967,7 +967,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
                     definition["description"] = tool.Description;
                 }
 
-                definition["parameters"] = JsonNode.Parse(tool.Parameters.GetRawText());
+                definition["parameters"] = tool.Parameters.ToNode();
                 tools.Add(definition);
             }
 

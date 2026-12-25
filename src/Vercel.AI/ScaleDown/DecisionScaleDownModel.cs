@@ -270,7 +270,7 @@ public sealed class DecisionScaleDownModel : IDecisionCaller
     internal static string ToText(DecisionInput value)
     {
         return value.Value.ValueKind == JsonValueKind.String
-            ? value.Value.GetString()!
+            ? value.Value.GetStringValue()!
             : JsonSerializer.Serialize(value.Value, Compact);
     }
 

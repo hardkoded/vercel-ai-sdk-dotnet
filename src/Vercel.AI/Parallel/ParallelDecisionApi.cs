@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Parallel;
 
@@ -62,7 +63,7 @@ internal static class ParallelDecisionApi
             }
 
             var answer = pair.Value;
-            switch (Property(answer, "type", JsonValueKind.String).GetString())
+            switch (Property(answer, "type", JsonValueKind.String).GetStringValue())
             {
                 case "noul":
                     answers[pair.Name] = new ParallelAnswer
@@ -75,7 +76,7 @@ internal static class ParallelDecisionApi
                     answers[pair.Name] = new ParallelAnswer
                     {
                         Type = "choice",
-                        Choice = Property(answer, "choice", JsonValueKind.String).GetString(),
+                        Choice = Property(answer, "choice", JsonValueKind.String).GetStringValue(),
                         Probabilities = Probabilities(
                             Property(answer, "probabilities", JsonValueKind.Object)
                         ),
@@ -149,8 +150,8 @@ internal static class ParallelDecisionApi
         {
             Answers = answers,
             Citations = citations.Clone(),
-            DecisionId = Property(root, "decision_id", JsonValueKind.String).GetString()!,
-            Mode = Property(root, "mode", JsonValueKind.String).GetString()!,
+            DecisionId = Property(root, "decision_id", JsonValueKind.String).GetStringValue()!,
+            Mode = Property(root, "mode", JsonValueKind.String).GetStringValue()!,
             InputTokens = input,
             OutputTokens = output,
         };
@@ -223,7 +224,7 @@ internal static class ParallelDecisionApi
                 throw new FormatException("Invalid legend.");
             }
 
-            values[item.Name] = item.Value.GetString()!;
+            values[item.Name] = item.Value.GetStringValue()!;
         }
 
         return values;

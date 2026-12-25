@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mistral;
 
@@ -154,12 +155,12 @@ internal static class MistralOptionValues
 
     public static string NonEmptyString(JsonElement value, string name)
     {
-        if (value.ValueKind != JsonValueKind.String || value.GetString()!.Length == 0)
+        if (value.ValueKind != JsonValueKind.String || value.GetStringValue()!.Length == 0)
         {
             throw Invalid(value, name + " must be a non-empty string");
         }
 
-        return value.GetString()!;
+        return value.GetStringValue()!;
     }
 
     public static InvalidArgumentException Invalid(JsonElement value, string reason)

@@ -217,7 +217,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
                 ["type"] = "json_schema",
                 ["strict"] = huggingFace.StrictJsonSchema,
                 ["name"] = options.JsonSchemaName ?? "response",
-                ["schema"] = JsonNode.Parse(schema.GetRawText()),
+                ["schema"] = schema.ToNode(),
             };
             if (!string.IsNullOrEmpty(huggingFace.Description))
             {
@@ -236,7 +236,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
                 {
                     ["type"] = "function",
                     ["name"] = tool.Name,
-                    ["parameters"] = JsonNode.Parse(tool.InputSchema.GetRawText()),
+                    ["parameters"] = tool.InputSchema.ToNode(),
                 };
                 if (tool.Description != null)
                 {
@@ -421,7 +421,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             && descriptionElement.ValueKind == JsonValueKind.String
         )
         {
-            result.Description = descriptionElement.GetString();
+            result.Description = descriptionElement.GetStringValue();
         }
 
         if (
@@ -429,7 +429,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             && instructions.ValueKind == JsonValueKind.String
         )
         {
-            result.Instructions = instructions.GetString();
+            result.Instructions = instructions.GetStringValue();
         }
 
         if (
@@ -437,7 +437,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             && effort.ValueKind == JsonValueKind.String
         )
         {
-            result.ReasoningEffort = effort.GetString();
+            result.ReasoningEffort = effort.GetStringValue();
         }
 
         if (
@@ -445,7 +445,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             && metadata.ValueKind == JsonValueKind.Object
         )
         {
-            result.Metadata = JsonNode.Parse(metadata.GetRawText());
+            result.Metadata = metadata.ToNode();
         }
 
         return result;
@@ -539,10 +539,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
                         )
                         {
                             using var toolsDocument = JsonDocument.Parse(
-                                new JsonObject
-                                {
-                                    ["tools"] = JsonNode.Parse(toolsElement.GetRawText()),
-                                }.ToJsonString()
+                                new JsonObject { ["tools"] = toolsElement.ToNode() }.ToJsonString()
                             );
                             tools = toolsDocument.RootElement.Clone();
                         }
@@ -706,7 +703,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -1039,7 +1036,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             {
                 code =
                     codeElement.ValueKind == JsonValueKind.String
-                        ? codeElement.GetString()
+                        ? codeElement.GetStringValue()
                         : codeElement.GetRawText();
             }
 

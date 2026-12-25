@@ -280,7 +280,7 @@ public static class CallCompletionApi
         chunk.ValueKind == JsonValueKind.Object
         && chunk.TryGetProperty(name, out var value)
         && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
 
     private static void CancelQuietly(CancellationTokenSource source)

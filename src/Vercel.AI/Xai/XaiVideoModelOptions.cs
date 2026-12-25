@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Xai;
 
@@ -136,7 +137,7 @@ public sealed class XaiVideoModelOptions : SharedProviderOptions
         var json = new JsonObject();
         foreach (var pair in AdditionalProperties)
         {
-            json[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+            json[pair.Key] = pair.Value.ToNode();
         }
 
         if (Mode is { } mode)
@@ -314,7 +315,7 @@ public sealed class XaiVideoModelOptions : SharedProviderOptions
                 case "user":
                     options.User =
                         value.ValueKind == JsonValueKind.String
-                            ? value.GetString()
+                            ? value.GetStringValue()
                             : throw Wrong(property.Name);
                     break;
                 case "output":
@@ -347,8 +348,8 @@ public sealed class XaiVideoModelOptions : SharedProviderOptions
     {
         return
             property.Value.ValueKind == JsonValueKind.String
-            && Array.IndexOf(allowed, property.Value.GetString()) >= 0
-            ? property.Value.GetString()!
+            && Array.IndexOf(allowed, property.Value.GetStringValue()) >= 0
+            ? property.Value.GetStringValue()!
             : throw new FormatException(
                 property.Name + " must be one of " + string.Join(", ", allowed) + "."
             );
@@ -358,7 +359,7 @@ public sealed class XaiVideoModelOptions : SharedProviderOptions
     {
         return
             property.Value.ValueKind == JsonValueKind.String
-            && property.Value.GetString() is { Length: > 0 } text
+            && property.Value.GetStringValue() is { Length: > 0 } text
             ? text
             : throw new FormatException(property.Name + " must be a non-empty string.");
     }
@@ -374,7 +375,8 @@ public sealed class XaiVideoModelOptions : SharedProviderOptions
         foreach (var item in property.Value.EnumerateArray())
         {
             items.Add(
-                item.ValueKind == JsonValueKind.String && item.GetString() is { Length: > 0 } text
+                item.ValueKind == JsonValueKind.String
+                && item.GetStringValue() is { Length: > 0 } text
                     ? text
                     : throw new FormatException(
                         property.Name + " entries must be non-empty strings."
@@ -403,7 +405,7 @@ public sealed class XaiVideoModelOptions : SharedProviderOptions
                 item.ValueKind != JsonValueKind.Object
                 || !item.TryGetProperty("imageUrl", out var imageUrl)
                 || imageUrl.ValueKind != JsonValueKind.String
-                || imageUrl.GetString() is not { Length: > 0 }
+                || imageUrl.GetStringValue() is not { Length: > 0 }
                 || !item.TryGetProperty("timestampSeconds", out var timestamp)
                 || timestamp.ValueKind != JsonValueKind.Number
                 || timestamp.GetDouble() <= 0
@@ -417,7 +419,7 @@ public sealed class XaiVideoModelOptions : SharedProviderOptions
             keyframes.Add(
                 new XaiVideoKeyframe
                 {
-                    ImageUrl = imageUrl.GetString()!,
+                    ImageUrl = imageUrl.GetStringValue()!,
                     TimestampSeconds = timestamp.GetDouble(),
                 }
             );
@@ -432,13 +434,13 @@ public sealed class XaiVideoModelOptions : SharedProviderOptions
             raw.ValueKind != JsonValueKind.Object
             || !raw.TryGetProperty("filename", out var filename)
             || filename.ValueKind != JsonValueKind.String
-            || filename.GetString() is not { Length: > 0 }
+            || filename.GetStringValue() is not { Length: > 0 }
         )
         {
             throw new FormatException(name + " needs a non-empty filename.");
         }
 
-        var storage = new XaiVideoStorageOptions { Filename = filename.GetString()! };
+        var storage = new XaiVideoStorageOptions { Filename = filename.GetStringValue()! };
         if (raw.TryGetProperty("expiresAfter", out var expiresAfter))
         {
             storage.ExpiresAfter = Integer(expiresAfter, 1, 2_592_000, name + ".expiresAfter");
@@ -493,7 +495,7 @@ public sealed class XaiVideoModelOptions : SharedProviderOptions
             value.ValueKind == JsonValueKind.Object
             && value.TryGetProperty("uploadUrl", out var uploadUrl)
             && uploadUrl.ValueKind == JsonValueKind.String
-            && uploadUrl.GetString() is { Length: > 0 } text
+            && uploadUrl.GetStringValue() is { Length: > 0 } text
             && Uri.TryCreate(text, UriKind.Absolute, out var uri)
             && uri.Scheme == Uri.UriSchemeHttps
             && uri.UserInfo.Length == 0

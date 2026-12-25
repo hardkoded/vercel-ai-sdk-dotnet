@@ -183,7 +183,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         value switch
         {
             string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetStringValue(),
             _ => null,
         };
 
@@ -333,7 +333,9 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         JsonNode? last;
         while (true)
         {
-            last = JsonNode.Parse(string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body);
+            last = JsonStrings.ParseNode(
+                string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
+            );
             using var document = JsonDocument.Parse(last?.ToJsonString() ?? "{}");
             var root = document.RootElement;
             var candidate = FirstCandidate(root);
@@ -387,7 +389,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
 
         if (isContinued && usage is { } summed && last is JsonObject lastObject)
         {
-            lastObject["usageMetadata"] = JsonNode.Parse(summed.GetRawText());
+            lastObject["usageMetadata"] = summed.ToNode();
         }
 
         using var lastDocument = JsonDocument.Parse(last?.ToJsonString() ?? "{}");
@@ -671,7 +673,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                             && id.ValueKind == JsonValueKind.String
                         )
                         {
-                            responseId = id.GetString();
+                            responseId = id.GetStringValue();
                             emittedMetadata = true;
                             yield return new ResponseMetadataStreamPart(
                                 responseId,
@@ -1187,21 +1189,20 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         var root = new JsonObject();
         foreach (var property in element.EnumerateObject())
         {
-            var payload =
-                JsonNode.Parse(property.Value.GetRawText()) as JsonObject ?? new JsonObject();
+            var payload = property.Value.ToNode() as JsonObject ?? new JsonObject();
             if (grounding is { } groundingValue)
             {
-                payload["groundingMetadata"] = JsonNode.Parse(groundingValue.GetRawText());
+                payload["groundingMetadata"] = groundingValue.ToNode();
             }
 
             if (urlContext is { } urlContextValue)
             {
-                payload["urlContextMetadata"] = JsonNode.Parse(urlContextValue.GetRawText());
+                payload["urlContextMetadata"] = urlContextValue.ToNode();
             }
 
             if (safetyRatings is { } safetyValue)
             {
-                payload["safetyRatings"] = JsonNode.Parse(safetyValue.GetRawText());
+                payload["safetyRatings"] = safetyValue.ToNode();
             }
 
             if (finishMessage != null)
@@ -1237,19 +1238,15 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         {
             foreach (var property in element.EnumerateObject())
             {
-                var payload =
-                    JsonNode.Parse(property.Value.GetRawText()) as JsonObject ?? new JsonObject();
-                payload["promptFeedback"] = JsonNode.Parse(feedback.GetRawText());
+                var payload = property.Value.ToNode() as JsonObject ?? new JsonObject();
+                payload["promptFeedback"] = feedback.ToNode();
                 root[property.Name] = payload;
             }
         }
 
         if (root.Count == 0)
         {
-            root["google"] = new JsonObject
-            {
-                ["promptFeedback"] = JsonNode.Parse(feedback.GetRawText()),
-            };
+            root["google"] = new JsonObject { ["promptFeedback"] = feedback.ToNode() };
         }
 
         return JsonSerializer.SerializeToElement(root);
@@ -1380,7 +1377,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
             if (
                 part.TryGetProperty("text", out var textValue)
                 && textValue.ValueKind == JsonValueKind.String
-                && textValue.GetString()?.Length == 0
+                && textValue.GetStringValue()?.Length == 0
             )
             {
                 var thought =
@@ -1521,7 +1518,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                 var id = CallId(call, context);
                 var input =
                     args.ValueKind == JsonValueKind.String
-                        ? args.GetString() ?? string.Empty
+                        ? args.GetStringValue() ?? string.Empty
                         : args.GetRawText();
                 yield return new ToolInputStartStreamPart(id, name, metadata);
                 yield return new ToolInputDeltaStreamPart(id, input, metadata);
@@ -1571,7 +1568,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         )
         {
             argument.HasString = true;
-            argument.StringValue = text.GetString();
+            argument.StringValue = text.GetStringValue();
         }
 
         if (

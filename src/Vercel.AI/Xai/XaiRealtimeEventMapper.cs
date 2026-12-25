@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Xai;
 
@@ -373,7 +374,7 @@ public static class XaiRealtimeEventMapper
                     definition["description"] = tool.Description;
                 }
 
-                definition["parameters"] = JsonNode.Parse(tool.Parameters.GetRawText());
+                definition["parameters"] = tool.Parameters.ToNode();
                 tools.Add(definition);
             }
 
@@ -577,7 +578,7 @@ public static class XaiRealtimeEventMapper
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

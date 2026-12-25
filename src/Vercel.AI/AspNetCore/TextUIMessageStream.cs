@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.AspNetCore;
 
@@ -36,7 +37,7 @@ public static class TextUIMessageStream
             {
                 ["type"] = "text-delta",
                 ["id"] = "text-1",
-                ["delta"] = part ?? string.Empty,
+                ["delta"] = JsonStrings.Node(part ?? string.Empty),
             };
         }
 

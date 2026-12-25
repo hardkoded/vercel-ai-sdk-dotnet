@@ -5,6 +5,7 @@
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Cohere;
 
@@ -62,7 +63,7 @@ internal static class CoherePrepareTools
                 function["description"] = tool.Description;
             }
 
-            function["parameters"] = JsonNode.Parse(tool.InputSchema.GetRawText());
+            function["parameters"] = tool.InputSchema.ToNode();
             cohereTools.Add(
                 (tool.Name, new JsonObject { ["type"] = "function", ["function"] = function })
             );

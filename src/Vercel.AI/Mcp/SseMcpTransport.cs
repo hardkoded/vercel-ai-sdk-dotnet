@@ -333,7 +333,7 @@ public sealed class SseMcpTransport
                 ["jsonrpc"] = "2.0",
                 ["id"] = requestId,
                 ["method"] = method,
-                ["params"] = JsonNode.Parse(parameters.GetRawText()),
+                ["params"] = parameters.ToNode(),
             };
             using var document = JsonDocument.Parse(request.ToJsonString());
             await SendAsync(document.RootElement, cancellationToken).ConfigureAwait(false);
@@ -372,7 +372,7 @@ public sealed class SseMcpTransport
         {
             ["jsonrpc"] = "2.0",
             ["method"] = method,
-            ["params"] = JsonNode.Parse(parameters.GetRawText()),
+            ["params"] = parameters.ToNode(),
         };
         using var document = JsonDocument.Parse(notification.ToJsonString());
         await SendAsync(document.RootElement, cancellationToken).ConfigureAwait(false);

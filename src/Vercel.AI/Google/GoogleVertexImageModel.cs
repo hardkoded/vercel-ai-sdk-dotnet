@@ -145,12 +145,10 @@ public sealed class GoogleVertexImageModel : IImageModel
                     case "responseModalities":
                         break;
                     case "imageConfig":
-                        userImageConfig = JsonNode.Parse(property.Value.GetRawText());
+                        userImageConfig = property.Value.ToNode();
                         break;
                     default:
-                        languageModelOptions[property.Name] = JsonNode.Parse(
-                            property.Value.GetRawText()
-                        );
+                        languageModelOptions[property.Name] = property.Value.ToNode();
                         break;
                 }
             }
@@ -241,7 +239,7 @@ public sealed class GoogleVertexImageModel : IImageModel
         var geminiPayload = new JsonObject();
         if (rawUsage is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } usage)
         {
-            geminiPayload["usageMetadata"] = JsonNode.Parse(usage.GetRawText());
+            geminiPayload["usageMetadata"] = usage.ToNode();
         }
 
         geminiPayload["images"] = images;

@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI;
@@ -1033,10 +1034,7 @@ public abstract class OutputSpec
     /// <summary>Parses the complete text into the output. Invalid JSON throws <see cref="ProviderUtils.JsonParseException"/>, a mismatch throws <see cref="ProviderUtils.TypeValidationException"/>. Maps to <c>parseCompleteOutput</c>.</summary>
     public virtual JsonElement ParseCompleteOutput(string? text)
     {
-        return ProviderUtils.JsonParsing.Parse(
-            text ?? "undefined",
-            JsonNode.Parse(Schema!.Value.GetRawText())
-        );
+        return ProviderUtils.JsonParsing.Parse(text ?? "undefined", Schema!.Value.ToNode());
     }
 
     /// <summary>Parses the text so far into a partial output. Null means undefined: there is no partial output yet. Maps to <c>parsePartialOutput</c>.</summary>
@@ -1158,7 +1156,7 @@ public abstract class OutputSpec
             }
 
             _elementSchema = elementSchema;
-            _elementSchemaNode = JsonNode.Parse(elementSchema.GetRawText())!;
+            _elementSchemaNode = elementSchema.ToNode()!;
             _minItems = minItems;
             _maxItems = maxItems;
             _transform = transform;
@@ -1436,7 +1434,7 @@ public abstract class OutputSpec
                 outer.ValueKind != JsonValueKind.Object
                 || !outer.TryGetProperty("result", out var result)
                 || result.ValueKind != JsonValueKind.String
-                || !_options.Contains(result.GetString())
+                || !_options.Contains(result.GetStringValue())
             )
             {
                 throw new ProviderUtils.TypeValidationException(

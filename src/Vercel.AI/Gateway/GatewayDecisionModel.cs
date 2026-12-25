@@ -96,7 +96,7 @@ public sealed class GatewayDecisionModel : IEvaluationDecisionCaller
 
         if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
-            body["providerOptions"] = JsonNode.Parse(call.ProviderOptionsElement.GetRawText());
+            body["providerOptions"] = call.ProviderOptionsElement.ToNode();
         }
 
         var headers = new Dictionary<string, string?>();
@@ -186,7 +186,7 @@ public sealed class GatewayDecisionModel : IEvaluationDecisionCaller
             {
                 warnings.Add(
                     new OperationWarning(
-                        warning.GetProperty("type").GetString()!,
+                        warning.GetProperty("type").GetStringValue()!,
                         message: Text(warning, "message"),
                         feature: Text(warning, "feature"),
                         details: Text(warning, "details"),
@@ -217,7 +217,7 @@ public sealed class GatewayDecisionModel : IEvaluationDecisionCaller
 
     private static DecisionAnswer ParseAnswer(JsonElement answer)
     {
-        var type = answer.GetProperty("type").GetString()!;
+        var type = answer.GetProperty("type").GetStringValue()!;
         IReadOnlyDictionary<string, double>? probabilities = null;
         if (
             answer.TryGetProperty("probabilities", out var map)
@@ -238,7 +238,7 @@ public sealed class GatewayDecisionModel : IEvaluationDecisionCaller
             case "choice":
                 return new DecisionAnswer(
                     type,
-                    choice: answer.GetProperty("choice").GetString(),
+                    choice: answer.GetProperty("choice").GetStringValue(),
                     probabilities: probabilities
                 );
             case "score":
@@ -276,7 +276,7 @@ public sealed class GatewayDecisionModel : IEvaluationDecisionCaller
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 }

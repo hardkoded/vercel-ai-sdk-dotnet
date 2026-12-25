@@ -205,9 +205,7 @@ public sealed class GoogleEmbeddingModel : IEmbeddingModel
         var entries = new List<JsonNode?>();
         foreach (var entry in content.EnumerateArray())
         {
-            entries.Add(
-                entry.ValueKind == JsonValueKind.Null ? null : JsonNode.Parse(entry.GetRawText())
-            );
+            entries.Add(entry.ValueKind == JsonValueKind.Null ? null : entry.ToNode());
         }
 
         return entries;

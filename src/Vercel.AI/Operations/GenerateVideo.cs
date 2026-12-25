@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Operations;
 
@@ -926,7 +927,7 @@ public static class GenerateVideo
         var metadata =
             started.ProviderMetadata == null
                 ? null
-                : JsonNode.Parse(started.ProviderMetadata.Value.GetRawText()) as JsonObject;
+                : started.ProviderMetadata.Value.ToNode() as JsonObject;
         var interval = request.PollIntervalMs ?? 5000;
         var timeout = request.PollTimeoutMs ?? 600000;
         var delay = request.Delay ?? ((ms, ct) => Task.Delay(ms, ct));
@@ -1273,7 +1274,7 @@ public static class GenerateVideo
 
         foreach (var provider in root.EnumerateObject())
         {
-            var incoming = JsonNode.Parse(provider.Value.GetRawText());
+            var incoming = provider.Value.ToNode();
             if (target[provider.Name] is JsonObject existing && incoming is JsonObject next)
             {
                 var merged = new JsonObject();
