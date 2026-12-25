@@ -1,21 +1,21 @@
 ---
-title: "StreamTranscribeRequest"
+title: "StreamTranscriptionRequest"
 description: "Options for CancellationToken)."
 editUrl: false
 prev: false
 next: false
 sidebar:
-  label: "StreamTranscribeRequest"
+  label: "StreamTranscriptionRequest"
   hidden: true
 ---
 
-<a id="Vercel_AI_Operations_StreamTranscribeRequest"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest"></a>
 
 Namespace: [Vercel.AI.Operations](/api/Vercel.AI.Operations/)
 
 
 ```csharp
-public sealed class StreamTranscribeRequest : OperationRequest
+public sealed class StreamTranscriptionRequest : OperationRequest
 ```
 
 
@@ -27,8 +27,8 @@ Options for `CancellationToken)`.
 
 ## Properties
 
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_Audio_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_Audio"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_Audio_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_Audio"></a>
 
 ### Audio
 
@@ -44,8 +44,8 @@ Audio stream.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L761)
 
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_IncludeRawChunks_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_IncludeRawChunks"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_IncludeRawChunks_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_IncludeRawChunks"></a>
 
 ### IncludeRawChunks
 
@@ -61,8 +61,8 @@ Requests raw provider chunks.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L767)
 
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_InputAudioFormat_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_InputAudioFormat"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_InputAudioFormat_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_InputAudioFormat"></a>
 
 ### InputAudioFormat
 
@@ -78,8 +78,8 @@ Input audio format.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L764)
 
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_Model_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_Model"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_Model_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_Model"></a>
 
 ### Model
 
@@ -89,14 +89,14 @@ public ITranscriptionCaller? Model { get; set; }
 ```
 
 
-Model instance. Takes precedence over [ModelId](#Vercel_AI_Operations_StreamTranscribeRequest_ModelId).
+Model instance. Takes precedence over [ModelId](#Vercel_AI_Operations_StreamTranscriptionRequest_ModelId).
 
 **Value:** [ITranscriptionCaller](/api/Vercel.AI.Operations/ITranscriptionCaller/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L755)
 
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_ModelId_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_ModelId"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_ModelId_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_ModelId"></a>
 
 ### ModelId
 
@@ -112,8 +112,8 @@ Model id resolved through the default provider, or Gateway when none is set.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L758)
 
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_ModelWasString_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_ModelWasString"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_ModelWasString_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_ModelWasString"></a>
 
 ### ModelWasString
 
@@ -123,14 +123,14 @@ public bool ModelWasString { get; set; }
 ```
 
 
-True when the model was resolved from [ModelId](#Vercel_AI_Operations_StreamTranscribeRequest_ModelId).
+True when the model was resolved from [ModelId](#Vercel_AI_Operations_StreamTranscriptionRequest_ModelId).
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L770)
 
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_Telemetry_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeRequest_Telemetry"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_Telemetry_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionRequest_Telemetry"></a>
 
 ### Telemetry
 

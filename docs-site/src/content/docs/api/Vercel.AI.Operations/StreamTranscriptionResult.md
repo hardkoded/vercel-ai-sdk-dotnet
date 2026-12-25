@@ -1,21 +1,21 @@
 ---
-title: "StreamTranscribeResult"
+title: "StreamTranscriptionResult"
 description: "Streaming transcription result."
 editUrl: false
 prev: false
 next: false
 sidebar:
-  label: "StreamTranscribeResult"
+  label: "StreamTranscriptionResult"
   hidden: true
 ---
 
-<a id="Vercel_AI_Operations_StreamTranscribeResult"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult"></a>
 
 Namespace: [Vercel.AI.Operations](/api/Vercel.AI.Operations/)
 
 
 ```csharp
-public sealed class StreamTranscribeResult
+public sealed class StreamTranscriptionResult
 ```
 
 
@@ -27,8 +27,8 @@ Streaming transcription result.
 
 ## Properties
 
-<a id="Vercel_AI_Operations_StreamTranscribeResult_DurationInSeconds_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeResult_DurationInSeconds"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_DurationInSeconds_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_DurationInSeconds"></a>
 
 ### DurationInSeconds
 
@@ -44,8 +44,8 @@ Duration. Accessing it claims the stream.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L858)
 
-<a id="Vercel_AI_Operations_StreamTranscribeResult_FullStream_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeResult_FullStream"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_FullStream_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_FullStream"></a>
 
 ### FullStream
 
@@ -61,8 +61,8 @@ Single-consumer part stream.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L898)
 
-<a id="Vercel_AI_Operations_StreamTranscribeResult_Language_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeResult_Language"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_Language_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_Language"></a>
 
 ### Language
 
@@ -78,8 +78,8 @@ Language. Accessing it claims the stream.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L848)
 
-<a id="Vercel_AI_Operations_StreamTranscribeResult_ProviderMetadata_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeResult_ProviderMetadata"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_ProviderMetadata_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_ProviderMetadata"></a>
 
 ### ProviderMetadata
 
@@ -95,8 +95,8 @@ Provider metadata. Accessing it claims the stream.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L888)
 
-<a id="Vercel_AI_Operations_StreamTranscribeResult_Responses_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeResult_Responses"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_Responses_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_Responses"></a>
 
 ### Responses
 
@@ -112,8 +112,8 @@ Responses. Accessing it claims the stream.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L878)
 
-<a id="Vercel_AI_Operations_StreamTranscribeResult_Segments_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeResult_Segments"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_Segments_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_Segments"></a>
 
 ### Segments
 
@@ -129,8 +129,8 @@ Segments. Accessing it claims the stream.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L838)
 
-<a id="Vercel_AI_Operations_StreamTranscribeResult_Text_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeResult_Text"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_Text_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_Text"></a>
 
 ### Text
 
@@ -146,8 +146,8 @@ Final transcript. Accessing it claims the stream.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L828)
 
-<a id="Vercel_AI_Operations_StreamTranscribeResult_Warnings_"></a>
-<a id="Vercel_AI_Operations_StreamTranscribeResult_Warnings"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_Warnings_"></a>
+<a id="Vercel_AI_Operations_StreamTranscriptionResult_Warnings"></a>
 
 ### Warnings
 

@@ -16,13 +16,14 @@ if (
     return;
 }
 
-#region stream-transcribe-elevenlabs-transcript-edit
+#region stream-transcription-elevenlabs-diarization
 // OpenAI generates the test audio: raw 24 kHz, 16-bit, mono PCM.
 var turns = new List<byte[]>();
 foreach (
     var (voice, text) in new[]
     {
-        ("alloy", "Our next meeting is on the twelfth of July, twenty twenty-six."),
+        ("alloy", "Hi, did the probe data arrive yet?"),
+        ("onyx", "Yes, it came in this morning. I will send it."),
     }
 )
 {
@@ -49,7 +50,7 @@ var feed = Task.Run(async () =>
         var bytes = turns[turn];
         if (turn > 0)
         {
-            bytes = [.. new byte[chunkSize * 1], .. bytes];
+            bytes = [.. new byte[chunkSize * 10], .. bytes];
         }
 
         for (var offset = 0; offset < bytes.Length; offset += chunkSize)
@@ -63,8 +64,8 @@ var feed = Task.Run(async () =>
 });
 
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(120));
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)
             ElevenLabsProvider.Create().TranscriptionModel("scribe_v3_live"),
@@ -72,10 +73,7 @@ var result = StreamTranscribe.Start(
         InputAudioFormat = new AudioFormat("audio/pcm", 24000),
         ProviderOptions = new ElevenLabsTranscriptionModelOptions
         {
-            Streaming = new ElevenLabsTranscriptionStreamingOptions
-            {
-                TranscriptEdit = "Write all dates in ISO 8601 format (YYYY-MM-DD).",
-            },
+            Streaming = new ElevenLabsTranscriptionStreamingOptions { Diarize = true },
         },
         CancellationToken = timeout.Token,
     }
@@ -96,12 +94,25 @@ await foreach (var part in result.FullStream)
 
 await feed;
 
-// Transcript parts and the result text are not edited.
-Console.WriteLine("Text: " + await result.Text);
-
+// ElevenLabs sends speaker labels after each committed transcript. They are returned once the stream has finished.
 var metadata = ElevenLabsStreamingTranscriptionProviderMetadata.From(await result.ProviderMetadata);
-foreach (var transcript in metadata?.EditedTranscripts ?? [])
+foreach (var transcript in metadata?.DiarizedTranscripts ?? [])
 {
-    Console.WriteLine("Edited: " + transcript.EditedText);
+    // One line for each run of words by the same speaker.
+    string? speaker = null;
+    var text = string.Empty;
+    foreach (var word in transcript.Words)
+    {
+        if (word.SpeakerId != speaker && text.Trim().Length > 0)
+        {
+            Console.WriteLine((speaker ?? "unknown") + ": " + text.Trim());
+            text = string.Empty;
+        }
+
+        speaker = word.SpeakerId;
+        text += word.Text;
+    }
+
+    Console.WriteLine((speaker ?? "unknown") + ": " + text.Trim());
 }
 #endregion

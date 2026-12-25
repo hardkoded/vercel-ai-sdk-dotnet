@@ -17,7 +17,7 @@ if (
     return;
 }
 
-#region stream-transcribe-google-basic
+#region stream-transcription-google-basic
 // At 16kHz, 16-bit mono PCM, 3,200 bytes represents 100ms of audio.
 const int chunkSize = 3200;
 const int bytesPerSecond = 32000;
@@ -70,8 +70,8 @@ var feed = Task.Run(async () =>
     audio.Complete();
 });
 
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)
             GoogleProvider.Create().TranscriptionModel("gemini-3.5-transcribe-live"),

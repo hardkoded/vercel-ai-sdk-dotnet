@@ -12,7 +12,7 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OPENAI_API_KEY")))
     return;
 }
 
-#region stream-transcribe-openai-gpt-live-transcribe
+#region stream-transcription-openai-gpt-live-transcribe
 var openai = OpenAIProvider.Create();
 
 // Generate raw PCM audio (24kHz, 16-bit, mono) to transcribe.
@@ -41,8 +41,8 @@ for (var offset = 0; offset < speech.Audio.Data.Length; offset += chunkSize)
 audio.Complete();
 
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)openai.TranscriptionModel("gpt-live-transcribe"),
         Audio = audio,

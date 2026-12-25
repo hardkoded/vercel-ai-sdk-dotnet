@@ -16,13 +16,13 @@ if (
     return;
 }
 
-#region stream-transcribe-elevenlabs-entity-redaction
+#region stream-transcription-elevenlabs-transcript-edit
 // OpenAI generates the test audio: raw 24 kHz, 16-bit, mono PCM.
 var turns = new List<byte[]>();
 foreach (
     var (voice, text) in new[]
     {
-        ("alloy", "My name is John Smith. You can call me at five five five, zero one four two."),
+        ("alloy", "Our next meeting is on the twelfth of July, twenty twenty-six."),
     }
 )
 {
@@ -63,8 +63,8 @@ var feed = Task.Run(async () =>
 });
 
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(120));
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)
             ElevenLabsProvider.Create().TranscriptionModel("scribe_v3_live"),
@@ -74,8 +74,7 @@ var result = StreamTranscribe.Start(
         {
             Streaming = new ElevenLabsTranscriptionStreamingOptions
             {
-                EntityDetection = ["all"],
-                EntityRedaction = ["pii"],
+                TranscriptEdit = "Write all dates in ISO 8601 format (YYYY-MM-DD).",
             },
         },
         CancellationToken = timeout.Token,
@@ -97,17 +96,12 @@ await foreach (var part in result.FullStream)
 
 await feed;
 
-// Transcript parts and the result text are not redacted.
+// Transcript parts and the result text are not edited.
 Console.WriteLine("Text: " + await result.Text);
 
 var metadata = ElevenLabsStreamingTranscriptionProviderMetadata.From(await result.ProviderMetadata);
-foreach (var entity in (metadata?.CommittedTranscriptEntities ?? []).SelectMany(t => t.Entities))
+foreach (var transcript in metadata?.EditedTranscripts ?? [])
 {
-    Console.WriteLine("Entity: " + entity.EntityType + " " + entity.Text);
-}
-
-foreach (var transcript in metadata?.RedactedTranscripts ?? [])
-{
-    Console.WriteLine("Redacted: " + transcript.RedactedText);
+    Console.WriteLine("Edited: " + transcript.EditedText);
 }
 #endregion

@@ -8,17 +8,17 @@ using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream.Telemetry;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.Upstream.Operations.Transcribe.TranscribeSupport;
-using StreamTranscribeOperation = Vercel.AI.Operations.StreamTranscribe;
+using StreamTranscriptionOperation = Vercel.AI.Operations.StreamTranscription;
 using TranscribeOperation = Vercel.AI.Operations.Transcribe;
 
 namespace Vercel.AI.Tests.Upstream.Operations.StreamTranscribe;
 
-/// <summary>Port of <c>stream-transcribe.test.ts</c> &gt; <c>experimental_streamTranscribe</c>.</summary>
+/// <summary>Port of <c>stream-transcribe.test.ts</c> &gt; <c>streamTranscription</c>.</summary>
 [Collection("LogWarnings")]
-public sealed class ExperimentalStreamTranscribeTests
+public sealed class StreamTranscriptionTests
 {
     private const string Stream =
-        "packages/ai/src/transcribe/stream-transcribe.test.ts::experimental_streamTranscribe::";
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::";
 
     [Fact]
     [UpstreamTest(
@@ -33,8 +33,8 @@ public sealed class ExperimentalStreamTranscribeTests
         {
             ["p"] = JsonSerializer.SerializeToElement(true),
         };
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = model,
                 Audio = audio,
@@ -83,8 +83,8 @@ public sealed class ExperimentalStreamTranscribeTests
                 },
             },
         };
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = model,
                 Audio = new AudioChunkStream(),
@@ -108,8 +108,8 @@ public sealed class ExperimentalStreamTranscribeTests
     public void Throws_when_streaming_is_unavailable()
     {
         var error = Assert.Throws<UnsupportedFunctionalityException>(() =>
-            StreamTranscribeOperation.Start(
-                new StreamTranscribeRequest
+            StreamTranscriptionOperation.Start(
+                new StreamTranscriptionRequest
                 {
                     Model = new TranscriptFake { CanStream = false },
                     Audio = new AudioChunkStream(),
@@ -129,8 +129,8 @@ public sealed class ExperimentalStreamTranscribeTests
     )]
     public async Task Rejects_when_no_transcript_is_returned()
     {
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new TranscriptFake { Parts = Finish(string.Empty) },
                 Audio = new AudioChunkStream(),
@@ -150,8 +150,8 @@ public sealed class ExperimentalStreamTranscribeTests
     )]
     public async Task Keeps_resolved_warnings_when_the_transcript_is_empty()
     {
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new TranscriptFake
                 {
@@ -184,8 +184,8 @@ public sealed class ExperimentalStreamTranscribeTests
     public async Task Cancels_audio_when_do_stream_rejects()
     {
         var audio = new AudioChunkStream();
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new TranscriptFake
                 {
@@ -220,8 +220,8 @@ public sealed class ExperimentalStreamTranscribeTests
             Failure = new InvalidOperationException("mid"),
             LockAudio = true,
         };
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = model,
                 Audio = audio,
@@ -252,8 +252,8 @@ public sealed class ExperimentalStreamTranscribeTests
         };
         var ends = 0;
         var errors = new List<TelemetryErrorEvent>();
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = model,
                 Audio = new AudioChunkStream(),
@@ -303,8 +303,8 @@ public sealed class ExperimentalStreamTranscribeTests
     public async Task Aborts_a_pending_do_stream_when_full_stream_is_cancelled()
     {
         var model = new TranscriptFake { HoldSetup = true };
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = model,
                 Audio = new AudioChunkStream(),
@@ -324,8 +324,8 @@ public sealed class ExperimentalStreamTranscribeTests
     )]
     public async Task Resolves_promises_without_full_stream()
     {
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new TranscriptFake { Parts = Finish("hello") },
                 Audio = new AudioChunkStream(),
@@ -343,8 +343,8 @@ public sealed class ExperimentalStreamTranscribeTests
     )]
     public async Task Does_not_set_a_cause_when_the_stream_ends_without_a_transcript_or_provider_error()
     {
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new TranscriptFake
                 {
@@ -365,8 +365,8 @@ public sealed class ExperimentalStreamTranscribeTests
     )]
     public async Task Rejects_promises_without_full_stream()
     {
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new TranscriptFake { Parts = Finish(string.Empty) },
                 Audio = new AudioChunkStream(),
@@ -383,8 +383,8 @@ public sealed class ExperimentalStreamTranscribeTests
     )]
     public async Task Rejects_full_stream_after_a_result_promise()
     {
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new TranscriptFake { Parts = Finish("hello") },
                 Audio = new AudioChunkStream(),
@@ -403,8 +403,8 @@ public sealed class ExperimentalStreamTranscribeTests
     )]
     public async Task Iterates_full_stream_before_promises()
     {
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new TranscriptFake
                 {
@@ -430,8 +430,8 @@ public sealed class ExperimentalStreamTranscribeTests
     )]
     public async Task Resolves_text_while_full_stream_is_consumed()
     {
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new TranscriptFake
                 {
@@ -457,8 +457,8 @@ public sealed class ExperimentalStreamTranscribeTests
     )]
     public void Rejects_a_second_full_stream_access()
     {
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new TranscriptFake { Parts = Finish("hello"), Completes = false },
                 Audio = new AudioChunkStream(),
@@ -479,8 +479,8 @@ public sealed class ExperimentalStreamTranscribeTests
     {
         var audio = new AudioChunkStream();
         var model = new TranscriptFake { Parts = Finish("Hello") };
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = model,
                 Audio = audio,
@@ -501,8 +501,8 @@ public sealed class ExperimentalStreamTranscribeTests
     {
         var audio = new AudioChunkStream();
         var model = new TranscriptFake { Parts = Finish("Hello") };
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = model,
                 Audio = audio,
@@ -525,8 +525,8 @@ public sealed class ExperimentalStreamTranscribeTests
         var starts = 0;
         var ends = 0;
         var errors = new List<TelemetryErrorEvent>();
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new TranscriptFake
                 {
@@ -606,8 +606,8 @@ public sealed class ExperimentalStreamTranscribeTests
                 while (await reader.ReadAsync() != null) { }
             },
         };
-        var result = StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = model,
                 Audio = audio,

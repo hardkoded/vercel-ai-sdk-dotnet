@@ -858,7 +858,9 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         if (GoogleVertexModelMatrix.GetGoogleVertexRequestConfig(ModelId).Transcription!.Live)
         {
             throw new ArgumentException(
-                "Model '" + ModelId + "' only supports streaming transcription.",
+                "Model '"
+                    + ModelId
+                    + "' only supports streaming transcription. Use StreamTranscription, or a unary model such as 'gemini-3.5-transcribe'.",
                 nameof(ModelId)
             );
         }

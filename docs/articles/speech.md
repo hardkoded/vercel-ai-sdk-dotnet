@@ -239,4 +239,4 @@ Raw audio is never part of an event. Set `TelemetryOptions.RecordInputs = false`
 
 For URL audio that the SDK downloads, the downloaded media type is passed to the provider and reported on the events. When the provider fetches the URL itself, `Audio.ByteLength` and `Audio.MediaType` are `null`, because the SDK never inspects the audio. If downloading the audio fails, the start event is still emitted before the error event, with `null` audio metadata.
 
-`ITelemetry` also has `OnStreamTranscriptionStart` and `OnStreamTranscriptionEnd` (upstream's `experimental_onStreamTranscriptionStart` and `experimental_onStreamTranscriptionEnd`, with `StreamTranscriptionStartEvent` and `StreamTranscriptionEndEvent`). The dispatcher filters and delivers them, but `StreamTranscribe.Start` does not emit them yet.
+`ITelemetry` also has `OnStreamTranscriptionStart` and `OnStreamTranscriptionEnd` (upstream's `experimental_onStreamTranscriptionStart` and `experimental_onStreamTranscriptionEnd`, with `StreamTranscriptionStartEvent` and `StreamTranscriptionEndEvent`). `StreamTranscription.Start` emits them. The telemetry operation id stays `ai.streamTranscribe`, as upstream's does.

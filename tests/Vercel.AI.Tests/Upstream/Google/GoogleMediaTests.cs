@@ -275,6 +275,7 @@ public sealed class GoogleMediaTests
             )
             .ConfigureAwait(false);
         Assert.Contains("only supports streaming transcription", error.Message);
+        Assert.Contains("Use StreamTranscription", error.Message);
         Assert.Equal(0, handler.Calls);
     }
 
@@ -306,6 +307,7 @@ public sealed class GoogleMediaTests
             )
             .ConfigureAwait(false);
         Assert.Contains("only supports streaming transcription", error.Message);
+        Assert.Contains("Use StreamTranscription", error.Message);
         Assert.Equal(0, handler.Calls);
     }
 

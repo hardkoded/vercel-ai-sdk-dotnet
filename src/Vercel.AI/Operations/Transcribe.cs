@@ -570,7 +570,7 @@ public sealed class TranscriptionEndEvent : IOperationEndEvent
     public string? AiVersion { get; init; }
 }
 
-/// <summary>Event passed to telemetry when <see cref="StreamTranscribe.Start"/> begins. Maps to <c>StreamTranscriptionStartEvent</c>.</summary>
+/// <summary>Event passed to telemetry when <see cref="StreamTranscription.Start"/> begins. Maps to <c>StreamTranscriptionStartEvent</c>.</summary>
 public sealed class StreamTranscriptionStartEvent
 {
     /// <summary>Creates the event.</summary>
@@ -638,7 +638,7 @@ public sealed class StreamTranscriptionStartEvent
     public string? AiVersion { get; init; }
 }
 
-/// <summary>Event passed to telemetry when <see cref="StreamTranscribe.Start"/> completes. Maps to <c>StreamTranscriptionEndEvent</c>.</summary>
+/// <summary>Event passed to telemetry when <see cref="StreamTranscription.Start"/> completes. Maps to <c>StreamTranscriptionEndEvent</c>.</summary>
 public sealed class StreamTranscriptionEndEvent
 {
     /// <summary>Creates the event.</summary>
@@ -748,8 +748,8 @@ public sealed class TranscribeRequest : OperationRequest
     public TelemetryOptions? Telemetry { get; set; }
 }
 
-/// <summary>Options for <see cref="StreamTranscribe.Start"/>.</summary>
-public sealed class StreamTranscribeRequest : OperationRequest
+/// <summary>Options for <see cref="StreamTranscription.Start"/>.</summary>
+public sealed class StreamTranscriptionRequest : OperationRequest
 {
     /// <summary>Model instance. Takes precedence over <see cref="ModelId"/>.</summary>
     public ITranscriptionCaller? Model { get; set; }
@@ -774,7 +774,7 @@ public sealed class StreamTranscribeRequest : OperationRequest
 }
 
 /// <summary>Streaming transcription result.</summary>
-public sealed class StreamTranscribeResult
+public sealed class StreamTranscriptionResult
 {
     private readonly PendingPromise<string> _text = new PendingPromise<string>();
     private readonly PendingPromise<IReadOnlyList<TranscriptSegment>> _segments =
@@ -803,9 +803,9 @@ public sealed class StreamTranscribeResult
     private Exception? _providerError;
     private long _audioByteLength;
 
-    internal StreamTranscribeResult(
+    internal StreamTranscriptionResult(
         ITranscriptionCaller model,
-        StreamTranscribeRequest request,
+        StreamTranscriptionRequest request,
         CancellationToken cancellationToken
     )
     {
@@ -954,7 +954,7 @@ public sealed class StreamTranscribeResult
 
     private async Task PumpAsync(
         ITranscriptionCaller model,
-        StreamTranscribeRequest request,
+        StreamTranscriptionRequest request,
         CancellationTokenSource linked
     )
     {
@@ -1090,7 +1090,7 @@ public sealed class StreamTranscribeResult
 
     private async Task NotifyEndAsync(
         ITranscriptionCaller model,
-        StreamTranscribeRequest request,
+        StreamTranscriptionRequest request,
         ModelStreamPart part,
         CancellationToken cancellationToken
     )
@@ -1138,11 +1138,11 @@ public sealed class StreamTranscribeResult
 
     private sealed class QueueEnumerator : IAsyncEnumerator<ModelStreamPart>
     {
-        private readonly StreamTranscribeResult _owner;
+        private readonly StreamTranscriptionResult _owner;
         private readonly CancellationToken _token;
         private ModelStreamPart? _current;
 
-        public QueueEnumerator(StreamTranscribeResult owner, CancellationToken token)
+        public QueueEnumerator(StreamTranscriptionResult owner, CancellationToken token)
         {
             _owner = owner;
             _token = token;
@@ -1565,12 +1565,12 @@ public static class Transcribe
     }
 }
 
-/// <summary>Streams a transcript. Maps to <c>streamTranscribe</c>.</summary>
-public static class StreamTranscribe
+/// <summary>Streams a transcript. Maps to <c>streamTranscription</c>.</summary>
+public static class StreamTranscription
 {
     /// <summary>Starts a transcription stream. <c>doStream</c> is invoked immediately.</summary>
-    public static StreamTranscribeResult Start(
-        StreamTranscribeRequest request,
+    public static StreamTranscriptionResult Start(
+        StreamTranscriptionRequest request,
         CancellationToken cancellationToken = default
     )
     {
@@ -1585,7 +1585,7 @@ public static class StreamTranscribe
             request.ModelWasString = true;
             model =
                 ResolveModel.ResolveTranscriptionModel(null, id) as ITranscriptionCaller
-                ?? throw StreamTranscribeResult.Unsupported(
+                ?? throw StreamTranscriptionResult.Unsupported(
                     new MissingTranscriptionCaller(id),
                     true
                 );
@@ -1598,13 +1598,13 @@ public static class StreamTranscribe
 
         if (!model.CanStream)
         {
-            throw StreamTranscribeResult.Unsupported(model, request.ModelWasString);
+            throw StreamTranscriptionResult.Unsupported(model, request.ModelWasString);
         }
 
         var token = request.CancellationToken.CanBeCanceled
             ? request.CancellationToken
             : cancellationToken;
-        return new StreamTranscribeResult(model, request, token);
+        return new StreamTranscriptionResult(model, request, token);
     }
 
     private sealed class MissingTranscriptionCaller : ITranscriptionCaller

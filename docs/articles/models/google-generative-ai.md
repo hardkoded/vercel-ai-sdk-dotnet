@@ -40,7 +40,7 @@ Console.WriteLine(result.Text);
 
 See the [Providers](providers.md) guide for authentication and provider options.
 
-Runnable live transcription examples are in `examples/`: `StreamTranscribeGoogleBasic` and `StreamTranscribeGooglePushToTalk`. Both need `GOOGLE_GENERATIVE_AI_API_KEY` and, to generate the test audio, `XAI_API_KEY`.
+Runnable live transcription examples are in `examples/`: `StreamTranscriptionGoogleBasic` and `StreamTranscriptionGooglePushToTalk`. Both need `GOOGLE_GENERATIVE_AI_API_KEY` and, to generate the test audio, `XAI_API_KEY`.
 
 ## Model capabilities
 

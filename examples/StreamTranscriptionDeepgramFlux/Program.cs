@@ -13,7 +13,7 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DEEPGRAM_API_KEY"))
     return;
 }
 
-#region stream-transcribe-deepgram-flux
+#region stream-transcription-deepgram-flux
 var provider = DeepgramProvider.Create();
 
 // Flux TTS produces the test audio: raw 16 kHz PCM.
@@ -48,8 +48,8 @@ var feed = Task.Run(async () =>
 });
 
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("flux-general-en"),
         Audio = audio,

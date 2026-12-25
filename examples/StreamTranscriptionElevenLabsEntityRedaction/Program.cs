@@ -16,14 +16,13 @@ if (
     return;
 }
 
-#region stream-transcribe-elevenlabs-turn-prediction
+#region stream-transcription-elevenlabs-entity-redaction
 // OpenAI generates the test audio: raw 24 kHz, 16-bit, mono PCM.
 var turns = new List<byte[]>();
 foreach (
     var (voice, text) in new[]
     {
-        ("alloy", "What time does the pharmacy on Main Street open tomorrow?"),
-        ("alloy", "And can you tell me whether they are open on Sunday?"),
+        ("alloy", "My name is John Smith. You can call me at five five five, zero one four two."),
     }
 )
 {
@@ -50,7 +49,7 @@ var feed = Task.Run(async () =>
         var bytes = turns[turn];
         if (turn > 0)
         {
-            bytes = [.. new byte[chunkSize * 30], .. bytes];
+            bytes = [.. new byte[chunkSize * 1], .. bytes];
         }
 
         for (var offset = 0; offset < bytes.Length; offset += chunkSize)
@@ -64,8 +63,8 @@ var feed = Task.Run(async () =>
 });
 
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(120));
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)
             ElevenLabsProvider.Create().TranscriptionModel("scribe_v3_live"),
@@ -75,29 +74,19 @@ var result = StreamTranscribe.Start(
         {
             Streaming = new ElevenLabsTranscriptionStreamingOptions
             {
-                // Commit a transcript when the model predicts that the speaker has finished their turn.
-                CommitStrategy = ElevenLabsCommitStrategy.TurnPrediction,
+                EntityDetection = ["all"],
+                EntityRedaction = ["pii"],
             },
         },
         CancellationToken = timeout.Token,
     }
 );
 
-// Each committed turn arrives as a transcript-final part.
 await foreach (var part in result.FullStream)
 {
     if (part.Type == "error")
     {
         throw part.Error!;
-    }
-
-    if (part.Type == "transcript-partial")
-    {
-        // The probability that the speaker has finished their turn.
-        var probability = part.ProviderMetadata is { } metadata
-            ? metadata.GetProperty("elevenlabs").GetProperty("turnProbability").ToString()
-            : string.Empty;
-        Console.WriteLine("partial: " + part.Text + " " + probability);
     }
 
     if (part.Type == "transcript-final")
@@ -107,5 +96,18 @@ await foreach (var part in result.FullStream)
 }
 
 await feed;
+
+// Transcript parts and the result text are not redacted.
 Console.WriteLine("Text: " + await result.Text);
+
+var metadata = ElevenLabsStreamingTranscriptionProviderMetadata.From(await result.ProviderMetadata);
+foreach (var entity in (metadata?.CommittedTranscriptEntities ?? []).SelectMany(t => t.Entities))
+{
+    Console.WriteLine("Entity: " + entity.EntityType + " " + entity.Text);
+}
+
+foreach (var transcript in metadata?.RedactedTranscripts ?? [])
+{
+    Console.WriteLine("Redacted: " + transcript.RedactedText);
+}
 #endregion

@@ -674,7 +674,7 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
                 CancellationToken.None
             )
         );
-        Assert.Contains("StreamTranscribe", error.Message);
+        Assert.Contains("StreamTranscription", error.Message);
     }
 
     private static Vercel.AI.Provider.ITranscriptionModel Model(
