@@ -2252,6 +2252,8 @@ A tool result built from content parts (`new ToolModelMessage(toolCallId, toolNa
 
 Invalid options throw `InvalidArgumentException` before any request. `UploadAsync(XaiFileUpload, ...)` sends the same request without the operation. It streams `XaiFileUpload.Stream` too, and disposes that stream when the request fails.
 
+Every file response is validated. An upload or metadata response must have a string `id`, a delete response must have a string `id` and a boolean `deleted`, and the other fields must have the expected type or be null. A response that does not throws `ApiException` (`Invalid JSON response`), whose inner exception says what failed. This also applies to the input file upload of an xAI batch.
+
 ## xAI Batch
 
 `XaiProvider.ExperimentalBatch()` (upstream `experimental_batch()`) returns the xAI batch API, which `Batch.StartBatchAsync` and the other batch functions use. Its provider id is `xai.batch`. The language and Responses models are not batch APIs.
