@@ -374,9 +374,13 @@ public static class AmazonBedrockMessages
             throw new AiSdkException("unsupported tool content part type: " + part.Type);
         }
 
-        var functionality = file.Data != null || file.Base64 != null ? "data" : "url";
-        functionality = "tool result file data of type \"" + functionality + "\"";
-        var mediaType = file.MediaType ?? string.Empty;
+        var dataType =
+            file.Data != null || file.Base64 != null ? "data"
+            : file.Text != null ? "text"
+            : file.ProviderReference != null ? "reference"
+            : "url";
+        var functionality = "tool result file data of type \"" + dataType + "\"";
+        var mediaType = ResolveFullMediaType(file);
         switch (TopLevel(mediaType))
         {
             case "image":
@@ -653,15 +657,7 @@ public static class AmazonBedrockMessages
             source = MediaSource(file, "File URL data");
         }
 
-        // Maps to resolveFullMediaType: a top-level-only media type such as "image" takes its subtype from the bytes.
-        var declaredType = file.MediaType ?? string.Empty;
-        var inlineData = file.Data;
-        if (file.Base64 != null && !MediaTypes.IsFullMediaType(declaredType))
-        {
-            inlineData = ByteEncoding.FromBase64(file.Base64);
-        }
-
-        var mediaType = MediaTypes.ResolveFullMediaType(declaredType, inlineData);
+        var mediaType = ResolveFullMediaType(file);
         var topLevel = TopLevel(mediaType);
         if (string.Equals(topLevel, "image", StringComparison.OrdinalIgnoreCase))
         {
@@ -706,6 +702,22 @@ public static class AmazonBedrockMessages
         }
 
         return new JsonObject { ["document"] = document };
+    }
+
+    /// <summary>
+    /// Maps to <c>resolveFullMediaType</c>: a top-level-only media type such as <c>image</c> takes its subtype from
+    /// the inline bytes. Base64 data is decoded only when the declared type is not already full.
+    /// </summary>
+    private static string ResolveFullMediaType(FileContentPart file)
+    {
+        var mediaType = file.MediaType ?? string.Empty;
+        var data = file.Data;
+        if (file.Base64 != null && !MediaTypes.IsFullMediaType(mediaType))
+        {
+            data = ByteEncoding.FromBase64(file.Base64);
+        }
+
+        return MediaTypes.ResolveFullMediaType(mediaType, data);
     }
 
     /// <summary>
