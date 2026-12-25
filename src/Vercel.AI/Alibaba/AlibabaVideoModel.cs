@@ -584,7 +584,7 @@ public sealed class AlibabaVideoModel : IVideoModel
     private static string? String(JsonElement element, string name)
     {
         return Property(element, name) is { ValueKind: JsonValueKind.String } value
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -596,7 +596,7 @@ public sealed class AlibabaVideoModel : IVideoModel
         {
             if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty(name, out var value))
             {
-                known[name] = JsonNode.Parse(value.GetRawText());
+                known[name] = value.ToNode();
             }
         }
 
@@ -607,7 +607,7 @@ public sealed class AlibabaVideoModel : IVideoModel
     {
         if (usage.TryGetProperty(source, out var value))
         {
-            target[name] = JsonNode.Parse(value.GetRawText());
+            target[name] = value.ToNode();
         }
     }
 
@@ -620,7 +620,7 @@ public sealed class AlibabaVideoModel : IVideoModel
     {
         if (usage.TryGetProperty(source, out var value) && value.ValueKind != JsonValueKind.Null)
         {
-            target[name] = JsonNode.Parse(value.GetRawText());
+            target[name] = value.ToNode();
         }
     }
 

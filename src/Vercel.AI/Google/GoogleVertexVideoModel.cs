@@ -165,7 +165,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
             call.Operation is JsonElement { ValueKind: JsonValueKind.Object } source
             && source.TryGetProperty("operationName", out var name)
             && name.ValueKind == JsonValueKind.String
-                ? name.GetString()
+                ? name.GetStringValue()
                 : null;
         if (string.IsNullOrEmpty(operationName))
         {
@@ -208,7 +208,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -355,7 +355,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
         }
         else if (googleVertexOptions?.ReferenceImages is { } referenceImages)
         {
-            instance["referenceImages"] = JsonNode.Parse(referenceImages.GetRawText());
+            instance["referenceImages"] = referenceImages.ToNode();
         }
 
         var parameters = new JsonObject { ["sampleCount"] = call.N };
@@ -409,7 +409,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
             {
                 if (!HandledOptions.Contains(entry.Key))
                 {
-                    parameters[entry.Key] = JsonNode.Parse(entry.Value.GetRawText());
+                    parameters[entry.Key] = entry.Value.ToNode();
                 }
             }
         }
@@ -450,7 +450,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
                 videos.Add(new VideoOutput("base64", data: bytes, mediaType: mediaType));
                 videoMetadata.Add(
                     video.TryGetProperty("mimeType", out var type)
-                        ? new JsonObject { ["mimeType"] = JsonNode.Parse(type.GetRawText()) }
+                        ? new JsonObject { ["mimeType"] = type.ToNode() }
                         : new JsonObject()
                 );
             }
@@ -460,7 +460,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
                 var entry = new JsonObject { ["gcsUri"] = gcsUri };
                 if (video.TryGetProperty("mimeType", out var type))
                 {
-                    entry["mimeType"] = JsonNode.Parse(type.GetRawText());
+                    entry["mimeType"] = type.ToNode();
                 }
 
                 videoMetadata.Add(entry);

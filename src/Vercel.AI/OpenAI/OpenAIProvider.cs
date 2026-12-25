@@ -437,9 +437,9 @@ internal sealed class OpenAIBatchModel : IBatchModel
     private static BatchJob Read(JsonElement root)
     {
         return new BatchJob(
-            root.GetProperty("id").GetString() ?? string.Empty,
+            root.GetProperty("id").GetStringValue() ?? string.Empty,
             root.TryGetProperty("status", out var status)
-                ? status.GetString() ?? "unknown"
+                ? status.GetStringValue() ?? "unknown"
                 : "unknown"
         );
     }

@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Xai;
 
@@ -219,7 +220,7 @@ internal static class XaiResponsesOutput
                 var search = new JsonObject { ["type"] = "search" };
                 if (query is { ValueKind: JsonValueKind.String })
                 {
-                    search["query"] = query.Value.GetString();
+                    search["query"] = query.Value.GetStringValue();
                 }
 
                 if (queries != null)
@@ -311,7 +312,7 @@ internal static class XaiResponsesOutput
         {
             target[name] =
                 present.ValueKind == JsonValueKind.String
-                    ? JsonValue.Create(present.GetString())
+                    ? JsonValue.Create(present.GetStringValue())
                     : null;
         }
     }

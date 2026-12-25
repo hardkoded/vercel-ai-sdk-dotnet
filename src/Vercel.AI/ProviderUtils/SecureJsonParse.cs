@@ -36,6 +36,9 @@ public static class SecureJson
             throw new ArgumentNullException(nameof(text));
         }
 
+        // JSON.parse accepts a raw lone surrogate, but JsonDocument cannot read a text that holds one.
+        text = JsonStrings.EscapeLoneSurrogates(text);
+
         using (var document = JsonDocument.Parse(text))
         {
             if (!SuspectProto.IsMatch(text) && !SuspectConstructor.IsMatch(text))
@@ -91,7 +94,7 @@ public static class SecureJson
 
         try
         {
-            var value = Parse(JsonStrings.EscapeLoneSurrogates(text));
+            var value = Parse(text);
             Decode(value, values: false);
             return value;
         }

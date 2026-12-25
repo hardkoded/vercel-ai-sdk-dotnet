@@ -232,7 +232,7 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
                     case "images":
                         break;
                     default:
-                        body[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                        body[property.Name] = property.Value.ToNode();
                         break;
                 }
             }
@@ -259,7 +259,7 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
             generationId =
                 document.RootElement.TryGetProperty("id", out var id)
                 && id.ValueKind == JsonValueKind.String
-                    ? id.GetString()!
+                    ? id.GetStringValue()!
                     : throw new Operations.InvalidResponseDataException(
                         submitted.Body,
                         "Luma generation response has no id."
@@ -323,7 +323,7 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
                 var state =
                     root.TryGetProperty("state", out var stateElement)
                     && stateElement.ValueKind == JsonValueKind.String
-                        ? stateElement.GetString()
+                        ? stateElement.GetStringValue()
                         : null;
                 switch (state)
                 {
@@ -333,10 +333,10 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
                             && assets.ValueKind == JsonValueKind.Object
                             && assets.TryGetProperty("image", out var image)
                             && image.ValueKind == JsonValueKind.String
-                            && !string.IsNullOrEmpty(image.GetString())
+                            && !string.IsNullOrEmpty(image.GetStringValue())
                         )
                         {
-                            return image.GetString()!;
+                            return image.GetStringValue()!;
                         }
 
                         throw new Operations.InvalidResponseDataException(
@@ -413,7 +413,7 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
             )
             {
                 referenceType =
-                    type.ValueKind == JsonValueKind.String ? type.GetString()! : string.Empty;
+                    type.ValueKind == JsonValueKind.String ? type.GetStringValue()! : string.Empty;
             }
 
             if (
@@ -554,7 +554,7 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
             && configs[index].ValueKind == JsonValueKind.Object
             && configs[index].TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

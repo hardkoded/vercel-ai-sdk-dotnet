@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -110,7 +111,7 @@ public sealed class GoogleJsonAccumulator
 
     private JsonObject Snapshot()
     {
-        return JsonNode.Parse(Write(_root)) as JsonObject ?? new JsonObject();
+        return JsonStrings.ParseNode(Write(_root)) as JsonObject ?? new JsonObject();
     }
 
     private string Apply(GooglePartialArgument arg)

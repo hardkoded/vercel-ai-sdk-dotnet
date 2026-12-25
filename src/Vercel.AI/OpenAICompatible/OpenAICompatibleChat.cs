@@ -186,7 +186,7 @@ public static class OpenAICompatibleChat
 
             if (error.ValueKind == JsonValueKind.String)
             {
-                return error.GetString();
+                return error.GetStringValue();
             }
 
             if (
@@ -195,7 +195,7 @@ public static class OpenAICompatibleChat
                 && message.ValueKind == JsonValueKind.String
             )
             {
-                return message.GetString();
+                return message.GetStringValue();
             }
         }
         catch (JsonException) { }
@@ -251,7 +251,7 @@ public static class OpenAICompatibleChat
         var parts = new List<OpenAICompatibleContentPart>();
         if (content.ValueKind == JsonValueKind.String)
         {
-            var text = content.GetString();
+            var text = content.GetStringValue();
             if (!string.IsNullOrEmpty(text))
             {
                 parts.Add(new OpenAICompatibleContentPart(false, text!));
@@ -275,14 +275,14 @@ public static class OpenAICompatibleChat
                 continue;
             }
 
-            var type = typeElement.GetString();
+            var type = typeElement.GetStringValue();
             if (
                 type == "text"
                 && part.TryGetProperty("text", out var textElement)
                 && textElement.ValueKind == JsonValueKind.String
             )
             {
-                var text = textElement.GetString();
+                var text = textElement.GetStringValue();
                 if (!string.IsNullOrEmpty(text))
                 {
                     parts.Add(new OpenAICompatibleContentPart(false, text!));
@@ -300,12 +300,12 @@ public static class OpenAICompatibleChat
                     if (
                         chunk.ValueKind == JsonValueKind.Object
                         && chunk.TryGetProperty("type", out var chunkType)
-                        && chunkType.GetString() == "text"
+                        && chunkType.GetStringValue() == "text"
                         && chunk.TryGetProperty("text", out var chunkText)
                         && chunkText.ValueKind == JsonValueKind.String
                     )
                     {
-                        builder.Append(chunkText.GetString());
+                        builder.Append(chunkText.GetStringValue());
                     }
                 }
 

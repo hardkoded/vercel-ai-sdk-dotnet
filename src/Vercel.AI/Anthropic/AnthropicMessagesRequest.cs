@@ -395,7 +395,7 @@ public static class AnthropicMessagesRequest
                 {
                     if (pinnedBeta.ValueKind == JsonValueKind.String)
                     {
-                        pinned.Add(pinnedBeta.GetString()!);
+                        pinned.Add(pinnedBeta.GetStringValue()!);
                     }
                 }
             }
@@ -836,7 +836,7 @@ public static class AnthropicMessagesRequest
         if (
             fallbacks != null
             && fallbacks.Value.ValueKind == JsonValueKind.String
-            && fallbacks.Value.GetString() == "default"
+            && fallbacks.Value.GetStringValue() == "default"
         )
         {
             betas.Add("server-side-fallback-2026-07-01");
@@ -866,7 +866,7 @@ public static class AnthropicMessagesRequest
         {
             foreach (var beta in extra.EnumerateArray())
             {
-                var name = beta.GetString();
+                var name = beta.GetStringValue();
                 if (!string.IsNullOrEmpty(name) && !betas.Contains(name))
                 {
                     betas.Add(name);
@@ -1417,7 +1417,7 @@ public static class AnthropicMessagesRequest
                     || edit.ValueKind != JsonValueKind.Object
                     || !edit.TryGetProperty("keep", out var keep)
                     || keep.ValueKind != JsonValueKind.String
-                    || keep.GetString() != "all"
+                    || keep.GetStringValue() != "all"
                 )
                 {
                     unsupportedEdit = true;
@@ -1547,7 +1547,7 @@ public static class AnthropicMessagesRequest
                     {
                         if (entry.Value.ValueKind == JsonValueKind.String)
                         {
-                            providerReference[entry.Name] = entry.Value.GetString()!;
+                            providerReference[entry.Name] = entry.Value.GetStringValue()!;
                         }
                     }
                 }
@@ -2003,7 +2003,7 @@ public static class AnthropicMessagesRequest
 
         if (
             value.ValueKind != JsonValueKind.String
-            || Array.IndexOf(allowed, value.GetString()) < 0
+            || Array.IndexOf(allowed, value.GetStringValue()) < 0
         )
         {
             throw new InvalidArgumentException(
@@ -2040,8 +2040,8 @@ public static class AnthropicMessagesRequest
             return canonical;
         }
 
-        var merged = JsonNode.Parse(canonical.Value.GetRawText()) as JsonObject ?? new JsonObject();
-        var extra = JsonNode.Parse(custom.Value.GetRawText()) as JsonObject;
+        var merged = canonical.Value.ToNode() as JsonObject ?? new JsonObject();
+        var extra = custom.Value.ToNode() as JsonObject;
         if (extra != null)
         {
             foreach (var pair in extra)

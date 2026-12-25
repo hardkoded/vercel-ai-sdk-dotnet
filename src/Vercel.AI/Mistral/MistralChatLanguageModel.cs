@@ -216,7 +216,7 @@ public sealed class MistralChatLanguageModel : ILanguageModel
         element.ValueKind == JsonValueKind.Object
         && element.TryGetProperty("type", out var type)
         && type.ValueKind == JsonValueKind.String
-            ? type.GetString()
+            ? type.GetStringValue()
             : throw Invalid("Content part needs a type.", element);
 
     private static string ExtractReasoningContent(JsonElement part)
@@ -238,7 +238,7 @@ public sealed class MistralChatLanguageModel : ILanguageModel
         switch (content.ValueKind)
         {
             case JsonValueKind.String:
-                return content.GetString();
+                return content.GetStringValue();
             case JsonValueKind.Array:
                 var builder = new StringBuilder();
                 var any = false;
@@ -292,7 +292,7 @@ public sealed class MistralChatLanguageModel : ILanguageModel
     }
 
     private static string RequireString(JsonElement owner, string name) =>
-        Require(owner, name, JsonValueKind.String).GetString()!;
+        Require(owner, name, JsonValueKind.String).GetStringValue()!;
 
     private static string? NullishString(JsonElement owner, string name)
     {
@@ -303,7 +303,7 @@ public sealed class MistralChatLanguageModel : ILanguageModel
         )
         {
             return value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : throw Invalid("'" + name + "' must be a string.", owner);
         }
 
@@ -450,7 +450,7 @@ public sealed class MistralChatLanguageModel : ILanguageModel
             {
                 var jsonSchema = new JsonObject
                 {
-                    ["schema"] = JsonNode.Parse(options.JsonSchema.Value.GetRawText()),
+                    ["schema"] = options.JsonSchema.Value.ToNode(),
                     ["strict"] = strictJsonSchema,
                     ["name"] = options.JsonSchemaName ?? "response",
                 };

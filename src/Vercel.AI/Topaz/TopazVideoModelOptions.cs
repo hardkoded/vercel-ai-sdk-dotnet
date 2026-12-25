@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Topaz;
 
@@ -145,13 +146,13 @@ public sealed class TopazVideoModelOptions : SharedProviderOptions
         if (AdditionalFilters is { } additionalFiltersValue)
         {
             json["additionalFilters"] = ProviderOptionsJson.Array(additionalFiltersValue, filter =>
-                JsonNode.Parse(filter.GetRawText())
+                filter.ToNode()
             );
         }
 
         if (Filter is { } filterValue)
         {
-            json["filter"] = JsonNode.Parse(filterValue.GetRawText());
+            json["filter"] = filterValue.ToNode();
         }
 
         if (VideoType is { } videoTypeValue)
@@ -772,7 +773,7 @@ public sealed class TopazVideoModelOptions : SharedProviderOptions
             throw Invalid(name);
         }
 
-        return value.GetString();
+        return value.GetStringValue();
     }
 
     private static string? EnumOption(

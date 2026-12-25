@@ -790,9 +790,9 @@ public sealed class MetaVideoModel : IVideoModel
         }
         else if (
             value.ValueKind == JsonValueKind.String
-            && PositiveDecimalIntegerPattern.IsMatch(value.GetString()!)
+            && PositiveDecimalIntegerPattern.IsMatch(value.GetStringValue()!)
             && long.TryParse(
-                value.GetString(),
+                value.GetStringValue(),
                 NumberStyles.None,
                 CultureInfo.InvariantCulture,
                 out var parsed
@@ -958,7 +958,7 @@ public sealed class MetaVideoModel : IVideoModel
 
     private static string? String(JsonElement element, string name) =>
         Property(element, name) is { ValueKind: JsonValueKind.String } value
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
 
     private static double? Number(JsonElement element, string name) =>

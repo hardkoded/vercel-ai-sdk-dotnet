@@ -404,7 +404,7 @@ public sealed class AnthropicUploadedFile
         switch (value.ValueKind)
         {
             case JsonValueKind.String:
-                metadata[key] = value.GetString()!;
+                metadata[key] = value.GetStringValue()!;
                 break;
             case JsonValueKind.Number:
                 metadata[key] = value.GetInt64();

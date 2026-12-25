@@ -142,7 +142,7 @@ internal static class PerplexityAgent
         if (
             !root.TryGetProperty("object", out var objectName)
             || objectName.ValueKind != JsonValueKind.String
-            || !string.Equals(objectName.GetString(), "response", StringComparison.Ordinal)
+            || !string.Equals(objectName.GetStringValue(), "response", StringComparison.Ordinal)
         )
         {
             return false;
@@ -487,7 +487,7 @@ internal static class PerplexityAgent
             return null;
         }
 
-        return signature.GetString();
+        return signature.GetStringValue();
     }
 
     public static FinishReason MapPerplexityFinishReason(
@@ -636,7 +636,7 @@ internal static class PerplexityAgent
                 && value.ValueKind == JsonValueKind.Number
             )
             {
-                invocation = JsonNode.Parse(value.GetRawText())!;
+                invocation = value.ToNode()!;
             }
 
             calls[tool.Name] = new JsonObject { ["invocation"] = invocation };
@@ -906,7 +906,7 @@ internal static class PerplexityAgent
             && idValue.ValueKind == JsonValueKind.Number
         )
         {
-            idElement = JsonNode.Parse(idValue.GetRawText());
+            idElement = idValue.ToNode();
         }
 
         result = new AgentSearchResult
@@ -1060,7 +1060,7 @@ internal static class PerplexityAgent
             return false;
         }
 
-        value = property.GetString() ?? string.Empty;
+        value = property.GetStringValue() ?? string.Empty;
         return true;
     }
 
@@ -1077,7 +1077,7 @@ internal static class PerplexityAgent
             return false;
         }
 
-        value = property.GetString();
+        value = property.GetStringValue();
         return true;
     }
 
@@ -1097,7 +1097,7 @@ internal static class PerplexityAgent
             return false;
         }
 
-        value = property.GetString();
+        value = property.GetStringValue();
         return true;
     }
 
@@ -1230,7 +1230,7 @@ internal static class PerplexityAgent
             return;
         }
 
-        if (effort.ValueKind != JsonValueKind.String || !Contains(Efforts, effort.GetString()))
+        if (effort.ValueKind != JsonValueKind.String || !Contains(Efforts, effort.GetStringValue()))
         {
             throw new AiSdkException(
                 "Invalid perplexity provider option: reasoning.effort is not supported."
@@ -1307,7 +1307,10 @@ internal static class PerplexityAgent
 
         if (
             tool.TryGetProperty("search_context_size", out var size)
-            && (size.ValueKind != JsonValueKind.String || !Contains(ContextSizes, size.GetString()))
+            && (
+                size.ValueKind != JsonValueKind.String
+                || !Contains(ContextSizes, size.GetStringValue())
+            )
         )
         {
             throw new AiSdkException(
@@ -1330,7 +1333,8 @@ internal static class PerplexityAgent
         if (
             filters.TryGetProperty("search_recency_filter", out var recency)
             && (
-                recency.ValueKind != JsonValueKind.String || !Contains(Recency, recency.GetString())
+                recency.ValueKind != JsonValueKind.String
+                || !Contains(Recency, recency.GetStringValue())
             )
         )
         {
@@ -1366,7 +1370,7 @@ internal static class PerplexityAgent
                 if (
                     !skill.TryGetProperty("name", out var name)
                     || name.ValueKind != JsonValueKind.String
-                    || !Contains(BuiltinSkills, name.GetString())
+                    || !Contains(BuiltinSkills, name.GetStringValue())
                 )
                 {
                     throw new AiSdkException(
@@ -1453,7 +1457,7 @@ internal static class PerplexityAgent
         if (
             !element.TryGetProperty(name, out var value)
             || value.ValueKind != JsonValueKind.String
-            || string.IsNullOrEmpty(value.GetString())
+            || string.IsNullOrEmpty(value.GetStringValue())
         )
         {
             throw new AiSdkException(
@@ -1497,7 +1501,7 @@ internal static class PerplexityAgent
             return JsonNull();
         }
 
-        return JsonNode.Parse(value.GetRawText())!;
+        return value.ToNode()!;
     }
 
     private static JsonNode JsonNull()

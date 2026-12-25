@@ -426,7 +426,7 @@ public sealed class AzureSpeechSpeechModel : ISpeechModel
                 && error.ValueKind == JsonValueKind.Object
                 && error.TryGetProperty("message", out var message)
                 && message.ValueKind == JsonValueKind.String
-                ? message.GetString()
+                ? message.GetStringValue()
                 : null;
         }
         catch (JsonException)

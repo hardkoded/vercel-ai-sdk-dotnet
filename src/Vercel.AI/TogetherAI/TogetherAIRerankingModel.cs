@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.TogetherAI;
 
@@ -83,7 +84,7 @@ public sealed class TogetherAIRerankingModel : IRerankingModel, Operations.IRera
             && together.TryGetProperty("rankFields", out var rankFields)
         )
         {
-            body["rank_fields"] = JsonNode.Parse(rankFields.GetRawText());
+            body["rank_fields"] = rankFields.ToNode();
         }
 
         var headers = await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false);
@@ -139,7 +140,7 @@ public sealed class TogetherAIRerankingModel : IRerankingModel, Operations.IRera
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 }

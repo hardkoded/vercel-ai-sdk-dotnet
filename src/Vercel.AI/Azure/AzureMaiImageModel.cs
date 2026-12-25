@@ -254,7 +254,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
             var responseSize =
                 root.TryGetProperty("size", out var sizeValue)
                 && sizeValue.ValueKind == JsonValueKind.String
-                    ? sizeValue.GetString()
+                    ? sizeValue.GetStringValue()
                     : null;
             foreach (var item in root.GetProperty("data").EnumerateArray())
             {
@@ -264,7 +264,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
                 var entry = new JsonObject();
                 if (created != null)
                 {
-                    entry["created"] = JsonNode.Parse(created.Value.GetRawText());
+                    entry["created"] = created.Value.ToNode();
                 }
 
                 if (responseSize != null)
@@ -314,7 +314,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
         {
             try
             {
-                return Convert.FromBase64String(value.GetString()!);
+                return Convert.FromBase64String(value.GetStringValue()!);
             }
             catch (FormatException) { }
         }

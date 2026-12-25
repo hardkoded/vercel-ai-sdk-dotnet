@@ -126,7 +126,7 @@ public sealed class HeyGenVideoModel : IVideoModel
                             RestoreHeader(
                                 providerOptions,
                                 property.Name,
-                                property.Value.GetString()!
+                                property.Value.GetStringValue()!
                             );
                         }
                     }
@@ -317,10 +317,7 @@ public sealed class HeyGenVideoModel : IVideoModel
             && inference.ValueKind == JsonValueKind.Number
         )
         {
-            metadata["timings"] = new JsonObject
-            {
-                ["inference"] = JsonNode.Parse(inference.GetRawText()),
-            };
+            metadata["timings"] = new JsonObject { ["inference"] = inference.ToNode() };
         }
 
         var failureCode = String(data, "failure_code");
@@ -822,7 +819,7 @@ public sealed class HeyGenVideoModel : IVideoModel
             return null;
         }
 
-        var text = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        var text = value.ValueKind == JsonValueKind.String ? value.GetStringValue() : null;
         if (text == null || !allowed.Contains(text))
         {
             throw Invalid(name, "expected one of " + string.Join(", ", allowed) + ".");
@@ -879,7 +876,7 @@ public sealed class HeyGenVideoModel : IVideoModel
     {
         if (data.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number)
         {
-            target[field] = JsonNode.Parse(value.GetRawText());
+            target[field] = value.ToNode();
         }
     }
 
@@ -899,7 +896,7 @@ public sealed class HeyGenVideoModel : IVideoModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -945,7 +942,7 @@ public sealed class HeyGenVideoModel : IVideoModel
         return value switch
         {
             string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetStringValue(),
             _ => null,
         };
     }

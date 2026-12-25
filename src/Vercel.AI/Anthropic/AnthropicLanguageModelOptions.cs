@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -812,7 +813,7 @@ public sealed class AnthropicToolChange
                 ["type"] = "provider",
                 ["id"] = tool.ProviderToolId,
                 ["name"] = tool.Name,
-                ["args"] = JsonNode.Parse(tool.ProviderToolArgs.GetRawText()),
+                ["args"] = tool.ProviderToolArgs.ToNode(),
             };
         }
 
@@ -820,7 +821,7 @@ public sealed class AnthropicToolChange
         {
             ["type"] = "function",
             ["name"] = tool.Name,
-            ["inputSchema"] = JsonNode.Parse(tool.InputSchema.GetRawText()),
+            ["inputSchema"] = tool.InputSchema.ToNode(),
         };
         ProviderOptionsJson.Set(json, "description", tool.Description);
         if (tool.Strict is { } strict)
@@ -832,7 +833,7 @@ public sealed class AnthropicToolChange
         {
             json["inputExamples"] = ProviderOptionsJson.Array(examples, example => new JsonObject
             {
-                ["input"] = JsonNode.Parse(example.Input.GetRawText()),
+                ["input"] = example.Input.ToNode(),
             });
         }
 
@@ -841,7 +842,7 @@ public sealed class AnthropicToolChange
             var providers = new JsonObject();
             foreach (var pair in providerOptions)
             {
-                providers[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                providers[pair.Key] = pair.Value.ToNode();
             }
 
             json["providerOptions"] = providers;

@@ -543,7 +543,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         }
 
         return value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : throw InvalidOptions(options);
     }
 
@@ -652,7 +652,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
             && value.ValueKind == JsonValueKind.String
         )
         {
-            return value.GetString();
+            return value.GetStringValue();
         }
 
         return null;

@@ -235,7 +235,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
     }
 
     private static string RequireString(JsonElement owner, string name) =>
-        Require(owner, name, JsonValueKind.String).GetString()!;
+        Require(owner, name, JsonValueKind.String).GetStringValue()!;
 
     private static string? NullishString(JsonElement owner, string name)
     {
@@ -246,7 +246,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
         )
         {
             return value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : throw Invalid("'" + name + "' must be a string.", owner);
         }
 
@@ -376,7 +376,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
             {
                 var schema = new JsonObject
                 {
-                    ["schema"] = JsonNode.Parse(options.JsonSchema!.Value.GetRawText()),
+                    ["schema"] = options.JsonSchema!.Value.ToNode(),
                     ["name"] = options.JsonSchemaName ?? "response",
                 };
                 if (options.JsonSchemaDescription != null)
@@ -419,7 +419,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
             && promptCacheOptions.ValueKind == JsonValueKind.Object
         )
         {
-            args["prompt_cache_options"] = JsonNode.Parse(promptCacheOptions.GetRawText());
+            args["prompt_cache_options"] = promptCacheOptions.ToNode();
         }
 
         // Convert messages with cache control support.
@@ -481,7 +481,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
             alibaba is { } alibabaOptions
             && alibabaOptions.TryGetProperty("thinkingBudget", out var budgetElement)
             && budgetElement.ValueKind == JsonValueKind.Number
-                ? JsonNode.Parse(budgetElement.GetRawText())
+                ? budgetElement.ToNode()
                 : null;
         if (enableThinking != null || budget != null || reasoningEffort != null)
         {
@@ -578,7 +578,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
             bag is { } options
             && options.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

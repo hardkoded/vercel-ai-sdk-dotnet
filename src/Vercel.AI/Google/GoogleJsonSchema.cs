@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -47,7 +48,7 @@ public static class GoogleJsonSchema
     /// <summary>Sanitizes a schema element.</summary>
     public static JsonNode Sanitize(JsonElement schema)
     {
-        return Sanitize(JsonNode.Parse(schema.GetRawText())!);
+        return Sanitize(schema.ToNode()!);
     }
 
     private static JsonNode? SanitizeChild(string key, JsonNode? value)

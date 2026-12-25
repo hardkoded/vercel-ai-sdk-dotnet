@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenTelemetry;
 
@@ -166,7 +167,7 @@ internal static class StringifyForTelemetry
         var options = new JsonObject();
         foreach (var pair in providerOptions)
         {
-            options[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+            options[pair.Key] = pair.Value.ToNode();
         }
 
         node["providerOptions"] = options;
@@ -196,7 +197,7 @@ internal static class StringifyForTelemetry
                         DecisionJsonPart json => new JsonObject
                         {
                             ["type"] = "json",
-                            ["value"] = JsonNode.Parse(json.Value.GetRawText()),
+                            ["value"] = json.Value.ToNode(),
                         },
                         _ => new JsonObject { ["type"] = part.Type },
                     }
@@ -236,7 +237,7 @@ internal static class StringifyForTelemetry
                     DecisionModelJsonPart json => new JsonObject
                     {
                         ["type"] = "json",
-                        ["value"] = JsonNode.Parse(json.Value.GetRawText()),
+                        ["value"] = json.Value.ToNode(),
                     },
                     _ => new JsonObject { ["type"] = part.Type },
                 }
@@ -258,7 +259,7 @@ internal static class StringifyForTelemetry
             {
                 node["instructions"] = question.Instructions is null
                     ? null
-                    : JsonNode.Parse(question.Instructions.Value.GetRawText());
+                    : question.Instructions.Value.ToNode();
             }
 
             if (question.HasCriteria)
@@ -335,7 +336,7 @@ internal static class StringifyForTelemetry
             var node = new JsonObject { ["type"] = field.Type };
             if (field.Instructions is not null)
             {
-                node["instructions"] = JsonNode.Parse(field.Instructions.Value.GetRawText());
+                node["instructions"] = field.Instructions.Value.ToNode();
             }
 
             if (field.Unit is not null)

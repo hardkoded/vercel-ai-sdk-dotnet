@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
 
@@ -124,7 +125,7 @@ public sealed class GatewayBrowserbaseFetchConfig
 
         if (Schema is { ValueKind: not JsonValueKind.Undefined } schema)
         {
-            args["schema"] = JsonNode.Parse(schema.GetRawText());
+            args["schema"] = schema.ToNode();
         }
 
         return JsonSerializer.SerializeToElement(args);

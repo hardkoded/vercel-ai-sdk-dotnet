@@ -104,7 +104,7 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
         var content = new List<GeneratedContent>();
         if (choice.TryGetProperty("text", out var text) && text.ValueKind == JsonValueKind.String)
         {
-            var value = text.GetString();
+            var value = text.GetStringValue();
             if (!string.IsNullOrEmpty(value))
             {
                 content.Add(new GeneratedText(value!));
@@ -114,7 +114,7 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
         var raw =
             choice.TryGetProperty("finish_reason", out var finish)
             && finish.ValueKind == JsonValueKind.String
-                ? finish.GetString()
+                ? finish.GetStringValue()
                 : null;
         var usage = root.TryGetProperty("usage", out var usageElement)
             ? OpenAICompatibleChat.ConvertCompletionUsage(usageElement)
@@ -191,7 +191,7 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
             var invalidJson = false;
             try
             {
-                node = JsonNode.Parse(data);
+                node = JsonStrings.ParseNode(data);
             }
             catch (JsonException)
             {
@@ -460,28 +460,26 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
 
                     break;
                 case "logitBias":
-                    settings.LogitBias = JsonNode.Parse(property.Value.GetRawText());
+                    settings.LogitBias = property.Value.ToNode();
                     break;
                 case "suffix":
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        settings.Suffix = property.Value.GetString();
+                        settings.Suffix = property.Value.GetStringValue();
                     }
 
                     break;
                 case "user":
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        settings.User = property.Value.GetString();
+                        settings.User = property.Value.GetStringValue();
                     }
 
                     break;
                 default:
                     if (Array.IndexOf(KnownOptionNames, property.Name) < 0)
                     {
-                        settings.Extras[property.Name] = JsonNode.Parse(
-                            property.Value.GetRawText()
-                        );
+                        settings.Extras[property.Name] = property.Value.ToNode();
                     }
 
                     break;
@@ -560,7 +558,7 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
             return null;
         }
 
-        var text = value.GetString();
+        var text = value.GetStringValue();
         return string.IsNullOrEmpty(text) ? null : text;
     }
 

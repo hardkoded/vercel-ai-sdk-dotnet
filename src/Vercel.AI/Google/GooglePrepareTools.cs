@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -325,7 +326,7 @@ public static class GooglePrepareTools
 
                 var corpus =
                     tool.Args is { } args && args.TryGetProperty("ragCorpus", out var value)
-                        ? value.GetString()
+                        ? value.GetStringValue()
                         : null;
                 int? topK =
                     tool.Args is { } top

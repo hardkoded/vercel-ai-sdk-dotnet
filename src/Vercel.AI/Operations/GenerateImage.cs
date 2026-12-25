@@ -7,6 +7,7 @@ using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Operations;
 
@@ -676,7 +677,7 @@ public static class GenerateImage
             var value = images[index];
             if (value.ValueKind == JsonValueKind.Object)
             {
-                collected[provider.Name] = JsonNode.Parse(value.GetRawText());
+                collected[provider.Name] = value.ToNode();
             }
         }
 
@@ -692,8 +693,7 @@ public static class GenerateImage
 
         foreach (var provider in root.EnumerateObject())
         {
-            var incoming =
-                JsonNode.Parse(provider.Value.GetRawText()) as JsonObject ?? new JsonObject();
+            var incoming = provider.Value.ToNode() as JsonObject ?? new JsonObject();
             if (provider.Name == "gateway")
             {
                 JsonObject merged;

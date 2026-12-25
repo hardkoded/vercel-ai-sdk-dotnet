@@ -19,11 +19,11 @@ internal static class SubquadraticError
         ResponseHandlers.CreateJsonErrorResponseHandler(ErrorSchema, data =>
         {
             var error = data.GetProperty("detail");
-            var message = error.GetProperty("message").GetString()!;
+            var message = error.GetProperty("message").GetStringValue()!;
             return
                 error.TryGetProperty("error_type", out var code)
                 && code.ValueKind == System.Text.Json.JsonValueKind.String
-                ? message + " (" + code.GetString() + ")"
+                ? message + " (" + code.GetStringValue() + ")"
                 : message;
         });
 }

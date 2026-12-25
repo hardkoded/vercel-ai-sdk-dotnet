@@ -312,7 +312,7 @@ public sealed class HttpMcpTransport
                 ["jsonrpc"] = "2.0",
                 ["id"] = id,
                 ["method"] = method,
-                ["params"] = JsonNode.Parse(parameters.GetRawText()),
+                ["params"] = parameters.ToNode(),
             };
             using var document = JsonDocument.Parse(request.ToJsonString());
             var state = new SendState { ToolParameterHeaders = headers };
@@ -348,7 +348,7 @@ public sealed class HttpMcpTransport
         {
             ["jsonrpc"] = "2.0",
             ["method"] = method,
-            ["params"] = JsonNode.Parse(parameters.GetRawText()),
+            ["params"] = parameters.ToNode(),
         };
         using var document = JsonDocument.Parse(notification.ToJsonString());
         await SendAsync(document.RootElement, cancellationToken).ConfigureAwait(false);
@@ -365,7 +365,7 @@ public sealed class HttpMcpTransport
         {
             var isRequest = message.TryGetProperty("id", out _);
             var method = message.TryGetProperty("method", out var methodElement)
-                ? methodElement.GetString()
+                ? methodElement.GetStringValue()
                 : null;
             var isInitializeRequest = method == "initialize";
             var sessionIdForRequest = isInitializeRequest ? null : _sessionId;
@@ -913,7 +913,7 @@ public sealed class HttpMcpTransport
                 && value.ValueKind == JsonValueKind.String
             )
             {
-                name = value.GetString();
+                name = value.GetStringValue();
             }
         }
 

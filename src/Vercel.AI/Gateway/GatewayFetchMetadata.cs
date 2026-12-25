@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
 
@@ -248,7 +249,7 @@ public sealed class GatewayFetchMetadata
             throw new FormatException("Type validation failed: invalid or missing " + name + ".");
         }
 
-        return value.GetString()!;
+        return value.GetStringValue()!;
     }
 
     private static string? OptionalString(JsonElement parent, string name)
@@ -263,6 +264,6 @@ public sealed class GatewayFetchMetadata
             throw new FormatException("Type validation failed: invalid " + name + ".");
         }
 
-        return value.GetString();
+        return value.GetStringValue();
     }
 }

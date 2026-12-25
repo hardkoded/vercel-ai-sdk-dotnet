@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Ui;
 
 namespace Vercel.AI.AspNetCore;
@@ -79,14 +80,14 @@ public static class UIMessageChunks
             throw new UIMessageChunkException("UI message chunk is missing a type.");
         }
 
-        var type = typeElement.GetString() ?? string.Empty;
+        var type = typeElement.GetStringValue() ?? string.Empty;
         if (!IsKnown(type))
         {
             throw new UIMessageChunkException("Unknown UI message chunk type: " + type);
         }
 
         Validate(type, value);
-        return JsonNode.Parse(value.GetRawText())!.AsObject();
+        return value.ToNode()!.AsObject();
     }
 
     /// <summary>Parses <c>data:</c> SSE frames into chunks. <c>data: [DONE]</c> ends the stream.</summary>
@@ -253,7 +254,7 @@ public static class UIMessageChunks
                 {
                     if (
                         reason.ValueKind != JsonValueKind.String
-                        || !FinishReasons.Contains(reason.GetString() ?? string.Empty)
+                        || !FinishReasons.Contains(reason.GetStringValue() ?? string.Empty)
                     )
                     {
                         throw new UIMessageChunkException(

@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -676,7 +677,7 @@ public class GoogleLanguageModelOptions : SharedProviderOptions
             }
             else if (!s_schema.TryGetValue(property.Name, out var schema))
             {
-                result[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                result[property.Name] = property.Value.ToNode();
             }
             else
             {

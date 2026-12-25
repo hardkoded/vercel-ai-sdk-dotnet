@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Ui;
 
@@ -419,7 +420,7 @@ public static class UIMessageConversion
         {
             // The deprecated rawInput fallback. A string is the tool-call input itself, not JSON-quoted text.
             arguments = tool.RawInput is { ValueKind: JsonValueKind.String } rawText
-                ? rawText.GetString()
+                ? rawText.GetStringValue()
                 : tool.RawInput?.GetRawText();
         }
         else
@@ -672,7 +673,7 @@ public static class UIMessageConversion
 
     private static object? JsonElementValue(JsonElement element)
     {
-        return element.ValueKind == JsonValueKind.String ? element.GetString() : element;
+        return element.ValueKind == JsonValueKind.String ? element.GetStringValue() : element;
     }
 
     // The tool parts that completed after their step, keyed by call id, in the order they were added. Maps to the

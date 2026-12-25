@@ -508,7 +508,7 @@ public sealed class XaiBatch : BatchResultsApiBase
             {
                 item.ErrorCode =
                     error.GetProperty("code").ValueKind == JsonValueKind.String
-                        ? error.GetProperty("code").GetString()
+                        ? error.GetProperty("code").GetStringValue()
                         : error.GetProperty("code").GetRawText();
             }
 
@@ -592,7 +592,7 @@ public sealed class XaiBatch : BatchResultsApiBase
 
         return code.ValueKind switch
         {
-            JsonValueKind.String => code.GetString() != "0",
+            JsonValueKind.String => code.GetStringValue() != "0",
             JsonValueKind.Number => code.GetDouble() != 0,
             _ => false,
         };
@@ -615,7 +615,7 @@ public sealed class XaiBatch : BatchResultsApiBase
             return false;
         }
 
-        var normalized = code.GetString()!.ToLowerInvariant();
+        var normalized = code.GetStringValue()!.ToLowerInvariant();
         return normalized is "1" or "cancelled" or "batch_cancelled";
     }
 
@@ -726,7 +726,7 @@ public sealed class XaiBatch : BatchResultsApiBase
         {
             foreach (var citation in citations.EnumerateArray())
             {
-                var url = citation.GetString()!;
+                var url = citation.GetStringValue()!;
                 content.Add(
                     new BatchContentPart("source")
                     {
@@ -1215,7 +1215,7 @@ public sealed class XaiBatch : BatchResultsApiBase
                     .EnumerateArray()
                     .Any(citation =>
                         citation.ValueKind != JsonValueKind.String
-                        || !Uri.TryCreate(citation.GetString(), UriKind.Absolute, out _)
+                        || !Uri.TryCreate(citation.GetStringValue(), UriKind.Absolute, out _)
                     )
             )
             {

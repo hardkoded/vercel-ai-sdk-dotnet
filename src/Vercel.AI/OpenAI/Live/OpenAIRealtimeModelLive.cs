@@ -230,15 +230,15 @@ public sealed class OpenAIRealtimeModelLive
                 && session.ValueKind == JsonValueKind.Object
                 && session.TryGetProperty("id", out var id)
                 && id.ValueKind == JsonValueKind.String
-                && id.GetString() is { Length: > 0 } sessionId
+                && id.GetStringValue() is { Length: > 0 } sessionId
                 && root.TryGetProperty("transport", out var transport)
                 && transport.ValueKind == JsonValueKind.Object
                 && transport.TryGetProperty("type", out var type)
                 && type.ValueKind == JsonValueKind.String
-                && type.GetString() == "webrtc"
+                && type.GetStringValue() == "webrtc"
                 && transport.TryGetProperty("sdp", out var sdp)
                 && sdp.ValueKind == JsonValueKind.String
-                && sdp.GetString() is { Length: > 0 } answer
+                && sdp.GetStringValue() is { Length: > 0 } answer
             )
             {
                 return new OpenAIRealtimeModelLiveWebRTCSession(sessionId, answer);

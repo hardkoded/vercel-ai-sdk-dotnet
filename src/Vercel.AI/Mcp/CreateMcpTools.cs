@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Prompt;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mcp;
 
@@ -27,7 +28,7 @@ public static class McpTools
             );
         }
 
-        var wrapper = new JsonObject { ["tools"] = JsonNode.Parse(definitions.GetRawText()) };
+        var wrapper = new JsonObject { ["tools"] = definitions.ToNode() };
         using var document = JsonDocument.Parse(wrapper.ToJsonString());
         return CreateMcpTools(McpListToolsResult.FromJson(document.RootElement).Tools);
     }
@@ -115,7 +116,7 @@ public static class McpTools
 
     private static string NormalizeInputSchema(JsonElement inputSchema)
     {
-        var schema = JsonNode.Parse(inputSchema.GetRawText())!.AsObject();
+        var schema = inputSchema.ToNode()!.AsObject();
         schema["properties"] ??= new JsonObject();
         schema["additionalProperties"] = false;
         return schema.ToJsonString();
@@ -139,14 +140,17 @@ public static class McpTools
                     part.ValueKind == JsonValueKind.Object
                     && part.TryGetProperty("type", out var type)
                     && type.ValueKind == JsonValueKind.String
-                    && type.GetString() == "text"
+                    && type.GetStringValue() == "text"
                     && part.TryGetProperty("text", out var text)
                     && text.ValueKind == JsonValueKind.String
                 )
             )
             {
                 return new ErrorTextToolModelOutput(
-                    string.Join("\n", parts.Select(part => part.GetProperty("text").GetString()))
+                    string.Join(
+                        "\n",
+                        parts.Select(part => part.GetProperty("text").GetStringValue())
+                    )
                 );
             }
 
@@ -209,7 +213,7 @@ public static class McpTools
         // The output is JSON text, so a JSON string is a string output upstream.
         if (root.ValueKind == JsonValueKind.String)
         {
-            return new TextToolModelOutput(root.GetString()!);
+            return new TextToolModelOutput(root.GetStringValue()!);
         }
 
         if (
@@ -242,24 +246,26 @@ public static class McpTools
             if (
                 part.ValueKind == JsonValueKind.Object
                 && hasType
-                && type.GetString() == "text"
+                && type.GetStringValue() == "text"
                 && part.TryGetProperty("text", out var textValue)
                 && textValue.ValueKind == JsonValueKind.String
             )
             {
-                parts.Add(new ToolModelContentPart("text", textValue.GetString()!));
+                parts.Add(new ToolModelContentPart("text", textValue.GetStringValue()!));
             }
             else if (
                 part.ValueKind == JsonValueKind.Object
                 && hasType
-                && type.GetString() == "image"
+                && type.GetStringValue() == "image"
                 && part.TryGetProperty("data", out var data)
                 && data.ValueKind == JsonValueKind.String
                 && part.TryGetProperty("mimeType", out var mimeType)
                 && mimeType.ValueKind == JsonValueKind.String
             )
             {
-                parts.Add(new FileToolModelContentPart(mimeType.GetString()!, data.GetString()!));
+                parts.Add(
+                    new FileToolModelContentPart(mimeType.GetStringValue()!, data.GetStringValue()!)
+                );
             }
             else
             {

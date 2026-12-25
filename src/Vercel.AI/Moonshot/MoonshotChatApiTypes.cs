@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Moonshot;
 
@@ -20,7 +21,7 @@ internal static class MoonshotChatApiTypes
     /// <exception cref="InvalidResponseDataException">The body does not match the schema.</exception>
     public static void ValidateChatResponse(JsonElement root)
     {
-        var error = ChatResponseError(JsonNode.Parse(root.GetRawText()));
+        var error = ChatResponseError(root.ToNode());
         if (error != null)
         {
             throw new InvalidResponseDataException(

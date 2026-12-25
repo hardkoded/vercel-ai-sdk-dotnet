@@ -514,7 +514,7 @@ public static class AmazonBedrockMessages
         }
 
         return value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : throw new ArgumentException("Bedrock reasoning " + name + " must be a string.");
     }
 
@@ -556,7 +556,7 @@ public static class AmazonBedrockMessages
             foreach (var qualifier in qualifiers.EnumerateArray())
             {
                 var value =
-                    qualifier.ValueKind == JsonValueKind.String ? qualifier.GetString() : null;
+                    qualifier.ValueKind == JsonValueKind.String ? qualifier.GetStringValue() : null;
                 if (value is not ("grounding_source" or "query" or "guard_content"))
                 {
                     throw new ArgumentException(
@@ -628,7 +628,7 @@ public static class AmazonBedrockMessages
                 && cachePoint.ValueKind == JsonValueKind.Object
             )
             {
-                return new JsonObject { ["cachePoint"] = JsonNode.Parse(cachePoint.GetRawText()) };
+                return new JsonObject { ["cachePoint"] = cachePoint.ToNode() };
             }
         }
 

@@ -164,7 +164,7 @@ public sealed class XaiSpeechModel : ISpeechModel
                 && duration.ValueKind == JsonValueKind.Number
             )
             {
-                metadata["duration"] = JsonNode.Parse(duration.GetRawText());
+                metadata["duration"] = duration.ToNode();
             }
 
             if (Text(value, "content_type") is { } contentType)
@@ -179,12 +179,8 @@ public sealed class XaiSpeechModel : ISpeechModel
             {
                 metadata["audioTimestamps"] = new JsonObject
                 {
-                    ["graphChars"] = JsonNode.Parse(
-                        timestamps.GetProperty("graph_chars").GetRawText()
-                    ),
-                    ["graphTimes"] = JsonNode.Parse(
-                        timestamps.GetProperty("graph_times").GetRawText()
-                    ),
+                    ["graphChars"] = timestamps.GetProperty("graph_chars").ToNode(),
+                    ["graphTimes"] = timestamps.GetProperty("graph_times").ToNode(),
                 };
             }
         }
@@ -203,7 +199,7 @@ public sealed class XaiSpeechModel : ISpeechModel
     private static string? Text(JsonElement item, string name)
     {
         return item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

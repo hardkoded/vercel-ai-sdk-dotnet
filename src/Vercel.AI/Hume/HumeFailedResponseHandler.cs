@@ -16,6 +16,6 @@ internal static class HumeFailedResponseHandler
 
     internal static ResponseHandler<Exception> Instance { get; } =
         ResponseHandlers.CreateJsonErrorResponseHandler(ErrorSchema, data =>
-            data.GetProperty("error").GetProperty("message").GetString()!
+            data.GetProperty("error").GetProperty("message").GetStringValue()!
         );
 }

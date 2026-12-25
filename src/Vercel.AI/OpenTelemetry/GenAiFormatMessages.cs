@@ -6,6 +6,7 @@ using System.Text.Json;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenTelemetry;
 
@@ -317,7 +318,7 @@ internal static class GenAiFormatMessages
         anthropic is { ValueKind: JsonValueKind.Object } value
         && value.TryGetProperty("type", out var type)
         && type.ValueKind == JsonValueKind.String
-        && type.GetString() == "compaction";
+        && type.GetStringValue() == "compaction";
 
     private static Dictionary<string, object?> Message(
         string role,

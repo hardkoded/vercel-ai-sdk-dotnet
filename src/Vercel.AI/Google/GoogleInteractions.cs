@@ -178,9 +178,7 @@ public static class GoogleInteractionsInput
                                 ["type"] = "function",
                                 ["name"] = functionTool.Name,
                                 ["description"] = functionTool.Description ?? string.Empty,
-                                ["parameters"] = JsonNode.Parse(
-                                    functionTool.InputSchema.GetRawText()
-                                ),
+                                ["parameters"] = functionTool.InputSchema.ToNode(),
                             }
                         );
                     }
@@ -876,7 +874,7 @@ public static class GoogleInteractionsInput
         {
             referenceType =
                 referenceTypeValue.ValueKind == JsonValueKind.String
-                    ? referenceTypeValue.GetString()
+                    ? referenceTypeValue.GetStringValue()
                     : null;
             if (referenceType is not ("base_image" or "mask"))
             {
@@ -889,7 +887,7 @@ public static class GoogleInteractionsInput
         string? resolution = null;
         if (OptionalProperty(google, "resolution", out var value))
         {
-            resolution = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+            resolution = value.ValueKind == JsonValueKind.String ? value.GetStringValue() : null;
             if (resolution is not ("low" or "medium" or "high"))
             {
                 throw InvalidFileOptions(
@@ -908,7 +906,7 @@ public static class GoogleInteractionsInput
 
         if (processing.ValueKind == JsonValueKind.String)
         {
-            var mode = processing.GetString();
+            var mode = processing.GetStringValue();
             return mode is "auto" or "agentic" or "static"
                 ? (resolution, JsonValue.Create(mode), referenceType)
                 : throw new AiSdkException(
@@ -920,7 +918,7 @@ public static class GoogleInteractionsInput
             processing.ValueKind != JsonValueKind.Object
             || !processing.TryGetProperty("type", out var type)
             || type.ValueKind != JsonValueKind.String
-            || type.GetString() != "static"
+            || type.GetStringValue() != "static"
         )
         {
             throw InvalidFileOptions(
@@ -943,7 +941,7 @@ public static class GoogleInteractionsInput
                 );
             }
 
-            result["fps"] = JsonNode.Parse(fps.GetRawText());
+            result["fps"] = fps.ToNode();
         }
 
         CopyLayers(
@@ -1040,7 +1038,7 @@ public static class GoogleInteractionsInput
         {
             if (
                 layer.ValueKind != JsonValueKind.String
-                || Array.IndexOf(allowed, layer.GetString()) < 0
+                || Array.IndexOf(allowed, layer.GetStringValue()) < 0
             )
             {
                 throw InvalidFileOptions(
@@ -1048,7 +1046,7 @@ public static class GoogleInteractionsInput
                 );
             }
 
-            layers.Add(layer.GetString());
+            layers.Add(layer.GetStringValue());
         }
 
         target[key] = layers;
@@ -1099,7 +1097,7 @@ public static class GoogleInteractionsInput
                     );
                 }
 
-                result[fieldKey] = JsonNode.Parse(value.GetRawText());
+                result[fieldKey] = value.ToNode();
             }
             else
             {
@@ -1110,7 +1108,7 @@ public static class GoogleInteractionsInput
                     );
                 }
 
-                result[fieldKey] = value.GetString();
+                result[fieldKey] = value.GetStringValue();
             }
         }
 
@@ -1128,7 +1126,7 @@ public static class GoogleInteractionsInput
             && google.ValueKind == JsonValueKind.Object
             && google.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -1173,7 +1171,7 @@ public static class GoogleInteractionsInput
         try
         {
             // secureJsonParse: rejects __proto__ and constructor.prototype keys.
-            var parsed = JsonNode.Parse(SecureJson.Parse(input).GetRawText());
+            var parsed = SecureJson.Parse(input).ToNode();
             if (parsed is JsonObject)
             {
                 return parsed;
@@ -1753,8 +1751,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
 
         using (document)
         {
-            var response =
-                JsonNode.Parse(document.RootElement.GetRawText()) as JsonObject ?? new JsonObject();
+            var response = document.RootElement.ToNode() as JsonObject ?? new JsonObject();
             var status = (string?)response["status"];
 
             // The API omits `id` when `store: false`. Surface an interaction id only when the API returned one.
@@ -1920,7 +1917,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
                 };
                 if (options.JsonSchema is { } schema)
                 {
-                    entry["schema"] = JsonNode.Parse(schema.GetRawText());
+                    entry["schema"] = schema.ToNode();
                 }
 
                 responseFormat = new JsonArray { entry };
@@ -2025,7 +2022,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             { ValueKind: JsonValueKind.Array } modalities
         )
         {
-            input["response_modalities"] = JsonNode.Parse(modalities.GetRawText());
+            input["response_modalities"] = modalities.ToNode();
         }
 
         GoogleJson.Set(input, "previous_interaction_id", previousInteractionId);
@@ -2149,7 +2146,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             return null;
         }
 
-        var type = typeValue.GetString();
+        var type = typeValue.GetStringValue();
         string[] fields;
         switch (type)
         {
@@ -2174,7 +2171,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
         {
             if (entry.TryGetProperty(field, out var value) && value.ValueKind != JsonValueKind.Null)
             {
-                result[ToSnakeCase(field)] = JsonNode.Parse(value.GetRawText());
+                result[ToSnakeCase(field)] = value.ToNode();
             }
         }
 
@@ -2211,7 +2208,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
         var type =
             config.TryGetProperty("type", out var typeValue)
             && typeValue.ValueKind == JsonValueKind.String
-                ? typeValue.GetString()
+                ? typeValue.GetStringValue()
                 : null;
         switch (type)
         {
@@ -2254,7 +2251,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
     {
         if (source.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null)
         {
-            var text = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+            var text = value.ValueKind == JsonValueKind.String ? value.GetStringValue() : null;
             if (text == null || Array.IndexOf(allowed, text) < 0)
             {
                 throw new AiSdkException(
@@ -2275,14 +2272,14 @@ public sealed class GoogleInteractionsModel : ILanguageModel
     {
         if (environment.ValueKind == JsonValueKind.String)
         {
-            return environment.GetString();
+            return environment.GetStringValue();
         }
 
         if (
             environment.ValueKind != JsonValueKind.Object
             || !environment.TryGetProperty("type", out var type)
             || type.ValueKind != JsonValueKind.String
-            || type.GetString() != "remote"
+            || type.GetStringValue() != "remote"
         )
         {
             throw new AiSdkException(
@@ -2332,7 +2329,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             && network.ValueKind != JsonValueKind.Null
         )
         {
-            if (network.ValueKind == JsonValueKind.String && network.GetString() == "disabled")
+            if (network.ValueKind == JsonValueKind.String && network.GetStringValue() == "disabled")
             {
                 result["network"] = "disabled";
             }
@@ -2355,7 +2352,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
                         && transform.ValueKind != JsonValueKind.Null
                     )
                     {
-                        entry["transform"] = JsonNode.Parse(transform.GetRawText());
+                        entry["transform"] = transform.ToNode();
                     }
 
                     entries.Add(entry);
@@ -2380,7 +2377,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             node.ValueKind == JsonValueKind.Object
             && node.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -2408,7 +2405,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
     {
         return GoogleOption(options, name) is { } value
             ? value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : throw new AiSdkException("providerOptions.google." + name + " must be a string.")
             : null;
     }
@@ -2438,7 +2435,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
                 );
             }
 
-            labels[property.Name] = property.Value.GetString();
+            labels[property.Name] = property.Value.GetStringValue();
         }
 
         return labels;
@@ -2525,7 +2522,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
         var status =
             first.RootElement.TryGetProperty("status", out var value)
             && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : null;
         if (GoogleInteractionsPolling.IsTerminal(status))
         {
@@ -2535,7 +2532,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
         var id =
             first.RootElement.TryGetProperty("id", out var idValue)
             && idValue.ValueKind == JsonValueKind.String
-                ? idValue.GetString()
+                ? idValue.GetStringValue()
                 : null;
         first.Dispose();
         return await GoogleInteractionsPolling
@@ -2670,7 +2667,8 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             )
             .ConfigureAwait(false);
         var response =
-            (string.IsNullOrWhiteSpace(post.Body) ? null : JsonNode.Parse(post.Body)) as JsonObject
+            (string.IsNullOrWhiteSpace(post.Body) ? null : JsonStrings.ParseNode(post.Body))
+                as JsonObject
             ?? new JsonObject();
         var id = (string?)response["id"];
         if (string.IsNullOrEmpty(id))

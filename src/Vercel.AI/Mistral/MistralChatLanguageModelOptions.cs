@@ -107,12 +107,12 @@ public sealed class MistralLanguageModelChatOptions : SharedProviderOptions
             PromptCacheKey =
                 value.TryGetProperty("promptCacheKey", out var key)
                 && key.ValueKind == JsonValueKind.String
-                    ? key.GetString()
+                    ? key.GetStringValue()
                     : null,
             ReasoningEffort =
                 value.TryGetProperty("reasoningEffort", out var effort)
                 && effort.ValueKind == JsonValueKind.String
-                    ? effort.GetString()
+                    ? effort.GetStringValue()
                     : null,
         };
     }

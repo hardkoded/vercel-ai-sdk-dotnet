@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mcp;
 
@@ -477,7 +478,7 @@ public sealed class McpCompleteResult
         return new McpCompleteResult(
             McpJson
                 .RequiredArray(completion, "values", "completion/complete")
-                .Select(value => value.GetString() ?? string.Empty)
+                .Select(value => value.GetStringValue() ?? string.Empty)
                 .ToList(),
             completion.TryGetProperty("total", out var total)
             && total.ValueKind == JsonValueKind.Number
@@ -497,14 +498,14 @@ internal static class McpJson
         element.ValueKind == JsonValueKind.Object
         && element.TryGetProperty(name, out var value)
         && value.ValueKind == JsonValueKind.String
-            ? value.GetString()!
+            ? value.GetStringValue()!
             : throw new MCPClientError($"Invalid {method} result: {name} must be a string");
 
     internal static string? OptionalString(JsonElement element, string name) =>
         element.ValueKind == JsonValueKind.Object
         && element.TryGetProperty(name, out var value)
         && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
 
     internal static IEnumerable<JsonElement> RequiredArray(

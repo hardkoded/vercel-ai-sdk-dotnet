@@ -7,6 +7,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mcp;
 
@@ -271,13 +272,13 @@ public static class McpEventWebhook
                 {
                     if (
                         type.ValueKind == JsonValueKind.String
-                        && type.GetString() == "verification"
+                        && type.GetStringValue() == "verification"
                     )
                     {
                         if (
                             !value.TryGetProperty("challenge", out var challenge)
                             || challenge.ValueKind != JsonValueKind.String
-                            || challenge.GetString()!.Length == 0
+                            || challenge.GetStringValue()!.Length == 0
                         )
                         {
                             return Status(400);
@@ -288,7 +289,7 @@ public static class McpEventWebhook
                             Content = new StringContent(
                                 new JsonObject
                                 {
-                                    ["challenge"] = challenge.GetString(),
+                                    ["challenge"] = challenge.GetStringValue(),
                                 }.ToJsonString(),
                                 Encoding.UTF8,
                                 "application/json"

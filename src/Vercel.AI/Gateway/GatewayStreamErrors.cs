@@ -58,7 +58,7 @@ internal static class GatewayStreamErrors
             && message.ValueKind == JsonValueKind.String
             && payload.TryGetProperty("type", out var type)
             && type.ValueKind == JsonValueKind.String
-            && ServerErrorStatusCodes.TryGetValue(type.GetStringValue(), out var statusCode)
+            && ServerErrorStatusCodes.TryGetValue(type.GetStringValue()!, out var statusCode)
         )
         {
             var response = new JsonObject
@@ -108,13 +108,13 @@ internal static class GatewayStreamErrors
             && message.ValueKind == JsonValueKind.String
         )
         {
-            return message.GetStringValue();
+            return message.GetStringValue()!;
         }
 
         // JSON-stringifies object payloads (a plain ToString would not show the payload).
         return payload.ValueKind switch
         {
-            JsonValueKind.String => payload.GetStringValue(),
+            JsonValueKind.String => payload.GetStringValue()!,
             JsonValueKind.Null or JsonValueKind.Undefined => "unknown error",
             _ => payload.ToNode()!.ToJsonString(),
         };

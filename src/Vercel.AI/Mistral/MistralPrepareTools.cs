@@ -5,6 +5,7 @@
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mistral;
 
@@ -70,7 +71,7 @@ internal static class MistralPrepareTools
                 function["description"] = tool.Description;
             }
 
-            function["parameters"] = JsonNode.Parse(tool.InputSchema.GetRawText());
+            function["parameters"] = tool.InputSchema.ToNode();
             if (tool.Strict != null)
             {
                 function["strict"] = tool.Strict;

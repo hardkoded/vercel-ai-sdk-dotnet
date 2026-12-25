@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Gateway;
@@ -566,7 +567,7 @@ internal static class GatewayDecisionProviderOptions
         if (
             !entry.TryGetProperty("model", out var model)
             || model.ValueKind != JsonValueKind.String
-            || model.GetString()!.Length == 0
+            || model.GetStringValue()!.Length == 0
         )
         {
             return "a conditional fallback requires a model";
@@ -685,8 +686,8 @@ internal static class GatewayDecisionProviderOptions
             condition.TryGetProperty("question", out var question)
             && (
                 question.ValueKind != JsonValueKind.String
-                || question.GetString()!.Length < 1
-                || question.GetString()!.Length > MaxQuestionLength
+                || question.GetStringValue()!.Length < 1
+                || question.GetStringValue()!.Length > MaxQuestionLength
             )
         )
         {

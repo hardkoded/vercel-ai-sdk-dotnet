@@ -33,11 +33,7 @@ internal static class ToGatewayStateParts
                     break;
                 case DecisionModelJsonPart json:
                     parts.Add(
-                        new JsonObject
-                        {
-                            ["type"] = "json",
-                            ["value"] = JsonNode.Parse(json.Value.GetRawText()),
-                        }
+                        new JsonObject { ["type"] = "json", ["value"] = json.Value.ToNode() }
                     );
                     break;
                 case DecisionModelFilePart file:
@@ -97,7 +93,7 @@ internal static class ToGatewayStateParts
             var options = new JsonObject();
             foreach (var pair in file.ProviderOptions)
             {
-                options[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                options[pair.Key] = pair.Value.ToNode();
             }
 
             node["providerOptions"] = options;

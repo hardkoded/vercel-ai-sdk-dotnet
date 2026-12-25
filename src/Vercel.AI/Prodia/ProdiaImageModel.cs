@@ -160,13 +160,13 @@ public sealed class ProdiaImageModel : IImageModel
         {
             if (
                 stylePreset.ValueKind != JsonValueKind.String
-                || Array.IndexOf(StylePresets, stylePreset.GetString()) < 0
+                || Array.IndexOf(StylePresets, stylePreset.GetStringValue()) < 0
             )
             {
                 throw Invalid("stylePreset");
             }
 
-            config["style_preset"] = stylePreset.GetString();
+            config["style_preset"] = stylePreset.GetStringValue();
         }
 
         if (options?.TryGetProperty("loras", out var loras) == true)
@@ -182,7 +182,7 @@ public sealed class ProdiaImageModel : IImageModel
 
             if (loras.GetArrayLength() > 0)
             {
-                config["loras"] = JsonNode.Parse(loras.GetRawText());
+                config["loras"] = loras.ToNode();
             }
         }
 

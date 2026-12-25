@@ -23,10 +23,7 @@ internal static class RedactOpenAIToolCredentials
         bool wireFormat = false
     )
     {
-        if (
-            args.ValueKind != JsonValueKind.Object
-            || JsonNode.Parse(args.GetRawText()) is not JsonObject copy
-        )
+        if (args.ValueKind != JsonValueKind.Object || args.ToNode() is not JsonObject copy)
         {
             return args;
         }
@@ -104,7 +101,7 @@ internal static class RedactOpenAIToolCredentials
     {
         if (
             body.ValueKind != JsonValueKind.Object
-            || JsonNode.Parse(body.GetRawText()) is not JsonObject copy
+            || body.ToNode() is not JsonObject copy
             || copy["tools"] is not JsonArray tools
         )
         {

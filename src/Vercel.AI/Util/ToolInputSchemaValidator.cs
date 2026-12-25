@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Util;
 
@@ -80,7 +81,7 @@ public static class ToolInputSchemaValidator
                 CheckArray(schema, value, path, at, errors);
                 break;
             case JsonValueKind.String:
-                var text = value.GetString()!;
+                var text = value.GetStringValue()!;
                 if (TryGetNumber(schema, "minLength", out var minLength) && text.Length < minLength)
                 {
                     errors.Add(
@@ -197,10 +198,12 @@ public static class ToolInputSchemaValidator
             {
                 if (
                     name.ValueKind == JsonValueKind.String
-                    && !value.TryGetProperty(name.GetString()!, out _)
+                    && !value.TryGetProperty(name.GetStringValue()!, out _)
                 )
                 {
-                    errors.Add(Child(path, name.GetString()!) + ": required property is missing");
+                    errors.Add(
+                        Child(path, name.GetStringValue()!) + ": required property is missing"
+                    );
                 }
             }
         }
@@ -304,7 +307,7 @@ public static class ToolInputSchemaValidator
             return true;
         }
 
-        switch (type.GetString())
+        switch (type.GetStringValue())
         {
             case "object":
                 return value.ValueKind == JsonValueKind.Object;
@@ -335,7 +338,7 @@ public static class ToolInputSchemaValidator
     }
 
     private static string Describe(JsonElement type) =>
-        type.ValueKind == JsonValueKind.String ? type.GetString()! : type.GetRawText();
+        type.ValueKind == JsonValueKind.String ? type.GetStringValue()! : type.GetRawText();
 
     private static string Kind(JsonElement value)
     {
@@ -361,7 +364,7 @@ public static class ToolInputSchemaValidator
         switch (left.ValueKind)
         {
             case JsonValueKind.String:
-                return left.GetString() == right.GetString();
+                return left.GetStringValue() == right.GetStringValue();
             case JsonValueKind.Number:
                 return left.GetDouble() == right.GetDouble();
             case JsonValueKind.Array:

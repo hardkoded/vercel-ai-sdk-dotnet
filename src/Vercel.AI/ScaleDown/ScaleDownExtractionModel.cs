@@ -304,7 +304,7 @@ public sealed class ScaleDownExtractionModel : IExtractionCaller
         return value switch
         {
             string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetStringValue(),
             _ => null,
         };
     }
@@ -315,7 +315,10 @@ public sealed class ScaleDownExtractionModel : IExtractionCaller
         {
             return json.EnumerateObject()
                 .Where(property => property.Value.ValueKind == JsonValueKind.String)
-                .ToDictionary(property => property.Name, property => property.Value.GetString()!);
+                .ToDictionary(
+                    property => property.Name,
+                    property => property.Value.GetStringValue()!
+                );
         }
 
         if (value is IDictionary<string, object?> values)

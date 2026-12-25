@@ -53,7 +53,7 @@ public sealed class ElevenLabsErrorLocation
     internal static ElevenLabsErrorLocation From(JsonElement value)
     {
         return value.ValueKind == JsonValueKind.String
-            ? new ElevenLabsErrorLocation(value.GetString(), null)
+            ? new ElevenLabsErrorLocation(value.GetStringValue(), null)
             : new ElevenLabsErrorLocation(null, value.GetDouble());
     }
 
@@ -307,7 +307,7 @@ public static class ElevenLabsError
         {
             return new ElevenLabsErrorParseResult(
                 true,
-                ElevenLabsErrorData.FromMessage(detail.GetString()!)
+                ElevenLabsErrorData.FromMessage(detail.GetStringValue()!)
             );
         }
 
@@ -416,7 +416,7 @@ public static class ElevenLabsError
         return
             value.TryGetProperty(name, out var property)
             && property.ValueKind == JsonValueKind.String
-            ? property.GetString()
+            ? property.GetStringValue()
             : null;
     }
 
@@ -436,7 +436,7 @@ public static class ElevenLabsError
             return false;
         }
 
-        result = property.GetString();
+        result = property.GetStringValue();
         return true;
     }
 
@@ -1013,7 +1013,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             var streaming = Child(elevenlabs, "streaming");
             var dialogueVoices = Child(dialogue, "voices")
                 is { ValueKind: JsonValueKind.Array } voiceList
-                ? voiceList.EnumerateArray().Select(voice => voice.GetString()!).ToList()
+                ? voiceList.EnumerateArray().Select(voice => voice.GetStringValue()!).ToList()
                 : new List<string>();
 
             if (dialogue != null && !config.Dialogue)
@@ -1055,7 +1055,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             var unversionedLocator = locators?.FirstOrDefault(locator =>
                 Child(locator, "versionId") is not { } versionId
                 || versionId.ValueKind != JsonValueKind.String
-                || string.IsNullOrEmpty(versionId.GetString())
+                || string.IsNullOrEmpty(versionId.GetStringValue())
             );
             if (unversionedLocator is { ValueKind: JsonValueKind.Object } unversioned)
             {
@@ -1063,13 +1063,13 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     "providerOptions.elevenlabs.pronunciationDictionaryLocators",
                     unversioned.ToString(),
                     "Streaming speech requires a versionId for pronunciation dictionary \""
-                        + Child(unversioned, "pronunciationDictionaryId")?.GetString()
+                        + Child(unversioned, "pronunciationDictionaryId")?.GetStringValue()
                         + "\"."
                 );
             }
 
             var warnings = GetStreamWarnings(call, elevenlabs);
-            var outputFormat = Child(streaming, "outputFormat")?.GetString()
+            var outputFormat = Child(streaming, "outputFormat")?.GetStringValue()
                 ?? ToElevenLabsStreamOutputFormat(call.OutputFormat);
             var voiceId = call.Voice ?? ElevenLabsSpeechRequest.DefaultVoiceId;
             var path =
@@ -1083,7 +1083,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 new("output_format", outputFormat),
                 new(
                     "language_code",
-                    call.Language ?? Child(elevenlabs, "languageCode")?.GetString()
+                    call.Language ?? Child(elevenlabs, "languageCode")?.GetStringValue()
                 ),
                 new("enable_logging", Scalar(Child(elevenlabs, "enableLogging"))),
                 // Text-to-Dialogue has a fixed inactivity timeout and no auto/SSML mode.
@@ -1207,10 +1207,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             var message = new JsonObject();
             if (Child(Child(dialogue, "voiceSettings"), "stability") is { } stability)
             {
-                message["voice_settings"] = new JsonObject
-                {
-                    ["stability"] = JsonNode.Parse(stability.GetRawText()),
-                };
+                message["voice_settings"] = new JsonObject { ["stability"] = stability.ToNode() };
             }
 
             if (
@@ -1255,7 +1252,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             {
                 message["generation_config"] = new JsonObject
                 {
-                    ["chunk_length_schedule"] = JsonNode.Parse(schedule.GetRawText()),
+                    ["chunk_length_schedule"] = schedule.ToNode(),
                 };
             }
 
@@ -1283,8 +1280,8 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                                     locator,
                                     "pronunciationDictionaryId"
                                 )
-                                    ?.GetString(),
-                                ["version_id"] = Child(locator, "versionId")?.GetString(),
+                                    ?.GetStringValue(),
+                                ["version_id"] = Child(locator, "versionId")?.GetStringValue(),
                             }
                     )
                     .ToArray()
@@ -1479,7 +1476,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     JsonValueKind.Number => element
                         .GetDouble()
                         .ToString("R", CultureInfo.InvariantCulture),
-                    JsonValueKind.String => element.GetString(),
+                    JsonValueKind.String => element.GetStringValue(),
                     _ => element.GetRawText(),
                 };
         }
@@ -1679,8 +1676,8 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     inputs.Add(
                         new JsonObject
                         {
-                            ["text"] = inputText.GetString(),
-                            ["voice_id"] = inputVoice.GetString(),
+                            ["text"] = inputText.GetStringValue(),
+                            ["voice_id"] = inputVoice.GetStringValue(),
                         }
                     );
                 }
@@ -1763,7 +1760,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             CopyNumber(voiceSettings, "similarityBoost", settings, "similarity");
 
             var body = new JsonObject { ["inputs"] = inputs, ["model_id"] = ModelId };
-            var language = request.Language ?? Child(elevenlabs, "languageCode")?.GetString();
+            var language = request.Language ?? Child(elevenlabs, "languageCode")?.GetStringValue();
             if (language != null)
             {
                 body["language_code"] = language;
@@ -1776,12 +1773,12 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
 
             if (Child(elevenlabs, "previousText") is { ValueKind: JsonValueKind.String } previous)
             {
-                body["previous_text"] = previous.GetString();
+                body["previous_text"] = previous.GetStringValue();
             }
 
             if (Child(elevenlabs, "nextText") is { ValueKind: JsonValueKind.String } next)
             {
-                body["future_text"] = next.GetString();
+                body["future_text"] = next.GetStringValue();
             }
 
             if (
@@ -1924,7 +1921,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 body = new JsonObject();
                 if (compositionPlan is { } composition)
                 {
-                    body["composition_plan"] = JsonNode.Parse(composition.GetRawText());
+                    body["composition_plan"] = composition.ToNode();
                 }
                 else
                 {
@@ -2030,14 +2027,14 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 var item = new JsonObject
                 {
                     ["pronunciation_dictionary_id"] = Child(locator, "pronunciationDictionaryId")
-                        ?.GetString(),
+                        ?.GetStringValue(),
                 };
                 if (
                     Child(locator, "versionId") is { ValueKind: JsonValueKind.String } version
-                    && version.GetString()!.Length > 0
+                    && version.GetStringValue()!.Length > 0
                 )
                 {
-                    item["version_id"] = version.GetString();
+                    item["version_id"] = version.GetStringValue();
                 }
 
                 array.Add(item);
@@ -2178,10 +2175,10 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 body["language_code"] == null
                 && Child(elevenlabs, "languageCode")
                     is { ValueKind: JsonValueKind.String } languageCode
-                && languageCode.GetString()!.Length > 0
+                && languageCode.GetStringValue()!.Length > 0
             )
             {
-                body["language_code"] = languageCode.GetString();
+                body["language_code"] = languageCode.GetStringValue();
             }
 
             if (
@@ -2198,14 +2195,14 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                             locator,
                             "pronunciationDictionaryId"
                         )
-                            ?.GetString(),
+                            ?.GetStringValue(),
                     };
                     if (
                         Child(locator, "versionId") is { ValueKind: JsonValueKind.String } version
-                        && version.GetString()!.Length > 0
+                        && version.GetStringValue()!.Length > 0
                     )
                     {
-                        item["version_id"] = version.GetString();
+                        item["version_id"] = version.GetStringValue();
                     }
 
                     array.Add(item);
@@ -2301,7 +2298,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 }
 
                 return (
-                    Convert.FromBase64String(audioBase64.GetString()!),
+                    Convert.FromBase64String(audioBase64.GetStringValue()!),
                     raw,
                     ToAlignmentMetadata(raw, "alignment"),
                     ToAlignmentMetadata(raw, "normalized_alignment"),
@@ -2318,7 +2315,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             segment.ValueKind == JsonValueKind.Object
             && segment.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-                ? value.GetString()!
+                ? value.GetStringValue()!
                 : throw new TypeValidationException(
                     "Type validation failed: voice_segments." + name + " must be a string.",
                     root
@@ -2436,7 +2433,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     );
                 }
 
-                array.Add(JsonNode.Parse(item.GetRawText()));
+                array.Add(item.ToNode());
             }
 
             return array;
@@ -2451,7 +2448,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
         {
             if (Child(source, name) is { } value)
             {
-                target[targetName] = JsonNode.Parse(value.GetRawText());
+                target[targetName] = value.ToNode();
             }
         }
 
@@ -2464,10 +2461,10 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
         {
             if (
                 Child(source, name) is { ValueKind: JsonValueKind.String } value
-                && value.GetString()!.Length > 0
+                && value.GetStringValue()!.Length > 0
             )
             {
-                target[targetName] = value.GetString();
+                target[targetName] = value.GetStringValue();
             }
         }
 
@@ -2480,7 +2477,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
         {
             if (Child(source, name) is { } value)
             {
-                target[targetName] = JsonNode.Parse(value.GetRawText());
+                target[targetName] = value.ToNode();
             }
         }
     }
@@ -2664,7 +2661,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             if (
                 Child(streamingOptions, "commitStrategy")
                     is { ValueKind: JsonValueKind.String } commitStrategy
-                && commitStrategy.GetString() == "turn_prediction"
+                && commitStrategy.GetStringValue() == "turn_prediction"
                 && !ElevenLabsModelCatalog
                     .GetElevenLabsTranscriptionModelEntry(ModelId)
                     .Capabilities.TurnPrediction.IsSupported
@@ -2679,7 +2676,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
 
             var languageCode = Child(elevenlabs, "languageCode")
                 is { ValueKind: JsonValueKind.String } languageElement
-                ? languageElement.GetString()
+                ? languageElement.GetStringValue()
                 : null;
             var inputFormat = ElevenLabsRealtimeTranscription.GetElevenLabsRealtimeAudioFormat(
                 call.InputAudioFormat
@@ -2699,7 +2696,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 .ConfigureAwait(false);
             var previousText = Child(streamingOptions, "previousText")
                 is { ValueKind: JsonValueKind.String } previousTextElement
-                ? previousTextElement.GetString()
+                ? previousTextElement.GetStringValue()
                 : null;
             var session =
                 ElevenLabsRealtimeTranscription.CreateElevenLabsRealtimeTranscriptionStream(
@@ -2800,7 +2797,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             // ElevenLabs accepts exactly one of `file` or `source_url`.
             if (Child(elevenlabs, "sourceUrl") is { ValueKind: JsonValueKind.String } sourceUrl)
             {
-                form.Add(new StringContent(sourceUrl.GetString()!), "source_url");
+                form.Add(new StringContent(sourceUrl.GetStringValue()!), "source_url");
                 if (audio.Data.Length > 0)
                 {
                     warnings.Add(
@@ -2837,7 +2834,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             {
                 foreach (var code in codes.EnumerateArray())
                 {
-                    AddField(form, "secondary_language_codes", code.GetString());
+                    AddField(form, "secondary_language_codes", code.GetStringValue());
                 }
             }
 
@@ -2891,7 +2888,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     var end = Child(word, "end")?.GetDouble();
                     segments.Add(
                         new TranscriptSegment(
-                            Child(word, "text")?.GetString() ?? string.Empty,
+                            Child(word, "text")?.GetStringValue() ?? string.Empty,
                             Child(word, "start")?.GetDouble() ?? 0,
                             end ?? 0
                         )
@@ -2903,17 +2900,17 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             var metadata = new JsonObject();
             if (words.ValueKind == JsonValueKind.Array)
             {
-                metadata["words"] = JsonNode.Parse(words.GetRawText());
+                metadata["words"] = words.ToNode();
             }
 
             if (Child(root, "language_probability") is { } languageProbability)
             {
-                metadata["languageProbability"] = JsonNode.Parse(languageProbability.GetRawText());
+                metadata["languageProbability"] = languageProbability.ToNode();
             }
 
             if (Child(root, "transcription_id") is { } transcriptionId)
             {
-                metadata["transcriptionId"] = JsonNode.Parse(transcriptionId.GetRawText());
+                metadata["transcriptionId"] = transcriptionId.ToNode();
             }
 
             var audioDuration = Child(root, "audio_duration_secs")
@@ -2922,9 +2919,9 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 : (double?)null;
 
             return new ElevenLabsTranscriptionResult(
-                Child(root, "text")?.GetString() ?? string.Empty,
+                Child(root, "text")?.GetStringValue() ?? string.Empty,
                 segments,
-                Child(root, "language_code")?.GetString(),
+                Child(root, "language_code")?.GetStringValue(),
                 audioDuration ?? duration,
                 warnings,
                 new ElevenLabsResponse(timestamp, ModelId, response.Headers, root.Clone()),
@@ -2979,7 +2976,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
 
             return value.Value.ValueKind switch
             {
-                JsonValueKind.String => value.Value.GetString(),
+                JsonValueKind.String => value.Value.GetStringValue(),
                 JsonValueKind.True => "true",
                 JsonValueKind.False => "false",
                 JsonValueKind.Number => value

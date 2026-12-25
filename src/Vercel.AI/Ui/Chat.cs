@@ -983,7 +983,7 @@ public abstract class AbstractChat
                 part.Remove("errorText");
                 if (output.Output is { } value)
                 {
-                    part["output"] = JsonNode.Parse(value.GetRawText());
+                    part["output"] = value.ToNode();
                 }
                 else
                 {

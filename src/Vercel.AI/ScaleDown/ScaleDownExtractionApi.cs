@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.ScaleDown;
 
@@ -99,7 +100,7 @@ internal static class ScaleDownExtractionApi
             Id = OptionalString(root, "id"),
             Created = OptionalNumber(root, "created"),
             Model = OptionalString(root, "model"),
-            Content = choices[0].GetProperty("message").GetProperty("content").GetString()!,
+            Content = choices[0].GetProperty("message").GetProperty("content").GetStringValue()!,
             PromptTokens = promptTokens,
             CompletionTokens = completionTokens,
         };
@@ -128,8 +129,8 @@ internal static class ScaleDownExtractionApi
                 entities.Add(
                     new ScaleDownEntity
                     {
-                        Text = Property(entity, "text", JsonValueKind.String).GetString()!,
-                        Type = Property(entity, "type", JsonValueKind.String).GetString()!,
+                        Text = Property(entity, "text", JsonValueKind.String).GetStringValue()!,
+                        Type = Property(entity, "type", JsonValueKind.String).GetStringValue()!,
                         Confidence = Property(entity, "confidence", JsonValueKind.Number)
                             .GetDouble(),
                         Start = OptionalOffset(entity, "start"),
@@ -173,7 +174,7 @@ internal static class ScaleDownExtractionApi
         }
 
         return value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : throw new FormatException("Invalid " + name + ".");
     }
 

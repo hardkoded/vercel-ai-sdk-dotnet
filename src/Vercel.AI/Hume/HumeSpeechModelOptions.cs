@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Hume;
 
@@ -179,7 +180,7 @@ public sealed class HumeSpeechModelOptions : SharedProviderOptions
             && generationId.ValueKind == JsonValueKind.String
         )
         {
-            return new JsonObject { ["generation_id"] = generationId.GetString() };
+            return new JsonObject { ["generation_id"] = generationId.GetStringValue() };
         }
 
         if (
@@ -207,7 +208,7 @@ public sealed class HumeSpeechModelOptions : SharedProviderOptions
             throw Invalid();
         }
 
-        var json = new JsonObject { ["text"] = text.GetString() };
+        var json = new JsonObject { ["text"] = text.GetStringValue() };
         Copy(json, "description", utterance, "description", JsonValueKind.String);
         Copy(json, "speed", utterance, "speed", JsonValueKind.Number);
         Copy(json, "trailing_silence", utterance, "trailingSilence", JsonValueKind.Number);
@@ -242,13 +243,13 @@ public sealed class HumeSpeechModelOptions : SharedProviderOptions
         {
             if (
                 provider.ValueKind != JsonValueKind.String
-                || provider.GetString() is not ("HUME_AI" or "CUSTOM_VOICE")
+                || provider.GetStringValue() is not ("HUME_AI" or "CUSTOM_VOICE")
             )
             {
                 throw Invalid();
             }
 
-            json["provider"] = provider.GetString();
+            json["provider"] = provider.GetStringValue();
         }
 
         return json;
@@ -272,7 +273,7 @@ public sealed class HumeSpeechModelOptions : SharedProviderOptions
             throw Invalid();
         }
 
-        json[field] = JsonNode.Parse(value.GetRawText());
+        json[field] = value.ToNode();
     }
 
     private static InvalidArgumentException Invalid() =>

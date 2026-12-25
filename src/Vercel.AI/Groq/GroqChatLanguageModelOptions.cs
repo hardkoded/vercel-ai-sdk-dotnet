@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Groq;
 
@@ -196,7 +197,7 @@ internal static class GroqChatLanguageModelOptions
     {
         return value.ValueKind switch
         {
-            JsonValueKind.String => value.GetString()!,
+            JsonValueKind.String => value.GetStringValue()!,
             _ => throw invalid,
         };
     }
@@ -209,8 +210,8 @@ internal static class GroqChatLanguageModelOptions
     {
         return
             value.ValueKind == JsonValueKind.String
-            && Array.IndexOf(allowed, value.GetString()) >= 0
-            ? value.GetString()!
+            && Array.IndexOf(allowed, value.GetStringValue()) >= 0
+            ? value.GetStringValue()!
             : throw invalid;
     }
 }

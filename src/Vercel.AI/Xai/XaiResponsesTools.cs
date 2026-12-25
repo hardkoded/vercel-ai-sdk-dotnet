@@ -122,7 +122,7 @@ internal static class XaiResponsesTools
             function["parameters"] =
                 tool.InputSchema.ValueKind == JsonValueKind.Undefined
                     ? new JsonObject()
-                    : JsonNode.Parse(tool.InputSchema.GetRawText());
+                    : tool.InputSchema.ToNode();
             if (tool.Strict is { } strict)
             {
                 function["strict"] = strict;

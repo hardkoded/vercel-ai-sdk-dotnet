@@ -557,7 +557,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             && contentElement.ValueKind == JsonValueKind.String
         )
         {
-            text = contentElement.GetString();
+            text = contentElement.GetStringValue();
         }
 
         if (
@@ -569,7 +569,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             && transcript.ValueKind == JsonValueKind.String
         )
         {
-            text = transcript.GetString();
+            text = transcript.GetStringValue();
         }
 
         if (!string.IsNullOrEmpty(text))
@@ -584,11 +584,11 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             message.ValueKind == JsonValueKind.Object
             && message.TryGetProperty("refusal", out var refusalElement)
             && refusalElement.ValueKind == JsonValueKind.String
-            && !string.IsNullOrEmpty(refusalElement.GetString())
+            && !string.IsNullOrEmpty(refusalElement.GetStringValue())
         )
         {
             hasRefusal = true;
-            content.Add(new GeneratedText(refusalElement.GetString()!));
+            content.Add(new GeneratedText(refusalElement.GetStringValue()!));
         }
 
         if (
@@ -602,7 +602,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 var id =
                     call.TryGetProperty("id", out var idElement)
                     && idElement.ValueKind == JsonValueKind.String
-                        ? idElement.GetString()
+                        ? idElement.GetStringValue()
                         : null;
                 var function = call.TryGetProperty("function", out var functionElement)
                     ? functionElement
@@ -610,12 +610,12 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 var name =
                     function.ValueKind == JsonValueKind.Object
                     && function.TryGetProperty("name", out var nameElement)
-                        ? nameElement.GetString() ?? string.Empty
+                        ? nameElement.GetStringValue() ?? string.Empty
                         : string.Empty;
                 var arguments =
                     function.ValueKind == JsonValueKind.Object
                     && function.TryGetProperty("arguments", out var argumentsElement)
-                        ? argumentsElement.GetString() ?? "{}"
+                        ? argumentsElement.GetStringValue() ?? "{}"
                         : "{}";
                 content.Add(
                     new GeneratedToolCall(
@@ -644,12 +644,12 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 }
 
                 var url = citation.TryGetProperty("url", out var urlElement)
-                    ? urlElement.GetString() ?? string.Empty
+                    ? urlElement.GetStringValue() ?? string.Empty
                     : string.Empty;
                 var title =
                     citation.TryGetProperty("title", out var titleElement)
                     && titleElement.ValueKind == JsonValueKind.String
-                        ? titleElement.GetString()
+                        ? titleElement.GetStringValue()
                         : null;
                 content.Add(new GeneratedSource(JsonValues.GenerateId("source_"), url, title));
             }
@@ -686,13 +686,13 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             && logprobContent.ValueKind != JsonValueKind.Null
         )
         {
-            metadata["logprobs"] = JsonNode.Parse(logprobContent.GetRawText());
+            metadata["logprobs"] = logprobContent.ToNode();
         }
 
         var rawReason =
             choice.TryGetProperty("finish_reason", out var finish)
             && finish.ValueKind == JsonValueKind.String
-                ? finish.GetString()
+                ? finish.GetStringValue()
                 : null;
         var responseId = StringOrNull(root, "id");
         var responseModel = StringOrNull(root, "model");
@@ -919,7 +919,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             return null;
         }
 
-        var text = value.GetString();
+        var text = value.GetStringValue();
         return string.IsNullOrEmpty(text) ? null : text;
     }
 
@@ -977,7 +977,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             if (
                 delta.TryGetProperty("content", out var content)
                 && content.ValueKind == JsonValueKind.String
-                && (content.GetString() ?? string.Empty).Length > 0
+                && (content.GetStringValue() ?? string.Empty).Length > 0
             )
             {
                 return true;
@@ -986,7 +986,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             if (
                 delta.TryGetProperty("refusal", out var refusal)
                 && refusal.ValueKind == JsonValueKind.String
-                && (refusal.GetString() ?? string.Empty).Length > 0
+                && (refusal.GetStringValue() ?? string.Empty).Length > 0
             )
             {
                 return true;
@@ -1093,7 +1093,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                     var message =
                         error.TryGetProperty("message", out var messageElement)
                         && messageElement.ValueKind == JsonValueKind.String
-                            ? messageElement.GetString() ?? "stream error"
+                            ? messageElement.GetStringValue() ?? "stream error"
                             : "stream error";
                     yield return new ErrorStreamPart(message);
                     yield break;
@@ -1155,7 +1155,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                     && finish.ValueKind == JsonValueKind.String
                 )
                 {
-                    _rawFinish = finish.GetString();
+                    _rawFinish = finish.GetStringValue();
                     _finish = MapOpenAIFinishReason(_rawFinish, _hasRefusal);
                 }
 
@@ -1166,7 +1166,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                     && logprobContent.ValueKind != JsonValueKind.Null
                 )
                 {
-                    _metadataObject["logprobs"] = JsonNode.Parse(logprobContent.GetRawText());
+                    _metadataObject["logprobs"] = logprobContent.ToNode();
                 }
 
                 if (
@@ -1183,20 +1183,20 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 if (
                     delta.TryGetProperty("content", out var content)
                     && content.ValueKind == JsonValueKind.String
-                    && (content.GetString() ?? string.Empty).Length > 0
+                    && (content.GetStringValue() ?? string.Empty).Length > 0
                 )
                 {
-                    textDeltas.Add(content.GetString()!);
+                    textDeltas.Add(content.GetStringValue()!);
                 }
 
                 if (
                     delta.TryGetProperty("refusal", out var refusal)
                     && refusal.ValueKind == JsonValueKind.String
-                    && (refusal.GetString() ?? string.Empty).Length > 0
+                    && (refusal.GetStringValue() ?? string.Empty).Length > 0
                 )
                 {
                     _hasRefusal = true;
-                    textDeltas.Add(refusal.GetString()!);
+                    textDeltas.Add(refusal.GetStringValue()!);
                 }
 
                 // Empty `content: ""` deltas keep their previous behavior.
@@ -1231,7 +1231,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                         var id =
                             call.TryGetProperty("id", out var idElement)
                             && idElement.ValueKind == JsonValueKind.String
-                                ? idElement.GetString()
+                                ? idElement.GetStringValue()
                                 : null;
                         string? name = null;
                         string? arguments = null;
@@ -1246,7 +1246,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                                 && nameElement.ValueKind == JsonValueKind.String
                             )
                             {
-                                name = nameElement.GetString();
+                                name = nameElement.GetStringValue();
                             }
 
                             if (
@@ -1254,7 +1254,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                                 && argumentsElement.ValueKind == JsonValueKind.String
                             )
                             {
-                                arguments = argumentsElement.GetString();
+                                arguments = argumentsElement.GetStringValue();
                                 hasArguments = true;
                             }
                         }
@@ -1295,12 +1295,12 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                         }
 
                         var url = citation.TryGetProperty("url", out var urlElement)
-                            ? urlElement.GetString() ?? string.Empty
+                            ? urlElement.GetStringValue() ?? string.Empty
                             : string.Empty;
                         var title =
                             citation.TryGetProperty("title", out var titleElement)
                             && titleElement.ValueKind == JsonValueKind.String
-                                ? titleElement.GetString()
+                                ? titleElement.GetStringValue()
                                 : null;
                         yield return new SourceStreamPart(
                             JsonValues.GenerateId("source_"),

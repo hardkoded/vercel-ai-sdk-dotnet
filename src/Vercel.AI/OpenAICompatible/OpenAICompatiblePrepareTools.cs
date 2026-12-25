@@ -5,6 +5,7 @@
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAICompatible;
 
@@ -68,7 +69,7 @@ internal static class OpenAICompatiblePrepareTools
                 continue;
             }
 
-            var schema = JsonNode.Parse(tool.InputSchema.GetRawText());
+            var schema = tool.InputSchema.ToNode();
             var function = new JsonObject
             {
                 ["name"] = tool.Name,

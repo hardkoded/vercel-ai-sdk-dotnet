@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Fal;
 
@@ -132,7 +133,7 @@ public sealed class FalVideoModelOptions : SharedProviderOptions
         return value.ValueKind switch
         {
             JsonValueKind.Null => null,
-            JsonValueKind.String => value.GetString(),
+            JsonValueKind.String => value.GetStringValue(),
             _ => throw Invalid(name + " must be a string."),
         };
     }

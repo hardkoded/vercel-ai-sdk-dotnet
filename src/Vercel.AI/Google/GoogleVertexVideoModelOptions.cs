@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -56,7 +57,7 @@ public sealed class GoogleVertexVideoModelOptions : SharedProviderOptions
         var json = new JsonObject();
         foreach (var pair in AdditionalProperties)
         {
-            json[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+            json[pair.Key] = pair.Value.ToNode();
         }
 
         ProviderOptionsJson.Set(json, "pollIntervalMs", PollIntervalMs);
@@ -67,7 +68,7 @@ public sealed class GoogleVertexVideoModelOptions : SharedProviderOptions
         ProviderOptionsJson.Set(json, "gcsOutputDirectory", GcsOutputDirectory);
         if (ReferenceImages is { } images)
         {
-            json["referenceImages"] = JsonNode.Parse(images.GetRawText());
+            json["referenceImages"] = images.ToNode();
         }
 
         return ProviderOptionsJson.Wrap("googleVertex", json);
@@ -168,7 +169,7 @@ public sealed class GoogleVertexVideoModelOptions : SharedProviderOptions
     private static string Text(string provider, JsonProperty property)
     {
         return property.Value.ValueKind == JsonValueKind.String
-            ? property.Value.GetString()!
+            ? property.Value.GetStringValue()!
             : throw Invalid(provider, property.Name + " must be a string.");
     }
 

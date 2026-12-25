@@ -290,7 +290,7 @@ public static class JsonSchemaValidator
         error = null;
         if (schemaNode is not JsonObject schema)
         {
-            projected = JsonNode.Parse(value.GetRawText());
+            projected = value.ToNode();
             return true;
         }
 
@@ -315,10 +315,7 @@ public static class JsonSchemaValidator
             return false;
         }
 
-        if (
-            schema["const"] is JsonNode constant
-            && !JsonNode.DeepEquals(constant, JsonNode.Parse(value.GetRawText()))
-        )
+        if (schema["const"] is JsonNode constant && !JsonNode.DeepEquals(constant, value.ToNode()))
         {
             error = "Value does not match const.";
             return false;
@@ -331,7 +328,7 @@ public static class JsonSchemaValidator
 
         if (value.ValueKind == JsonValueKind.String)
         {
-            var text = value.GetString() ?? string.Empty;
+            var text = value.GetStringValue() ?? string.Empty;
             if (TryReadInt(schema["minLength"], out var minLength) && text.Length < minLength)
             {
                 error = "String is shorter than minLength.";
@@ -437,7 +434,7 @@ public static class JsonSchemaValidator
                     }
                     else
                     {
-                        items.Add(JsonNode.Parse(item.GetRawText()));
+                        items.Add(item.ToNode());
                     }
 
                     index++;
@@ -447,7 +444,7 @@ public static class JsonSchemaValidator
             {
                 foreach (var item in value.EnumerateArray())
                 {
-                    items.Add(JsonNode.Parse(item.GetRawText()));
+                    items.Add(item.ToNode());
                 }
             }
 
@@ -535,7 +532,7 @@ public static class JsonSchemaValidator
                 {
                     if (!result.ContainsKey(child.Name))
                     {
-                        result[child.Name] = JsonNode.Parse(child.Value.GetRawText());
+                        result[child.Name] = child.Value.ToNode();
                     }
                 }
             }
@@ -544,13 +541,13 @@ public static class JsonSchemaValidator
             return true;
         }
 
-        projected = JsonNode.Parse(value.GetRawText());
+        projected = value.ToNode();
         return true;
     }
 
     private static bool MatchesEnum(JsonElement value, JsonArray enums)
     {
-        var node = JsonNode.Parse(value.GetRawText());
+        var node = value.ToNode();
         foreach (var candidate in enums)
         {
             if (JsonNode.DeepEquals(node, candidate))

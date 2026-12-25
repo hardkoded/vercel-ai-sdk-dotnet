@@ -886,7 +886,7 @@ public class AnthropicLanguageModel : ILanguageModel
                 JsonObject? node;
                 try
                 {
-                    node = JsonNode.Parse(data) as JsonObject;
+                    node = JsonStrings.ParseNode(data) as JsonObject;
                 }
                 catch (JsonException)
                 {

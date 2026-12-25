@@ -45,10 +45,7 @@ internal static class RedactAnthropicRequestCredentials
     /// <summary>The telemetry view of an Anthropic request body. Maps to the redactor of <c>withAnthropicRequestTelemetryRedaction</c>.</summary>
     internal static JsonElement RedactBody(JsonElement body)
     {
-        if (
-            body.ValueKind != JsonValueKind.Object
-            || JsonNode.Parse(body.GetRawText()) is not JsonObject copy
-        )
+        if (body.ValueKind != JsonValueKind.Object || body.ToNode() is not JsonObject copy)
         {
             return body;
         }

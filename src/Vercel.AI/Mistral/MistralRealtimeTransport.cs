@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mistral;
 
@@ -441,15 +442,15 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
             raw.ValueKind == JsonValueKind.Object
             && raw.TryGetProperty("type", out var typeValue)
             && typeValue.ValueKind == JsonValueKind.String
-                ? typeValue.GetString()
+                ? typeValue.GetStringValue()
                 : null;
         switch (type)
         {
             case "transcription.segment":
             {
-                var id = Required(raw, "id", JsonValueKind.String).GetString()!;
-                var role = Required(raw, "role", JsonValueKind.String).GetString();
-                var content = Required(raw, "content", JsonValueKind.String).GetString()!;
+                var id = Required(raw, "id", JsonValueKind.String).GetStringValue()!;
+                var role = Required(raw, "role", JsonValueKind.String).GetStringValue();
+                var content = Required(raw, "content", JsonValueKind.String).GetStringValue()!;
                 var final = Required(raw, "final", JsonValueKind.True, JsonValueKind.False)
                     .GetBoolean();
                 if (role != "user" && role != "assistant")
@@ -508,8 +509,8 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
                 return [new RealtimeModelV4ServerEvent("session-updated") { Raw = raw }];
             case "error":
             {
-                var message = Required(raw, "message", JsonValueKind.String).GetString();
-                var code = Required(raw, "code", JsonValueKind.String).GetString();
+                var message = Required(raw, "message", JsonValueKind.String).GetStringValue();
+                var code = Required(raw, "code", JsonValueKind.String).GetStringValue();
                 Required(raw, "fatal", JsonValueKind.True, JsonValueKind.False);
                 return
                 [
@@ -622,7 +623,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
             {
                 var toolNode = new JsonObject { ["name"] = tool.Name };
                 SetString(toolNode, "description", tool.Description);
-                toolNode["parameters"] = JsonNode.Parse(tool.Parameters.GetRawText());
+                toolNode["parameters"] = tool.Parameters.ToNode();
                 tools.Add(toolNode);
             }
 
@@ -686,7 +687,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
 
     private static string TrimJson(JsonElement element)
     {
-        return JsonNode.Parse(element.GetRawText())!.ToJsonString();
+        return element.ToNode()!.ToJsonString();
     }
 
     private static bool IsFinalTranscript(JsonElement raw, out string id)
@@ -699,7 +700,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
             || idValue.ValueKind != JsonValueKind.String
             || !raw.TryGetProperty("role", out var role)
             || role.ValueKind != JsonValueKind.String
-            || (role.GetString() != "user" && role.GetString() != "assistant")
+            || (role.GetStringValue() != "user" && role.GetStringValue() != "assistant")
             || !raw.TryGetProperty("content", out var content)
             || content.ValueKind != JsonValueKind.String
             || !raw.TryGetProperty("final", out var final)
@@ -709,7 +710,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
             return false;
         }
 
-        id = idValue.GetString()!;
+        id = idValue.GetStringValue()!;
         return true;
     }
 
@@ -717,7 +718,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
     {
         return raw.TryGetProperty(name, out var property)
             && property.ValueKind == JsonValueKind.String
-            && property.GetString() == value;
+            && property.GetStringValue() == value;
     }
 
     private OperationCanceledException Cancelled()
@@ -1018,12 +1019,12 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
         }
 
         AssertOpen();
-        var name = nameValue.GetString()!;
+        var name = nameValue.GetStringValue()!;
         var call = new JsonObject { ["name"] = name };
         parsed.TryGetProperty("arguments", out args);
         if (args.ValueKind == JsonValueKind.Object)
         {
-            call["arguments"] = JsonNode.Parse(args.GetRawText());
+            call["arguments"] = args.ToNode();
         }
 
         var result = new TaskCompletionSource<string>(
@@ -1201,7 +1202,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
                 && state.ValueKind == JsonValueKind.String
             )
             {
-                _agentSpeaking = state.GetString() == "speaking";
+                _agentSpeaking = state.GetStringValue() == "speaking";
                 _options.OnPlaying(_playbackEnabled && _agentSpeaking);
             }
 
@@ -1221,7 +1222,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
                 && fatal.ValueKind == JsonValueKind.True
             )
             {
-                Fail(new InvalidOperationException(message.GetString()));
+                Fail(new InvalidOperationException(message.GetStringValue()));
             }
         }
         catch (Exception error)
@@ -1477,7 +1478,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
                 raw.ValueKind == JsonValueKind.Object
                 && raw.TryGetProperty(name, out var value)
                 && value.ValueKind == JsonValueKind.String
-                && value.GetString() is { Length: > 0 } result
+                && value.GetStringValue() is { Length: > 0 } result
             )
             {
                 return result;

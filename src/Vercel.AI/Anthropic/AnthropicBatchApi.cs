@@ -350,9 +350,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
                 ["archivedAt"] = Str(batch, "archived_at"),
                 ["cancelInitiatedAt"] = Str(batch, "cancel_initiated_at"),
                 ["endedAt"] = Str(batch, "ended_at"),
-                ["requestCounts"] = JsonNode.Parse(
-                    batch.GetProperty("request_counts").GetRawText()
-                ),
+                ["requestCounts"] = batch.GetProperty("request_counts").ToNode(),
                 ["resultsUrl"] = Str(batch, "results_url"),
             },
         };
@@ -472,9 +470,12 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
         {
             foreach (var beta in array.EnumerateArray())
             {
-                if (beta.ValueKind == JsonValueKind.String && !betas.Contains(beta.GetString()!))
+                if (
+                    beta.ValueKind == JsonValueKind.String
+                    && !betas.Contains(beta.GetStringValue()!)
+                )
                 {
-                    betas.Add(beta.GetString()!);
+                    betas.Add(beta.GetStringValue()!);
                 }
             }
         }
@@ -842,7 +843,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
                     {
                         if (part.TryGetProperty(name, out var endpoint))
                         {
-                            fallback[name] = JsonNode.Parse(endpoint.GetRawText());
+                            fallback[name] = endpoint.ToNode();
                         }
                     }
 

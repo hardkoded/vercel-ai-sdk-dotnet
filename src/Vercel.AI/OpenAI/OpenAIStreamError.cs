@@ -263,7 +263,7 @@ internal static class OpenAIStreamError
 
         return code.ValueKind switch
         {
-            JsonValueKind.String => code.GetString(),
+            JsonValueKind.String => code.GetStringValue(),
             JsonValueKind.Number => code.TryGetInt64(out var number)
                 ? (object)number
                 : code.GetDouble(),
@@ -275,7 +275,7 @@ internal static class OpenAIStreamError
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 }

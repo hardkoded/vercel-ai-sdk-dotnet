@@ -226,7 +226,7 @@ internal static class ConvertToMistralConversationInputs
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 }

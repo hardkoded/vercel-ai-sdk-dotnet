@@ -115,7 +115,7 @@ internal static class ProdiaApi
     /// <summary>Job id, seed, timing, timestamps, and price from a job result.</summary>
     public static JsonObject Metadata(JsonElement job)
     {
-        var metadata = new JsonObject { ["jobId"] = job.GetProperty("id").GetString() };
+        var metadata = new JsonObject { ["jobId"] = job.GetProperty("id").GetStringValue() };
         Copy(metadata, "seed", job, "config", "seed");
         Copy(metadata, "elapsed", job, "metrics", "elapsed");
         Copy(metadata, "iterationsPerSecond", job, "metrics", "ips");
@@ -266,7 +266,7 @@ internal static class ProdiaApi
 
         if (current.ValueKind != JsonValueKind.Null)
         {
-            target[name] = JsonNode.Parse(current.GetRawText());
+            target[name] = current.ToNode();
         }
     }
 

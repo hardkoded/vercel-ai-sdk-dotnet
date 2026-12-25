@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -714,7 +715,7 @@ internal static class OpenAIResponsesOutput
         var input = new JsonObject();
         if (item.Arguments is { } arguments)
         {
-            input["arguments"] = JsonNode.Parse(arguments.GetRawText());
+            input["arguments"] = arguments.ToNode();
         }
 
         input["call_id"] = item.CallId;
@@ -727,7 +728,7 @@ internal static class OpenAIResponsesOutput
         var tools = new JsonArray();
         foreach (var tool in item.Tools)
         {
-            tools.Add(JsonNode.Parse(tool.GetRawText()));
+            tools.Add(tool.ToNode());
         }
 
         return new JsonObject { ["tools"] = tools }.ToJsonString(JsonOptions);

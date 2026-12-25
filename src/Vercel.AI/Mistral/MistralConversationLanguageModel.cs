@@ -114,7 +114,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
                             RequireString(output, "tool_call_id"),
                             RequireString(output, "name"),
                             arguments.ValueKind == JsonValueKind.String
-                                ? arguments.GetString()!
+                                ? arguments.GetStringValue()!
                                 : Stringify(arguments)
                         )
                     );
@@ -130,7 +130,9 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
                     if (messageContent.ValueKind == JsonValueKind.String)
                     {
                         content.AddRange(
-                            converter.ConvertChunk(new Chunk("text", messageContent.GetString()))
+                            converter.ConvertChunk(
+                                new Chunk("text", messageContent.GetStringValue())
+                            )
                         );
                     }
                     else
@@ -210,7 +212,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -246,7 +248,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
 
     private static string RequireString(JsonElement owner, string name)
     {
-        return Require(owner, name, JsonValueKind.String).GetString()!;
+        return Require(owner, name, JsonValueKind.String).GetStringValue()!;
     }
 
     private static string? NullishString(JsonElement owner, string name)
@@ -258,7 +260,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
         )
         {
             return value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : throw Invalid(
                     "Invalid Mistral conversation response: '" + name + "' must be a string.",
                     owner
@@ -294,7 +296,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
 
     private static string Stringify(JsonElement value)
     {
-        return JsonNode.Parse(value.GetRawText())?.ToJsonString(CompactOptions) ?? "null";
+        return value.ToNode()?.ToJsonString(CompactOptions) ?? "null";
     }
 
     private static JsonDocument ParseResponse(string body)
@@ -369,7 +371,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
         var content = element.TryGetProperty("content", out var value) ? value : default;
         return content.ValueKind switch
         {
-            JsonValueKind.String => new Chunk("text", content.GetString()),
+            JsonValueKind.String => new Chunk("text", content.GetStringValue()),
             JsonValueKind.Object => ParseChunk(content),
             _ => throw Invalid("Invalid Mistral conversation delta content.", element),
         };
@@ -483,7 +485,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
             {
                 var jsonSchema = new JsonObject
                 {
-                    ["schema"] = JsonNode.Parse(options.JsonSchema.Value.GetRawText()),
+                    ["schema"] = options.JsonSchema.Value.ToNode(),
                     ["strict"] = strictJsonSchema,
                     ["name"] = options.JsonSchemaName ?? "response",
                 };
@@ -973,7 +975,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
             var result = new JsonObject();
             if (output.Info is { } info)
             {
-                result["info"] = JsonNode.Parse(info.GetRawText());
+                result["info"] = info.ToNode();
             }
 
             return (

@@ -208,7 +208,7 @@ public static class TranscriptionStreamEnvelope
                 return new TranscriptionStreamClientFrame(
                     "start",
                     new TranscriptionStreamStartFrame(
-                        new AudioFormat(formatType.GetStringValue(), rate),
+                        new AudioFormat(formatType.GetStringValue()!, rate),
                         OperationJson.ToDictionary(providerOptions),
                         includeRawChunks
                     )
@@ -567,7 +567,7 @@ public static class TranscriptionStreamEnvelope
                     {
                         map[header.Name] =
                             header.Value.ValueKind == JsonValueKind.String
-                                ? header.Value.GetStringValue()
+                                ? header.Value.GetStringValue()!
                                 : header.Value.GetRawText();
                     }
 
@@ -631,7 +631,7 @@ public static class TranscriptionStreamEnvelope
         }
 
         return error.ValueKind == JsonValueKind.String
-            ? error.GetStringValue()
+            ? error.GetStringValue()!
             : error.GetRawText();
     }
 

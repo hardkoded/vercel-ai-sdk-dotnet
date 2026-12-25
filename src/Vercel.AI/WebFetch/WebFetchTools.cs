@@ -159,7 +159,7 @@ public static class WebFetchTools
                 input.ValueKind == JsonValueKind.Object
                 && input.TryGetProperty("url", out var urlProperty)
                 && urlProperty.ValueKind == JsonValueKind.String
-                    ? urlProperty.GetString()!
+                    ? urlProperty.GetStringValue()!
                     : null;
             var offset = 0;
             if (

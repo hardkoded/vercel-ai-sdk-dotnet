@@ -116,7 +116,7 @@ internal static class DeepgramFluxStreamingTranscription
                 if (key == "language")
                 {
                     singleLanguage =
-                        value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+                        value.ValueKind == JsonValueKind.String ? value.GetStringValue() : null;
                     continue;
                 }
 
@@ -167,7 +167,7 @@ internal static class DeepgramFluxStreamingTranscription
                     {
                         streamingHints = property
                             .Value.EnumerateArray()
-                            .Select(entry => entry.GetString()!)
+                            .Select(entry => entry.GetStringValue()!)
                             .ToList();
                         continue;
                     }
@@ -671,7 +671,7 @@ internal static class DeepgramFluxStreamingTranscription
                 Queue.Enqueue(new ModelStreamPart { Type = "raw", Raw = root.Clone() });
             }
 
-            switch (typeElement.GetString())
+            switch (typeElement.GetStringValue())
             {
                 case "Error":
                     Fail(
@@ -726,7 +726,7 @@ internal static class DeepgramFluxStreamingTranscription
                 languages = languageList
                     .EnumerateArray()
                     .Where(entry => entry.ValueKind == JsonValueKind.String)
-                    .Select(entry => entry.GetString()!)
+                    .Select(entry => entry.GetStringValue()!)
                     .ToList();
             }
 
@@ -849,7 +849,7 @@ internal static class DeepgramFluxStreamingTranscription
                 element.ValueKind == JsonValueKind.Object
                 && element.TryGetProperty(name, out var value)
                 && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : null;
         }
 

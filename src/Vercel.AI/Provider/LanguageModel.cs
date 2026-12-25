@@ -7,6 +7,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Prompt;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Provider;
 
@@ -2308,7 +2309,7 @@ public class ToolModelMessage : ModelMessage
         return new ToolModelMessage(
             toolCallId,
             toolName,
-            isText ? document.RootElement.GetString() : json,
+            isText ? document.RootElement.GetStringValue() : json,
             isError,
             (isError ? "error-" : string.Empty) + (isText ? "text" : "json"),
             providerMetadata
@@ -3029,7 +3030,7 @@ public class ToolModelMessage : ModelMessage
                     var options = new JsonObject();
                     foreach (var pair in custom.ProviderOptions)
                     {
-                        options[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                        options[pair.Key] = pair.Value.ToNode();
                     }
 
                     json["providerOptions"] = options;
@@ -3050,7 +3051,7 @@ public class ToolModelMessage : ModelMessage
                 var options = new JsonObject();
                 foreach (var pair in deprecatedOptions)
                 {
-                    options[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                    options[pair.Key] = pair.Value.ToNode();
                 }
 
                 array[array.Count - 1]!["providerOptions"] = options;

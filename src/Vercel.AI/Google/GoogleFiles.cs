@@ -358,7 +358,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
         {
             if (displayName.ValueKind == JsonValueKind.String)
             {
-                options.DisplayName = displayName.GetString();
+                options.DisplayName = displayName.GetStringValue();
             }
             else if (displayName.ValueKind != JsonValueKind.Null)
             {
@@ -422,7 +422,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
             string? Text(string name) =>
                 element.TryGetProperty(name, out var value)
                 && value.ValueKind == JsonValueKind.String
-                    ? value.GetString()
+                    ? value.GetStringValue()
                     : null;
 
             return new GoogleFileResource

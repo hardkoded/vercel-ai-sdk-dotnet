@@ -658,7 +658,7 @@ internal static class OpenResponsesExtensionItems
         }
 
         var metadata = existing is { ValueKind: JsonValueKind.Object } element
-            ? JsonNode.Parse(element.GetRawText())!.AsObject()
+            ? element.ToNode()!.AsObject()
             : new JsonObject();
         var inner = metadata[providerOptionsName] as JsonObject ?? new JsonObject();
         inner["openResponsesExtension"] = new JsonObject

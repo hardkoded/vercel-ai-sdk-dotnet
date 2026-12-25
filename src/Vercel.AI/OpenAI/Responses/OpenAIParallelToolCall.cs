@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -69,7 +70,7 @@ internal static class OpenAIParallelToolCall
                 return null;
             }
 
-            input = inputValue.GetString();
+            input = inputValue.GetStringValue();
         }
 
         return new OpenAIParallelToolCallMetadata(
@@ -104,7 +105,7 @@ internal static class OpenAIParallelToolCall
             return false;
         }
 
-        value = property.GetString();
+        value = property.GetStringValue();
         return true;
     }
 

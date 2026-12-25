@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.KlingAI;
 
@@ -24,7 +25,7 @@ internal static class KlingAIError
                 && code.ValueKind == JsonValueKind.Number
                 && document.RootElement.TryGetProperty("message", out var message)
                 && message.ValueKind == JsonValueKind.String
-                ? message.GetString()
+                ? message.GetStringValue()
                 : null;
         }
         catch (JsonException)

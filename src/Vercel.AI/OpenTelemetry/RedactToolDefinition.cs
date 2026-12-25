@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenTelemetry;
 
@@ -67,7 +68,7 @@ internal static class RedactToolDefinition
 
     private static JsonNode? RedactArgs(string id, JsonElement args)
     {
-        var node = JsonNode.Parse(args.GetRawText());
+        var node = args.ToNode();
         if (node is not JsonObject obj)
         {
             return node;

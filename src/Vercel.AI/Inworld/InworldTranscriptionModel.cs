@@ -154,7 +154,7 @@ public sealed class InworldTranscriptionModel : ITranscriptionModel, ITranscript
                 {
                     [ProviderOptionsKey] = new JsonObject
                     {
-                        ["voiceProfile"] = JsonNode.Parse(voiceProfile.GetRawText()),
+                        ["voiceProfile"] = voiceProfile.ToNode(),
                     },
                 }.ToJsonString()
             );
@@ -206,7 +206,7 @@ public sealed class InworldTranscriptionModel : ITranscriptionModel, ITranscript
         {
             ["modelId"] = ModelId,
             ["audioEncoding"] = Option(inworld, "audioEncoding") is { } encoding
-                ? JsonNode.Parse(encoding.GetRawText())
+                ? encoding.ToNode()
                 : "AUTO_DETECT",
             ["includeWordTimestamps"] = includeWordTimestamps,
         };
@@ -230,7 +230,7 @@ public sealed class InworldTranscriptionModel : ITranscriptionModel, ITranscript
     {
         if (Option(options, option) is { } value)
         {
-            body[field] = JsonNode.Parse(value.GetRawText());
+            body[field] = value.ToNode();
         }
     }
 }

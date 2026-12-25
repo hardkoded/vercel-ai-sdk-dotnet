@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -103,7 +104,7 @@ public sealed class AnthropicErrorData
                     {
                         if (code.ValueKind == JsonValueKind.String)
                         {
-                            details["error_code"] = code.GetString();
+                            details["error_code"] = code.GetStringValue();
                         }
                         else if (code.ValueKind == JsonValueKind.Null)
                         {
@@ -127,7 +128,7 @@ public sealed class AnthropicErrorData
                             var items = new JsonArray();
                             foreach (var item in unsupported.EnumerateArray())
                             {
-                                items.Add(item.GetString());
+                                items.Add(item.GetStringValue());
                             }
 
                             details["unsupported"] = items;

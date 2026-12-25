@@ -390,12 +390,12 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                 };
                 if (result.TryGetProperty("response", out var response))
                 {
-                    row["response"] = JsonNode.Parse(response.GetRawText());
+                    row["response"] = response.ToNode();
                 }
 
                 if (result.TryGetProperty("error", out var error))
                 {
-                    row["error"] = JsonNode.Parse(error.GetRawText());
+                    row["error"] = error.ToNode();
                 }
 
                 rows.Add(JsonSerializer.SerializeToElement(row));
@@ -406,7 +406,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
 
         var file = Find(operation, "metadata", "output", "responsesFile");
         var responsesFile = (
-            file is { ValueKind: JsonValueKind.String } ? file.Value.GetString() : null
+            file is { ValueKind: JsonValueKind.String } ? file.Value.GetStringValue() : null
         ) ?? Str(Find(operation, "response") ?? default, "responsesFile");
         if (responsesFile == null)
         {
@@ -629,12 +629,10 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                     case "responseModalities":
                         break;
                     case "imageConfig":
-                        userImageConfig = JsonNode.Parse(property.Value.GetRawText());
+                        userImageConfig = property.Value.ToNode();
                         break;
                     default:
-                        languageModelOptions[property.Name] = JsonNode.Parse(
-                            property.Value.GetRawText()
-                        );
+                        languageModelOptions[property.Name] = property.Value.ToNode();
                         break;
                 }
             }
@@ -669,7 +667,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                 {
                     ["id"] = "google.google_search",
                     ["name"] = "google_search",
-                    ["args"] = JsonNode.Parse(search.GetRawText()),
+                    ["args"] = search.ToNode(),
                 }
             );
         }
@@ -824,7 +822,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
 
         return code.ValueKind switch
         {
-            JsonValueKind.String => code.GetString(),
+            JsonValueKind.String => code.GetStringValue(),
             JsonValueKind.Number => code.GetRawText(),
             _ => null,
         };
@@ -870,7 +868,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
 
         if (value.ValueKind == JsonValueKind.String)
         {
-            var text = value.GetString()!;
+            var text = value.GetStringValue()!;
             return text.Length > 0 && text.All(c => c >= '0' && c <= '9')
                 ? double.Parse(text, CultureInfo.InvariantCulture)
                 : null;
@@ -1077,7 +1075,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             result.ProviderMetadata is { ValueKind: JsonValueKind.Object } metadata
             && metadata.TryGetProperty("google", out var googleValue)
             && googleValue.ValueKind == JsonValueKind.Object
-                ? (JsonObject)JsonNode.Parse(googleValue.GetRawText())!
+                ? (JsonObject)googleValue.ToNode()!
                 : [];
         var placeholders = new JsonArray();
         foreach (var unused in images)

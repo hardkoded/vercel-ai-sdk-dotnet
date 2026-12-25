@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Ui;
 
@@ -263,7 +264,7 @@ internal static class UIMessagesSchema
         if (
             !message.TryGetProperty("role", out var role)
             || role.ValueKind != JsonValueKind.String
-            || role.GetString() is not ("system" or "user" or "assistant")
+            || role.GetStringValue() is not ("system" or "user" or "assistant")
         )
         {
             Add(
@@ -317,7 +318,7 @@ internal static class UIMessagesSchema
             );
         }
 
-        if (issues.Count == 0 && partCount == 0 && role.GetString() != "assistant")
+        if (issues.Count == 0 && partCount == 0 && role.GetStringValue() != "assistant")
         {
             Add(issues, path, "parts", "too_small", "Message must contain at least one part");
         }
@@ -338,7 +339,7 @@ internal static class UIMessagesSchema
         var type =
             part.TryGetProperty("type", out var typeElement)
             && typeElement.ValueKind == JsonValueKind.String
-                ? typeElement.GetString()!
+                ? typeElement.GetStringValue()!
                 : null;
         if (type != null && type.StartsWith("data-", StringComparison.Ordinal))
         {
@@ -503,7 +504,7 @@ internal static class UIMessagesSchema
                 var type =
                     steeringPart.TryGetProperty("type", out var typeElement)
                     && typeElement.ValueKind == JsonValueKind.String
-                        ? typeElement.GetString()
+                        ? typeElement.GetStringValue()
                         : null;
                 switch (type)
                 {
@@ -594,7 +595,7 @@ internal static class UIMessagesSchema
             var sourceType =
                 source.TryGetProperty("sourceType", out var sourceTypeElement)
                 && sourceTypeElement.ValueKind == JsonValueKind.String
-                    ? sourceTypeElement.GetString()
+                    ? sourceTypeElement.GetStringValue()
                     : null;
             if (sourceType is "url" or "document")
             {
@@ -661,7 +662,7 @@ internal static class UIMessagesSchema
         var state =
             part.TryGetProperty("state", out var stateElement)
             && stateElement.ValueKind == JsonValueKind.String
-                ? stateElement.GetString()
+                ? stateElement.GetStringValue()
                 : null;
         if (state == null || Array.IndexOf(ToolStates, state) < 0)
         {
@@ -938,7 +939,7 @@ internal static class UIMessagesSchema
         if (
             !obj.TryGetProperty(key, out var value)
             || value.ValueKind != JsonValueKind.String
-            || value.GetString() != expected
+            || value.GetStringValue() != expected
         )
         {
             Add(issues, path, key, "invalid_value", "Invalid input: expected \"" + expected + "\"");
@@ -1027,7 +1028,7 @@ internal static class UIMessagesSchema
             obj.TryGetProperty(key, out var value)
             && (
                 value.ValueKind != JsonValueKind.String
-                || Array.IndexOf(options, value.GetString()) < 0
+                || Array.IndexOf(options, value.GetStringValue()) < 0
             )
         )
         {

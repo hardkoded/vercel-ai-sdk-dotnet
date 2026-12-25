@@ -22,7 +22,7 @@ internal sealed class OptionValidator(
 
     /// <summary>Returns <paramref name="value"/> as parsed by the shape. Call it only for a valid value.</summary>
     public JsonNode? Normalize(JsonElement value) =>
-        normalize != null ? normalize(value) : JsonNode.Parse(value.GetRawText());
+        normalize != null ? normalize(value) : value.ToNode();
 }
 
 /// <summary>
@@ -36,7 +36,7 @@ internal static class ProviderOptionShape
     {
         return new OptionValidator(value =>
             value.ValueKind != JsonValueKind.String ? "expected string, received " + Describe(value)
-            : minLength > 0 && value.GetString()!.Length < minLength
+            : minLength > 0 && value.GetStringValue()!.Length < minLength
                 ? "expected at least "
                     + minLength.ToString(CultureInfo.InvariantCulture)
                     + " character(s)"
@@ -90,7 +90,8 @@ internal static class ProviderOptionShape
     public static OptionValidator Enum(params string[] values)
     {
         return new OptionValidator(value =>
-            value.ValueKind == JsonValueKind.String && Array.IndexOf(values, value.GetString()) >= 0
+            value.ValueKind == JsonValueKind.String
+            && Array.IndexOf(values, value.GetStringValue()) >= 0
                 ? null
                 : "expected one of " + string.Join(" | ", values)
         );
@@ -100,7 +101,7 @@ internal static class ProviderOptionShape
     public static OptionValidator Literal(string expected)
     {
         return new OptionValidator(value =>
-            value.ValueKind == JsonValueKind.String && value.GetString() == expected
+            value.ValueKind == JsonValueKind.String && value.GetStringValue() == expected
                 ? null
                 : "expected " + expected
         );
@@ -187,7 +188,7 @@ internal static class ProviderOptionShape
                     }
                 }
 
-                return JsonNode.Parse(value.GetRawText());
+                return value.ToNode();
             }
         );
     }

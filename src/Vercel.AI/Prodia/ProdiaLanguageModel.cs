@@ -83,7 +83,7 @@ public sealed class ProdiaLanguageModel : ILanguageModel
         {
             if (
                 aspectRatio.ValueKind != JsonValueKind.String
-                || Array.IndexOf(AspectRatios, aspectRatio.GetString()) < 0
+                || Array.IndexOf(AspectRatios, aspectRatio.GetStringValue()) < 0
             )
             {
                 throw new InvalidArgumentException(
@@ -93,7 +93,7 @@ public sealed class ProdiaLanguageModel : ILanguageModel
                 );
             }
 
-            config["aspect_ratio"] = aspectRatio.GetString();
+            config["aspect_ratio"] = aspectRatio.GetStringValue();
         }
 
         var (image, imageMediaType) = await InputImageAsync(options.Prompt, cancellationToken)

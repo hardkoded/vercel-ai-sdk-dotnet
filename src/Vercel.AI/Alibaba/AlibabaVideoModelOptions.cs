@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Alibaba;
 
@@ -334,7 +335,7 @@ public sealed class AlibabaVideoModelOptions : SharedProviderOptions
         return property.Value.ValueKind switch
         {
             JsonValueKind.Null => null,
-            JsonValueKind.String => property.Value.GetString(),
+            JsonValueKind.String => property.Value.GetStringValue(),
             _ => throw new FormatException(property.Name + " must be a string."),
         };
     }
@@ -371,7 +372,7 @@ public sealed class AlibabaVideoModelOptions : SharedProviderOptions
         var allowed = System.Enum.GetValues(typeof(T)).Cast<T>().Select(toWire).ToArray();
         return
             property.Value.ValueKind == JsonValueKind.String
-            && AlibabaOptionWire.FromWire(property.Value.GetString(), toWire) is { } value
+            && AlibabaOptionWire.FromWire(property.Value.GetStringValue(), toWire) is { } value
             ? value
             : throw new FormatException(
                 property.Name + " must be one of " + string.Join(", ", allowed) + "."
@@ -395,7 +396,7 @@ public sealed class AlibabaVideoModelOptions : SharedProviderOptions
         {
             items.Add(
                 item.ValueKind == JsonValueKind.String
-                    ? item.GetString()!
+                    ? item.GetStringValue()!
                     : throw new FormatException(property.Name + " entries must be strings.")
             );
         }
@@ -423,7 +424,7 @@ public sealed class AlibabaVideoModelOptions : SharedProviderOptions
                 || !item.TryGetProperty("type", out var type)
                 || type.ValueKind != JsonValueKind.String
                 || AlibabaOptionWire.FromWire<AlibabaVideoMediaType>(
-                    type.GetString(),
+                    type.GetStringValue(),
                     AlibabaOptionWire.ToWire
                 )
                     is not { } mediaType
@@ -440,7 +441,7 @@ public sealed class AlibabaVideoModelOptions : SharedProviderOptions
                 referenceVoice = voice.ValueKind switch
                 {
                     JsonValueKind.Null => null,
-                    JsonValueKind.String => voice.GetString(),
+                    JsonValueKind.String => voice.GetStringValue(),
                     _ => throw new FormatException("media referenceVoice must be a string."),
                 };
             }
@@ -449,7 +450,7 @@ public sealed class AlibabaVideoModelOptions : SharedProviderOptions
                 new AlibabaVideoModelOptionsMedia
                 {
                     Type = mediaType,
-                    Url = url.GetString()!,
+                    Url = url.GetStringValue()!,
                     ReferenceVoice = referenceVoice,
                 }
             );

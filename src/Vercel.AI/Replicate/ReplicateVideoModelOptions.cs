@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Replicate;
 
@@ -231,7 +232,7 @@ public sealed class ReplicateVideoModelOptions : SharedProviderOptions
         return property.Value.ValueKind switch
         {
             JsonValueKind.Null => null,
-            JsonValueKind.String => property.Value.GetString(),
+            JsonValueKind.String => property.Value.GetStringValue(),
             _ => throw Invalid(property.Name + " must be a string."),
         };
     }

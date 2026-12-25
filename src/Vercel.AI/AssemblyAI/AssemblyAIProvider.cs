@@ -101,7 +101,7 @@ public static class AssemblyAIError
                 {
                     return new AssemblyAIErrorParseResult(
                         true,
-                        new AssemblyAIErrorData(error.GetString() ?? string.Empty)
+                        new AssemblyAIErrorData(error.GetStringValue() ?? string.Empty)
                     );
                 }
             }
@@ -1626,7 +1626,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             {
                 if (Present(root, field.Key, out var value))
                 {
-                    assemblyai[field.Value] = JsonNode.Parse(value.GetRawText());
+                    assemblyai[field.Value] = value.ToNode();
                 }
             }
 
@@ -1664,7 +1664,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                 && value.ValueKind == JsonValueKind.String
             )
             {
-                return value.GetString();
+                return value.GetStringValue();
             }
 
             return null;

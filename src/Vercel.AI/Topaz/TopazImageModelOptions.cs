@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Topaz;
 
@@ -205,7 +206,7 @@ public sealed class TopazImageModelOptions : SharedProviderOptions
             throw Invalid(name);
         }
 
-        return value.GetString();
+        return value.GetStringValue();
     }
 
     private static string? EnumOption(JsonElement options, string name, params string[] allowed)

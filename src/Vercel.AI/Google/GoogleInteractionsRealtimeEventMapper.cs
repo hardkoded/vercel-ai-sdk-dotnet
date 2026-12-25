@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -206,7 +207,7 @@ public static class GoogleInteractionsRealtimeEventMapper
                 node["description"] = tool.Description;
             }
 
-            node["parameters"] = JsonNode.Parse(tool.Parameters.GetRawText());
+            node["parameters"] = tool.Parameters.ToNode();
             tools.Add(node);
         }
 
@@ -599,7 +600,7 @@ public sealed class GoogleInteractionsRealtimeSerializer
                     {
                         ["name"] = tool.Name,
                         ["description"] = tool.Description,
-                        ["parameters"] = JsonNode.Parse(tool.Parameters.GetRawText()),
+                        ["parameters"] = tool.Parameters.ToNode(),
                     }
                 );
             }
@@ -1083,7 +1084,7 @@ public sealed class GoogleInteractionsRealtimeParser
                 {
                     arguments =
                         argumentsElement.ValueKind == JsonValueKind.String
-                            ? argumentsElement.GetString()!
+                            ? argumentsElement.GetStringValue()!
                             : JsonSerializer.Serialize(argumentsElement);
                 }
                 else
@@ -1322,7 +1323,7 @@ public sealed class GoogleInteractionsRealtimeParser
     private static string? Str(JsonElement? element, string name)
     {
         return Prop(element, name) is { ValueKind: JsonValueKind.String } value
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -1339,7 +1340,7 @@ public sealed class GoogleInteractionsRealtimeParser
         return Prop(element, name) is { } value
             ? value.ValueKind switch
             {
-                JsonValueKind.String => value.GetString(),
+                JsonValueKind.String => value.GetStringValue(),
                 JsonValueKind.Number => value.GetRawText(),
                 _ => null,
             }

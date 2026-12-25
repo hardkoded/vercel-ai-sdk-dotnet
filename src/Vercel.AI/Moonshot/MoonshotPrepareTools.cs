@@ -4,6 +4,7 @@
 
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Moonshot;
 
@@ -65,7 +66,7 @@ internal static class MoonshotPrepareTools
             }
 
             function["parameters"] = MoonshotJsonSchema.NormalizeJsonSchemaForMFJS(
-                JsonNode.Parse(tool.InputSchema.GetRawText())
+                tool.InputSchema.ToNode()
             );
             if (tool.Strict is { } strict)
             {

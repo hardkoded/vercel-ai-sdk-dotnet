@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Ui;
 
@@ -122,7 +123,7 @@ internal static class AsyncToolStepFields
         if (
             !obj.TryGetProperty(key, out var value)
             || value.ValueKind != JsonValueKind.String
-            || value.GetString() != expected
+            || value.GetStringValue() != expected
         )
         {
             UIMessagesSchema.Add(

@@ -408,7 +408,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
                             ["text"] = text,
                             ["startSecond"] = start,
                             ["endSecond"] = end,
-                            ["speaker"] = JsonNode.Parse(speaker.GetRawText()),
+                            ["speaker"] = speaker.ToNode(),
                         }
                     );
                 }
@@ -664,7 +664,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
 
         if (entry.Capabilities.StreamingKeywords.IsSupported && keywords is { } hints)
         {
-            transcription["keywords"] = JsonNode.Parse(hints.GetRawText());
+            transcription["keywords"] = hints.ToNode();
         }
 
         if (entry.Capabilities.StreamingPrompt.IsSupported && prompt != null)
@@ -692,7 +692,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
         };
         if (include is { ValueKind: JsonValueKind.Array })
         {
-            session["include"] = JsonNode.Parse(include.Value.GetRawText());
+            session["include"] = include.Value.ToNode();
         }
 
         return new JsonObject { ["type"] = "session.update", ["session"] = session };
@@ -930,7 +930,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
         {
             if (item.ValueKind == JsonValueKind.String)
             {
-                content.Add(new StringContent(item.GetString() ?? string.Empty), name);
+                content.Add(new StringContent(item.GetStringValue() ?? string.Empty), name);
             }
         }
     }
@@ -945,7 +945,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
 
         if (chunking.Value.ValueKind == JsonValueKind.String)
         {
-            return chunking.Value.GetString();
+            return chunking.Value.GetStringValue();
         }
 
         if (chunking.Value.ValueKind != JsonValueKind.Object)
@@ -959,7 +959,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             && type.ValueKind == JsonValueKind.String
         )
         {
-            json["type"] = type.GetString();
+            json["type"] = type.GetStringValue();
         }
 
         if (
@@ -1002,7 +1002,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
         {
             if (item.ValueKind == JsonValueKind.String)
             {
-                values.Add(item.GetString() ?? string.Empty);
+                values.Add(item.GetStringValue() ?? string.Empty);
             }
         }
 

@@ -6,6 +6,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -40,7 +41,7 @@ public static class GoogleJson
             return new JsonObject();
         }
 
-        return JsonNode.Parse(json) as JsonObject ?? new JsonObject();
+        return JsonStrings.ParseNode(json) as JsonObject ?? new JsonObject();
     }
 
     /// <summary>Assigns a property when the value is present.</summary>
@@ -99,7 +100,7 @@ public static class GoogleJson
             return null;
         }
 
-        return JsonNode.Parse(value.GetRawText());
+        return value.ToNode();
     }
 
     /// <summary>Reads a string property.</summary>
@@ -114,7 +115,7 @@ public static class GoogleJson
         }
 
         return property.ValueKind == JsonValueKind.String
-            ? property.GetString()
+            ? property.GetStringValue()
             : property.GetRawText();
     }
 

@@ -193,7 +193,7 @@ internal static class GroqChatApiTypes
         {
             if (usage.TryGetProperty(name, out var value) && IsNumberOrNull(value))
             {
-                result[name] = JsonNode.Parse(value.GetRawText());
+                result[name] = value.ToNode();
             }
         }
 
@@ -223,7 +223,7 @@ internal static class GroqChatApiTypes
         var copy = new JsonObject();
         if (details.TryGetProperty(field, out var value) && IsNumberOrNull(value))
         {
-            copy[field] = JsonNode.Parse(value.GetRawText());
+            copy[field] = value.ToNode();
         }
 
         result[name] = copy;
@@ -270,7 +270,7 @@ internal static class GroqChatApiTypes
                         {
                             if (
                                 typeElement.ValueKind != JsonValueKind.String
-                                || typeElement.GetString() != "function"
+                                || typeElement.GetStringValue() != "function"
                             )
                             {
                                 throw Invalid("Expected 'function' type.", root);
@@ -404,7 +404,7 @@ internal static class GroqChatApiTypes
     {
         var value = Required(owner, name, root);
         return value.ValueKind == JsonValueKind.String
-            ? value.GetString()!
+            ? value.GetStringValue()!
             : throw Invalid("'" + name + "' must be a string.", root);
     }
 
@@ -428,7 +428,7 @@ internal static class GroqChatApiTypes
     {
         return Nullish(owner, name) is { } value
             ? value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : throw Invalid("'" + name + "' must be a string.", root)
             : null;
     }

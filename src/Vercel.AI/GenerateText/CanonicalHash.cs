@@ -5,6 +5,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.GenerateText;
 
@@ -64,7 +65,7 @@ public static class CanonicalHash
             case JsonValueKind.False:
                 return "false";
             case JsonValueKind.String:
-                return JsonSerializer.Serialize(value.GetString());
+                return JsonSerializer.Serialize(value.GetStringValue());
             case JsonValueKind.Number:
                 return value.GetRawText();
             case JsonValueKind.Array:

@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Xai;
 
@@ -217,7 +218,7 @@ public sealed class XaiImageModelOptions : SharedProviderOptions
             raw.ValueKind != JsonValueKind.Object
             || !raw.TryGetProperty("filename", out var filename)
             || filename.ValueKind != JsonValueKind.String
-            || filename.GetString() is not { Length: > 0 } name
+            || filename.GetStringValue() is not { Length: > 0 } name
         )
         {
             throw Invalid(values, "storageOptions.filename must be a non-empty string");
@@ -293,7 +294,7 @@ public sealed class XaiImageModelOptions : SharedProviderOptions
             throw Invalid(values, name + " must be a string");
         }
 
-        var text = value.GetString()!;
+        var text = value.GetStringValue()!;
         if (allowed != null && Array.IndexOf(allowed, text) < 0)
         {
             throw Invalid(values, name + " must be one of " + string.Join(", ", allowed));

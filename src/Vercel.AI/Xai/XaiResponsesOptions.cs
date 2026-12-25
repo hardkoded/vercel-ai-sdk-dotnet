@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Xai;
@@ -313,7 +314,7 @@ public sealed class XaiLanguageModelResponsesOptions : SharedProviderOptions
             throw Invalid(property.Name, "expected a string.");
         }
 
-        return property.Value.GetString()!;
+        return property.Value.GetStringValue()!;
     }
 
     private static string OneOf(JsonProperty property, string[] allowed)
@@ -397,7 +398,7 @@ public sealed class XaiLanguageModelResponsesOptions : SharedProviderOptions
         {
             if (
                 item.ValueKind != JsonValueKind.String
-                || Array.IndexOf(IncludeValues, item.GetString()) < 0
+                || Array.IndexOf(IncludeValues, item.GetStringValue()) < 0
             )
             {
                 throw Invalid(
@@ -406,7 +407,7 @@ public sealed class XaiLanguageModelResponsesOptions : SharedProviderOptions
                 );
             }
 
-            values.Add((XaiResponsesInclude)Array.IndexOf(IncludeValues, item.GetString()));
+            values.Add((XaiResponsesInclude)Array.IndexOf(IncludeValues, item.GetStringValue()));
         }
 
         return values;

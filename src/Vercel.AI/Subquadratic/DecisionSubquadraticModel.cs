@@ -171,7 +171,7 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
 
             if (answer.Type == "score" && answer.Legend != null)
             {
-                legend[answer.Name] = JsonNode.Parse(answer.Legend.Value.GetRawText());
+                legend[answer.Name] = answer.Legend.Value.ToNode();
             }
         }
 
@@ -245,7 +245,7 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
                     values.Add(JsonValue.Create(text.Text));
                     break;
                 case DecisionModelJsonPart json:
-                    values.Add(JsonNode.Parse(json.Value.GetRawText()));
+                    values.Add(json.Value.ToNode());
                     break;
                 case DecisionModelFilePart file:
                     if (MediaTypes.GetTopLevelMediaType(file.MediaType) != "image")
@@ -431,7 +431,7 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
             }
 
             return value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : throw Malformed(property + " must be a string.");
         }
 
@@ -587,7 +587,7 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
                 throw Malformed("answer type must be noul, choice, or score.");
             }
 
-            var answer = new ParsedAnswer { Name = item.Name, Type = type.GetString()! };
+            var answer = new ParsedAnswer { Name = item.Name, Type = type.GetStringValue()! };
             switch (answer.Type)
             {
                 case "noul":
@@ -604,7 +604,7 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
                         throw Malformed("choice must be a string.");
                     }
 
-                    answer.Choice = choice.GetString();
+                    answer.Choice = choice.GetStringValue();
                     answer.Probabilities = Distribution(element);
                     answer.Confidence = NullableProbability(element, "confidence");
                     break;

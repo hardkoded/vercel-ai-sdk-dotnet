@@ -362,7 +362,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
                 ["name"] = options.JsonSchemaName ?? "response",
             };
             OpenAIJson.Set(format, "description", options.JsonSchemaDescription);
-            format["schema"] = JsonNode.Parse(schema.GetRawText());
+            format["schema"] = schema.ToNode();
             format["strict"] = true;
             body["text"] = new JsonObject { ["format"] = format };
         }
@@ -512,7 +512,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
                 && description.ValueKind == JsonValueKind.String
             )
             {
-                custom["description"] = description.GetString();
+                custom["description"] = description.GetStringValue();
             }
 
             if (
@@ -523,10 +523,10 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             )
             {
                 if (
-                    type.GetString() == "grammar"
+                    type.GetStringValue() == "grammar"
                     && format.TryGetProperty("syntax", out var syntax)
                     && syntax.ValueKind == JsonValueKind.String
-                    && syntax.GetString() is "regex" or "lark"
+                    && syntax.GetStringValue() is "regex" or "lark"
                     && format.TryGetProperty("definition", out var definition)
                     && definition.ValueKind == JsonValueKind.String
                 )
@@ -534,11 +534,11 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
                     custom["format"] = new JsonObject
                     {
                         ["type"] = "grammar",
-                        ["syntax"] = syntax.GetString(),
-                        ["definition"] = definition.GetString(),
+                        ["syntax"] = syntax.GetStringValue(),
+                        ["definition"] = definition.GetStringValue(),
                     };
                 }
-                else if (type.GetString() == "text")
+                else if (type.GetStringValue() == "text")
                 {
                     custom["format"] = new JsonObject { ["type"] = "text" };
                 }

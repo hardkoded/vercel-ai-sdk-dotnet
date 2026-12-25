@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.RevAI;
 
@@ -163,7 +164,7 @@ internal static class RevAITranscriptionOptionsReader
         source.ValueKind == JsonValueKind.Object
         && source.TryGetProperty(name, out var value)
         && value.ValueKind == kind
-            ? JsonNode.Parse(value.GetRawText())!
+            ? value.ToNode()!
             : throw Invalid(name);
 
     // A missing key takes the fallback. A null one is left out, like `?? undefined` upstream.
@@ -184,7 +185,7 @@ internal static class RevAITranscriptionOptionsReader
         }
         else if (value.ValueKind != JsonValueKind.Null)
         {
-            json[name] = valid(value) ? JsonNode.Parse(value.GetRawText()) : throw Invalid(name);
+            json[name] = valid(value) ? value.ToNode() : throw Invalid(name);
         }
     }
 
@@ -244,7 +245,7 @@ internal static class RevAITranscriptionOptionsReader
             name,
             value =>
                 value.ValueKind == JsonValueKind.String
-                && Array.IndexOf(allowed, value.GetString()) >= 0,
+                && Array.IndexOf(allowed, value.GetStringValue()) >= 0,
             JsonValue.Create(fallback)
         );
 

@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Deepgram;
 
@@ -573,7 +574,9 @@ internal static class DeepgramTranscriptionProviderMetadataParser
             : null;
 
     private static string? Str(JsonElement element, string name) =>
-        Prop(element, name) is { ValueKind: JsonValueKind.String } value ? value.GetString() : null;
+        Prop(element, name) is { ValueKind: JsonValueKind.String } value
+            ? value.GetStringValue()
+            : null;
 
     // A required string: absent, null or another kind fails.
     private static bool TryStr(JsonElement element, string name, out string value)
@@ -615,7 +618,7 @@ internal static class DeepgramTranscriptionProviderMetadataParser
             case { ValueKind: JsonValueKind.Null }:
                 return true;
             case { ValueKind: JsonValueKind.String } text:
-                value = text.GetString();
+                value = text.GetStringValue();
                 return true;
             default:
                 return false;

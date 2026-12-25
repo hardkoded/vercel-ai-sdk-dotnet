@@ -229,7 +229,7 @@ public sealed class GatewayGenerationInfoFetcher
     }
 
     private static string Str(JsonElement data, string name) =>
-        Field(data, name, JsonValueKind.String).GetString()!;
+        Field(data, name, JsonValueKind.String).GetStringValue()!;
 
     private static double Num(JsonElement data, string name) =>
         Field(data, name, JsonValueKind.Number).GetDouble();

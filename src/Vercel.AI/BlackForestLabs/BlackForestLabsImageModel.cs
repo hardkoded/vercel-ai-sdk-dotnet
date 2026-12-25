@@ -209,11 +209,11 @@ public sealed class BlackForestLabsImageModel : IImageModel
         var pollingUrl =
             root.TryGetProperty("polling_url", out var pollingUrlElement)
             && pollingUrlElement.ValueKind == JsonValueKind.String
-                ? pollingUrlElement.GetString()
+                ? pollingUrlElement.GetStringValue()
                 : null;
         var usesGetResultFallback = pollingUrl == null;
         var pollUrl = pollingUrl ?? baseUrl + "/get_result";
-        var requestId = root.GetProperty("id").GetString()!;
+        var requestId = root.GetProperty("id").GetStringValue()!;
 
         var polled = await PollForImageUrlAsync(
                 pollUrl,
@@ -571,7 +571,7 @@ public sealed class BlackForestLabsImageModel : IImageModel
                     )
                     {
                         return new PolledImage(
-                            sample.GetString()!,
+                            sample.GetStringValue()!,
                             Number(result, "seed"),
                             Number(result, "start_time"),
                             Number(result, "end_time"),
@@ -633,8 +633,8 @@ public sealed class BlackForestLabsImageModel : IImageModel
                 {
                     valid &=
                         value.ValueKind == JsonValueKind.String
-                        && Array.IndexOf(PollStatuses, value.GetString()) >= 0;
-                    found ??= value.GetString();
+                        && Array.IndexOf(PollStatuses, value.GetStringValue()) >= 0;
+                    found ??= value.GetStringValue();
                 }
             }
 
@@ -680,7 +680,7 @@ public sealed class BlackForestLabsImageModel : IImageModel
     {
         if (value != null)
         {
-            target[name] = JsonNode.Parse(value.Value.GetRawText());
+            target[name] = value.Value.ToNode();
         }
     }
 
@@ -939,17 +939,19 @@ public sealed class BlackForestLabsImageModel : IImageModel
                 var valid = key switch
                 {
                     "resolution" => value.ValueKind == JsonValueKind.String
-                        && Array.IndexOf(resolutions, value.GetString()) >= 0,
+                        && Array.IndexOf(resolutions, value.GetStringValue()) >= 0,
                     "mode" => value.ValueKind == JsonValueKind.String
-                        && (value.GetString() == "fast" || value.GetString() == "quality"),
+                        && (
+                            value.GetStringValue() == "fast" || value.GetStringValue() == "quality"
+                        ),
                     "grounding" or "promptUpsampling" or "raw" => value.ValueKind
                         is JsonValueKind.True
                             or JsonValueKind.False,
                     "version" => value.ValueKind == JsonValueKind.String
-                        && value.GetString() == "latest",
+                        && value.GetStringValue() == "latest",
                     "imagePrompt" or "webhookSecret" => value.ValueKind == JsonValueKind.String,
                     "webhookUrl" => value.ValueKind == JsonValueKind.String
-                        && Uri.TryCreate(value.GetString(), UriKind.Absolute, out _),
+                        && Uri.TryCreate(value.GetStringValue(), UriKind.Absolute, out _),
                     "imagePromptStrength" => InRange(value, 0, 1, integer: false),
                     "guidance" => InRange(value, 0, double.MaxValue, integer: false),
                     "steps" => klein
@@ -959,7 +961,7 @@ public sealed class BlackForestLabsImageModel : IImageModel
                         ? InRange(value, 64, 6256, integer: true)
                         : InRange(value, 256, 1920, integer: true),
                     "outputFormat" => value.ValueKind == JsonValueKind.String
-                        && (value.GetString() == "jpeg" || value.GetString() == "png"),
+                        && (value.GetStringValue() == "jpeg" || value.GetStringValue() == "png"),
                     "safetyTolerance" => InRange(
                         value,
                         0,
@@ -1027,7 +1029,7 @@ public sealed class BlackForestLabsImageModel : IImageModel
 
         public string? String(string key)
         {
-            return _values.TryGetValue(key, out var value) ? value.GetString() : null;
+            return _values.TryGetValue(key, out var value) ? value.GetStringValue() : null;
         }
 
         public bool? Boolean(string key)

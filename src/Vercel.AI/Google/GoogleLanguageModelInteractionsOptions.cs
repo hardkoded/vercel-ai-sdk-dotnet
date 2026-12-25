@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -136,7 +137,7 @@ public sealed class GoogleInteractionsTextResponseFormat : GoogleInteractionsRes
         ProviderOptionsJson.Set(json, "mimeType", MimeType);
         if (Schema is { } schema)
         {
-            json["schema"] = JsonNode.Parse(schema.GetRawText());
+            json["schema"] = schema.ToNode();
         }
 
         return json;

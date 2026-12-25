@@ -780,7 +780,7 @@ internal static class OpenAIResponsesPrepareTools
             { ValueKind: JsonValueKind.Array } allowedCallers
         )
         {
-            function["allowed_callers"] = JsonNode.Parse(allowedCallers.GetRawText());
+            function["allowed_callers"] = allowedCallers.ToNode();
         }
 
         if (output != null)

@@ -66,7 +66,7 @@ internal static class PrepareMetaResponsesCallOptions
         {
             foreach (var property in current.EnumerateObject())
             {
-                requestOptions[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                requestOptions[property.Name] = property.Value.ToNode();
             }
         }
 
@@ -218,7 +218,7 @@ internal static class PrepareMetaResponsesCallOptions
                     {
                         foreach (var property in existing.EnumerateObject())
                         {
-                            meta[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                            meta[property.Name] = property.Value.ToNode();
                         }
                     }
 
@@ -253,14 +253,15 @@ internal static class PrepareMetaResponsesCallOptions
         return
             !HasOptions(providerOptions, "meta")
             && phase is { ValueKind: JsonValueKind.String } value
-            && value.GetString() is "commentary" or "final_answer"
-            ? value.GetString()
+            && value.GetStringValue() is "commentary" or "final_answer"
+            ? value.GetStringValue()
             : null;
     }
 
     private static bool IsMetaEncryptedReasoning(JsonElement? value) =>
         value is { ValueKind: JsonValueKind.String } text
-        && text.GetString()!.StartsWith(MetaEncryptedReasoningPrefix, StringComparison.Ordinal);
+        && text.GetStringValue()!
+            .StartsWith(MetaEncryptedReasoningPrefix, StringComparison.Ordinal);
 
     /// <summary>
     /// Returns the IDs of the reasoning items under <c>providerOptions.openai</c> that Meta encrypted. A streamed
@@ -285,7 +286,7 @@ internal static class PrepareMetaResponsesCallOptions
                 )
             )
             {
-                itemIds.Add(itemId.GetString()!);
+                itemIds.Add(itemId.GetStringValue()!);
             }
         }
 
@@ -310,14 +311,14 @@ internal static class PrepareMetaResponsesCallOptions
         var encryptedContent = Option(providerOptions, "openai", "reasoningEncryptedContent");
         var itemId = Option(providerOptions, "openai", "itemId")
             is { ValueKind: JsonValueKind.String } id
-            ? id.GetString()
+            ? id.GetStringValue()
             : null;
 
         if (IsMetaEncryptedReasoning(encryptedContent))
         {
             var meta = new JsonObject
             {
-                ["reasoningEncryptedContent"] = encryptedContent!.Value.GetString(),
+                ["reasoningEncryptedContent"] = encryptedContent!.Value.GetStringValue(),
             };
             if (itemId != null)
             {

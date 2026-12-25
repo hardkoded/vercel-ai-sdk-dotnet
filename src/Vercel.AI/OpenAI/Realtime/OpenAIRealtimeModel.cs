@@ -188,7 +188,7 @@ public sealed class OpenAIRealtimeModel
             .ConfigureAwait(false);
         using var document = JsonDocument.Parse(response.Body);
         var token = document.RootElement.TryGetProperty("value", out var value)
-            ? value.GetString() ?? string.Empty
+            ? value.GetStringValue() ?? string.Empty
             : string.Empty;
         long? expires = null;
         if (

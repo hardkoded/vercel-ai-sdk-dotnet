@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mcp;
 
@@ -106,7 +107,7 @@ public sealed class McpSubscriptionFilter
 
                     parsed.ResourceSubscriptions = property
                         .Value.EnumerateArray()
-                        .Select(v => v.GetString()!)
+                        .Select(v => v.GetStringValue()!)
                         .ToList();
                     break;
             }

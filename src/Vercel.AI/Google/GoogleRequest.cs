@@ -261,7 +261,7 @@ public static class GoogleRequest
             && modalities.ValueKind == JsonValueKind.Array
         )
         {
-            config["responseModalities"] = JsonNode.Parse(modalities.GetRawText());
+            config["responseModalities"] = modalities.ToNode();
         }
 
         if (thinking != null)
@@ -288,7 +288,7 @@ public static class GoogleRequest
         if (GoogleJson.TryObject(google, "retrievalConfig", out var retrieval))
         {
             toolConfig ??= new JsonObject();
-            toolConfig["retrievalConfig"] = JsonNode.Parse(retrieval.GetRawText());
+            toolConfig["retrievalConfig"] = retrieval.ToNode();
         }
 
         var body = new JsonObject { ["generationConfig"] = config, ["contents"] = prompt.Contents };
@@ -316,12 +316,12 @@ public static class GoogleRequest
         GoogleJson.Set(body, "cachedContent", GoogleJson.String(google, "cachedContent"));
         if (GoogleJson.TryObject(google, "cacheControl", out var cacheControl))
         {
-            body["cacheControl"] = JsonNode.Parse(cacheControl.GetRawText());
+            body["cacheControl"] = cacheControl.ToNode();
         }
 
         if (GoogleJson.TryObject(google, "labels", out var labels))
         {
-            body["labels"] = JsonNode.Parse(labels.GetRawText());
+            body["labels"] = labels.ToNode();
         }
 
         GoogleJson.Set(body, "serviceTier", vertex ? null : serviceTier);
@@ -370,7 +370,7 @@ public static class GoogleRequest
             return null;
         }
 
-        var clone = (JsonObject)JsonNode.Parse(image.GetRawText())!;
+        var clone = (JsonObject)image.ToNode()!;
         if (vertex)
         {
             return clone;
@@ -416,7 +416,7 @@ public static class GoogleRequest
             && settings.ValueKind == JsonValueKind.Array
         )
         {
-            return JsonNode.Parse(settings.GetRawText()) as JsonArray;
+            return settings.ToNode() as JsonArray;
         }
 
         var threshold = GoogleJson.String(google, "threshold");
@@ -439,7 +439,7 @@ public static class GoogleRequest
         var result = resolved?.DeepClone() as JsonObject ?? new JsonObject();
         foreach (var property in overlay.EnumerateObject())
         {
-            result[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+            result[property.Name] = property.Value.ToNode();
         }
 
         return result;

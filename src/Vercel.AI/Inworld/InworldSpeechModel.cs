@@ -148,21 +148,21 @@ public sealed class InworldSpeechModel : ISpeechModel
         var metadata = new JsonObject();
         if (processedCharactersCount is { } characters)
         {
-            metadata["processedCharactersCount"] = JsonNode.Parse(characters.GetRawText());
+            metadata["processedCharactersCount"] = characters.ToNode();
         }
 
         if (Option(root, "timestampInfo") is { } timestampInfo)
         {
-            metadata["timestampInfo"] = JsonNode.Parse(timestampInfo.GetRawText());
+            metadata["timestampInfo"] = timestampInfo.ToNode();
         }
 
         if (Option(root, "reasoningInstruction") is { } reasoningInstruction)
         {
-            metadata["reasoningInstruction"] = JsonNode.Parse(reasoningInstruction.GetRawText());
+            metadata["reasoningInstruction"] = reasoningInstruction.ToNode();
         }
 
         return new SpeechModelResult(
-            ByteEncoding.FromBase64(audioContent.GetString()!),
+            ByteEncoding.FromBase64(audioContent.GetStringValue()!),
             warnings,
             metadata.Count > 0
                 ? JsonValues.ParseOrEmpty(
@@ -178,10 +178,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             new ProviderRequest(requestBody),
             processedCharactersCount is { } used
                 ? JsonValues.ParseOrEmpty(
-                    new JsonObject
-                    {
-                        ["characters"] = JsonNode.Parse(used.GetRawText()),
-                    }.ToJsonString()
+                    new JsonObject { ["characters"] = used.ToNode() }.ToJsonString()
                 )
                 : null
         );
@@ -210,7 +207,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             && element is JsonElement { ValueKind: JsonValueKind.String } json
         )
         {
-            options.BaseUrl = json.GetString()!;
+            options.BaseUrl = json.GetStringValue()!;
         }
 
         return InworldProvider.Create(options, handler);
@@ -244,12 +241,12 @@ public sealed class InworldSpeechModel : ISpeechModel
 
         if (Option(inworld, "sampleRate") is { } sampleRate)
         {
-            audioConfig["sampleRateHertz"] = JsonNode.Parse(sampleRate.GetRawText());
+            audioConfig["sampleRateHertz"] = sampleRate.ToNode();
         }
 
         if (Option(inworld, "bitRate") is { } bitRate)
         {
-            audioConfig["bitRate"] = JsonNode.Parse(bitRate.GetRawText());
+            audioConfig["bitRate"] = bitRate.ToNode();
         }
 
         var body = new JsonObject
@@ -302,7 +299,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             }
             else
             {
-                body["deliveryMode"] = JsonNode.Parse(deliveryMode.GetRawText());
+                body["deliveryMode"] = deliveryMode.ToNode();
             }
         }
 
@@ -319,7 +316,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             }
             else
             {
-                body["temperature"] = JsonNode.Parse(temperature.GetRawText());
+                body["temperature"] = temperature.ToNode();
             }
         }
 
@@ -332,9 +329,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             var synthesisContext = new JsonObject();
             if (Option(context, "previousRequests") is { } previousRequests)
             {
-                synthesisContext["previousRequests"] = JsonNode.Parse(
-                    previousRequests.GetRawText()
-                );
+                synthesisContext["previousRequests"] = previousRequests.ToNode();
             }
 
             if (
@@ -342,7 +337,7 @@ public sealed class InworldSpeechModel : ISpeechModel
                 && IsSupportedOption(capabilities.Reasoning, "synthesisContext.reasoning", warnings)
             )
             {
-                synthesisContext["reasoning"] = JsonNode.Parse(reasoning.GetRawText());
+                synthesisContext["reasoning"] = reasoning.ToNode();
             }
 
             if (
@@ -354,9 +349,7 @@ public sealed class InworldSpeechModel : ISpeechModel
                 )
             )
             {
-                synthesisContext["reasoningContext"] = JsonNode.Parse(
-                    reasoningContext.GetRawText()
-                );
+                synthesisContext["reasoningContext"] = reasoningContext.ToNode();
             }
 
             if (synthesisContext.Count > 0)
@@ -374,9 +367,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             )
         )
         {
-            body["enableCustomPronunciation"] = JsonNode.Parse(
-                enableCustomPronunciation.GetRawText()
-            );
+            body["enableCustomPronunciation"] = enableCustomPronunciation.ToNode();
         }
 
         if (
@@ -388,9 +379,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             )
         )
         {
-            body["pronunciationDictionarySettings"] = JsonNode.Parse(
-                dictionarySettings.GetRawText()
-            );
+            body["pronunciationDictionarySettings"] = dictionarySettings.ToNode();
         }
 
         CopyOption(inworld, body, "lipsyncConfig");
@@ -429,7 +418,7 @@ public sealed class InworldSpeechModel : ISpeechModel
     {
         if (Option(options, name) is { } value)
         {
-            body[name] = JsonNode.Parse(value.GetRawText());
+            body[name] = value.ToNode();
         }
     }
 

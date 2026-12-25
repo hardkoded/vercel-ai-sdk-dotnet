@@ -185,7 +185,7 @@ public sealed class AnthropicStream
         JsonException? parseError = null;
         try
         {
-            node = JsonNode.Parse(json) as JsonObject;
+            node = JsonStrings.ParseNode(json) as JsonObject;
         }
         catch (JsonException exception)
         {
@@ -1285,7 +1285,7 @@ public sealed class AnthropicStream
             try
             {
                 if (
-                    JsonNode.Parse(arguments) is JsonObject parsed
+                    JsonStrings.ParseNode(arguments) is JsonObject parsed
                     && parsed.ContainsKey("code")
                     && !parsed.ContainsKey("type")
                 )
@@ -1483,7 +1483,7 @@ public sealed class AnthropicStream
             _serviceTier = Text(usage["service_tier"]) ?? _serviceTier;
             // The delta only reports what changed; keep the counts from message_start.
             var merged = _usage is { ValueKind: JsonValueKind.Object } current
-                ? (JsonNode.Parse(current.GetRawText()) as JsonObject ?? new JsonObject())
+                ? (current.ToNode() as JsonObject ?? new JsonObject())
                 : new JsonObject();
             foreach (var pair in usage)
             {
@@ -1630,9 +1630,7 @@ public sealed class AnthropicStream
     {
         var anthropic = new JsonObject
         {
-            ["usage"] = _usage is { ValueKind: JsonValueKind.Object } usage
-                ? JsonNode.Parse(usage.GetRawText())
-                : null,
+            ["usage"] = _usage is { ValueKind: JsonValueKind.Object } usage ? usage.ToNode() : null,
             ["stopSequence"] = _stopSequence,
         };
         if (_serviceTier != null)

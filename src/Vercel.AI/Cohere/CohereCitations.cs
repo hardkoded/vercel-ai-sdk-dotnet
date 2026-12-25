@@ -159,7 +159,7 @@ internal sealed class CohereCitation
         }
 
         return value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : throw Invalid("Cohere citation " + name + " must be a string.", owner);
     }
 
@@ -245,7 +245,7 @@ internal sealed class CohereCitationSource
         {
             if (_json.TryGetProperty(name, out var value))
             {
-                result[name] = JsonNode.Parse(value.GetRawText());
+                result[name] = value.ToNode();
             }
         }
 

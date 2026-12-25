@@ -91,7 +91,7 @@ public sealed class FalSpeechModel : ISpeechModel
         {
             foreach (var property in fal.EnumerateObject())
             {
-                body[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                body[property.Name] = property.Value.ToNode();
             }
         }
 
@@ -136,7 +136,7 @@ public sealed class FalSpeechModel : ISpeechModel
             && audio.ValueKind == JsonValueKind.Object
             && audio.TryGetProperty("url", out var url)
             && url.ValueKind == JsonValueKind.String
-                ? url.GetString()!
+                ? url.GetStringValue()!
                 : throw new InvalidResponseDataException(
                     response.Body,
                     "Fal speech response has no audio url."

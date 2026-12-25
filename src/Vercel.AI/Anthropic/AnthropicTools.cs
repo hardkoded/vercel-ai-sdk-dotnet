@@ -162,7 +162,7 @@ public static class AnthropicToolPreparer
                 && callerValue.ValueKind == JsonValueKind.Array
             )
             {
-                callers = JsonNode.Parse(callerValue.GetRawText()) as JsonArray;
+                callers = callerValue.ToNode() as JsonArray;
             }
 
             if (!supportsStrictTools && tool.Strict == true)

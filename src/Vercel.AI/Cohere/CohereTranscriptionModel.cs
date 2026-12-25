@@ -79,7 +79,7 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
             && element is JsonElement { ValueKind: JsonValueKind.String } json
         )
         {
-            options.BaseUrl = json.GetString()!;
+            options.BaseUrl = json.GetStringValue()!;
         }
         else if (serialized.Config.TryGetValue("baseURL", out var value) && value is string text)
         {
@@ -182,7 +182,11 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
                 }
 
                 words.Add(
-                    new TranscriptSegment(text.GetString()!, start.GetDouble(), end.GetDouble())
+                    new TranscriptSegment(
+                        text.GetStringValue()!,
+                        start.GetDouble(),
+                        end.GetDouble()
+                    )
                 );
             }
         }
@@ -192,7 +196,7 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
         var language =
             root.TryGetProperty("language", out var languageElement)
             && languageElement.ValueKind == JsonValueKind.String
-            && languageElement.GetString() is { } code
+            && languageElement.GetStringValue() is { } code
             && code != "auto"
                 ? code
                 : null;
@@ -203,7 +207,7 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
                 : null;
 
         return new TranscriptionModelResult(
-            textElement.GetString()!,
+            textElement.GetStringValue()!,
             new List<TranscriptSegment>(),
             language,
             duration,

@@ -591,16 +591,16 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     var usageElement = metadata.GetProperty("usage");
                     if (Present(usageElement, "cacheWriteInputTokens"))
                     {
-                        usageObject["cacheWriteInputTokens"] = JsonNode.Parse(
-                            usageElement.GetProperty("cacheWriteInputTokens").GetRawText()
-                        );
+                        usageObject["cacheWriteInputTokens"] = usageElement
+                            .GetProperty("cacheWriteInputTokens")
+                            .ToNode();
                     }
 
                     if (Present(usageElement, "cacheDetails"))
                     {
-                        usageObject["cacheDetails"] = JsonNode.Parse(
-                            usageElement.GetProperty("cacheDetails").GetRawText()
-                        );
+                        usageObject["cacheDetails"] = usageElement
+                            .GetProperty("cacheDetails")
+                            .ToNode();
                     }
 
                     if (usageObject.Count > 0)
@@ -613,7 +613,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 {
                     if (Present(metadata, name))
                     {
-                        payload[name] = JsonNode.Parse(metadata.GetProperty(name).GetRawText());
+                        payload[name] = metadata.GetProperty(name).ToNode();
                     }
                 }
 
@@ -657,7 +657,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 deltaBody is { } textBody
                 && textBody.TryGetProperty("text", out var textValue)
                 && textValue.ValueKind == JsonValueKind.String
-                && textValue.GetString()!.Length > 0
+                && textValue.GetStringValue()!.Length > 0
             )
             {
                 if (!blocks.ContainsKey(deltaIndex))
@@ -666,7 +666,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     yield return new TextStartStreamPart(deltaId);
                 }
 
-                var incoming = textValue.GetString()!;
+                var incoming = textValue.GetStringValue()!;
                 var textDelta = extractor is null ? incoming : extractor.Process(incoming);
                 if (textDelta.Length > 0)
                 {
@@ -917,7 +917,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -1401,8 +1401,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         if (betas.Count > 0 || hasUserBetas)
         {
             var requestedBetas = hasUserBetas
-                ? (JsonArray?)
-                    JsonNode.Parse(bedrock!.Value.GetProperty("anthropicBeta").GetRawText())
+                ? (JsonArray?)bedrock!.Value.GetProperty("anthropicBeta").ToNode()
                 : additional?["anthropic_beta"] as JsonArray;
             var mergedBetas = new JsonArray();
             var seenBetas = new HashSet<string>(StringComparer.Ordinal);
@@ -1731,7 +1730,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             {
                 if (!NonPassthroughOptions.Contains(property.Name))
                 {
-                    body[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                    body[property.Name] = property.Value.ToNode();
                 }
             }
         }
@@ -2053,7 +2052,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             && property.ValueKind == JsonValueKind.String
         )
         {
-            return property.GetString();
+            return property.GetStringValue();
         }
 
         return null;
@@ -2074,7 +2073,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
 
             if (
                 mode.ValueKind != JsonValueKind.String
-                || mode.GetString() is not ("outputFormat" or "jsonTool" or "auto")
+                || mode.GetStringValue() is not ("outputFormat" or "jsonTool" or "auto")
             )
             {
                 throw new ArgumentException(
@@ -2082,7 +2081,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 );
             }
 
-            selected ??= mode.GetString();
+            selected ??= mode.GetStringValue();
         }
 
         return selected ?? "auto";
@@ -2099,7 +2098,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             return null;
         }
 
-        var name = tier.ValueKind == JsonValueKind.String ? tier.GetString() : null;
+        var name = tier.ValueKind == JsonValueKind.String ? tier.GetStringValue() : null;
         if (name is not ("reserved" or "priority" or "default" or "flex"))
         {
             throw new ArgumentException(
@@ -2121,7 +2120,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             && fields.ValueKind == JsonValueKind.Object
         )
         {
-            return JsonNode.Parse(fields.GetRawText()) as JsonObject;
+            return fields.ToNode() as JsonObject;
         }
 
         return null;
@@ -2223,7 +2222,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 );
             }
 
-            var value = property.Value.GetString();
+            var value = property.Value.GetStringValue();
             if (value == null)
             {
                 throw new ArgumentException(
@@ -2270,7 +2269,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 )
                 {
                     content.Add(
-                        new GeneratedText(Extract(extractor, text.GetString() ?? string.Empty))
+                        new GeneratedText(Extract(extractor, text.GetStringValue() ?? string.Empty))
                     );
                 }
                 else if (
@@ -2288,7 +2287,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                         {
                             content.Add(
                                 new GeneratedText(
-                                    Extract(extractor, citedText.GetString() ?? string.Empty)
+                                    Extract(extractor, citedText.GetStringValue() ?? string.Empty)
                                 )
                             );
                         }
@@ -2309,7 +2308,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                         var signature = ReadString(reasoningText, "signature");
                         content.Add(
                             new GeneratedReasoning(
-                                reasoningValue.GetString() ?? string.Empty,
+                                reasoningValue.GetStringValue() ?? string.Empty,
                                 string.IsNullOrEmpty(signature)
                                     ? null
                                     : ReasoningMetadata("signature", signature!)
@@ -2348,7 +2347,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 )
                 {
                     var name = toolUse.TryGetProperty("name", out var nameElement)
-                        ? nameElement.GetString() ?? "tool"
+                        ? nameElement.GetStringValue() ?? "tool"
                         : "tool";
                     if (usesJsonTool && string.Equals(name, JsonToolName, StringComparison.Ordinal))
                     {
@@ -2361,7 +2360,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     }
 
                     var id = toolUse.TryGetProperty("toolUseId", out var idElement)
-                        ? idElement.GetString()
+                        ? idElement.GetStringValue()
                         : null;
                     if (string.IsNullOrEmpty(id))
                     {
@@ -2382,7 +2381,9 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             }
         }
 
-        var raw = root.TryGetProperty("stopReason", out var stop) ? stop.GetString() : "end_turn";
+        var raw = root.TryGetProperty("stopReason", out var stop)
+            ? stop.GetStringValue()
+            : "end_turn";
 
         JsonElement? usageElement = root.TryGetProperty("usage", out var usageProperty)
             ? usageProperty
@@ -2404,7 +2405,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             && stopValue.ValueKind == JsonValueKind.String
         )
         {
-            stopSequence = stopValue.GetString();
+            stopSequence = stopValue.GetStringValue();
         }
 
         var payload = new JsonObject();
@@ -2416,7 +2417,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 && (name != "trace" || field.ValueKind == JsonValueKind.Object)
             )
             {
-                payload[name] = JsonNode.Parse(field.GetRawText());
+                payload[name] = field.ToNode();
             }
         }
 
@@ -2430,7 +2431,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     && field.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
                 )
                 {
-                    cacheUsage[name] = JsonNode.Parse(field.GetRawText());
+                    cacheUsage[name] = field.ToNode();
                 }
             }
 

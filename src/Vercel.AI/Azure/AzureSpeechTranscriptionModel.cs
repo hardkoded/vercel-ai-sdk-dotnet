@@ -286,7 +286,7 @@ internal sealed class AzureSpeechTranscriptionModel
             " ",
             root.GetProperty("combinedPhrases")
                 .EnumerateArray()
-                .Select(phrase => phrase.GetProperty("text").GetString())
+                .Select(phrase => phrase.GetProperty("text").GetStringValue())
         );
         var duration = OpenAIJson.Double(root, "durationMilliseconds");
         var metadata = new JsonObject
@@ -340,7 +340,7 @@ internal sealed class AzureSpeechTranscriptionModel
         {
             if (phrase.TryGetProperty(name, out var value))
             {
-                projected[name] = JsonNode.Parse(value.GetRawText());
+                projected[name] = value.ToNode();
             }
         }
 
@@ -358,7 +358,7 @@ internal sealed class AzureSpeechTranscriptionModel
                     {
                         if (word.TryGetProperty(name, out var value))
                         {
-                            item[name] = JsonNode.Parse(value.GetRawText());
+                            item[name] = value.ToNode();
                         }
                     }
 

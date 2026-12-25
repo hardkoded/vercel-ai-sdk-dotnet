@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -436,7 +437,7 @@ internal static class OpenAIRealtimeEventMapper
                     definition["description"] = tool.Description;
                 }
 
-                definition["parameters"] = JsonNode.Parse(tool.Parameters.GetRawText());
+                definition["parameters"] = tool.Parameters.ToNode();
                 tools.Add(definition);
             }
 
@@ -688,7 +689,7 @@ internal static class OpenAIRealtimeEventMapper
             && property.ValueKind == JsonValueKind.String
         )
         {
-            return property.GetString();
+            return property.GetStringValue();
         }
 
         return null;
