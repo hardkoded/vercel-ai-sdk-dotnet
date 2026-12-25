@@ -171,7 +171,8 @@ public sealed class CartesiaRealtimeModel
             endpoint.AbsoluteUri,
             JsonStreams.ExtractResponseHeaders(response),
             ParseAccessTokenResponse,
-            body
+            body,
+            holdsSecret: true
         );
 
         if (string.IsNullOrEmpty(token))

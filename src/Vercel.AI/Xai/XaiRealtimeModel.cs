@@ -120,7 +120,8 @@ public sealed class XaiRealtimeModel
             endpoint.AbsoluteUri,
             response.Headers,
             ParseClientSecretResponse,
-            body
+            body,
+            holdsSecret: true
         );
         return new XaiClientSecret(token, ClientSecretWebSocketUrl(), expires);
     }

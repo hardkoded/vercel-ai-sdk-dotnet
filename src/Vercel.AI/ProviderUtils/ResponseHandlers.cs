@@ -86,7 +86,8 @@ public static class ResponseHandlers
     /// <summary>
     /// Parses and validates a response body that was already read, for a provider with its own HTTP calls. A body
     /// that fails throws the <c>Invalid JSON response</c> error of <c>createJsonResponseHandler</c>.
-    /// <paramref name="schema"/> throws <see cref="InvalidDataException"/> for a value it rejects.
+    /// <paramref name="schema"/> throws <see cref="InvalidDataException"/> for a value it rejects. For a body that holds
+    /// a credential, <paramref name="holdsSecret"/> keeps the body out of the cause, which <c>ToString()</c> prints.
     /// </summary>
     internal static T ParseJsonResponse<T>(
         string body,
@@ -94,7 +95,8 @@ public static class ResponseHandlers
         string url,
         IReadOnlyDictionary<string, string> responseHeaders,
         Func<JsonElement, T> schema,
-        object? requestBodyValues = null
+        object? requestBodyValues = null,
+        bool holdsSecret = false
     )
     {
         var parsed = JsonParsing.SafeParse(body);
@@ -107,13 +109,15 @@ public static class ResponseHandlers
             }
             catch (InvalidDataException error)
             {
-                cause = new TypeValidationException(value, error, null);
+                cause = holdsSecret ? error : new TypeValidationException(value, error, null);
             }
         }
         else
         {
-            cause = parsed.Error
-                ?? new JsonParseException(body, new JsonException("Invalid JSON response"));
+            cause = holdsSecret
+                ? new JsonException("The response is not valid JSON.")
+                : parsed.Error
+                    ?? new JsonParseException(body, new JsonException("Invalid JSON response"));
         }
 
         throw new ApiException("Invalid JSON response", statusCode, body, cause)

@@ -159,6 +159,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
         using var uploadContent = new ByteArrayContent(fileBytes);
         string uploadBody;
         IReadOnlyDictionary<string, string> uploadHeaders;
+        int uploadStatus;
         using (
             var uploadResponse = await http.SendUncheckedAsync(
                     HttpMethod.Post,
@@ -188,12 +189,13 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
             }
 
             uploadHeaders = JsonStreams.ExtractResponseHeaders(uploadResponse);
+            uploadStatus = (int)uploadResponse.StatusCode;
         }
 
         // The upload URL grants access to the upload session, so errors report the endpoint instead.
         var current = ResponseHandlers.ParseJsonResponse(
             uploadBody,
-            200,
+            uploadStatus,
             uploadEndpoint,
             uploadHeaders,
             ParseUploadResponse
@@ -309,6 +311,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
             if (
                 !file.TryGetProperty(name, out var value)
                 || value.ValueKind != JsonValueKind.String
+                || value.GetStringValue()!.Length == 0
             )
             {
                 throw new InvalidDataException("The file has no " + name + ".");

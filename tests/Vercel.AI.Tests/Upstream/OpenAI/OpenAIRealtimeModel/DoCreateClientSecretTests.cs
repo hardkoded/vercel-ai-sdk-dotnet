@@ -79,6 +79,25 @@ public sealed class DoCreateClientSecretTests
         );
 
         Assert.Equal("Invalid JSON response", error.Message);
+
+        // .NET only: ToString() prints the cause, so it must not repeat a token.
+        foreach (
+            var body in new[]
+            {
+                "{\"value\":\"ek_secret\",\"expires_at\":\"soon\"}",
+                "{\"value\":\"ek_secret\"",
+            }
+        )
+        {
+            capture.ResponseJson = body;
+            var rejected = await Assert.ThrowsAsync<ApiException>(() =>
+                new RealtimeModel(
+                    OpenAITestSupport.Provider(capture),
+                    "gpt-4o-realtime-preview"
+                ).CreateClientSecretAsync(null, CancellationToken.None)
+            );
+            Assert.DoesNotContain("ek_secret", rejected.ToString(), StringComparison.Ordinal);
+        }
     }
 
     [Fact]

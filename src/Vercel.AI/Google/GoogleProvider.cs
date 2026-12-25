@@ -642,11 +642,12 @@ public sealed class GoogleRealtimeModel
 
         var (token, expireTime) = ResponseHandlers.ParseJsonResponse(
             response.Body,
-            200,
+            response.StatusCode,
             authTokensUrl,
             response.Headers,
             ParseAuthTokenResponse,
-            body
+            body,
+            holdsSecret: true
         );
         long? expiresAt = null;
         if (expireTime is not null)

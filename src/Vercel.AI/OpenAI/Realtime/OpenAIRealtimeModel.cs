@@ -189,11 +189,12 @@ public sealed class OpenAIRealtimeModel
             .ConfigureAwait(false);
         var (token, expires) = ResponseHandlers.ParseJsonResponse(
             response.Body,
-            200,
+            response.StatusCode,
             endpoint.AbsoluteUri,
             response.Headers,
             ParseClientSecretResponse,
-            body
+            body,
+            holdsSecret: true
         );
 
         var host = new Uri(_config.BaseUrl).Authority;
