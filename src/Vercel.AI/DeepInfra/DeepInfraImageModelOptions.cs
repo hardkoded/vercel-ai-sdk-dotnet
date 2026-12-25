@@ -4,7 +4,9 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.DeepInfra;
 
@@ -49,6 +51,53 @@ public sealed class DeepInfraImageModelOptions : SharedProviderOptions
 
     /// <summary>Options this class does not model, sent as they are. A typed property wins over the same key.</summary>
     public IReadOnlyDictionary<string, JsonElement>? AdditionalProperties { get; set; }
+
+    /// <summary>
+    /// Rejects a known option of the wrong type. Other keys pass through, and each known one may be null.
+    /// Maps to <c>deepInfraImageModelOptionsSchema</c>.
+    /// </summary>
+    internal static void DeepInfraImageModelOptionsSchema(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        if (
+            providerOptions is null
+            || !providerOptions.TryGetValue("deepinfra", out var options)
+            || options.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined
+        )
+        {
+            return;
+        }
+
+        if (options.ValueKind != JsonValueKind.Object)
+        {
+            throw Invalid(options);
+        }
+
+        foreach (var property in options.EnumerateObject())
+        {
+            var value = property.Value;
+            var valid =
+                value.ValueKind == JsonValueKind.Null
+                || property.Name switch
+                {
+                    "negative_prompt" or "quality" or "style" or "user" => value.ValueKind
+                        == JsonValueKind.String,
+                    "num_inference_steps" or "guidance_scale" or "guidance" => value.ValueKind
+                        == JsonValueKind.Number,
+                    "response_format" => value.ValueKind == JsonValueKind.String
+                        && value.GetStringValue() == "b64_json",
+                    _ => true,
+                };
+            if (!valid)
+            {
+                throw Invalid(options);
+            }
+        }
+    }
+
+    private static InvalidArgumentException Invalid(JsonElement options) =>
+        new("providerOptions", options.GetRawText(), "invalid deepinfra provider options");
 
     /// <summary>Returns the options under <c>deepinfra</c>. Options that are not set are omitted.</summary>
     public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()

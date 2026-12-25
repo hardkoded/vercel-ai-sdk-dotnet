@@ -53,46 +53,6 @@ internal static class XaiFilesApi
             : throw Expected("deleted", "boolean");
     }
 
-    /// <summary>
-    /// Parses and validates a response body. A body that fails throws the <c>Invalid JSON response</c> error of
-    /// <c>createJsonResponseHandler</c>.
-    /// </summary>
-    public static T Parse<T>(
-        string body,
-        int statusCode,
-        string url,
-        IReadOnlyDictionary<string, string> responseHeaders,
-        Func<JsonElement, T> schema,
-        object? requestBodyValues = null
-    )
-    {
-        var parsed = JsonParsing.SafeParse(body);
-        Exception cause;
-        if (parsed.Success && parsed.RawValue is { } value)
-        {
-            try
-            {
-                return schema(value);
-            }
-            catch (InvalidDataException error)
-            {
-                cause = new TypeValidationException(value, error, null);
-            }
-        }
-        else
-        {
-            cause = parsed.Error
-                ?? new JsonParseException(body, new JsonException("Invalid JSON response"));
-        }
-
-        throw new ApiException("Invalid JSON response", statusCode, body, cause)
-        {
-            Url = url,
-            RequestBodyValues = requestBodyValues,
-            ResponseHeaders = responseHeaders,
-        };
-    }
-
     private static string RequiredString(JsonElement value, string name) =>
         value.ValueKind == JsonValueKind.Object
         && value.TryGetProperty(name, out var property)
