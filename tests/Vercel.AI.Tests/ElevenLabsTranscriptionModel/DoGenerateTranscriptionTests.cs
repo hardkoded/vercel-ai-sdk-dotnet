@@ -6,7 +6,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.ElevenLabs;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.MoreProviders;
+using Vercel.AI.Util;
+using S = Vercel.AI.Tests.ElevenLabsTranscriptionModel.ElevenLabsTranscriptionTestSupport;
 
 namespace Vercel.AI.Tests.ElevenLabsTranscriptionModel;
 
@@ -15,6 +18,189 @@ public sealed class DoGenerateTranscriptionTests
 {
     private const string Prefix =
         "packages/elevenlabs/src/elevenlabs-transcription-model.test.ts::doGenerate > transcription::";
+
+    [Fact]
+    [UpstreamTest(Prefix + "should pass the model", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_pass_the_model()
+    {
+        var handler = S.FixtureHandler();
+        await S.Model(handler).TranscribeAsync(S.ModelAudio(), null, CancellationToken.None);
+        Assert.Contains(("model_id", "scribe_v1"), S.Fields(handler.Calls[0].Text));
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should pass headers", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_pass_headers()
+    {
+        var handler = S.FixtureHandler();
+        var options = new ElevenLabsOptions { ApiKey = "test-api-key" };
+        options.Headers["Custom-Provider-Header"] = "provider-header-value";
+        var model = (ElevenLabsProvider.ElevenLabsTranscriptionModel)
+            ElevenLabsProvider.Create(options, handler).TranscriptionModel("scribe_v1");
+        var request = new ElevenLabsTranscriptionRequest
+        {
+            Headers = new Dictionary<string, string>
+            {
+                ["Custom-Request-Header"] = "request-header-value",
+            },
+        };
+        await model.TranscribeAsync(S.ModelAudio(), request, CancellationToken.None);
+        var call = handler.Calls[0];
+        Assert.Equal("test-api-key", call.Header("xi-api-key"));
+        Assert.StartsWith(
+            "multipart/form-data; boundary=",
+            call.Header("Content-Type"),
+            StringComparison.Ordinal
+        );
+        Assert.Equal("provider-header-value", call.Header("Custom-Provider-Header"));
+        Assert.Equal("request-header-value", call.Header("Custom-Request-Header"));
+        Assert.Contains(
+            "ai-sdk/elevenlabs/" + AiSdkVersion.Version,
+            call.Header("User-Agent"),
+            StringComparison.Ordinal
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should extract the transcription text",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_extract_the_transcription_text()
+    {
+        var result = await S.Model(S.FixtureHandler())
+            .TranscribeAsync(S.ModelAudio(), null, CancellationToken.None);
+        Assert.Equal("Hello from the Vercel AI SDK.", result.Text);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should pass provider options correctly",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_provider_options_correctly()
+    {
+        var handler = S.FixtureHandler();
+        var request = new ElevenLabsTranscriptionRequest
+        {
+            ProviderOptions = S.ProviderOptions(
+                "{\"languageCode\":\"en\",\"fileFormat\":\"pcm_s16le_16\",\"tagAudioEvents\":false,\"numSpeakers\":2,\"timestampsGranularity\":\"character\",\"diarize\":true}"
+            ),
+        };
+        await S.Model(handler).TranscribeAsync(S.ModelAudio(), request, CancellationToken.None);
+        var fields = S.Fields(handler.Calls[0].Text);
+        Assert.Contains(fields, field => field.Name == "file");
+        var rest = fields
+            .Where(field => field.Name != "file")
+            .Distinct()
+            .OrderBy(field => field.Name, StringComparer.Ordinal)
+            .ToArray();
+        Assert.Equal(
+            new[]
+            {
+                ("diarize", "true"),
+                ("file_format", "pcm_s16le_16"),
+                ("language_code", "en"),
+                ("model_id", "scribe_v1"),
+                ("num_speakers", "2"),
+                ("tag_audio_events", "false"),
+                ("timestamps_granularity", "character"),
+            },
+            rest
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should send source_url instead of a file when sourceUrl is set",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8b2fa5ba00078d0f11c40de92d561e734db8d22c"
+    )]
+    public async Task Should_send_source_url_instead_of_a_file_when_sourceUrl_is_set()
+    {
+        var handler = S.FixtureHandler();
+        var request = new ElevenLabsTranscriptionRequest
+        {
+            ProviderOptions = S.ProviderOptions(
+                "{\"sourceUrl\":\"https://example.com/audio.mp3\"}"
+            ),
+        };
+        var result = await S.Model(handler)
+            .TranscribeAsync(
+                new AudioInput(Array.Empty<byte>(), "audio/mpeg", null),
+                request,
+                CancellationToken.None
+            );
+
+        Assert.Equal(
+            new[]
+            {
+                ("diarize", "true"),
+                ("file_format", "other"),
+                ("model_id", "scribe_v1"),
+                ("source_url", "https://example.com/audio.mp3"),
+                ("tag_audio_events", "true"),
+                ("timestamps_granularity", "word"),
+            },
+            S.Fields(handler.Calls[0].Text)
+                .Distinct()
+                .OrderBy(field => field.Name, StringComparer.Ordinal)
+                .ToArray()
+        );
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should warn that audio is ignored when sourceUrl is set",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8b2fa5ba00078d0f11c40de92d561e734db8d22c"
+    )]
+    public async Task Should_warn_that_audio_is_ignored_when_sourceUrl_is_set()
+    {
+        var handler = S.FixtureHandler();
+        var request = new ElevenLabsTranscriptionRequest
+        {
+            ProviderOptions = S.ProviderOptions(
+                "{\"sourceUrl\":\"https://example.com/audio.mp3\"}"
+            ),
+        };
+        var result = await S.Model(handler)
+            .TranscribeAsync(S.ModelAudio(), request, CancellationToken.None);
+
+        var fields = S.Fields(handler.Calls[0].Text);
+        Assert.DoesNotContain(fields, field => field.Name == "file");
+        Assert.Contains(fields, field => field is ("source_url", "https://example.com/audio.mp3"));
+        var warning = Assert.IsType<OtherWarning>(Assert.Single(result.Warnings));
+        Assert.Equal(
+            "ElevenLabs transcribes providerOptions.elevenlabs.sourceUrl; the audio input was ignored.",
+            warning.Message
+        );
+    }
+
+    [Theory]
+    [InlineData(null, "true")]
+    [InlineData("{}", "true")]
+    [InlineData("{\"languageCode\":\"en\"}", "true")]
+    [InlineData("{\"diarize\":false}", "false")]
+    [UpstreamTest(Prefix + "should send diarize once %s", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_send_diarize_once(string? elevenlabsOptions, string expected)
+    {
+        var handler = S.FixtureHandler();
+        var request = elevenlabsOptions is null
+            ? null
+            : new ElevenLabsTranscriptionRequest
+            {
+                ProviderOptions = S.ProviderOptions(elevenlabsOptions),
+            };
+        await S.Model(handler).TranscribeAsync(S.ModelAudio(), request, CancellationToken.None);
+
+        var diarize = S.Fields(handler.Calls[0].Text)
+            .Where(field => field.Name == "diarize")
+            .Select(field => field.Value)
+            .ToArray();
+        Assert.Equal(new[] { expected }, diarize);
+    }
 
     [Fact]
     [UpstreamTest(
@@ -68,7 +254,7 @@ public sealed class DoGenerateTranscriptionTests
     )]
     public async Task Should_return_the_language_probability_transcription_id_and_word_log_probabilities()
     {
-        var result = await Generate("scribe_v1", FixtureHandler());
+        var result = await Generate("scribe_v1", S.FixtureHandler());
 
         var metadata = result.ProviderMetadata!.Value.GetProperty("elevenlabs");
         Assert.Equal(0.8905608654022217, metadata.GetProperty("languageProbability").GetDouble());
@@ -87,7 +273,7 @@ public sealed class DoGenerateTranscriptionTests
     )]
     public async Task Should_report_the_character_cost_header_as_usage()
     {
-        var result = await Generate("scribe_v1", FixtureHandler(characterCost: "7"));
+        var result = await Generate("scribe_v1", S.FixtureHandler(("character-cost", "7")));
 
         Assert.Equal("""{"credits":7}""", result.Usage!.Value.GetRawText());
     }
@@ -100,7 +286,7 @@ public sealed class DoGenerateTranscriptionTests
     )]
     public async Task Should_not_report_usage_for_a_non_numeric_character_cost_header()
     {
-        var result = await Generate("scribe_v1", FixtureHandler(characterCost: "n/a"));
+        var result = await Generate("scribe_v1", S.FixtureHandler(("character-cost", "n/a")));
 
         Assert.Null(result.Usage);
     }
@@ -113,7 +299,7 @@ public sealed class DoGenerateTranscriptionTests
     )]
     public async Task Should_not_report_usage_without_the_character_cost_header()
     {
-        var result = await Generate("scribe_v1", FixtureHandler());
+        var result = await Generate("scribe_v1", S.FixtureHandler());
 
         Assert.Null(result.Usage);
     }
@@ -126,7 +312,7 @@ public sealed class DoGenerateTranscriptionTests
     )]
     public async Task Should_pass_the_number_format_and_secondary_language_codes()
     {
-        var handler = FixtureHandler();
+        var handler = S.FixtureHandler();
 
         await Generate(
             "scribe_v3",
@@ -153,7 +339,7 @@ public sealed class DoGenerateTranscriptionTests
         bool omitted
     )
     {
-        var handler = FixtureHandler();
+        var handler = S.FixtureHandler();
 
         var result = await Generate(
             modelId,
@@ -207,7 +393,7 @@ public sealed class DoGenerateTranscriptionTests
     )]
     public async Task Should_not_send_the_number_format_or_secondary_language_codes_by_default()
     {
-        var handler = FixtureHandler();
+        var handler = S.FixtureHandler();
 
         await Generate("scribe_v1", handler);
 
@@ -215,21 +401,6 @@ public sealed class DoGenerateTranscriptionTests
         Assert.DoesNotContain("numbers_format", body);
         Assert.DoesNotContain("secondary_language_codes", body);
     }
-
-    // The parts of `elevenlabs-transcription.json` these tests read.
-    private static ParityHandler FixtureHandler(string? characterCost = null) =>
-        new(_ =>
-        {
-            var response = ParityHandler.Json(
-                """{"language_code":"eng","language_probability":0.8905608654022217,"text":"Hello from the Vercel AI SDK.","words":[{"text":"Hello","start":0.199,"end":0.479,"type":"word","speaker_id":"speaker_0","logprob":0}],"transcription_id":"dRgXxwt3SzzliHA3nDAQ"}"""
-            );
-            if (characterCost is not null)
-            {
-                response.Headers.Add("character-cost", characterCost);
-            }
-
-            return response;
-        });
 
     private static Task<TranscriptionModelResult> Generate(
         string modelId,
@@ -259,13 +430,5 @@ public sealed class DoGenerateTranscriptionTests
 
     /// <summary>The values of a multipart field, like <c>formData.getAll(name)</c>.</summary>
     private static string[] Field(string body, string name) =>
-        System
-            .Text.RegularExpressions.Regex.Matches(
-                body,
-                "name=\"?" + name + "\"?\r\n\r\n([^\r\n]*)",
-                System.Text.RegularExpressions.RegexOptions.None,
-                TimeSpan.FromSeconds(1)
-            )
-            .Select(match => match.Groups[1].Value)
-            .ToArray();
+        S.Fields(body).Where(field => field.Name == name).Select(field => field.Value).ToArray();
 }
