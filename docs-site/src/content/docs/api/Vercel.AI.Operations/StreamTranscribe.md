@@ -43,7 +43,7 @@ public static StreamTranscribeResult Start(StreamTranscribeRequest request, Canc
 ```
 
 
-Logs a deprecation warning and starts a transcription stream, as `CancellationToken)` does.
+Logs a deprecation warning, then starts a transcription stream the way [StreamTranscription](/api/Vercel.AI.Operations/StreamTranscription/) does.
 
 **Parameters**
 

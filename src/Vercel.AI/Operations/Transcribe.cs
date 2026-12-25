@@ -1663,7 +1663,7 @@ public static class StreamTranscription
 [Obsolete("Use StreamTranscription instead.")]
 public static class StreamTranscribe
 {
-    /// <summary>Logs a deprecation warning and starts a transcription stream, as <see cref="StreamTranscription.Start"/> does.</summary>
+    /// <summary>Logs a deprecation warning, then starts a transcription stream the way <see cref="StreamTranscription"/> does.</summary>
     public static StreamTranscribeResult Start(
         StreamTranscribeRequest request,
         CancellationToken cancellationToken = default
