@@ -211,6 +211,11 @@ public sealed class JsonParseTests
     public void Secure_parse_reads_an_object()
     {
         JsonAssert.Equal(SecureJson.Parse("{\"a\": 5, \"b\": 6}"), "{\"a\":5,\"b\":6}");
+
+        // JSON.parse keeps only the last value of a repeated name, so JsonNode must see one member.
+        var repeated = SecureJson.Parse("{\"a\": [{\"b\": 1, \"b\": 2}], \"c\": 3, \"c\": 4}");
+        Assert.Equal("{\"a\":[{\"b\":2}],\"c\":4}", repeated.GetRawText());
+        Assert.Equal(4, JsonNode.Parse(repeated.GetRawText())!["c"]!.GetValue<int>());
     }
 
     [Fact]

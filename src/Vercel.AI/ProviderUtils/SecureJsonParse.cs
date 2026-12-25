@@ -25,9 +25,14 @@ public static class SecureJson
         Regex.InfiniteMatchTimeout
     );
 
+    private static readonly JsonDocumentOptions UniqueNames = new JsonDocumentOptions
+    {
+        AllowDuplicateProperties = false,
+    };
+
     /// <summary>
-    /// Parses <paramref name="text"/> and returns a detached element. When the text may hold a forbidden key, a member
-    /// that a later member with the same name overrides is removed first, as <c>JSON.parse</c> drops it.
+    /// Parses <paramref name="text"/> and returns a detached element. A member that a later member with the same name
+    /// overrides is removed, as <c>JSON.parse</c> drops it.
     /// </summary>
     public static JsonElement Parse(string text)
     {
@@ -39,27 +44,53 @@ public static class SecureJson
         // JSON.parse accepts a raw lone surrogate, but JsonDocument cannot read a text that holds one.
         text = JsonStrings.EscapeLoneSurrogates(text);
 
+        var suspect = SuspectProto.IsMatch(text) || SuspectConstructor.IsMatch(text);
+        using (var unique = ParseUniqueNames(text))
+        {
+            if (unique is not null)
+            {
+                return Checked(unique.RootElement, suspect);
+            }
+        }
+
+        // The text is not JSON, repeats a name, or has a name that System.Text.Json cannot decode.
         using (var document = JsonDocument.Parse(text))
         {
-            if (!SuspectProto.IsMatch(text) && !SuspectConstructor.IsMatch(text))
-            {
-                return document.RootElement.Clone();
-            }
-
             if (!HasOverriddenMembers(document.RootElement))
             {
-                RejectForbidden(document.RootElement);
-                return document.RootElement.Clone();
+                return Checked(document.RootElement, suspect);
             }
 
             var builder = new StringBuilder(text.Length);
             AppendWithoutOverriddenMembers(builder, document.RootElement);
             using (var filtered = JsonDocument.Parse(builder.ToString()))
             {
-                RejectForbidden(filtered.RootElement);
-                return filtered.RootElement.Clone();
+                return Checked(filtered.RootElement, suspect);
             }
         }
+    }
+
+    // System.Text.Json finds a repeated name while it parses, which costs much less than a walk of every response.
+    private static JsonDocument? ParseUniqueNames(string text)
+    {
+        try
+        {
+            return JsonDocument.Parse(text, UniqueNames);
+        }
+        catch (Exception error) when (error is JsonException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    private static JsonElement Checked(JsonElement root, bool suspect)
+    {
+        if (suspect)
+        {
+            RejectForbidden(root);
+        }
+
+        return root.Clone();
     }
 
     /// <summary>
