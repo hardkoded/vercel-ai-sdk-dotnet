@@ -1398,11 +1398,16 @@ public abstract class AbstractChat
     {
         _deferredApprovalSend = null;
 
-        var consumesPendingApproval = messageId != null && messageId == _pendingApprovalMessageId;
-        if (consumesPendingApproval)
-        {
-            _pendingApprovalMessageId = null;
-        }
+        // checked and cleared in one step, so a newer pending approval is never cleared. the exchange compares
+        // references, so it takes the instance that was checked:
+        var pending = _pendingApprovalMessageId;
+        var consumesPendingApproval =
+            messageId != null
+            && messageId == pending
+            && ReferenceEquals(
+                Interlocked.CompareExchange(ref _pendingApprovalMessageId, null, pending),
+                pending
+            );
 
         var isStarted = await MakeRequestAsync(
                 new MakeRequestOptions("submit-message", messageId, options, stopGeneration),
