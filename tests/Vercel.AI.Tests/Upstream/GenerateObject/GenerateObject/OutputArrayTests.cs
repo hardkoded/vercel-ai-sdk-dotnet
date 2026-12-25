@@ -22,10 +22,8 @@ public sealed class OutputArrayTests
     private const string ElementSchema =
         "{\"type\":\"object\",\"properties\":{\"content\":{\"type\":\"string\"}},\"required\":[\"content\"],\"additionalProperties\":false}";
 
-    private sealed class ContentResult
-    {
-        public string Content { get; set; } = string.Empty;
-    }
+    // A record makes the content required, as z.object does upstream.
+    private sealed record ContentResult(string Content);
 
     [Fact]
     [UpstreamTest(
@@ -47,13 +45,8 @@ public sealed class OutputArrayTests
                 new GenerateObjectOptions<List<ContentResult>>
                 {
                     Model = model,
-                    Schema = ElementSchema,
                     Output = StreamObjectOutput.Array,
                     Prompt = "prompt",
-                    SerializerOptions = new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true,
-                    },
                 }
             );
 

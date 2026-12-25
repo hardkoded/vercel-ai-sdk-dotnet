@@ -26,10 +26,8 @@ public sealed class ResultObjectTests
             )
         );
 
-    private sealed class ContentResult
-    {
-        public string Content { get; set; } = string.Empty;
-    }
+    // A record makes the content required, as z.object does upstream.
+    private sealed record ContentResult(string Content);
 
     [Fact]
     [UpstreamTest(
@@ -115,16 +113,7 @@ public sealed class ResultObjectTests
             };
             var result = await Client()
                 .GenerateObjectAsync(
-                    new GenerateObjectOptions<ContentResult>
-                    {
-                        Model = model,
-                        Schema = Schema,
-                        Prompt = "prompt",
-                        SerializerOptions = new JsonSerializerOptions
-                        {
-                            PropertyNameCaseInsensitive = true,
-                        },
-                    }
+                    new GenerateObjectOptions<ContentResult> { Model = model, Prompt = "prompt" }
                 );
 
             Assert.Equal("Hello, world!", result.Object.Content);
@@ -178,14 +167,9 @@ public sealed class ResultObjectTests
                 new GenerateObjectOptions<ContentResult>
                 {
                     Model = model,
-                    Schema = Schema,
                     SchemaName = "test-name",
                     SchemaDescription = "test description",
                     Prompt = "prompt",
-                    SerializerOptions = new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true,
-                    },
                 }
             );
 
