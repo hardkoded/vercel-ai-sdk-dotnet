@@ -160,7 +160,7 @@ public sealed class GroqTranscriptionModel
                 );
             }
 
-            form.Add(new StringContent(value.GetString()!), field);
+            form.Add(new StringContent(value.GetStringValue()!), field);
         }
     }
 
@@ -221,7 +221,7 @@ public sealed class GroqTranscriptionModel
                 && format.ValueKind == JsonValueKind.String
             )
             {
-                responseFormat = format.GetString();
+                responseFormat = format.GetStringValue();
             }
 
             if (
@@ -269,7 +269,7 @@ public sealed class GroqTranscriptionModel
                     form.Add(
                         new StringContent(
                             item.ValueKind == JsonValueKind.String
-                                ? item.GetString()!
+                                ? item.GetStringValue()!
                                 : item.GetRawText()
                         ),
                         "timestamp_granularities[]"
@@ -353,7 +353,7 @@ public sealed class GroqTranscriptionModel
                 );
             }
 
-            text = textElement.GetString()!;
+            text = textElement.GetStringValue()!;
             try
             {
                 if (
@@ -365,7 +365,7 @@ public sealed class GroqTranscriptionModel
                     {
                         segments.Add(
                             new TranscriptSegment(
-                                segment.GetProperty("text").GetString() ?? string.Empty,
+                                segment.GetProperty("text").GetStringValue() ?? string.Empty,
                                 segment.GetProperty("start").GetDouble(),
                                 segment.GetProperty("end").GetDouble()
                             )
@@ -381,7 +381,7 @@ public sealed class GroqTranscriptionModel
                     {
                         segments.Add(
                             new TranscriptSegment(
-                                word.GetProperty("word").GetString() ?? string.Empty,
+                                word.GetProperty("word").GetStringValue() ?? string.Empty,
                                 word.GetProperty("start").GetDouble(),
                                 word.GetProperty("end").GetDouble()
                             )
@@ -404,7 +404,7 @@ public sealed class GroqTranscriptionModel
             language =
                 root.TryGetProperty("language", out var languageElement)
                 && languageElement.ValueKind == JsonValueKind.String
-                    ? languageElement.GetString()
+                    ? languageElement.GetStringValue()
                     : null;
             duration =
                 root.TryGetProperty("duration", out var durationElement)

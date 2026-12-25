@@ -32,7 +32,7 @@ internal static class FalError
                 && code.ValueKind == JsonValueKind.Number
             )
             {
-                return message.GetString()!;
+                return message.GetStringValue()!;
             }
         }
         catch (JsonException)

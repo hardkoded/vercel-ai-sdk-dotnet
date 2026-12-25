@@ -201,7 +201,7 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
             string.IsNullOrWhiteSpace(submitted.Body) ? "{}" : submitted.Body
         );
         var requestId = submit.RootElement.TryGetProperty("request_id", out var idElement)
-            ? idElement.GetString()
+            ? idElement.GetStringValue()
             : null;
         var pollBody = new JsonObject { ["id"] = requestId ?? string.Empty };
         var started = DateTime.UtcNow;
@@ -223,7 +223,7 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
                 string.IsNullOrWhiteSpace(poll.Body) ? "{}" : poll.Body
             );
             var status = document.RootElement.TryGetProperty("status", out var statusElement)
-                ? statusElement.GetString()
+                ? statusElement.GetStringValue()
                 : null;
             if (status == "Ready")
             {
@@ -232,7 +232,7 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
                     && result.ValueKind == JsonValueKind.Object
                     && result.TryGetProperty("sample", out var sampleElement)
                     && sampleElement.ValueKind == JsonValueKind.String
-                        ? sampleElement.GetString()
+                        ? sampleElement.GetStringValue()
                         : null;
                 if (string.IsNullOrEmpty(sample))
                 {
@@ -293,7 +293,7 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
                 "num_inference_steps" or "steps" => value.ValueKind == JsonValueKind.Number
                     && value.TryGetInt64(out _),
                 "output_format" => value.ValueKind == JsonValueKind.String
-                    && (value.GetString() == "jpeg" || value.GetString() == "png"),
+                    && (value.GetStringValue() == "jpeg" || value.GetStringValue() == "png"),
                 "webhook_url" or "webhook_secret" => value.ValueKind == JsonValueKind.String,
                 "prompt_upsampling" => value.ValueKind == JsonValueKind.True
                     || value.ValueKind == JsonValueKind.False,

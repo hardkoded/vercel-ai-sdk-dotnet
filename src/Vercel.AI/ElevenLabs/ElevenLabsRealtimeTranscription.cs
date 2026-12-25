@@ -230,7 +230,7 @@ internal static class ElevenLabsRealtimeTranscription
             options is { ValueKind: JsonValueKind.Object } element
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -256,7 +256,7 @@ internal static class ElevenLabsRealtimeTranscription
             {
                 if (item.ValueKind == JsonValueKind.String)
                 {
-                    yield return item.GetString()!;
+                    yield return item.GetStringValue()!;
                 }
             }
         }
@@ -622,7 +622,7 @@ internal static class ElevenLabsRealtimeTranscription
                     var transcript = new JsonObject();
                     if (segmentIndex is { } index)
                     {
-                        transcript["segment_index"] = JsonNode.Parse(index.GetRawText());
+                        transcript["segment_index"] = index.ToNode();
                     }
 
                     transcript["text"] = text;
@@ -992,12 +992,12 @@ internal static class ElevenLabsRealtimeTranscription
             var elevenlabs = new JsonObject();
             if (ReadValue(raw, "words") is { } words)
             {
-                elevenlabs["words"] = JsonNode.Parse(words.GetRawText());
+                elevenlabs["words"] = words.ToNode();
             }
 
             if (ReadValue(raw, "turn_probability") is { } turnProbability)
             {
-                elevenlabs["turnProbability"] = JsonNode.Parse(turnProbability.GetRawText());
+                elevenlabs["turnProbability"] = turnProbability.ToNode();
             }
 
             lock (_gate)
@@ -1026,9 +1026,7 @@ internal static class ElevenLabsRealtimeTranscription
 
         private static JsonElement? SegmentIndexMetadata(JsonElement raw) =>
             ReadValue(raw, "segment_index") is { } segmentIndex
-                ? ElevenLabsMetadata(
-                    new JsonObject { ["segmentIndex"] = JsonNode.Parse(segmentIndex.GetRawText()) }
-                )
+                ? ElevenLabsMetadata(new JsonObject { ["segmentIndex"] = segmentIndex.ToNode() })
                 : null;
 
         private void OnDiarized(JsonElement raw)
@@ -1040,7 +1038,7 @@ internal static class ElevenLabsRealtimeTranscription
             {
                 foreach (var item in items.EnumerateArray())
                 {
-                    var word = JsonNode.Parse(item.GetRawText());
+                    var word = item.ToNode();
                     (word as JsonObject)?.Remove("characters");
                     words.Add(word);
                 }
@@ -1062,7 +1060,7 @@ internal static class ElevenLabsRealtimeTranscription
         private void OnSpeakersMerged(JsonElement raw)
         {
             var from = raw.TryGetProperty("from_speaker_id", out var fromValue)
-                ? JsonNode.Parse(fromValue.GetRawText())
+                ? fromValue.ToNode()
                 : null;
             var hasTo = raw.TryGetProperty("to_speaker_id", out var toValue);
             lock (_gate)
@@ -1081,7 +1079,7 @@ internal static class ElevenLabsRealtimeTranscription
 
                     if (hasTo)
                     {
-                        item["speaker_id"] = JsonNode.Parse(toValue.GetRawText());
+                        item["speaker_id"] = toValue.ToNode();
                     }
                     else
                     {
@@ -1107,7 +1105,7 @@ internal static class ElevenLabsRealtimeTranscription
                 {
                     case "committed_transcript_entities":
                         entry["entities"] = ReadValue(raw, "entities") is { } entities
-                            ? JsonNode.Parse(entities.GetRawText())
+                            ? entities.ToNode()
                             : new JsonArray();
                         _committedTranscriptEntities.Add((JsonNode)entry);
                         ReceivedFollowUpEvent(_entityTextCounts, followUpText);
@@ -1325,7 +1323,7 @@ internal static class ElevenLabsRealtimeTranscription
             return
                 element.TryGetProperty(name, out var value)
                 && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : null;
         }
 

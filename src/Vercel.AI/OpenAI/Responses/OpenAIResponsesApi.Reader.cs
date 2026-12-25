@@ -520,7 +520,7 @@ internal static partial class OpenAIResponsesApi
     private static object ReadAttribute(JsonElement value) =>
         value.ValueKind switch
         {
-            JsonValueKind.String => value.GetStringValue(),
+            JsonValueKind.String => value.GetStringValue()!,
             JsonValueKind.Number => value.GetDouble(),
             JsonValueKind.True => true,
             _ => false,
@@ -541,7 +541,7 @@ internal static partial class OpenAIResponsesApi
                     ? env.EnumerateObject()
                         .ToDictionary(
                             property => property.Name,
-                            property => property.Value.GetStringValue()
+                            property => property.Value.GetStringValue()!
                         )
                     : null
             )
@@ -678,7 +678,7 @@ internal static partial class OpenAIResponsesApi
     private static ErrorValue? ReadErrorValue(JsonElement? error) =>
         error switch
         {
-            { ValueKind: JsonValueKind.String } text => new ErrorText(text.GetString()!),
+            { ValueKind: JsonValueKind.String } text => new ErrorText(text.GetStringValue()!),
             { ValueKind: JsonValueKind.Object } value => new ErrorObject(
                 value.Str("type"),
                 value.Opt("code") is { } code
@@ -773,7 +773,7 @@ internal static partial class OpenAIResponsesApi
         {
             output =
                 value.ValueKind == JsonValueKind.String
-                    ? new VideoMetadataOutputValue(value.GetString(), null)
+                    ? new VideoMetadataOutputValue(value.GetStringValue(), null)
                     : new VideoMetadataOutputValue(
                         null,
                         new VideoMetadataValue(
@@ -804,7 +804,7 @@ internal static partial class OpenAIResponsesApi
             item.Num("start_seconds"),
             item.Num("end_seconds"),
             item.Opt("modalities") is { ValueKind: JsonValueKind.Array } modalities
-                ? [.. modalities.EnumerateArray().Select(modality => modality.GetString()!)]
+                ? [.. modalities.EnumerateArray().Select(modality => modality.GetStringValue()!)]
                 : null,
             frames is { } f
                 ? new VideoReadFrames(
@@ -833,7 +833,7 @@ internal static partial class OpenAIResponsesApi
         {
             if (value.ValueKind == JsonValueKind.String)
             {
-                output = new VideoReadOutputValue(value.GetString(), null, null);
+                output = new VideoReadOutputValue(value.GetStringValue(), null, null);
             }
             else
             {
@@ -943,7 +943,7 @@ internal static partial class OpenAIResponsesApi
     }
 
     private static IReadOnlyList<string> ReadStrings(JsonElement array) =>
-        [.. array.EnumerateArray().Select(JsonStrings.GetStringValue)];
+        [.. array.EnumerateArray().Select(item => item.GetStringValue()!)];
 
     private static IReadOnlyList<string>? ReadOptionalStrings(JsonElement? array) =>
         array is { ValueKind: JsonValueKind.Array } list ? ReadStrings(list) : null;
@@ -971,7 +971,7 @@ internal static partial class OpenAIResponsesApi
             : null;
 
     private static string Req(this JsonElement element, string name) =>
-        element.Prop(name).GetStringValue();
+        element.Prop(name).GetStringValue()!;
 
     private static double? Num(this JsonElement element, string name) =>
         element.Opt(name) is { ValueKind: JsonValueKind.Number } value ? value.GetDouble() : null;

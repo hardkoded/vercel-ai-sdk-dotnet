@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -153,10 +154,10 @@ internal static class HasCircularSchemaReferenceChecker
             {
                 if (
                     value.ValueKind == JsonValueKind.String
-                    && value.GetString()!.StartsWith("#", StringComparison.Ordinal)
+                    && value.GetStringValue()!.StartsWith("#", StringComparison.Ordinal)
                 )
                 {
-                    refs.Add(value.GetString()!);
+                    refs.Add(value.GetStringValue()!);
                 }
             }
             else if (SchemaMapKeywords.Contains(key) && value.ValueKind == JsonValueKind.Object)

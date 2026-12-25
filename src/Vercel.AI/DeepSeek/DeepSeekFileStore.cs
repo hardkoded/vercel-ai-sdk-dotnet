@@ -150,7 +150,7 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
         AddCount(metadata, root, "expires_at", "expiresAt", response.Body);
         var returnedName = metadata["filename"]?.GetValue<string>();
         return new UploadFileModelResult(
-            new ProviderFileReference(id.GetString()!, "deepseek"),
+            new ProviderFileReference(id.GetStringValue()!, "deepseek"),
             mediaType,
             string.IsNullOrEmpty(returnedName)
                 ? (string.IsNullOrEmpty(fileName) ? null : fileName)
@@ -221,7 +221,7 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
             return;
         }
 
-        if (value.ValueKind != JsonValueKind.String || value.GetString() != expected)
+        if (value.ValueKind != JsonValueKind.String || value.GetStringValue() != expected)
         {
             throw InvalidResponse(field, body, root);
         }
@@ -244,7 +244,7 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
             throw InvalidResponse("filename", body, root);
         }
 
-        metadata["filename"] = value.GetString();
+        metadata["filename"] = value.GetStringValue();
     }
 
     private static void AddCount(

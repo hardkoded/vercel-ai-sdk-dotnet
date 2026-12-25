@@ -15,7 +15,7 @@ internal static class InworldFailedResponseHandler
         ResponseHandlers.CreateJsonErrorResponseHandler(InworldProvider.ErrorSchema, data =>
             data.TryGetProperty("message", out var message)
             && message.ValueKind == JsonValueKind.String
-                ? message.GetString()!
+                ? message.GetStringValue()!
                 : "Unknown Inworld error"
         );
 }

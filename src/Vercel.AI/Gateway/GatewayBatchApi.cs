@@ -70,7 +70,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
                     ["id"] = request.Id,
                     ["type"] = request.Type,
                     ["modelId"] = request.ModelId,
-                    ["options"] = JsonNode.Parse(request.Options.GetRawText()),
+                    ["options"] = request.Options.ToNode(),
                 }
             );
         }
@@ -459,7 +459,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
         && gateway.ValueKind == JsonValueKind.Object
         && gateway.TryGetProperty("idempotencyKey", out var key)
         && key.ValueKind == JsonValueKind.String
-        && key.GetString() is { Length: > 0 } text
+        && key.GetStringValue() is { Length: > 0 } text
             ? text
             : null;
 
@@ -470,7 +470,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
             return null;
         }
 
-        var node = JsonNode.Parse(options.GetRawText())!.AsObject();
+        var node = options.ToNode()!.AsObject();
         if (node["gateway"] is JsonObject gateway && gateway.ContainsKey("idempotencyKey"))
         {
             gateway.Remove("idempotencyKey");

@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.KlingAI;
 
@@ -261,7 +262,7 @@ public sealed class KlingAIImageModelOptions : SharedProviderOptions
         {
             if (
                 !(
-                    series.ValueKind == JsonValueKind.String && series.GetString() == "auto"
+                    series.ValueKind == JsonValueKind.String && series.GetStringValue() == "auto"
                     || series.ValueKind == JsonValueKind.Number
                         && series.TryGetInt32(out var amount)
                         && amount is >= 2 and <= 10
@@ -311,7 +312,7 @@ public sealed class KlingAIImageModelOptions : SharedProviderOptions
             {
                 fileIds.Add(
                     item.ValueKind == JsonValueKind.String
-                        ? item.GetString()!
+                        ? item.GetStringValue()!
                         : throw Invalid("fileIds", "each item must be a string.")
                 );
             }
@@ -351,7 +352,7 @@ public sealed class KlingAIImageModelOptions : SharedProviderOptions
     private static string? StringValue(JsonElement element, string name) =>
         Get(element, name) is { } value
             ? value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : throw Invalid(name, "has the wrong type.")
             : null;
 
@@ -379,7 +380,7 @@ public sealed class KlingAIImageModelOptions : SharedProviderOptions
         item.ValueKind == JsonValueKind.Object
         && item.TryGetProperty(name, out var value)
         && value.ValueKind == JsonValueKind.String
-            ? value.GetString()!
+            ? value.GetStringValue()!
             : throw Invalid(option, name + " must be a string.");
 
     private static InvalidArgumentException Invalid(string name, string message) =>

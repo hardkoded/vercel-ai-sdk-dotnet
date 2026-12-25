@@ -189,7 +189,7 @@ public sealed class ProgressNotificationParams
         ProgressToken token;
         if (tokenElement.ValueKind == JsonValueKind.String)
         {
-            token = new ProgressToken(tokenElement.GetString()!);
+            token = new ProgressToken(tokenElement.GetStringValue()!);
         }
         else if (
             tokenElement.ValueKind == JsonValueKind.Number
@@ -222,7 +222,7 @@ public sealed class ProgressNotificationParams
                 return false;
             }
 
-            message = messageElement.GetString();
+            message = messageElement.GetStringValue();
         }
 
         JsonElement? meta = null;
@@ -856,7 +856,7 @@ public sealed partial class McpClient
             return null;
         }
 
-        var name = nameElement.GetString()!;
+        var name = nameElement.GetStringValue()!;
         if (
             !_toolHeaderBindings.TryGetValue(name, out var bindings)
             || bindings.Count == 0
@@ -1102,7 +1102,7 @@ public sealed partial class McpClient
         new()
         {
             ["jsonrpc"] = "2.0",
-            ["id"] = JsonNode.Parse(id.GetRawText()),
+            ["id"] = id.ToNode(),
             ["error"] = new JsonObject { ["code"] = code, ["message"] = message },
         };
 
@@ -1115,7 +1115,7 @@ public sealed partial class McpClient
         try
         {
             var id = request.GetProperty("id");
-            var method = request.GetProperty("method").GetString();
+            var method = request.GetProperty("method").GetStringValue();
             if (method == "ping")
             {
                 await transport
@@ -1124,7 +1124,7 @@ public sealed partial class McpClient
                             new JsonObject
                             {
                                 ["jsonrpc"] = "2.0",
-                                ["id"] = JsonNode.Parse(id.GetRawText()),
+                                ["id"] = id.ToNode(),
                                 ["result"] = new JsonObject(),
                             }
                         )
@@ -1184,7 +1184,7 @@ public sealed partial class McpClient
                             new JsonObject
                             {
                                 ["jsonrpc"] = "2.0",
-                                ["id"] = JsonNode.Parse(id.GetRawText()),
+                                ["id"] = id.ToNode(),
                                 ["result"] = result.ToJson(),
                             }
                         )
@@ -1247,7 +1247,7 @@ public sealed partial class McpClient
     private void OnNotificationMessage(JsonElement message)
     {
         var notification = new JsonRpcNotification(
-            message.GetProperty("method").GetString() ?? string.Empty,
+            message.GetProperty("method").GetStringValue() ?? string.Empty,
             message.TryGetProperty("params", out var parameters)
             && parameters.ValueKind == JsonValueKind.Object
                 ? new JsonRpcNotificationParams(
@@ -1503,7 +1503,7 @@ public sealed partial class McpClient
         var supported =
             result.TryGetProperty("supportedVersions", out var versions)
             && versions.ValueKind == JsonValueKind.Array
-                ? versions.EnumerateArray().Select(v => v.GetString()).ToList()
+                ? versions.EnumerateArray().Select(v => v.GetStringValue()).ToList()
                 : throw new MCPClientError("Server sent invalid server/discover result.");
         if (!supported.Contains(_protocolVersion))
         {
@@ -1567,7 +1567,7 @@ public sealed partial class McpClient
             throw new MCPClientError("Server sent invalid initialize result");
         }
 
-        var protocolVersion = version.GetString()!;
+        var protocolVersion = version.GetStringValue()!;
         if (!SupportedProtocolVersions.Contains(protocolVersion))
         {
             throw new MCPClientError(
@@ -1609,16 +1609,20 @@ public sealed partial class McpClient
         var title =
             element.TryGetProperty("title", out var titleElement)
             && titleElement.ValueKind == JsonValueKind.String
-                ? titleElement.GetString()
+                ? titleElement.GetStringValue()
                 : null;
-        configuration = new McpConfiguration(name.GetString()!, version.GetString()!, title);
+        configuration = new McpConfiguration(
+            name.GetStringValue()!,
+            version.GetStringValue()!,
+            title
+        );
         return true;
     }
 
     private static string? ReadInstructions(JsonElement result) =>
         result.TryGetProperty("instructions", out var instructions)
         && instructions.ValueKind == JsonValueKind.String
-            ? instructions.GetString()
+            ? instructions.GetStringValue()
             : null;
 
     private void SetTransportProtocolVersion(string version)
@@ -1799,7 +1803,7 @@ public sealed partial class McpClient
     /// <summary>Adds <c>_meta.progressToken</c> to the parameters. The token is the request id for a transport that takes ids from the client, and the client's own counter otherwise.</summary>
     private static JsonElement WithProgressToken(JsonElement parameters, ProgressToken token)
     {
-        var prepared = JsonNode.Parse(parameters.GetRawText()) as JsonObject ?? new JsonObject();
+        var prepared = parameters.ToNode() as JsonObject ?? new JsonObject();
         var meta = prepared["_meta"] as JsonObject ?? new JsonObject();
         meta["progressToken"] = token.ToJsonNode();
         prepared["_meta"] = meta;
@@ -1811,7 +1815,7 @@ public sealed partial class McpClient
         result.ValueKind == JsonValueKind.Object
         && result.TryGetProperty("resultType", out var resultType)
         && resultType.ValueKind == JsonValueKind.String
-        && resultType.GetString() == "input_required";
+        && resultType.GetStringValue() == "input_required";
 
     /// <summary>
     /// Validates an <c>input_required</c> result, asks the elicitation handler for each input request and builds the parameters of the
@@ -1865,7 +1869,7 @@ public sealed partial class McpClient
                 throw new MCPClientError(ProcessFailure);
             }
 
-            requestState = state.GetString();
+            requestState = state.GetStringValue();
         }
 
         if (inputRequests is null && requestState is null)
@@ -1887,7 +1891,7 @@ public sealed partial class McpClient
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var inputRequest = pair.Value;
-                var inputMethod = inputRequest.GetProperty("method").GetString();
+                var inputMethod = inputRequest.GetProperty("method").GetStringValue();
                 inputRequest.TryGetProperty("params", out var inputParams);
                 if (
                     inputMethod != "elicitation/create"
@@ -1895,7 +1899,10 @@ public sealed partial class McpClient
                         inputParams.ValueKind == JsonValueKind.Object
                         && inputParams.TryGetProperty("mode", out var mode)
                         && mode.ValueKind != JsonValueKind.Null
-                        && !(mode.ValueKind == JsonValueKind.String && mode.GetString() == "form")
+                        && !(
+                            mode.ValueKind == JsonValueKind.String
+                            && mode.GetStringValue() == "form"
+                        )
                     )
                 )
                 {
@@ -1919,7 +1926,7 @@ public sealed partial class McpClient
                     || elicitation!.RequestedSchema.ValueKind != JsonValueKind.Object
                     || !elicitation.RequestedSchema.TryGetProperty("type", out var schemaType)
                     || schemaType.ValueKind != JsonValueKind.String
-                    || schemaType.GetString() != "object"
+                    || schemaType.GetStringValue() != "object"
                 )
                 {
                     throw new MCPClientError(ProcessFailure);
@@ -1950,7 +1957,7 @@ public sealed partial class McpClient
         cancellationToken.ThrowIfCancellationRequested();
 
         // Rebuild from the original request so state and answers never leak from an earlier round into a later one.
-        var rebuilt = JsonNode.Parse(original.GetRawText()) as JsonObject ?? new JsonObject();
+        var rebuilt = original.ToNode() as JsonObject ?? new JsonObject();
         if (hasResponses)
         {
             rebuilt["inputResponses"] = responses;
@@ -2005,8 +2012,7 @@ public sealed partial class McpClient
         }
         else
         {
-            var prepared =
-                JsonNode.Parse(parameters.GetRawText()) as JsonObject ?? new JsonObject();
+            var prepared = parameters.ToNode() as JsonObject ?? new JsonObject();
             var meta = prepared["_meta"] as JsonObject ?? new JsonObject();
             meta["io.modelcontextprotocol/protocolVersion"] = _protocolVersion;
             meta["io.modelcontextprotocol/clientCapabilities"] = _options.Capabilities?.ToJson()
@@ -2166,9 +2172,7 @@ public sealed partial class McpClient
         var parameters = new JsonObject
         {
             ["name"] = name,
-            ["arguments"] = arguments is { } value
-                ? JsonNode.Parse(value.GetRawText())
-                : new JsonObject(),
+            ["arguments"] = arguments is { } value ? value.ToNode() : new JsonObject(),
         };
         using var document = JsonDocument.Parse(parameters.ToJsonString());
         var result = await CallToolWithRetryAsync(
@@ -2267,7 +2271,7 @@ public sealed partial class McpClient
             var values = new JsonObject();
             foreach (var pair in arguments)
             {
-                values[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                values[pair.Key] = pair.Value.ToNode();
             }
 
             parameters["arguments"] = values;
@@ -2371,7 +2375,7 @@ public sealed partial class McpClient
             && supported.EnumerateArray().All(v => v.ValueKind == JsonValueKind.String)
         )
         {
-            versions = supported.EnumerateArray().Select(v => v.GetString()!).ToList();
+            versions = supported.EnumerateArray().Select(v => v.GetStringValue()!).ToList();
             return true;
         }
 
@@ -2417,7 +2421,7 @@ public sealed partial class McpClient
                     part.ValueKind == JsonValueKind.Object
                     && part.TryGetProperty("type", out var type)
                     && type.ValueKind == JsonValueKind.String
-                    && type.GetString() == "text"
+                    && type.GetStringValue() == "text"
                 )
                 {
                     if (
@@ -2428,7 +2432,7 @@ public sealed partial class McpClient
                         break;
                     }
 
-                    var parsed = JsonParsing.SafeParse(text.GetString()!, outputSchema);
+                    var parsed = JsonParsing.SafeParse(text.GetStringValue()!, outputSchema);
                     if (!parsed.Success)
                     {
                         throw new MCPClientError(
@@ -2822,7 +2826,7 @@ public sealed class StdioMcpTransport
             ["jsonrpc"] = "2.0",
             ["id"] = id,
             ["method"] = method,
-            ["params"] = JsonNode.Parse(parameters.GetRawText()),
+            ["params"] = parameters.ToNode(),
         };
         var completion = new TaskCompletionSource<JsonElement>(
             TaskCreationOptions.RunContinuationsAsynchronously
@@ -2988,7 +2992,7 @@ public sealed class StdioMcpTransport
         {
             ["jsonrpc"] = "2.0",
             ["method"] = method,
-            ["params"] = JsonNode.Parse(parameters.GetRawText()),
+            ["params"] = parameters.ToNode(),
         };
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -3025,10 +3029,7 @@ public sealed class StdioMcpTransport
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            await WriteMessageAsync(
-                    JsonNode.Parse(message.GetRawText())!.AsObject(),
-                    cancellationToken
-                )
+            await WriteMessageAsync(message.ToNode()!.AsObject(), cancellationToken)
                 .ConfigureAwait(false);
         }
         finally
@@ -3083,7 +3084,7 @@ public sealed class StdioMcpTransport
         var error = root.GetProperty("error");
         var message =
             error.ValueKind == JsonValueKind.Object && error.TryGetProperty("message", out var text)
-                ? text.GetString()
+                ? text.GetStringValue()
                 : error.ToString();
         int? code =
             error.ValueKind == JsonValueKind.Object

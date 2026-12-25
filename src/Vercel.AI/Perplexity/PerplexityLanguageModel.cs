@@ -205,7 +205,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
 
         var body =
             providerOptions is { } provided && provided.ValueKind == JsonValueKind.Object
-                ? JsonNode.Parse(provided.GetRawText())!.AsObject()
+                ? provided.ToNode()!.AsObject()
                 : new JsonObject();
         JsonNode? providerReasoning = null;
         if (body["reasoning"] is { } reasoningNode)
@@ -284,7 +284,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
                     ["name"] = string.IsNullOrEmpty(options.JsonSchemaName)
                         ? "response"
                         : options.JsonSchemaName,
-                    ["schema"] = JsonNode.Parse(schema.GetRawText()),
+                    ["schema"] = schema.ToNode(),
                     ["strict"] = true,
                 },
             };
@@ -350,7 +350,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
                     ["parameters"] =
                         tool.InputSchema.ValueKind == JsonValueKind.Undefined
                             ? JsonNode.Parse("{}")
-                            : JsonNode.Parse(tool.InputSchema.GetRawText()),
+                            : tool.InputSchema.ToNode(),
                 };
                 if (!string.IsNullOrEmpty(tool.Description))
                 {

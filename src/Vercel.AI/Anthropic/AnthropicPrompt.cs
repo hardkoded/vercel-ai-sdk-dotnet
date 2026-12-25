@@ -341,7 +341,7 @@ public static class AnthropicPrompt
         {
             var text =
                 message.ValueKind == JsonValueKind.String
-                    ? message.GetString() ?? string.Empty
+                    ? message.GetStringValue() ?? string.Empty
                     : AnthropicJson.String(message, "content") ?? string.Empty;
             var options = Provider(message);
             var toolChanges =
@@ -862,7 +862,7 @@ public static class AnthropicPrompt
                 {
                     result["content"] =
                         jsonValue.ValueKind == JsonValueKind.String
-                            ? jsonValue.GetString()
+                            ? jsonValue.GetStringValue()
                             : jsonValue.GetRawText();
                 }
                 else if (AnthropicJson.String(body, "text") != null)
@@ -934,7 +934,7 @@ public static class AnthropicPrompt
             {
                 if (entry.Value.ValueKind == JsonValueKind.String)
                 {
-                    reference[entry.Name] = entry.Value.GetString()!;
+                    reference[entry.Name] = entry.Value.GetStringValue()!;
                 }
             }
         }
@@ -1164,7 +1164,7 @@ public static class AnthropicPrompt
         {
             base64 = data.TryGetProperty("data", out var raw)
                 ? raw.ValueKind == JsonValueKind.String
-                    ? raw.GetString()
+                    ? raw.GetStringValue()
                     : raw.GetRawText()
                 : null;
             if (base64 != null && AnthropicJson.LooksLikeUrl(base64))
@@ -1469,7 +1469,7 @@ public static class AnthropicPrompt
             && side.ValueKind == JsonValueKind.Object
             && side.TryGetProperty("model", out var model)
             && model.ValueKind == JsonValueKind.String
-            ? model.GetString()
+            ? model.GetStringValue()
             : null;
     }
 
@@ -1646,7 +1646,7 @@ public static class AnthropicPrompt
         {
             try
             {
-                using var parsed = JsonDocument.Parse(element.GetString() ?? string.Empty);
+                using var parsed = JsonDocument.Parse(element.GetStringValue() ?? string.Empty);
                 return parsed.RootElement.ValueKind == JsonValueKind.Object
                     ? AnthropicJson.String(parsed.RootElement, "errorCode")
                     : null;
@@ -2013,7 +2013,7 @@ public static class AnthropicPrompt
             {
                 try
                 {
-                    using var parsed = JsonDocument.Parse(text.GetString() ?? string.Empty);
+                    using var parsed = JsonDocument.Parse(text.GetStringValue() ?? string.Empty);
                     info = parsed.RootElement.Clone();
                 }
                 catch (JsonException)
@@ -2225,7 +2225,7 @@ public static class AnthropicPrompt
 
         if (input.ValueKind == JsonValueKind.String)
         {
-            var text = input.GetString() ?? string.Empty;
+            var text = input.GetStringValue() ?? string.Empty;
             if (text.Length > 0 && text[0] == '{')
             {
                 try

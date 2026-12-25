@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mistral;
 
@@ -173,7 +174,7 @@ public sealed class MistralTranscriptionModelOptions : SharedProviderOptions
             {
                 if (
                     item.ValueKind != JsonValueKind.String
-                    || (item.GetString() != "segment" && item.GetString() != "word")
+                    || (item.GetStringValue() != "segment" && item.GetStringValue() != "word")
                 )
                 {
                     throw MistralOptionValues.Invalid(
@@ -182,7 +183,7 @@ public sealed class MistralTranscriptionModelOptions : SharedProviderOptions
                     );
                 }
 
-                granularities.Add(item.GetString()!);
+                granularities.Add(item.GetStringValue()!);
             }
         }
 

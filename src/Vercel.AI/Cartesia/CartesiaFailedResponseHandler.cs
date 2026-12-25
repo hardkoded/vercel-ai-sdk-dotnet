@@ -11,6 +11,8 @@ internal static class CartesiaFailedResponseHandler
 {
     internal static ResponseHandler<Exception> Instance { get; } =
         ResponseHandlers.CreateJsonErrorResponseHandler(CartesiaProvider.ErrorSchema, data =>
-            data.GetProperty("title").GetString() + ": " + data.GetProperty("message").GetString()
+            data.GetProperty("title").GetStringValue()
+            + ": "
+            + data.GetProperty("message").GetStringValue()
         );
 }

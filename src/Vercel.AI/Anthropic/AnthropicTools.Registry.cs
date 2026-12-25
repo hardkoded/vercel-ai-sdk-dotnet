@@ -203,7 +203,7 @@ public static partial class AnthropicTools
             && anthropic.TryGetProperty("caller", out var caller)
             && caller.ValueKind == JsonValueKind.Object
             && caller.TryGetProperty("type", out var type)
-            && !(type.ValueKind == JsonValueKind.String && type.GetString() == "direct");
+            && !(type.ValueKind == JsonValueKind.String && type.GetStringValue() == "direct");
     }
 
     private static Tool Factory(string id)

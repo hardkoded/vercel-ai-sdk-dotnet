@@ -264,12 +264,12 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
         var root = document.RootElement;
         var choice = root.GetProperty("choices")[0];
         var text = choice.TryGetProperty("text", out var textElement)
-            ? textElement.GetString() ?? string.Empty
+            ? textElement.GetStringValue() ?? string.Empty
             : string.Empty;
         var rawReason =
             choice.TryGetProperty("finish_reason", out var finish)
             && finish.ValueKind == JsonValueKind.String
-                ? finish.GetString()
+                ? finish.GetStringValue()
                 : null;
         var metadata = new JsonObject();
         if (
@@ -277,7 +277,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
             && logprobs.ValueKind != JsonValueKind.Null
         )
         {
-            metadata["logprobs"] = JsonNode.Parse(logprobs.GetRawText());
+            metadata["logprobs"] = logprobs.ToNode();
         }
 
         return new LanguageModelGenerateResult(
@@ -381,7 +381,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
                 if (
                     choice.TryGetProperty("text", out var text)
                     && text.ValueKind == JsonValueKind.String
-                    && (text.GetString() ?? string.Empty).Length > 0
+                    && (text.GetStringValue() ?? string.Empty).Length > 0
                 )
                 {
                     return true;
@@ -403,7 +403,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
             return null;
         }
 
-        var text = value.GetString();
+        var text = value.GetStringValue();
         return string.IsNullOrEmpty(text) ? null : text;
     }
 
@@ -506,7 +506,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
                     && finish.ValueKind == JsonValueKind.String
                 )
                 {
-                    _rawFinish = finish.GetString();
+                    _rawFinish = finish.GetStringValue();
                     _finish = FinishReasons.Parse(_rawFinish);
                 }
 
@@ -515,7 +515,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
                     && logprobs.ValueKind != JsonValueKind.Null
                 )
                 {
-                    _metadata["logprobs"] = JsonNode.Parse(logprobs.GetRawText());
+                    _metadata["logprobs"] = logprobs.ToNode();
                 }
 
                 var text = StringOrNull(choice, "text");

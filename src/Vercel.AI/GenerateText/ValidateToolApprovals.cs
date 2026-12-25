@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.GenerateText;
@@ -363,7 +364,11 @@ public static class ToolApprovalValidation
 
                 return true;
             case JsonValueKind.String:
-                return string.Equals(left.GetString(), right.GetString(), StringComparison.Ordinal);
+                return string.Equals(
+                    left.GetStringValue(),
+                    right.GetStringValue(),
+                    StringComparison.Ordinal
+                );
             case JsonValueKind.Number:
                 return double.Parse(left.GetRawText(), CultureInfo.InvariantCulture)
                     == double.Parse(right.GetRawText(), CultureInfo.InvariantCulture);

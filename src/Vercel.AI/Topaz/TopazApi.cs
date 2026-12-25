@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Topaz;
 
@@ -59,7 +60,7 @@ internal static class TopazApi
         {
             if (detail.ValueKind == JsonValueKind.String)
             {
-                return detail.GetString() ?? string.Empty;
+                return detail.GetStringValue() ?? string.Empty;
             }
 
             if (detail.ValueKind == JsonValueKind.Array)
@@ -120,7 +121,7 @@ internal static class TopazApi
     internal static string? StringProperty(JsonElement root, string name)
     {
         return root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

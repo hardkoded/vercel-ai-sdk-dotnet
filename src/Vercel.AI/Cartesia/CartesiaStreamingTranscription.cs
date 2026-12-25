@@ -198,7 +198,8 @@ internal static class CartesiaStreamingTranscription
                     && granularities
                         .EnumerateArray()
                         .All(entry =>
-                            entry.ValueKind == JsonValueKind.String && entry.GetString() == "word"
+                            entry.ValueKind == JsonValueKind.String
+                            && entry.GetStringValue() == "word"
                         )
                 );
         }
@@ -277,7 +278,7 @@ internal static class CartesiaStreamingTranscription
         {
             foreach (var keyterm in keyterms.EnumerateArray())
             {
-                query.Add(new KeyValuePair<string, string>("keyterm", keyterm.GetString()!));
+                query.Add(new KeyValuePair<string, string>("keyterm", keyterm.GetStringValue()!));
             }
         }
 
@@ -346,7 +347,7 @@ internal static class CartesiaStreamingTranscription
             var valid = property.Name switch
             {
                 "encoding" => value.ValueKind == JsonValueKind.String
-                    && Array.IndexOf(StreamingEncodings, value.GetString()) >= 0,
+                    && Array.IndexOf(StreamingEncodings, value.GetStringValue()) >= 0,
                 "turnDetection" => value.ValueKind is JsonValueKind.True or JsonValueKind.False,
                 "keyterms" => value.ValueKind == JsonValueKind.Array
                     && value.GetArrayLength() <= 100

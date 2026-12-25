@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -130,7 +131,7 @@ public sealed class GoogleRealtimeEventMapper
                     declaration["description"] = tool.Description;
                 }
 
-                declaration["parametersJsonSchema"] = JsonNode.Parse(tool.Parameters.GetRawText());
+                declaration["parametersJsonSchema"] = tool.Parameters.ToNode();
                 if (defaultToolBehavior != null)
                 {
                     declaration["behavior"] = defaultToolBehavior.DeepClone();
@@ -425,7 +426,7 @@ public sealed class GoogleRealtimeEventMapper
 
             var modality = Property(detail, "modality")
                 is { ValueKind: JsonValueKind.String } modalityValue
-                ? modalityValue.GetString()!.ToUpperInvariant()
+                ? modalityValue.GetStringValue()!.ToUpperInvariant()
                 : null;
             if (modality == "AUDIO")
             {
@@ -468,7 +469,7 @@ public sealed class GoogleRealtimeEventMapper
     {
         if (
             Property(element, name) is { ValueKind: JsonValueKind.String } value
-            && value.GetString() is { Length: > 0 } text
+            && value.GetStringValue() is { Length: > 0 } text
         )
         {
             return text;
@@ -480,7 +481,7 @@ public sealed class GoogleRealtimeEventMapper
     private static string? OptionalString(JsonElement element, string name)
     {
         return Property(element, name) is { ValueKind: JsonValueKind.String } value
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

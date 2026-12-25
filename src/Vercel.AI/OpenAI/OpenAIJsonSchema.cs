@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -42,7 +43,7 @@ public static class OpenAIJsonSchema
     /// <summary>Returns a copy of <paramref name="schema"/> safe to send to OpenAI.</summary>
     public static OpenAIJsonSchemaResult Normalize(JsonElement schema)
     {
-        var clone = JsonNode.Parse(schema.GetRawText()) ?? JsonNode.Parse("{}")!;
+        var clone = schema.ToNode() ?? JsonNode.Parse("{}")!;
         return NormalizeNode(clone);
     }
 

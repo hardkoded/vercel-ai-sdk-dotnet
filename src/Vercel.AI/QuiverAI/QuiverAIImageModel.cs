@@ -152,7 +152,7 @@ public sealed class QuiverAIImageModel : IImageModel
             var svg =
                 item.TryGetProperty("svg", out var svgElement)
                 && svgElement.ValueKind == JsonValueKind.String
-                    ? svgElement.GetString()
+                    ? svgElement.GetStringValue()
                     : null;
             if (string.IsNullOrEmpty(svg))
             {
@@ -166,7 +166,7 @@ public sealed class QuiverAIImageModel : IImageModel
             var itemMediaType =
                 item.TryGetProperty("mime_type", out var itemMimeType)
                 && itemMimeType.ValueKind == JsonValueKind.String
-                    ? itemMimeType.GetString()
+                    ? itemMimeType.GetStringValue()
                     : null;
             if (itemMediaType is not null && itemMediaType != "image/svg+xml")
             {
@@ -181,17 +181,17 @@ public sealed class QuiverAIImageModel : IImageModel
             {
                 ["index"] = index++,
                 ["mimeType"] = item.TryGetProperty("mime_type", out var mimeType)
-                    ? mimeType.GetString()
+                    ? mimeType.GetStringValue()
                     : null,
             };
             if (item.TryGetProperty("loop_period_ms", out var loop))
             {
-                metadata["loopPeriodMs"] = JsonNode.Parse(loop.GetRawText());
+                metadata["loopPeriodMs"] = loop.ToNode();
             }
 
             if (item.TryGetProperty("opening_animation_ms", out var opening))
             {
-                metadata["openingAnimationMs"] = JsonNode.Parse(opening.GetRawText());
+                metadata["openingAnimationMs"] = opening.ToNode();
             }
 
             imageMetadata.Add(metadata);
@@ -704,7 +704,7 @@ public sealed class QuiverAIImageModel : IImageModel
         Add(body, "reasoning_effort", options.ReasoningEffort);
         if (options.Attributes != null)
         {
-            body["attributes"] = JsonNode.Parse(options.Attributes.Value.GetRawText());
+            body["attributes"] = options.Attributes.Value.ToNode();
         }
 
         body["stream"] = false;
@@ -1379,7 +1379,7 @@ public sealed class QuiverAIImageModel : IImageModel
 
     private static string OneOf(JsonElement value, string name, params string[] allowed)
     {
-        var text = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        var text = value.ValueKind == JsonValueKind.String ? value.GetStringValue() : null;
         if (text == null || Array.IndexOf(allowed, text) < 0)
         {
             throw InvalidOption(name, "must be one of " + string.Join(", ", allowed));
@@ -1390,7 +1390,7 @@ public sealed class QuiverAIImageModel : IImageModel
 
     private static string NonEmptyString(JsonElement value, string name, int maxLength)
     {
-        var text = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        var text = value.ValueKind == JsonValueKind.String ? value.GetStringValue() : null;
         if (string.IsNullOrEmpty(text) || text!.Length > maxLength)
         {
             throw InvalidOption(name, "must be a non-empty string");

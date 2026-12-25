@@ -416,7 +416,7 @@ public sealed class GroqChatLanguageModel : ILanguageModel
             {
                 var jsonSchema = new JsonObject
                 {
-                    ["schema"] = JsonNode.Parse(options.JsonSchema!.Value.GetRawText()),
+                    ["schema"] = options.JsonSchema!.Value.ToNode(),
                     ["strict"] = strictJsonSchema,
                     ["name"] = options.JsonSchemaName ?? "response",
                 };
@@ -521,7 +521,7 @@ public sealed class GroqChatLanguageModel : ILanguageModel
             {
                 finishReason = FinishReason.Error;
                 rawFinishReason = null;
-                var errorObject = JsonNode.Parse(errorChunk.GetRawText())!.AsObject();
+                var errorObject = errorChunk.ToNode()!.AsObject();
                 yield return new ErrorStreamPart(
                     CreateGroqStreamError(errorObject)
                         ?? new ProviderStreamError(

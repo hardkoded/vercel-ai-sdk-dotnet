@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.ElevenLabs;
@@ -311,7 +312,7 @@ public sealed class ElevenLabsTranscriptionModelOptions : SharedProviderOptions
         Text(streaming, "transcriptEdit", "streaming.transcriptEdit");
         if (
             Optional(streaming, "transcriptEdit", out var transcriptEdit)
-            && transcriptEdit.GetString()!.Length is < 1 or > 2000
+            && transcriptEdit.GetStringValue()!.Length is < 1 or > 2000
         )
         {
             throw Invalid("streaming.transcriptEdit", "expected 1 to 2000 characters");
@@ -398,7 +399,7 @@ public sealed class ElevenLabsTranscriptionModelOptions : SharedProviderOptions
             Optional(parent, name, out var value)
             && (
                 value.ValueKind != JsonValueKind.String
-                || System.Array.IndexOf(allowed, value.GetString()) < 0
+                || System.Array.IndexOf(allowed, value.GetStringValue()) < 0
             )
         )
         {
@@ -436,7 +437,7 @@ public sealed class ElevenLabsTranscriptionModelOptions : SharedProviderOptions
                 throw Invalid(at + "[]", "expected a string");
             }
 
-            if (maxLength != null && item.GetString()!.Length > maxLength)
+            if (maxLength != null && item.GetStringValue()!.Length > maxLength)
             {
                 throw Invalid(at + "[]", $"expected a string of at most {maxLength} characters");
             }

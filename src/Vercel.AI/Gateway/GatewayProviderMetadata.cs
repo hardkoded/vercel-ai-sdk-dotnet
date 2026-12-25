@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
 
@@ -82,13 +83,13 @@ public sealed class GatewayProviderMetadata
             switch (property.Name)
             {
                 case "jobId" when isString:
-                    job.JobId = property.Value.GetString()!;
+                    job.JobId = property.Value.GetStringValue()!;
                     break;
                 case "status" when isString:
-                    job.Status = property.Value.GetString()!;
+                    job.Status = property.Value.GetStringValue()!;
                     break;
                 case "webhookSigningSecret" when isString:
-                    job.WebhookSigningSecret = property.Value.GetString();
+                    job.WebhookSigningSecret = property.Value.GetStringValue();
                     break;
                 default:
                     job.AdditionalProperties[property.Name] = property.Value.Clone();

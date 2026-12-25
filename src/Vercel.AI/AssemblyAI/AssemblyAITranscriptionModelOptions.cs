@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.AssemblyAI;
 
@@ -615,7 +616,7 @@ public sealed class AssemblyAITranscriptionModelOptions : SharedProviderOptions
             throw Invalid(prefix + name, value, "Expected a string.");
         }
 
-        var text = value.GetString()!;
+        var text = value.GetStringValue()!;
         if (text.Length > maxLength)
         {
             throw Invalid(
@@ -748,7 +749,7 @@ public sealed class AssemblyAITranscriptionModelOptions : SharedProviderOptions
                 throw Invalid(path, item, "Expected an array of strings.");
             }
 
-            list.Add(item.GetString()!);
+            list.Add(item.GetStringValue()!);
         }
 
         return list;
@@ -788,7 +789,7 @@ public sealed class AssemblyAITranscriptionModelOptions : SharedProviderOptions
                 new AssemblyAICustomSpelling
                 {
                     From = StrArray(from, "customSpelling.from"),
-                    To = to.GetString()!,
+                    To = to.GetStringValue()!,
                 }
             );
         }

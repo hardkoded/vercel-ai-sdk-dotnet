@@ -91,7 +91,7 @@ public sealed class GatewayRerankingModel : IRerankingModel, IRerankCaller
 
         if (call.ProviderOptionsElement is { ValueKind: JsonValueKind.Object } options)
         {
-            body["providerOptions"] = JsonNode.Parse(options.GetRawText());
+            body["providerOptions"] = options.ToNode();
         }
 
         var headers = new Dictionary<string, string?>();

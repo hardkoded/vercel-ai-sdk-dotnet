@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using ImageModelFile = Vercel.AI.Operations.ImageModelFile;
 
 namespace Vercel.AI.TogetherAI;
@@ -255,7 +256,7 @@ public sealed class TogetherAIImageModel : IImageModel, IImageCallOptionsModel
                     && b64.ValueKind == JsonValueKind.String
                 )
                 {
-                    bytes = Convert.FromBase64String(b64.GetString() ?? string.Empty);
+                    bytes = Convert.FromBase64String(b64.GetStringValue() ?? string.Empty);
                 }
 
                 images.Add(new GeneratedImage("image/png", bytes, null));

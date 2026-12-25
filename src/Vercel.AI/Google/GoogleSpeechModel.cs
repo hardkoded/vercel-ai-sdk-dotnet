@@ -74,7 +74,7 @@ public static class GoogleSpeechInput
                     break;
                 }
 
-                parts.Add(value.GetString() ?? string.Empty);
+                parts.Add(value.GetStringValue() ?? string.Empty);
             }
 
             if (complete)
@@ -324,14 +324,14 @@ public sealed class GoogleSpeechModel : ISpeechModel
                             && inline.ValueKind == JsonValueKind.Object
                             && inline.TryGetProperty("data", out var audioData)
                             && audioData.ValueKind == JsonValueKind.String
-                            && !string.IsNullOrEmpty(audioData.GetString())
+                            && !string.IsNullOrEmpty(audioData.GetStringValue())
                         )
                         {
-                            base64Audio = audioData.GetString();
+                            base64Audio = audioData.GetStringValue();
                             mimeType =
                                 inline.TryGetProperty("mimeType", out var mimeTypeValue)
                                 && mimeTypeValue.ValueKind == JsonValueKind.String
-                                    ? mimeTypeValue.GetString()
+                                    ? mimeTypeValue.GetStringValue()
                                     : null;
                             break;
                         }
@@ -382,7 +382,7 @@ public sealed class GoogleSpeechModel : ISpeechModel
             && usageMetadata.ValueKind == JsonValueKind.Object
         )
         {
-            usage = JsonNode.Parse(usageMetadata.GetRawText()) as JsonObject;
+            usage = usageMetadata.ToNode() as JsonObject;
         }
 
         return new GoogleSpeechResult(
@@ -445,10 +445,7 @@ public sealed class GoogleSpeechModel : ISpeechModel
             && google.TryGetProperty("multiSpeakerVoiceConfig", out var multi)
         )
         {
-            speechConfig = new JsonObject
-            {
-                ["multiSpeakerVoiceConfig"] = JsonNode.Parse(multi.GetRawText()),
-            };
+            speechConfig = new JsonObject { ["multiSpeakerVoiceConfig"] = multi.ToNode() };
         }
         else
         {
@@ -529,7 +526,7 @@ public sealed class GoogleSpeechModel : ISpeechModel
                 {
                     sources.Add(
                         (
-                            turn.GetProperty("text").GetString() ?? string.Empty,
+                            turn.GetProperty("text").GetStringValue() ?? string.Empty,
                             turn.TryGetProperty("speechMetadata", out var turnMetadata)
                                 ? turnMetadata
                                 : null
@@ -676,7 +673,7 @@ public sealed class GoogleSpeechModel : ISpeechModel
             element is { ValueKind: JsonValueKind.Object } value
             && value.TryGetProperty(name, out var property)
             && property.ValueKind == JsonValueKind.String
-            ? property.GetString()
+            ? property.GetStringValue()
             : null;
     }
 
@@ -751,7 +748,7 @@ public sealed class GoogleSpeechModel : ISpeechModel
 
         if (metadata.TryGetProperty("speaker", out var speaker))
         {
-            if (speaker.ValueKind != JsonValueKind.String || speaker.GetString()!.Length == 0)
+            if (speaker.ValueKind != JsonValueKind.String || speaker.GetStringValue()!.Length == 0)
             {
                 return false;
             }

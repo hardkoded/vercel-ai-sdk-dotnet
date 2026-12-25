@@ -4,6 +4,7 @@
 
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Groq;
 
@@ -92,7 +93,7 @@ internal static class GroqPrepareTools
                 function["description"] = tool.Description;
             }
 
-            function["parameters"] = JsonNode.Parse(tool.InputSchema.GetRawText());
+            function["parameters"] = tool.InputSchema.ToNode();
             if (tool.Strict is { } strict)
             {
                 function["strict"] = strict;

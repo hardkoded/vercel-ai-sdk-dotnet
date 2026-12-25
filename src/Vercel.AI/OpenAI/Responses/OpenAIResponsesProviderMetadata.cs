@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -145,7 +146,7 @@ public sealed class ResponsesProviderMetadata
         owner.ValueKind == JsonValueKind.Object
         && owner.TryGetProperty(name, out var value)
         && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
 
     internal static double? Double(JsonElement owner, string name) =>

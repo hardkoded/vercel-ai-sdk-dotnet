@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Anthropic;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.GenerateText;
 
@@ -32,7 +33,7 @@ public static class OutputStrategies
                 continue;
             }
 
-            var clone = JsonNode.Parse(property.Value.GetRawText());
+            var clone = property.Value.ToNode();
             if (property.NameEquals("definitions"))
             {
                 definitions = clone;
@@ -188,7 +189,7 @@ public static class OutputStrategies
                     name = $"__schema{index++}";
                 } while (lifted.ContainsKey(name));
 
-                var copy = JsonNode.Parse(target.GetRawText());
+                var copy = target.ToNode();
                 if (copy is JsonObject copied)
                 {
                     // The root's definitions are already at the root of the wrapper.

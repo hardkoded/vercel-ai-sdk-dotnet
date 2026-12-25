@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -101,7 +102,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
                 || content.ValueKind != JsonValueKind.Array
             )
             {
-                copy[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                copy[property.Name] = property.Value.ToNode();
                 continue;
             }
 
@@ -118,7 +119,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
                     {
                         if (index >= startIndex && index < endIndex)
                         {
-                            sliced.Add(JsonNode.Parse(entry.GetRawText()));
+                            sliced.Add(entry.ToNode());
                         }
 
                         index++;
@@ -128,7 +129,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
                 }
                 else
                 {
-                    section[inner.Name] = JsonNode.Parse(inner.Value.GetRawText());
+                    section[inner.Name] = inner.Value.ToNode();
                 }
             }
 
@@ -386,7 +387,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
         {
             if (usage.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null)
             {
-                usageMetadata[name] = JsonNode.Parse(value.GetRawText());
+                usageMetadata[name] = value.ToNode();
             }
         }
 
@@ -451,7 +452,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
 
         if (part.TryGetProperty("text", out var text) && text.ValueKind == JsonValueKind.String)
         {
-            return new JsonObject { ["text"] = text.GetString() };
+            return new JsonObject { ["text"] = text.GetStringValue() };
         }
 
         if (

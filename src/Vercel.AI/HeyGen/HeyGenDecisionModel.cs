@@ -93,7 +93,11 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
                     {
                         if (property.Value.ValueKind == JsonValueKind.String)
                         {
-                            Restore(providerOptions, property.Name, property.Value.GetString()!);
+                            Restore(
+                                providerOptions,
+                                property.Name,
+                                property.Value.GetStringValue()!
+                            );
                         }
                     }
 
@@ -231,7 +235,7 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
 
             if (answer.Type == "score" && answer.Legend != null)
             {
-                legend[answer.Name] = JsonNode.Parse(answer.Legend.Value.GetRawText());
+                legend[answer.Name] = answer.Legend.Value.ToNode();
             }
 
             if (answer.Warning != null)
@@ -317,7 +321,7 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
         return value switch
         {
             string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetStringValue(),
             _ => null,
         };
     }
@@ -338,7 +342,7 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
                     values.Add(JsonValue.Create(text.Text));
                     break;
                 case DecisionModelJsonPart json:
-                    values.Add(JsonNode.Parse(json.Value.GetRawText()));
+                    values.Add(json.Value.ToNode());
                     break;
                 case DecisionModelFilePart file:
                     var kind = MediaTypes.GetTopLevelMediaType(file.MediaType);
@@ -561,7 +565,7 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
             }
 
             return value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : throw Malformed(property + " must be a string.");
         }
 
@@ -643,7 +647,7 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
             var answer = new ParsedAnswer
             {
                 Name = item.Name,
-                Type = type.GetString()!,
+                Type = type.GetStringValue()!,
                 Warning = Text(element, "warning"),
             };
             switch (answer.Type)
@@ -662,7 +666,7 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
                         throw Malformed("choice must be a string.");
                     }
 
-                    answer.Choice = choice.GetString();
+                    answer.Choice = choice.GetStringValue();
                     answer.Probabilities = Distribution(element);
                     answer.Confidence = NullableProbability(element, "confidence");
                     break;

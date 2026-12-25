@@ -247,7 +247,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
             var body = new JsonObject { ["text"] = call.Text, ["format"] = format };
             if (Option(fish, "referenceId") is { } referenceId)
             {
-                body["reference_id"] = JsonNode.Parse(referenceId.GetRawText());
+                body["reference_id"] = referenceId.ToNode();
             }
             else if (call.Voice != null)
             {
@@ -274,7 +274,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
 
             if (Option(fish, "volume") is { } volume)
             {
-                prosody["volume"] = JsonNode.Parse(volume.GetRawText());
+                prosody["volume"] = volume.ToNode();
             }
 
             if (Option(fish, "normalizeLoudness") is { } normalizeLoudness)
@@ -326,7 +326,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
             {
                 if (Option(fish, pair.Key) is { } value)
                 {
-                    body[pair.Value] = JsonNode.Parse(value.GetRawText());
+                    body[pair.Value] = value.ToNode();
                 }
             }
 
@@ -400,7 +400,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
 
             if (format == target)
             {
-                body[field] = JsonNode.Parse(bitrate.GetRawText());
+                body[field] = bitrate.ToNode();
             }
             else
             {
@@ -494,7 +494,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
             );
             if (Option(fish, "language") is { } language)
             {
-                form.Add(new StringContent(language.GetString() ?? string.Empty), "language");
+                form.Add(new StringContent(language.GetStringValue() ?? string.Empty), "language");
             }
 
             // Fish Audio defaults ignore_timestamps to true, which returns no segments.
@@ -525,7 +525,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
                 {
                     segments.Add(
                         new TranscriptSegment(
-                            segment.GetProperty("text").GetString() ?? string.Empty,
+                            segment.GetProperty("text").GetStringValue() ?? string.Empty,
                             segment.GetProperty("start").GetDouble(),
                             segment.GetProperty("end").GetDouble()
                         )
@@ -541,16 +541,16 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
                     {
                         [ProviderOptionsKey] = new JsonObject
                         {
-                            ["language"] = displayLanguage.GetString(),
+                            ["language"] = displayLanguage.GetStringValue(),
                         },
                     }.ToJsonString()
                 );
             }
 
             return new TranscriptionModelResult(
-                root.GetProperty("text").GetString(),
+                root.GetProperty("text").GetStringValue(),
                 segments,
-                Option(root, "language_code")?.GetString(),
+                Option(root, "language_code")?.GetStringValue(),
                 Option(root, "duration")?.GetDouble(),
                 Array.Empty<OperationWarning>(),
                 metadata,

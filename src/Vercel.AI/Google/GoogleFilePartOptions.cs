@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -395,7 +396,7 @@ public sealed class GoogleFilePartOptions : SharedProviderOptions
 
     private static JsonNode Str(JsonElement value) =>
         value.ValueKind == JsonValueKind.String
-            ? JsonValue.Create(value.GetString())!
+            ? JsonValue.Create(value.GetStringValue())!
             : throw new FormatException();
 
     private static JsonNode Fps(JsonElement value)
@@ -406,9 +407,7 @@ public sealed class GoogleFilePartOptions : SharedProviderOptions
         }
 
         var number = value.GetDouble();
-        return number > 0 && number <= 24
-            ? JsonNode.Parse(value.GetRawText())!
-            : throw new FormatException();
+        return number > 0 && number <= 24 ? value.ToNode()! : throw new FormatException();
     }
 
     private static Func<JsonElement, JsonNode> Int(int min) =>
@@ -424,14 +423,14 @@ public sealed class GoogleFilePartOptions : SharedProviderOptions
                 throw new FormatException();
             }
 
-            return JsonNode.Parse(value.GetRawText())!;
+            return value.ToNode()!;
         };
 
     private static Func<JsonElement, JsonNode> Enum(params string[] allowed) =>
         value =>
             value.ValueKind == JsonValueKind.String
-            && Array.IndexOf(allowed, value.GetString()) >= 0
-                ? JsonValue.Create(value.GetString())!
+            && Array.IndexOf(allowed, value.GetStringValue()) >= 0
+                ? JsonValue.Create(value.GetStringValue())!
                 : throw new FormatException();
 
     private static Func<JsonElement, JsonNode> EnumArray(params string[] allowed)

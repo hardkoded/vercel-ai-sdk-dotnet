@@ -80,7 +80,7 @@ public sealed class MistralEmbeddingModelOptions : SharedProviderOptions
             metadata = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);
             foreach (var entry in metadataValue.EnumerateObject())
             {
-                metadata[entry.Name] = JsonNode.Parse(entry.Value.GetRawText());
+                metadata[entry.Name] = entry.Value.ToNode();
             }
         }
 
@@ -91,7 +91,7 @@ public sealed class MistralEmbeddingModelOptions : SharedProviderOptions
                 ? dimension.GetInt32()
                 : null,
             OutputDtype = value.TryGetProperty("outputDtype", out var dtype)
-                ? dtype.GetString()
+                ? dtype.GetStringValue()
                 : null,
         };
     }

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Diagnostics;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenTelemetry;
 
@@ -315,7 +316,7 @@ internal static class SupplementalAttributeHelpers
 
                 return;
             case System.Text.Json.JsonValueKind.String:
-                attributes[key] = element.GetString();
+                attributes[key] = element.GetStringValue();
                 return;
             case System.Text.Json.JsonValueKind.True:
                 attributes[key] = true;

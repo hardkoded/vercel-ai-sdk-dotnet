@@ -312,7 +312,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         {
             purpose =
                 purposeElement.ValueKind == JsonValueKind.String
-                    ? purposeElement.GetString()
+                    ? purposeElement.GetStringValue()
                     : throw new ArgumentException("openai.purpose must be a string.");
         }
 
@@ -567,7 +567,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         var deletedId =
             root.TryGetProperty("id", out var idElement)
             && idElement.ValueKind == JsonValueKind.String
-                ? idElement.GetString()!
+                ? idElement.GetStringValue()!
                 : id;
         var deleted =
             root.TryGetProperty("deleted", out var deletedElement)
@@ -592,17 +592,17 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     private static OpenAIFileMetadata Read(JsonElement root)
     {
         var id = root.TryGetProperty("id", out var idElement)
-            ? idElement.GetString() ?? string.Empty
+            ? idElement.GetStringValue() ?? string.Empty
             : string.Empty;
         var filename =
             root.TryGetProperty("filename", out var filenameElement)
             && filenameElement.ValueKind == JsonValueKind.String
-                ? filenameElement.GetString()
+                ? filenameElement.GetStringValue()
                 : null;
         var purpose =
             root.TryGetProperty("purpose", out var purposeElement)
             && purposeElement.ValueKind == JsonValueKind.String
-                ? purposeElement.GetString()
+                ? purposeElement.GetStringValue()
                 : null;
         int? bytes =
             root.TryGetProperty("bytes", out var bytesElement)
@@ -612,7 +612,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         var status =
             root.TryGetProperty("status", out var statusElement)
             && statusElement.ValueKind == JsonValueKind.String
-                ? statusElement.GetString()
+                ? statusElement.GetStringValue()
                 : null;
         DateTimeOffset? expires = null;
         if (

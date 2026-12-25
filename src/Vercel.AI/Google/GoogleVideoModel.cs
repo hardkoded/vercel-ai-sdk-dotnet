@@ -156,7 +156,7 @@ public sealed class GoogleVideoModel : IVideoModel
             call.Operation is JsonElement { ValueKind: JsonValueKind.Object } operation
             && operation.TryGetProperty("operationName", out var name)
             && name.ValueKind == JsonValueKind.String
-                ? name.GetString()
+                ? name.GetStringValue()
                 : null;
         if (string.IsNullOrEmpty(operationName))
         {
@@ -290,7 +290,7 @@ public sealed class GoogleVideoModel : IVideoModel
             };
         }
 
-        return JsonNode.Parse(refImg.Raw.GetRawText())!;
+        return refImg.Raw.ToNode()!;
     }
 
     private static JsonObject? ConvertInputReferenceImage(
@@ -411,7 +411,7 @@ public sealed class GoogleVideoModel : IVideoModel
 
             foreach (var pair in googleOptions.AdditionalProperties)
             {
-                parameters[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                parameters[pair.Key] = pair.Value.ToNode();
             }
         }
 
@@ -505,7 +505,7 @@ public sealed class GoogleVideoModel : IVideoModel
 
             if (root.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String)
             {
-                operation.Name = name.GetString();
+                operation.Name = name.GetStringValue();
             }
 
             if (
@@ -524,7 +524,7 @@ public sealed class GoogleVideoModel : IVideoModel
                 operation.ErrorMessage =
                     error.TryGetProperty("message", out var message)
                     && message.ValueKind == JsonValueKind.String
-                        ? message.GetString()
+                        ? message.GetStringValue()
                         : string.Empty;
             }
 
@@ -549,7 +549,7 @@ public sealed class GoogleVideoModel : IVideoModel
                         && uriElement.ValueKind == JsonValueKind.String
                     )
                     {
-                        uri = uriElement.GetString();
+                        uri = uriElement.GetStringValue();
                     }
 
                     operation.GeneratedSamples.Add(uri);

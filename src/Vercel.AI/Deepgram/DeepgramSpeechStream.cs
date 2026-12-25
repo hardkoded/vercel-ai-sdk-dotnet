@@ -111,7 +111,7 @@ internal static class DeepgramSpeechStream
             throw new InvalidArgumentException(
                 "providerOptions.deepgram.callback",
                 callback.ValueKind == JsonValueKind.String
-                    ? callback.GetString()
+                    ? callback.GetStringValue()
                     : callback.ToString(),
                 "Deepgram streaming speech delivers audio over the WebSocket, so `providerOptions.deepgram.callback` is not supported."
             );
@@ -1043,7 +1043,7 @@ internal static class DeepgramSpeechStream
                 Enqueue(new SpeechModelStreamPart { Type = "raw", RawValue = raw });
             }
 
-            var type = typeElement.GetString()!;
+            var type = typeElement.GetStringValue()!;
             if (!_flux)
             {
                 switch (type)
@@ -1275,7 +1275,7 @@ internal static class DeepgramSpeechStream
         {
             return
                 raw.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : null;
         }
 

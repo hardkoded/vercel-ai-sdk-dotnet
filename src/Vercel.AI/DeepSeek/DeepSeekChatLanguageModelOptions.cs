@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.DeepSeek;
@@ -235,7 +236,7 @@ public sealed class DeepSeekLanguageModelChatOptions : SharedProviderOptions
                 case "userId":
                     var userId =
                         value.ValueKind == JsonValueKind.String
-                            ? value.GetString()!
+                            ? value.GetStringValue()!
                             : throw new InvalidArgumentError(
                                 scope + ".userId",
                                 null,
@@ -314,7 +315,7 @@ public sealed class DeepSeekLanguageModelChatOptions : SharedProviderOptions
 
     private static string OneOf(string name, JsonElement value, string[] allowed)
     {
-        var text = value.ValueKind == JsonValueKind.String ? value.GetString()! : null;
+        var text = value.ValueKind == JsonValueKind.String ? value.GetStringValue()! : null;
         if (text == null || Array.IndexOf(allowed, text) < 0)
         {
             throw new InvalidArgumentError(
@@ -415,7 +416,7 @@ public class DeepSeekMessageProviderOptions : SharedProviderOptions
                 case "name":
                     options.Name =
                         property.Value.ValueKind == JsonValueKind.String
-                            ? property.Value.GetString()
+                            ? property.Value.GetStringValue()
                             : throw DeepSeekFilePartProviderOptions.InvalidOptions(
                                 providerOptionsName,
                                 "name: expected a string."
@@ -544,7 +545,7 @@ public sealed class DeepSeekFilePartProviderOptions : SharedProviderOptions
         )
         {
             var detail =
-                detailValue.ValueKind == JsonValueKind.String ? detailValue.GetString() : null;
+                detailValue.ValueKind == JsonValueKind.String ? detailValue.GetStringValue() : null;
             if (detail == null || Array.IndexOf(ImageDetails, detail) < 0)
             {
                 throw InvalidOptions(

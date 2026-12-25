@@ -93,7 +93,7 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
             requestId =
                 document.RootElement.TryGetProperty("request_id", out var id)
                 && id.ValueKind == JsonValueKind.String
-                    ? id.GetString()!
+                    ? id.GetStringValue()!
                     : throw new InvalidResponseDataException(
                         queued.Body,
                         "Fal queue response has no request_id."
@@ -121,7 +121,7 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
                 var end = Timestamp(chunk, 1);
                 segments.Add(
                     new TranscriptSegment(
-                        chunk.GetProperty("text").GetString() ?? string.Empty,
+                        chunk.GetProperty("text").GetStringValue() ?? string.Empty,
                         start ?? 0,
                         end ?? 0
                     )
@@ -137,11 +137,11 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
             && languages.GetArrayLength() > 0
         )
         {
-            language = languages[0].GetString();
+            language = languages[0].GetStringValue();
         }
 
         return new TranscriptionModelResult(
-            root.GetProperty("text").GetString(),
+            root.GetProperty("text").GetStringValue(),
             segments,
             language,
             duration,
@@ -179,7 +179,7 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
         }
 
         body["language"] = options.TryGetProperty("language", out var language)
-            ? JsonNode.Parse(language.GetRawText())
+            ? language.ToNode()
             : "en";
         SetUnlessNull(body, "version", options, "version", "3");
         SetUnlessNull(body, "batch_size", options, "batchSize", 64);
@@ -196,9 +196,12 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
         {
             body["chunk_level"] = "segment";
         }
-        else if (chunkLevel.ValueKind == JsonValueKind.String && chunkLevel.GetString()!.Length > 0)
+        else if (
+            chunkLevel.ValueKind == JsonValueKind.String
+            && chunkLevel.GetStringValue()!.Length > 0
+        )
         {
-            body["chunk_level"] = chunkLevel.GetString();
+            body["chunk_level"] = chunkLevel.GetStringValue();
         }
 
         return body;
@@ -222,7 +225,7 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
         }
         else if (value.ValueKind != JsonValueKind.Null)
         {
-            body[field] = JsonNode.Parse(value.GetRawText());
+            body[field] = value.ToNode();
         }
     }
 
@@ -260,7 +263,7 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
             return document.RootElement.ValueKind == JsonValueKind.Object
                 && document.RootElement.TryGetProperty("detail", out var detail)
                 && detail.ValueKind == JsonValueKind.String
-                && detail.GetString() == InProgress;
+                && detail.GetStringValue() == InProgress;
         }
         catch (JsonException)
         {

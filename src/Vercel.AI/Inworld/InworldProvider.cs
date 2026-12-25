@@ -196,7 +196,7 @@ public sealed class InworldProvider : OpenAICompatibleProvider
     /// <summary>Reads a string field. A field of another JSON type reads as absent, like a nullish field upstream.</summary>
     internal static string? StringOption(JsonElement? options, string name) =>
         Option(options, name) is { ValueKind: JsonValueKind.String } value
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
 
     /// <summary>Reads a number field. A field of another JSON type reads as absent.</summary>

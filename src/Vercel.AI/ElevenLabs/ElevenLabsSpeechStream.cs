@@ -421,12 +421,12 @@ internal static class ElevenLabsSpeechStream
         var metadata = new JsonObject();
         if (Property(raw, "alignment") is { } alignment)
         {
-            metadata["alignment"] = JsonNode.Parse(alignment.GetRawText());
+            metadata["alignment"] = alignment.ToNode();
         }
 
         if (Property(raw, "normalizedAlignment") is { } normalizedAlignment)
         {
-            metadata["normalizedAlignment"] = JsonNode.Parse(normalizedAlignment.GetRawText());
+            metadata["normalizedAlignment"] = normalizedAlignment.ToNode();
         }
 
         return new ElevenLabsStreamEvent
@@ -443,7 +443,7 @@ internal static class ElevenLabsSpeechStream
     {
         return
             Property(raw, "audio") is { ValueKind: JsonValueKind.String } audio
-            && audio.GetString() is { Length: > 0 } text
+            && audio.GetStringValue() is { Length: > 0 } text
             ? text
             : null;
     }
@@ -460,11 +460,11 @@ internal static class ElevenLabsSpeechStream
 
         if (message is { ValueKind: JsonValueKind.String } messageText)
         {
-            return messageText.GetString();
+            return messageText.GetStringValue();
         }
 
         return error is { ValueKind: JsonValueKind.String } errorText
-            ? errorText.GetString()
+            ? errorText.GetStringValue()
             : error?.GetRawText();
     }
 
@@ -479,17 +479,17 @@ internal static class ElevenLabsSpeechStream
         var result = new JsonObject();
         if (Property(alignment, "chars") is { } chars)
         {
-            result["chars"] = JsonNode.Parse(chars.GetRawText());
+            result["chars"] = chars.ToNode();
         }
 
         if (Property(alignment, "char_start_times_ms") is { } starts)
         {
-            result["charStartTimesMs"] = JsonNode.Parse(starts.GetRawText());
+            result["charStartTimesMs"] = starts.ToNode();
         }
 
         if (Property(alignment, "char_durations_ms") is { } durations)
         {
-            result["charDurationsMs"] = JsonNode.Parse(durations.GetRawText());
+            result["charDurationsMs"] = durations.ToNode();
         }
 
         return result;

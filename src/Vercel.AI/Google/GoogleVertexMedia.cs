@@ -145,10 +145,10 @@ public sealed class GoogleVertexCloudSpeechModel : ISpeechModel
             document.RootElement.ValueKind == JsonValueKind.Object
             && document.RootElement.TryGetProperty("audioContent", out var content)
             && content.ValueKind == JsonValueKind.String
-            && !string.IsNullOrEmpty(content.GetString())
+            && !string.IsNullOrEmpty(content.GetStringValue())
         )
         {
-            audio = Convert.FromBase64String(content.GetString()!);
+            audio = Convert.FromBase64String(content.GetStringValue()!);
         }
 
         return new CloudSpeechOutcome(
@@ -738,7 +738,7 @@ public sealed class GoogleVertexSpeechTranscriptionModel : ITranscriptionModel, 
                 {
                     codes = list.EnumerateArray()
                         .Where(item => item.ValueKind == JsonValueKind.String)
-                        .Select(item => item.GetString()!)
+                        .Select(item => item.GetStringValue()!)
                         .ToArray();
                 }
 
@@ -989,10 +989,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             metadata = JsonSerializer.SerializeToElement(
                 new JsonObject
                 {
-                    ["google"] = new JsonObject
-                    {
-                        ["usageMetadata"] = JsonNode.Parse(usage.GetRawText()),
-                    },
+                    ["google"] = new JsonObject { ["usageMetadata"] = usage.ToNode() },
                 }
             );
         }
@@ -1498,10 +1495,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
                 metadata = JsonSerializer.SerializeToElement(
                     new JsonObject
                     {
-                        ["google"] = new JsonObject
-                        {
-                            ["usageMetadata"] = JsonNode.Parse(raw.GetRawText()),
-                        },
+                        ["google"] = new JsonObject { ["usageMetadata"] = raw.ToNode() },
                     }
                 );
             }

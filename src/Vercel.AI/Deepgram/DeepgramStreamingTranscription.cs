@@ -141,7 +141,7 @@ internal static class DeepgramStreamingTranscription
 
                 if (key == "language" && value.ValueKind == JsonValueKind.String)
                 {
-                    language = value.GetString();
+                    language = value.GetStringValue();
                 }
 
                 if (!Mappings.TryGetValue(key, out var parameter))
@@ -271,7 +271,7 @@ internal static class DeepgramStreamingTranscription
                         or JsonValueKind.True
                         or JsonValueKind.False,
                 "summarize" => value.ValueKind is JsonValueKind.Null or JsonValueKind.False
-                    || (value.ValueKind == JsonValueKind.String && value.GetString() == "v2"),
+                    || (value.ValueKind == JsonValueKind.String && value.GetStringValue() == "v2"),
                 "redact" => value.ValueKind is JsonValueKind.Null or JsonValueKind.String
                     || (
                         value.ValueKind == JsonValueKind.Array
@@ -332,7 +332,8 @@ internal static class DeepgramStreamingTranscription
                     && value
                         .EnumerateArray()
                         .All(hint =>
-                            hint.ValueKind == JsonValueKind.String && hint.GetString()!.Length > 0
+                            hint.ValueKind == JsonValueKind.String
+                            && hint.GetStringValue()!.Length > 0
                         ),
                 _ => true,
             };
@@ -358,7 +359,7 @@ internal static class DeepgramStreamingTranscription
         keyterm.ValueKind == JsonValueKind.Array
             ? keyterm
                 .EnumerateArray()
-                .Where(entry => !IsBlankLikeJsTrim(entry.GetString()!))
+                .Where(entry => !IsBlankLikeJsTrim(entry.GetStringValue()!))
                 .ToArray()
             : new[] { keyterm };
 
@@ -393,7 +394,7 @@ internal static class DeepgramStreamingTranscription
     {
         return value.ValueKind switch
         {
-            JsonValueKind.String => value.GetString()!,
+            JsonValueKind.String => value.GetStringValue()!,
             JsonValueKind.True => "true",
             JsonValueKind.False => "false",
             JsonValueKind.Number => value.GetDouble().ToString(CultureInfo.InvariantCulture),
@@ -706,7 +707,7 @@ internal static class DeepgramStreamingTranscription
                 Queue.Enqueue(new ModelStreamPart { Type = "raw", Raw = root.Clone() });
             }
 
-            switch (typeElement.GetString())
+            switch (typeElement.GetStringValue())
             {
                 case "Error":
                     Fail(
@@ -778,7 +779,7 @@ internal static class DeepgramStreamingTranscription
                 && languages[0].ValueKind == JsonValueKind.String
             )
             {
-                _language = languages[0].GetString();
+                _language = languages[0].GetStringValue();
             }
 
             var start = ReadNumber(root, "start") ?? 0;
@@ -920,7 +921,7 @@ internal static class DeepgramStreamingTranscription
                 element.ValueKind == JsonValueKind.Object
                 && element.TryGetProperty(name, out var value)
                 && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : null;
         }
 

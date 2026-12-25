@@ -8,6 +8,7 @@ using Vercel.AI.Gateway;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Operations;
 
@@ -242,7 +243,7 @@ public sealed class NormalizedBatchRequest
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -1843,7 +1844,7 @@ public static class Batch
     private static string NameOf(JsonElement tool)
     {
         return tool.TryGetProperty("name", out var name)
-            ? name.GetString() ?? string.Empty
+            ? name.GetStringValue() ?? string.Empty
             : string.Empty;
     }
 

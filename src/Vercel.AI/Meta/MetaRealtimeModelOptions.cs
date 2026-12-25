@@ -122,11 +122,11 @@ internal sealed class MetaRealtimeModelOptions
     }
 
     private static JsonNode? Node(JsonElement values, string name) =>
-        values.TryGetProperty(name, out var value) ? JsonNode.Parse(value.GetRawText()) : null;
+        values.TryGetProperty(name, out var value) ? value.ToNode() : null;
 
     private static string? Text(JsonElement values, string name) =>
         values.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
 }
 

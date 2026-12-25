@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -110,12 +111,12 @@ public sealed class GoogleInteractionsSystemMessageOptions : SharedProviderOptio
         var names = new List<string>();
         foreach (var item in value.EnumerateArray())
         {
-            if (item.ValueKind != JsonValueKind.String || item.GetString()!.Length == 0)
+            if (item.ValueKind != JsonValueKind.String || item.GetStringValue()!.Length == 0)
             {
                 throw Invalid(name + " must contain non-empty strings", value);
             }
 
-            names.Add(item.GetString()!);
+            names.Add(item.GetStringValue()!);
         }
 
         return names;

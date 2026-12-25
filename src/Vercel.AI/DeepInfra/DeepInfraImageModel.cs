@@ -160,7 +160,7 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
         {
             try
             {
-                var root = JsonNode.Parse(body!) as JsonObject;
+                var root = JsonStrings.ParseNode(body!) as JsonObject;
                 if (
                     root?["detail"] is JsonObject detail
                     && detail["error"] is JsonValue value
@@ -275,7 +275,7 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
                     images.Add(
                         new GeneratedImage(
                             "image/png",
-                            Convert.FromBase64String(b64.GetString() ?? string.Empty),
+                            Convert.FromBase64String(b64.GetStringValue() ?? string.Empty),
                             null
                         )
                     );
@@ -325,7 +325,7 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
                 continue;
             }
 
-            var value = item.GetString() ?? string.Empty;
+            var value = item.GetStringValue() ?? string.Empty;
             var comma = value.IndexOf(",", StringComparison.Ordinal);
             if (value.StartsWith("data:", StringComparison.Ordinal) && comma >= 0)
             {

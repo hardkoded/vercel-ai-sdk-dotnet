@@ -286,11 +286,7 @@ public sealed class CohereLanguageModel : ILanguageModel
                     ),
             ["response_format"] =
                 options.JsonSchema is { } schema
-                    ? new JsonObject
-                    {
-                        ["type"] = "json_object",
-                        ["json_schema"] = JsonNode.Parse(schema.GetRawText()),
-                    }
+                    ? new JsonObject { ["type"] = "json_object", ["json_schema"] = schema.ToNode() }
                 : options.JsonResponse ? new JsonObject { ["type"] = "json_object" }
                 : null,
             ["messages"] = messages,
@@ -439,7 +435,7 @@ public sealed class CohereLanguageModel : ILanguageModel
                 throw InvalidOption("priority", priority);
             }
 
-            body["priority"] = JsonNode.Parse(priority.GetRawText());
+            body["priority"] = priority.ToNode();
         }
     }
 
@@ -450,7 +446,7 @@ public sealed class CohereLanguageModel : ILanguageModel
 
     private static string EnumOption(JsonElement value, string name, string[] allowed) =>
         value.ValueKind == JsonValueKind.String
-        && value.GetString() is { } text
+        && value.GetStringValue() is { } text
         && Array.IndexOf(allowed, text) >= 0
             ? text
             : throw InvalidOption(name, value);
@@ -638,7 +634,7 @@ public sealed class CohereLanguageModel : ILanguageModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

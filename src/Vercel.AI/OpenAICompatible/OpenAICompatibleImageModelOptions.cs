@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAICompatible;
 
@@ -50,7 +51,7 @@ public sealed class OpenAICompatibleImageModelOptions : SharedProviderOptions
         var json = new JsonObject();
         foreach (var pair in AdditionalProperties)
         {
-            json[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+            json[pair.Key] = pair.Value.ToNode();
         }
 
         if (OutputCompression is < 0 or > 100)

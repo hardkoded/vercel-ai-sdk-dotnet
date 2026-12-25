@@ -44,13 +44,13 @@ public static class AmazonBedrockErrors
             return null;
         }
 
-        var message = messageElement.GetString() ?? string.Empty;
+        var message = messageElement.GetStringValue() ?? string.Empty;
         if (
             root.TryGetProperty("type", out var typeElement)
             && typeElement.ValueKind == JsonValueKind.String
         )
         {
-            var type = typeElement.GetString();
+            var type = typeElement.GetStringValue();
             if (!string.IsNullOrEmpty(type))
             {
                 return type + ": " + message;

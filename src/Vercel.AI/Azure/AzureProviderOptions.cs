@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Azure;
 
@@ -73,7 +74,7 @@ internal static class AzureProviderOptions
         {
             if (allowed.Contains(property.Name) && property.Value.ValueKind != JsonValueKind.Null)
             {
-                picked[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                picked[property.Name] = property.Value.ToNode();
             }
         }
 
@@ -95,7 +96,7 @@ internal static class AzureProviderOptions
         }
 
         var root = providerOptions is { ValueKind: JsonValueKind.Object } existing
-            ? (JsonObject)JsonNode.Parse(existing.GetRawText())!
+            ? (JsonObject)existing.ToNode()!
             : new JsonObject();
         var openai = root["openai"] as JsonObject ?? new JsonObject();
         foreach (var pair in azureOptions)

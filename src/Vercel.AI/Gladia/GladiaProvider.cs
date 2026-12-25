@@ -691,7 +691,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                 : null;
             if (vocabularyConfig is { } configured && Has(configured, "vocabulary"))
             {
-                vocabulary = JsonNode.Parse(configured.GetProperty("vocabulary").GetRawText());
+                vocabulary = configured.GetProperty("vocabulary").ToNode();
             }
             else if (resolved.Vocabulary != null)
             {
@@ -829,7 +829,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
         {
             if (Has(source, name))
             {
-                target[key] = JsonNode.Parse(source.GetProperty(name).GetRawText());
+                target[key] = source.GetProperty(name).ToNode();
             }
         }
 
@@ -897,7 +897,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                             && languages[0].ValueKind == JsonValueKind.String
                         )
                         {
-                            language = languages[0].GetString();
+                            language = languages[0].GetStringValue();
                         }
 
                         if (
@@ -1034,7 +1034,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                             message,
                             new GladiaTranscriptionJobResultException(
                                 message,
-                                JsonNode.Parse(root.GetRawText()) as JsonObject ?? [],
+                                root.ToNode() as JsonObject ?? [],
                                 errorCode
                             )
                         );
@@ -1103,7 +1103,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
             ? value switch
             {
                 string text => text,
-                JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+                JsonElement { ValueKind: JsonValueKind.String } element => element.GetStringValue(),
                 _ => null,
             }
             : null;
@@ -1118,7 +1118,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
             {
                 if (property.Value.ValueKind == JsonValueKind.String)
                 {
-                    map[property.Name] = property.Value.GetString()!;
+                    map[property.Name] = property.Value.GetStringValue()!;
                 }
             }
         }
@@ -1169,7 +1169,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
             && value.ValueKind == JsonValueKind.String
         )
         {
-            return value.GetString();
+            return value.GetStringValue();
         }
 
         return null;

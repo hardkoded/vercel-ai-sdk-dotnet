@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using static Vercel.AI.Tencent.TencentVideoInputs;
 
 namespace Vercel.AI.Tencent;
@@ -318,10 +319,7 @@ internal static class TencentTokenHubVideo
                 && totalTokens.ValueKind == JsonValueKind.Number
             )
             {
-                metadata["usage"] = new JsonObject
-                {
-                    ["totalTokens"] = JsonNode.Parse(totalTokens.GetRawText()),
-                };
+                metadata["usage"] = new JsonObject { ["totalTokens"] = totalTokens.ToNode() };
             }
 
             return new VideoStatusResult(
@@ -398,9 +396,9 @@ internal static class TencentTokenHubVideo
         }
 
         return value.ValueKind == JsonValueKind.String
-            && !string.IsNullOrEmpty(value.GetString())
+            && !string.IsNullOrEmpty(value.GetStringValue())
             && double.TryParse(
-                value.GetString(),
+                value.GetStringValue(),
                 NumberStyles.Float,
                 CultureInfo.InvariantCulture,
                 out duration
@@ -414,7 +412,7 @@ internal static class TencentTokenHubVideo
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 

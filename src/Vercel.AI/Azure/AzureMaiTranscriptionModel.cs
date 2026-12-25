@@ -639,7 +639,7 @@ internal sealed class AzureMaiTranscriptionModel
                 element.ValueKind == JsonValueKind.Object
                 && element.TryGetProperty(name, out var value)
                 && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : null;
         }
     }

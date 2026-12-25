@@ -109,7 +109,11 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
                     {
                         if (property.Value.ValueKind == JsonValueKind.String)
                         {
-                            Restore(providerOptions, property.Name, property.Value.GetString()!);
+                            Restore(
+                                providerOptions,
+                                property.Name,
+                                property.Value.GetStringValue()!
+                            );
                         }
                     }
 
@@ -198,7 +202,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
                 {
                     if (
                         option.Value.ValueKind != JsonValueKind.String
-                        || option.Value.GetString()!.Length > MaxSafetyIdentifierLength
+                        || option.Value.GetStringValue()!.Length > MaxSafetyIdentifierLength
                     )
                     {
                         throw new InvalidArgumentException(
@@ -210,7 +214,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
                         );
                     }
 
-                    safetyIdentifier = option.Value.GetString();
+                    safetyIdentifier = option.Value.GetStringValue();
                 }
                 else if (option.Name == "promptCacheKey")
                 {
@@ -223,7 +227,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
                         );
                     }
 
-                    promptCacheKey = option.Value.GetString();
+                    promptCacheKey = option.Value.GetStringValue();
                 }
                 else
                 {
@@ -369,7 +373,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
         var metadata = new JsonObject();
         if (rawUsage != null)
         {
-            metadata["usage"] = JsonNode.Parse(rawUsage.Value.GetRawText());
+            metadata["usage"] = rawUsage.Value.ToNode();
         }
 
         metadata["confidence"] = confidence;
@@ -382,7 +386,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
             && modelElement.ValueKind == JsonValueKind.String
         )
         {
-            modelId = modelElement.GetString();
+            modelId = modelElement.GetStringValue();
         }
 
         return new DecisionModelResult(
@@ -503,7 +507,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
                 && detail.ValueKind != JsonValueKind.Undefined
             )
             {
-                image["detail"] = JsonNode.Parse(detail.GetRawText());
+                image["detail"] = detail.ToNode();
             }
 
             content.Add(image);
@@ -558,7 +562,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
     private static string ToText(DecisionInput input)
     {
         return input.Value.ValueKind == JsonValueKind.String
-            ? input.Value.GetString()!
+            ? input.Value.GetStringValue()!
             : JsonSerializer.Serialize(input.Value, Text);
     }
 
@@ -698,14 +702,14 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
                 throw Malformed("answer type is required.");
             }
 
-            var type = typeElement.GetString()!;
+            var type = typeElement.GetStringValue()!;
             string? name = null;
             if (
                 element.TryGetProperty("name", out var nameElement)
                 && nameElement.ValueKind == JsonValueKind.String
             )
             {
-                name = nameElement.GetString();
+                name = nameElement.GetStringValue();
             }
             else if (
                 type != "refusal"
@@ -736,7 +740,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
                             throw Malformed("choice must be a string.");
                         }
 
-                        answer.Choice = choice.GetString();
+                        answer.Choice = choice.GetStringValue();
                     }
                     else
                     {
@@ -781,7 +785,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
                         string key;
                         if (type == "choice" && value.ValueKind == JsonValueKind.String)
                         {
-                            key = value.GetString()!;
+                            key = value.GetStringValue()!;
                         }
                         else if (
                             type == "score"
@@ -863,7 +867,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
         return value switch
         {
             string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetStringValue(),
             _ => null,
         };
     }

@@ -209,7 +209,7 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         };
         if (parameters.ValueKind != JsonValueKind.Undefined)
         {
-            message["params"] = JsonNode.Parse(parameters.GetRawText());
+            message["params"] = parameters.ToNode();
         }
 
         using var document = JsonDocument.Parse(message.ToJsonString());
@@ -319,15 +319,11 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         var signal = linked.Token;
         signal.ThrowIfCancellationRequested();
 
-        var request = new JsonObject
-        {
-            ["jsonrpc"] = "2.0",
-            ["id"] = JsonNode.Parse(id.GetRawText()),
-        };
+        var request = new JsonObject { ["jsonrpc"] = "2.0", ["id"] = id.ToNode() };
         try
         {
             var result = await HandleRequestAsync(
-                    methodElement.GetString() ?? string.Empty,
+                    methodElement.GetStringValue() ?? string.Empty,
                     message.TryGetProperty("params", out var parameters) ? parameters : default,
                     session,
                     signal
@@ -403,7 +399,7 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
             parameters.ValueKind == JsonValueKind.Object
             && parameters.TryGetProperty("name", out var nameElement)
             && nameElement.ValueKind == JsonValueKind.String
-            && (name = nameElement.GetString()) is not null;
+            && (name = nameElement.GetStringValue()) is not null;
         if (valid)
         {
             if (!parameters.TryGetProperty("arguments", out args))
@@ -503,10 +499,11 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
                 new JsonObject
                 {
                     ["type"] = "text",
-                    ["text"] = value.ValueKind == JsonValueKind.String ? value.GetString() : text,
+                    ["text"] =
+                        value.ValueKind == JsonValueKind.String ? value.GetStringValue() : text,
                 },
             },
-            ["structuredContent"] = JsonNode.Parse(value.GetRawText()),
+            ["structuredContent"] = value.ToNode(),
         };
     }
 
@@ -599,11 +596,11 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         definition["description"] = tool.Description;
         definition["inputSchema"] = tool.InputSchema
             is { ValueKind: not JsonValueKind.Undefined } input
-            ? JsonNode.Parse(input.GetRawText())
+            ? input.ToNode()
             : new JsonObject { ["type"] = "object", ["properties"] = new JsonObject() };
         if (tool.OutputSchema is { ValueKind: not JsonValueKind.Undefined } output)
         {
-            definition["outputSchema"] = JsonNode.Parse(output.GetRawText());
+            definition["outputSchema"] = output.ToNode();
         }
 
         if (tool.Annotations is { } annotations)

@@ -88,7 +88,7 @@ public sealed class OpenAIEmbeddingModel : IEmbeddingModel
             && options.ValueKind == JsonValueKind.Object
             && options.TryGetProperty("user", out var user)
             && user.ValueKind == JsonValueKind.String
-            ? user.GetString()
+            ? user.GetStringValue()
             : null;
     }
 

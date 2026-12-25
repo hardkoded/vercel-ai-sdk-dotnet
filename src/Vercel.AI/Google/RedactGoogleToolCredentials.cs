@@ -40,7 +40,7 @@ internal static class RedactGoogleToolCredentials
     {
         if (
             body.ValueKind != JsonValueKind.Object
-            || JsonNode.Parse(body.GetRawText()) is not JsonObject copy
+            || body.ToNode() is not JsonObject copy
             || copy["tools"] is not JsonArray tools
         )
         {
@@ -52,9 +52,7 @@ internal static class RedactGoogleToolCredentials
             if (tools[index] is JsonObject tool && IsMcpServer(tool))
             {
                 using var document = JsonDocument.Parse(tool.ToJsonString());
-                tools[index] = JsonNode.Parse(
-                    RedactHeaderValues(document.RootElement).GetRawText()
-                );
+                tools[index] = RedactHeaderValues(document.RootElement).ToNode();
             }
         }
 
@@ -70,7 +68,7 @@ internal static class RedactGoogleToolCredentials
         tool.ValueKind == JsonValueKind.Object
         && tool.TryGetProperty("type", out var type)
         && type.ValueKind == JsonValueKind.String
-        && type.GetString() == "mcp_server"
+        && type.GetStringValue() == "mcp_server"
         && tool.TryGetProperty("headers", out var headers)
         && headers.ValueKind == JsonValueKind.Object;
 
@@ -80,7 +78,7 @@ internal static class RedactGoogleToolCredentials
             record.ValueKind != JsonValueKind.Object
             || !record.TryGetProperty("headers", out var headers)
             || headers.ValueKind != JsonValueKind.Object
-            || JsonNode.Parse(record.GetRawText()) is not JsonObject copy
+            || record.ToNode() is not JsonObject copy
         )
         {
             return record;

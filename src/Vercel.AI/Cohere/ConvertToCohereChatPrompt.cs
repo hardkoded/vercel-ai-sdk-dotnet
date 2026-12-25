@@ -200,7 +200,7 @@ internal static class ConvertToCohereChatPrompt
             && options.ValueKind == JsonValueKind.Object
             && options.TryGetProperty("detail", out var detail)
             && detail.ValueKind == JsonValueKind.String
-            ? detail.GetString()
+            ? detail.GetStringValue()
             : null;
     }
 

@@ -748,7 +748,7 @@ internal static class AssemblyAITranscriptionStream
                 element.ValueKind == JsonValueKind.Object
                 && element.TryGetProperty(name, out var value)
                 && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : null;
         }
 

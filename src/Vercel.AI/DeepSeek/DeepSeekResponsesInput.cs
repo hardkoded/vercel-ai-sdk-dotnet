@@ -126,7 +126,7 @@ internal static class DeepSeekResponsesInput
                         { ValueKind: JsonValueKind.String } itemId
                     )
                     {
-                        item["id"] = itemId.GetString();
+                        item["id"] = itemId.GetStringValue();
                     }
 
                     item["content"] = new JsonArray(
@@ -144,7 +144,7 @@ internal static class DeepSeekResponsesInput
                             && OpenAI.OpenAIJson.String(webSearchCall, "type") == "web_search_call"
                         )
                         {
-                            input.Add(JsonNode.Parse(webSearchCall.GetRawText()));
+                            input.Add(webSearchCall.ToNode());
                         }
 
                         break;
@@ -309,7 +309,8 @@ internal static class DeepSeekResponsesInput
             && detailValue.ValueKind != JsonValueKind.Null
         )
         {
-            detail = detailValue.ValueKind == JsonValueKind.String ? detailValue.GetString() : null;
+            detail =
+                detailValue.ValueKind == JsonValueKind.String ? detailValue.GetStringValue() : null;
             if (detail == null || Array.IndexOf(ImageDetails, detail) < 0)
             {
                 throw new InvalidArgumentError(

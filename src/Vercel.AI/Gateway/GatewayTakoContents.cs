@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
 
@@ -48,7 +49,7 @@ public static class GatewayTakoContents
             { "type": [ "boolean", "number", "string", "null", "array" ], "items": { "type": "object" } }
             """
         )!;
-        var item = JsonNode.Parse(GatewayTakoSearch.ResultContentSchema.GetRawText())!.AsObject();
+        var item = GatewayTakoSearch.ResultContentSchema.ToNode()!.AsObject();
         item["type"] = "object";
         var properties = item["properties"]!.AsObject();
         properties["records"] = new JsonObject
@@ -612,7 +613,7 @@ internal sealed class TakoContentsOutputConverter : JsonConverter<TakoContentsOu
         if (
             root.TryGetProperty("error", out var code)
             && code.ValueKind == JsonValueKind.String
-            && Array.IndexOf(GatewayToolErrorCodes, code.GetString()) >= 0
+            && Array.IndexOf(GatewayToolErrorCodes, code.GetStringValue()) >= 0
             && root.TryGetProperty("message", out var message)
             && message.ValueKind == JsonValueKind.String
         )

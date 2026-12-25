@@ -194,7 +194,7 @@ public sealed class CartesiaProvider : OpenAICompatibleProvider
             element is { } value
             && value.TryGetProperty(name, out var property)
             && property.ValueKind == JsonValueKind.String
-            ? property.GetString()
+            ? property.GetStringValue()
             : null;
     }
 
@@ -479,7 +479,7 @@ public sealed class CartesiaSpeechModel : ISpeechModel
                 "volume" => value.ValueKind == JsonValueKind.Number
                     && value.GetDouble() is >= 0.5 and <= 2,
                 "emotion" => value.ValueKind == JsonValueKind.String
-                    && Array.IndexOf(Emotions, value.GetString()) >= 0,
+                    && Array.IndexOf(Emotions, value.GetStringValue()) >= 0,
                 "locale" or "normalization" or "pronunciationDictionaryId" => value.ValueKind
                     == JsonValueKind.String,
                 _ => true,
@@ -732,7 +732,7 @@ public sealed class CartesiaTranscriptionModel : ITranscriptionModel, ITranscrip
             foreach (var granularity in granularities.EnumerateArray())
             {
                 form.Add(
-                    new StringContent(granularity.GetString() ?? string.Empty),
+                    new StringContent(granularity.GetStringValue() ?? string.Empty),
                     "timestamp_granularities[]"
                 );
             }
@@ -759,7 +759,7 @@ public sealed class CartesiaTranscriptionModel : ITranscriptionModel, ITranscrip
             {
                 segments.Add(
                     new TranscriptSegment(
-                        word.GetProperty("word").GetString() ?? string.Empty,
+                        word.GetProperty("word").GetStringValue() ?? string.Empty,
                         word.GetProperty("start").GetDouble(),
                         word.GetProperty("end").GetDouble()
                     )
@@ -768,7 +768,7 @@ public sealed class CartesiaTranscriptionModel : ITranscriptionModel, ITranscrip
         }
 
         return new TranscriptionModelResult(
-            root.GetProperty("text").GetString(),
+            root.GetProperty("text").GetStringValue(),
             segments,
             CartesiaProvider.ReadString(root, "language"),
             CartesiaProvider.ReadNumber(root, "duration"),
@@ -838,10 +838,10 @@ public sealed class CartesiaTranscriptionModel : ITranscriptionModel, ITranscrip
             tokenRoot.ValueKind == JsonValueKind.Object
             && tokenRoot.TryGetProperty("token", out var token)
             && token.ValueKind == JsonValueKind.String
-            && !string.IsNullOrEmpty(token.GetString())
+            && !string.IsNullOrEmpty(token.GetStringValue())
         )
         {
-            return token.GetString()!;
+            return token.GetStringValue()!;
         }
 
         throw new AiSdkException("Cartesia access token response is missing a token.");

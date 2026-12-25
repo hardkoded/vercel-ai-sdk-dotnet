@@ -78,7 +78,7 @@ public sealed class GatewayExtractionModel : IExtractionCaller
 
         if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
-            body["providerOptions"] = JsonNode.Parse(call.ProviderOptionsElement.GetRawText());
+            body["providerOptions"] = call.ProviderOptionsElement.ToNode();
         }
 
         var headers = new Dictionary<string, string?>();
@@ -268,7 +268,7 @@ public sealed class GatewayExtractionModel : IExtractionCaller
 
     private static ExtractionAnswer ParseAnswer(JsonElement answer)
     {
-        var type = answer.GetProperty("type").GetString()!;
+        var type = answer.GetProperty("type").GetStringValue()!;
         switch (type)
         {
             case "refusal":
@@ -319,7 +319,7 @@ public sealed class GatewayExtractionModel : IExtractionCaller
             }
             else
             {
-                textItems = values.Select(item => item.GetString()!).ToList();
+                textItems = values.Select(item => item.GetStringValue()!).ToList();
             }
         }
 
@@ -355,7 +355,7 @@ public sealed class GatewayExtractionModel : IExtractionCaller
             return null;
         }
 
-        var type = source.GetProperty("type").GetString()!;
+        var type = source.GetProperty("type").GetStringValue()!;
         var part = source.GetProperty("part").GetDouble();
         return type == "text"
             ? new ExtractionSource(
@@ -389,7 +389,7 @@ public sealed class GatewayExtractionModel : IExtractionCaller
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 }

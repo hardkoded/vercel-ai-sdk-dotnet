@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Deepgram;
 
@@ -142,12 +143,12 @@ public sealed class DeepgramSpeechModelOptions : SharedProviderOptions
                 "callback" => isNull
                     || (
                         value.ValueKind == JsonValueKind.String
-                        && Uri.TryCreate(value.GetString(), UriKind.Absolute, out _)
+                        && Uri.TryCreate(value.GetStringValue(), UriKind.Absolute, out _)
                     ),
                 "callbackMethod" => isNull
                     || (
                         value.ValueKind == JsonValueKind.String
-                        && value.GetString() is "POST" or "PUT"
+                        && value.GetStringValue() is "POST" or "PUT"
                     ),
                 "expressivity" => isNull
                     || (

@@ -700,7 +700,7 @@ public sealed class GatewayProvider
                 root.ValueKind == JsonValueKind.Object
                 && root.TryGetProperty("token", out var tokenValue)
                 && tokenValue.ValueKind == JsonValueKind.String
-                    ? tokenValue.GetString()
+                    ? tokenValue.GetStringValue()
                     : null;
             if (token is null)
             {
@@ -1274,7 +1274,7 @@ public sealed class GatewayEmbeddingModel : IEmbeddingModel
 
         if (providerOptions is { ValueKind: JsonValueKind.Object } options)
         {
-            body["providerOptions"] = JsonNode.Parse(options.GetRawText());
+            body["providerOptions"] = options.ToNode();
         }
 
         ProviderTextResponse response;
@@ -1372,7 +1372,7 @@ public sealed class GatewayEmbeddingModel : IEmbeddingModel
     {
         string? Text(string name) =>
             warning.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : null;
         var type = Text("type") ?? "other";
         return type switch
@@ -1475,7 +1475,7 @@ public sealed class GatewayImageModel : IImageModel
         var streamingImageDecoding = false;
         if (call.ProviderOptionsElement is { } providerOptions)
         {
-            var requestProviderOptions = JsonNode.Parse(providerOptions.GetRawText());
+            var requestProviderOptions = providerOptions.ToNode();
             if (
                 requestProviderOptions is JsonObject optionsObject
                 && optionsObject["gateway"] is JsonObject gatewayOptions
@@ -1618,7 +1618,7 @@ public sealed class GatewayImageModel : IImageModel
             {
                 if (item.ValueKind == JsonValueKind.String)
                 {
-                    images.Add(item.GetString());
+                    images.Add(item.GetStringValue());
                 }
                 else if (
                     item.ValueKind == JsonValueKind.Object
@@ -1629,7 +1629,7 @@ public sealed class GatewayImageModel : IImageModel
                     && b64.ValueKind == JsonValueKind.String
                 )
                 {
-                    images.Add(b64.GetString());
+                    images.Add(b64.GetStringValue());
                 }
             }
         }
@@ -1644,7 +1644,9 @@ public sealed class GatewayImageModel : IImageModel
             mediaTypes = [];
             foreach (var item in mediaTypesElement.EnumerateArray())
             {
-                mediaTypes.Add(item.ValueKind == JsonValueKind.String ? item.GetString() : null);
+                mediaTypes.Add(
+                    item.ValueKind == JsonValueKind.String ? item.GetStringValue() : null
+                );
             }
         }
 
@@ -1717,7 +1719,7 @@ public sealed class GatewayImageModel : IImageModel
         var extracted = false;
         foreach (var item in array.EnumerateArray())
         {
-            var text = item.GetString()!;
+            var text = item.GetStringValue()!;
             if (binaries.TryGetValue(text, out var bytes))
             {
                 extracted = true;
@@ -1768,7 +1770,7 @@ public sealed class GatewayImageModel : IImageModel
     {
         string? Text(string name) =>
             warning.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : null;
         var type = Text("type") ?? "other";
         return type switch

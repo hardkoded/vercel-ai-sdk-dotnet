@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.ElevenLabs;
@@ -616,7 +617,7 @@ public sealed class ElevenLabsSpeechModelOptions : SharedProviderOptions
         Required(dialogue, "voices", "dialogue");
         foreach (var voice in Array(dialogue.GetProperty("voices"), "dialogue.voices", 1, 10))
         {
-            if (voice.ValueKind != JsonValueKind.String || voice.GetString()!.Length == 0)
+            if (voice.ValueKind != JsonValueKind.String || voice.GetStringValue()!.Length == 0)
             {
                 throw Invalid("dialogue.voices[]", "expected a non-empty string");
             }
@@ -681,7 +682,7 @@ public sealed class ElevenLabsSpeechModelOptions : SharedProviderOptions
             var lines = Array(section.GetProperty("lines"), at + ".lines", 0, 30);
             foreach (var line in lines)
             {
-                if (line.ValueKind != JsonValueKind.String || line.GetString()!.Length > 200)
+                if (line.ValueKind != JsonValueKind.String || line.GetStringValue()!.Length > 200)
                 {
                     throw Invalid(at + ".lines[]", "expected a string of at most 200 characters");
                 }
@@ -881,7 +882,7 @@ public sealed class ElevenLabsSpeechModelOptions : SharedProviderOptions
             throw Invalid(path, "expected a string");
         }
 
-        var length = value.GetString()!.Length;
+        var length = value.GetStringValue()!.Length;
         if (length < minLength || (maxLength != null && length > maxLength))
         {
             throw Invalid(path, "string length out of range");
@@ -930,7 +931,7 @@ public sealed class ElevenLabsSpeechModelOptions : SharedProviderOptions
     {
         if (
             value.ValueKind != JsonValueKind.String
-            || System.Array.IndexOf(allowed, value.GetString()) < 0
+            || System.Array.IndexOf(allowed, value.GetStringValue()) < 0
         )
         {
             throw Invalid(at, "expected one of " + string.Join(", ", allowed));

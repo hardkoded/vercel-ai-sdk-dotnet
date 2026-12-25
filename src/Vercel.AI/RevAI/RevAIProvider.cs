@@ -561,7 +561,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
             && value.ValueKind == JsonValueKind.String
         )
         {
-            return value.GetString();
+            return value.GetStringValue();
         }
 
         return null;
@@ -582,7 +582,11 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 && plain.ValueKind == JsonValueKind.String
             )
             {
-                return new TranscriptRead(plain.GetString() ?? string.Empty, segments, duration);
+                return new TranscriptRead(
+                    plain.GetStringValue() ?? string.Empty,
+                    segments,
+                    duration
+                );
             }
 
             return new TranscriptRead(string.Empty, segments, duration);
@@ -614,11 +618,11 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 var value =
                     element.TryGetProperty("value", out var raw)
                     && raw.ValueKind == JsonValueKind.String
-                        ? raw.GetString() ?? string.Empty
+                        ? raw.GetStringValue() ?? string.Empty
                         : string.Empty;
                 monologueText.Append(value);
                 var type = element.TryGetProperty("type", out var typeValue)
-                    ? typeValue.GetString()
+                    ? typeValue.GetStringValue()
                     : null;
                 if (!string.Equals(type, "text", StringComparison.Ordinal))
                 {

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -26,15 +27,13 @@ internal sealed class GoogleSchema
     internal static GoogleSchema String { get; } =
         new(value =>
             value.ValueKind == JsonValueKind.String
-                ? (true, JsonValue.Create(value.GetString()))
+                ? (true, JsonValue.Create(value.GetStringValue()))
                 : (false, null)
         );
 
     internal static GoogleSchema Number { get; } =
         new(value =>
-            value.ValueKind == JsonValueKind.Number
-                ? (true, JsonNode.Parse(value.GetRawText()))
-                : (false, null)
+            value.ValueKind == JsonValueKind.Number ? (true, value.ToNode()) : (false, null)
         );
 
     internal static GoogleSchema Boolean { get; } =
@@ -50,15 +49,15 @@ internal sealed class GoogleSchema
             value.ValueKind == JsonValueKind.Number
             && value.TryGetDouble(out var number)
             && !double.IsInfinity(number)
-                ? (true, JsonNode.Parse(value.GetRawText()))
+                ? (true, value.ToNode())
                 : (false, null)
         );
 
     /// <summary>Mirrors <c>z.enum(values)</c>.</summary>
     internal static GoogleSchema Enum(params string[] values) =>
         new(value =>
-            value.ValueKind == JsonValueKind.String && values.Contains(value.GetString())
-                ? (true, JsonValue.Create(value.GetString()))
+            value.ValueKind == JsonValueKind.String && values.Contains(value.GetStringValue())
+                ? (true, JsonValue.Create(value.GetStringValue()))
                 : (false, null)
         );
 

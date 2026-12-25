@@ -157,12 +157,10 @@ public sealed class GoogleImageModel : IImageModel
                     case "responseModalities":
                         break;
                     case "imageConfig":
-                        userImageConfig = JsonNode.Parse(property.Value.GetRawText());
+                        userImageConfig = property.Value.ToNode();
                         break;
                     default:
-                        languageModelOptions[property.Name] = JsonNode.Parse(
-                            property.Value.GetRawText()
-                        );
+                        languageModelOptions[property.Name] = property.Value.ToNode();
                         break;
                 }
             }
@@ -197,7 +195,7 @@ public sealed class GoogleImageModel : IImageModel
                 {
                     ["id"] = "google.google_search",
                     ["name"] = "google_search",
-                    ["args"] = JsonNode.Parse(search.GetRawText()),
+                    ["args"] = search.ToNode(),
                 },
             };
         }
@@ -266,7 +264,7 @@ public sealed class GoogleImageModel : IImageModel
             {
                 var entry =
                     provider.Value.ValueKind == JsonValueKind.Object
-                        ? (JsonObject)JsonNode.Parse(provider.Value.GetRawText())!
+                        ? (JsonObject)provider.Value.ToNode()!
                         : new JsonObject();
                 entry["finishReason"] = result.RawFinishReason;
                 var images = new JsonArray();

@@ -174,7 +174,7 @@ internal static class OpenResponsesInput
             ProviderData(providerOptions, providerOptionsName) is { } data
             && data.TryGetProperty("imageDetail", out var value)
             && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : null;
         return detail == "low" || detail == "high" || detail == "auto" ? detail : "auto";
     }
@@ -397,7 +397,7 @@ internal static class OpenResponsesInput
             { ValueKind: JsonValueKind.String } encrypted
         )
         {
-            item["encrypted_content"] = encrypted.GetString();
+            item["encrypted_content"] = encrypted.GetStringValue();
         }
 
         return item;
@@ -418,7 +418,7 @@ internal static class OpenResponsesInput
                 part.ValueKind != JsonValueKind.Object
                 || !part.TryGetProperty("type", out var partType)
                 || partType.ValueKind != JsonValueKind.String
-                || partType.GetString() != type
+                || partType.GetStringValue() != type
                 || !part.TryGetProperty("text", out var text)
                 || text.ValueKind != JsonValueKind.String
             )
@@ -426,7 +426,7 @@ internal static class OpenResponsesInput
                 return null;
             }
 
-            parts.Add(new JsonObject { ["type"] = type, ["text"] = text.GetString() });
+            parts.Add(new JsonObject { ["type"] = type, ["text"] = text.GetStringValue() });
         }
 
         return parts;
@@ -445,7 +445,7 @@ internal static class OpenResponsesInput
         {
             if (
                 Child(annotation, "type") is not { ValueKind: JsonValueKind.String } type
-                || type.GetString() != "url_citation"
+                || type.GetStringValue() != "url_citation"
                 || Child(annotation, "start_index") is not { ValueKind: JsonValueKind.Number } start
                 || Child(annotation, "end_index") is not { ValueKind: JsonValueKind.Number } end
                 || Child(annotation, "url") is not { ValueKind: JsonValueKind.String } url
@@ -459,10 +459,10 @@ internal static class OpenResponsesInput
                 new JsonObject
                 {
                     ["type"] = "url_citation",
-                    ["start_index"] = JsonNode.Parse(start.GetRawText()),
-                    ["end_index"] = JsonNode.Parse(end.GetRawText()),
-                    ["url"] = url.GetString(),
-                    ["title"] = title.GetString(),
+                    ["start_index"] = start.ToNode(),
+                    ["end_index"] = end.ToNode(),
+                    ["url"] = url.GetStringValue(),
+                    ["title"] = title.GetStringValue(),
                 }
             );
         }
@@ -714,7 +714,7 @@ internal static class OpenResponsesInput
             || Child(providerData, "openResponsesExtension")
                 is not { ValueKind: JsonValueKind.Object } extensionData
             || Child(extensionData, "id") is not { ValueKind: JsonValueKind.String } id
-            || !extensionRegistry.ByExtensionId.TryGetValue(id.GetString()!, out var extension)
+            || !extensionRegistry.ByExtensionId.TryGetValue(id.GetStringValue()!, out var extension)
         )
         {
             return null;
@@ -722,7 +722,7 @@ internal static class OpenResponsesInput
 
         if (
             Child(extensionData, "item") is { ValueKind: JsonValueKind.Object } itemElement
-            && JsonNode.Parse(itemElement.GetRawText()) is JsonObject item
+            && itemElement.ToNode() is JsonObject item
             && OpenResponsesJson.IsExtensionItem(item)
             && OpenResponsesExtensions
                 .GetOpenResponsesExtensionItemTypes(extension)
@@ -747,7 +747,7 @@ internal static class OpenResponsesInput
     private static string? ItemId(JsonElement? providerData)
     {
         return Child(providerData, "itemId") is { ValueKind: JsonValueKind.String } itemId
-            ? itemId.GetString()
+            ? itemId.GetStringValue()
             : null;
     }
 

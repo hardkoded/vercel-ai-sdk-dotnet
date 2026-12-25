@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Alibaba;
 
@@ -68,7 +69,7 @@ internal sealed class AlibabaCacheControlValidator
             }
         }
 
-        return IsFalsy(value) ? null : JsonNode.Parse(value.GetRawText());
+        return IsFalsy(value) ? null : value.ToNode();
     }
 
     private static bool IsFalsy(JsonElement value)
@@ -76,7 +77,7 @@ internal sealed class AlibabaCacheControlValidator
         return value.ValueKind switch
         {
             JsonValueKind.Undefined or JsonValueKind.Null or JsonValueKind.False => true,
-            JsonValueKind.String => value.GetString()!.Length == 0,
+            JsonValueKind.String => value.GetStringValue()!.Length == 0,
             JsonValueKind.Number => value.GetDouble() == 0,
             _ => false,
         };

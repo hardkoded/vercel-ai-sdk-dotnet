@@ -96,7 +96,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
             && element is JsonElement { ValueKind: JsonValueKind.String } json
         )
         {
-            options.BaseUrl = json.GetString()!;
+            options.BaseUrl = json.GetStringValue()!;
         }
 
         return new XaiTranscriptionModel(XaiProvider.Create(options, handler), serialized.ModelId);
@@ -198,12 +198,12 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
             );
         }
 
-        var text = textElement.GetString()!;
+        var text = textElement.GetStringValue()!;
         var responseWords = ReadWords(root, body);
         var language =
             root.TryGetProperty("language", out var languageElement)
             && languageElement.ValueKind == JsonValueKind.String
-                ? languageElement.GetString()
+                ? languageElement.GetStringValue()
                 : null;
         double? duration =
             root.TryGetProperty("duration", out var durationElement)
@@ -547,9 +547,9 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
 
             var raw = new JsonObject
             {
-                ["text"] = JsonNode.Parse(text.GetRawText()),
-                ["start"] = JsonNode.Parse(start.GetRawText()),
-                ["end"] = JsonNode.Parse(end.GetRawText()),
+                ["text"] = text.ToNode(),
+                ["start"] = start.ToNode(),
+                ["end"] = end.ToNode(),
             };
             JsonNode? speaker = null;
             if (item.TryGetProperty("speaker", out var speakerElement))
@@ -563,17 +563,19 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
                 }
 
                 speaker =
-                    speakerElement.ValueKind == JsonValueKind.Null
-                        ? null
-                        : JsonNode.Parse(speakerElement.GetRawText());
+                    speakerElement.ValueKind == JsonValueKind.Null ? null : speakerElement.ToNode();
                 raw["speaker"] =
-                    speakerElement.ValueKind == JsonValueKind.Null
-                        ? null
-                        : JsonNode.Parse(speakerElement.GetRawText());
+                    speakerElement.ValueKind == JsonValueKind.Null ? null : speakerElement.ToNode();
             }
 
             words.Add(
-                new XaiWord(text.GetString()!, start.GetDouble(), end.GetDouble(), speaker, raw)
+                new XaiWord(
+                    text.GetStringValue()!,
+                    start.GetDouble(),
+                    end.GetDouble(),
+                    speaker,
+                    raw
+                )
             );
         }
 
@@ -982,7 +984,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
             return
                 element.TryGetProperty(name, out var value)
                 && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : null;
         }
 

@@ -343,7 +343,7 @@ public sealed class GatewayVideoModel : IVideoModel
 
         if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
-            body["providerOptions"] = JsonNode.Parse(call.ProviderOptionsElement.GetRawText());
+            body["providerOptions"] = call.ProviderOptionsElement.ToNode();
         }
 
         if (call.Image != null)
@@ -419,7 +419,7 @@ public sealed class GatewayVideoModel : IVideoModel
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()!
+            ? value.GetStringValue()!
             : throw new JsonException(
                 "Invalid Gateway video response: \"" + name + "\" must be a string."
             );
@@ -429,7 +429,7 @@ public sealed class GatewayVideoModel : IVideoModel
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -548,9 +548,7 @@ public sealed class GatewayVideoModel : IVideoModel
             {
                 case "error":
                     var message = ReadString(root, "message");
-                    var param = root.TryGetProperty("param", out var found)
-                        ? JsonNode.Parse(found.GetRawText())
-                        : null;
+                    var param = root.TryGetProperty("param", out var found) ? found.ToNode() : null;
                     throw new Provider.ApiException(
                         message,
                         url,

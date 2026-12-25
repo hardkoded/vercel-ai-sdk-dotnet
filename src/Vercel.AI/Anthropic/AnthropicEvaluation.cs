@@ -169,9 +169,7 @@ public sealed class AnthropicEvaluationModel : IRubricModel
             }
             else if (!HasThinking(call))
             {
-                var node =
-                    JsonNode.Parse(providerOptions["anthropic"].GetRawText()) as JsonObject
-                    ?? new JsonObject();
+                var node = providerOptions["anthropic"].ToNode() as JsonObject ?? new JsonObject();
                 node["thinking"] = new JsonObject { ["type"] = "disabled" };
                 using var document = JsonDocument.Parse(node.ToJsonString());
                 providerOptions["anthropic"] = document.RootElement.Clone();
@@ -299,7 +297,7 @@ public sealed class AnthropicEvaluationModel : IRubricModel
 
             if (question.Type == "choice")
             {
-                var code = value.GetString() ?? string.Empty;
+                var code = value.GetStringValue() ?? string.Empty;
                 if (
                     code.Length < 2
                     || code[0] != 'c'

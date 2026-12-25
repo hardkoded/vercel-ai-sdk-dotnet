@@ -384,7 +384,7 @@ public static partial class UIMessageStreamConverter
                 yield return new JsonObject
                 {
                     ["type"] = "message-metadata",
-                    ["messageMetadata"] = JsonNode.Parse(messageMetadata!.Value.GetRawText()),
+                    ["messageMetadata"] = messageMetadata!.Value.ToNode(),
                 };
             }
 

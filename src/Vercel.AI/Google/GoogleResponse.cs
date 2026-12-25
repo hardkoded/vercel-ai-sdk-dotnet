@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -106,7 +107,7 @@ public static class GoogleResponse
             usage?.ToLanguageModelUsage() ?? LanguageModelUsage.Null,
             raw,
             CallWarnings(context.Warnings),
-            root.TryGetProperty("responseId", out var id) ? id.GetString() : null,
+            root.TryGetProperty("responseId", out var id) ? id.GetStringValue() : null,
             metadata,
             root.GetRawText()
         );
@@ -306,7 +307,7 @@ public static class GoogleResponse
             var output =
                 result.TryGetProperty("output", out var outputValue)
                 && outputValue.ValueKind == JsonValueKind.String
-                    ? outputValue.GetString()
+                    ? outputValue.GetStringValue()
                     : string.Empty;
             content.Add(
                 new GoogleToolResult(
@@ -335,12 +336,12 @@ public static class GoogleResponse
             var args = call.TryGetProperty("args", out var argsValue)
                 ? argsValue.GetRawText()
                 : "{}";
-            if (name.GetString() == context.JsonResponseToolName)
+            if (name.GetStringValue() == context.JsonResponseToolName)
             {
                 var jsonText =
                     call.TryGetProperty("args", out var textArgs)
                     && textArgs.ValueKind == JsonValueKind.String
-                        ? textArgs.GetString() ?? string.Empty
+                        ? textArgs.GetStringValue() ?? string.Empty
                     : textArgs.ValueKind == JsonValueKind.Null ? "{}"
                     : args;
                 content.Add(new GoogleText(jsonText, SignatureMetadata(part, context)));
@@ -350,7 +351,7 @@ public static class GoogleResponse
             content.Add(
                 new GeneratedToolCall(
                     id!,
-                    name.GetString() ?? string.Empty,
+                    name.GetStringValue() ?? string.Empty,
                     args,
                     SignatureMetadata(part, context)
                 )
@@ -437,7 +438,7 @@ public static class GoogleResponse
                 return;
             }
 
-            var value = text.GetString() ?? string.Empty;
+            var value = text.GetStringValue() ?? string.Empty;
             var signature = SignatureMetadata(part, context);
             if (value.Length == 0)
             {
@@ -531,11 +532,10 @@ public static class GoogleResponse
         var root = new JsonObject();
         foreach (var property in element.EnumerateObject())
         {
-            var payload =
-                JsonNode.Parse(property.Value.GetRawText()) as JsonObject ?? new JsonObject();
+            var payload = property.Value.ToNode() as JsonObject ?? new JsonObject();
             if (usage is { } summed)
             {
-                payload["usageMetadata"] = JsonNode.Parse(summed.GetRawText());
+                payload["usageMetadata"] = summed.ToNode();
             }
 
             if (groundingMetadataPerRequest != null)
@@ -543,9 +543,7 @@ public static class GoogleResponse
                 var perRequest = new JsonArray();
                 foreach (var grounding in groundingMetadataPerRequest)
                 {
-                    perRequest.Add(
-                        grounding is { } value ? JsonNode.Parse(value.GetRawText()) : null
-                    );
+                    perRequest.Add(grounding is { } value ? value.ToNode() : null);
                 }
 
                 payload["groundingMetadataPerRequest"] = perRequest;
@@ -676,7 +674,7 @@ public static class GoogleResponse
             );
         }
 
-        var data = value.GetString()!;
+        var data = value.GetStringValue()!;
         try
         {
             return Convert.FromBase64String(data);

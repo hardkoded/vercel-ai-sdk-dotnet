@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.KlingAI;
 
@@ -718,7 +719,9 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
 
     internal string? String(string name)
     {
-        return Get(name) is { ValueKind: JsonValueKind.String } value ? value.GetString() : null;
+        return Get(name) is { ValueKind: JsonValueKind.String } value
+            ? value.GetStringValue()
+            : null;
     }
 
     private static InvalidArgumentException Invalid(string name, string message)
@@ -734,7 +737,9 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
     {
         if (
             Get(name) is { } value
-            && (value.ValueKind != JsonValueKind.String || !allowed.Contains(value.GetString()))
+            && (
+                value.ValueKind != JsonValueKind.String || !allowed.Contains(value.GetStringValue())
+            )
         )
         {
             throw Invalid(name, "expected one of " + string.Join(", ", allowed) + ".");
@@ -806,7 +811,7 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
                             )
                         ),
                         "dynamicMasks" => ParseArray(value, property.Name, ParseDynamicMask),
-                        _ => JsonNode.Parse(value.GetRawText()),
+                        _ => value.ToNode(),
                     };
         }
 
@@ -936,7 +941,7 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
             }
             else
             {
-                parsed[name] = JsonNode.Parse(field.GetRawText());
+                parsed[name] = field.ToNode();
             }
         }
 
@@ -1024,7 +1029,7 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
         }
 
         return value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : throw Invalid(option, name + " must be a string.");
     }
 }

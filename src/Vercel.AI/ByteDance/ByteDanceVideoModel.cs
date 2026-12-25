@@ -283,7 +283,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
                 && usage.ValueKind != JsonValueKind.Null
             )
             {
-                metadata["usage"] = JsonNode.Parse(usage.GetRawText());
+                metadata["usage"] = usage.ToNode();
             }
 
             if (String(content, "last_frame_url") is { } lastFrameUrl)
@@ -297,7 +297,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
                 && resolvedInputs.ValueKind != JsonValueKind.Null
             )
             {
-                metadata["resolvedInputs"] = JsonNode.Parse(resolvedInputs.GetRawText());
+                metadata["resolvedInputs"] = resolvedInputs.ToNode();
             }
 
             if (String(root, "resolution") is { } resolution)
@@ -315,7 +315,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
                 && duration.ValueKind == JsonValueKind.Number
             )
             {
-                metadata["duration"] = JsonNode.Parse(duration.GetRawText());
+                metadata["duration"] = duration.ToNode();
             }
 
             return new VideoStatusResult(
@@ -426,7 +426,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
         var startImage = Frame(call, "first_frame") ?? call.Image;
         var lastFrame = Frame(call, "last_frame") is { } frame
             ? DataUri(frame)
-            : Option(options, "lastFrameImage")?.GetString();
+            : Option(options, "lastFrameImage")?.GetStringValue();
         var references = References(call, options, warnings);
         if (startImage != null)
         {
@@ -488,7 +488,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
         }
         else if (Option(options, "generateAudio") is { } legacyAudio)
         {
-            body["generate_audio"] = JsonNode.Parse(legacyAudio.GetRawText());
+            body["generate_audio"] = legacyAudio.ToNode();
         }
 
         if (options.ValueKind == JsonValueKind.Object)
@@ -506,7 +506,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
                     .Where(option => !HandledOptions.Contains(option.Name))
             )
             {
-                body[option.Name] = JsonNode.Parse(option.Value.GetRawText());
+                body[option.Name] = option.Value.ToNode();
             }
         }
 
@@ -616,7 +616,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
         {
             if (root.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null)
             {
-                known[name] = JsonNode.Parse(value.GetRawText());
+                known[name] = value.ToNode();
             }
         }
 
@@ -636,7 +636,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
     {
         if (Option(options, name) is { } value)
         {
-            body[field] = JsonNode.Parse(value.GetRawText());
+            body[field] = value.ToNode();
         }
     }
 
@@ -653,7 +653,10 @@ public sealed class ByteDanceVideoModel : IVideoModel
     private static IEnumerable<string> Strings(JsonElement options, string name)
     {
         return Option(options, name) is { ValueKind: JsonValueKind.Array } values
-            ? values.EnumerateArray().Select(value => value.GetString() ?? string.Empty).ToList()
+            ? values
+                .EnumerateArray()
+                .Select(value => value.GetStringValue() ?? string.Empty)
+                .ToList()
             : Enumerable.Empty<string>();
     }
 
@@ -663,7 +666,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 }

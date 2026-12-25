@@ -399,7 +399,7 @@ public sealed class DecisionLanguageModel : IEvaluationDecisionCaller
                 var choiceIndex = -1;
                 if (value.ValueKind == JsonValueKind.String)
                 {
-                    var raw = value.GetString()!;
+                    var raw = value.GetStringValue()!;
                     for (var i = 0; i < options.Count; i++)
                     {
                         if (raw == "c" + i.ToString(CultureInfo.InvariantCulture))

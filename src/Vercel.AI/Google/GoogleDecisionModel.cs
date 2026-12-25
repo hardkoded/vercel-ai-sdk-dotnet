@@ -118,7 +118,8 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
                     {
                         if (property.Value.ValueKind == JsonValueKind.String)
                         {
-                            providerOptions.Headers[property.Name] = property.Value.GetString()!;
+                            providerOptions.Headers[property.Name] =
+                                property.Value.GetStringValue()!;
                         }
                     }
 
@@ -366,12 +367,12 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
         var metadata = new JsonObject();
         if (parsed.Usage != null)
         {
-            metadata["usage"] = JsonNode.Parse(parsed.Usage.Value.GetRawText());
+            metadata["usage"] = parsed.Usage.Value.ToNode();
         }
 
         if (parsed.PromptFeedback != null)
         {
-            metadata["promptFeedback"] = JsonNode.Parse(parsed.PromptFeedback.Value.GetRawText());
+            metadata["promptFeedback"] = parsed.PromptFeedback.Value.ToNode();
         }
 
         var confidence = new JsonObject();
@@ -385,7 +386,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
 
             if (pair.Value.Type == "score" && pair.Value.Legend != null)
             {
-                legend[pair.Key] = JsonNode.Parse(pair.Value.Legend.Value.GetRawText());
+                legend[pair.Key] = pair.Value.Legend.Value.ToNode();
             }
         }
 
@@ -447,7 +448,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
     private static string ToText(DecisionInput input)
     {
         return input.Value.ValueKind == JsonValueKind.String
-            ? input.Value.GetString()!
+            ? input.Value.GetStringValue()!
             : JsonSerializer.Serialize(input.Value, Text);
     }
 
@@ -458,7 +459,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             return null;
         }
 
-        var text = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        var text = value.ValueKind == JsonValueKind.String ? value.GetStringValue() : null;
         if (text == null || !Resolutions.Contains(text))
         {
             throw new InvalidArgumentException(
@@ -583,7 +584,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
         return value switch
         {
             string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetStringValue(),
             _ => null,
         };
     }
@@ -672,7 +673,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
                 level == null
                 || (
                     level.Value.ValueKind == JsonValueKind.String
-                    && level.Value.GetString() == string.Empty
+                    && level.Value.GetStringValue() == string.Empty
                 )
             )
             {
@@ -748,7 +749,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
                     throw Malformed("answer type is required.");
                 }
 
-                var type = typeElement.GetString()!;
+                var type = typeElement.GetStringValue()!;
                 var answer = new ParsedAnswer { Type = type };
                 switch (type)
                 {
@@ -767,7 +768,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
                                 throw Malformed("choice must be a string.");
                             }
 
-                            answer.Choice = choice.GetString();
+                            answer.Choice = choice.GetStringValue();
                         }
                         else
                         {

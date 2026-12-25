@@ -264,12 +264,12 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
         string? nextToken =
             provider.TryGetProperty("nextToken", out var token)
             && token.ValueKind == JsonValueKind.String
-                ? token.GetString()
+                ? token.GetStringValue()
                 : null;
         JsonNode? fields =
             provider.TryGetProperty("additionalModelRequestFields", out var extra)
             && extra.ValueKind == JsonValueKind.Object
-                ? JsonNode.Parse(extra.GetRawText())
+                ? extra.ToNode()
                 : null;
         return new RerankOptions(nextToken, fields);
     }

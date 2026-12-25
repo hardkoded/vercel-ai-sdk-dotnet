@@ -183,7 +183,7 @@ public sealed class QuiverAILanguageModel : ILanguageModel
                 effort.ValueKind == JsonValueKind.String
                 && QuiverAIModelCatalog
                     .GetQuiverAILanguageModelReasoningEfforts(modelId)
-                    .Contains(effort.GetString())
+                    .Contains(effort.GetStringValue())
             )
         )
         {
@@ -196,7 +196,7 @@ public sealed class QuiverAILanguageModel : ILanguageModel
 
         if (
             reasoningSummary is { } summary
-            && !(summary.ValueKind == JsonValueKind.String && summary.GetString() == "auto")
+            && !(summary.ValueKind == JsonValueKind.String && summary.GetStringValue() == "auto")
         )
         {
             throw new InvalidArgumentException(
@@ -292,7 +292,7 @@ public sealed class QuiverAILanguageModel : ILanguageModel
             {
                 if (NotNull(metadata, name) is { } value)
                 {
-                    opaque[name] = JsonNode.Parse(value.GetRawText());
+                    opaque[name] = value.ToNode();
                 }
             }
         }
@@ -312,13 +312,15 @@ public sealed class QuiverAILanguageModel : ILanguageModel
 
     private static string Display(JsonElement value)
     {
-        return value.ValueKind == JsonValueKind.String ? value.GetString()! : value.GetRawText();
+        return value.ValueKind == JsonValueKind.String
+            ? value.GetStringValue()!
+            : value.GetRawText();
     }
 
     private static string? Text(object? value)
     {
         return value is JsonElement { ValueKind: JsonValueKind.String } element
-            ? element.GetString()
+            ? element.GetStringValue()
             : value as string;
     }
 
@@ -331,7 +333,7 @@ public sealed class QuiverAILanguageModel : ILanguageModel
             {
                 if (property.Value.ValueKind == JsonValueKind.String)
                 {
-                    headers[property.Name] = property.Value.GetString()!;
+                    headers[property.Name] = property.Value.GetStringValue()!;
                 }
             }
         }

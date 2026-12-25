@@ -563,7 +563,7 @@ public static class SpeechStreamEnvelope
                     {
                         map[header.Name] =
                             header.Value.ValueKind == JsonValueKind.String
-                                ? header.Value.GetStringValue()
+                                ? header.Value.GetStringValue()!
                                 : header.Value.GetRawText();
                     }
 
@@ -768,7 +768,7 @@ public static class SpeechStreamEnvelope
         }
 
         return error.ValueKind == JsonValueKind.String
-            ? error.GetStringValue()
+            ? error.GetStringValue()!
             : error.GetRawText();
     }
 

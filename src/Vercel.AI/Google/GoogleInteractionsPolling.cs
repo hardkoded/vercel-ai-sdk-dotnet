@@ -90,7 +90,7 @@ internal static class GoogleInteractionsPolling
                     document.RootElement.ValueKind == JsonValueKind.Object
                     && document.RootElement.TryGetProperty("status", out var value)
                     && value.ValueKind == JsonValueKind.String
-                        ? value.GetString()
+                        ? value.GetStringValue()
                         : null;
                 if (IsTerminal(status))
                 {

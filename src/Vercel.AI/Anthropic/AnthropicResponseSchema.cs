@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -500,7 +501,7 @@ internal static class AnthropicResponseSchema
         value is { ValueKind: JsonValueKind.Object } element
         && element.TryGetProperty("type", out var type)
         && type.ValueKind == JsonValueKind.String
-        && type.GetString() switch
+        && type.GetStringValue() switch
         {
             "text" => ChunkTextBlock(value),
             "thinking" => ChunkThinkingBlock(value),
@@ -521,7 +522,7 @@ internal static class AnthropicResponseSchema
         value is { ValueKind: JsonValueKind.Object } element
         && element.TryGetProperty("type", out var type)
         && type.ValueKind == JsonValueKind.String
-        && type.GetString() switch
+        && type.GetStringValue() switch
         {
             "tool_use" => MessageStartToolUse(value),
             "mcp_tool_result"
@@ -642,12 +643,13 @@ internal static class AnthropicResponseSchema
 
     private static Rule Literal(string expected) =>
         value =>
-            value is { ValueKind: JsonValueKind.String } && value.Value.GetString() == expected;
+            value is { ValueKind: JsonValueKind.String }
+            && value.Value.GetStringValue() == expected;
 
     private static Rule Enum(params string[] allowed) =>
         value =>
             value is { ValueKind: JsonValueKind.String }
-            && allowed.Contains(value.Value.GetString());
+            && allowed.Contains(value.Value.GetStringValue());
 
     private static Rule Array(Rule item) =>
         value =>
@@ -672,7 +674,7 @@ internal static class AnthropicResponseSchema
             value is { ValueKind: JsonValueKind.Object } element
             && element.TryGetProperty("type", out var type)
             && type.ValueKind == JsonValueKind.String
-            && variants.FirstOrDefault(variant => variant.Type == type.GetString())
+            && variants.FirstOrDefault(variant => variant.Type == type.GetStringValue())
                 is { Rule: { } rule }
             && rule(value);
 }

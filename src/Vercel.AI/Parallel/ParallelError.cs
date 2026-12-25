@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Parallel;
@@ -34,7 +35,7 @@ internal static class ParallelError
                 && detail.ValueKind == JsonValueKind.String
             )
             {
-                message = detail.GetString()!;
+                message = detail.GetStringValue()!;
                 data = root.Clone();
             }
         }

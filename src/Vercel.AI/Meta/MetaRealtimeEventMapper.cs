@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Meta;
 
@@ -304,7 +305,7 @@ public static class MetaRealtimeEventMapper
         element is { ValueKind: JsonValueKind.Object } value
         && value.TryGetProperty(name, out var property)
         && property.ValueKind == JsonValueKind.String
-            ? property.GetString()
+            ? property.GetStringValue()
             : null;
 
     private static JsonElement? Object(JsonElement? element, string name) =>

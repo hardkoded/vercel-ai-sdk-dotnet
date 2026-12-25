@@ -155,12 +155,12 @@ public sealed class MistralRealtimeFactory
             root.ValueKind != JsonValueKind.Object
             || !root.TryGetProperty(name, out var value)
             || value.ValueKind != JsonValueKind.String
-            || value.GetString()!.Length == 0
+            || value.GetStringValue()!.Length == 0
         )
         {
             throw new FormatException(name);
         }
 
-        return value.GetString()!;
+        return value.GetStringValue()!;
     }
 }

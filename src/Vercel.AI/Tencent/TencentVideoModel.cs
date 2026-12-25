@@ -153,7 +153,7 @@ public sealed class TencentVideoModel : IVideoModel
                 && idValue.ValueKind == JsonValueKind.String
             )
             {
-                id = idValue.GetString();
+                id = idValue.GetStringValue();
             }
 
             if (string.IsNullOrEmpty(id))
@@ -204,7 +204,7 @@ public sealed class TencentVideoModel : IVideoModel
                 throw new ApiException("Invalid JSON response", 200, result.Value.GetRawText());
             }
 
-            taskId = taskIdValue.GetString()!;
+            taskId = taskIdValue.GetStringValue()!;
             responseHeaders = result.Headers;
         }
 
@@ -232,7 +232,7 @@ public sealed class TencentVideoModel : IVideoModel
             call.Operation is JsonElement { ValueKind: JsonValueKind.Object } operation
             && operation.TryGetProperty("taskId", out var value)
             && value.ValueKind == JsonValueKind.String
-                ? value.GetString()
+                ? value.GetStringValue()
                 : null;
         if (string.IsNullOrEmpty(taskId))
         {

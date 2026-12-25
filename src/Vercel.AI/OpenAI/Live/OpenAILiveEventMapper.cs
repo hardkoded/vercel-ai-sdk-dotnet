@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -197,12 +198,12 @@ internal static class OpenAILiveEventMapper
             raw.ValueKind == JsonValueKind.Object
             && raw.TryGetProperty("type", out var typeElement)
             && typeElement.ValueKind == JsonValueKind.String
-            && !s_knownTypes.Contains(typeElement.GetString()!)
+            && !s_knownTypes.Contains(typeElement.GetStringValue()!)
         )
         {
             return new RealtimeModelV4ServerEvent("custom")
             {
-                RawType = typeElement.GetString(),
+                RawType = typeElement.GetStringValue(),
                 Raw = raw,
             };
         }
@@ -406,7 +407,7 @@ internal static class OpenAILiveEventMapper
     {
         if (parent.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String)
         {
-            return value.GetString()!;
+            return value.GetStringValue()!;
         }
 
         throw Invalid();
@@ -419,7 +420,7 @@ internal static class OpenAILiveEventMapper
             return null;
         }
 
-        return value.ValueKind == JsonValueKind.String ? value.GetString() : throw Invalid();
+        return value.ValueKind == JsonValueKind.String ? value.GetStringValue() : throw Invalid();
     }
 
     private static string RequireNonEmpty(JsonElement parent, string name)

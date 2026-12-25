@@ -69,7 +69,7 @@ public sealed class ZaiChatLanguageModel : OpenAICompatibleLanguageModel
         if (serialized.Config.TryGetValue("baseURL", out var baseUrl))
         {
             var url = baseUrl is JsonElement { ValueKind: JsonValueKind.String } element
-                ? element.GetString()
+                ? element.GetStringValue()
                 : baseUrl as string;
             if (!string.IsNullOrEmpty(url))
             {
@@ -85,7 +85,7 @@ public sealed class ZaiChatLanguageModel : OpenAICompatibleLanguageModel
                 {
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        options.Headers[property.Name] = property.Value.GetString()!;
+                        options.Headers[property.Name] = property.Value.GetStringValue()!;
                     }
                 }
             }

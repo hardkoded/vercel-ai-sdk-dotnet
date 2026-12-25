@@ -53,7 +53,7 @@ public static class JsonValues
             return null;
         }
 
-        return value.ValueKind == JsonValueKind.String ? value.GetString() : value.ToString();
+        return value.ValueKind == JsonValueKind.String ? value.GetStringValue() : value.ToString();
     }
 
     /// <summary>Reads an integer property, or null.</summary>
@@ -93,7 +93,7 @@ public static class JsonValues
                 {
                     if (error.ValueKind == JsonValueKind.String)
                     {
-                        return error.GetString() ?? body;
+                        return error.GetStringValue() ?? body;
                     }
 
                     if (error.ValueKind == JsonValueKind.Object)
@@ -119,10 +119,10 @@ public static class JsonValues
                 {
                     if (
                         detail.ValueKind == JsonValueKind.String
-                        && !string.IsNullOrEmpty(detail.GetString())
+                        && !string.IsNullOrEmpty(detail.GetStringValue())
                     )
                     {
-                        return detail.GetString()!;
+                        return detail.GetStringValue()!;
                     }
 
                     if (detail.ValueKind == JsonValueKind.Array)

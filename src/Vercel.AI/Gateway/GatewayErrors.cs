@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
 
@@ -727,7 +728,7 @@ public static class GatewayErrors
             return false;
         }
 
-        message = ProviderUtils.JsonStrings.GetStringValue(messageElement);
+        message = ProviderUtils.JsonStrings.GetStringValue(messageElement)!;
         if (error.TryGetProperty("type", out var typeElement))
         {
             if (typeElement.ValueKind == JsonValueKind.String)
@@ -775,7 +776,7 @@ public static class GatewayErrors
             return null;
         }
 
-        return value.GetString();
+        return value.GetStringValue();
     }
 
     // Upstream's accessPolicyDeniedParamSchema: each field is optional, and a field that is
@@ -813,7 +814,7 @@ public static class GatewayErrors
                     return false;
                 }
 
-                list.Add(item.GetString()!);
+                list.Add(item.GetStringValue()!);
             }
 
             fields[name] = list;

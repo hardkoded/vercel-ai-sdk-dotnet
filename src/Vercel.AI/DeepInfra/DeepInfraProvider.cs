@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.DeepInfra;
 
@@ -67,7 +68,7 @@ public sealed class DeepInfraProvider : OpenAICompatibleProvider
         }
 
         var reasoning = reasoningValue.GetInt32();
-        var fixedUsage = JsonNode.Parse(usage.GetRawText())!.AsObject();
+        var fixedUsage = usage.ToNode()!.AsObject();
         fixedUsage["completion_tokens"] = completion + reasoning;
         if (
             usage.TryGetProperty("total_tokens", out var total)

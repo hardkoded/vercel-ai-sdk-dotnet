@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -1208,12 +1209,13 @@ internal static class OpenAIResponsesSchema
 
     private static Rule Literal(string expected) =>
         value =>
-            value is { ValueKind: JsonValueKind.String } && value.Value.GetString() == expected;
+            value is { ValueKind: JsonValueKind.String }
+            && value.Value.GetStringValue() == expected;
 
     private static Rule Enum(params string[] allowed) =>
         value =>
             value is { ValueKind: JsonValueKind.String }
-            && allowed.Contains(value.Value.GetString());
+            && allowed.Contains(value.Value.GetStringValue());
 
     private static Rule Array(Rule item) =>
         value =>
@@ -1238,7 +1240,7 @@ internal static class OpenAIResponsesSchema
             value is { ValueKind: JsonValueKind.Object } element
             && element.TryGetProperty("type", out var type)
             && type.ValueKind == JsonValueKind.String
-            && variants.FirstOrDefault(variant => variant.Type == type.GetString())
+            && variants.FirstOrDefault(variant => variant.Type == type.GetStringValue())
                 is { Rule: { } rule }
             && rule(value);
 
@@ -1250,7 +1252,7 @@ internal static class OpenAIResponsesSchema
             return true;
         }
 
-        var typeName = type.GetString()!;
+        var typeName = type.GetStringValue()!;
 
         if (!ModeledChunkTypes.Contains(typeName))
         {
@@ -1272,6 +1274,6 @@ internal static class OpenAIResponsesSchema
             return true;
         }
 
-        return ModeledOutputItemTypes.Contains(itemType.GetString()!);
+        return ModeledOutputItemTypes.Contains(itemType.GetStringValue()!);
     }
 }

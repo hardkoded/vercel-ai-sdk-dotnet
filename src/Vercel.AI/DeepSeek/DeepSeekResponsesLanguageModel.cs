@@ -268,7 +268,7 @@ public sealed class DeepSeekResponsesLanguageModel : ILanguageModel
                 {
                     ["type"] = "json_schema",
                     ["name"] = options.JsonSchemaName ?? "response",
-                    ["schema"] = JsonNode.Parse(schema.GetRawText()),
+                    ["schema"] = schema.ToNode(),
                 },
             };
         }
@@ -532,10 +532,7 @@ public sealed class DeepSeekResponsesLanguageModel : ILanguageModel
         return OpenAIJson.Element(
             new JsonObject
             {
-                [providerOptionsName] = new JsonObject
-                {
-                    ["webSearchCall"] = JsonNode.Parse(item.GetRawText()),
-                },
+                [providerOptionsName] = new JsonObject { ["webSearchCall"] = item.ToNode() },
             }
         );
     }
@@ -550,7 +547,7 @@ public sealed class DeepSeekResponsesLanguageModel : ILanguageModel
 
         if (OpenAIJson.Child(item, "action") is { ValueKind: JsonValueKind.Object } action)
         {
-            result["action"] = JsonNode.Parse(action.GetRawText());
+            result["action"] = action.ToNode();
         }
 
         return result;
@@ -676,7 +673,7 @@ internal static class DeepSeekResponsesResults
             var array = new JsonArray();
             foreach (var entry in logprobs)
             {
-                array.Add(JsonNode.Parse(entry.GetRawText()));
+                array.Add(entry.ToNode());
             }
 
             metadata["logprobs"] = array;

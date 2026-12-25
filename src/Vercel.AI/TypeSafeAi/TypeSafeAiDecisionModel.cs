@@ -405,12 +405,13 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
                     throw new FormatException("Invalid answer.");
                 }
 
-                switch (Property(answer, "type", JsonValueKind.String).GetString())
+                switch (Property(answer, "type", JsonValueKind.String).GetStringValue())
                 {
                     case "choice":
                         answers[pair.Name] = new DecisionAnswer(
                             "choice",
-                            choice: Property(answer, "choice", JsonValueKind.String).GetString(),
+                            choice: Property(answer, "choice", JsonValueKind.String)
+                                .GetStringValue(),
                             probabilities: Probabilities(answer)
                         );
                         AddConfidence(confidence, pair.Name, answer);
@@ -432,7 +433,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
                                 throw new FormatException("Invalid legend.");
                             }
 
-                            legend[pair.Name] = JsonNode.Parse(legendValue.GetRawText());
+                            legend[pair.Name] = legendValue.ToNode();
                         }
 
                         break;
@@ -466,7 +467,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
                 && modelElement.ValueKind != JsonValueKind.Null
             )
             {
-                model = Property(root, "model", JsonValueKind.String).GetString();
+                model = Property(root, "model", JsonValueKind.String).GetStringValue();
             }
 
             int? inputTokens = null;
@@ -593,7 +594,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
         {
             if (error.ValueKind == JsonValueKind.String)
             {
-                return error.GetString()!;
+                return error.GetStringValue()!;
             }
 
             if (error.ValueKind == JsonValueKind.Object && Text(error, "message") is { } nested)
@@ -605,7 +606,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
         if (root.TryGetProperty("detail", out var detail))
         {
             return detail.ValueKind == JsonValueKind.String
-                ? detail.GetString()!
+                ? detail.GetStringValue()!
                 : detail.GetRawText();
         }
 
@@ -616,7 +617,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -764,7 +765,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
                     stateStrings.Add(text.Text);
                     break;
                 case DecisionModelJsonPart json:
-                    JsonStrings(JsonNode.Parse(json.Value.GetRawText()), stateStrings);
+                    JsonStrings(json.Value.ToNode(), stateStrings);
                     break;
             }
         }
@@ -788,7 +789,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
                     stateParts.Add((true, JsonValue.Create(text.Text)));
                     break;
                 case DecisionModelJsonPart json:
-                    stateParts.Add((false, JsonNode.Parse(json.Value.GetRawText())));
+                    stateParts.Add((false, json.Value.ToNode()));
                     break;
             }
         }
@@ -883,7 +884,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
             part.ProviderOptions != null
             && part.ProviderOptions.TryGetValue("typesafe", out var typesafeOptions)
             && typesafeOptions.ValueKind == JsonValueKind.Object
-            && JsonNode.Parse(typesafeOptions.GetRawText()) is JsonObject typesafe
+            && typesafeOptions.ToNode() is JsonObject typesafe
         )
         {
             if (typesafe.TryGetPropertyValue("reference", out var node))

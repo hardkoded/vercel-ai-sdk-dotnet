@@ -19,7 +19,7 @@ internal static class FishAudioFailedResponseHandler
         ResponseHandlers.CreateJsonErrorResponseHandler(ErrorSchema, data =>
             data.TryGetProperty("message", out var message)
             && message.ValueKind == JsonValueKind.String
-                ? message.GetString()!
+                ? message.GetStringValue()!
                 : "Unknown Fish Audio error"
         );
 }

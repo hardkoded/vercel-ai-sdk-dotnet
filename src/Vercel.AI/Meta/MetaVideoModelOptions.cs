@@ -64,7 +64,7 @@ public sealed class MetaVideoModelOptions : SharedProviderOptions
 
     private static readonly OptionValidator SafetyIdentifierShape = new(value =>
         value.ValueKind != JsonValueKind.String ? "expected string"
-        : value.GetString()!.Length > 64 ? "expected at most 64 character(s)"
+        : value.GetStringValue()!.Length > 64 ? "expected at most 64 character(s)"
         : null
     );
 
@@ -278,11 +278,11 @@ public sealed class MetaVideoModelOptions : SharedProviderOptions
             "videoId" => "video_id",
             _ => "audio_url",
         };
-        return new MetaVideoReference(key, property.Value.GetString()!);
+        return new MetaVideoReference(key, property.Value.GetStringValue()!);
     }
 
     private static string? ReadString(JsonElement values, string name) =>
         values.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
 }

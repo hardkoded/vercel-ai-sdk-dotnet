@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.DeepSeek;
@@ -160,7 +161,7 @@ public sealed class DeepSeekLanguageModelResponsesOptions : SharedProviderOption
                 case "userId":
                     var userId =
                         value.ValueKind == JsonValueKind.String
-                            ? value.GetString()!
+                            ? value.GetStringValue()!
                             : throw new InvalidArgumentError(
                                 scope + ".userId",
                                 null,
@@ -194,7 +195,7 @@ public sealed class DeepSeekLanguageModelResponsesOptions : SharedProviderOption
 
     private static string OneOf(string name, JsonElement value, string[] allowed)
     {
-        var text = value.ValueKind == JsonValueKind.String ? value.GetString()! : null;
+        var text = value.ValueKind == JsonValueKind.String ? value.GetStringValue()! : null;
         if (text == null || Array.IndexOf(allowed, text) < 0)
         {
             throw new InvalidArgumentError(

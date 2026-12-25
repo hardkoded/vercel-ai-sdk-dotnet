@@ -5,6 +5,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mcp;
 
@@ -109,10 +110,10 @@ public sealed class McpTool
             result["description"] = Description;
         }
 
-        result["inputSchema"] = JsonNode.Parse(InputSchema.GetRawText());
+        result["inputSchema"] = InputSchema.ToNode();
         if (OutputSchema is { } outputSchema)
         {
-            result["outputSchema"] = JsonNode.Parse(outputSchema.GetRawText());
+            result["outputSchema"] = outputSchema.ToNode();
         }
 
         if (Annotations is not null)
@@ -125,7 +126,7 @@ public sealed class McpTool
             var meta = new JsonObject();
             foreach (var pair in Meta)
             {
-                meta[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                meta[pair.Key] = pair.Value.ToNode();
             }
 
             result["_meta"] = meta;
@@ -142,7 +143,7 @@ public sealed class McpTool
         }
 
         return value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : throw new FormatException("Tool " + name + " must be a string.");
     }
 
@@ -323,7 +324,7 @@ public sealed class McpClientCapabilities
             var extensions = new JsonObject();
             foreach (var pair in Extensions)
             {
-                extensions[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                extensions[pair.Key] = pair.Value.ToNode();
             }
 
             result["extensions"] = extensions;
@@ -352,7 +353,7 @@ public sealed class McpAppToolMeta
         {
             foreach (var pair in AdditionalProperties)
             {
-                result[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                result[pair.Key] = pair.Value.ToNode();
             }
         }
 
@@ -401,7 +402,7 @@ public sealed class McpAppResourceCsp
         {
             foreach (var pair in AdditionalProperties)
             {
-                result[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                result[pair.Key] = pair.Value.ToNode();
             }
         }
 
@@ -527,7 +528,7 @@ public sealed class McpReadResourceResult
                 }
 
                 contents.Add(
-                    new McpResourceContents(uri.GetString()!)
+                    new McpResourceContents(uri.GetStringValue()!)
                     {
                         MimeType = GetString(item, "mimeType"),
                         Text = GetString(item, "text"),
@@ -547,7 +548,7 @@ public sealed class McpReadResourceResult
 
     private static string? GetString(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
 }
 
@@ -627,7 +628,7 @@ public static class McpApps
         {
             visibility = rawVisibility
                 .EnumerateArray()
-                .Select(v => v.ValueKind == JsonValueKind.String ? v.GetString() : null)
+                .Select(v => v.ValueKind == JsonValueKind.String ? v.GetStringValue() : null)
                 .Where(v => v is "model" or "app")
                 .Select(v => v == "model" ? McpAppToolVisibility.Model : McpAppToolVisibility.App)
                 .ToList();
@@ -638,13 +639,13 @@ public static class McpApps
         {
             if (
                 value.ValueKind != JsonValueKind.String
-                || !value.GetString()!.StartsWith("ui://", StringComparison.Ordinal)
+                || !value.GetStringValue()!.StartsWith("ui://", StringComparison.Ordinal)
             )
             {
                 throw new MCPClientError("Invalid MCP App resource URI: " + value.GetRawText());
             }
 
-            uri = value.GetString();
+            uri = value.GetStringValue();
         }
         else if (uiMeta is null)
         {
@@ -916,7 +917,7 @@ public static class McpApps
             ? value
                 .EnumerateArray()
                 .Where(v => v.ValueKind == JsonValueKind.String)
-                .Select(v => v.GetString()!)
+                .Select(v => v.GetStringValue()!)
                 .ToList()
             : null;
 

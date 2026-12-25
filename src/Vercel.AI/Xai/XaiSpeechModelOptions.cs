@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Xai;
 
@@ -128,7 +129,7 @@ public sealed class XaiSpeechModelOptions : SharedProviderOptions
                     throw Invalid("replace must be an object of strings");
                 }
 
-                map[pair.Name] = pair.Value.GetString()!;
+                map[pair.Name] = pair.Value.GetStringValue()!;
             }
 
             options.Replace = map;

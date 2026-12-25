@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
 
@@ -62,7 +63,7 @@ internal static class GatewayToolErrorShape
     public static bool Matches(JsonElement root) =>
         root.TryGetProperty("error", out var code)
         && code.ValueKind == JsonValueKind.String
-        && Array.IndexOf(Codes, code.GetString()) >= 0
+        && Array.IndexOf(Codes, code.GetStringValue()) >= 0
         && root.TryGetProperty("message", out var message)
         && message.ValueKind == JsonValueKind.String;
 }

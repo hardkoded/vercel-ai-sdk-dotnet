@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mcp;
 
@@ -57,7 +58,7 @@ internal static class OAuthSchema
             throw new JsonException("Expected " + name + " to be a string.");
         }
 
-        return value.GetString();
+        return value.GetStringValue();
     }
 
     public static string RequiredString(JsonElement obj, string name)
@@ -139,7 +140,7 @@ internal static class OAuthSchema
                 throw new JsonException("Expected " + name + " items to be strings.");
             }
 
-            var text = item.GetString()!;
+            var text = item.GetStringValue()!;
             result.Add(urls ? SafeUrl(text, name) : text);
         }
 
@@ -632,7 +633,7 @@ public class OAuthClientMetadata
         OAuthSchema.Set(node, "jwks_uri", JwksUri);
         if (Jwks != null)
         {
-            node["jwks"] = JsonNode.Parse(Jwks.Value.GetRawText());
+            node["jwks"] = Jwks.Value.ToNode();
         }
 
         OAuthSchema.Set(node, "software_id", SoftwareId);

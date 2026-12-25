@@ -262,7 +262,7 @@ public static class ElevenLabsMusicResponse
 
             words.Add(
                 new ElevenLabsMusicWordTimestamp(
-                    word.GetString()!,
+                    word.GetStringValue()!,
                     startMs.GetDouble(),
                     endMs.GetDouble()
                 )

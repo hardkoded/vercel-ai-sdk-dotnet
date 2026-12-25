@@ -137,7 +137,7 @@ internal static class ConvertToOpenAICompatibleChatMessages
         {
             foreach (var property in metadata.EnumerateObject())
             {
-                target[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                target[property.Name] = property.Value.ToNode();
             }
         }
     }
@@ -433,7 +433,7 @@ internal static class ConvertToOpenAICompatibleChatMessages
         }
 
         return signature.ValueKind == JsonValueKind.String
-            ? signature.GetString()
+            ? signature.GetStringValue()
             : signature.GetRawText();
     }
 }

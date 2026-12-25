@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -69,7 +70,7 @@ public static class AnthropicJsonSchema
 
         if (schema.ValueKind != JsonValueKind.Object)
         {
-            return JsonNode.Parse(schema.GetRawText()) ?? new JsonObject();
+            return schema.ToNode() ?? new JsonObject();
         }
 
         if (
@@ -79,7 +80,7 @@ public static class AnthropicJsonSchema
         {
             // Keep the definitions next to a `$ref` so a top-level reference still resolves
             // (e.g. `{ $ref: '#/definitions/Answer', definitions: {...} }`).
-            var referenced = new JsonObject { ["$ref"] = JsonNode.Parse(reference.GetRawText()) };
+            var referenced = new JsonObject { ["$ref"] = reference.ToNode() };
             AddDefinitions(schema, referenced);
             return referenced;
         }
@@ -92,12 +93,12 @@ public static class AnthropicJsonSchema
         // `default` and `const` keep an explicit null: it is a value, not a missing keyword.
         if (schema.TryGetProperty("default", out var defaultValue))
         {
-            result["default"] = JsonNode.Parse(defaultValue.GetRawText());
+            result["default"] = defaultValue.ToNode();
         }
 
         if (schema.TryGetProperty("const", out var constValue))
         {
-            result["const"] = JsonNode.Parse(constValue.GetRawText());
+            result["const"] = constValue.ToNode();
         }
         Copy(schema, result, "enum");
         Copy(schema, result, "type");
@@ -124,7 +125,7 @@ public static class AnthropicJsonSchema
         var type =
             schema.TryGetProperty("type", out var typeValue)
             && typeValue.ValueKind == JsonValueKind.String
-                ? typeValue.GetString()
+                ? typeValue.GetStringValue()
                 : null;
         var hasProperties =
             schema.TryGetProperty("properties", out var properties)
@@ -149,10 +150,10 @@ public static class AnthropicJsonSchema
         if (
             schema.TryGetProperty("format", out var format)
             && format.ValueKind == JsonValueKind.String
-            && IsSupportedFormat(format.GetString())
+            && IsSupportedFormat(format.GetStringValue())
         )
         {
-            result["format"] = format.GetString();
+            result["format"] = format.GetStringValue();
         }
 
         var constraint = DescribeConstraints(schema);
@@ -211,7 +212,7 @@ public static class AnthropicJsonSchema
             && value.ValueKind != JsonValueKind.Undefined
         )
         {
-            target[name] = JsonNode.Parse(value.GetRawText());
+            target[name] = value.ToNode();
         }
     }
 
@@ -258,10 +259,10 @@ public static class AnthropicJsonSchema
         if (
             schema.TryGetProperty("format", out var format)
             && format.ValueKind == JsonValueKind.String
-            && !IsSupportedFormat(format.GetString())
+            && !IsSupportedFormat(format.GetStringValue())
         )
         {
-            parts.Add("format: " + format.GetString());
+            parts.Add("format: " + format.GetStringValue());
         }
 
         return parts.Count == 0 ? null : string.Join("; ", parts) + ".";
@@ -289,7 +290,7 @@ public static class AnthropicJsonSchema
     private static string FormatValue(JsonElement value)
     {
         return value.ValueKind == JsonValueKind.String
-            ? value.GetString() ?? string.Empty
+            ? value.GetStringValue() ?? string.Empty
             : value.GetRawText();
     }
 }

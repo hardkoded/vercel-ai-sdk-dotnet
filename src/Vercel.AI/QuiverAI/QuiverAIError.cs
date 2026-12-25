@@ -69,7 +69,7 @@ internal static class QuiverAIError
         return
             root.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            && value.GetString() is { Length: > 0 } text
+            && value.GetStringValue() is { Length: > 0 } text
             ? text
             : null;
     }

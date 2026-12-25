@@ -5,6 +5,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Prompt;
 
@@ -257,7 +258,7 @@ public static class ToolOutputs
 
         if (value is JsonElement element)
         {
-            return JsonNode.Parse(element.GetRawText());
+            return element.ToNode();
         }
 
         if (value is JsonNode node)

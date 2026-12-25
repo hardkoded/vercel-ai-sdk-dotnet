@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -136,7 +137,7 @@ public static class AnthropicResponse
         var stop =
             root.TryGetProperty("stop_reason", out var stopElement)
             && stopElement.ValueKind == JsonValueKind.String
-                ? stopElement.GetString()
+                ? stopElement.GetStringValue()
                 : null;
         var usage =
             root.TryGetProperty("usage", out var usageElement)
@@ -150,10 +151,10 @@ public static class AnthropicResponse
             usage,
             stop,
             context.Warnings,
-            root.TryGetProperty("id", out var id) ? id.GetString() : null,
+            root.TryGetProperty("id", out var id) ? id.GetStringValue() : null,
             metadata,
             raw,
-            root.TryGetProperty("model", out var model) ? model.GetString() : null,
+            root.TryGetProperty("model", out var model) ? model.GetStringValue() : null,
             null,
             headers,
             null,
@@ -166,7 +167,7 @@ public static class AnthropicResponse
         return
             root.TryGetProperty("stop_reason", out var stop)
             && stop.ValueKind == JsonValueKind.String
-            ? stop.GetString()
+            ? stop.GetStringValue()
             : null;
     }
 
@@ -531,9 +532,7 @@ public static class AnthropicResponse
             AnthropicToolset.Validate(toolset, name, context.PreparedTools);
             var memberInput = AnthropicToolset.MemberInput(
                 name,
-                input.ValueKind == JsonValueKind.Undefined
-                    ? null
-                    : JsonNode.Parse(input.GetRawText())
+                input.ValueKind == JsonValueKind.Undefined ? null : input.ToNode()
             );
             var toolsetMetadata = new JsonObject { ["toolsetName"] = toolset };
             if (
@@ -1005,7 +1004,7 @@ public static class AnthropicResponse
     {
         return
             element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value)
-            ? JsonNode.Parse(value.GetRawText())
+            ? value.ToNode()
             : null;
     }
 
@@ -1016,7 +1015,7 @@ public static class AnthropicResponse
             && element.TryGetProperty(from, out var value)
         )
         {
-            target[to] = JsonNode.Parse(value.GetRawText());
+            target[to] = value.ToNode();
         }
     }
 
@@ -1076,16 +1075,16 @@ public static class AnthropicResponse
         anthropic["stopSequence"] =
             root.TryGetProperty("stop_sequence", out var sequence)
             && sequence.ValueKind == JsonValueKind.String
-                ? JsonValue.Create(sequence.GetString())
+                ? JsonValue.Create(sequence.GetStringValue())
                 : null;
         var serviceTier =
             usage.ValueKind == JsonValueKind.Object
             && usage.TryGetProperty("service_tier", out var usageTier)
             && usageTier.ValueKind == JsonValueKind.String
-                ? usageTier.GetString()
+                ? usageTier.GetStringValue()
             : root.TryGetProperty("service_tier", out var rootTier)
             && rootTier.ValueKind == JsonValueKind.String
-                ? rootTier.GetString()
+                ? rootTier.GetStringValue()
             : null;
         if (serviceTier != null)
         {

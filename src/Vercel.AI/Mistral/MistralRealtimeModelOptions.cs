@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mistral;
 
@@ -378,7 +379,7 @@ public sealed class MistralRealtimeModelOptions : SharedProviderOptions
                 function["parameters"] =
                     tool.Parameters.ValueKind == JsonValueKind.Undefined
                         ? new JsonObject()
-                        : JsonNode.Parse(tool.Parameters.GetRawText());
+                        : tool.Parameters.ToNode();
                 tools.Add(new JsonObject { ["type"] = "function", ["function"] = function });
             }
 
@@ -671,7 +672,7 @@ public sealed class MistralRealtimeModelOptions : SharedProviderOptions
             throw MistralOptionValues.Invalid(value, name + " must be a string");
         }
 
-        return value.GetString()!;
+        return value.GetStringValue()!;
     }
 
     private static List<string>? NonEmptyStrings(JsonElement section, string name)

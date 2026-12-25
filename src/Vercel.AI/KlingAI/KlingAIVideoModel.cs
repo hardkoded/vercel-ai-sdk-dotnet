@@ -727,10 +727,7 @@ public sealed class KlingAIVideoModel : IVideoModel
     {
         if (options.Get("watermarkEnabled") is { } enabled)
         {
-            body["watermark_info"] = new JsonObject
-            {
-                ["enabled"] = JsonNode.Parse(enabled.GetRawText()),
-            };
+            body["watermark_info"] = new JsonObject { ["enabled"] = enabled.ToNode() };
         }
     }
 
@@ -742,7 +739,7 @@ public sealed class KlingAIVideoModel : IVideoModel
                 .Where(property => !HandledOptions.Contains(property.Name))
         )
         {
-            body[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+            body[property.Name] = property.Value.ToNode();
         }
     }
 
@@ -750,7 +747,7 @@ public sealed class KlingAIVideoModel : IVideoModel
     {
         if (options.Get(name) is { } value)
         {
-            body[field] = JsonNode.Parse(value.GetRawText());
+            body[field] = value.ToNode();
         }
     }
 
@@ -1024,7 +1021,7 @@ public sealed class KlingAIVideoModel : IVideoModel
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 }

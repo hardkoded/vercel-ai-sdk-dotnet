@@ -18,6 +18,6 @@ internal static class CohereError
     /// <summary>Maps to <c>cohereFailedResponseHandler</c>.</summary>
     internal static ResponseHandler<Exception> CohereFailedResponseHandler { get; } =
         ResponseHandlers.CreateJsonErrorResponseHandler(ErrorSchema, data =>
-            data.GetProperty("message").GetString()!
+            data.GetProperty("message").GetStringValue()!
         );
 }

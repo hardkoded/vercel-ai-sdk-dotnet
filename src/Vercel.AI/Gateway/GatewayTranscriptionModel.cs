@@ -87,7 +87,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
         };
         if (call.ProviderOptionsElement.ValueKind == JsonValueKind.Object)
         {
-            body["providerOptions"] = JsonNode.Parse(call.ProviderOptionsElement.GetRawText());
+            body["providerOptions"] = call.ProviderOptionsElement.ToNode();
         }
 
         var headers = new Dictionary<string, string?>();
@@ -211,11 +211,11 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
                 ? metadata.Clone()
                 : null;
         return new TranscriptionModelResult(
-            textElement.GetString(),
+            textElement.GetStringValue(),
             segments,
             root.TryGetProperty("language", out var language)
             && language.ValueKind == JsonValueKind.String
-                ? language.GetString()
+                ? language.GetStringValue()
                 : null,
             root.TryGetProperty("durationInSeconds", out var duration)
             && duration.ValueKind == JsonValueKind.Number
@@ -374,7 +374,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
             }
 
             result.Add(
-                new TranscriptSegment(text.GetString()!, start.GetDouble(), end.GetDouble())
+                new TranscriptSegment(text.GetStringValue()!, start.GetDouble(), end.GetDouble())
             );
         }
 

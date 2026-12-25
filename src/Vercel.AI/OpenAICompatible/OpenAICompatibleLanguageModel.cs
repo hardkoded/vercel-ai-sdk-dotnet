@@ -205,10 +205,10 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         var hasRefusal =
             message.TryGetProperty("refusal", out var refusalElement)
             && refusalElement.ValueKind == JsonValueKind.String
-            && refusalElement.GetString() is { Length: > 0 };
+            && refusalElement.GetStringValue() is { Length: > 0 };
         if (hasRefusal)
         {
-            content.Add(new GeneratedText(refusalElement.GetString()!));
+            content.Add(new GeneratedText(refusalElement.GetStringValue()!));
         }
 
         if (
@@ -229,7 +229,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 var id =
                     call.TryGetProperty("id", out var idElement)
                     && idElement.ValueKind == JsonValueKind.String
-                        ? idElement.GetString()
+                        ? idElement.GetStringValue()
                         : null;
                 if (string.IsNullOrEmpty(id))
                 {
@@ -237,12 +237,12 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 }
 
                 var toolName = function.TryGetProperty("name", out var name)
-                    ? name.GetString() ?? string.Empty
+                    ? name.GetStringValue() ?? string.Empty
                     : string.Empty;
                 var toolArguments =
                     function.TryGetProperty("arguments", out var arguments)
                     && arguments.ValueKind == JsonValueKind.String
-                        ? arguments.GetString() ?? "{}"
+                        ? arguments.GetStringValue() ?? "{}"
                         : "{}";
                 var signature = ReadWireSignature(call);
                 JsonElement? metadata = string.IsNullOrEmpty(signature)
@@ -255,7 +255,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         var raw =
             choice.TryGetProperty("finish_reason", out var finish)
             && finish.ValueKind == JsonValueKind.String
-                ? finish.GetString()
+                ? finish.GetStringValue()
                 : null;
         var usage = root.TryGetProperty("usage", out var usageElement)
             ? OpenAICompatibleChat.ConvertUsage(usageElement)
@@ -370,7 +370,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             JsonException? parseError = null;
             try
             {
-                node = JsonNode.Parse(data);
+                node = JsonStrings.ParseNode(data);
             }
             catch (JsonException exception)
             {
@@ -888,7 +888,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             var schemaObject = new JsonObject
             {
                 ["schema"] = NormalizeSchema(
-                    JsonNode.Parse(options.JsonSchema!.Value.GetRawText()),
+                    options.JsonSchema!.Value.ToNode(),
                     normalizeResponseSchema
                 ),
                 ["strict"] = strict,
@@ -1010,14 +1010,14 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 case "user":
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        settings.User = property.Value.GetString();
+                        settings.User = property.Value.GetStringValue();
                     }
 
                     break;
                 case "reasoningEffort":
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        settings.ReasoningEffort = property.Value.GetString();
+                        settings.ReasoningEffort = property.Value.GetStringValue();
                     }
                     else if (property.Value.ValueKind == JsonValueKind.Null)
                     {
@@ -1028,7 +1028,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 case "textVerbosity":
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        settings.TextVerbosity = property.Value.GetString();
+                        settings.TextVerbosity = property.Value.GetStringValue();
                     }
 
                     break;
@@ -1045,14 +1045,14 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 case "responseFormat":
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        settings.ResponseFormat = property.Value.GetString();
+                        settings.ResponseFormat = property.Value.GetStringValue();
                     }
 
                     break;
                 case "responseFormatDescription":
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        settings.ResponseFormatDescription = property.Value.GetString();
+                        settings.ResponseFormatDescription = property.Value.GetStringValue();
                     }
 
                     break;
@@ -1069,9 +1069,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 default:
                     if (Array.IndexOf(KnownProviderOptionNames, property.Name) < 0)
                     {
-                        settings.Extras[property.Name] = JsonNode.Parse(
-                            property.Value.GetRawText()
-                        );
+                        settings.Extras[property.Name] = property.Value.ToNode();
                     }
 
                     break;
@@ -1264,7 +1262,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             && signature.ValueKind == JsonValueKind.String
         )
         {
-            return signature.GetString();
+            return signature.GetStringValue();
         }
 
         return null;
@@ -1289,7 +1287,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         )
         {
             return preferredValue.ValueKind == JsonValueKind.String
-                ? preferredValue.GetString()
+                ? preferredValue.GetStringValue()
                 : null;
         }
 
@@ -1298,7 +1296,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             && fallbackValue.ValueKind == JsonValueKind.String
         )
         {
-            return fallbackValue.GetString();
+            return fallbackValue.GetStringValue();
         }
 
         return null;
@@ -1339,7 +1337,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             return null;
         }
 
-        var text = value.GetString();
+        var text = value.GetStringValue();
         return string.IsNullOrEmpty(text) ? null : text;
     }
 

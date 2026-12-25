@@ -138,7 +138,7 @@ public sealed class ReplicateImageModel : IImageModel
             {
                 if (Array.IndexOf(CallSettings, property.Name) < 0)
                 {
-                    input[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                    input[property.Name] = property.Value.ToNode();
                 }
             }
         }
@@ -189,8 +189,8 @@ public sealed class ReplicateImageModel : IImageModel
 
         var urls =
             output.ValueKind == JsonValueKind.Array
-                ? output.EnumerateArray().Select(url => url.GetString()!).ToList()
-                : new List<string> { output.GetString()! };
+                ? output.EnumerateArray().Select(url => url.GetStringValue()!).ToList()
+                : new List<string> { output.GetStringValue()! };
         var images = new List<object?>();
         foreach (var url in urls)
         {
@@ -286,7 +286,7 @@ public sealed class ReplicateImageModel : IImageModel
 
             try
             {
-                var url = current.GetProperty("urls").GetProperty("get").GetString()!;
+                var url = current.GetProperty("urls").GetProperty("get").GetStringValue()!;
                 var response = await _provider
                     .GetResponseUrlAsync(url, headers, cancellationToken)
                     .ConfigureAwait(false);
@@ -321,18 +321,18 @@ public sealed class ReplicateImageModel : IImageModel
     // Fire-and-forget: cancellation must never mask, replace, or delay the cancellation or timeout error that is about to be thrown.
     private void CancelPrediction(JsonElement prediction)
     {
-        _ = _provider.CancelPredictionAsync(prediction.GetProperty("id").GetString()!);
+        _ = _provider.CancelPredictionAsync(prediction.GetProperty("id").GetStringValue()!);
     }
 
     private static bool IsComplete(JsonElement prediction)
     {
-        var status = prediction.GetProperty("status").GetString();
+        var status = prediction.GetProperty("status").GetStringValue();
         if (status == "failed" || status == "canceled")
         {
             var error =
                 prediction.TryGetProperty("error", out var message)
                 && message.ValueKind == JsonValueKind.String
-                    ? message.GetString()
+                    ? message.GetStringValue()
                     : null;
             throw new InvalidResponseDataException(
                 prediction,

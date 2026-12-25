@@ -45,7 +45,7 @@ internal static class MetaError
                 && message.ValueKind == JsonValueKind.String
             )
             {
-                return message.GetString()!;
+                return message.GetStringValue()!;
             }
         }
         catch (JsonException)

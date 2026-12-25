@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
 
@@ -86,7 +87,7 @@ public static class V4Json
             var format = new JsonObject
             {
                 ["type"] = "json",
-                ["schema"] = PrepareSchema(JsonNode.Parse(schema.GetRawText())),
+                ["schema"] = PrepareSchema(schema.ToNode()),
             };
             // Upstream leaves an unset name out of the body. The Gateway rejects a null one.
             if (options.JsonSchemaName is { } name)
@@ -115,7 +116,7 @@ public static class V4Json
                             ["type"] = "provider",
                             ["id"] = tool.ProviderToolId,
                             ["name"] = tool.Name,
-                            ["args"] = JsonNode.Parse(tool.Args.GetRawText()),
+                            ["args"] = tool.Args.ToNode(),
                         }
                     );
                     continue;
@@ -127,9 +128,7 @@ public static class V4Json
                         ["type"] = "function",
                         ["name"] = tool.Name,
                         ["description"] = tool.Description,
-                        ["inputSchema"] = PrepareSchema(
-                            JsonNode.Parse(tool.InputSchema.GetRawText())
-                        ),
+                        ["inputSchema"] = PrepareSchema(tool.InputSchema.ToNode()),
                     }
                 );
             }
@@ -153,7 +152,7 @@ public static class V4Json
             var providers = new JsonObject();
             foreach (var pair in options.ProviderOptions)
             {
-                providers[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                providers[pair.Key] = pair.Value.ToNode();
             }
 
             body["providerOptions"] = providers;
@@ -185,7 +184,7 @@ public static class V4Json
         var id =
             root.TryGetProperty("response", out var response)
             && response.TryGetProperty("id", out var responseId)
-                ? responseId.GetString()
+                ? responseId.GetStringValue()
                 : null;
         return new LanguageModelGenerateResult(
             content,
@@ -215,26 +214,26 @@ public static class V4Json
     private static LanguageModelStreamPart? ParseStreamPart(JsonElement root)
     {
         var type = root.TryGetProperty("type", out var typeElement)
-            ? typeElement.GetString()
+            ? typeElement.GetStringValue()
             : null;
         switch (type)
         {
             case "text-delta":
                 return new TextDeltaStreamPart(
-                    root.TryGetProperty("id", out var id) ? id.GetString() ?? "text" : "text",
+                    root.TryGetProperty("id", out var id) ? id.GetStringValue() ?? "text" : "text",
                     ReadDelta(root)
                 );
             case "reasoning-delta":
                 return new ReasoningDeltaStreamPart(
                     root.TryGetProperty("id", out var reasoningId)
-                        ? reasoningId.GetString() ?? "reasoning"
+                        ? reasoningId.GetStringValue() ?? "reasoning"
                         : "reasoning",
                     ReadDelta(root)
                 );
             case "tool-call":
                 return new ToolCallStreamPart(
-                    root.GetProperty("toolCallId").GetString() ?? "call",
-                    root.GetProperty("toolName").GetString() ?? string.Empty,
+                    root.GetProperty("toolCallId").GetStringValue() ?? "call",
+                    root.GetProperty("toolName").GetStringValue() ?? string.Empty,
                     ReadToolInput(root)
                 )
                 {
@@ -242,8 +241,8 @@ public static class V4Json
                 };
             case "tool-result":
                 return new ToolResultStreamPart(
-                    root.GetProperty("toolCallId").GetString() ?? "call",
-                    root.GetProperty("toolName").GetString() ?? string.Empty,
+                    root.GetProperty("toolCallId").GetStringValue() ?? "call",
+                    root.GetProperty("toolName").GetStringValue() ?? string.Empty,
                     root.TryGetProperty("result", out var streamResult)
                         ? streamResult.Clone()
                         : JsonSerializer.SerializeToElement<object?>(null)
@@ -255,12 +254,12 @@ public static class V4Json
             case "source-url":
                 return new SourceStreamPart(
                     root.TryGetProperty("id", out var sourceId)
-                        ? sourceId.GetString() ?? string.Empty
+                        ? sourceId.GetStringValue() ?? string.Empty
                         : string.Empty,
                     root.TryGetProperty("url", out var url)
-                        ? url.GetString() ?? string.Empty
+                        ? url.GetStringValue() ?? string.Empty
                         : string.Empty,
-                    root.TryGetProperty("title", out var title) ? title.GetString() : null
+                    root.TryGetProperty("title", out var title) ? title.GetStringValue() : null
                 );
             case "finish":
             case "finish-step":
@@ -285,7 +284,7 @@ public static class V4Json
                     root.TryGetProperty("timestamp", out var timestamp)
                     && timestamp.ValueKind == JsonValueKind.String
                     && DateTimeOffset.TryParse(
-                        timestamp.GetString(),
+                        timestamp.GetStringValue(),
                         CultureInfo.InvariantCulture,
                         DateTimeStyles.AssumeUniversal,
                         out var parsed
@@ -304,7 +303,7 @@ public static class V4Json
             root.ValueKind == JsonValueKind.Object
             && root.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
+            ? value.GetStringValue()
             : null;
     }
 
@@ -378,7 +377,7 @@ public static class V4Json
 
         return code.ValueKind switch
         {
-            JsonValueKind.String => code.GetString(),
+            JsonValueKind.String => code.GetStringValue(),
             JsonValueKind.Number when code.TryGetInt64(out var number) => number,
             _ => null,
         };
@@ -439,7 +438,7 @@ public static class V4Json
                 var options = new JsonObject();
                 foreach (var pair in fileOptions)
                 {
-                    options[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                    options[pair.Key] = pair.Value.ToNode();
                 }
 
                 filePart["providerOptions"] = options;
@@ -579,19 +578,21 @@ public static class V4Json
     private static GeneratedContent? Content(JsonElement part)
     {
         var type = part.TryGetProperty("type", out var typeElement)
-            ? typeElement.GetString()
+            ? typeElement.GetStringValue()
             : null;
         switch (type)
         {
             case "text":
-                return new GeneratedText(part.GetProperty("text").GetString() ?? string.Empty);
+                return new GeneratedText(part.GetProperty("text").GetStringValue() ?? string.Empty);
             case "reasoning":
-                return new GeneratedReasoning(part.GetProperty("text").GetString() ?? string.Empty);
+                return new GeneratedReasoning(
+                    part.GetProperty("text").GetStringValue() ?? string.Empty
+                );
             case "tool-call":
                 var args = ReadToolInput(part);
                 return new GeneratedToolCall(
-                    part.GetProperty("toolCallId").GetString() ?? "call",
-                    part.GetProperty("toolName").GetString() ?? string.Empty,
+                    part.GetProperty("toolCallId").GetStringValue() ?? "call",
+                    part.GetProperty("toolName").GetStringValue() ?? string.Empty,
                     args
                 )
                 {
@@ -599,8 +600,8 @@ public static class V4Json
                 };
             case "tool-result":
                 return new GeneratedToolResult(
-                    part.GetProperty("toolCallId").GetString() ?? "call",
-                    part.GetProperty("toolName").GetString() ?? string.Empty,
+                    part.GetProperty("toolCallId").GetStringValue() ?? "call",
+                    part.GetProperty("toolName").GetStringValue() ?? string.Empty,
                     part.TryGetProperty("result", out var result) ? result.GetRawText() : "null",
                     ReadFlag(part, "isError")
                 )
@@ -610,19 +611,19 @@ public static class V4Json
             case "source":
                 return new GeneratedSource(
                     part.TryGetProperty("id", out var id)
-                        ? id.GetString() ?? string.Empty
+                        ? id.GetStringValue() ?? string.Empty
                         : string.Empty,
                     part.TryGetProperty("url", out var url)
-                        ? url.GetString() ?? string.Empty
+                        ? url.GetStringValue() ?? string.Empty
                         : string.Empty,
-                    part.TryGetProperty("title", out var title) ? title.GetString() : null
+                    part.TryGetProperty("title", out var title) ? title.GetStringValue() : null
                 );
             case "file":
                 var mediaType = part.TryGetProperty("mediaType", out var media)
-                    ? media.GetString() ?? "application/octet-stream"
+                    ? media.GetStringValue() ?? "application/octet-stream"
                     : "application/octet-stream";
                 var data = part.TryGetProperty("data", out var dataElement)
-                    ? dataElement.GetString()
+                    ? dataElement.GetStringValue()
                     : null;
                 return new GeneratedFile(
                     data is null ? Array.Empty<byte>() : Convert.FromBase64String(data),
@@ -630,10 +631,10 @@ public static class V4Json
                 );
             case "reasoning-file":
                 var reasoningMediaType = part.TryGetProperty("mediaType", out var reasoningMedia)
-                    ? reasoningMedia.GetString() ?? "application/octet-stream"
+                    ? reasoningMedia.GetStringValue() ?? "application/octet-stream"
                     : "application/octet-stream";
                 var reasoningData = part.TryGetProperty("data", out var reasoningDataElement)
-                    ? reasoningDataElement.GetString()
+                    ? reasoningDataElement.GetStringValue()
                     : null;
                 return new GeneratedReasoningFile(
                     reasoningData is null
@@ -654,12 +655,12 @@ public static class V4Json
     {
         if (root.TryGetProperty("delta", out var delta))
         {
-            return delta.GetString() ?? string.Empty;
+            return delta.GetStringValue() ?? string.Empty;
         }
 
         if (root.TryGetProperty("textDelta", out var textDelta))
         {
-            return textDelta.GetString() ?? string.Empty;
+            return textDelta.GetStringValue() ?? string.Empty;
         }
 
         return string.Empty;
@@ -683,7 +684,7 @@ public static class V4Json
     {
         if (finish.ValueKind == JsonValueKind.String)
         {
-            return finish.GetString();
+            return finish.GetStringValue();
         }
 
         if (finish.ValueKind != JsonValueKind.Object)
@@ -696,12 +697,12 @@ public static class V4Json
             && unified.ValueKind == JsonValueKind.String
         )
         {
-            return unified.GetString();
+            return unified.GetStringValue();
         }
 
         if (finish.TryGetProperty("raw", out var raw) && raw.ValueKind == JsonValueKind.String)
         {
-            return raw.GetString();
+            return raw.GetStringValue();
         }
 
         return null;
@@ -787,7 +788,7 @@ public static class V4Json
 
         try
         {
-            return JsonNode.Parse(json);
+            return JsonStrings.ParseNode(json);
         }
         catch (JsonException)
         {
@@ -817,7 +818,7 @@ public static class V4Json
         {
             try
             {
-                value = JsonNode.Parse(outputJson);
+                value = JsonStrings.ParseNode(outputJson);
                 json = true;
             }
             catch (JsonException)
@@ -868,7 +869,7 @@ public static class V4Json
         }
 
         return input.ValueKind == JsonValueKind.String
-            ? input.GetString() ?? "{}"
+            ? input.GetStringValue() ?? "{}"
             : input.GetRawText();
     }
 }

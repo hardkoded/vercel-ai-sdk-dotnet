@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAICompatible;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Moonshot;
 
@@ -25,7 +26,7 @@ internal sealed class MoonshotChatMetadata : OpenAICompatibleMetadataExtractor
             && responseObject.ValueKind == JsonValueKind.String
         )
         {
-            metadata["responseObject"] = responseObject.GetString();
+            metadata["responseObject"] = responseObject.GetStringValue();
         }
 
         if (
@@ -41,7 +42,7 @@ internal sealed class MoonshotChatMetadata : OpenAICompatibleMetadataExtractor
                 && index.ValueKind == JsonValueKind.Number
             )
             {
-                metadata["choiceIndex"] = JsonNode.Parse(index.GetRawText());
+                metadata["choiceIndex"] = index.ToNode();
             }
 
             if (
@@ -49,7 +50,7 @@ internal sealed class MoonshotChatMetadata : OpenAICompatibleMetadataExtractor
                 && logprobs.ValueKind == JsonValueKind.Object
             )
             {
-                metadata["logprobs"] = JsonNode.Parse(logprobs.GetRawText());
+                metadata["logprobs"] = logprobs.ToNode();
             }
 
             if (
@@ -62,7 +63,7 @@ internal sealed class MoonshotChatMetadata : OpenAICompatibleMetadataExtractor
                     && role.ValueKind == JsonValueKind.String
                 )
                 {
-                    metadata["messageRole"] = role.GetString();
+                    metadata["messageRole"] = role.GetStringValue();
                 }
 
                 if (
@@ -78,7 +79,7 @@ internal sealed class MoonshotChatMetadata : OpenAICompatibleMetadataExtractor
                             && type.ValueKind == JsonValueKind.String
                         )
                         {
-                            types.Add(type.GetString());
+                            types.Add(type.GetStringValue());
                         }
                     }
 

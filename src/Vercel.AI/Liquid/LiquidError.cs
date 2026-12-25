@@ -19,11 +19,11 @@ internal static class LiquidError
         ResponseHandlers.CreateJsonErrorResponseHandler(ErrorSchema, data =>
         {
             var error = data.GetProperty("error");
-            var message = error.GetProperty("message").GetString()!;
+            var message = error.GetProperty("message").GetStringValue()!;
             return
                 error.TryGetProperty("code", out var code)
                 && code.ValueKind == System.Text.Json.JsonValueKind.String
-                ? message + " (" + code.GetString() + ")"
+                ? message + " (" + code.GetStringValue() + ")"
                 : message;
         });
 }

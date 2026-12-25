@@ -94,11 +94,15 @@ public static class DeepgramError
                     var requestId =
                         root.TryGetProperty("request_id", out var id)
                         && id.ValueKind == JsonValueKind.String
-                            ? id.GetString()
+                            ? id.GetStringValue()
                             : null;
                     return new DeepgramErrorParseResult(
                         true,
-                        new DeepgramErrorData(code.GetString()!, message.GetString()!, requestId)
+                        new DeepgramErrorData(
+                            code.GetStringValue()!,
+                            message.GetStringValue()!,
+                            requestId
+                        )
                     );
                 }
             }
@@ -445,7 +449,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
     {
         return value.ValueKind switch
         {
-            JsonValueKind.String => value.GetString()!,
+            JsonValueKind.String => value.GetStringValue()!,
             JsonValueKind.True => "true",
             JsonValueKind.False => "false",
             JsonValueKind.Number => value.GetDouble().ToString(CultureInfo.InvariantCulture),
@@ -582,7 +586,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 var bag = new JsonObject();
                 foreach (var pair in providerOptions)
                 {
-                    bag[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                    bag[pair.Key] = pair.Value.ToNode();
                 }
 
                 using var document = JsonDocument.Parse(bag.ToJsonString());
@@ -629,7 +633,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 throw new Vercel.AI.Operations.InvalidArgumentException(
                     "providerOptions.deepgram.callback",
                     callback.ValueKind == JsonValueKind.String
-                        ? callback.GetString()
+                        ? callback.GetStringValue()
                         : callback.ToString(),
                     "Deepgram processes speech requests with a `callback` URL asynchronously: it returns a JSON acknowledgement instead of audio and delivers the audio to the callback URL. `generateSpeech` requires the audio response, so `providerOptions.deepgram.callback` is not supported. Remove the option to receive the audio, or call the Deepgram REST API directly when you need asynchronous callback delivery."
                 );
@@ -849,8 +853,8 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             string modelId
         )
         {
-            var container = Child(deepgram, "container")?.GetString();
-            if (Child(deepgram, "encoding")?.GetString() is { Length: > 0 } requested)
+            var container = Child(deepgram, "container")?.GetStringValue();
+            if (Child(deepgram, "encoding")?.GetStringValue() is { Length: > 0 } requested)
             {
                 var encoding = requested.ToLowerInvariant();
                 query["encoding"] = encoding;
@@ -1441,7 +1445,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 {
                     segments.Add(
                         new TranscriptSegment(
-                            Child(word, "word")?.GetString() ?? string.Empty,
+                            Child(word, "word")?.GetStringValue() ?? string.Empty,
                             Child(word, "start")?.GetDouble() ?? 0,
                             Child(word, "end")?.GetDouble() ?? 0
                         )
@@ -1450,9 +1454,9 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             }
 
             return new DeepgramTranscriptionResult(
-                Child(alternative, "transcript")?.GetString() ?? string.Empty,
+                Child(alternative, "transcript")?.GetStringValue() ?? string.Empty,
                 segments,
-                Child(channel, "detected_language")?.GetString(),
+                Child(channel, "detected_language")?.GetStringValue(),
                 Child(Child(root, "metadata"), "duration")?.GetDouble(),
                 Array.Empty<ModelWarning>(),
                 new DeepgramResponse(timestamp, ModelId, response.ResponseHeaders, root.Clone()),

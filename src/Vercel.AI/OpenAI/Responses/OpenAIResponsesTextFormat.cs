@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -69,7 +70,7 @@ public abstract class OpenAIResponsesTextFormat
         };
         if (description is { } descriptionValue)
         {
-            result["description"] = descriptionValue.GetString();
+            result["description"] = descriptionValue.GetStringValue();
         }
 
         if (strict is { } strictValue)
@@ -111,7 +112,7 @@ public sealed class OpenAIResponsesTextFormatJsonSchema : OpenAIResponsesTextFor
         {
             ["type"] = "json_schema",
             ["name"] = Name,
-            ["schema"] = JsonNode.Parse(Schema.GetRawText()),
+            ["schema"] = Schema.ToNode(),
         };
         if (Description != null)
         {

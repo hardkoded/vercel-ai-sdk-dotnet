@@ -98,7 +98,8 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
                     {
                         if (property.Value.ValueKind == JsonValueKind.String)
                         {
-                            providerOptions.Headers[property.Name] = property.Value.GetString()!;
+                            providerOptions.Headers[property.Name] =
+                                property.Value.GetStringValue()!;
                         }
                     }
 
@@ -233,7 +234,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
 
             if (answer.Type == "score" && answer.Legend != null)
             {
-                legend[answer.Name] = JsonNode.Parse(answer.Legend.Value.GetRawText());
+                legend[answer.Name] = answer.Legend.Value.ToNode();
             }
         }
 
@@ -360,7 +361,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
         {
             if (
                 modeElement.ValueKind != JsonValueKind.String
-                || modeElement.GetString() != "web_grounding"
+                || modeElement.GetStringValue() != "web_grounding"
             )
             {
                 throw Invalid("mode must be 'web_grounding'.");
@@ -433,7 +434,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
             throw new ApiException("Type validation failed: " + name + " is malformed.", 200, body);
         }
 
-        return JsonNode.Parse(element.GetRawText());
+        return element.ToNode();
     }
 
     private static JsonObject? ToolCalls(JsonElement root, string body)
@@ -484,7 +485,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
                     );
                 }
 
-                invocation = JsonNode.Parse(count.GetRawText());
+                invocation = count.ToNode();
             }
 
             result[tool.Name] = new JsonObject { ["invocation"] = invocation };
@@ -498,7 +499,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
         return value switch
         {
             string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetStringValue(),
             _ => null,
         };
     }
@@ -661,7 +662,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
                 throw Malformed("answer type must be noul, choice, or score.");
             }
 
-            var answer = new ParsedAnswer { Name = item.Name, Type = type.GetString()! };
+            var answer = new ParsedAnswer { Name = item.Name, Type = type.GetStringValue()! };
             switch (answer.Type)
             {
                 case "noul":
@@ -678,7 +679,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
                         throw Malformed("choice must be a string.");
                     }
 
-                    answer.Choice = choice.GetString();
+                    answer.Choice = choice.GetStringValue();
                     answer.Probabilities = Distribution(element);
                     answer.Confidence = NullableProbability(element, "confidence");
                     break;
@@ -718,7 +719,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
 
         modelId =
             root.TryGetProperty("model", out var model) && model.ValueKind == JsonValueKind.String
-                ? model.GetString()
+                ? model.GetStringValue()
                 : null;
         usage = null;
         if (

@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -257,8 +258,8 @@ internal static class OpenAIPromptCacheBreakpoints
                 && TryRemoveBreakpoint(options, out var rest)
             )
             {
-                copy ??= (JsonObject)JsonNode.Parse(value.GetRawText())!;
-                copy[name] = JsonNode.Parse(rest.GetRawText());
+                copy ??= (JsonObject)value.ToNode()!;
+                copy[name] = rest.ToNode();
             }
         }
 
@@ -283,7 +284,7 @@ internal static class OpenAIPromptCacheBreakpoints
             return false;
         }
 
-        var node = (JsonObject)JsonNode.Parse(options.GetRawText())!;
+        var node = (JsonObject)options.ToNode()!;
         node.Remove(BreakpointKey);
         rest = JsonSerializer.SerializeToElement(node);
         return true;

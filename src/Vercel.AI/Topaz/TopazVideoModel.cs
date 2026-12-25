@@ -195,7 +195,7 @@ public sealed class TopazVideoModel : IVideoModel
                 {
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        RestoreHeader(options, property.Name, property.Value.GetString()!);
+                        RestoreHeader(options, property.Name, property.Value.GetStringValue()!);
                     }
                 }
             }
@@ -241,7 +241,7 @@ public sealed class TopazVideoModel : IVideoModel
     {
         return config.TryGetValue(key, out var value)
             ? value is JsonElement { ValueKind: JsonValueKind.String } element
-                ? element.GetString()
+                ? element.GetStringValue()
                 : value as string
             : null;
     }
@@ -339,7 +339,7 @@ public sealed class TopazVideoModel : IVideoModel
         var started = await DoStartWithOptionsAsync(call, topazOptions, cancellationToken)
             .ConfigureAwait(false);
         var operation = (JsonElement)started.Operation!;
-        var requestId = operation.GetProperty("requestId").GetString();
+        var requestId = operation.GetProperty("requestId").GetStringValue();
         var pollIntervalMillis = topazOptions.PollIntervalMillis
             ?? _provider.PollIntervalMillis
             ?? DefaultPollIntervalMillis;
@@ -1276,7 +1276,7 @@ public sealed class TopazVideoModel : IVideoModel
         {
             foreach (var property in escapeHatch.EnumerateObject())
             {
-                filter[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                filter[property.Name] = property.Value.ToNode();
             }
         }
 
@@ -1285,7 +1285,7 @@ public sealed class TopazVideoModel : IVideoModel
         {
             foreach (var additional in topazOptions.AdditionalFilters)
             {
-                filters.Add(JsonNode.Parse(additional.GetRawText()));
+                filters.Add(additional.ToNode());
             }
         }
 
@@ -1341,7 +1341,7 @@ public sealed class TopazVideoModel : IVideoModel
             {
                 if (entry.ValueKind == JsonValueKind.String)
                 {
-                    uploadUrls.Add(entry.GetString()!);
+                    uploadUrls.Add(entry.GetStringValue()!);
                 }
             }
         }
@@ -1425,7 +1425,7 @@ public sealed class TopazVideoModel : IVideoModel
     {
         if (value != null)
         {
-            target[name] = JsonNode.Parse(value.Value.GetRawText());
+            target[name] = value.Value.ToNode();
         }
     }
 
@@ -1443,7 +1443,7 @@ public sealed class TopazVideoModel : IVideoModel
     {
         if (root.TryGetProperty(property, out var value) && value.ValueKind != JsonValueKind.Null)
         {
-            target[name] = JsonNode.Parse(value.GetRawText());
+            target[name] = value.ToNode();
         }
     }
 

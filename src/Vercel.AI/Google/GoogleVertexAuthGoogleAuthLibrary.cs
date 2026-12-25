@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Google.Apis.Auth.OAuth2;
+using Vercel.AI.ProviderUtils;
 using GoogleApisCredential = Google.Apis.Auth.OAuth2.GoogleCredential;
 
 namespace Vercel.AI.Google;
@@ -107,7 +108,7 @@ public static class GoogleAuthLibrary
 #endif
             using var document = System.Text.Json.JsonDocument.Parse(json);
             var type = document.RootElement.TryGetProperty("type", out var t)
-                ? t.GetString()
+                ? t.GetStringValue()
                 : null;
             return type switch
             {

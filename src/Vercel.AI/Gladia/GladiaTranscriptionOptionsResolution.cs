@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Gladia;
@@ -61,7 +62,7 @@ internal static class GladiaTranscriptionOptionsResolution
         }
         else if (Present(options, "language", out var language))
         {
-            languages = [language.GetString()!];
+            languages = [language.GetStringValue()!];
         }
         else if (Present(options, "detectLanguage", out var detect) && detect.GetBoolean())
         {
@@ -115,7 +116,7 @@ internal static class GladiaTranscriptionOptionsResolution
                 total++;
                 if (IsValidEntry(item))
                 {
-                    vocabulary.Add(JsonNode.Parse(item.GetRawText()));
+                    vocabulary.Add(item.ToNode());
                 }
             }
 
@@ -186,7 +187,7 @@ internal static class GladiaTranscriptionOptionsResolution
 
     private static string[] Strings(JsonElement array)
     {
-        return array.EnumerateArray().Select(entry => entry.GetString()!).ToArray();
+        return array.EnumerateArray().Select(entry => entry.GetStringValue()!).ToArray();
     }
 
     private static bool Present(JsonElement element, string name, out JsonElement value)
