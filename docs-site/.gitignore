@@ -17,18 +17,17 @@ pnpm-debug.log*
 .env
 .env.production
 
-# DocFX metadata and generated guide copies
+# DocFX metadata
 .api-yaml/
 .redirect-staging/
 src/content/docs/.api-staging/
-src/content/docs/quickstart.md
-src/content/docs/tools.md
-src/content/docs/speech.md
-src/content/docs/streaming.md
-src/content/docs/providers.md
-src/content/docs/typesafe-ai.md
-src/content/docs/scaledown.md
+
+# Written by scripts/sync-guides.mjs from docs/articles/. Patterns, not a list, so a new guide cannot be missed.
+# Hand-written pages at the top of src/content/docs/ must be .mdx or live in a folder.
+src/content/docs/*.md
 src/content/docs/models/
+public/articles/
+public/toc.html
 
 # macOS-specific files
 .DS_Store
