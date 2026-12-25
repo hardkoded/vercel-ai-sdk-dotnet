@@ -6148,9 +6148,11 @@ public class StreamTextResult
     // single-consumer result is wrapped.
     internal IAsyncEnumerable<T> StopsWhenCancelledUnread<T>(IAsyncEnumerable<T> stream)
     {
-        return _buffer.SingleConsumer
-            ? new CancelUnreadEnumerable<T>(stream, _buffer.StopBeforeRead)
-            : stream;
+        return _buffer.SingleConsumer ? new CancelUnreadEnumerable<T>(stream, () =>
+            {
+                _buffer.StopBeforeRead();
+                return Task.CompletedTask;
+            }) : stream;
     }
 
     /// <summary>Full text from the last step. Completes when the stream finishes.</summary>

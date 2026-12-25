@@ -341,15 +341,46 @@ public class ReadableStream<T>
         }
 
         var cancellation = new CancellationTokenSource();
-        var enumerator = source.GetAsyncEnumerator(cancellation.Token);
+        IAsyncEnumerator<T> enumerator;
+        try
+        {
+            enumerator = source.GetAsyncEnumerator(cancellation.Token);
+        }
+        catch
+        {
+            cancellation.Dispose();
+            throw;
+        }
+
         var gate = new object();
         var cancelled = false;
+        // The token source is disposed after the enumerator, by whichever of the disposal and a running cancel ends last.
+        var disposed = false;
+        var cancelling = false;
         TaskCompletionSource<bool>? reading = null;
 
         // One disposal that every caller waits for.
         var disposal = new Lazy<Task>(async () =>
-            await enumerator.DisposeAsync().ConfigureAwait(false)
-        );
+        {
+            try
+            {
+                await enumerator.DisposeAsync().ConfigureAwait(false);
+            }
+            finally
+            {
+                bool release;
+                lock (gate)
+                {
+                    disposed = true;
+                    release = !cancelling;
+                }
+
+                if (release)
+                {
+                    cancellation.Dispose();
+                }
+            }
+        });
 
         // Moves once and hands the result to the controller.
         async Task MoveAsync(ReadableStreamController<T> controller)
@@ -420,13 +451,37 @@ public class ReadableStream<T>
             {
                 onCancel?.Invoke(reason);
                 Task? pending;
+                bool signal;
                 lock (gate)
                 {
                     cancelled = true;
                     pending = reading?.Task;
+                    signal = !disposed;
+                    cancelling = signal;
                 }
 
-                cancellation.Cancel();
+                if (signal)
+                {
+                    try
+                    {
+                        cancellation.Cancel();
+                    }
+                    finally
+                    {
+                        bool release;
+                        lock (gate)
+                        {
+                            cancelling = false;
+                            release = disposed;
+                        }
+
+                        if (release)
+                        {
+                            cancellation.Dispose();
+                        }
+                    }
+                }
+
                 if (pending != null)
                 {
                     // An enumerator cannot be disposed while a read is in flight. A source that ignores its token gets a short grace period.
