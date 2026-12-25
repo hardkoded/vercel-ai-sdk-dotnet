@@ -5,7 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.GenerateText;
-using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -385,14 +385,13 @@ public sealed class OpenAIMcpToolOptions
 
 /// <summary>
 /// Factories for the OpenAI provider-defined tools, the port of upstream <c>openaiTools</c>. Each builds the
-/// <see cref="LanguageModelTool"/> that OpenAI Responses maps to a hosted tool.
+/// <see cref="Tool"/> that OpenAI Responses maps to a hosted or client tool, with the input and output schemas of the
+/// upstream factory.
 /// </summary>
 public static class OpenAITools
 {
     /// <summary>The image generation tool (<c>openai.image_generation</c>).</summary>
-    public static LanguageModelTool ImageGeneration(
-        OpenAIImageGenerationToolOptions? options = null
-    )
+    public static Tool ImageGeneration(OpenAIImageGenerationToolOptions? options = null)
     {
         var args = new JsonObject();
         if (options != null)
@@ -425,11 +424,17 @@ public static class OpenAITools
             Set(args, "size", options.Size);
         }
 
-        return Create("openai.image_generation", "image_generation", args);
+        return ProviderExecuted(
+            "openai.image_generation",
+            "image_generation",
+            args,
+            OpenAIToolSchemas.EmptyInput,
+            OpenAIToolSchemas.ImageGenerationOutput
+        );
     }
 
     /// <summary>The web search tool (<c>openai.web_search</c>).</summary>
-    public static LanguageModelTool WebSearch(OpenAIWebSearchToolOptions? options = null)
+    public static Tool WebSearch(OpenAIWebSearchToolOptions? options = null)
     {
         var args = new JsonObject();
         if (options != null)
@@ -476,11 +481,17 @@ public static class OpenAITools
             }
         }
 
-        return Create("openai.web_search", "web_search", args);
+        return ProviderExecuted(
+            "openai.web_search",
+            "web_search",
+            args,
+            OpenAIToolSchemas.EmptyInput,
+            OpenAIToolSchemas.WebSearchOutput
+        );
     }
 
     /// <summary>The MCP tool (<c>openai.mcp</c>).</summary>
-    public static LanguageModelTool Mcp(OpenAIMcpToolOptions options)
+    public static Tool Mcp(OpenAIMcpToolOptions options)
     {
         if (options == null)
         {
@@ -542,12 +553,27 @@ public static class OpenAITools
         Set(args, "serverDescription", options.ServerDescription);
         Set(args, "serverUrl", options.ServerUrl);
         Set(args, "tunnelId", options.TunnelId);
-        return Create("openai.mcp", "mcp", args, "mcp");
+        var tool = ProviderExecuted(
+            "openai.mcp",
+            "mcp",
+            args,
+            OpenAIToolSchemas.EmptyInput,
+            OpenAIToolSchemas.McpOutput
+        );
+        tool.RedactArgs = toolArgs =>
+            RedactOpenAIToolCredentials.RedactOpenAIToolArgs("mcp", toolArgs);
+        return tool;
     }
 
     /// <summary>The local shell tool (<c>openai.local_shell</c>).</summary>
-    public static LanguageModelTool LocalShell() =>
-        Create("openai.local_shell", "local_shell", new JsonObject());
+    public static Tool LocalShell() =>
+        ProviderDefined(
+            "openai.local_shell",
+            "local_shell",
+            new JsonObject(),
+            OpenAIToolSchemas.LocalShellInput,
+            OpenAIToolSchemas.LocalShellOutput
+        );
 
     /// <summary>The apply patch tool (<c>openai.apply_patch</c>). The application executes it, so the options take the execute callback.</summary>
     public static Tool ApplyPatch(OpenAIApplyPatchToolOptions? options = null)
@@ -558,6 +584,7 @@ public static class OpenAITools
             JsonSerializer.SerializeToElement(new JsonObject()),
             OpenAIClientTools.ParseSchema(OpenAIClientTools.ApplyPatchInputSchema)
         );
+        tool.OutputSchema = OpenAIClientTools.ParseSchema(OpenAIToolSchemas.ApplyPatchOutput);
         return OpenAIClientTools.Build(
             tool,
             options?.Execute,
@@ -567,11 +594,17 @@ public static class OpenAITools
     }
 
     /// <summary>The computer tool (<c>openai.computer</c>).</summary>
-    public static LanguageModelTool Computer() =>
-        Create("openai.computer", "computer", new JsonObject());
+    public static Tool Computer() =>
+        ProviderDefined(
+            "openai.computer",
+            "computer",
+            new JsonObject(),
+            OpenAIToolSchemas.ComputerInput,
+            OpenAIToolSchemas.ComputerOutput
+        );
 
     /// <summary>The file search tool (<c>openai.file_search</c>).</summary>
-    public static LanguageModelTool FileSearch(OpenAIFileSearchToolOptions options)
+    public static Tool FileSearch(OpenAIFileSearchToolOptions options)
     {
         if (options == null)
         {
@@ -602,13 +635,17 @@ public static class OpenAITools
             args["filters"] = FilterToJson(options.Filters);
         }
 
-        return Create("openai.file_search", "file_search", args);
+        return ProviderExecuted(
+            "openai.file_search",
+            "file_search",
+            args,
+            OpenAIToolSchemas.EmptyInput,
+            OpenAIToolSchemas.FileSearchOutput
+        );
     }
 
     /// <summary>The code interpreter tool (<c>openai.code_interpreter</c>).</summary>
-    public static LanguageModelTool CodeInterpreter(
-        OpenAICodeInterpreterToolOptions? options = null
-    )
+    public static Tool CodeInterpreter(OpenAICodeInterpreterToolOptions? options = null)
     {
         var args = new JsonObject();
         if (options?.ContainerId != null)
@@ -634,7 +671,16 @@ public static class OpenAITools
             args["container"] = container;
         }
 
-        return Create("openai.code_interpreter", "code_interpreter", args, "code_interpreter");
+        var tool = ProviderExecuted(
+            "openai.code_interpreter",
+            "code_interpreter",
+            args,
+            OpenAIToolSchemas.CodeInterpreterInput,
+            OpenAIToolSchemas.CodeInterpreterOutput
+        );
+        tool.RedactArgs = toolArgs =>
+            RedactOpenAIToolCredentials.RedactOpenAIToolArgs("code_interpreter", toolArgs);
+        return tool;
     }
 
     /// <summary>The shell tool (<c>openai.shell</c>). A local call is executed by the application, so the options take the execute callback.</summary>
@@ -692,6 +738,7 @@ public static class OpenAITools
             JsonSerializer.SerializeToElement(args),
             OpenAIClientTools.ParseSchema(OpenAIClientTools.ShellInputSchema)
         );
+        tool.OutputSchema = OpenAIClientTools.ParseSchema(OpenAIToolSchemas.ShellOutput);
         tool.RedactArgs = toolArgs =>
             RedactOpenAIToolCredentials.RedactOpenAIToolArgs("shell", toolArgs);
         return OpenAIClientTools.Build(
@@ -703,7 +750,7 @@ public static class OpenAITools
     }
 
     /// <summary>A custom tool (<c>openai.custom</c>) with the name given in <paramref name="options"/>.</summary>
-    public static LanguageModelTool CustomTool(OpenAICustomToolOptions options)
+    public static Tool CustomTool(OpenAICustomToolOptions options)
     {
         if (options == null)
         {
@@ -722,11 +769,16 @@ public static class OpenAITools
             };
         }
 
-        return Create("openai.custom", options.Name, args);
+        return Tool.ProviderDefined(
+            "openai.custom",
+            options.Name,
+            JsonSerializer.SerializeToElement(args),
+            OpenAIClientTools.ParseSchema(OpenAIToolSchemas.CustomInput)
+        );
     }
 
     /// <summary>The tool search tool (<c>openai.tool_search</c>).</summary>
-    public static LanguageModelTool ToolSearch(OpenAIToolSearchToolOptions? options = null)
+    public static Tool ToolSearch(OpenAIToolSearchToolOptions? options = null)
     {
         var args = new JsonObject();
         Set(args, "execution", options?.Execution);
@@ -736,7 +788,13 @@ public static class OpenAITools
             args["parameters"] = options.Parameters.DeepClone();
         }
 
-        return Create("openai.tool_search", "tool_search", args);
+        return ProviderDefined(
+            "openai.tool_search",
+            "tool_search",
+            args,
+            OpenAIToolSchemas.ToolSearchInput,
+            OpenAIToolSchemas.ToolSearchOutput
+        );
     }
 
     /// <summary>
@@ -754,6 +812,7 @@ public static class OpenAITools
             JsonSerializer.SerializeToElement(args),
             OpenAIClientTools.ParseSchema(OpenAIVideoRead.InputSchema)
         );
+        tool.OutputSchema = OpenAIClientTools.ParseSchema(OpenAIVideoRead.OutputSchema);
         return OpenAIClientTools.Build(
             tool,
             options?.Execute,
@@ -763,9 +822,7 @@ public static class OpenAITools
     }
 
     /// <summary>The web search preview tool (<c>openai.web_search_preview</c>).</summary>
-    public static LanguageModelTool WebSearchPreview(
-        OpenAIWebSearchPreviewToolOptions? options = null
-    )
+    public static Tool WebSearchPreview(OpenAIWebSearchPreviewToolOptions? options = null)
     {
         var args = new JsonObject();
         Set(args, "searchContextSize", options?.SearchContextSize);
@@ -779,12 +836,31 @@ public static class OpenAITools
             args["userLocation"] = userLocation;
         }
 
-        return Create("openai.web_search_preview", "web_search_preview", args);
+        return ProviderExecuted(
+            "openai.web_search_preview",
+            "web_search_preview",
+            args,
+            OpenAIToolSchemas.EmptyInput,
+            OpenAIToolSchemas.WebSearchPreviewOutput
+        );
     }
 
     /// <summary>The programmatic tool calling tool (<c>openai.programmatic_tool_calling</c>).</summary>
-    public static LanguageModelTool ProgrammaticToolCalling() =>
-        Create("openai.programmatic_tool_calling", "programmatic_tool_calling", new JsonObject());
+    public static Tool ProgrammaticToolCalling()
+    {
+        var tool = ProviderExecuted(
+            "openai.programmatic_tool_calling",
+            "programmatic_tool_calling",
+            new JsonObject(),
+            OpenAIToolSchemas.ProgrammaticToolCallingInput,
+            OpenAIToolSchemas.ProgrammaticToolCallingOutput
+        );
+        tool.SupportsDeferredResults = true;
+        return ToolCallerUtils.ToolCaller(
+            tool,
+            ToolCallerDefinition.CreateProvider(AllowProgrammaticCaller)
+        );
+    }
 
     private static JsonObject MapContainerSkill(OpenAIShellContainerSkill skill)
     {
@@ -895,22 +971,64 @@ public static class OpenAITools
         }
     }
 
-    private static LanguageModelTool Create(
+    // Maps to the `prepareProviderOptions` of the `programmaticToolCalling` tool caller.
+    private static JsonElement AllowProgrammaticCaller(JsonElement? providerOptions)
+    {
+        var options = providerOptions is { ValueKind: JsonValueKind.Object } element
+            ? JsonObject.Create(element)!
+            : new JsonObject();
+        var openai = options["openai"] as JsonObject;
+        if (openai == null)
+        {
+            openai = new JsonObject();
+            options["openai"] = openai;
+        }
+
+        var callers = new List<string>();
+        if (openai["allowedCallers"] is JsonArray allowed)
+        {
+            foreach (var caller in allowed)
+            {
+                callers.Add(caller!.GetValue<string>());
+            }
+        }
+
+        callers.Add("programmatic");
+        SetList(openai, "allowedCallers", callers.Distinct(StringComparer.Ordinal).ToList());
+        return JsonSerializer.SerializeToElement(options);
+    }
+
+    // Maps to `createProviderDefinedToolFactoryWithOutputSchema`.
+    private static Tool ProviderDefined(
         string id,
         string name,
         JsonObject args,
-        string? redactType = null
+        string inputSchema,
+        string outputSchema
     )
     {
-        using var document = JsonDocument.Parse(args.ToJsonString());
-        return LanguageModelTool.ProviderDefined(
+        var tool = Tool.ProviderDefined(
             id,
             name,
-            document.RootElement.Clone(),
-            redactType == null
-                ? null
-                : toolArgs => RedactOpenAIToolCredentials.RedactOpenAIToolArgs(redactType, toolArgs)
+            JsonSerializer.SerializeToElement(args),
+            OpenAIClientTools.ParseSchema(inputSchema)
         );
+        tool.OutputSchema = OpenAIClientTools.ParseSchema(outputSchema);
+        return tool;
+    }
+
+    // Maps to `createProviderExecutedToolFactory`.
+    private static Tool ProviderExecuted(
+        string id,
+        string name,
+        JsonObject args,
+        string inputSchema,
+        string outputSchema
+    )
+    {
+        var tool = ProviderDefined(id, name, args, inputSchema, outputSchema);
+        tool.IsProviderExecuted = true;
+        return tool;
     }
 
     private static void Set(JsonObject target, string name, string? value)

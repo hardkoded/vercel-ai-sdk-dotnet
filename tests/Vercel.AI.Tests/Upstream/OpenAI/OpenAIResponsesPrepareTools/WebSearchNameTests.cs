@@ -14,7 +14,7 @@ public sealed class WebSearchNameTests
     private const string Prefix =
         "packages/openai/src/responses/openai-responses-prepare-tools.test.ts::prepareResponsesTools > web search > $name::";
 
-    private static LanguageModelTool Create(string name, OpenAIApproximateLocation? location)
+    private static Tool Create(string name, OpenAIApproximateLocation? location)
     {
         var searchContextSize = location == null ? null : "high";
         return name == "webSearch"
@@ -45,7 +45,7 @@ public sealed class WebSearchNameTests
     {
         var tool = Create(name, null);
 
-        var result = Prepare(null, tool);
+        var result = Prepare(null, tool.ToModelTool());
 
         Assert.Equal("openai." + type, tool.ProviderToolId);
         Assert.Equal(type, tool.Name);
@@ -73,7 +73,7 @@ public sealed class WebSearchNameTests
             }
         );
 
-        var result = Prepare(ToolChoice.Tool(type), tool);
+        var result = Prepare(ToolChoice.Tool(type), tool.ToModelTool());
 
         AssertTools(
             result,

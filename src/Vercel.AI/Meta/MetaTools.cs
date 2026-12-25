@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.OpenAI;
-using Vercel.AI.Provider;
 
 namespace Vercel.AI.Meta;
 
@@ -13,6 +12,6 @@ public static class MetaTools
     /// <summary>
     /// Grounds responses in web search results with citations. Supported by the reasoning models on the Responses API.
     /// </summary>
-    public static LanguageModelTool WebSearch(OpenAIWebSearchToolOptions? options = null) =>
+    public static Tool WebSearch(OpenAIWebSearchToolOptions? options = null) =>
         OpenAITools.WebSearch(options);
 }

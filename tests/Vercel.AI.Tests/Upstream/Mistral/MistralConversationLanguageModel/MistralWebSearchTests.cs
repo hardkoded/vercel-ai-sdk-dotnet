@@ -159,12 +159,14 @@ public sealed class MistralWebSearchTests
         var search = MistralTools.WebSearch();
         Assert.True(search.IsProviderDefined);
         Assert.Equal("mistral.web_search", search.ProviderToolId);
-        Assert.Equal("{}", search.Args.GetRawText());
+        Assert.Equal("{}", search.ProviderToolArgs.GetRawText());
+        Assert.True(search.IsProviderExecuted);
 
         var premium = MistralTools.WebSearchPremium();
         Assert.True(premium.IsProviderDefined);
         Assert.Equal("mistral.web_search_premium", premium.ProviderToolId);
-        Assert.Equal("{}", premium.Args.GetRawText());
+        Assert.Equal("{}", premium.ProviderToolArgs.GetRawText());
+        Assert.True(premium.IsProviderExecuted);
     }
 
     [Fact]

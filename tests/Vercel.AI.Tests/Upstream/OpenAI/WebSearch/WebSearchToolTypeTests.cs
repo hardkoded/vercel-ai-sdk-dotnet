@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.OpenAI;
-using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream;
 
 namespace Vercel.AI.Tests.Upstream.OpenAI.WebSearch;
@@ -17,10 +16,12 @@ public sealed class WebSearchToolTypeTests
     private const string Prefix =
         "packages/openai/src/tool/web-search.test-d.ts::web-search tool type::";
 
-    private static void AssertArgs(LanguageModelTool tool, string expected)
+    private static void AssertArgs(Tool tool, string expected)
     {
         Assert.Equal("openai.web_search", tool.ProviderToolId);
-        JsonAssert.Equal(tool.Args, expected);
+        JsonAssert.Equal(tool.ProviderToolArgs, expected);
+        Assert.True(tool.IsProviderExecuted);
+        Assert.NotNull(tool.OutputSchema);
     }
 
     [Fact]

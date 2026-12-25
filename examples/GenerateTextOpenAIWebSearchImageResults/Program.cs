@@ -22,18 +22,16 @@ var result = await Ai.GenerateTextAsync(
             "Search for recent photos and supporting text sources about the Golden Gate Bridge at sunset.",
         Tools =
         [
-            ToTool(
-                OpenAITools.WebSearch(
-                    new OpenAIWebSearchToolOptions
+            OpenAITools.WebSearch(
+                new OpenAIWebSearchToolOptions
+                {
+                    SearchContentTypes = ["image", "text"],
+                    ImageSettings = new OpenAIWebSearchImageSettings
                     {
-                        SearchContentTypes = ["image", "text"],
-                        ImageSettings = new OpenAIWebSearchImageSettings
-                        {
-                            MaxResults = 3,
-                            Caption = true,
-                        },
-                    }
-                )
+                        MaxResults = 3,
+                        Caption = true,
+                    },
+                }
             ),
         ],
         ToolChoice = ToolChoice.Tool("web_search"),
@@ -49,9 +47,6 @@ foreach (var toolResult in result.ToolResults)
         PrintImageResults(toolResult.GetOutput<JsonElement>());
     }
 }
-
-static Tool ToTool(Vercel.AI.Provider.LanguageModelTool tool) =>
-    Tool.ProviderDefined(tool.ProviderToolId!, tool.Name, tool.Args);
 
 static void PrintImageResults(JsonElement output)
 {

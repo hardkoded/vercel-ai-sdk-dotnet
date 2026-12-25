@@ -27,16 +27,14 @@ var customTool = await Ai.GenerateTextAsync(
         Model = azure.ResponsesModel("gpt-5.3-codex"),
         Tools = new[]
         {
-            ToTool(
-                AzureOpenAITools.CustomTool(
-                    new OpenAICustomToolOptions
-                    {
-                        Name = "write_sql",
-                        Description = "Write a SQL SELECT query to answer the user question.",
-                        GrammarSyntax = "regex",
-                        GrammarDefinition = "SELECT .+",
-                    }
-                )
+            AzureOpenAITools.CustomTool(
+                new OpenAICustomToolOptions
+                {
+                    Name = "write_sql",
+                    Description = "Write a SQL SELECT query to answer the user question.",
+                    GrammarSyntax = "regex",
+                    GrammarDefinition = "SELECT .+",
+                }
             ),
         },
         ToolChoice = ToolChoice.Required,
@@ -62,16 +60,14 @@ var customToolStream = Ai.StreamTextAsync(
         Model = azure.ResponsesModel("gpt-5.3-codex"),
         Tools = new[]
         {
-            ToTool(
-                AzureOpenAITools.CustomTool(
-                    new OpenAICustomToolOptions
-                    {
-                        Name = "write_sql",
-                        Description = "Write a SQL SELECT query to answer the user question.",
-                        GrammarSyntax = "regex",
-                        GrammarDefinition = "SELECT .+",
-                    }
-                )
+            AzureOpenAITools.CustomTool(
+                new OpenAICustomToolOptions
+                {
+                    Name = "write_sql",
+                    Description = "Write a SQL SELECT query to answer the user question.",
+                    GrammarSyntax = "regex",
+                    GrammarDefinition = "SELECT .+",
+                }
             ),
         },
         ToolChoice = ToolChoice.Required,
@@ -176,9 +172,6 @@ var skillsStream = Ai.StreamTextAsync(
 );
 
 await PrintStream(skillsStream);
-
-static Tool ToTool(LanguageModelTool tool) =>
-    Tool.ProviderDefined(tool.ProviderToolId!, tool.Name, tool.Args);
 
 static async Task PrintStream(StreamTextResult stream)
 {
