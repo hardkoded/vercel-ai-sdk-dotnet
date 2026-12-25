@@ -209,6 +209,9 @@ internal static class Generation
         Dictionary<string, string> pendingDeferredToolCalls
     )
     {
+        // A failed result is in Content but not in ToolResults.
+        var results = step.Content.OfType<GeneratedToolResult>().ToArray();
+
         foreach (var call in step.ToolCalls)
         {
             if (!call.ProviderExecuted)
@@ -225,13 +228,13 @@ internal static class Generation
                 continue;
             }
 
-            if (!step.ToolResults.Any(r => r.ToolCallId == call.ToolCallId))
+            if (!results.Any(r => r.ToolCallId == call.ToolCallId))
             {
                 pendingDeferredToolCalls[call.ToolCallId] = call.ToolName;
             }
         }
 
-        foreach (var result in step.ToolResults)
+        foreach (var result in results)
         {
             pendingDeferredToolCalls.Remove(result.ToolCallId);
         }
@@ -4073,6 +4076,9 @@ internal static class Generation
     // A provider-executed call is already done, so only the calls the caller must run keep the loop going.
     private static bool HasClientToolCall(StepResult step)
     {
+        // A failed result is in Content but not in ToolResults.
+        var results = step.Content.OfType<GeneratedToolResult>().ToArray();
+
         foreach (var call in step.ToolCalls)
         {
             if (!call.ProviderExecuted)
