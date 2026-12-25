@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Vercel.AI.GenerateText;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Operations;
@@ -13,7 +14,8 @@ namespace Vercel.AI.Operations;
 public delegate IReadOnlyList<Tool>? PrepareToolSearchStep(
     IReadOnlyList<Tool>? activeTools,
     IReadOnlyDictionary<string, JsonElement>? toolsContext = null,
-    ISandboxSession? experimentalSandbox = null
+    ISandboxSession? experimentalSandbox = null,
+    IReadOnlyList<ModelMessage>? messages = null
 );
 
 /// <summary>Per-generation tool discovery. Maps to <c>prepare-tool-search.ts</c>.</summary>
@@ -54,7 +56,7 @@ public static class PrepareToolSearch
         var searchToolList = searchTools.ToList();
         if (searchToolList.Count == 0)
         {
-            return (activeTools, _, _) => activeTools;
+            return (activeTools, _, _, _) => activeTools;
         }
 
         var discovered = new HashSet<string>(StringComparer.Ordinal);
@@ -93,11 +95,18 @@ public static class PrepareToolSearch
             }
         }
 
-        return (activeTools, toolsContext, experimentalSandbox) =>
+        return (activeTools, toolsContext, experimentalSandbox, messages) =>
         {
             if (activeTools == null)
             {
                 return null;
+            }
+
+            // Restore deferred tools from direct search results and successful direct calls.
+            var loaded = FindLoadedToolNames(messages ?? [], tools!);
+            lock (discovered)
+            {
+                discovered.UnionWith(loaded);
             }
 
             // Snapshot eligibility before binding callers. Newly discovered tools are
@@ -154,6 +163,98 @@ public static class PrepareToolSearch
 
             return prepared;
         };
+    }
+
+    // Maps to `findLoadedToolNames`.
+    private static List<string> FindLoadedToolNames(
+        IReadOnlyList<ModelMessage> messages,
+        IReadOnlyList<Tool> tools
+    )
+    {
+        var names = new List<string>();
+        var calls = new Dictionary<string, string>(StringComparer.Ordinal);
+        Tool? Find(string name) =>
+            tools.FirstOrDefault(tool => string.Equals(tool.Name, name, StringComparison.Ordinal));
+
+        void AddResult(string toolCallId, ToolModelMessage output, string toolName)
+        {
+            // Upstream's output types `text`, `json` and `content`. Content is `json` with OutputContent here.
+            if (output.OutputType is not ("text" or "json"))
+            {
+                return;
+            }
+
+            if (
+                calls.TryGetValue(toolCallId, out var calledName)
+                && string.Equals(calledName, toolName, StringComparison.Ordinal)
+            )
+            {
+                names.Add(toolName);
+            }
+
+            if (
+                output.OutputType == "json"
+                && output.OutputContent == null
+                && Find(toolName) is { } tool
+                && ToolSearch.IsToolSearch(tool)
+            )
+            {
+                AddSearchMatches(output.OutputJson, names);
+            }
+        }
+
+        foreach (var message in messages)
+        {
+            if (message is AssistantModelMessage assistant)
+            {
+                foreach (var part in assistant.Parts)
+                {
+                    if (part is AssistantToolCallPart call)
+                    {
+                        calls[call.ToolCall.ToolCallId] = call.ToolCall.ToolName;
+                    }
+                    else if (part is AssistantToolResultPart result)
+                    {
+                        AddResult(result.ToolCallId, result.Output, result.ToolName);
+                    }
+                }
+            }
+            else if (message is ToolModelMessage toolMessage)
+            {
+                foreach (var result in toolMessage.Results)
+                {
+                    AddResult(result.ToolCallId, result, result.ToolName);
+                }
+            }
+        }
+
+        return [.. names.Where(name => Find(name)?.DeferLoading == true)];
+    }
+
+    // Adds the string names of `output.value.tools`.
+    private static void AddSearchMatches(string outputJson, List<string> names)
+    {
+        using var document = JsonDocument.Parse(outputJson);
+        if (
+            document.RootElement.ValueKind != JsonValueKind.Object
+            || !document.RootElement.TryGetProperty("tools", out var found)
+            || found.ValueKind != JsonValueKind.Array
+        )
+        {
+            return;
+        }
+
+        foreach (var match in found.EnumerateArray())
+        {
+            if (
+                match.ValueKind == JsonValueKind.Object
+                && match.TryGetProperty("name", out var name)
+                && name.ValueKind == JsonValueKind.String
+            )
+            {
+                names.Add(name.GetStringValue()!);
+            }
+        }
     }
 
     private static async Task<string> SearchAsync(
