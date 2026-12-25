@@ -67,6 +67,16 @@ internal static class OpenAICompatibleProviderOptions
         };
 }
 
+/// <summary>The adapter's request defaults. Maps to <c>openaiCompatibleRequestDefaults</c>.</summary>
+internal static class OpenAICompatibleRequestDefaults
+{
+    /// <summary>Upstream <c>embedding.maxEmbeddingsPerCall</c>.</summary>
+    public const int MaxEmbeddingsPerCall = 2048;
+
+    /// <summary>Upstream <c>image.maxImagesPerCall</c>.</summary>
+    public const int MaxImagesPerCall = 10;
+}
+
 /// <summary>
 /// The model catalog of the adapter. This protocol accepts arbitrary model ids, so undeclared backend capabilities
 /// remain unknown. Maps to <c>openai-compatible-model-catalog.ts</c>.
@@ -94,9 +104,10 @@ internal static class OpenAICompatibleModelCatalog
                 Language = new LanguageCapabilities(),
                 Image = new ImageCapabilities
                 {
+                    SizesDescription = "Depends on the configured backend and model.",
                     FileInput = ModelCapability.Unknown,
                     MaskInput = ModelCapability.Unknown,
-                    MaxImagesPerCall = 10,
+                    MaxImagesPerCall = OpenAICompatibleRequestDefaults.MaxImagesPerCall,
                 },
             },
             ProviderOptions = new ModelProviderOptions

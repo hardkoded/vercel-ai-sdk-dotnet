@@ -34,12 +34,12 @@ Structured output support of a DeepSeek language model. Upstream `LanguageCapabi
 
 
 ```csharp
-public bool JsonSchema { get; init; }
+public ModelCapability JsonSchema { get; init; }
 ```
 
 
-Upstream `jsonSchema`.
+Upstream `jsonSchema`. Unknown on the `responses` endpoint.
 
-**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+**Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L83)

@@ -969,7 +969,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
     public string ModelId { get; }
 
     /// <summary>Maximum images in one call. Maps to <c>maxImagesPerCall</c>.</summary>
-    public int? MaxImagesPerCall => 10;
+    public int? MaxImagesPerCall => OpenAICompatibleRequestDefaults.MaxImagesPerCall;
 
     /// <summary>Unknown for OpenAI-compatible models. Maps to <c>supportsFileInputs</c>.</summary>
     public bool? SupportsFileInputs => null;

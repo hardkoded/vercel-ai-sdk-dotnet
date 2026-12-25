@@ -379,7 +379,11 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
                 SupportsStructuredOutputs = _config.SupportsStructuredOutputs,
             }
         );
-        var supportsStructuredOutputs = capabilities.Language.StructuredOutput.JsonSchema;
+        var supportsStructuredOutputs = capabilities
+            .Language
+            .StructuredOutput
+            .JsonSchema
+            .IsSupported;
         var supportsPenaltySampling = capabilities.Language.Sampling.Penalties;
 
         // A JSON schema alone asks for a JSON response, as upstream's responseFormat of type json.

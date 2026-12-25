@@ -64,7 +64,19 @@ public static class DeepSeekModelCapabilitiesLookup
 
         endpoints["responses"] = new ModelEndpointCapabilities(
             chat.Operation,
-            chat.Capabilities,
+            new ModelCapabilities
+            {
+                Language = new DeepSeekLanguageCapabilities
+                {
+                    TextGeneration = c.TextGeneration,
+                    Inputs = c.Inputs,
+                    ObjectGeneration = c.ObjectGeneration,
+                    Tools = c.Tools,
+                    Reasoning = c.Reasoning,
+                    Sampling = c.Sampling,
+                    StructuredOutput = new() { JsonSchema = ModelCapability.Unknown },
+                },
+            },
             chat.ProviderOptions
         );
         return new ModelCapabilitiesResult(model.Provider, model.ModelId, endpoints);
