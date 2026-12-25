@@ -106,8 +106,8 @@ public sealed class AuditRegressionTests
     [Fact]
     public async Task Transcribe_full_stream_observes_the_enumerator_token()
     {
-        var result = StreamTranscribe.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscription.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new StalledTranscriber(),
                 Audio = new AudioChunkStream(),

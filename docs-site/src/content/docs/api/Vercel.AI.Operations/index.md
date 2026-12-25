@@ -198,10 +198,13 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [StreamSpeech](/api/Vercel.AI.Operations/StreamSpeech/) | Streams speech audio. Maps to experimentalstreamSpeech. |
 | [StreamSpeechRequest](/api/Vercel.AI.Operations/StreamSpeechRequest/) | Options for CancellationToken). |
 | [StreamSpeechResult](/api/Vercel.AI.Operations/StreamSpeechResult/) | Result of CancellationToken). Maps to StreamSpeechResult. |
-| [StreamTranscribe](/api/Vercel.AI.Operations/StreamTranscribe/) | Streams a transcript. Maps to streamTranscribe. |
-| [StreamTranscribeRequest](/api/Vercel.AI.Operations/StreamTranscribeRequest/) | Options for CancellationToken). |
-| [StreamTranscribeResult](/api/Vercel.AI.Operations/StreamTranscribeResult/) | Streaming transcription result. |
+| [StreamTranscribe](/api/Vercel.AI.Operations/StreamTranscribe/) | Deprecated alias of StreamTranscription. Maps to experimentalstreamTranscribe. |
+| [StreamTranscribeRequest](/api/Vercel.AI.Operations/StreamTranscribeRequest/) | Deprecated alias of StreamTranscriptionRequest. |
+| [StreamTranscribeResult](/api/Vercel.AI.Operations/StreamTranscribeResult/) | Deprecated alias of StreamTranscriptionResult. |
+| [StreamTranscription](/api/Vercel.AI.Operations/StreamTranscription/) | Streams a transcript. Maps to streamTranscription. |
 | [StreamTranscriptionEndEvent](/api/Vercel.AI.Operations/StreamTranscriptionEndEvent/) | Event passed to telemetry when CancellationToken) completes. Maps to StreamTranscriptionEndEvent. |
+| [StreamTranscriptionRequest](/api/Vercel.AI.Operations/StreamTranscriptionRequest/) | Options for CancellationToken). |
+| [StreamTranscriptionResult](/api/Vercel.AI.Operations/StreamTranscriptionResult/) | Streaming transcription result. |
 | [StreamTranscriptionStartEvent](/api/Vercel.AI.Operations/StreamTranscriptionStartEvent/) | Event passed to telemetry when CancellationToken) begins. Maps to StreamTranscriptionStartEvent. |
 | [StreamTranslate](/api/Vercel.AI.Operations/StreamTranslate/) | Streams a speech translation. Maps to streamTranslate. |
 | [StreamTranslateRequest](/api/Vercel.AI.Operations/StreamTranslateRequest/) | Options for CancellationToken). |

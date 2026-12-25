@@ -87,7 +87,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
             throw new ArgumentException(
                 "Model '"
                     + ModelId
-                    + "' only supports streaming transcription. Use a unary model such as 'gemini-3.5-transcribe'.",
+                    + "' only supports streaming transcription. Use StreamTranscription, or a unary model such as 'gemini-3.5-transcribe'.",
                 nameof(ModelId)
             );
         }

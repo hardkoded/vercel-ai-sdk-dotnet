@@ -16,7 +16,7 @@ if (
     return;
 }
 
-#region stream-transcribe-deepgram-basic
+#region stream-transcription-deepgram-basic
 var speech = await GenerateSpeech.GenerateSpeechAsync(
     new GenerateSpeechRequest
     {
@@ -46,8 +46,8 @@ var feed = Task.Run(async () =>
 });
 
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (DeepgramProvider.DeepgramTranscriptionModel)
             DeepgramProvider.Create().TranscriptionModel("nova-3"),

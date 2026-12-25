@@ -4,7 +4,7 @@
 
 using Vercel.AI.Operations;
 using Vercel.AI.Tests.Upstream.Operations.Transcribe;
-using StreamTranscribeOperation = Vercel.AI.Operations.StreamTranscribe;
+using StreamTranscriptionOperation = Vercel.AI.Operations.StreamTranscription;
 
 namespace Vercel.AI.Tests.Upstream.Operations.StreamTranscribe;
 
@@ -67,9 +67,9 @@ public sealed class WhenTheProviderReportsAnErrorPartTests
         Assert.Equal("Hello", await result.Text);
     }
 
-    private static StreamTranscribeResult Start(params ModelStreamPart[] parts) =>
-        StreamTranscribeOperation.Start(
-            new StreamTranscribeRequest
+    private static StreamTranscriptionResult Start(params ModelStreamPart[] parts) =>
+        StreamTranscriptionOperation.Start(
+            new StreamTranscriptionRequest
             {
                 Model = new TranscribeSupport.TranscriptFake { Parts = parts },
                 Audio = new AudioChunkStream(),

@@ -55,7 +55,7 @@ Console.WriteLine(result.Text);
 
 Streaming transcription with Scribe v3 Live and Scribe v2 Realtime:
 
-`ElevenLabsTranscriptionModel` implements `ITranscriptionCaller`, so `scribe_v3_live` and `scribe_v2_realtime` work with `StreamTranscribe`. The model streams over the WebSocket `/v1/speech-to-text/realtime` and takes raw `audio/pcm` at 8000, 16000 (the default), 22050, 24000, 44100 or 48000 Hz, or `audio/pcmu` at 8000 Hz. Calling `DoGenerateAsync` or `TranscribeAsync` on a realtime model, or `DoStreamAsync` on a batch model, throws `UnsupportedFunctionalityException`.
+`ElevenLabsTranscriptionModel` implements `ITranscriptionCaller`, so `scribe_v3_live` and `scribe_v2_realtime` work with `StreamTranscription`. The model streams over the WebSocket `/v1/speech-to-text/realtime` and takes raw `audio/pcm` at 8000, 16000 (the default), 22050, 24000, 44100 or 48000 Hz, or `audio/pcmu` at 8000 Hz. Calling `DoGenerateAsync` or `TranscribeAsync` on a realtime model, or `DoStreamAsync` on a batch model, throws `UnsupportedFunctionalityException`.
 
 The stream emits `transcript-partial` parts, a `transcript-final` for each committed transcript, and one `finish`. Set `ElevenLabsTranscriptionModelOptions.Streaming.IncludeTimestamps` (an `ElevenLabsTranscriptionStreamingOptions`; `providerOptions.elevenlabs.streaming.includeTimestamps` on the wire) to get word `Segments` and the duration on `finish`. `includeLanguageDetection` makes `Language` the detected language (it is the requested `languageCode` until then) and also requests timestamps from the API, but `Segments` stay empty unless you set `includeTimestamps`. `filterBackgroundAudio` cannot be combined with `includeTimestamps` or `includeLanguageDetection` and throws `InvalidArgumentException`. The `streaming` options are `commitStrategy`, `diarize`, `enableLogging`, `entityDetection`, `entityRedaction`, `entityRedactionMode`, `filterBackgroundAudio`, `includeLanguageDetection`, `includeTimestamps`, `keyterms`, `minSilenceDurationMs`, `minSpeechDurationMs`, `multilangMode`, `noVerbatim`, `previousText`, `secondaryLanguages`, `transcriptEdit`, `vadSilenceThresholdSecs` and `vadThreshold`. Explicit `null` values count as absent. Batch-only options (`diarize`, `fileFormat`, `numSpeakers`, `numbersFormat`, `secondaryLanguageCodes`, `tagAudioEvents`, `timestampsGranularity`) add an `unsupported` warning to `stream-start`, and `streaming` on a batch model adds one too.
 
@@ -89,8 +89,8 @@ The finish metadata keeps these entries for the whole session. For long sessions
 
 Turn prediction:
 
-<!-- snippet: stream-transcribe-elevenlabs-turn-prediction -->
-<a id='snippet-stream-transcribe-elevenlabs-turn-prediction'></a>
+<!-- snippet: stream-transcription-elevenlabs-turn-prediction -->
+<a id='snippet-stream-transcription-elevenlabs-turn-prediction'></a>
 ```cs
 // OpenAI generates the test audio: raw 24 kHz, 16-bit, mono PCM.
 var turns = new List<byte[]>();
@@ -139,8 +139,8 @@ var feed = Task.Run(async () =>
 });
 
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(120));
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)
             ElevenLabsProvider.Create().TranscriptionModel("scribe_v3_live"),
@@ -184,13 +184,13 @@ await foreach (var part in result.FullStream)
 await feed;
 Console.WriteLine("Text: " + await result.Text);
 ```
-<sup><a href='/examples/StreamTranscribeElevenLabsTurnPrediction/Program.cs#L19-L111' title='Snippet source file'>snippet source</a> | <a href='#snippet-stream-transcribe-elevenlabs-turn-prediction' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/StreamTranscriptionElevenLabsTurnPrediction/Program.cs#L19-L111' title='Snippet source file'>snippet source</a> | <a href='#snippet-stream-transcription-elevenlabs-turn-prediction' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Diarization:
 
-<!-- snippet: stream-transcribe-elevenlabs-diarization -->
-<a id='snippet-stream-transcribe-elevenlabs-diarization'></a>
+<!-- snippet: stream-transcription-elevenlabs-diarization -->
+<a id='snippet-stream-transcription-elevenlabs-diarization'></a>
 ```cs
 // OpenAI generates the test audio: raw 24 kHz, 16-bit, mono PCM.
 var turns = new List<byte[]>();
@@ -239,8 +239,8 @@ var feed = Task.Run(async () =>
 });
 
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(120));
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)
             ElevenLabsProvider.Create().TranscriptionModel("scribe_v3_live"),
@@ -291,13 +291,13 @@ foreach (var transcript in metadata?.DiarizedTranscripts ?? [])
     Console.WriteLine((speaker ?? "unknown") + ": " + text.Trim());
 }
 ```
-<sup><a href='/examples/StreamTranscribeElevenLabsDiarization/Program.cs#L19-L118' title='Snippet source file'>snippet source</a> | <a href='#snippet-stream-transcribe-elevenlabs-diarization' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/StreamTranscriptionElevenLabsDiarization/Program.cs#L19-L118' title='Snippet source file'>snippet source</a> | <a href='#snippet-stream-transcription-elevenlabs-diarization' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Entity redaction:
 
-<!-- snippet: stream-transcribe-elevenlabs-entity-redaction -->
-<a id='snippet-stream-transcribe-elevenlabs-entity-redaction'></a>
+<!-- snippet: stream-transcription-elevenlabs-entity-redaction -->
+<a id='snippet-stream-transcription-elevenlabs-entity-redaction'></a>
 ```cs
 // OpenAI generates the test audio: raw 24 kHz, 16-bit, mono PCM.
 var turns = new List<byte[]>();
@@ -345,8 +345,8 @@ var feed = Task.Run(async () =>
 });
 
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(120));
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)
             ElevenLabsProvider.Create().TranscriptionModel("scribe_v3_live"),
@@ -393,13 +393,13 @@ foreach (var transcript in metadata?.RedactedTranscripts ?? [])
     Console.WriteLine("Redacted: " + transcript.RedactedText);
 }
 ```
-<sup><a href='/examples/StreamTranscribeElevenLabsEntityRedaction/Program.cs#L19-L113' title='Snippet source file'>snippet source</a> | <a href='#snippet-stream-transcribe-elevenlabs-entity-redaction' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/StreamTranscriptionElevenLabsEntityRedaction/Program.cs#L19-L113' title='Snippet source file'>snippet source</a> | <a href='#snippet-stream-transcription-elevenlabs-entity-redaction' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Transcript editing:
 
-<!-- snippet: stream-transcribe-elevenlabs-transcript-edit -->
-<a id='snippet-stream-transcribe-elevenlabs-transcript-edit'></a>
+<!-- snippet: stream-transcription-elevenlabs-transcript-edit -->
+<a id='snippet-stream-transcription-elevenlabs-transcript-edit'></a>
 ```cs
 // OpenAI generates the test audio: raw 24 kHz, 16-bit, mono PCM.
 var turns = new List<byte[]>();
@@ -447,8 +447,8 @@ var feed = Task.Run(async () =>
 });
 
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(120));
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)
             ElevenLabsProvider.Create().TranscriptionModel("scribe_v3_live"),
@@ -489,7 +489,7 @@ foreach (var transcript in metadata?.EditedTranscripts ?? [])
     Console.WriteLine("Edited: " + transcript.EditedText);
 }
 ```
-<sup><a href='/examples/StreamTranscribeElevenLabsTranscriptEdit/Program.cs#L19-L107' title='Snippet source file'>snippet source</a> | <a href='#snippet-stream-transcribe-elevenlabs-transcript-edit' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/StreamTranscriptionElevenLabsTranscriptEdit/Program.cs#L19-L107' title='Snippet source file'>snippet source</a> | <a href='#snippet-stream-transcription-elevenlabs-transcript-edit' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ### Errors

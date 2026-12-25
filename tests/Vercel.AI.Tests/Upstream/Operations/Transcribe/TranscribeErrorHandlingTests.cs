@@ -7,7 +7,7 @@ using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.Upstream.Operations.Transcribe.TranscribeSupport;
-using StreamTranscribeOperation = Vercel.AI.Operations.StreamTranscribe;
+using StreamTranscriptionOperation = Vercel.AI.Operations.StreamTranscription;
 using TranscribeOperation = Vercel.AI.Operations.Transcribe;
 
 namespace Vercel.AI.Tests.Upstream.Operations.Transcribe;

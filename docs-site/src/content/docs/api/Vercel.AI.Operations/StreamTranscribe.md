@@ -1,6 +1,6 @@
 ---
 title: "StreamTranscribe"
-description: "Streams a transcript. Maps to streamTranscribe."
+description: "Deprecated alias of StreamTranscription. Maps to experimentalstreamTranscribe."
 editUrl: false
 prev: false
 next: false
@@ -15,15 +15,20 @@ Namespace: [Vercel.AI.Operations](/api/Vercel.AI.Operations/)
 
 
 ```csharp
+[Obsolete("Use StreamTranscription instead.")]
 public static class StreamTranscribe
 ```
 
 
-Streams a transcript. Maps to `streamTranscribe`.
+Deprecated alias of [StreamTranscription](/api/Vercel.AI.Operations/StreamTranscription/). Maps to `experimental_streamTranscribe`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L1569)
+:::caution[Obsolete]
+This API is obsolete.
+:::
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L1663)
 
 ## Methods
 
@@ -38,7 +43,7 @@ public static StreamTranscribeResult Start(StreamTranscribeRequest request, Canc
 ```
 
 
-Starts a transcription stream. `doStream` is invoked immediately.
+Logs a deprecation warning and starts a transcription stream, as `CancellationToken)` does.
 
 **Parameters**
 
@@ -49,4 +54,4 @@ Starts a transcription stream. `doStream` is invoked immediately.
 
 **Returns:** [StreamTranscribeResult](/api/Vercel.AI.Operations/StreamTranscribeResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L1572)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L1667)

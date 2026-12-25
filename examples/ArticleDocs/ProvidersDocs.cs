@@ -350,8 +350,8 @@ internal static class ProvidersDocs
         var mistral = MistralProvider.Create(
             new MistralOptions { ApiKey = Environment.GetEnvironmentVariable("MISTRAL_API_KEY") }
         );
-        var result = StreamTranscribe.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscription.Start(
+            new StreamTranscriptionRequest
             {
                 Model = (ITranscriptionCaller)
                     mistral.TranscriptionModel("voxtral-mini-transcribe-realtime-3"),
@@ -1253,8 +1253,8 @@ internal static class ProvidersDocs
         #region articles-providers-61
         var provider = CartesiaProvider.Create(new CartesiaOptions { ApiKey = key });
         var audio = new AudioChunkStream();
-        var result = StreamTranscribe.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscription.Start(
+            new StreamTranscriptionRequest
             {
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("ink-2"),
                 Audio = audio,
@@ -1278,8 +1278,8 @@ internal static class ProvidersDocs
         #region articles-providers-62
         var provider = DeepgramProvider.Create(new DeepgramOptions { ApiKey = key });
         var audio = new AudioChunkStream();
-        var result = StreamTranscribe.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscription.Start(
+            new StreamTranscriptionRequest
             {
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3"),
                 Audio = audio,
@@ -1334,8 +1334,8 @@ internal static class ProvidersDocs
     {
         #region articles-providers-64
         var audio = new AudioChunkStream();
-        var result = StreamTranscribe.Start(
-            new StreamTranscribeRequest
+        var result = StreamTranscription.Start(
+            new StreamTranscriptionRequest
             {
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("gpt-realtime-whisper"),
                 Audio = audio,

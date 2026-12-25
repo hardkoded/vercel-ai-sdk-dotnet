@@ -906,7 +906,7 @@ public static class StreamSpeech
         if (request.Model is null && request.ModelId is { } id)
         {
             request.ModelWasString = true;
-            // String ids resolve through the one global-provider path (`ResolveModel`, as in `StreamTranscribe`):
+            // String ids resolve through the one global-provider path (`ResolveModel`, as in `StreamTranscription`):
             // the default provider when one is set, otherwise AI Gateway. `SpeechModels.Default` stays an explicit
             // override ahead of that path.
             model = SpeechModels.Default?.Invoke(id)

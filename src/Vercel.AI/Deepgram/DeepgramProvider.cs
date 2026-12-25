@@ -1380,7 +1380,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                     "non-streaming transcription with " + ModelId,
                     "Deepgram "
                         + ModelId
-                        + " is a streaming-only model; use StreamTranscribe instead."
+                        + " is a streaming-only model; use StreamTranscription instead."
                 );
             }
 

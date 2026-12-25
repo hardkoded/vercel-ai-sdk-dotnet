@@ -41,7 +41,7 @@ app.Use(
 - AssemblyAI speech: `AssemblyAIProvider.SpeechModel("assemblyai-tts-1")` (typed: `Speech(id)`, which returns an `AssemblyAIProvider.AssemblyAISpeechModel`) posts a buffered `POST /v1/speech` to `https://tts.us.assemblyai.com` and returns the audio. `AssemblyAISpeechModel.GenerateAsync(new AssemblyAISpeechRequest(text))` also returns the warnings, `Usage` (billed characters), and `ProviderMetadata.assemblyai` (`requestId`, `model`, `voiceId`, `language`, `encoding`, `sampleRate`, `audioDurationMs`, `billedCharacters`). `OutputFormat` is `mp3` (default), `wav`, `pcm`, `mulaw`, or `alaw`; an unknown value falls back to `mp3` with an `unsupported` warning. `Voice` is sent as `voice_id`. `Language` takes `de`, `en`, `es`, `fr`, `it`, `pt` or the full name; other values, and `auto`, are dropped with an `unsupported` warning. `Speed` other than `1` and `Instructions` are dropped with an `unsupported` warning. The `assemblyai` provider options are typed as `AssemblyAISpeechModelOptions` (`AssemblyAISpeechModelOptions.Parse(providerOptions)` reads and validates them; an unknown value throws `InvalidArgumentException`). `encoding` (`pcm_s16le`, `pcm_mulaw`, `pcm_alaw`, `mp3`), `container` (`raw`, `wav`; needs a `pcm_*` encoding), `sampleRate` (8000, 16000, 22050, 24000, 44100, 48000), and `bitRate` (32000, 48000, 64000, 96000, 128000; MP3 only) override the output format. A `container` on MP3 and a `bitRate` on PCM are dropped with an `unsupported` warning. Streaming speech and the EU endpoints are not supported. The model catalog (`assemblyai-tts-1`, `assemblyai-stt-3-7`, `assemblyai-stt-3-7-realtime`, `assemblyai-stt-3-7-realtime-agent`, `universal-2`, `universal-3-5-pro`, `universal-3-6-pro`) declares each model's capabilities, per-model provider option support, and the transcription deprecation and replacement warnings; any other model id reports `unknown` support. Streaming models (`assemblyai-stt-3-7-realtime`, `assemblyai-stt-3-7-realtime-agent`, `universal-3-6-pro`) are not available for pre-recorded transcription and throw `UnsupportedFunctionalityException`; see "AssemblyAI streaming transcription".
 - ElevenLabs speech and transcription failures preserve the provider message and parsed body on `ApiException.ErrorData`. Object details include `RequestId` and append a non-null error code to the exception message, validation arrays join each location and message, string details use the string directly, and legacy `error.message` bodies remain supported.
 - ElevenLabs text-to-speech accepts `providerOptions.elevenlabs.withTimestamps` (a boolean, `null` is ignored). When `true`, the call goes to `/v1/text-to-speech/{voice}/with-timestamps`, the audio is decoded from `audio_base64`, and `ElevenLabsSpeechResult.ProviderMetadata` (`elevenlabs`) gains `alignment` and `normalizedAlignment` with `characters`, `characterStartTimesSeconds`, and `characterEndTimesSeconds`. A missing or `null` alignment is left out, and the raw JSON stays on `Response.Body`. `ElevenLabsMusicResponse.CreateMusicTimestampsResponseHandler()` reads the `multipart/mixed` body of `/v1/music/detailed` into `ElevenLabsMusicTimestampsResponse` (`Audio`, `WordTimestamps` with `Word`, `StartMs`, `EndMs`). `ElevenLabsSpeechModel` also serves the music (`music_*`, `/v1/music`, or `/v1/music/detailed` with `withTimestamps`), sound-effects (`eleven_text_to_sound*`, `/v1/sound-generation`) and text-to-dialogue (`eleven_v3*`, `eleven_v4*`, `/v1/text-to-dialogue`) models through `GenerateAsync`. Dialogue is used when `providerOptions.elevenlabs.inputs` is set, or for `eleven_v4` with a single input built from the text and voice. `OutputFormat` is normalized the same way for all of them (`wav` becomes `wav_44100`; native formats such as `auto` or `wav_24000` pass through) and `ProviderMetadata.elevenlabs.outputFormat` reports it, and is omitted when the output format is empty. Music and sound effects report `requestedDurationMs` only when a length is requested (`musicLengthMs` or `compositionPlan` for music, `durationSeconds` for sound effects). Detailed music reports `wordTimestamps` (`word`, `startMs`, `endMs`), and dialogue with `withTimestamps` reports `voiceSegments`. Call options a model ignores add `unsupported` warnings. `ElevenLabsSpeechModel` is an `ISpeechModel`, so `DoGenerateAsync(SpeechModelCall)` returns `SpeechModelResult` with `ProviderMetadata`, the warnings and the request body, like `GenerateAsync`. Speech calls validate `providerOptions.elevenlabs` before any request: a wrong type (including `null`), an out-of-range value (`seed`, `musicLengthMs` from 3000 to 600000, `durationSeconds` from 0.5 to 30, `promptInfluence`, `voiceSettings`), an empty `inputs` list, or a `compositionPlan` that is neither a `music_v1` plan (`sections`) nor a chunked plan (`chunks`, each with `duration_ms` from 3000 to 120000 unless it is an audio reference) throws `InvalidArgumentError` and sends nothing. Unknown keys are ignored. `ElevenLabsSpeechModel` also implements `IStreamingSpeechCaller`; see [ElevenLabs streaming speech](speech.md#elevenlabs-streaming-speech). `ElevenLabsOptions.WebSocket` is the custom `WebSocketFactory`.
-- ElevenLabs `scribe_v3_live` and `scribe_v2_realtime` stream transcription through `ElevenLabsTranscriptionModel.DoStreamAsync` (`ITranscriptionCaller`, so `StreamTranscribe` works). See [ElevenLabs](models/elevenlabs.md) for the formats, the `providerOptions.elevenlabs.streaming` options and the errors.
+- ElevenLabs `scribe_v3_live` and `scribe_v2_realtime` stream transcription through `ElevenLabsTranscriptionModel.DoStreamAsync` (`ITranscriptionCaller`, so `StreamTranscription` works). See [ElevenLabs](models/elevenlabs.md) for the formats, the `providerOptions.elevenlabs.streaming` options and the errors.
 - ElevenLabs transcription accepts `providerOptions.elevenlabs.sourceUrl` (a string, `null` is ignored): the HTTPS URL of a hosted file for ElevenLabs to download and transcribe, instead of uploading `audio`. The request sends the form field `source_url` and no `file`, so pass an empty `AudioInput` for large or already-hosted files. A non-empty `audio` is ignored and adds an `other` warning (`ElevenLabs transcribes providerOptions.elevenlabs.sourceUrl; the audio input was ignored.`).
 
 <!-- snippet: articles-providers-2 -->
@@ -684,7 +684,7 @@ await mistral.ExperimentalRealtime.CloseSessionAsync(session.Id);
 
 ### Mistral realtime transcription
 
-Pass `voxtral-mini-transcribe-realtime-3` or `voxtral-mini-transcribe-realtime-3-0` to `StreamTranscribe.Start`. The model opens a WebSocket to `{base}/audio/transcriptions/realtime?model={id}` (the base URL upgraded to `ws(s)`). `MistralOptions.WebSocket` (maps to `webSocket`) takes a `WebSocketFactory` for runtimes whose default `ClientWebSocket` cannot send the `Authorization` header. Custom HTTP handlers do not intercept the socket.
+Pass `voxtral-mini-transcribe-realtime-3` or `voxtral-mini-transcribe-realtime-3-0` to `StreamTranscription.Start`. The model opens a WebSocket to `{base}/audio/transcriptions/realtime?model={id}` (the base URL upgraded to `ws(s)`). `MistralOptions.WebSocket` (maps to `webSocket`) takes a `WebSocketFactory` for runtimes whose default `ClientWebSocket` cannot send the `Authorization` header. Custom HTTP handlers do not intercept the socket.
 
 <!-- snippet: articles-providers-13 -->
 <a id='snippet-articles-providers-13'></a>
@@ -692,8 +692,8 @@ Pass `voxtral-mini-transcribe-realtime-3` or `voxtral-mini-transcribe-realtime-3
 var mistral = MistralProvider.Create(
     new MistralOptions { ApiKey = Environment.GetEnvironmentVariable("MISTRAL_API_KEY") }
 );
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)
             mistral.TranscriptionModel("voxtral-mini-transcribe-realtime-3"),
@@ -2455,7 +2455,7 @@ Breaking change: `GatewayConfig.HeadersAsync` is removed. Set `Headers` instead.
 
 ### Streaming
 
-`GatewayProvider.ExperimentalTranscription(id)` (or `TranscriptionModel(id)`, cast to `ITranscriptionCaller`) streams live audio over the `/transcription-model` WebSocket. Pass the model to `StreamTranscribe.Start`. The socket URL is the base URL upgraded to `ws(s)`, with the model id in `?ai-model-id=`. Auth rides the `Sec-WebSocket-Protocol` handshake (`ai-gateway-transcription.v1`, `ai-gateway-auth.<token>`, and `ai-gateway-team.<base64url team>` when a team is set), because a browser `WebSocket` cannot send headers. The resolved request headers are also passed to header-capable WebSocket implementations; set `GatewayOptions.WebSocket` to a `WebSocketFactory` to replace the default `ClientWebSocket`.
+`GatewayProvider.ExperimentalTranscription(id)` (or `TranscriptionModel(id)`, cast to `ITranscriptionCaller`) streams live audio over the `/transcription-model` WebSocket. Pass the model to `StreamTranscription.Start`. The socket URL is the base URL upgraded to `ws(s)`, with the model id in `?ai-model-id=`. Auth rides the `Sec-WebSocket-Protocol` handshake (`ai-gateway-transcription.v1`, `ai-gateway-auth.<token>`, and `ai-gateway-team.<base64url team>` when a team is set), because a browser `WebSocket` cannot send headers. The resolved request headers are also passed to header-capable WebSocket implementations; set `GatewayOptions.WebSocket` to a `WebSocketFactory` to replace the default `ClientWebSocket`.
 
 The model follows the transcription-stream envelope (`TranscriptionStreamEnvelope`). It sends one `transcription-stream.start` text frame (`inputAudioFormat`, plus `providerOptions` and `includeRawChunks` when set), binary audio frames of at most 64 KiB, and a `transcription-stream.audio-done` text frame. `ProviderRequest.Body` is the start frame. Every server text frame is one JSON stream part. Malformed frames and unknown part types are ignored, `response-metadata.timestamp` is revived to a date, and the stream ends after the `finish` part with close code 1000. An `error` part stops the audio and reaches the caller as a part. When the server then closes the socket, the stream fails with a Gateway error. A `type` of `authentication_error`, `invalid_request_error`, `rate_limit_exceeded`, and the other Gateway error types maps to the matching `Gateway*Error`; any other payload fails with `AI Gateway transcription stream failed: <message>`. A close without a `finish` part fails with `AI Gateway transcription stream closed before a finish part was received`, and a socket error fails with `Connection error on AI Gateway transcription stream`. A cancelled token fails the stream with the abort reason. An audio stream that fails with a cancellation or a `TimeoutError` passes that error through unchanged. A lone UTF-16 surrogate in a string value, such as a text delta split inside an emoji, is kept as upstream keeps it: it travels as a `\udXXX` escape. A `JsonElement` that holds such an escape, such as provider metadata, cannot be decoded with `GetString()` or serialized again with `System.Text.Json`.
 
@@ -3344,15 +3344,15 @@ var provider = FireworksProvider.Create(
 
 ## Cartesia streaming transcription
 
-`CartesiaProvider.TranscriptionModel(id)` streams live audio with Ink 2 over Cartesia's WebSocket API (`/stt/turns/websocket`, or `/stt/websocket` when turn detection is off). Pass the model to `StreamTranscribe.Start`. Ink Whisper (and dated snapshots such as `ink-whisper-2025-06-04`) is batch-only: streaming it throws `UnsupportedFunctionalityException`. Any other id streams, and calling `DoGenerateAsync` on a streaming id throws `UnsupportedFunctionalityException`. `CartesiaModelCatalog.GetCartesiaTranscriptionModelEntry(id).Streaming` reports which.
+`CartesiaProvider.TranscriptionModel(id)` streams live audio with Ink 2 over Cartesia's WebSocket API (`/stt/turns/websocket`, or `/stt/websocket` when turn detection is off). Pass the model to `StreamTranscription.Start`. Ink Whisper (and dated snapshots such as `ink-whisper-2025-06-04`) is batch-only: streaming it throws `UnsupportedFunctionalityException`. Any other id streams, and calling `DoGenerateAsync` on a streaming id throws `UnsupportedFunctionalityException`. `CartesiaModelCatalog.GetCartesiaTranscriptionModelEntry(id).Streaming` reports which.
 
 <!-- snippet: articles-providers-61 -->
 <a id='snippet-articles-providers-61'></a>
 ```cs
 var provider = CartesiaProvider.Create(new CartesiaOptions { ApiKey = key });
 var audio = new AudioChunkStream();
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("ink-2"),
         Audio = audio,
@@ -3426,15 +3426,15 @@ var result = StreamSpeech.Start(
 
 ## Deepgram streaming transcription
 
-`DeepgramProvider.TranscriptionModel(id)` also streams live audio over Deepgram's [`/v1/listen` WebSocket API](https://developers.deepgram.com/reference/speech-to-text/listen-streaming). Pass the model to `StreamTranscribe.Start`. Nova models stream over `/v1/listen`. Flux models (`flux-general-en`, `flux-general-multi`) use the turn-based `/v2/listen` protocol, see [Deepgram Flux streaming transcription](#deepgram-flux-streaming-transcription). `DeepgramModelCatalog.GetDeepgramTranscriptionModelEntry(id).Flux` is `true` for Flux models.
+`DeepgramProvider.TranscriptionModel(id)` also streams live audio over Deepgram's [`/v1/listen` WebSocket API](https://developers.deepgram.com/reference/speech-to-text/listen-streaming). Pass the model to `StreamTranscription.Start`. Nova models stream over `/v1/listen`. Flux models (`flux-general-en`, `flux-general-multi`) use the turn-based `/v2/listen` protocol, see [Deepgram Flux streaming transcription](#deepgram-flux-streaming-transcription). `DeepgramModelCatalog.GetDeepgramTranscriptionModelEntry(id).Flux` is `true` for Flux models.
 
 <!-- snippet: articles-providers-62 -->
 <a id='snippet-articles-providers-62'></a>
 ```cs
 var provider = DeepgramProvider.Create(new DeepgramOptions { ApiKey = key });
 var audio = new AudioChunkStream();
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3"),
         Audio = audio,
@@ -3477,13 +3477,13 @@ Console.WriteLine(await result.Text);
 
 ## Deepgram Flux streaming transcription
 
-Flux models (`flux-general-en` and the multilingual `flux-general-multi`) are streaming-only. They stream over Deepgram's turn-based [`/v2/listen` WebSocket API](https://developers.deepgram.com/reference/speech-to-text/listen-flux). Pass the model to `StreamTranscribe.Start` like a Nova model. `DoGenerateAsync` (batch transcription) throws `UnsupportedFunctionalityException` for a Flux model and points to `StreamTranscribe`. Input audio, authentication, and the custom WebSocket work as for Nova streaming above.
+Flux models (`flux-general-en` and the multilingual `flux-general-multi`) are streaming-only. They stream over Deepgram's turn-based [`/v2/listen` WebSocket API](https://developers.deepgram.com/reference/speech-to-text/listen-flux). Pass the model to `StreamTranscription.Start` like a Nova model. `DoGenerateAsync` (batch transcription) throws `UnsupportedFunctionalityException` for a Flux model and points to `StreamTranscription`. Input audio, authentication, and the custom WebSocket work as for Nova streaming above.
 
 ```cs
 var provider = DeepgramProvider.Create(new DeepgramOptions { ApiKey = key });
 var audio = new AudioChunkStream();
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("flux-general-multi"),
         Audio = audio,
@@ -3502,13 +3502,13 @@ var result = StreamTranscribe.Start(
 
 ## AssemblyAI streaming transcription
 
-`AssemblyAIProvider.TranscriptionModel(id)` also streams live audio over AssemblyAI's [`/v3/ws` WebSocket API](https://www.assemblyai.com/docs/streaming/api-spec/streaming-websocket). `assemblyai-stt-3-7-realtime`, `assemblyai-stt-3-7-realtime-agent`, and `universal-3-6-pro` stream. Pass the model to `StreamTranscribe.Start`. The model implements `ITranscriptionCaller`. It accepts 16-bit little-endian PCM (`audio/pcm`, default 16 kHz) or mu-law (`audio/pcmu`, default 8 kHz) at integer sample rates from 8000 to 96000 Hz, and any other format throws `InvalidArgumentException`. A pre-recorded model such as `assemblyai-stt-3-7` throws `UnsupportedFunctionalityException` from `DoStreamAsync`.
+`AssemblyAIProvider.TranscriptionModel(id)` also streams live audio over AssemblyAI's [`/v3/ws` WebSocket API](https://www.assemblyai.com/docs/streaming/api-spec/streaming-websocket). `assemblyai-stt-3-7-realtime`, `assemblyai-stt-3-7-realtime-agent`, and `universal-3-6-pro` stream. Pass the model to `StreamTranscription.Start`. The model implements `ITranscriptionCaller`. It accepts 16-bit little-endian PCM (`audio/pcm`, default 16 kHz) or mu-law (`audio/pcmu`, default 8 kHz) at integer sample rates from 8000 to 96000 Hz, and any other format throws `InvalidArgumentException`. A pre-recorded model such as `assemblyai-stt-3-7` throws `UnsupportedFunctionalityException` from `DoStreamAsync`.
 
 ```cs
 var provider = AssemblyAIProvider.Create(new AssemblyAIOptions { ApiKey = key });
 var audio = new AudioChunkStream();
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("assemblyai-stt-3-7-realtime"),
         Audio = audio,
@@ -3542,7 +3542,7 @@ await foreach (var part in result.FullStream)
 
 ## OpenAI transcription
 
-`OpenAIProvider.TranscriptionModel(id)` returns an `OpenAITranscriptionModel`. It implements `ITranscriptionModel` and `ITranscriptionCaller`, so it works with `Transcribe` and `StreamTranscribe`. What a model can do comes from `OpenAIModelCatalog.GetOpenAITranscriptionModelEntry`, which resolves a dated snapshot such as `gpt-realtime-whisper-2026-01-01` to its base model:
+`OpenAIProvider.TranscriptionModel(id)` returns an `OpenAITranscriptionModel`. It implements `ITranscriptionModel` and `ITranscriptionCaller`, so it works with `Transcribe` and `StreamTranscription`. What a model can do comes from `OpenAIModelCatalog.GetOpenAITranscriptionModelEntry`, which resolves a dated snapshot such as `gpt-realtime-whisper-2026-01-01` to its base model:
 
 | Model | Transcription | Streaming | Delay | Streaming keywords | Streaming prompt | Language option |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -3578,14 +3578,14 @@ var result = await Transcribe.TranscribeAsync(
 
 ### Streaming
 
-Streaming transcription runs over the OpenAI Realtime WebSocket `{BaseUrl}/realtime?intent=transcription`. It is used with `StreamTranscribe.Start`:
+Streaming transcription runs over the OpenAI Realtime WebSocket `{BaseUrl}/realtime?intent=transcription`. It is used with `StreamTranscription.Start`:
 
 <!-- snippet: articles-providers-64 -->
 <a id='snippet-articles-providers-64'></a>
 ```cs
 var audio = new AudioChunkStream();
-var result = StreamTranscribe.Start(
-    new StreamTranscribeRequest
+var result = StreamTranscription.Start(
+    new StreamTranscriptionRequest
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("gpt-realtime-whisper"),
         Audio = audio,
@@ -3707,9 +3707,9 @@ var segments = transcript.Segments;
 
 Vertex Gemini transcription (`gemini-3.5-transcribe`) returns word timings only. They appear in both `Words` and `Segments`. A request for `"word"` sends `audioTranscriptionConfig.wordTimestamp = true` unless `wordTimestamp` is set. If `wordTimestamp` is `false`, the adapter warns that the option overrides the request. A request for `"segment"` warns that no separate caption segments exist. A non-empty transcript without word timings warns that the response omitted them. Azure Speech fills `Words` from the phrase words.
 
-Vertex Gemini live models (`gemini-3.5-transcribe-live`) stream over the Vertex Live API WebSocket (`wss://{location}-aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent`). Pass the model to `StreamTranscribe.Start`. The socket sends the same OAuth bearer header as the HTTP calls, so set `VertexOptions.WebSocket` to a `WebSocketFactory` if you need to replace the default `ClientWebSocket`. Input audio must be 16 kHz 16-bit PCM (`audio/pcm`), and audio is sent only after the server's `setupComplete`. Set `Streaming.AutomaticActivityDetection.Disabled` in `GoogleVertexTranscriptionModelGeminiOptions` for push-to-talk input: the whole stream is one manual activity, so pauses do not split it. The stream emits `transcript-partial` (interim), `transcript-delta`, and `transcript-final` parts with ids `google-segment-N`. If no final segment arrives, the latest interim text becomes the final one. The stream finishes on `interactionStatus` `IDLE` after the audio ended, when server voice activity detection ended the speech at the end of the sent audio, after a quiet grace window, or when the socket closes after the audio ended. A close before the audio ended is an error. Streaming a unary id, or calling `DoGenerateAsync` on a live id, throws an `InvalidArgumentException`. `finish.Usage` carries the `promptTokenCount`, `candidatesTokenCount`, and `totalTokenCount` of `usageMetadata`, and `ProviderMetadata` `google.usageMetadata` carries all of it.
+Vertex Gemini live models (`gemini-3.5-transcribe-live`) stream over the Vertex Live API WebSocket (`wss://{location}-aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent`). Pass the model to `StreamTranscription.Start`. The socket sends the same OAuth bearer header as the HTTP calls, so set `VertexOptions.WebSocket` to a `WebSocketFactory` if you need to replace the default `ClientWebSocket`. Input audio must be 16 kHz 16-bit PCM (`audio/pcm`), and audio is sent only after the server's `setupComplete`. Set `Streaming.AutomaticActivityDetection.Disabled` in `GoogleVertexTranscriptionModelGeminiOptions` for push-to-talk input: the whole stream is one manual activity, so pauses do not split it. The stream emits `transcript-partial` (interim), `transcript-delta`, and `transcript-final` parts with ids `google-segment-N`. If no final segment arrives, the latest interim text becomes the final one. The stream finishes on `interactionStatus` `IDLE` after the audio ended, when server voice activity detection ended the speech at the end of the sent audio, after a quiet grace window, or when the socket closes after the audio ended. A close before the audio ended is an error. Streaming a unary id, or calling `DoGenerateAsync` on a live id, throws an `InvalidArgumentException`. `finish.Usage` carries the `promptTokenCount`, `candidatesTokenCount`, and `totalTokenCount` of `usageMetadata`, and `ProviderMetadata` `google.usageMetadata` carries all of it.
 
-Gemini API live models (`gemini-3.5-transcribe-live`) stream over the Gemini Live API WebSocket (`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=...`). Pass the model to `StreamTranscribe.Start`. The API key goes in the URL, so set `GoogleOptions.WebSocket` to a `WebSocketFactory` if you need to replace the default `ClientWebSocket`. Input audio must be 16 kHz 16-bit PCM (`audio/pcm`), and audio is sent only after the server's `setupComplete`. `google` provider options `languageCodes`, `customVocabulary`, `wordTimestamp`, `diarization` and `mode` go into `inputAudioTranscription`; `streaming.automaticActivityDetection.disabled` sends the audio as one manual activity, for push-to-talk input, so pauses do not split it. By default, server voice activity detection splits the audio at pauses, and the stream finishes when it ended the speech at the end of the sent audio. If the audio ends in silence after the last segment, the stream finishes after a 3-second grace period. The stream emits the same `transcript-*` parts as the Vertex model, and `finish` carries the `usageMetadata` under `providerMetadata.google`. Calling `DoGenerateAsync` on a live model id, or `DoStreamAsync` on a unary one, throws.
+Gemini API live models (`gemini-3.5-transcribe-live`) stream over the Gemini Live API WebSocket (`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=...`). Pass the model to `StreamTranscription.Start`. The API key goes in the URL, so set `GoogleOptions.WebSocket` to a `WebSocketFactory` if you need to replace the default `ClientWebSocket`. Input audio must be 16 kHz 16-bit PCM (`audio/pcm`), and audio is sent only after the server's `setupComplete`. `google` provider options `languageCodes`, `customVocabulary`, `wordTimestamp`, `diarization` and `mode` go into `inputAudioTranscription`; `streaming.automaticActivityDetection.disabled` sends the audio as one manual activity, for push-to-talk input, so pauses do not split it. By default, server voice activity detection splits the audio at pauses, and the stream finishes when it ended the speech at the end of the sent audio. If the audio ends in silence after the last segment, the stream finishes after a 3-second grace period. The stream emits the same `transcript-*` parts as the Vertex model, and `finish` carries the `usageMetadata` under `providerMetadata.google`. Calling `DoGenerateAsync` on a live model id, or `DoStreamAsync` on a unary one, throws.
 
 Cohere transcription (`cohere-transcribe-2.0` and `cohere-transcribe-2.0-nano`) sends a `"word"` request as `response_format=verbose_json` and `timestamp_granularities[]=word`, and fills `Words`. A `"segment"` request, and a `"word"` request for a model without word timestamps, add an `unsupported` warning on `timestampGranularities`. `Segments` is always empty. See [Cohere](models/cohere.md#transcription).
 
@@ -3962,7 +3962,7 @@ The model catalog of upstream (`getXaiTranscriptionModelEntry`) is not ported. T
 
 ## Azure transcription
 
-`AzureOpenAIProvider.Transcription(deploymentId)` (alias `TranscriptionModel(deploymentId)`) returns an `AzureTranscriptionModel` with provider id `azure.transcription`. It implements `ITranscriptionModel` and `ITranscriptionCaller`, so it works with `Transcribe` and `StreamTranscribe`. The API is resolved for each call from the model ID and `providerOptions.azure.api`:
+`AzureOpenAIProvider.Transcription(deploymentId)` (alias `TranscriptionModel(deploymentId)`) returns an `AzureTranscriptionModel` with provider id `azure.transcription`. It implements `ITranscriptionModel` and `ITranscriptionCaller`, so it works with `Transcribe` and `StreamTranscription`. The API is resolved for each call from the model ID and `providerOptions.azure.api`:
 
 - `speech`: the default for the MAI-Transcribe models in the Azure model catalog (`mai-transcribe-2.5`, `mai-transcribe-2`, `mai-transcribe-1.5`, matched case-insensitively). It posts the audio and a model definition to `{SpeechBaseUrl}/speechtotext/transcriptions:transcribe?api-version=2025-10-15` with the `Ocp-Apim-Subscription-Key` header. `SpeechBaseUrl` defaults to `https://{resourceName}.cognitiveservices.azure.com`. Speech requests ignore `BaseUrl`, `ApiVersion` and `UseDeploymentBasedUrls`. Speech does not stream, so `DoStreamAsync` throws `UnsupportedFunctionalityException`.
 - `mai`: the default for `mai-transcribe-2-streaming`. It streams over the WebSocket `{MaiBaseUrl}/realtime?intent=transcription`. `MaiBaseUrl` defaults to `https://{resourceName}.services.ai.azure.com/mai/v1`. File transcription throws `UnsupportedFunctionalityException`. Input audio must be 16-bit mono PCM (`audio/pcm`) at 16000 or 24000 Hz (24000 when the rate is omitted), otherwise the call throws `InvalidArgumentException`. The stream sends `session.update`, waits for `session.updated`, sends the audio, commits once when the input ends, and reports `transcript-delta`, `transcript-partial` and `transcript-final` parts and a `finish` part. Use `api: "mai"` for a custom deployment name.

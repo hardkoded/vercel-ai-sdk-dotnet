@@ -36,7 +36,7 @@ Console.WriteLine(result.Text);
 
 Flux models add turn-based streaming and text-to-speech:
 
-- Flux speech-to-text (`flux-general-en`, `flux-general-multi`) streams with `StreamTranscribe.Start`. Batch `Transcribe` throws. See [Deepgram Flux streaming transcription](../providers.md#deepgram-flux-streaming-transcription).
+- Flux speech-to-text (`flux-general-en`, `flux-general-multi`) streams with `StreamTranscription.Start`. Batch `Transcribe` throws. See [Deepgram Flux streaming transcription](../providers.md#deepgram-flux-streaming-transcription).
 - Flux text-to-speech (`flux` plus `Voice` and `Language`) works with `GenerateAsync` and with `StreamSpeech.Start`. See [Deepgram Flux text-to-speech](../providers.md#deepgram-flux-text-to-speech) and [Deepgram streaming speech](../providers.md#deepgram-streaming-speech).
 
 Transcription options are the properties of `DeepgramTranscriptionModelOptions` (`Language`, `DetectLanguage`, `SmartFormat`, `Punctuate`, `Paragraphs`, `Summarize`, `Topics`, `Intents`, `Sentiment`, `DetectEntities`, `Redact`, `Replace`, `Search`, `Keyterm`, `Diarize`, `Utterances`, `UttSplit`, `FillerWords`, `MipOptOut`, `RedactUsage` and `Streaming`, a `DeepgramStreamingOptions` with `InterimResults`, `Endpointing` or `DisableEndpointing`, `Channels`, `Multichannel`, `VadEvents`, `UtteranceEndMs`, `EotThreshold`, `EagerEotThreshold`, `EotTimeoutMs` and `LanguageHints`). Speech options are the properties of `DeepgramSpeechModelOptions` (`BitRate`, `Container`, `Encoding`, `SampleRate`, `Callback`, `CallbackMethod`, `Expressivity`, `MipOptOut` and `Tag`). Assign either class to `ProviderOptions` as it is. The options below apply to pre-recorded and live transcription (they are `providerOptions.deepgram` on the wire):
@@ -94,7 +94,7 @@ When Deepgram accepts a feature but does not run it (for example `topics` on aud
 
 On live Nova streaming, a `transcript-final` part's `ProviderMetadata.deepgram` adds `speakerLabels` and `entities` next to `speechFinal`. `DeepgramStreamingTranscriptionProviderMetadata` describes it.
 
-Runnable examples live in `examples/`: `GenerateSpeechDeepgramFlux`, `GenerateSpeechDeepgramFluxMultilingual`, `StreamSpeechDeepgramBasic`, `StreamTranscribeDeepgramFlux`, `StreamTranscribeDeepgramFluxMultilingual`, and `TranscribeDeepgramAudioIntelligence`, and `TranscribeDeepgramNova3Medical`.
+Runnable examples live in `examples/`: `GenerateSpeechDeepgramFlux`, `GenerateSpeechDeepgramFluxMultilingual`, `StreamSpeechDeepgramBasic`, `StreamTranscriptionDeepgramFlux`, `StreamTranscriptionDeepgramFluxMultilingual`, and `TranscribeDeepgramAudioIntelligence`, and `TranscribeDeepgramNova3Medical`.
 
 See the [Providers](providers.md) guide for authentication and provider options.
 
