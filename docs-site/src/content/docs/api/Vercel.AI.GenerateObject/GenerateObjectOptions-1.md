@@ -403,7 +403,7 @@ public string? Schema { get; set; }
 
 JSON Schema for the generated object. For [Array](/api/Vercel.AI.GenerateObject/StreamObjectOutput/#Vercel_AI_GenerateObject_StreamObjectOutput_Array) it is the schema of one element.
 Not supported for the enum and no-schema outputs. When null, the schema comes from `T`
-(for an array, from its element type) with `JsonSerializerOptions)`, and
+(for an array, from its element type) with `JsonSchemas.FromType<T>`, and
 `SerializerOptions` default to [TypeOptions](/api/Vercel.AI.ProviderUtils/JsonSchemas/#Vercel_AI_ProviderUtils_JsonSchemas_TypeOptions).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)

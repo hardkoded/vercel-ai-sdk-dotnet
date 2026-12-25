@@ -75,7 +75,7 @@ public sealed class StreamObjectOptions<T>
     /// <summary>
     /// JSON Schema for the generated object. For array output it is the schema of one element. Not supported for enum and
     /// no-schema output. When null, the schema comes from <typeparamref name="T"/> (for an array, from its element type)
-    /// with <see cref="ProviderUtils.JsonSchemas.FromType{T}"/>, and <see cref="SerializerOptions"/> default to
+    /// with <c>JsonSchemas.FromType&lt;T&gt;</c>, and <see cref="SerializerOptions"/> default to
     /// <see cref="ProviderUtils.JsonSchemas.TypeOptions"/>.
     /// </summary>
     public string? Schema { get; set; }

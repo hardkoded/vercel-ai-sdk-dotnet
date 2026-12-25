@@ -459,7 +459,7 @@ public string? Schema { get; set; }
 
 JSON Schema for the generated object. For array output it is the schema of one element. Not supported for enum and
 no-schema output. When null, the schema comes from `T` (for an array, from its element type)
-with `JsonSerializerOptions)`, and `SerializerOptions` default to
+with `JsonSchemas.FromType<T>`, and `SerializerOptions` default to
 [TypeOptions](/api/Vercel.AI.ProviderUtils/JsonSchemas/#Vercel_AI_ProviderUtils_JsonSchemas_TypeOptions).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
