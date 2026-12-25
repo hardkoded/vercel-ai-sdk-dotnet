@@ -1410,16 +1410,16 @@ public abstract class AbstractChat
             )
             .ConfigureAwait(false);
 
-        if (
-            consumesPendingApproval
-            && (!isStarted || Status == ChatStatus.Error)
-            && _pendingApprovalMessageId == null
-        )
+        if (consumesPendingApproval && (!isStarted || Status == ChatStatus.Error))
         {
-            _pendingApprovalMessageId =
+            // restore only while no newer approval is pending, checked and written in one step:
+            Interlocked.CompareExchange(
+                ref _pendingApprovalMessageId,
                 messageIndex >= 0 && messageIndex < State.Messages.Count
                     ? State.Messages[messageIndex].Id
-                    : messageId;
+                    : messageId,
+                null
+            );
         }
 
         return isStarted;
