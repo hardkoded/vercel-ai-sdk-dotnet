@@ -1326,7 +1326,7 @@ public abstract class AbstractChat
     }
 
     private async Task<bool> RunAutomaticRequestAsync(
-        Func<int, Task> request,
+        Func<int, Task<bool>> request,
         bool? shouldSend = null
     )
     {
@@ -1338,9 +1338,16 @@ public abstract class AbstractChat
             return false;
         }
 
+        var isRefused = false;
+        bool isSent;
         try
         {
-            return await StartAutomaticRequestAsync(request, stopGeneration, startedWhileStopping)
+            isSent = await StartAutomaticRequestAsync(
+                    async generation =>
+                        isRefused = !await request(generation).ConfigureAwait(false),
+                    stopGeneration,
+                    startedWhileStopping
+                )
                 .ConfigureAwait(false);
         }
         finally
@@ -1350,6 +1357,14 @@ public abstract class AbstractChat
                 _automaticSendStarting = false;
             }
         }
+
+        // a refused request never settles the queue itself, and a message sent after the stop may wait in it:
+        if (isRefused)
+        {
+            await SettleQueueAsync().ConfigureAwait(false);
+        }
+
+        return isSent;
     }
 
     private async Task<bool> StartAutomaticRequestAsync(
@@ -1373,7 +1388,7 @@ public abstract class AbstractChat
         return true;
     }
 
-    private async Task MakeRequestForToolApprovalAsync(
+    private async Task<bool> MakeRequestForToolApprovalAsync(
         string? messageId,
         int messageIndex,
         ChatRequestOptions? options,
@@ -1389,7 +1404,7 @@ public abstract class AbstractChat
             _pendingApprovalMessageId = null;
         }
 
-        await MakeRequestAsync(
+        var isStarted = await MakeRequestAsync(
                 new MakeRequestOptions("submit-message", messageId, options, stopGeneration),
                 cancellationToken
             )
@@ -1397,7 +1412,7 @@ public abstract class AbstractChat
 
         if (
             consumesPendingApproval
-            && Status == ChatStatus.Error
+            && (!isStarted || Status == ChatStatus.Error)
             && _pendingApprovalMessageId == null
         )
         {
@@ -1406,9 +1421,12 @@ public abstract class AbstractChat
                     ? State.Messages[messageIndex].Id
                     : messageId;
         }
+
+        return isStarted;
     }
 
-    private async Task MakeRequestAsync(
+    // false when a stop refused the request before it started:
+    private async Task<bool> MakeRequestAsync(
         MakeRequestOptions options,
         CancellationToken cancellationToken
     )
@@ -1421,6 +1439,7 @@ public abstract class AbstractChat
         {
             await MakeRequestImplAsync(options, completion.Task, cancellationToken)
                 .ConfigureAwait(false);
+            return !options.IsRefused;
         }
         finally
         {
@@ -1441,6 +1460,7 @@ public abstract class AbstractChat
         // a stop on another thread came after the caller decided to start this request:
         if (IsStoppedSince(request.StopGeneration))
         {
+            request.IsRefused = true;
             return;
         }
 
@@ -1464,6 +1484,7 @@ public abstract class AbstractChat
             {
                 if (IsStoppedSince(request.StopGeneration))
                 {
+                    request.IsRefused = true;
                     return;
                 }
 
@@ -1480,9 +1501,12 @@ public abstract class AbstractChat
 
         void ClearActiveResumeRequest()
         {
-            if (ReferenceEquals(_activeResumeRequest, activeResumeRequest))
+            lock (_gate)
             {
-                _activeResumeRequest = null;
+                if (ReferenceEquals(_activeResumeRequest, activeResumeRequest))
+                {
+                    _activeResumeRequest = null;
+                }
             }
         }
 
@@ -1628,6 +1652,7 @@ public abstract class AbstractChat
             {
                 if (!isResume && IsStoppedSince(request.StopGeneration))
                 {
+                    request.IsRefused = true;
                     return;
                 }
 
@@ -1862,9 +1887,12 @@ public abstract class AbstractChat
                     _isQueuePaused = true;
                 }
 
-                if (ReferenceEquals(_activeResponse, activeResponse))
+                lock (_gate)
                 {
-                    _activeResponse = null;
+                    if (ReferenceEquals(_activeResponse, activeResponse))
+                    {
+                        _activeResponse = null;
+                    }
                 }
 
                 ClearActiveResumeRequest();
@@ -1973,5 +2001,7 @@ public abstract class AbstractChat
 
         // a stop after this generation cancels the request:
         public int StopGeneration { get; } = stopGeneration;
+
+        public bool IsRefused { get; set; }
     }
 }
