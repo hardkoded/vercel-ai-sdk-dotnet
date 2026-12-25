@@ -117,7 +117,10 @@ internal static class WebFetchHtml
         var truncated = false;
         if (html.Length > MaxHtmlLength)
         {
-            html = html.Substring(0, MaxHtmlLength);
+            html = html.Substring(
+                0,
+                WebFetchAlignToCodePoint.AlignToCodePoint(html, MaxHtmlLength)
+            );
             truncated = true;
         }
 

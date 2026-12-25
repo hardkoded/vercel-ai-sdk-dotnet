@@ -27,7 +27,10 @@ public sealed class WebFetchToolOptions
     /// </summary>
     public bool RequireUrlInUserMessage { get; set; }
 
-    /// <summary>Maximum characters returned per call. Longer content can be read with the <c>offset</c> input. Defaults to 50,000.</summary>
+    /// <summary>
+    /// Maximum characters returned per call. Longer content can be read with the <c>offset</c> input. Counts UTF-16 code
+    /// units, but always returns at least one whole code point when available. Defaults to 50,000.
+    /// </summary>
     public int MaxLength { get; set; } = 50_000;
 
     /// <summary>Maximum response size in bytes. Defaults to 10 MiB.</summary>
@@ -405,25 +408,24 @@ public static class WebFetchTools
     )
     {
         var totalLength = document.Content.Length;
-        var end = (int)Math.Min((long)offset + maxLength, totalLength);
+        var start = WebFetchAlignToCodePoint.AlignToCodePoint(document.Content, offset);
+        var end = WebFetchAlignToCodePoint.AlignToCodePoint(
+            document.Content,
+            (int)Math.Min((long)start + maxLength, totalLength)
+        );
 
-        // .NET strings are UTF-16. Characters outside the Basic Multilingual Plane, such as emoji, are stored as two code
-        // units (a surrogate pair). Cutting between them leaves an invalid half character in both slices.
-        if (end > 0 && end < totalLength && char.IsHighSurrogate(document.Content[end - 1]))
+        // With a MaxLength of 1, return the whole first character so pagination advances.
+        if (start == end && start < totalLength)
         {
-            end--;
-            if (end == offset)
-            {
-                end = (int)Math.Min((long)offset + 2, totalLength);
-            }
+            end = start + 2;
         }
 
         return WebFetchOutput.ForDocument(
             document,
-            offset < totalLength ? document.Content.Substring(offset, end - offset) : string.Empty,
-            offset,
+            start < end ? document.Content.Substring(start, end - start) : string.Empty,
+            start,
             totalLength,
-            offset < end && end < totalLength ? end : null
+            start < end && end < totalLength ? end : null
         );
     }
 

@@ -807,7 +807,11 @@ var webFetch = WebFetchTools.Create(
 <sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L346-L353' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-16' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-Content longer than `MaxLength` is truncated. The model is told to call the tool again with `offset` to continue reading. Converted documents are cached for a few minutes per tool instance, so reading at an offset does not fetch the page again.
+`MaxLength` counts UTF-16 code units. It defaults to 50,000. A limit of one still returns a whole two-unit character when it comes first.
+
+Content longer than `MaxLength` is truncated. The model is told to call the tool again with `offset` to continue reading. Offsets count UTF-16 code units. If an offset falls inside a surrogate pair, the tool starts at the beginning of that character and reports the adjusted `offset` in the result.
+
+Converted documents are cached for a few minutes per tool instance, so reading at an offset does not fetch the page again.
 
 ### Security
 

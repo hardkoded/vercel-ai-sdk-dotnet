@@ -76,7 +76,7 @@ Options for the HTML content extractor, e.g. [ContentSelector](/api/Vercel.AI.We
 
 **Value:** [WebFetchDefuddleOptions](/api/Vercel.AI.WebFetch/WebFetchDefuddleOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L46)
 
 <a id="Vercel_AI_WebFetch_WebFetchToolOptions_Fetch_"></a>
 <a id="Vercel_AI_WebFetch_WebFetchToolOptions_Fetch"></a>
@@ -93,7 +93,7 @@ Custom fetch implementation. It must validate resolved addresses, like a DNS-pin
 
 **Value:** [DownloadFetch](/api/Vercel.AI.Util/DownloadFetch/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L43)
 
 <a id="Vercel_AI_WebFetch_WebFetchToolOptions_MaxBytes_"></a>
 <a id="Vercel_AI_WebFetch_WebFetchToolOptions_MaxBytes"></a>
@@ -110,7 +110,7 @@ Maximum response size in bytes. Defaults to 10 MiB.
 
 **Value:** [long](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L37)
 
 <a id="Vercel_AI_WebFetch_WebFetchToolOptions_MaxLength_"></a>
 <a id="Vercel_AI_WebFetch_WebFetchToolOptions_MaxLength"></a>
@@ -123,11 +123,12 @@ public int MaxLength { get; set; }
 ```
 
 
-Maximum characters returned per call. Longer content can be read with the `offset` input. Defaults to 50,000.
+Maximum characters returned per call. Longer content can be read with the `offset` input. Counts UTF-16 code
+units, but always returns at least one whole code point when available. Defaults to 50,000.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L34)
 
 <a id="Vercel_AI_WebFetch_WebFetchToolOptions_RequireUrlInUserMessage_"></a>
 <a id="Vercel_AI_WebFetch_WebFetchToolOptions_RequireUrlInUserMessage"></a>
@@ -162,4 +163,4 @@ Timeout for fetching each URL, including redirects. Defaults to 30 seconds.
 
 **Value:** [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L40)
