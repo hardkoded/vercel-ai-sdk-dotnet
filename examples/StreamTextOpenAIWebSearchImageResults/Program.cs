@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Provider;
@@ -49,7 +48,7 @@ await foreach (var part in stream.Stream())
             Console.WriteLine($"Tool call: {call.ToolCall.ToolName} {call.ToolCall.ArgumentsJson}");
             break;
         case ToolResultPart { Result: { ToolName: "web_search" } toolResult }:
-            PrintImageResults(toolResult.GetOutput<JsonElement>());
+            PrintImageResults(toolResult.GetOutput<OpenAIWebSearchOutput>());
             break;
         case ErrorPart error:
             Console.Error.WriteLine("Error: " + error.Error);
@@ -57,18 +56,16 @@ await foreach (var part in stream.Stream())
     }
 }
 
-static void PrintImageResults(JsonElement output)
+static void PrintImageResults(OpenAIWebSearchOutput? output)
 {
-    if (!output.TryGetProperty("results", out var results))
+    foreach (var item in output?.Results ?? [])
     {
-        return;
-    }
-
-    foreach (var item in results.EnumerateArray())
-    {
-        if (item.GetProperty("type").GetString() == "imageResult")
+        if (item.Type == "imageResult")
         {
-            Console.WriteLine("Image result: " + item.GetRawText());
+            Console.WriteLine(
+                $"Image result: {item.ImageUrl} ({item.ImageWidth}x{item.ImageHeight}) "
+                    + $"from {item.SourceWebsiteUrl}, thumbnail {item.ThumbnailUrl}, caption {item.Caption}"
+            );
         }
     }
 }
