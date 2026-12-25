@@ -74,6 +74,49 @@ public sealed class UploadFileErrorHandlingTests
         Assert.Matches("Failed to upload file data", error.Message);
     }
 
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should throw when the upload response has no file",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "b6942d31674ba5c16e0fbb8a64e31c8234bed979"
+    )]
+    public async Task ShouldThrowWhenTheUploadResponseHasNoFile()
+    {
+        var provider = ProviderFor(new NoFileHandler());
+
+        var error = await Assert.ThrowsAsync<ApiException>(() =>
+            provider
+                .Files()
+                .UploadFileAsync(Call(new byte[] { 1 }, "text/plain"), CancellationToken.None)
+        );
+
+        Assert.Equal("Invalid JSON response", error.Message);
+        Assert.Equal("https://generativelanguage.googleapis.com/upload/v1beta/files", error.Url);
+    }
+
+    private sealed class NoFileHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("{}"),
+            };
+            if (request.RequestUri!.Host != "upload.example.com")
+            {
+                response.Headers.TryAddWithoutValidation(
+                    "x-goog-upload-url",
+                    "https://upload.example.com/session"
+                );
+            }
+
+            return Task.FromResult(response);
+        }
+    }
+
     private sealed class NoUploadUrlHandler : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(

@@ -66,6 +66,30 @@ public sealed class ExchangeAuthorizationTests
 
     [Fact]
     [UpstreamTest(
+        P + "does not expose tokens when the response is not JSON",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "b6942d31674ba5c16e0fbb8a64e31c8234bed979"
+    )]
+    public async Task DoesNotExposeTokensWhenTheResponseIsNotJson()
+    {
+        var fetchFn = new MockFetch().Resolve(
+            new DownloadResponse(
+                200,
+                "OK",
+                new HeaderCollection(),
+                System.Text.Encoding.UTF8.GetBytes("token_type=bearer&access_token=secret-token")
+            )
+        );
+
+        var error = await Assert.ThrowsAnyAsync<Exception>(() =>
+            Exchange("https://auth.example.com", fetchFn)
+        );
+
+        Assert.DoesNotContain("secret-token", error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [UpstreamTest(
         P + "rejects private token endpoints before sending OAuth credentials",
         Coverage = UpstreamCoverage.Covered
     )]

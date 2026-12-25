@@ -717,8 +717,7 @@ public sealed class HttpMcpTransport
 
     private static IEnumerable<JsonElement> ParseMessages(string body)
     {
-        using var document = JsonDocument.Parse(body);
-        var root = document.RootElement;
+        var root = JsonParsing.Parse(body);
         if (root.ValueKind == JsonValueKind.Array)
         {
             var messages = new List<JsonElement>();

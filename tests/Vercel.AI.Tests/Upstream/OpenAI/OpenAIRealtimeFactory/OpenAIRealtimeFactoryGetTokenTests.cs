@@ -141,8 +141,8 @@ public sealed class OpenAIRealtimeFactoryGetTokenTests
                 .ExperimentalRealtimeGetTokenAsync("not-yet-released")
         );
 
-        Assert.Contains("Unknown model", exception.Message, StringComparison.Ordinal);
         Assert.Equal(404, exception.StatusCode);
+        Assert.Equal("Unknown model", exception.ResponseBody);
         Assert.Equal(1, capture.Calls);
     }
 }

@@ -69,6 +69,50 @@ public sealed class DoCreateClientSecretTests
 
     [Fact]
     [UpstreamTest(
+        Id + "does not expose the API key when the response is invalid",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "b6942d31674ba5c16e0fbb8a64e31c8234bed979"
+    )]
+    public async Task Does_not_expose_the_API_key_when_the_response_is_invalid()
+    {
+        var handler = new RecordingHandler { ResponseText = "{}" };
+
+        var error = await Assert.ThrowsAsync<ApiException>(() =>
+            GoogleRealtimeTestSupport
+                .CreateModel(handler)
+                .CreateClientSecretAsync(null, null, CancellationToken.None)
+        );
+
+        Assert.Equal("Invalid JSON response", error.Message);
+        Assert.Equal("https://generativelanguage.googleapis.com/v1alpha/auth_tokens", error.Url);
+        Assert.DoesNotContain("test-key", error.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            "test-key",
+            System.Text.Json.JsonSerializer.Serialize(
+                new
+                {
+                    error.Message,
+                    error.Url,
+                    error.ResponseBody,
+                    error.RequestBodyValues,
+                    error.ResponseHeaders,
+                }
+            ),
+            StringComparison.Ordinal
+        );
+
+        // .NET only: a failed status goes through the shared transport, whose error names the URL.
+        var rejected = await Assert.ThrowsAnyAsync<ApiException>(() =>
+            GoogleRealtimeTestSupport
+                .CreateModel(new RecordingHandler { Status = HttpStatusCode.Forbidden })
+                .CreateClientSecretAsync(null, null, CancellationToken.None)
+        );
+        Assert.Equal(403, rejected.StatusCode);
+        Assert.Equal(error.Url, rejected.Url);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Id + "sets newSessionExpireTime from expiresAfterSeconds",
         Coverage = UpstreamCoverage.Covered
     )]

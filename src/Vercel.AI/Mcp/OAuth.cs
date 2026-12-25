@@ -478,7 +478,7 @@ public static class OAuth
             );
         }
 
-        return OAuthProtectedResourceMetadata.FromJson(ReadJson(response));
+        return OAuthProtectedResourceMetadata.FromJson(ParseOAuthResponse(response));
     }
 
     /// <summary>
@@ -592,13 +592,15 @@ public static class OAuth
 
             if (type == "oauth")
             {
-                var metadata = OAuthMetadata.FromJson(ReadJson(response));
+                var metadata = OAuthMetadata.FromJson(ParseOAuthResponse(response));
                 AssertMetadataIssuerMatches(metadata, expectedIssuer);
                 return metadata;
             }
             else
             {
-                var metadata = OpenIdProviderDiscoveryMetadata.FromJson(ReadJson(response));
+                var metadata = OpenIdProviderDiscoveryMetadata.FromJson(
+                    ParseOAuthResponse(response)
+                );
                 AssertMetadataIssuerMatches(metadata, expectedIssuer);
 
                 // The MCP specification requires OIDC providers to support S256 PKCE.
@@ -772,7 +774,7 @@ public static class OAuth
             throw ParseErrorResponse(response);
         }
 
-        return OAuthTokens.FromJson(ReadJson(response));
+        return OAuthTokens.FromJson(ParseOAuthResponse(response));
     }
 
     /// <summary>
@@ -858,7 +860,7 @@ public static class OAuth
         }
 
         // { refresh_token: refreshToken, ...(await response.json()) }: the response wins when it has a refresh token.
-        var tokens = OAuthTokens.FromJson(ReadJson(response));
+        var tokens = OAuthTokens.FromJson(ParseOAuthResponse(response));
         tokens.RefreshToken ??= refreshToken;
         return tokens;
     }
@@ -914,7 +916,7 @@ public static class OAuth
             throw ParseErrorResponse(response);
         }
 
-        return OAuthClientInformationFull.FromJson(ReadJson(response));
+        return OAuthClientInformationFull.FromJson(ParseOAuthResponse(response));
     }
 
     /// <summary>
@@ -2111,10 +2113,18 @@ public static class OAuth
         return response.Body == null ? string.Empty : Encoding.UTF8.GetString(response.Body);
     }
 
-    private static JsonElement ReadJson(DownloadResponse response)
+    // Maps to parseOAuthResponse. The parser's own message can quote the text, which can include
+    // tokens and client secrets, so the error holds neither the message nor the exception.
+    private static JsonElement ParseOAuthResponse(DownloadResponse response)
     {
-        using var document = JsonDocument.Parse(response.Body ?? []);
-        return document.RootElement.Clone();
+        try
+        {
+            return SecureJson.Parse(ReadText(response));
+        }
+        catch (Exception error) when (error is JsonException or InvalidOperationException)
+        {
+            throw new JsonException("The OAuth response is not valid JSON.");
+        }
     }
 
     private static (string Verifier, string Challenge) CreatePkceChallenge()

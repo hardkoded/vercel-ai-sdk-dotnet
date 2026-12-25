@@ -131,10 +131,8 @@ public sealed class CartesiaRealtimeModel
         }
 
         var headers = await _config.Headers(cancellationToken).ConfigureAwait(false);
-        using var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            ApiKeys.Combine(_config.BaseUrl, "/access-token")
-        );
+        var endpoint = ApiKeys.Combine(_config.BaseUrl, "/access-token");
+        using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
         foreach (var pair in headers)
         {
             if (pair.Value != null)
@@ -153,6 +151,13 @@ public sealed class CartesiaRealtimeModel
         using var response = await (_config.HttpClient ?? DefaultHttpClient.Value)
             .SendAsync(request, cancellationToken)
             .ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw await CartesiaFailedResponseHandler
+                .Instance(response, endpoint.AbsoluteUri, body, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
 #if NET
         var text = await response
             .Content.ReadAsStringAsync(cancellationToken)
@@ -160,28 +165,14 @@ public sealed class CartesiaRealtimeModel
 #else
         var text = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 #endif
-        if (!response.IsSuccessStatusCode)
-        {
-            throw new AiSdkException(
-                "Cartesia realtime client secret request failed: "
-                    + ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture)
-                    + " "
-                    + text
-            );
-        }
-
-        string? token = null;
-        using (var document = JsonDocument.Parse(text))
-        {
-            if (
-                document.RootElement.ValueKind == JsonValueKind.Object
-                && document.RootElement.TryGetProperty("token", out var tokenElement)
-                && tokenElement.ValueKind == JsonValueKind.String
-            )
-            {
-                token = tokenElement.GetStringValue();
-            }
-        }
+        var token = ResponseHandlers.ParseJsonResponse(
+            text,
+            (int)response.StatusCode,
+            endpoint.AbsoluteUri,
+            JsonStreams.ExtractResponseHeaders(response),
+            ParseAccessTokenResponse,
+            body
+        );
 
         if (string.IsNullOrEmpty(token))
         {
@@ -446,6 +437,27 @@ public sealed class CartesiaRealtimeModel
 
     /// <summary>Cartesia needs no provider session config. Maps to <c>buildSessionConfig</c>.</summary>
     public JsonNode? BuildSessionConfig(RealtimeModelV4SessionConfig config) => null;
+
+    // Maps to cartesiaAccessTokenResponseSchema.
+    private static string? ParseAccessTokenResponse(JsonElement response)
+    {
+        if (response.ValueKind != JsonValueKind.Object)
+        {
+            throw new InvalidDataException("The response is not an object.");
+        }
+
+        if (
+            !response.TryGetProperty("token", out var token)
+            || token.ValueKind == JsonValueKind.Null
+        )
+        {
+            return null;
+        }
+
+        return token.ValueKind == JsonValueKind.String
+            ? token.GetStringValue()
+            : throw new InvalidDataException("token is not a string.");
+    }
 
     private static string FormatQuery(IEnumerable<KeyValuePair<string, string>> pairs)
     {

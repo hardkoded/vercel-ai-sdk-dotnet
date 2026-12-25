@@ -2,7 +2,9 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Net;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 using RealtimeModel = Vercel.AI.OpenAI.OpenAIRealtimeModel;
 
 namespace Vercel.AI.Tests.Upstream.OpenAI.OpenAIRealtimeModel;
@@ -57,5 +59,50 @@ public sealed class DoCreateClientSecretTests
             JsonNode.Parse(capture.Body)!["expires_after"],
             "{\"anchor\":\"created_at\",\"seconds\":60}"
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "rejects responses without a client secret",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "b6942d31674ba5c16e0fbb8a64e31c8234bed979"
+    )]
+    public async Task Rejects_responses_without_a_client_secret()
+    {
+        var capture = new OpenAICapture { ResponseJson = "{\"expires_at\":123}" };
+
+        var error = await Assert.ThrowsAsync<ApiException>(() =>
+            new RealtimeModel(
+                OpenAITestSupport.Provider(capture),
+                "gpt-4o-realtime-preview"
+            ).CreateClientSecretAsync(null, CancellationToken.None)
+        );
+
+        Assert.Equal("Invalid JSON response", error.Message);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "reports the API error message and status code",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "b6942d31674ba5c16e0fbb8a64e31c8234bed979"
+    )]
+    public async Task Reports_the_API_error_message_and_status_code()
+    {
+        var capture = new OpenAICapture
+        {
+            Status = HttpStatusCode.Unauthorized,
+            ResponseJson = "{\"error\":{\"message\":\"Invalid key\"}}",
+        };
+
+        var error = await Assert.ThrowsAnyAsync<ApiException>(() =>
+            new RealtimeModel(
+                OpenAITestSupport.Provider(capture),
+                "gpt-4o-realtime-preview"
+            ).CreateClientSecretAsync(null, CancellationToken.None)
+        );
+
+        Assert.Equal("Invalid key", error.Message);
+        Assert.Equal(401, error.StatusCode);
     }
 }
