@@ -68,7 +68,6 @@ public sealed class CitationsTests
     {
         var options = Options("""{"bedrock":{"citations":{"enabled":true}}}""");
         var bytes = Encoding.UTF8.GetBytes("Größe: 30");
-        // The port holds base64 data as decoded bytes, so "base64 data" decodes it the way a caller does.
         var file = name switch
         {
             "inline text" => FileContentPart.FromText(
@@ -77,15 +76,12 @@ public sealed class CitationsTests
                 "policy.txt",
                 options
             ),
-            "base64 data" => new FileContentPart(
+            "base64 data" => FileContentPart.FromBase64(
                 "text/plain",
-                null,
-                Convert.FromBase64String(Convert.ToBase64String(bytes)),
-                "policy.txt"
-            )
-            {
-                ProviderOptions = options,
-            },
+                Convert.ToBase64String(bytes),
+                "policy.txt",
+                options
+            ),
             _ => new FileContentPart("text/plain", null, bytes, "policy.txt")
             {
                 ProviderOptions = options,
@@ -132,15 +128,12 @@ public sealed class CitationsTests
     )]
     public void Should_send_a_plain_text_tool_result_document_as_text_when_citations_are_enabled()
     {
-        var file = new FileContentPart(
+        var file = FileContentPart.FromBase64(
             "text/plain",
-            null,
-            Encoding.UTF8.GetBytes("policy"),
-            "policy.txt"
-        )
-        {
-            ProviderOptions = Options("""{"bedrock":{"citations":{"enabled":true}}}"""),
-        };
+            Convert.ToBase64String(Encoding.UTF8.GetBytes("policy")),
+            "policy.txt",
+            Options("""{"bedrock":{"citations":{"enabled":true}}}""")
+        );
         AmazonBedrockMessages.Convert(
             ModelId,
             new ModelMessage[]
