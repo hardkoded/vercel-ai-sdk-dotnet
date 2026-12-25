@@ -122,7 +122,7 @@ public static class AmazonBedrockMessages
                     {
                         var block = FileBlock(file, documentNames);
                         var guardImage =
-                            file.Data != null
+                            (file.Data != null || file.Base64 != null)
                             && block.ContainsKey("image")
                             && GuardContent(file.ProviderOptions) is true;
                         userContent.Add(
@@ -374,7 +374,7 @@ public static class AmazonBedrockMessages
             throw new AiSdkException("unsupported tool content part type: " + part.Type);
         }
 
-        var functionality = file.Data != null ? "data" : "url";
+        var functionality = file.Data != null || file.Base64 != null ? "data" : "url";
         functionality = "tool result file data of type \"" + functionality + "\"";
         var mediaType = file.MediaType ?? string.Empty;
         switch (TopLevel(mediaType))
@@ -398,21 +398,24 @@ public static class AmazonBedrockMessages
                     },
                 };
             default:
-                if (file.Data == null)
+                if (file.Data == null && file.Base64 == null)
                 {
                     throw new AiSdkException(functionality + " is not supported.");
                 }
 
+                var format = DocumentFormat(mediaType);
+                var enableCitations = CitationsEnabled(file.ProviderOptions);
                 var document = new JsonObject
                 {
-                    ["format"] = DocumentFormat(mediaType),
+                    ["format"] = format,
                     ["name"] = documentNames.Next(file.FileName),
-                    ["source"] = new JsonObject
-                    {
-                        ["bytes"] = System.Convert.ToBase64String(file.Data),
-                    },
+                    ["source"] = DocumentSource(
+                        file.Base64 ?? System.Convert.ToBase64String(file.Data!),
+                        format,
+                        enableCitations
+                    ),
                 };
-                if (CitationsEnabled(file.ProviderOptions))
+                if (enableCitations)
                 {
                     document["citations"] = new JsonObject { ["enabled"] = true };
                 }
@@ -640,13 +643,10 @@ public static class AmazonBedrockMessages
         JsonObject source;
         if (file.Text != null)
         {
-            // Maps to the upstream 'text' file data case: the text becomes the document source bytes.
-            source = new JsonObject
-            {
-                ["bytes"] = System.Convert.ToBase64String(
-                    System.Text.Encoding.UTF8.GetBytes(file.Text)
-                ),
-            };
+            // Maps to the upstream 'text' file data case: the UTF-8 bytes of the text are the file data.
+            source = BytesSource(
+                System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(file.Text))
+            );
         }
         else
         {
@@ -654,7 +654,14 @@ public static class AmazonBedrockMessages
         }
 
         // Maps to resolveFullMediaType: a top-level-only media type such as "image" takes its subtype from the bytes.
-        var mediaType = MediaTypes.ResolveFullMediaType(file.MediaType ?? string.Empty, file.Data);
+        var declaredType = file.MediaType ?? string.Empty;
+        var inlineData = file.Data;
+        if (file.Base64 != null && !MediaTypes.IsFullMediaType(declaredType))
+        {
+            inlineData = ByteEncoding.FromBase64(file.Base64);
+        }
+
+        var mediaType = MediaTypes.ResolveFullMediaType(declaredType, inlineData);
         var topLevel = TopLevel(mediaType);
         if (string.Equals(topLevel, "image", StringComparison.OrdinalIgnoreCase))
         {
@@ -680,19 +687,49 @@ public static class AmazonBedrockMessages
             };
         }
 
+        var documentFormat = DocumentFormat(mediaType);
+        var enableCitations = CitationsEnabled(file.ProviderOptions);
+        if (source["bytes"] is { } bytes)
+        {
+            source = DocumentSource(bytes.GetValue<string>(), documentFormat, enableCitations);
+        }
+
         var document = new JsonObject
         {
-            ["format"] = DocumentFormat(mediaType),
+            ["format"] = documentFormat,
             ["name"] = documentNames.Next(file.FileName),
             ["source"] = source,
         };
-        if (CitationsEnabled(file.ProviderOptions))
+        if (enableCitations)
         {
             document["citations"] = new JsonObject { ["enabled"] = true };
         }
 
         return new JsonObject { ["document"] = document };
     }
+
+    /// <summary>
+    /// Maps to <c>getAmazonBedrockDocumentSource</c>. Bedrock parses the bytes of a citation-enabled document as a
+    /// PDF, so plain text has to be sent as text. Without citations it only accepts bytes.
+    /// </summary>
+    private static JsonObject DocumentSource(string base64, string format, bool enableCitations)
+    {
+        if (enableCitations && format == "txt")
+        {
+            var text = System.Text.Encoding.UTF8.GetString(ByteEncoding.FromBase64(base64));
+            // TextDecoder drops a byte order mark.
+            if (text.Length > 0 && text[0] == '\uFEFF')
+            {
+                text = text.Substring(1);
+            }
+
+            return new JsonObject { ["text"] = text };
+        }
+
+        return BytesSource(base64);
+    }
+
+    private static JsonObject BytesSource(string base64) => new() { ["bytes"] = base64 };
 
     /// <summary>Maps to <c>shouldEnableCitations</c>: <c>citations.enabled</c> from <c>amazonBedrock</c>, then <c>bedrock</c>.</summary>
     private static bool CitationsEnabled(IReadOnlyDictionary<string, JsonElement>? providerOptions)
@@ -708,7 +745,12 @@ public static class AmazonBedrockMessages
     {
         if (file.Data != null)
         {
-            return new JsonObject { ["bytes"] = System.Convert.ToBase64String(file.Data) };
+            return BytesSource(System.Convert.ToBase64String(file.Data));
+        }
+
+        if (file.Base64 != null)
+        {
+            return BytesSource(file.Base64);
         }
 
         if (
