@@ -36,7 +36,7 @@ internal sealed class ScriptedToolModel(IReadOnlyList<IReadOnlyList<GeneratedCon
         return Task.FromResult(
             new LanguageModelGenerateResult(
                 steps[step],
-                step < steps.Count - 1 ? FinishReason.ToolCalls : FinishReason.Stop,
+                Finish(step),
                 new LanguageModelUsage(1, 1, 2),
                 "stop"
             )
@@ -53,6 +53,10 @@ internal sealed class ScriptedToolModel(IReadOnlyList<IReadOnlyList<GeneratedCon
         OnCall?.Invoke(step);
         return Task.FromResult(new LanguageModelStreamResult(Stream(step)));
     }
+
+    // As the upstream mocks: a response with a tool call finishes with "tool-calls", a text response with "stop".
+    private FinishReason Finish(int step) =>
+        steps[step].OfType<GeneratedToolCall>().Any() ? FinishReason.ToolCalls : FinishReason.Stop;
 
     private async IAsyncEnumerable<LanguageModelStreamPart> Stream(int step)
     {
@@ -75,11 +79,7 @@ internal sealed class ScriptedToolModel(IReadOnlyList<IReadOnlyList<GeneratedCon
             }
         }
 
-        yield return new FinishStreamPart(
-            step < steps.Count - 1 ? FinishReason.ToolCalls : FinishReason.Stop,
-            new LanguageModelUsage(1, 1, 2),
-            "stop"
-        );
+        yield return new FinishStreamPart(Finish(step), new LanguageModelUsage(1, 1, 2), "stop");
         await Task.CompletedTask;
     }
 }
