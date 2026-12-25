@@ -10,6 +10,7 @@
     "sync": "node scripts/sync-guides.mjs",
     "api": "node scripts/generate-api.mjs",
     "predev": "node scripts/sync-guides.mjs",
+    "prestart": "node scripts/sync-guides.mjs",
     "prebuild": "node scripts/sync-guides.mjs",
     "dev": "astro dev",
     "start": "astro dev",
