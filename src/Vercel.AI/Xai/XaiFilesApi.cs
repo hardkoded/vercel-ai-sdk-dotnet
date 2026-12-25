@@ -123,14 +123,30 @@ internal static class XaiFilesApi
             return null;
         }
 
-        return property.ValueKind switch
+        if (property.ValueKind == JsonValueKind.Null)
         {
-            JsonValueKind.Null => null,
-            JsonValueKind.Number => property.TryGetInt64(out var number)
-                ? number
-                : (long)property.GetDouble(),
-            _ => throw Expected(name, "number"),
-        };
+            return null;
+        }
+
+        if (property.ValueKind == JsonValueKind.Number)
+        {
+            if (property.TryGetInt64(out var number))
+            {
+                return number;
+            }
+
+            // a fraction is truncated; (double)long.MaxValue is 2^63, which a long cannot hold
+            if (
+                property.TryGetDouble(out var real)
+                && real >= long.MinValue
+                && real < long.MaxValue
+            )
+            {
+                return (long)real;
+            }
+        }
+
+        throw Expected(name, "number");
     }
 
     private static InvalidDataException Expected(string name, string type) =>
