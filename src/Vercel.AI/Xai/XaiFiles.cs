@@ -379,7 +379,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
                         // validate the parsed element: a converted value would replace lone surrogates
                         var parsed = await json(response, requestUrl, requestBodyValues, token)
                             .ConfigureAwait(false);
-                        return XaiFilesApi.Parse(
+                        return ResponseHandlers.ParseJsonResponse(
                             parsed.RawValue.GetRawText(),
                             (int)response.StatusCode,
                             requestUrl,
@@ -605,7 +605,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         Uri url,
         Func<JsonElement, T> schema
     ) =>
-        XaiFilesApi.Parse(
+        ResponseHandlers.ParseJsonResponse(
             response.Body,
             response.StatusCode,
             url.AbsoluteUri,

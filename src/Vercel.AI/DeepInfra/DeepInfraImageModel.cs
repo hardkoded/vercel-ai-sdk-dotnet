@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Vercel.AI.OpenAI;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
@@ -82,6 +83,12 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
         "stabilityai/sdxl-turbo",
     };
 
+    private static readonly Regex DataUrlPrefix = new(
+        @"\Adata:image/\w+;base64,",
+        RegexOptions.ECMAScript,
+        TimeSpan.FromSeconds(1)
+    );
+
     /// <inheritdoc />
     public async Task<ImageGenerationResult> DoGenerateAsync(
         ImageCallOptions options,
@@ -91,22 +98,24 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
         options = options ?? throw new ArgumentNullException(nameof(options));
         var timestamp = _clock?.Invoke() ?? DateTimeOffset.UtcNow;
         var warnings = new List<CallWarning>();
+        DeepInfraImageModelOptions.DeepInfraImageModelOptionsSchema(options.ProviderOptions);
         if (options.Files != null && options.Files.Count > 0)
         {
             var headers = await _provider
                 .CreateHeadersAsync(options.Headers, cancellationToken)
                 .ConfigureAwait(false);
+            var editUri = EditUri();
             var edited = await _provider
                 .PostMultipartAsync(
-                    EditUri(),
+                    editUri,
                     await BuildEditFormAsync(options, warnings, headers, cancellationToken)
                         .ConfigureAwait(false),
                     headers,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            return ReadEditedImages(
-                edited.Body,
+            return new ImageGenerationResult(
+                ReadImages(edited, editUri, DeepInfraEditResponseSchema),
                 warnings,
                 new ImageResponseInfo(timestamp, ModelId, edited.Headers)
             );
@@ -134,9 +143,10 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
         var origin = string.IsNullOrEmpty(_provider.Options.ImageBaseUrl)
             ? "https://api.deepinfra.com/v1/inference"
             : _provider.Options.ImageBaseUrl!.TrimEnd('/');
+        var uri = new Uri(origin + "/" + ModelId);
         var response = await _provider
             .PostJsonAsync(
-                new Uri(origin + "/" + ModelId),
+                uri,
                 body.ToJsonString(),
                 (
                     await _provider
@@ -146,8 +156,15 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return ReadImages(
-            response.Body,
+        return new ImageGenerationResult(
+            ReadImages(
+                response,
+                uri,
+                value =>
+                    DeepInfraImageResponseSchema(value)
+                        .ConvertAll(image => DataUrlPrefix.Replace(image, string.Empty)),
+                body
+            ),
             warnings,
             new ImageResponseInfo(timestamp, ModelId, response.Headers)
         );
@@ -252,40 +269,6 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
         return new MultipartFile(OpenAICompatibleImages.FileContent(file), file.FileName ?? "blob");
     }
 
-    private static ImageGenerationResult ReadEditedImages(
-        string? json,
-        IReadOnlyList<CallWarning> warnings,
-        ImageResponseInfo response
-    )
-    {
-        using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json!);
-        var images = new List<GeneratedImage>();
-        if (
-            document.RootElement.TryGetProperty("data", out var data)
-            && data.ValueKind == JsonValueKind.Array
-        )
-        {
-            foreach (var item in data.EnumerateArray())
-            {
-                if (
-                    item.TryGetProperty("b64_json", out var b64)
-                    && b64.ValueKind == JsonValueKind.String
-                )
-                {
-                    images.Add(
-                        new GeneratedImage(
-                            "image/png",
-                            Convert.FromBase64String(b64.GetStringValue() ?? string.Empty),
-                            null
-                        )
-                    );
-                }
-            }
-        }
-
-        return new ImageGenerationResult(images, warnings, response);
-    }
-
     private static (string Width, string Height)? SplitSize(string? size)
     {
         if (string.IsNullOrEmpty(size))
@@ -302,39 +285,70 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
         return (parts[0], parts[1]);
     }
 
-    private static ImageGenerationResult ReadImages(
-        string? json,
-        IReadOnlyList<CallWarning> warnings,
-        ImageResponseInfo response
-    )
-    {
-        using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json!);
-        var images = new List<GeneratedImage>();
-        if (
-            !document.RootElement.TryGetProperty("images", out var items)
-            || items.ValueKind != JsonValueKind.Array
-        )
-        {
-            return new ImageGenerationResult(images, warnings, response);
-        }
+    // A response that fails the schema throws, so a call never returns fewer images than the provider sent.
+    private static List<GeneratedImage> ReadImages(
+        ProviderTextResponse response,
+        Uri uri,
+        Func<JsonElement, List<string>> schema,
+        object? requestBodyValues = null
+    ) =>
+        ResponseHandlers
+            .ParseJsonResponse(
+                response.Body,
+                200,
+                uri.AbsoluteUri,
+                response.Headers,
+                schema,
+                requestBodyValues
+            )
+            .ConvertAll(data => new GeneratedImage(
+                "image/png",
+                Convert.FromBase64String(data),
+                null
+            ));
 
-        foreach (var item in items.EnumerateArray())
+    // Maps to `deepInfraImageResponseSchema`.
+    private static List<string> DeepInfraImageResponseSchema(JsonElement value)
+    {
+        var images = new List<string>();
+        foreach (var item in RequiredArray(value, "images"))
         {
             if (item.ValueKind != JsonValueKind.String)
             {
-                continue;
+                throw new InvalidDataException("Expected string in \"images\".");
             }
 
-            var value = item.GetStringValue() ?? string.Empty;
-            var comma = value.IndexOf(",", StringComparison.Ordinal);
-            if (value.StartsWith("data:", StringComparison.Ordinal) && comma >= 0)
-            {
-                value = value.Substring(comma + 1);
-            }
-
-            images.Add(new GeneratedImage("image/png", Convert.FromBase64String(value), null));
+            images.Add(item.GetStringValue()!);
         }
 
-        return new ImageGenerationResult(images, warnings, response);
+        return images;
     }
+
+    // Maps to `deepInfraEditResponseSchema`.
+    private static List<string> DeepInfraEditResponseSchema(JsonElement value)
+    {
+        var images = new List<string>();
+        foreach (var item in RequiredArray(value, "data"))
+        {
+            if (
+                item.ValueKind != JsonValueKind.Object
+                || !item.TryGetProperty("b64_json", out var b64)
+                || b64.ValueKind != JsonValueKind.String
+            )
+            {
+                throw new InvalidDataException("Expected string at \"data[].b64_json\".");
+            }
+
+            images.Add(b64.GetStringValue()!);
+        }
+
+        return images;
+    }
+
+    private static JsonElement.ArrayEnumerator RequiredArray(JsonElement value, string name) =>
+        value.ValueKind == JsonValueKind.Object
+        && value.TryGetProperty(name, out var property)
+        && property.ValueKind == JsonValueKind.Array
+            ? property.EnumerateArray()
+            : throw new InvalidDataException("Expected array at \"" + name + "\".");
 }

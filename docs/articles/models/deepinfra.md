@@ -36,6 +36,8 @@ Console.WriteLine(result.Text);
 
 See the [Providers](providers.md) guide for authentication and provider options.
 
+An image call throws `InvalidArgumentException` before any request when a `deepinfra` option has the wrong type, for example `guidance: "high"`. It throws `ApiException` ("Invalid JSON response") when a generation response has no `images`, or an edit response lacks `data[].b64_json`.
+
 ## Model capabilities
 
 Use `DeepInfraModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.DeepInfra` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.

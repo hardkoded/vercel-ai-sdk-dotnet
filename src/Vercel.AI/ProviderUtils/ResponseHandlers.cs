@@ -84,6 +84,47 @@ public delegate Task<TResult> ResponseHandler<TResult>(
 public static class ResponseHandlers
 {
     /// <summary>
+    /// Parses and validates a response body that was already read, for a provider with its own HTTP calls. A body
+    /// that fails throws the <c>Invalid JSON response</c> error of <c>createJsonResponseHandler</c>.
+    /// <paramref name="schema"/> throws <see cref="InvalidDataException"/> for a value it rejects.
+    /// </summary>
+    internal static T ParseJsonResponse<T>(
+        string body,
+        int statusCode,
+        string url,
+        IReadOnlyDictionary<string, string> responseHeaders,
+        Func<JsonElement, T> schema,
+        object? requestBodyValues = null
+    )
+    {
+        var parsed = JsonParsing.SafeParse(body);
+        Exception cause;
+        if (parsed.Success && parsed.RawValue is { } value)
+        {
+            try
+            {
+                return schema(value);
+            }
+            catch (InvalidDataException error)
+            {
+                cause = new TypeValidationException(value, error, null);
+            }
+        }
+        else
+        {
+            cause = parsed.Error
+                ?? new JsonParseException(body, new JsonException("Invalid JSON response"));
+        }
+
+        throw new ApiException("Invalid JSON response", statusCode, body, cause)
+        {
+            Url = url,
+            RequestBodyValues = requestBodyValues,
+            ResponseHeaders = responseHeaders,
+        };
+    }
+
+    /// <summary>
     /// Creates a handler that parses a JSON body and validates it with <paramref name="validate"/>. Maps to <c>createJsonResponseHandler</c>.
     /// <paramref name="validate"/> receives the parsed body as <see cref="bool"/>, <see cref="double"/>, <see cref="string"/>,
     /// <see cref="List{T}"/> of objects, <see cref="Dictionary{TKey, TValue}"/> of objects, or <c>null</c>. With
