@@ -7,7 +7,7 @@ using Vercel.AI.Provider;
 namespace Vercel.AI.Cartesia;
 
 /// <summary>Realtime capabilities of a Cartesia model. Maps to the <c>realtime</c> section of <c>getCartesiaRealtimeModelEntry</c>.</summary>
-internal sealed class CartesiaRealtimeCapabilities : RealtimeCapabilities
+public sealed class CartesiaRealtimeCapabilities : RealtimeCapabilities
 {
     /// <summary>Upstream <c>transcription</c>.</summary>
     public bool Transcription { get; init; }

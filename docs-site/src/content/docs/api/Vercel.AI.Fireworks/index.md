@@ -14,6 +14,7 @@ Public types in the `Vercel.AI.Fireworks` namespace.
 
 | Type | Summary |
 | --- | --- |
+| [FireworksEmbeddingCapabilities](/api/Vercel.AI.Fireworks/FireworksEmbeddingCapabilities/) | Embedding capabilities of a Fireworks model. Maps to the catalog's EmbeddingCapabilities. |
 | [FireworksEmbeddingModelOptions](/api/Vercel.AI.Fireworks/FireworksEmbeddingModelOptions/) | The fireworks provider options of an embedding call. Upstream's schema is empty, so it has no properties. Maps to FireworksEmbeddingModelOptions. |
 | [FireworksImageCapabilities](/api/Vercel.AI.Fireworks/FireworksImageCapabilities/) | Image capabilities of a Fireworks model. Maps to the catalog's image entry type. |
 | [FireworksImageModel](/api/Vercel.AI.Fireworks/FireworksImageModel/) | Fireworks image model. Sync models return bytes. Kontext models poll getresult. |

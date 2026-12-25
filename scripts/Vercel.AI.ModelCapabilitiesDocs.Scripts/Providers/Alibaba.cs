@@ -125,24 +125,24 @@ internal static class Alibaba
                     model => Entry(model).Language?.Capabilities,
                     [
                         CapabilityColumn.Of<AlibabaLanguageCapabilities>("Image Input", value =>
-                            value.Language.Inputs.Image
+                            value.Inputs.Image
                         ),
                         CapabilityColumn.Of<AlibabaLanguageCapabilities>(
                             "Object Generation",
-                            value => value.Language.ObjectGeneration
+                            value => value.ObjectGeneration
                         ),
                         CapabilityColumn.Of<AlibabaLanguageCapabilities>("Tool Usage", value =>
-                            value.Language.Tools.Usage
+                            value.Tools.Usage
                         ),
                         CapabilityColumn.Of<AlibabaLanguageCapabilities>("Tool Streaming", value =>
-                            value.Language.Tools.Streaming
+                            value.Tools.Streaming
                         ),
                         CapabilityColumn.Of<AlibabaLanguageCapabilities>("JSON Schema", value =>
-                            value.JsonSchema
+                            value.StructuredOutput.JsonSchema
                         ),
                         CapabilityColumn.Of<AlibabaLanguageCapabilities>(
                             "Preserved Thinking",
-                            value => value.PreservedReasoning
+                            value => value.Reasoning.Preserved
                         ),
                     ]
                 ),
@@ -151,41 +151,37 @@ internal static class Alibaba
                     Video,
                     [
                         CapabilityColumn.Of<AlibabaVideoCapabilities>("Text Input", value =>
-                            value.Video.Inputs.Text
+                            value.Inputs.Text
                         ),
                         CapabilityColumn.Of<AlibabaVideoCapabilities>("Image Input", value =>
-                            value.Video.Inputs.Image
+                            value.Inputs.Image
                         ),
                         CapabilityColumn.Of<AlibabaVideoCapabilities>("First Frame", value =>
-                            value.Video.Inputs.FirstFrame
+                            value.Inputs.FirstFrame
                         ),
                         CapabilityColumn.Of<AlibabaVideoCapabilities>("Last Frame", value =>
-                            value.Video.Inputs.LastFrame
+                            value.Inputs.LastFrame
                         ),
                         CapabilityColumn.Of<AlibabaVideoCapabilities>("Reference Images", value =>
-                            value.Video.Inputs.ReferenceImage
+                            value.Inputs.ReferenceImage
                         ),
                         CapabilityColumn.Of<AlibabaVideoCapabilities>("Reference Video", value =>
-                            value.Video.Inputs.ReferenceVideo
+                            value.Inputs.ReferenceVideo
                         ),
                         CapabilityColumn.Of<AlibabaVideoCapabilities>("Audio", value =>
-                            value.Video.GenerateAudio
+                            value.GenerateAudio
                         ),
                         CapabilityColumn.Of<AlibabaVideoCapabilities>("Aspect Ratio", value =>
-                            value.Video.AspectRatio
+                            value.AspectRatio
                         ),
                         CapabilityColumn.Of<AlibabaVideoCapabilities>("Resolution", value =>
-                            value.Video.Resolution
+                            value.Resolution
                         ),
                         CapabilityColumn.Of<AlibabaVideoCapabilities>("Duration", value =>
-                            value.Video.Duration
+                            value.Duration
                         ),
-                        CapabilityColumn.Of<AlibabaVideoCapabilities>("FPS", value =>
-                            value.Video.Fps
-                        ),
-                        CapabilityColumn.Of<AlibabaVideoCapabilities>("Seed", value =>
-                            value.Video.Seed
-                        ),
+                        CapabilityColumn.Of<AlibabaVideoCapabilities>("FPS", value => value.Fps),
+                        CapabilityColumn.Of<AlibabaVideoCapabilities>("Seed", value => value.Seed),
                     ]
                 ),
             ]

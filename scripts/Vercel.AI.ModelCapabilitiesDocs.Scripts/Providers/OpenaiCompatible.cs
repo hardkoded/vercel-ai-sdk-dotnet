@@ -11,7 +11,11 @@ internal static class OpenaiCompatible
 {
     /// <summary>Upstream <c>openaiCompatibleDocs</c>.</summary>
     public static ProviderDocs OpenaiCompatibleDocs { get; } =
-        new("docs/articles/models/openai-compatible.md", [], [])
+        new(
+            "docs/articles/models/openai-compatible.md",
+            CatalogModel.From(OpenAICompatibleModelCatalog.Entries),
+            []
+        )
         {
             ProviderOptions =
             [

@@ -1939,6 +1939,8 @@ Video models (`TencentModelCatalog.TencentVideoModelIds`): `kling-video-v4`, `kl
 
 `TencentModelCatalog.Entries` maps every known model id to a `ModelEntry<TencentRequestConfig>`, the shared catalog contract in `Vercel.AI`. `Capabilities` declares what the model supports by operation (`Language`, `Video`), each value a `ModelCapability` (`Supported`, `Unsupported`, `Unknown`, or `When(condition)`). `ProviderOptions` declares per-model support for the options in `TencentProviderOptions`, and `RequestConfig.Video` holds the request-shaping policy. A null section is undeclared, not unsupported. The declarations are metadata; they do not validate requests.
 
+`TencentModelCapabilitiesLookup.Get(modelId)` reports a model's declared capabilities. For `ChatCompletions`, cast the `chat` section: `(TencentLanguageCapabilities)model.Endpoints["chat"].Capabilities.Language!`.
+
 ## Black Forest Labs
 
 The Black Forest Labs provider (`Vercel.AI.BlackForestLabs`) generates images with `ImageModel(id)` or `Image(id)` (provider id `black-forest-labs.image`) and videos with `VideoModel(id)` or `Video(id)` (provider id `black-forest-labs.video`, see [Black Forest Labs video models](#black-forest-labs-video-models)). It reads `BFL_API_KEY` and sends it as `x-key`. `LanguageModel` and `EmbeddingModel` throw `NoSuchModelError`.

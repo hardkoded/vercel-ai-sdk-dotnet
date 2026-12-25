@@ -316,6 +316,8 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 Use `AlibabaModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Alibaba` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
 
+To read the fields that only Alibaba declares, cast a section: `AlibabaLanguageCapabilities` adds `StructuredOutput.JsonSchema`, `Reasoning.Preserved` and `Reasoning.PortableEfforts`; `AlibabaEmbeddingCapabilities` adds `Dimensions`, `MaxEmbeddingsPerCall` and `SupportsParallelCalls`; and `AlibabaVideoCapabilities` adds `AudioMode`, `ResolutionTiers` and `DurationRange`. For example, `(AlibabaLanguageCapabilities)model.Endpoints["chat"].Capabilities.Language!`.
+
 ```csharp
 using Vercel.AI.Alibaba;
 

@@ -21,7 +21,7 @@ internal sealed class InworldRequestConfig
 }
 
 /// <summary>Speech capabilities of an Inworld model. Maps to the <c>speech</c> section of <c>getInworldSpeechModelEntry</c>.</summary>
-internal sealed class InworldSpeechCapabilities : SpeechCapabilities
+public sealed class InworldSpeechCapabilities : SpeechCapabilities
 {
     /// <summary>Upstream <c>deliveryMode</c>.</summary>
     public ModelCapability DeliveryMode { get; init; } = ModelCapability.Unknown;

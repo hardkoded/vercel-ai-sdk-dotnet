@@ -7,10 +7,42 @@ using Vercel.AI.Provider;
 namespace Vercel.AI.Subquadratic;
 
 /// <summary>Language capabilities of a SubQ model. Maps to the catalog's <c>capabilities.language</c>.</summary>
-internal sealed class SubquadraticLanguageCapabilities : LanguageCapabilities
+public sealed class SubquadraticLanguageCapabilities : LanguageCapabilities
 {
-    /// <summary>Upstream <c>structuredOutput.jsonSchema</c>.</summary>
+    /// <summary>Upstream <c>structuredOutput</c>.</summary>
+    public SubquadraticStructuredOutputCapabilities StructuredOutput { get; init; } = new();
+}
+
+/// <summary>Structured output support of a SubQ language model. Upstream <c>LanguageCapabilities.structuredOutput</c>.</summary>
+public sealed class SubquadraticStructuredOutputCapabilities
+{
+    /// <summary>Upstream <c>jsonSchema</c>.</summary>
     public bool JsonSchema { get; init; }
+}
+
+/// <summary>
+/// Decision capabilities of a SubQ model: the shared ones and the adapter limits. Upstream
+/// <c>subquadraticDecisionModelLimits</c> spread into <c>capabilities.decision</c>.
+/// </summary>
+public sealed class SubquadraticDecisionCapabilities : DecisionCapabilities
+{
+    /// <summary>Upstream <c>supportedQuestionTypes</c>.</summary>
+    public IReadOnlyList<string> SupportedQuestionTypes { get; init; } = [];
+
+    /// <summary>Upstream <c>maxQuestions</c>.</summary>
+    public int MaxQuestions { get; init; }
+
+    /// <summary>Upstream <c>minChoiceOptions</c>.</summary>
+    public int MinChoiceOptions { get; init; }
+
+    /// <summary>Upstream <c>maxChoiceOptions</c>.</summary>
+    public int MaxChoiceOptions { get; init; }
+
+    /// <summary>Upstream <c>minScoreLevels</c>.</summary>
+    public int MinScoreLevels { get; init; }
+
+    /// <summary>Upstream <c>maxScoreLevels</c>.</summary>
+    public int MaxScoreLevels { get; init; }
 }
 
 /// <summary>Known SubQ model ids, the adapter limits, the request defaults and the capability catalog. Upstream <c>subquadratic-model-catalog.ts</c>.</summary>
@@ -129,7 +161,7 @@ public static class SubquadraticModelCatalog
                         TopP = ModelCapability.Supported,
                         Logprobs = ModelCapability.Unsupported,
                     },
-                    JsonSchema = true,
+                    StructuredOutput = new() { JsonSchema = true },
                 },
             },
             ProviderOptions = new ModelProviderOptions
@@ -152,8 +184,14 @@ public static class SubquadraticModelCatalog
         {
             Capabilities = new ModelCapabilities
             {
-                Decision = new DecisionCapabilities
+                Decision = new SubquadraticDecisionCapabilities
                 {
+                    SupportedQuestionTypes = DecisionSupportedQuestionTypes,
+                    MaxQuestions = DecisionMaxQuestions,
+                    MinChoiceOptions = DecisionMinChoiceOptions,
+                    MaxChoiceOptions = DecisionMaxChoiceOptions,
+                    MinScoreLevels = DecisionMinScoreLevels,
+                    MaxScoreLevels = DecisionMaxScoreLevels,
                     QuestionTypes = new DecisionQuestionTypeCapabilities
                     {
                         Boolean = ModelCapability.Supported,

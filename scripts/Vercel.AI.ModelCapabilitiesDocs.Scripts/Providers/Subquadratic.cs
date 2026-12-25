@@ -41,7 +41,7 @@ internal static class Subquadratic
                         ),
                         CapabilityColumn.Of<SubquadraticLanguageCapabilities>(
                             "JSON Schema",
-                            value => value.JsonSchema
+                            value => value.StructuredOutput.JsonSchema
                         ),
                         CapabilityColumn.Of<SubquadraticLanguageCapabilities>("Reasoning", value =>
                             value.Reasoning.Support

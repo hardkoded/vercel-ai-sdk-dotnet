@@ -6,6 +6,37 @@ using Vercel.AI.Provider;
 
 namespace Vercel.AI.Liquid;
 
+/// <summary>
+/// Decision capabilities of a Liquid model: the shared ones and the adapter limits. Upstream
+/// <c>liquidDecisionModelLimits</c> spread into <c>capabilities.decision</c>.
+/// </summary>
+public sealed class LiquidDecisionCapabilities : DecisionCapabilities
+{
+    /// <summary>Upstream <c>supportedQuestionTypes</c>.</summary>
+    public IReadOnlyList<string> SupportedQuestionTypes { get; init; } = [];
+
+    /// <summary>Upstream <c>maxQuestions</c>.</summary>
+    public int MaxQuestions { get; init; }
+
+    /// <summary>Upstream <c>minChoiceOptions</c>.</summary>
+    public int MinChoiceOptions { get; init; }
+
+    /// <summary>Upstream <c>maxChoiceOptions</c>.</summary>
+    public int MaxChoiceOptions { get; init; }
+
+    /// <summary>Upstream <c>minScoreLevels</c>.</summary>
+    public int MinScoreLevels { get; init; }
+
+    /// <summary>Upstream <c>maxScoreLevels</c>.</summary>
+    public int MaxScoreLevels { get; init; }
+
+    /// <summary>Upstream <c>maxImages</c>.</summary>
+    public int MaxImages { get; init; }
+
+    /// <summary>Upstream <c>maxAudioClips</c>.</summary>
+    public int MaxAudioClips { get; init; }
+}
+
 /// <summary>Known Liquid model ids, the adapter limits and the capability catalog. Upstream <c>liquid-model-catalog.ts</c>.</summary>
 public static class LiquidModelCatalog
 {
@@ -54,8 +85,16 @@ public static class LiquidModelCatalog
         {
             Capabilities = new ModelCapabilities
             {
-                Decision = new DecisionCapabilities
+                Decision = new LiquidDecisionCapabilities
                 {
+                    SupportedQuestionTypes = DecisionSupportedQuestionTypes,
+                    MaxQuestions = DecisionMaxQuestions,
+                    MinChoiceOptions = DecisionMinChoiceOptions,
+                    MaxChoiceOptions = DecisionMaxChoiceOptions,
+                    MinScoreLevels = DecisionMinScoreLevels,
+                    MaxScoreLevels = DecisionMaxScoreLevels,
+                    MaxImages = DecisionMaxImages,
+                    MaxAudioClips = DecisionMaxAudioClips,
                     QuestionTypes = new DecisionQuestionTypeCapabilities
                     {
                         Boolean = ModelCapability.Supported,

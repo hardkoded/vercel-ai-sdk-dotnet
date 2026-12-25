@@ -21,7 +21,7 @@ internal sealed class FishAudioRequestConfig
 }
 
 /// <summary>Speech capabilities of a Fish Audio model. Maps to the <c>speech</c> section of <c>getFishAudioSpeechModelEntry</c>.</summary>
-internal sealed class FishAudioSpeechCapabilities : SpeechCapabilities
+public sealed class FishAudioSpeechCapabilities : SpeechCapabilities
 {
     /// <summary>Upstream <c>multiSpeaker</c>.</summary>
     public ModelCapability MultiSpeaker { get; init; } = ModelCapability.Unknown;

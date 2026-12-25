@@ -41,6 +41,8 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 Use `CartesiaModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Cartesia` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
 
+For `Transcription`, `TurnDetection` and `Keyterms`, cast the realtime section: `(CartesiaRealtimeCapabilities)model.Endpoints["realtime"].Capabilities.Realtime!`.
+
 ```csharp
 using Vercel.AI.Cartesia;
 

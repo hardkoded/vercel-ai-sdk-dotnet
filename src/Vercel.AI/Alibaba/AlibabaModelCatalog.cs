@@ -49,20 +49,54 @@ internal sealed record AlibabaLanguageModelRow(
     IReadOnlyList<string>? ReasoningEfforts
 );
 
-/// <summary>The <c>capabilities.language</c> of a language model entry, plus the Alibaba-specific cells.</summary>
-/// <param name="Language">The shared language capabilities.</param>
-/// <param name="PreservedReasoning"><c>capabilities.language.reasoning.preserved</c>.</param>
-/// <param name="JsonSchema"><c>capabilities.language.structuredOutput.jsonSchema</c>.</param>
-/// <param name="PortableEfforts">
-/// <c>capabilities.language.reasoning.portableEfforts</c>: how the SDK sends the top-level <c>reasoning</c> option.
-/// Unlike <c>Efforts</c>, an empty list is kept: it selects <c>enable_thinking</c> and <c>thinking_budget</c>.
-/// </param>
-internal sealed record AlibabaLanguageCapabilities(
-    LanguageCapabilities Language,
-    bool PreservedReasoning,
-    bool JsonSchema,
-    IReadOnlyList<string>? PortableEfforts
-);
+/// <summary>Language capabilities of an Alibaba model. Upstream <c>capabilities.language</c>.</summary>
+public sealed class AlibabaLanguageCapabilities : LanguageCapabilities
+{
+    /// <summary>Creates the capabilities with empty sections.</summary>
+    public AlibabaLanguageCapabilities()
+    {
+        base.Reasoning = new AlibabaReasoningCapabilities();
+    }
+
+    /// <summary>Upstream <c>reasoning</c>.</summary>
+    public new AlibabaReasoningCapabilities Reasoning
+    {
+        get =>
+            base.Reasoning as AlibabaReasoningCapabilities
+            ?? new AlibabaReasoningCapabilities
+            {
+                Support = base.Reasoning.Support,
+                Efforts = base.Reasoning.Efforts,
+            };
+        init => base.Reasoning = value;
+    }
+
+    /// <summary>Upstream <c>structuredOutput</c>.</summary>
+    public AlibabaStructuredOutputCapabilities StructuredOutput { get; init; } = new();
+}
+
+/// <summary>Reasoning capabilities of an Alibaba model. Upstream <c>capabilities.language.reasoning</c>.</summary>
+public sealed class AlibabaReasoningCapabilities : LanguageReasoningCapabilities
+{
+    /// <summary>
+    /// Upstream <c>preserved</c>: the model replays the <c>reasoning_content</c> of previous assistant turns.
+    /// </summary>
+    public bool Preserved { get; init; }
+
+    /// <summary>
+    /// Upstream <c>portableEfforts</c>: how the SDK sends the top-level <c>reasoning</c> option. Unlike
+    /// <see cref="LanguageReasoningCapabilities.Efforts"/>, an empty list is kept: it selects <c>enable_thinking</c>
+    /// and <c>thinking_budget</c>. Null: not documented.
+    /// </summary>
+    public IReadOnlyList<string>? PortableEfforts { get; init; }
+}
+
+/// <summary>Structured output support of an Alibaba model. Upstream <c>capabilities.language.structuredOutput</c>.</summary>
+public sealed class AlibabaStructuredOutputCapabilities
+{
+    /// <summary>Upstream <c>jsonSchema</c>.</summary>
+    public bool JsonSchema { get; init; }
+}
 
 /// <summary>The entry <c>createLanguageModelEntry</c> builds.</summary>
 /// <param name="Capabilities"><c>capabilities.language</c>.</param>
@@ -73,32 +107,31 @@ internal sealed record AlibabaLanguageModelEntry(
 )
 {
     /// <summary><c>capabilities.language.reasoning.preserved</c>.</summary>
-    public bool PreservedReasoning => Capabilities.PreservedReasoning;
+    public bool PreservedReasoning => Capabilities.Reasoning.Preserved;
 
     /// <summary><c>capabilities.language.structuredOutput.jsonSchema</c>.</summary>
-    public bool JsonSchema => Capabilities.JsonSchema;
+    public bool JsonSchema => Capabilities.StructuredOutput.JsonSchema;
 
     /// <summary><c>capabilities.language.reasoning.portableEfforts</c>.</summary>
-    public IReadOnlyList<string>? PortableEfforts => Capabilities.PortableEfforts;
+    public IReadOnlyList<string>? PortableEfforts => Capabilities.Reasoning.PortableEfforts;
 }
 
 /// <summary>One row of the embedding model matrix. Maps to <c>AlibabaEmbeddingModelRow</c>.</summary>
 /// <param name="Dimensions">The output dimensions the model accepts.</param>
 internal sealed record AlibabaEmbeddingModelRow(IReadOnlyList<int> Dimensions);
 
-/// <summary>The <c>capabilities.embedding</c> of an embedding model entry.</summary>
-/// <param name="DefaultDimensions">Dimensions of the vectors when none is requested.</param>
-/// <param name="MaxEmbeddingsPerCall">Maximum values in one call.</param>
-/// <param name="SupportsParallelCalls">Whether calls can run in parallel.</param>
-/// <param name="CustomDimensions">Whether the dimension can be chosen.</param>
-/// <param name="Dimensions">The output dimensions the model accepts.</param>
-internal sealed record AlibabaEmbeddingCapabilities(
-    int DefaultDimensions,
-    int MaxEmbeddingsPerCall,
-    bool SupportsParallelCalls,
-    ModelCapability CustomDimensions,
-    IReadOnlyList<int> Dimensions
-);
+/// <summary>Embedding capabilities of an Alibaba model. Upstream <c>capabilities.embedding</c>.</summary>
+public sealed class AlibabaEmbeddingCapabilities : EmbeddingCapabilities
+{
+    /// <summary>Upstream <c>dimensions</c>: the output dimensions the model accepts.</summary>
+    public IReadOnlyList<int> Dimensions { get; init; } = [];
+
+    /// <summary>Upstream <c>maxEmbeddingsPerCall</c>.</summary>
+    public int MaxEmbeddingsPerCall { get; init; }
+
+    /// <summary>Upstream <c>supportsParallelCalls</c>.</summary>
+    public bool SupportsParallelCalls { get; init; }
+}
 
 /// <summary>The <c>requestConfig.embedding</c> of an embedding model entry.</summary>
 internal sealed record AlibabaEmbeddingRequestConfig(
@@ -119,17 +152,18 @@ internal sealed record AlibabaEmbeddingModelEntry(
 /// <summary>The <c>requestConfig.video</c> of a video model entry.</summary>
 internal sealed record AlibabaVideoRequestConfig(string Mode, string Protocol);
 
-/// <summary>The <c>capabilities.video</c> of a video model entry, plus the Alibaba-specific documentation cells.</summary>
-/// <param name="Video">The shared video capabilities.</param>
-/// <param name="AudioMode">Documented audio generation. Null: not declared.</param>
-/// <param name="ResolutionTiers">Documented resolution tiers. Null: not declared.</param>
-/// <param name="DurationRange">Documented duration range. Null: not declared.</param>
-internal sealed record AlibabaVideoCapabilities(
-    VideoCapabilities Video,
-    string? AudioMode,
-    IReadOnlyList<string>? ResolutionTiers,
-    string? DurationRange
-);
+/// <summary>Video capabilities of an Alibaba model. Upstream <c>capabilities.video</c>.</summary>
+public sealed class AlibabaVideoCapabilities : VideoCapabilities
+{
+    /// <summary>Upstream <c>audioMode</c>: documented audio generation. Null: not declared.</summary>
+    public string? AudioMode { get; init; }
+
+    /// <summary>Upstream <c>resolutionTiers</c>: documented resolution tiers. Null: not declared.</summary>
+    public IReadOnlyList<string>? ResolutionTiers { get; init; }
+
+    /// <summary>Upstream <c>durationRange</c>: documented duration range. Null: not declared.</summary>
+    public string? DurationRange { get; init; }
+}
 
 /// <summary>The entry <c>createVideoModelEntry</c> builds.</summary>
 /// <param name="Capabilities"><c>capabilities.video</c>.</param>
@@ -457,38 +491,34 @@ internal static class AlibabaModelCatalog
     {
         var preserved = ModelCapability.From(row.PreservedThinking);
         return new AlibabaLanguageModelEntry(
-            new AlibabaLanguageCapabilities(
-                new LanguageCapabilities
+            new AlibabaLanguageCapabilities
+            {
+                Inputs = new LanguageInputCapabilities
                 {
-                    Inputs = new LanguageInputCapabilities
-                    {
-                        Image = ModelCapability.Unknown,
-                        Audio = ModelCapability.Unsupported,
-                    },
-                    ObjectGeneration = ModelCapability.Supported,
-                    Tools = new LanguageToolCapabilities
-                    {
-                        Usage = ModelCapability.Supported,
-                        Streaming = ModelCapability.Supported,
-                    },
-                    Reasoning = new LanguageReasoningCapabilities
-                    {
-                        Support = ModelCapability.Unknown,
-                        Efforts = row.ReasoningEfforts is { Count: > 0 }
-                            ? row.ReasoningEfforts
-                            : null,
-                    },
-                    Sampling = new LanguageSamplingCapabilities
-                    {
-                        Temperature = ModelCapability.Supported,
-                        TopP = ModelCapability.Supported,
-                        Logprobs = ModelCapability.Unsupported,
-                    },
+                    Image = ModelCapability.Unknown,
+                    Audio = ModelCapability.Unsupported,
                 },
-                row.PreservedThinking,
-                row.JsonSchema,
-                row.ReasoningEfforts
-            ),
+                ObjectGeneration = ModelCapability.Supported,
+                Tools = new LanguageToolCapabilities
+                {
+                    Usage = ModelCapability.Supported,
+                    Streaming = ModelCapability.Supported,
+                },
+                Reasoning = new AlibabaReasoningCapabilities
+                {
+                    Support = ModelCapability.Unknown,
+                    Efforts = row.ReasoningEfforts is { Count: > 0 } ? row.ReasoningEfforts : null,
+                    Preserved = row.PreservedThinking,
+                    PortableEfforts = row.ReasoningEfforts,
+                },
+                Sampling = new LanguageSamplingCapabilities
+                {
+                    Temperature = ModelCapability.Supported,
+                    TopP = ModelCapability.Supported,
+                    Logprobs = ModelCapability.Unsupported,
+                },
+                StructuredOutput = new() { JsonSchema = row.JsonSchema },
+            },
             new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
             {
                 ["enableThinking"] = ModelCapability.Unknown,
@@ -518,13 +548,14 @@ internal static class AlibabaModelCatalog
         return new AlibabaEmbeddingModelEntry(
             row is null
                 ? null
-                : new AlibabaEmbeddingCapabilities(
-                    1024,
-                    limits.MaxEmbeddingsPerCall,
-                    limits.SupportsParallelCalls,
-                    ModelCapability.Supported,
-                    row.Dimensions
-                ),
+                : new AlibabaEmbeddingCapabilities
+                {
+                    DefaultDimensions = 1024,
+                    MaxEmbeddingsPerCall = limits.MaxEmbeddingsPerCall,
+                    SupportsParallelCalls = limits.SupportsParallelCalls,
+                    CustomDimensions = ModelCapability.Supported,
+                    Dimensions = row.Dimensions,
+                },
             providerOptions,
             limits
         );
@@ -592,32 +623,30 @@ internal static class AlibabaModelCatalog
         );
 
         return new AlibabaVideoModelEntry(
-            new AlibabaVideoCapabilities(
-                new VideoCapabilities
+            new AlibabaVideoCapabilities
+            {
+                Inputs = new VideoInputCapabilities
                 {
-                    Inputs = new VideoInputCapabilities
-                    {
-                        Text = ModelCapability.Supported,
-                        Image = ModelCapability.From(latest || mode == "i2v"),
-                        FirstFrame = ModelCapability.From(
-                            latest || mode == "i2v" || (wan27 && mode == "r2v")
-                        ),
-                        LastFrame = ModelCapability.From(latest),
-                        ReferenceImage = ModelCapability.From(latest || mode == "r2v"),
-                        ReferenceVideo = ModelCapability.From(latest || mode == "r2v"),
-                    },
-                    GenerateAudio = ModelCapability.Supported,
-                    AspectRatio = ModelCapability.From(aspectRatio),
-                    Resolution = ModelCapability.Supported,
-                    Duration = ModelCapability.Supported,
-                    Fps = ModelCapability.Unsupported,
-                    Seed = ModelCapability.Supported,
-                    MaxVideosPerCall = 1,
+                    Text = ModelCapability.Supported,
+                    Image = ModelCapability.From(latest || mode == "i2v"),
+                    FirstFrame = ModelCapability.From(
+                        latest || mode == "i2v" || (wan27 && mode == "r2v")
+                    ),
+                    LastFrame = ModelCapability.From(latest),
+                    ReferenceImage = ModelCapability.From(latest || mode == "r2v"),
+                    ReferenceVideo = ModelCapability.From(latest || mode == "r2v"),
                 },
-                row.AudioMode,
-                row.ResolutionTiers,
-                row.DurationRange
-            ),
+                GenerateAudio = ModelCapability.Supported,
+                AspectRatio = ModelCapability.From(aspectRatio),
+                Resolution = ModelCapability.Supported,
+                Duration = ModelCapability.Supported,
+                Fps = ModelCapability.Unsupported,
+                Seed = ModelCapability.Supported,
+                MaxVideosPerCall = 1,
+                AudioMode = row.AudioMode,
+                ResolutionTiers = row.ResolutionTiers,
+                DurationRange = row.DurationRange,
+            },
             providerOptions,
             new AlibabaVideoRequestConfig(mode, protocol)
         );

@@ -52,6 +52,8 @@ ProviderOptions = new HeyGenVideoModelOptions
 
 Use `HeyGenModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.HeyGen` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
 
+For the request limits of a decision model, such as `SupportedQuestionTypes`, `MaxQuestions` and `MaxVideos`, cast the decision section: `(HeyGenDecisionCapabilities)model.Endpoints["decision"].Capabilities.Decision!`.
+
 ```csharp
 using Vercel.AI.HeyGen;
 

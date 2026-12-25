@@ -99,7 +99,7 @@ public sealed class FireworksImageCapabilities : ImageCapabilities
 }
 
 /// <summary>Embedding capabilities of a Fireworks model. Maps to the catalog's <c>EmbeddingCapabilities</c>.</summary>
-internal sealed class FireworksEmbeddingCapabilities : EmbeddingCapabilities
+public sealed class FireworksEmbeddingCapabilities : EmbeddingCapabilities
 {
     /// <summary>Upstream <c>maxTokens</c>: maximum input tokens.</summary>
     public int MaxTokens { get; init; }

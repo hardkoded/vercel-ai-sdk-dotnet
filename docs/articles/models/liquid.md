@@ -56,6 +56,8 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 Use `LiquidModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Liquid` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
 
+For the request limits, such as `SupportedQuestionTypes`, `MaxQuestions` and `MaxAudioClips`, cast the decision section: `(LiquidDecisionCapabilities)model.Endpoints["decision"].Capabilities.Decision!`.
+
 ```csharp
 using Vercel.AI.Liquid;
 
