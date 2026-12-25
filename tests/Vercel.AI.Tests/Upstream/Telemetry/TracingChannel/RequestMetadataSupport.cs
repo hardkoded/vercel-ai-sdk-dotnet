@@ -172,9 +172,13 @@ internal static class RequestMetadataSupport
                 DomainSecrets = domainSecrets,
             }
         );
-        var python = Tool.ProviderDefined(interpreter.ProviderToolId!, "python", interpreter.Args);
+        var python = Tool.ProviderDefined(
+            interpreter.ProviderToolId!,
+            "python",
+            interpreter.ProviderToolArgs
+        );
         python.RedactArgs = interpreter.RedactArgs;
-        var originalArgs = interpreter.Args.GetRawText();
+        var originalArgs = interpreter.ProviderToolArgs.GetRawText();
 
         var handler = new OpenAIResponsesHandler(status);
         var provider = OpenAIProvider.Create(new OpenAIOptions { ApiKey = "test-key" }, handler);

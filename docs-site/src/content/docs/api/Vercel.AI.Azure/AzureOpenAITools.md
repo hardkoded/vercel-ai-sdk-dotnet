@@ -25,7 +25,7 @@ metadata under the `azure` provider key.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L14)
 
 ## Methods
 
@@ -50,7 +50,7 @@ The apply patch tool (`openai.apply_patch`).
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L17)
 
 <a id="Vercel_AI_Azure_AzureOpenAITools_CodeInterpreter_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAITools_CodeInterpreter_Vercel_AI_OpenAI_OpenAICodeInterpreterToolOptions_"></a>
@@ -59,7 +59,7 @@ The apply patch tool (`openai.apply_patch`).
 
 
 ```csharp
-public static LanguageModelTool CodeInterpreter(OpenAICodeInterpreterToolOptions? options = null)
+public static Tool CodeInterpreter(OpenAICodeInterpreterToolOptions? options = null)
 ```
 
 
@@ -71,9 +71,9 @@ The code interpreter tool (`openai.code_interpreter`).
 | --- | --- | --- |
 | `options` | [OpenAICodeInterpreterToolOptions](/api/Vercel.AI.OpenAI/OpenAICodeInterpreterToolOptions/) |  |
 
-**Returns:** [LanguageModelTool](/api/Vercel.AI.Provider/LanguageModelTool/)
+**Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L21)
 
 <a id="Vercel_AI_Azure_AzureOpenAITools_CustomTool_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAITools_CustomTool_Vercel_AI_OpenAI_OpenAICustomToolOptions_"></a>
@@ -82,7 +82,7 @@ The code interpreter tool (`openai.code_interpreter`).
 
 
 ```csharp
-public static LanguageModelTool CustomTool(OpenAICustomToolOptions options)
+public static Tool CustomTool(OpenAICustomToolOptions options)
 ```
 
 
@@ -94,9 +94,9 @@ A custom tool (`openai.custom`) with the name given in `options`.
 | --- | --- | --- |
 | `options` | [OpenAICustomToolOptions](/api/Vercel.AI.OpenAI/OpenAICustomToolOptions/) |  |
 
-**Returns:** [LanguageModelTool](/api/Vercel.AI.Provider/LanguageModelTool/)
+**Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L25)
 
 <a id="Vercel_AI_Azure_AzureOpenAITools_FileSearch_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAITools_FileSearch_Vercel_AI_OpenAI_OpenAIFileSearchToolOptions_"></a>
@@ -105,7 +105,7 @@ A custom tool (`openai.custom`) with the name given in `options`.
 
 
 ```csharp
-public static LanguageModelTool FileSearch(OpenAIFileSearchToolOptions options)
+public static Tool FileSearch(OpenAIFileSearchToolOptions options)
 ```
 
 
@@ -117,9 +117,9 @@ The file search tool (`openai.file_search`).
 | --- | --- | --- |
 | `options` | [OpenAIFileSearchToolOptions](/api/Vercel.AI.OpenAI/OpenAIFileSearchToolOptions/) |  |
 
-**Returns:** [LanguageModelTool](/api/Vercel.AI.Provider/LanguageModelTool/)
+**Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L29)
 
 <a id="Vercel_AI_Azure_AzureOpenAITools_ImageGeneration_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAITools_ImageGeneration_Vercel_AI_OpenAI_OpenAIImageGenerationToolOptions_"></a>
@@ -128,7 +128,7 @@ The file search tool (`openai.file_search`).
 
 
 ```csharp
-public static LanguageModelTool ImageGeneration(OpenAIImageGenerationToolOptions? options = null)
+public static Tool ImageGeneration(OpenAIImageGenerationToolOptions? options = null)
 ```
 
 
@@ -140,9 +140,9 @@ The image generation tool (`openai.image_generation`).
 | --- | --- | --- |
 | `options` | [OpenAIImageGenerationToolOptions](/api/Vercel.AI.OpenAI/OpenAIImageGenerationToolOptions/) |  |
 
-**Returns:** [LanguageModelTool](/api/Vercel.AI.Provider/LanguageModelTool/)
+**Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L33)
 
 <a id="Vercel_AI_Azure_AzureOpenAITools_Shell_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAITools_Shell_Vercel_AI_OpenAI_OpenAIShellToolOptions_"></a>
@@ -165,7 +165,7 @@ The shell tool (`openai.shell`).
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L37)
 
 <a id="Vercel_AI_Azure_AzureOpenAITools_ToolSearch_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAITools_ToolSearch_Vercel_AI_OpenAI_OpenAIToolSearchToolOptions_"></a>
@@ -174,7 +174,7 @@ The shell tool (`openai.shell`).
 
 
 ```csharp
-public static LanguageModelTool ToolSearch(OpenAIToolSearchToolOptions? options = null)
+public static Tool ToolSearch(OpenAIToolSearchToolOptions? options = null)
 ```
 
 
@@ -186,9 +186,9 @@ The tool search tool (`openai.tool_search`).
 | --- | --- | --- |
 | `options` | [OpenAIToolSearchToolOptions](/api/Vercel.AI.OpenAI/OpenAIToolSearchToolOptions/) |  |
 
-**Returns:** [LanguageModelTool](/api/Vercel.AI.Provider/LanguageModelTool/)
+**Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L40)
 
 <a id="Vercel_AI_Azure_AzureOpenAITools_WebSearch_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAITools_WebSearch_Vercel_AI_OpenAI_OpenAIWebSearchToolOptions_"></a>
@@ -197,7 +197,7 @@ The tool search tool (`openai.tool_search`).
 
 
 ```csharp
-public static LanguageModelTool WebSearch(OpenAIWebSearchToolOptions? options = null)
+public static Tool WebSearch(OpenAIWebSearchToolOptions? options = null)
 ```
 
 
@@ -209,9 +209,9 @@ The web search tool (`openai.web_search`).
 | --- | --- | --- |
 | `options` | [OpenAIWebSearchToolOptions](/api/Vercel.AI.OpenAI/OpenAIWebSearchToolOptions/) |  |
 
-**Returns:** [LanguageModelTool](/api/Vercel.AI.Provider/LanguageModelTool/)
+**Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L44)
 
 <a id="Vercel_AI_Azure_AzureOpenAITools_WebSearchPreview_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAITools_WebSearchPreview_Vercel_AI_OpenAI_OpenAIWebSearchPreviewToolOptions_"></a>
@@ -221,7 +221,7 @@ The web search tool (`openai.web_search`).
 
 ```csharp
 [Obsolete("Use WebSearch instead.")]
-public static LanguageModelTool WebSearchPreview(OpenAIWebSearchPreviewToolOptions? options = null)
+public static Tool WebSearchPreview(OpenAIWebSearchPreviewToolOptions? options = null)
 ```
 
 
@@ -233,10 +233,10 @@ The web search preview tool (`openai.web_search_preview`).
 | --- | --- | --- |
 | `options` | [OpenAIWebSearchPreviewToolOptions](/api/Vercel.AI.OpenAI/OpenAIWebSearchPreviewToolOptions/) |  |
 
-**Returns:** [LanguageModelTool](/api/Vercel.AI.Provider/LanguageModelTool/)
+**Returns:** [Tool](/api/Vercel.AI/Tool/)
 
 :::caution[Obsolete]
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L48)

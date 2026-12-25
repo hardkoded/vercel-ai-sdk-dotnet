@@ -103,7 +103,7 @@ public sealed class PrepareResponsesToolsTests
                     Headers = new Dictionary<string, string> { ["X-Key"] = "test-secret" },
                 }
             );
-            args = mcp.Args;
+            args = mcp.ProviderToolArgs;
             toolId = mcp.ProviderToolId!;
             redact = mcp.RedactArgs;
         }
@@ -149,7 +149,7 @@ public sealed class PrepareResponsesToolsTests
                     ],
                 }
             );
-            args = interpreter.Args;
+            args = interpreter.ProviderToolArgs;
             toolId = interpreter.ProviderToolId!;
             redact = interpreter.RedactArgs;
         }

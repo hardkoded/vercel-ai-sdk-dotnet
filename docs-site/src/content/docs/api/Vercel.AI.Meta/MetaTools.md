@@ -23,7 +23,7 @@ Tools that Meta runs for the model on the Responses API. Maps to `metaTools`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaTools.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaTools.cs#L10)
 
 ## Methods
 
@@ -34,7 +34,7 @@ Tools that Meta runs for the model on the Responses API. Maps to `metaTools`.
 
 
 ```csharp
-public static LanguageModelTool WebSearch(OpenAIWebSearchToolOptions? options = null)
+public static Tool WebSearch(OpenAIWebSearchToolOptions? options = null)
 ```
 
 
@@ -46,6 +46,6 @@ Grounds responses in web search results with citations. Supported by the reasoni
 | --- | --- | --- |
 | `options` | [OpenAIWebSearchToolOptions](/api/Vercel.AI.OpenAI/OpenAIWebSearchToolOptions/) |  |
 
-**Returns:** [LanguageModelTool](/api/Vercel.AI.Provider/LanguageModelTool/)
+**Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaTools.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaTools.cs#L15)

@@ -46,18 +46,15 @@ public sealed class ResponsesDoGenerateCustomToolTests
                 GrammarDefinition = "SELECT .+",
             }
         );
-        return new[]
-        {
-            LanguageModelTool.ProviderDefined(tool.ProviderToolId!, "write_sql", tool.Args),
-        };
+        return new[] { tool.ToModelTool("write_sql") };
     }
 
     [Fact]
     [UpstreamTest(
         Id + "exposes the shared provider-defined custom tool factory",
-        Coverage = UpstreamCoverage.Partial,
+        Coverage = UpstreamCoverage.Covered,
         Commit = "27528dbf247660366b8ad671d9222098e11e291f",
-        Note = "The port has no provider.tools member: AzureOpenAITools.CustomTool is the shared factory and builds the openai.custom provider tool. LanguageModelTool has no isProviderExecuted flag to check."
+        Note = "The port has no provider.tools member: AzureOpenAITools.CustomTool is the shared factory and builds the openai.custom provider tool."
     )]
     public void Exposes_the_shared_provider_defined_custom_tool_factory()
     {
@@ -65,6 +62,7 @@ public sealed class ResponsesDoGenerateCustomToolTests
 
         Assert.True(tool.IsProviderDefined);
         Assert.Equal("openai.custom", tool.ProviderToolId);
+        Assert.False(tool.IsProviderExecuted);
     }
 
     [Fact]

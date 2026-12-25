@@ -25,14 +25,7 @@ public sealed class ImageGenerationTests
         var tool = OpenAITools.ImageGeneration(
             new OpenAIImageGenerationToolOptions { Model = model, Quality = quality }
         );
-        var result = Prepare(
-            null,
-            LanguageModelTool.ProviderDefined(
-                "openai.image_generation",
-                "image_generation",
-                tool.Args
-            )
-        );
+        var result = Prepare(null, tool.ToModelTool());
 
         AssertTools(
             result,

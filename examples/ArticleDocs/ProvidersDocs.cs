@@ -296,19 +296,13 @@ internal static class ProvidersDocs
     {
         #region articles-providers-10
         var provider = MistralProvider.Create();
-        var model = provider.Conversation("mistral-medium-latest");
-        var result = await model.DoGenerateAsync(
-            new LanguageModelCallOptions
+        var result = await Ai.GenerateTextAsync(
+            new GenerateTextOptions
             {
-                Prompt =
-                [
-                    new UserModelMessage(
-                        "Use web search to find Mistral AI's official website. Cite your source."
-                    ),
-                ],
+                Model = provider.Conversation("mistral-medium-latest"),
+                Prompt = "Use web search to find Mistral AI's official website. Cite your source.",
                 Tools = [MistralTools.WebSearch()],
-            },
-            CancellationToken.None
+            }
         );
 
         Console.WriteLine(result.Text);

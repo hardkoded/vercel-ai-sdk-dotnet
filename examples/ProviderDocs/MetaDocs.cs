@@ -72,10 +72,8 @@ internal static class MetaDocs
                 Prompt = "What happened in San Francisco last week?",
                 Tools =
                 [
-                    ToTool(
-                        MetaTools.WebSearch(
-                            new OpenAIWebSearchToolOptions { SearchContextSize = "medium" }
-                        )
+                    MetaTools.WebSearch(
+                        new OpenAIWebSearchToolOptions { SearchContextSize = "medium" }
                     ),
                 ],
             }
@@ -99,12 +97,5 @@ internal static class MetaDocs
 
         await File.WriteAllBytesAsync("fox.webp", result.Image.Data!);
         #endregion
-    }
-
-    private static Tool ToTool(Vercel.AI.Provider.LanguageModelTool tool)
-    {
-        var declared = Tool.ProviderDefined(tool.ProviderToolId!, tool.Name, tool.Args);
-        declared.IsProviderExecuted = true; // Meta runs the web search.
-        return declared;
     }
 }

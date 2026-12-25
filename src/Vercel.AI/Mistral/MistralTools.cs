@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Vercel.AI.Provider;
 
 namespace Vercel.AI.Mistral;
 
@@ -12,21 +11,35 @@ public static class MistralTools
 {
     /// <summary>Searches the web using the Mistral Conversations API. Maps to <c>webSearch</c>.</summary>
     /// <param name="name">The name the tool goes by in the call and its result. It is the key of the tool in upstream's <c>tools</c> record.</param>
-    public static LanguageModelTool WebSearch(string name = "web_search")
+    public static Tool WebSearch(string name = "web_search")
     {
-        return LanguageModelTool.ProviderDefined("mistral.web_search", name, EmptyObject());
+        return ProviderExecuted("mistral.web_search", name);
     }
 
     /// <summary>Searches the web and verified news using the Mistral Conversations API. Maps to <c>webSearchPremium</c>.</summary>
     /// <param name="name">The name the tool goes by in the call and its result.</param>
-    public static LanguageModelTool WebSearchPremium(string name = "web_search_premium")
+    public static Tool WebSearchPremium(string name = "web_search_premium")
     {
-        return LanguageModelTool.ProviderDefined("mistral.web_search_premium", name, EmptyObject());
+        return ProviderExecuted("mistral.web_search_premium", name);
     }
 
-    private static JsonElement EmptyObject()
+    private const string InputSchema =
+        """{"type":"object","properties":{"arguments":{"type":"string"}},"required":["arguments"]}""";
+
+    private const string OutputSchema =
+        """{"type":"object","properties":{"info":{"type":"object","additionalProperties":{}}}}""";
+
+    // Maps to `createProviderExecutedToolFactory`.
+    private static Tool ProviderExecuted(string id, string name)
     {
-        using var document = JsonDocument.Parse("{}");
+        var tool = Tool.ProviderExecuted(id, name, Parse("{}"), Parse(InputSchema));
+        tool.OutputSchema = Parse(OutputSchema);
+        return tool;
+    }
+
+    private static JsonElement Parse(string json)
+    {
+        using var document = JsonDocument.Parse(json);
         return document.RootElement.Clone();
     }
 }

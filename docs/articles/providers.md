@@ -77,7 +77,7 @@ var result = await model.TranscribeAsync(
 - OpenAI Chat and Responses map the top-level `Reasoning` option to an effort the model supports. The supported efforts are: GPT-5 (and its `mini`/`nano` variants) `minimal`, `low`, `medium`, `high`; GPT-5.1 `none`, `low`, `medium`, `high`; GPT-5.2 to GPT-5.5 add `xhigh`; GPT-5.6 and GPT-6 Sol/Luna add `max`; other GPT-6 and later models support `low` to `max`. GPT-5 Pro, Codex, and Chat variants declare none, so every level passes through. An unsupported level maps to the next lower supported level, or the next higher one if there is none (`none` is never a fallback), and adds a `compatibility` warning (`reasoning "minimal" is not directly supported by this model. mapped to effort "low".`). Chat Completions does not support `max`, so `max` maps to `xhigh` there. A `reasoningEffort` provider option is sent unchanged and adds no warning.
 - OpenAI Responses file parts: a string file part (`FileContentPart.FromBase64(mediaType, text)`) that starts with `file-` (`assistant-` on Azure) is sent as an uploaded `file_id` (deprecated; use provider references). Image `detail` comes from the `imageDetail` provider option under the provider options name. Under the `azure` name, `azure.imageDetail` wins and `openai.imageDetail` is the fallback; other names do not fall back. Azure Chat models read `imageDetail` under `openai` and `azure`, and `azure` wins. File types the API does not accept throw `UnsupportedFunctionalityException` unless the `openai` option `passThroughUnsupportedFiles` is `true`. A file part without a name is sent as `part-{index}.pdf` (`part-{index}` for other types). An `audio/*` file part is sent as `input_audio` on `gpt-6.3-astra` and rejected on other models; see [OpenAI](models/openai.md#audio-understanding).
 - OpenAI Responses runs the `openai.computer` tool: a `computer_call` with a `call_id` becomes a client tool call, its `computer_call_output` result is replayed, and a stream error before the first output chunk (such as `insufficient_quota`) is thrown instead of returned as a part. A web search whose status is `failed` or `incomplete` is reported as a tool error with the status.
-- `OpenAITools` builds the OpenAI provider-defined tools: `ImageGeneration(OpenAIImageGenerationToolOptions)`, `WebSearch(OpenAIWebSearchToolOptions)`, `Mcp(OpenAIMcpToolOptions)` (one of `ServerUrl`, `ConnectorId`, or `TunnelId` is required; `TunnelId` is the identifier of a configured [OpenAI Secure MCP tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) for a private MCP server and cannot be combined with `ServerUrl` or `ConnectorId`; the SDK uses the existing tunnel and does not create one; `ServerUrl` and `ConnectorId` together stay allowed; `Authorization` also applies to tunneled servers), `LocalShell()`, `ApplyPatch(OpenAIApplyPatchToolOptions)`, `Computer()`, `FileSearch(OpenAIFileSearchToolOptions)`, `CodeInterpreter(OpenAICodeInterpreterToolOptions)` (`ContainerId`, or `FileIds`, `MemoryLimit`, `NetworkDisabled`, `AllowedDomains`, and `DomainSecrets` for an automatic container), `Shell(OpenAIShellToolOptions)` (`Environment.ContainerSkills` of a `containerAuto` environment takes `OpenAIShellSkillReference` and `OpenAIShellInlineSkill` entries; an inline skill is a base64 `application/zip` archive in `Data`), `CustomTool(OpenAICustomToolOptions)` (the tool name is `Name`; `GrammarSyntax` is `regex` or `lark`), `ToolSearch(OpenAIToolSearchToolOptions)`, `WebSearchPreview(OpenAIWebSearchPreviewToolOptions)`, and `ProgrammaticToolCalling()`. Each returns a `LanguageModelTool` with the upstream camelCase args, except `Shell` and `ApplyPatch`, which return a `Tool` that you pass to `GenerateTextOptions.Tools` as it is. Their options take the typed `Execute` callback (`OpenAIShellInput` to `OpenAIShellOutput`, `OpenAIApplyPatchInput` to `OpenAIApplyPatchOutput`), `NeedsApproval`, and `NeedsApprovalFunction`, as upstream's `execute` and `needsApproval`. A local shell call and every apply_patch call run through `Execute`. The factories do not validate ranges (upstream validates with zod). `Shell`, `Mcp`, and `CodeInterpreter` set `RedactArgs`, the provider-owned telemetry view of the tool arguments (upstream's `redactArgs`): it replaces the domain secret `Value`s of a `containerAuto` shell environment or code interpreter container, and the `authorization` and header values of an MCP tool, with `[redacted]`. `RedactTelemetryArgs()` applies it without changing the tool's `Args`, and returns null when the redactor throws. OpenAI Responses also annotates the raw bodies (upstream's `withOpenAIResponseRedaction`): `LanguageModelStreamRequest.RedactBody` and `LanguageModelGenerateResult.RedactRawResponse` are the telemetry view of a body that has a `tools` array, with every tool redacted as above (in the wire format, `network_policy` and `domain_secrets`). `RedactTelemetryBody()` and `RedactTelemetryRawResponse()` apply it without changing the body, and return null when the redactor throws. `TelemetryRedaction.WithTelemetryRedaction` and `RedactTelemetryValue` (upstream's functions of the same name) are the shared helpers. The port has no telemetry event that carries a request or response body, so nothing applies the view automatically yet.
+- `OpenAITools` builds the OpenAI provider-defined tools: `ImageGeneration(OpenAIImageGenerationToolOptions)`, `WebSearch(OpenAIWebSearchToolOptions)`, `Mcp(OpenAIMcpToolOptions)` (one of `ServerUrl`, `ConnectorId`, or `TunnelId` is required; `TunnelId` is the identifier of a configured [OpenAI Secure MCP tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) for a private MCP server and cannot be combined with `ServerUrl` or `ConnectorId`; the SDK uses the existing tunnel and does not create one; `ServerUrl` and `ConnectorId` together stay allowed; `Authorization` also applies to tunneled servers), `LocalShell()`, `ApplyPatch(OpenAIApplyPatchToolOptions)`, `Computer()`, `FileSearch(OpenAIFileSearchToolOptions)`, `CodeInterpreter(OpenAICodeInterpreterToolOptions)` (`ContainerId`, or `FileIds`, `MemoryLimit`, `NetworkDisabled`, `AllowedDomains`, and `DomainSecrets` for an automatic container), `Shell(OpenAIShellToolOptions)` (`Environment.ContainerSkills` of a `containerAuto` environment takes `OpenAIShellSkillReference` and `OpenAIShellInlineSkill` entries; an inline skill is a base64 `application/zip` archive in `Data`), `CustomTool(OpenAICustomToolOptions)` (the tool name is `Name`; `GrammarSyntax` is `regex` or `lark`), `ToolSearch(OpenAIToolSearchToolOptions)`, `WebSearchPreview(OpenAIWebSearchPreviewToolOptions)`, and `ProgrammaticToolCalling()`. Each returns a `Tool` with the upstream camelCase args and input and output schemas, which you pass to `GenerateTextOptions.Tools` as it is. `IsProviderExecuted` is set on image generation, web search, web search preview, MCP, file search, the code interpreter and programmatic tool calling, and programmatic tool calling also sets `SupportsDeferredResults` and is a tool caller (route tools to it with `ExperimentalToolCallers`). The application runs the other tools: set `ExecuteWithOptions` on the local shell, computer, custom or tool search tool to run its calls in the loop. To call a language model directly, convert a tool with `LanguageModelTool.ProviderDefined(tool.ProviderToolId!, tool.Name, tool.ProviderToolArgs, tool.RedactArgs)`. The options of `Shell` and `ApplyPatch` take the typed `Execute` callback (`OpenAIShellInput` to `OpenAIShellOutput`, `OpenAIApplyPatchInput` to `OpenAIApplyPatchOutput`), `NeedsApproval`, and `NeedsApprovalFunction`, as upstream's `execute` and `needsApproval`. A local shell call and every apply_patch call run through `Execute`. The factories do not validate ranges (upstream validates with zod). `Shell`, `Mcp`, and `CodeInterpreter` set `RedactArgs`, the provider-owned telemetry view of the tool arguments (upstream's `redactArgs`): it replaces the domain secret `Value`s of a `containerAuto` shell environment or code interpreter container, and the `authorization` and header values of an MCP tool, with `[redacted]`. `LanguageModelTool.RedactTelemetryArgs()` applies it without changing the arguments, and returns null when the redactor throws. OpenAI Responses also annotates the raw bodies (upstream's `withOpenAIResponseRedaction`): `LanguageModelStreamRequest.RedactBody` and `LanguageModelGenerateResult.RedactRawResponse` are the telemetry view of a body that has a `tools` array, with every tool redacted as above (in the wire format, `network_policy` and `domain_secrets`). `RedactTelemetryBody()` and `RedactTelemetryRawResponse()` apply it without changing the body, and return null when the redactor throws. `TelemetryRedaction.WithTelemetryRedaction` and `RedactTelemetryValue` (upstream's functions of the same name) are the shared helpers. The port has no telemetry event that carries a request or response body, so nothing applies the view automatically yet.
 - OpenAI Responses maps provider-defined tools (`LanguageModelTool.ProviderDefined(id, name, args)`) to hosted tools. `args` use the upstream camelCase names. `LanguageModelTool.ProviderDefined(id, name, args, redactArgs)` and `Tool.RedactArgs` take an optional telemetry redactor for `args`. Supported ids are `openai.file_search`, `openai.local_shell`, `openai.shell`, `openai.apply_patch`, `openai.computer`, `openai.web_search`, `openai.web_search_preview`, `openai.code_interpreter`, `openai.image_generation`, `openai.mcp`, `openai.custom`, `openai.programmatic_tool_calling`, `openai.tool_search`, and `openai.video_read` (`OpenAITools.VideoRead`, see [Tools](tools.md#video-understanding-with-video_read)). A `ToolChoice.Tool(name)` that names `code_interpreter`, `file_search`, `image_generation`, `web_search_preview`, `web_search`, `mcp`, `apply_patch`, `computer`, or `programmatic_tool_calling` is sent as that hosted tool, a name that matches an `openai.custom` tool is sent as a `custom` choice, and any other name is a function choice. A hosted `openai.mcp` call comes back as a provider-executed, dynamic tool call named `mcp.<tool name>` and a tool result `{ type: "call", serverLabel, name, arguments, output?, error? }` with the output item id in `providerMetadata.openai.itemId`. The `mcp_list_tools` item is not exposed. With `requireApproval` set, an `mcp_approval_request` item comes back as a provider-executed, dynamic `mcp.<tool name>` tool call with a generated tool call id, followed by a `GeneratedToolApprovalRequest` (`ApprovalId` is the `approval_request_id`, or the item id). `StreamText` and the model stream emit the same call and a `ToolApprovalRequestStreamPart`. Answer it with a `ToolApprovalResponseModelMessage`: the request becomes an `mcp_approval_response` item (`approval_request_id`, `approve`), preceded by an `item_reference` when `store` is true and the request has no `conversation` or `previousResponseId`. A repeated approval id is sent once. The `execution-denied` result of a denied call is not sent. A later `mcp_call` whose `approval_request_id` matches takes the generated tool call id, from the same stream or from an assistant tool call in the prompt whose `openai` provider options carry `approvalRequestId`. With `store: false` and no `conversation`, a completed `code_interpreter` call and its result are sent back as one `code_interpreter_call` item (code, container id, and outputs) at the position of the call, so a follow-up request keeps the earlier results. A call whose input or result is not valid is not sent, and its result adds a warning. The provider validates `args` with the upstream schemas and throws `TypeValidationException` for invalid ones. It also reads the OpenAI function tool options in `LanguageModelTool.ProviderOptions` (`{ "openai": { ... } }`): `namespace` (`name` and `description`, grouped into one `namespace` tool), `deferLoading`, `allowedCallers`, `async`, and `outputSchema`. `async` is dropped with a warning on models before GPT-6. A `skillReference` skill of `openai.shell` resolves its `providerReference` for `openai` and defaults `version` to `latest`. OpenAI batches accept function and provider-defined tools. A provider tool other than `openai.code_interpreter`, `openai.custom`, `openai.file_search`, `openai.web_search`, and `openai.web_search_preview` adds an `unsupported` warning, because the batch results cannot convert its output.
 - A `shell` tool result may carry `maxOutputLength`. OpenAI Responses sends it back as `shell_call_output.max_output_length`, and a `shell_call` input keeps `timeoutMs` and `maxOutputLength` as `timeout_ms` and `max_output_length`.
 - An `apply_patch` tool result (`{ status: "completed" | "failed", output?: string }`) is sent back as an `apply_patch_call_output` item with `call_id`, `status`, and `output`, also when it shares a tool message with other tool results. An assistant `apply_patch` call replays as an `item_reference` when `store` is on (nothing with a previous response id or a conversation, which already hold it). Otherwise it is rebuilt as an `apply_patch_call` item (`call_id`, `id`, `status: "completed"`, `operation`), so the `apply_patch_call_output` has a matching call. A `local_shell` tool result (`{ output: string }`) is sent back as a `local_shell_call_output` item, and an assistant `local_shell` call replays the same way: an `item_reference` when `store` is on (nothing with a previous response id or a conversation), otherwise a `local_shell_call` item (`call_id`, `id`, and an `exec` `action` with `command`, `timeout_ms`, `user`, `working_directory`, and `env`). `OpenAIResponsesLanguageModel` also reads a `local_shell_call` output item in `DoGenerateAsync` and `DoStreamAsync` as a tool call with the `local_shell` tool name, `{ action }` input, and the item id in `providerMetadata.openai.itemId`. `DoGenerateAsync` keeps the action as the API returned it (`timeout_ms`, `working_directory`), `DoStreamAsync` camel-cases it (`timeoutMs`, `workingDirectory`), as upstream does.
@@ -97,7 +97,7 @@ var result = await model.TranscribeAsync(
   - With `store` enabled, an assistant text part that carries an OpenAI `itemId` (an `AssistantTextPart` with provider options) is sent as an `item_reference`. For a reasoning model, the reference is sent only when a reasoning part comes before the text in the same assistant message, because OpenAI rejects a stored message that is sent without its reasoning item. When the reasoning has been removed (for example by pruning), the text is sent inline instead. With `conversation`, text parts that carry an `itemId` are skipped because the conversation already holds them.
   - In multi-step `GenerateText` and `StreamText`, the provider metadata of reasoning (`GeneratedReasoning.ProviderMetadata`, or the metadata on `ReasoningStartStreamPart` and `ReasoningEndStreamPart`) is carried to the next step as `AssistantModelMessage.ReasoningProviderOptions`. OpenAI Responses reasoning returns `itemId` and `reasoningEncryptedContent` this way, so with `store: false` the encrypted reasoning is sent back.
 - Azure OpenAI Responses: `AzureOpenAIProvider.ResponsesModel(id)` posts to `/openai/v1/responses` (provider id `azure.responses`). Request options and system-message options are read from `azure` first and fall back to `openai` only when the `azure` key is absent. The options of other message parts (item ids, reasoning, phase, prompt-cache breakpoints) are read from `azure` only, as upstream does. An empty `azure` object therefore hides the `openai` options.
-- Azure Responses tools (maps to `azure.tools`): `AzureOpenAITools` builds the provider-defined tools Azure Responses supports: `ApplyPatch(OpenAIApplyPatchToolOptions)`, `CodeInterpreter(options)`, `CustomTool(OpenAICustomToolOptions)`, `FileSearch(options)`, `ImageGeneration(options)`, `Shell(OpenAIShellToolOptions)`, `ToolSearch(options)`, `WebSearch(options)` and the obsolete `WebSearchPreview(options)`. They are the `OpenAITools` factories, so the request body is the same. Availability depends on the Azure deployment and API version. Tool calls carry the output item id under the `azure` provider key (`providerMetadata.azure.itemId`), and a tool call you send back reads its `itemId` from `azure` provider options. With a stored response (`store` is true, the default) apply_patch and shell calls replay as `item_reference` items. With `store: false` they replay as `apply_patch_call` and `shell_call` items. A shell tool whose environment is `containerAuto` or `containerReference` runs on the Azure service, so its calls are provider-executed (`GeneratedToolCall.ProviderExecuted`) and the `shell_call_output` result arrives as a tool result. A `local` shell (the default) is executed by your application. `OpenAIResponsesLanguageModel` reads `shell_call`, `shell_call_output` and `apply_patch_call` output items in both `DoGenerateAsync` and `DoStreamAsync`. The streamed apply_patch input is built from the `apply_patch_call_operation_diff` events. `examples/AzureResponsesTools` runs the custom tool, a `containerAuto` shell, and a `containerAuto` shell with an inline skill against a deployment (`AZURE_API_KEY`, `AZURE_RESOURCE_NAME`). `ApplyPatch` and `Shell` return a `Tool` with `Execute` and `NeedsApproval` options: pass it to `GenerateTextOptions.Tools` as it is. Pass the result of another factory with `Tool.ProviderDefined(tool.ProviderToolId!, tool.Name, tool.Args)`, and set `IsProviderExecuted` on it when Azure runs the tool, such as web search, file search or the code interpreter.
+- Azure Responses tools (maps to `azure.tools`): `AzureOpenAITools` builds the provider-defined tools Azure Responses supports: `ApplyPatch(OpenAIApplyPatchToolOptions)`, `CodeInterpreter(options)`, `CustomTool(OpenAICustomToolOptions)`, `FileSearch(options)`, `ImageGeneration(options)`, `Shell(OpenAIShellToolOptions)`, `ToolSearch(options)`, `WebSearch(options)` and the obsolete `WebSearchPreview(options)`. They are the `OpenAITools` factories, so the request body is the same. Availability depends on the Azure deployment and API version. Tool calls carry the output item id under the `azure` provider key (`providerMetadata.azure.itemId`), and a tool call you send back reads its `itemId` from `azure` provider options. With a stored response (`store` is true, the default) apply_patch and shell calls replay as `item_reference` items. With `store: false` they replay as `apply_patch_call` and `shell_call` items. A shell tool whose environment is `containerAuto` or `containerReference` runs on the Azure service, so its calls are provider-executed (`GeneratedToolCall.ProviderExecuted`) and the `shell_call_output` result arrives as a tool result. A `local` shell (the default) is executed by your application. `OpenAIResponsesLanguageModel` reads `shell_call`, `shell_call_output` and `apply_patch_call` output items in both `DoGenerateAsync` and `DoStreamAsync`. The streamed apply_patch input is built from the `apply_patch_call_operation_diff` events. `examples/AzureResponsesTools` runs the custom tool, a `containerAuto` shell, and a `containerAuto` shell with an inline skill against a deployment (`AZURE_API_KEY`, `AZURE_RESOURCE_NAME`). Each factory returns a `Tool`: pass it to `GenerateTextOptions.Tools` as it is. The `ApplyPatch` and `Shell` options take `Execute` and `NeedsApproval`.
 - Azure deployment and model IDs: `AzureOpenAIProvider.ResponsesModel(deploymentId, settings)`, `ChatModel(deploymentId, settings)` and `CompletionModel(deploymentId, settings)` take an optional `AzureOpenAILanguageModelSettings { ModelId = "gpt-5" }`, for example `provider.ResponsesModel("production-chat", new AzureOpenAILanguageModelSettings { ModelId = "gpt-5" })`. The model reports `ModelId` as its identity (including telemetry) and, for Responses and Chat, uses it to detect capabilities such as reasoning support (no `temperature`, `developer` system role). API requests (and the deployment route, with `UseDeploymentBasedUrls`) still use the deployment name. The model ID Azure returns in response metadata is preserved. If `ModelId` is omitted, the deployment name is used for identity and capability detection. Keep the supplied model ID aligned with the model running in your deployment. The Responses reasoning-effort update check reads the model ID, so a custom deployment name such as `production` is only recognized when you pass `ModelId = "gpt-6-astra"` (or another supported GPT-6-or-later model).
 - TypeSafe (`TYPESAFE_AI_API_KEY`) posts the state and questions to `/systemone` through `TypeSafeAiProvider.DecisionModel(id)` (provider id `typesafe.decision`). `providerOptions.typesafe.longContext` raises the context window from 64k input and 32k output tokens to 262k. PNG and JPEG file parts are sent as `multipart/form-data` images; other files throw `UnsupportedFunctionalityException`. See [TypeSafe](typesafe-ai.md).
 - Cerebras `providerOptions.cerebras.serviceTier` (`auto`, `default`, `flex`, `priority`) sets `service_tier`. When the response has a string `service_tier`, the effective tier is `ProviderMetadata.cerebras.serviceTier` on the result and on the stream's finish part. It is omitted when the field is missing or `null`, and is never inferred from the requested tier. `queueThreshold` (an integer from 50 to 20000 milliseconds) is sent as the `queue_threshold` header (it only has an effect on `flex` and `auto` requests, on a supported endpoint) and replaces a header of that name in any casing. A value outside the range, or not an integer, throws `InvalidArgumentException` on both `DoGenerateAsync` and `DoStreamAsync`. Service tiers need a preview-enabled dedicated endpoint, so `examples/GenerateTextCerebrasServiceTier` and `examples/StreamTextCerebrasServiceTier` read `CEREBRAS_API_KEY` and `CEREBRAS_BASE_URL` and send `serviceTier: "auto"` with `queueThreshold: 200`. `OpenAICompatibleOptions.MetadataExtractor` (`OpenAICompatibleMetadataExtractor`) lets a provider built on the OpenAI-compatible chat model add its own provider metadata from the response body and stream chunks.
@@ -596,24 +596,18 @@ Set `CohereOptions.GenerateId` to control the ids of the sources (upstream `gene
 <a id='snippet-articles-providers-10'></a>
 ```cs
 var provider = MistralProvider.Create();
-var model = provider.Conversation("mistral-medium-latest");
-var result = await model.DoGenerateAsync(
-    new LanguageModelCallOptions
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
     {
-        Prompt =
-        [
-            new UserModelMessage(
-                "Use web search to find Mistral AI's official website. Cite your source."
-            ),
-        ],
+        Model = provider.Conversation("mistral-medium-latest"),
+        Prompt = "Use web search to find Mistral AI's official website. Cite your source.",
         Tools = [MistralTools.WebSearch()],
-    },
-    CancellationToken.None
+    }
 );
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L297-L315' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-10' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L297-L309' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-10' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Each search comes back as a `GeneratedToolCall` with `ProviderExecuted` set (input `{ "arguments": "<query>" }`, provider metadata `mistral.type`, `mistral.name`, and `mistral.function` when Mistral reports it) and a `GeneratedToolResult` whose result is `{ "info": ... }`. URL citations (`tool_reference` chunks) become `GeneratedSource` parts, once per URL, titled with the URL when Mistral sends no title. A function tool next to a search tool finishes with `FinishReason.ToolCalls`. A stream ends with `FinishReason.Error` when Mistral sends an error event, an event this port cannot read, or no `conversation.response.done`, or when a search never finishes.
@@ -640,7 +634,7 @@ var result = await Transcribe.TranscribeAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L320-L329' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-11' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L314-L323' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-11' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Read the options from `providerOptions.mistral`. `MistralTranscriptionModelOptions.Parse` validates them and throws `InvalidArgumentException` (`invalid mistral provider options`) for a bad shape or range.
@@ -671,7 +665,7 @@ var session = await mistral.ExperimentalRealtime.CreateSessionAsync(
 // Hand session.Id, session.ParticipantToken and session.ServerUrl to the browser.
 await mistral.ExperimentalRealtime.CloseSessionAsync(session.Id);
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L337-L344' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-12' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L331-L338' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-12' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `CreateSessionAsync` posts to `{base}/audio/sessions` and returns a `MistralRealtimeSession` (`Id`, `ParticipantToken`, `ServerUrl`). `CloseSessionAsync` sends `DELETE {base}/audio/sessions/{id}`. An empty or `.`/`..` id throws `InvalidArgumentException` before any request.
@@ -701,7 +695,7 @@ var result = StreamTranscription.Start(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L349-L361' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-13' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L343-L355' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-13' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Audio must be raw mono, signed 16-bit little-endian PCM (`audio/pcm`), as bytes or base64. Any other type, or a rate that is not a positive integer, throws `InvalidArgumentException` before connecting. The rate defaults to 16000. The model sends `session.update` after `session.created`, starts audio after `session.updated`, splits chunks into 64 KiB messages, waits while the socket buffer is full, sends `input_audio.end`, and finishes on `transcription.done`. Realtime accepts `language`, `contextBias`, `diarize`, `targetStreamingDelayMs`, `speakerReferences` and `turnDetection`. `returnLanguage`, `temperature` and `timestampGranularities` are not sent and each adds an `unsupported` warning on `stream-start`.
@@ -756,7 +750,7 @@ if (result.Videos.Count == 0)
     Console.WriteLine("Videos delivered by the provider: " + result.UploadedVideos);
 }
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L366-L372' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-14' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L360-L366' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-14' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 An `uploaded` output never carries the signed upload URL. The Gateway video model accepts `uploaded` outcomes in its SSE result and in completed status responses. The [xAI video model](#xai-video-models) returns `uploaded` when you set `output.uploadUrl`. Implement `IVideoModel` to return `uploaded` from another model.
@@ -806,7 +800,7 @@ app.MapPost("/api/batch-webhook", async (string token, HttpContext context) =>
     }
 });
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1519-L1551' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-74' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1513-L1545' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-74' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - `HttpRequest` takes an ASP.NET Core request (`net10.0`). `Request` takes an `HttpRequestMessage`, for other hosts and for `netstandard2.0`. Set one of them. Do not bind the body to a parameter before you verify it. A consumed forward-only body that had no `Content-Length` reads as empty, so it fails as an invalid signature (401), not as an already read body (400).
@@ -836,7 +830,7 @@ var result = await GenerateImage.GenerateImageAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L377-L389' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-15' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L371-L383' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-15' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The option defaults to `false`, which keeps base64 strings in `ImageModelResult.Images`. When it is `true`, canonical base64 images of at least 64 KiB are decoded while the response arrives, and the model returns them as `byte[]`. If a response mixes extracted bytes with smaller images, every image in that result is returned as `byte[]`. A string that cannot be extracted (base64url, a data URL, whitespace, escape sequences, or a missing pad) keeps the regular decoding path. A response whose `images` are not strings fails with a `GatewayResponseError` that does not carry the image. Validation and parse errors hold a short placeholder such as `[binary data: 2097152 bytes; ref ...]` in place of the extracted data.
@@ -861,7 +855,7 @@ var heygen = HeyGenProvider.Create(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L394-L401' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-16' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L388-L395' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-16' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 These settings are optional:
@@ -892,7 +886,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L406-L417' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-17' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L400-L411' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-17' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 #### Image to video
@@ -914,7 +908,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L422-L434' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-18' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L416-L428' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-18' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 A single `first_frame` in `FrameImages` is also supported. Last-frame conditioning and multiple first frames are rejected.
@@ -940,7 +934,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L439-L453' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-19' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L433-L447' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-19' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 References are grouped by media type, preserving order within each group. Address them in the prompt as `<Picture 1>`, `<Video 1>`, and `<Audio 1>`. References in the `heygen` provider options are appended after the standard references of the same kind.
@@ -969,7 +963,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L458-L473' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-20' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L452-L467' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-20' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - **mode** _`text_to_video` | `image_to_video` | `reference_to_video`_: Inferred from the inputs when omitted. Explicit modes must match the supplied inputs. First-frame images cannot be combined with references.
@@ -1105,7 +1099,7 @@ var blocked = result.Answers["blocked"].Probability; // P(true), from 0 to 1
 var team = result.Answers["team"].Choice; // "video", "account", or "billing"
 var impact = result.Answers["impact"].Score; // Expected zero-based level, from 0 to 2
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L478-L519' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-21' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L472-L513' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-21' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `heygen-decision-1` and `heygen-decision-1-turbo` are available. Other model ids are sent unchanged. The model maps a `boolean` question to HeyGen's native `noul` type and returns Choice and Score probability distributions without rounding. A `box` question throws `DecisionUnsupportedQuestionTypeException`. Examples are in `examples/DecideHeyGenBasic` and `examples/DecideHeyGenVideo`.
@@ -1156,7 +1150,7 @@ var liquid = LiquidProvider.Create(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L524-L531' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-22' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L518-L525' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-22' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The following options are optional:
@@ -1213,7 +1207,7 @@ var outage = result.Answers["outage"].Probability; // P(true), from 0 to 1
 var team = result.Answers["team"].Choice; // "billing", "engineering", or "account"
 var urgency = result.Answers["urgency"].Score; // Expected zero-based level, from 0 to 3
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L536-L575' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-23' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L530-L569' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-23' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `d1.2` and `d1.2-ultra` are available. `d1.2-ultra` is the more capable model for harder decisions. Other model ids are sent unchanged. The model maps a `boolean` question to Liquid's native `noul` type and returns Choice and Score probability distributions without rounding. Every question requires instructions. Examples are in `examples/DecideLiquidBasic`, `examples/DecideLiquidImage`, and `examples/DecideLiquidAudio`.
@@ -1432,7 +1426,7 @@ var klingai = KlingAIProvider.Create(
     new KlingAIOptions { ApiKey = Environment.GetEnvironmentVariable("KLINGAI_API_KEY") }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L580-L584' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-24' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L574-L578' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-24' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 These settings are optional:
@@ -1541,7 +1535,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L589-L600' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-25' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L583-L594' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-25' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 #### Image to video
@@ -1568,7 +1562,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L605-L622' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-26' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L599-L616' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-26' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 #### Multi-shot video
@@ -1616,7 +1610,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L627-L665' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-27' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L621-L659' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-27' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Multi-shot also works with image-to-video.
@@ -1643,7 +1637,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L670-L685' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-28' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L664-L679' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-28' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 #### Motion control
@@ -1671,7 +1665,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L690-L708' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-29' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L684-L702' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-29' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 #### Caller-managed callbacks
@@ -1783,7 +1777,7 @@ var tencent = TencentProvider.Create(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L713-L720' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-30' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L707-L714' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-30' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `TencentOptions` extends `OpenAICompatibleOptions`. The settings are:
@@ -1828,7 +1822,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L725-L735' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-31' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L719-L729' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-31' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 #### TokenHub Kling
@@ -1868,7 +1862,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L740-L751' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-32' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L734-L745' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-32' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 A response with a non-zero `code` is an error even when the HTTP status is 2xx. It throws an `ApiException` that is not retryable.
@@ -2032,7 +2026,7 @@ var minimax = MiniMaxProvider.Create(
 );
 var model = minimax.LanguageModel("minimax-m3.1-flash");
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L756-L761' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-33' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L750-L755' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-33' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 A model id from M3.1 on gets the extra capabilities below: `minimax-m3.1-flash`, `MiniMax-M3.1-Flash-Preview`, `minimax-m3.2`, `minimax-m4`, and so on. The version is compared by its numbers, so `m3.10` is newer than `m3.1`. Older and unrecognized ids (`minimax-m3`, `minimax-m2.7`, `custom-model`) keep the plain Anthropic adapter behavior.
@@ -2055,7 +2049,7 @@ var part = new TextContentPart("Long reference material reused across requests..
     ProviderOptions = new MiniMaxCacheControlOptions { CacheControl = true },
 };
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L766-L771' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-34' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L760-L765' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-34' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Keep the stable prefix unchanged and put the changing question after it. A marker does not guarantee a hit; check the cache-read token usage. `anthropic.cacheControl` still works. When both namespaces set it on a block, `minimax` wins. At most four blocks are cached; the rest add a `cacheControl breakpoint limit` warning. Older ids read only the `anthropic` namespace.
@@ -2142,7 +2136,7 @@ var xai = XaiProvider.Create(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L776-L783' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-35' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L770-L777' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-35' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 xAI files, batches, and the realtime and image models resolve the key the same way, for each request. The header functions of `XaiFiles`, `XaiImageModelConfig`, and `XaiRealtimeModelConfig` take a `CancellationToken` and return a `Task` of the headers.
@@ -2164,7 +2158,7 @@ var xai = XaiProvider.Create(
 );
 var model = xai.LanguageModel("grok-4.3");
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L788-L796' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-36' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L782-L790' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-36' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The model supports text, image, and file input, streaming, function tools, xAI provider-defined tools, `JsonSchema` structured output (with `JsonSchemaName` and `JsonSchemaDescription`), `JsonResponse`, reasoning, and URL citations as sources. Reasoning returns as `XaiReasoning` content, which carries the `xai.itemId` and `xai.reasoningEncryptedContent` metadata. Streams send the same metadata on `reasoning-start` and `reasoning-end`, and the `itemId` on each `reasoning-delta`. To continue a conversation, pass that metadata back on the assistant message (`ReasoningProviderOptions`). This round trip works only for messages you build by hand. `GenerateText` and `StreamText` do not yet carry the metadata into the next step ([#344](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/344)). A request sends `topK` as `top_k` and warns about `FrequencyPenalty`, `PresencePenalty`, and `StopSequences`. A file part with a URL becomes `input_image` for images and `input_file` for other types. Inline bytes are only accepted for images. For other files, upload them with `XaiProvider.Files()` and pass a provider reference.
@@ -2216,7 +2210,7 @@ var result = await model.DoGenerateAsync(
     CancellationToken.None
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L801-L824' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-37' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L795-L818' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-37' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `XaiTools` builds the `Tool` for `GenerateText`, `StreamText`, and `Agent`, like `xai.tools` upstream: `XaiTools.WebSearch(new XaiWebSearchOptions { AllowedDomains = new[] { "arxiv.org" } })`, `XSearch`, `CodeExecution`, `ViewImage`, `ViewXVideo`, `ImageGeneration`, `FileSearch`, and `McpServer`. Each takes an optional tool name as its last argument. It defaults to the wire name, such as `web_search`.
@@ -2291,7 +2285,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L829-L845' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-38' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L823-L839' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-38' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 An image start frame works as a prompt image, `new VideoPrompt(text, image)`, or as a `FrameImages` entry with the `first_frame` role. `grok-imagine-video-1.5` also accepts a `last_frame`. Other models ignore it with a warning, so use `extend-video` to continue an existing video. A `first_frame` is sent as xAI's `image` input.
@@ -2342,7 +2336,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
 );
 Console.WriteLine("Videos delivered by xAI: " + result.UploadedVideos);
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L850-L860' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-39' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L844-L854' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-39' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ### Status and metadata
@@ -2388,7 +2382,7 @@ var deepSeek = DeepSeekProvider.Create(
 );
 var model = deepSeek.ResponsesModel("deepseek-v4-pro");
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L865-L873' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-40' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L859-L867' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-40' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The Responses API is stateless. A request sends the full conversation history, including reasoning and previous web search calls, on every call.
@@ -2430,7 +2424,7 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L878-L889' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-41' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L872-L883' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-41' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `DeepSeekTools.WebSearch(name)` takes the name the tool goes by in the call and its result. It defaults to `web_search`.
@@ -2511,7 +2505,7 @@ var result = await model.TranscribeAsync(
     cancellationToken
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L898-L921' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-42' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L892-L915' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-42' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - `languageConfig` (`languages`, `codeSwitching`) sets the language. `piiRedaction`, `piiRedactionConfig` (`entityTypes`, `processedTextType` of `MARKER` or `MASK`), the `batch` translation model with `lipsync`, `contextAdaptation`, `context`, and `informal`, and `audioToLlmConfig.model` are sent as given.
@@ -2546,7 +2540,7 @@ var result = await provider
         cancellationToken
     );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L930-L948' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-43' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L924-L942' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-43' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - `GladiaOptions.PollIntervalMs` and `GladiaOptions.PollTimeoutMs` set the provider defaults. `GladiaTranscriptionRequest.PollIntervalMs` and `GladiaTranscriptionRequest.PollTimeoutMs` override them for one call. They are never sent to the Gladia API.
@@ -2574,7 +2568,7 @@ Namespaces: `Vercel.AI.QuiverAI`.
 var provider = QuiverAIProvider.Create(new OpenAICompatibleOptions { ApiKey = apiKey });
 var model = provider.LanguageModel("arrow-2");
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L953-L956' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-44' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L947-L950' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-44' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ### Reasoning
@@ -2622,7 +2616,7 @@ var options = new JsonObject
     },
 };
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L961-L975' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-45' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L955-L969' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-45' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Uploaded File References
@@ -2638,7 +2632,7 @@ var part = FileContentPart.FromProviderReference(
     "document.pdf"
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L980-L986' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-46' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L974-L980' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-46' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - The reference key must match `OpenAICompatibleOptions.ProviderName`, including hyphens. A camelCase variant such as `myProvider` is never used as the id. A reference without that key throws `NoSuchProviderReferenceError`.
@@ -2691,7 +2685,7 @@ finally
     );
 }
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L991-L1015' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-47' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L985-L1009' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-47' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 For a file generated by code execution or a skill, pass its id as `{ ["anthropic"] = id }`. Anthropic only allows a download when `ProviderMetadata["anthropic"]["downloadable"]` is `true`. Downloading a file you uploaded returns an API error. Metadata and deletion work for both. Per-call headers can override the default beta header. Anthropic's current Files API also supports requests without that beta, which may return additional metadata such as expiration.
@@ -2713,7 +2707,7 @@ var result = await client.GenerateTextAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1024-L1034' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-48' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1018-L1028' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-48' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `PrepareStepUpdate.ProviderOptions` is deep-merged onto the call's provider options for that step.
@@ -2760,7 +2754,7 @@ var second = await client.GenerateTextAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1039-L1070' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-49' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1033-L1064' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-49' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 On a continuation the request omits `system` and the tool definitions, even when you pass them, because Anthropic keeps them from the create request. Keep passing identical tools so tool names, tool choice, and tool beta headers still work. The request keeps `tool_choice` and the other per-request settings. A `compatibility` warning on `providerOptions.anthropic.thread` says that supplied instructions or tools were left out. To change them, start a new thread.
@@ -2782,7 +2776,7 @@ var computer = AnthropicTools.ComputerToolset20260801(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1075-L1083' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-50' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1069-L1077' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-50' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ### Computer toolset members
@@ -2818,7 +2812,7 @@ ProviderOptions = new OpenAILanguageModelChatOptions
     PromptCacheKey = "tenant-42",
 },
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1090-L1096' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-51' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1084-L1090' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-51' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Decision questions
@@ -2904,7 +2898,7 @@ var result = await Rerank.RerankAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1102-L1117' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-52' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1096-L1111' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-52' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Gateway extraction models
@@ -2930,7 +2924,7 @@ var result = await Extract.ExtractAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1122-L1138' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-53' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1116-L1132' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-53' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - **Field types:** `SupportedFieldTypes` lists every type, because support depends on the model behind the Gateway. The Gateway rejects a field the model cannot extract with a 400, and the model rethrows it as `ExtractionUnsupportedFieldTypeError` with its `FieldId` and `FieldType`, after the request is sent. Any other error maps to a `Gateway*Error`.
@@ -2977,7 +2971,7 @@ var result = await Extract.ExtractAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1143-L1168' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-54' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1137-L1162' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-54' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## String aliases and image middleware in registries
@@ -2993,7 +2987,7 @@ var registry = new ProviderRegistry { ImageModelMiddleware = new[] { myImageMidd
 registry.Register("openai", openai);
 var image = registry.ImageModel("openai:gpt-image-2");
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1176-L1180' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-55' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1170-L1174' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-55' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Gateway session affinity and prompt caching
@@ -3076,7 +3070,7 @@ var anthropic = AnthropicProvider.Create(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1185-L1192' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-56' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1179-L1186' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-56' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `JsonStreams.ReadJsonLinesAsync` takes the same limit as `maxLineBytes`, plus the `url` reported by the `DownloadError`.
@@ -3106,7 +3100,7 @@ var options = new LanguageModelCallOptions
     },
 };
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1197-L1211' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-57' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1191-L1205' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-57' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 In explicit mode, only content marked with `promptCacheBreakpoint` is cached. Set `{"mode":"explicit","ttl":"12h"}` under `openai` in the `ProviderOptions` of a system message, a `TextContentPart`, or a `FileContentPart`; the Responses request carries it as `prompt_cache_breakpoint`. `Usage.CacheWriteTokens` reports the tokens written, and `Usage.Raw` holds `input_tokens_details.cache_write_tokens_details` with `ttl_30m_tokens` and `ttl_12h_tokens`. Models before GPT-5.6 reject breakpoints, so the provider leaves them out of the request and returns an `unsupported` warning (`promptCacheBreakpoint`). Model ids the catalog does not list keep sending them; `OpenAILanguageCapabilities.PromptCache.Breakpoints` reports the support.
@@ -3123,7 +3117,7 @@ var alice = new UserModelMessage("My favorite color is blue.")
     ProviderOptions = new OpenAIChatMessageOptions { Name = "alice" },
 };
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1216-L1221' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-58' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1210-L1215' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-58' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Set the name on the message, not on a content part or in the call-level provider options. A name that is not a string throws `InvalidArgumentException` (`invalid openai provider options`). `ToolModelMessage` does not support names: a name in its `MessageProviderOptions` is omitted with an `unsupported` warning (`message name on tool messages`). The option applies to Chat Completions (`ChatModel`), including Azure chat models. The Responses model does not support message names. A name is separate from the call-level `user` and `safetyIdentifier` options.
@@ -3235,7 +3229,7 @@ var model = provider.EmbeddingModel(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1226-L1236' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-59' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1220-L1230' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-59' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `AmazonBedrockOptions.Headers` are sent with every embedding and reranking request. `AmazonBedrockEmbeddingModel.Headers` are sent with the next call and override provider headers with the same name. Both are signed with the request.
@@ -3339,7 +3333,7 @@ var provider = FireworksProvider.Create(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1241-L1248' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-60' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1235-L1242' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-60' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `OpenAICompatibleProvider.CreateHeadersAsync(callHeaders, cancellationToken)` (upstream `getHeaders`) resolves the key and builds the request headers. It replaces the synchronous `CreateHeaders`, and `ResolveApiKeyAsync(cancellationToken)` replaces `ResolveApiKey`. A key that resolves to an empty value is treated as missing, so the environment variable still applies. `DeepgramOptions.ApiKeyProvider` is removed: set `ApiKey = Resolvable<string>.From(...)` instead.
@@ -3371,7 +3365,7 @@ var result = StreamTranscription.Start(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1253-L1273' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-61' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1247-L1267' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-61' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - **Access token.** The provider creates a short-lived, STT-scoped access token (`POST /access-token`) before it opens the socket, so the API key is not in the WebSocket URL. `ProviderRequest.Body` is the socket URL without the token. Send audio at about its playback rate.
@@ -3466,7 +3460,7 @@ await foreach (var part in result.FullStream)
 
 Console.WriteLine(await result.Text);
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1278-L1311' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-62' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1272-L1305' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-62' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - **Input audio.** `AudioFormat` maps to `SharedV4AudioFormat`: a media type and a sample rate. Chunks are raw 16-bit little-endian PCM (`audio/pcm`), G.711 μ-law (`audio/pcmu`), or G.711 A-law (`audio/pcma`). `Rate` must be a positive integer. A string given to `AudioChunkStream.Write` is base64 audio. Empty chunks are skipped. Completing the stream flushes the remaining transcript before the result finishes. Idle connections send keepalive messages, and cancellation closes the socket and cancels the audio source (`AudioChunkStream(onCancel)`). Reading pauses while more than 1 MiB is queued on the socket.
@@ -3575,7 +3569,7 @@ var result = await Transcribe.TranscribeAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1316-L1330' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-63' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1310-L1324' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-63' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ### Streaming
@@ -3603,7 +3597,7 @@ var result = StreamTranscription.Start(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1335-L1353' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-64' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1329-L1347' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-64' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - **Session.** The stream sends `session.update` when the socket opens, then `input_audio_buffer.append` for each audio chunk, and `input_audio_buffer.commit` when the audio ends. `TranscriptionStreamStart.Request.Body` holds the `session.update` message. The `language` option is sent as `language`, or as a one-entry `languages` list for models whose language field is `languages`. `keywords` (`gpt-live-transcribe` and `gpt-transcribe`) and `prompt` (those two, `gpt-4o-transcribe`, `gpt-4o-mini-transcribe` and `whisper-1`) are sent as vocabulary hints and context about the audio. `streaming.delay` is sent for models with a delay setting, and `streaming.include` is sent as the session `include`.
@@ -3631,7 +3625,7 @@ var result = StreamTranslate.Start(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1358-L1370' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-65' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1352-L1364' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-65' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - Input audio must be 16 kHz 16-bit PCM (`audio/pcm`). Any other format throws `InvalidArgumentException`.
@@ -3660,7 +3654,7 @@ var result = StreamTranslate.Start(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1375-L1387' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-66' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1369-L1381' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-66' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - **Session.** The stream sends `session.update` with the `TargetLanguage` as the output language when the socket opens, then `session.input_audio_buffer.append` for each audio chunk, and `session.close` when the audio ends. `TranslationStreamStart.Request.Body` holds the `session.update` message. `TargetLanguage` is required.
@@ -3704,7 +3698,7 @@ var transcript = await Transcribe.TranscribeAsync(
 var words = transcript.Words;
 var segments = transcript.Segments;
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1392-L1404' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-67' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1386-L1398' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-67' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Vertex Gemini transcription (`gemini-3.5-transcribe`) returns word timings only. They appear in both `Words` and `Segments`. A request for `"word"` sends `audioTranscriptionConfig.wordTimestamp = true` unless `wordTimestamp` is set. If `wordTimestamp` is `false`, the adapter warns that the option overrides the request. A request for `"segment"` warns that no separate caption segments exist. A non-empty transcript without word timings warns that the response omitted them. Azure Speech fills `Words` from the phrase words.
@@ -3736,7 +3730,7 @@ var result = await Transcribe.TranscribeAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1409-L1417' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-68' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1403-L1411' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-68' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - The URL must be reachable by Groq. Request headers configure the Groq API request and are not sent to the audio host.
@@ -3770,7 +3764,7 @@ var config = new RealtimeModelV4SessionConfig
     ProviderOptions = new SharedProviderOptions { { "google", options.ToJsonObject() } },
 };
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1422-L1435' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-69' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1416-L1429' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-69' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## xAI speech
@@ -3797,7 +3791,7 @@ var result = await GenerateSpeech.GenerateSpeechAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1440-L1455' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-70' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1434-L1449' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-70' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - **Text**: text to synthesize. It can contain xAI speech tags such as `[pause]`, `[laugh]`, or `<whisper>...</whisper>`.
@@ -3839,7 +3833,7 @@ var result = await GenerateImage.GenerateImageAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1460-L1472' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-71' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1454-L1466' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-71' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 To build the model without a provider, pass an `XaiImageModelConfig` (provider id, base URL, a `Headers` function, and an `HttpClient`) to the `XaiImageModel` constructor. Like upstream, the model adds no headers of its own: it sends the config headers and the call headers.
@@ -3942,7 +3936,7 @@ var result = await Transcribe.TranscribeAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1477-L1489' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-72' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1471-L1483' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-72' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The word timings that xAI returns are in `TranscribeResult.Words`, even when you set no timing option, and `Segments` holds the same words. A request for `"word"` needs no xAI control. xAI has no caption segments, so a request for `"segment"` adds an `unsupported` warning on `timestampGranularities`, and a non-empty transcript without word timings adds an `other` warning when you asked for `"word"`. When a word has a `speaker`, the raw words come back in `providerMetadata.xai.words`.
@@ -3989,7 +3983,7 @@ var result = await Transcribe.TranscribeAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1494-L1510' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-73' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1488-L1504' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-73' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - **Options.** `providerOptions.azure` is validated before any request. Unknown keys and invalid values throw `InvalidArgumentException`. Speech options: `timestamps` (`word`, `segment` or `none`; Azure's own default is `none`, the SDK sends `segment` unless the model cannot return timings), `transcribeStyle` (`verbatim` or `clean`), `locales` (exactly one locale), `diarization` (`{ "enabled": bool }`) and `phraseList` (`{ "phrases": [...] }`). MAI option: `language`, a hint for streaming. MAI-Transcribe-1.5 cannot return word or segment timings.

@@ -120,7 +120,7 @@ public sealed class CreateMetaTests
 
         Assert.True(tool.IsProviderDefined);
         Assert.Equal("openai.web_search", tool.ProviderToolId);
-        Assert.Equal("low", tool.Args.GetProperty("searchContextSize").GetString());
+        Assert.Equal("low", tool.ProviderToolArgs.GetProperty("searchContextSize").GetString());
     }
 
     [Fact]

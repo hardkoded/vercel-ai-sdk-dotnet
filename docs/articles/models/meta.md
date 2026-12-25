@@ -165,10 +165,8 @@ var result = await Ai.GenerateTextAsync(
         Prompt = "What happened in San Francisco last week?",
         Tools =
         [
-            ToTool(
-                MetaTools.WebSearch(
-                    new OpenAIWebSearchToolOptions { SearchContextSize = "medium" }
-                )
+            MetaTools.WebSearch(
+                new OpenAIWebSearchToolOptions { SearchContextSize = "medium" }
             ),
         ],
     }
@@ -176,7 +174,7 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L67-L85' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-4' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L67-L83' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-4' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ### Safety identifiers
@@ -234,7 +232,7 @@ var result = await GenerateImage.GenerateImageAsync(
 
 await File.WriteAllBytesAsync("fox.webp", result.Image.Data!);
 ```
-<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L90-L101' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-5' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L88-L99' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-5' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `Size` sets the aspect ratio of the image. Meta produces the image at its own resolution, so the dimensions of the image can differ from the requested size. The size and file type that Meta generated are returned as `size` and `outputFormat` in `providerMetadata.meta.images`. `AspectRatio` and `Seed` are not supported and add an `unsupported` warning.

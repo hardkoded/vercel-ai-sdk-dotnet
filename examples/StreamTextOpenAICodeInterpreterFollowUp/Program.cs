@@ -14,14 +14,6 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OPENAI_API_KEY")))
 }
 
 // stream-text/openai/code-interpreter-follow-up.ts
-var definition = OpenAITools.CodeInterpreter();
-var codeInterpreter = Tool.ProviderDefined(
-    definition.ProviderToolId!,
-    definition.Name,
-    definition.Args
-);
-codeInterpreter.IsProviderExecuted = true;
-
 var result = Ai.StreamTextAsync(
     new StreamTextOptions
     {
@@ -39,7 +31,7 @@ var result = Ai.StreamTextAsync(
         """,
         Tools =
         [
-            codeInterpreter,
+            OpenAITools.CodeInterpreter(),
             // Trigger a second request without passing the number to the model.
             Tool.Function(
                 "checkpoint",
