@@ -34,27 +34,17 @@ public static class AlibabaModelCapabilitiesLookup
         var options = new ModelProviderOptions();
         if (entry.Language is { } language)
         {
-            capabilities = new ModelCapabilities { Language = language.Capabilities.Language };
+            capabilities = new ModelCapabilities { Language = language.Capabilities };
             options = new ModelProviderOptions { Language = language.ProviderOptions };
         }
         else if (entry.Embedding is { } embedding)
         {
-            var c = embedding.Capabilities;
-            capabilities = new ModelCapabilities
-            {
-                Embedding = c is null
-                    ? null
-                    : new EmbeddingCapabilities
-                    {
-                        DefaultDimensions = c.DefaultDimensions,
-                        CustomDimensions = c.CustomDimensions,
-                    },
-            };
+            capabilities = new ModelCapabilities { Embedding = embedding.Capabilities };
             options = new ModelProviderOptions { Embedding = embedding.ProviderOptions };
         }
         else if (entry.Video is { } video)
         {
-            capabilities = new ModelCapabilities { Video = video.Capabilities.Video };
+            capabilities = new ModelCapabilities { Video = video.Capabilities };
             options = new ModelProviderOptions { Video = video.ProviderOptions };
         }
 

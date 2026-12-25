@@ -22,6 +22,7 @@ Public types in the `Vercel.AI.Inworld` namespace.
 | [InworldProvider](/api/Vercel.AI.Inworld/InworldProvider/) | Inworld provider. Maps to createInworld in inworld-provider.ts. The API key is the Base64 credential copied from the Inworld Portal and is sent verbatim as Authorization: Basic. |
 | [InworldProviderCallResult](/api/Vercel.AI.Inworld/InworldProviderCallResult/) | Result of Call(string), upstream { speech: InworldSpeechModel }. |
 | [InworldServiceCollectionExtensions](/api/Vercel.AI.Inworld/InworldServiceCollectionExtensions/) | Registers Inworld. |
+| [InworldSpeechCapabilities](/api/Vercel.AI.Inworld/InworldSpeechCapabilities/) | Speech capabilities of an Inworld model. Maps to the speech section of getInworldSpeechModelEntry. |
 | [InworldSpeechModel](/api/Vercel.AI.Inworld/InworldSpeechModel/) | Inworld speech model. Maps to InworldSpeechModel in inworld-speech-model.ts. Posts to /tts/v1/voice. |
 | [InworldSpeechModelOptions](/api/Vercel.AI.Inworld/InworldSpeechModelOptions/) | Inworld speech options. Assign it to ProviderOptions as it is. Maps to InworldSpeechModelOptions of inworld-speech-model-options.ts. |
 | [InworldSynthesisContext](/api/Vercel.AI.Inworld/InworldSynthesisContext/) | Context from earlier requests in the session. Maps to synthesisContext. |

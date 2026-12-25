@@ -39,6 +39,8 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 Use `BasetenModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Baseten` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
 
+To read the fields that only Baseten declares, cast a section: `BasetenLanguageCapabilities` adds `StructuredOutput.JsonSchema`, and `BasetenDecisionCapabilities` adds the request limits, such as `SupportedQuestionTypes`, `MaxOptions` and `MaxImages`. For example, `(BasetenDecisionCapabilities)model.Endpoints["decision"].Capabilities.Decision!`.
+
 ```csharp
 using Vercel.AI.Baseten;
 

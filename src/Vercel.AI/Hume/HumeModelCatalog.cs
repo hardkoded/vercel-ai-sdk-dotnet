@@ -7,7 +7,7 @@ using Vercel.AI.Provider;
 namespace Vercel.AI.Hume;
 
 /// <summary>Speech capabilities of Hume. Maps to the <c>speech</c> section of <c>getHumeSpeechModelEntry</c>.</summary>
-internal sealed class HumeSpeechCapabilities : SpeechCapabilities
+public sealed class HumeSpeechCapabilities : SpeechCapabilities
 {
     /// <summary>Upstream <c>speed</c>.</summary>
     public ModelCapability Speed { get; init; } = ModelCapability.Unknown;

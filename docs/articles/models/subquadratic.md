@@ -79,6 +79,8 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 Use `SubquadraticModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Subquadratic` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
 
+To read the fields that only SubQ declares, cast a section: `SubquadraticLanguageCapabilities` adds `StructuredOutput.JsonSchema`, and `SubquadraticDecisionCapabilities` adds the request limits, such as `SupportedQuestionTypes` and `MaxQuestions`. For example, `(SubquadraticDecisionCapabilities)model.Endpoints["decision"].Capabilities.Decision!`.
+
 ```csharp
 using Vercel.AI.Subquadratic;
 

@@ -250,7 +250,8 @@ public class OpenAICompatibleOptions
     public string RerankPath { get; set; } = "rerank";
 
     /// <summary>Maximum embedding inputs in one request.</summary>
-    public int MaxEmbeddingsPerCall { get; set; } = 2048;
+    public int MaxEmbeddingsPerCall { get; set; } =
+        OpenAICompatibleRequestDefaults.MaxEmbeddingsPerCall;
 
     /// <summary>Origin for image calls when it differs from <see cref="BaseUrl"/>.</summary>
     public string? ImageBaseUrl { get; set; }

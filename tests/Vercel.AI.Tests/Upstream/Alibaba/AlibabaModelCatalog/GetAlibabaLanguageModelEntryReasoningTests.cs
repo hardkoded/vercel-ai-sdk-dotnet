@@ -21,8 +21,8 @@ public sealed class GetAlibabaLanguageModelEntryReasoningTests
     {
         var entry = Vercel.AI.Alibaba.AlibabaModelCatalog.GetAlibabaLanguageModelEntry("qwen-plus");
 
-        Assert.Null(entry.Capabilities.Language.Reasoning!.Efforts);
-        Assert.Empty(entry.PortableEfforts!);
+        Assert.Null(entry.Capabilities.Reasoning.Efforts);
+        Assert.Empty(entry.Capabilities.Reasoning.PortableEfforts!);
     }
 
     [Fact]
@@ -34,8 +34,8 @@ public sealed class GetAlibabaLanguageModelEntryReasoningTests
     {
         var entry = Vercel.AI.Alibaba.AlibabaModelCatalog.GetAlibabaLanguageModelEntry("glm-5.3");
 
-        Assert.Equal(["low", "high", "max"], entry.Capabilities.Language.Reasoning!.Efforts!);
-        Assert.Equal(["low", "high", "max"], entry.PortableEfforts!);
+        Assert.Equal(["low", "high", "max"], entry.Capabilities.Reasoning.Efforts!);
+        Assert.Equal(["low", "high", "max"], entry.Capabilities.Reasoning.PortableEfforts!);
     }
 
     [Theory]
@@ -49,7 +49,9 @@ public sealed class GetAlibabaLanguageModelEntryReasoningTests
 
         Assert.Equal(
             portableEfforts,
-            entry.PortableEfforts == null ? null : string.Join(",", entry.PortableEfforts)
+            entry.Capabilities.Reasoning.PortableEfforts == null
+                ? null
+                : string.Join(",", entry.Capabilities.Reasoning.PortableEfforts)
         );
     }
 }

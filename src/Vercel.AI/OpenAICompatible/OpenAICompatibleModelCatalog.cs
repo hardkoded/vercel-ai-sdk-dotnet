@@ -66,3 +66,60 @@ internal static class OpenAICompatibleProviderOptions
             ),
         };
 }
+
+/// <summary>The adapter's request defaults. Maps to <c>openaiCompatibleRequestDefaults</c>.</summary>
+internal static class OpenAICompatibleRequestDefaults
+{
+    /// <summary>Upstream <c>embedding.maxEmbeddingsPerCall</c>.</summary>
+    public const int MaxEmbeddingsPerCall = 2048;
+
+    /// <summary>Upstream <c>image.maxImagesPerCall</c>.</summary>
+    public const int MaxImagesPerCall = 10;
+}
+
+/// <summary>
+/// The model catalog of the adapter. This protocol accepts arbitrary model ids, so undeclared backend capabilities
+/// remain unknown. Maps to <c>openai-compatible-model-catalog.ts</c>.
+/// </summary>
+internal static class OpenAICompatibleModelCatalog
+{
+    /// <summary>
+    /// An arbitrary configured model; this adapter does not own a hosted inventory. Maps to
+    /// <c>openaiCompatibleModelCatalog</c>.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, ModelEntry<object>> Entries = new Dictionary<
+        string,
+        ModelEntry<object>
+    >(StringComparer.Ordinal)
+    {
+        ["*"] = GetOpenAICompatibleModelEntry("*"),
+    };
+
+    /// <summary>Returns the entry of any model id. Maps to <c>getOpenAICompatibleModelEntry</c>.</summary>
+    public static ModelEntry<object> GetOpenAICompatibleModelEntry(string modelId) =>
+        new()
+        {
+            Capabilities = new ModelCapabilities
+            {
+                Language = new LanguageCapabilities(),
+                Image = new ImageCapabilities
+                {
+                    SizesDescription = "Depends on the configured backend and model.",
+                    FileInput = ModelCapability.Unknown,
+                    MaskInput = ModelCapability.Unknown,
+                    MaxImagesPerCall = OpenAICompatibleRequestDefaults.MaxImagesPerCall,
+                },
+            },
+            ProviderOptions = new ModelProviderOptions
+            {
+                Language = Unknown(OpenAICompatibleProviderOptions.Language),
+                Embedding = Unknown(OpenAICompatibleProviderOptions.Embedding),
+                Image = Unknown(OpenAICompatibleProviderOptions.Image),
+            },
+        };
+
+    private static Dictionary<string, ModelCapability> Unknown(
+        IReadOnlyDictionary<string, ProviderOptionDefinition> options
+    ) =>
+        options.Keys.ToDictionary(key => key, _ => ModelCapability.Unknown, StringComparer.Ordinal);
+}

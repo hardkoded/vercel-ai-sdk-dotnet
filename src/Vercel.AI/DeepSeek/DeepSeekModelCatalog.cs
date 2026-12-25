@@ -79,8 +79,8 @@ public sealed class DeepSeekSamplingCapabilities : LanguageSamplingCapabilities
 /// <summary>Structured output support of a DeepSeek language model. Upstream <c>LanguageCapabilities.structuredOutput</c>.</summary>
 public sealed class DeepSeekStructuredOutputCapabilities
 {
-    /// <summary>Upstream <c>jsonSchema</c>.</summary>
-    public bool JsonSchema { get; init; }
+    /// <summary>Upstream <c>jsonSchema</c>. Unknown on the <c>responses</c> endpoint.</summary>
+    public ModelCapability JsonSchema { get; init; } = ModelCapability.Unknown;
 }
 
 /// <summary>Endpoint support of a DeepSeek language model. Upstream <c>LanguageCapabilities.endpoints</c>.</summary>
@@ -261,7 +261,7 @@ public static class DeepSeekModelCatalog
                 },
                 StructuredOutput = new DeepSeekStructuredOutputCapabilities
                 {
-                    JsonSchema = endpoint.SupportsStructuredOutputs == true,
+                    JsonSchema = ModelCapability.From(endpoint.SupportsStructuredOutputs == true),
                 },
                 Endpoints = new DeepSeekEndpointCapabilities
                 {
@@ -304,6 +304,7 @@ public static class DeepSeekModelCatalog
                 TopP = thinkingOnly,
                 Logprobs = support,
             },
+            StructuredOutput = new() { JsonSchema = ModelCapability.Unsupported },
         };
 
         return new DeepSeekLanguageModelEntry

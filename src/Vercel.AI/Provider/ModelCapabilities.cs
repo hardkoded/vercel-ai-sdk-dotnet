@@ -206,8 +206,11 @@ public class ImageCapabilities
     public string? Notes { get; init; }
 }
 
-/// <summary>Upstream <c>ModelCapabilities.video</c>.</summary>
-public sealed class VideoCapabilities
+/// <summary>
+/// Upstream <c>ModelCapabilities.video</c>. Not sealed: a provider derives its own type to expose the extra fields its
+/// catalog declares, and its lookup returns that instance, so a caller reads them with a cast.
+/// </summary>
+public class VideoCapabilities
 {
     /// <summary>A human-readable model description. Not in the upstream type; upstream KlingAI and ByteDance entries spread it into <c>capabilities.video</c>.</summary>
     public string? Description { get; init; }

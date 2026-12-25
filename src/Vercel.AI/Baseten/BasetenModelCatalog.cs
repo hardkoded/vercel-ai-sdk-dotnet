@@ -30,10 +30,45 @@ internal sealed class BasetenLanguageModelRow
 }
 
 /// <summary>Language capabilities of a Baseten model. Adds the catalog's <c>structuredOutput</c> cell.</summary>
-internal sealed class BasetenLanguageCapabilities : LanguageCapabilities
+public sealed class BasetenLanguageCapabilities : LanguageCapabilities
 {
-    /// <summary>Upstream <c>structuredOutput.jsonSchema</c>.</summary>
+    /// <summary>Upstream <c>structuredOutput</c>.</summary>
+    public BasetenStructuredOutputCapabilities StructuredOutput { get; init; } = new();
+}
+
+/// <summary>Structured output support of a Baseten language model. Upstream <c>LanguageCapabilities.structuredOutput</c>.</summary>
+public sealed class BasetenStructuredOutputCapabilities
+{
+    /// <summary>Upstream <c>jsonSchema</c>.</summary>
     public ModelCapability JsonSchema { get; init; } = ModelCapability.Unknown;
+}
+
+/// <summary>
+/// Decision capabilities of a Baseten model: the shared ones and the adapter limits. Upstream
+/// <c>basetenDecisionModelLimits</c> spread into <c>capabilities.decision</c>.
+/// </summary>
+public sealed class BasetenDecisionCapabilities : DecisionCapabilities
+{
+    /// <summary>Upstream <c>supportedQuestionTypes</c>.</summary>
+    public IReadOnlyList<string> SupportedQuestionTypes { get; init; } = [];
+
+    /// <summary>Upstream <c>minChoiceOptions</c>.</summary>
+    public int MinChoiceOptions { get; init; }
+
+    /// <summary>Upstream <c>maxChoiceOptions</c>.</summary>
+    public int MaxChoiceOptions { get; init; }
+
+    /// <summary>Upstream <c>minScoreLevels</c>.</summary>
+    public int MinScoreLevels { get; init; }
+
+    /// <summary>Upstream <c>maxScoreLevels</c>.</summary>
+    public int MaxScoreLevels { get; init; }
+
+    /// <summary>Upstream <c>maxOptions</c>. Each boolean question counts as two options.</summary>
+    public int MaxOptions { get; init; }
+
+    /// <summary>Upstream <c>maxImages</c>.</summary>
+    public int MaxImages { get; init; }
 }
 
 /// <summary>Maps to <c>requestConfig</c> of a Baseten model entry.</summary>
@@ -210,8 +245,15 @@ internal static class BasetenModelCatalog
         {
             Capabilities = new ModelCapabilities
             {
-                Decision = new DecisionCapabilities
+                Decision = new BasetenDecisionCapabilities
                 {
+                    SupportedQuestionTypes = DecisionSupportedQuestionTypes,
+                    MinChoiceOptions = DecisionMinChoiceOptions,
+                    MaxChoiceOptions = DecisionMaxChoiceOptions,
+                    MinScoreLevels = DecisionMinScoreLevels,
+                    MaxScoreLevels = DecisionMaxScoreLevels,
+                    MaxOptions = DecisionMaxOptions,
+                    MaxImages = DecisionMaxImages,
                     QuestionTypes = new DecisionQuestionTypeCapabilities
                     {
                         Boolean = ModelCapability.Supported,
@@ -263,7 +305,7 @@ internal static class BasetenModelCatalog
                         TopP = ModelCapability.Unknown,
                         Logprobs = ModelCapability.Unknown,
                     },
-                    JsonSchema = ModelCapability.Supported,
+                    StructuredOutput = new() { JsonSchema = ModelCapability.Supported },
                 },
             },
             ProviderOptions = new ModelProviderOptions

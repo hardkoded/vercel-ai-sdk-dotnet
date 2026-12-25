@@ -53,7 +53,7 @@ public sealed class ParsedTencentVideoModelId
 }
 
 /// <summary>Language capabilities of Tencent. Maps to the <c>language</c> section of <c>getTencentLanguageModelEntry</c>.</summary>
-internal sealed class TencentLanguageCapabilities : LanguageCapabilities
+public sealed class TencentLanguageCapabilities : LanguageCapabilities
 {
     /// <summary>Upstream <c>chatCompletions</c>.</summary>
     public ModelCapability ChatCompletions { get; init; } = ModelCapability.Unknown;

@@ -11,7 +11,11 @@ internal static class OpenResponses
 {
     /// <summary>Upstream <c>openResponsesDocs</c>.</summary>
     public static ProviderDocs OpenResponsesDocs { get; } =
-        new("docs/articles/models/open-responses.md", [], [])
+        new(
+            "docs/articles/models/open-responses.md",
+            CatalogModel.From(OpenResponsesModelCatalog.Entries),
+            []
+        )
         {
             ProviderOptions = [new("language", OpenResponsesProviderOptions.Language)],
             ProviderOptionTables = [new("open-responses-provider-options")],

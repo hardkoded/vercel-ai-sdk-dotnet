@@ -29,6 +29,31 @@ public static class HeyGenProviderOptions
         };
 }
 
+/// <summary>
+/// Decision capabilities of a HeyGen model: the shared ones and the adapter limits. Upstream
+/// <c>heyGenDecisionModelLimits</c> spread into <c>capabilities.decision</c>.
+/// </summary>
+public sealed class HeyGenDecisionCapabilities : DecisionCapabilities
+{
+    /// <summary>Upstream <c>supportedQuestionTypes</c>.</summary>
+    public IReadOnlyList<string> SupportedQuestionTypes { get; init; } = [];
+
+    /// <summary>Upstream <c>maxQuestions</c>.</summary>
+    public int MaxQuestions { get; init; }
+
+    /// <summary>Upstream <c>maxChoiceOptions</c>.</summary>
+    public int MaxChoiceOptions { get; init; }
+
+    /// <summary>Upstream <c>maxScoreLevels</c>.</summary>
+    public int MaxScoreLevels { get; init; }
+
+    /// <summary>Upstream <c>maxImages</c>.</summary>
+    public int MaxImages { get; init; }
+
+    /// <summary>Upstream <c>maxVideos</c>.</summary>
+    public int MaxVideos { get; init; }
+}
+
 /// <summary>Known HeyGen model ids, the adapter limits and the capability catalog. Upstream <c>heygen-model-catalog.ts</c>.</summary>
 public static class HeyGenModelCatalog
 {
@@ -118,8 +143,14 @@ public static class HeyGenModelCatalog
         {
             Capabilities = new ModelCapabilities
             {
-                Decision = new DecisionCapabilities
+                Decision = new HeyGenDecisionCapabilities
                 {
+                    SupportedQuestionTypes = DecisionSupportedQuestionTypes,
+                    MaxQuestions = DecisionMaxQuestions,
+                    MaxChoiceOptions = DecisionMaxChoiceOptions,
+                    MaxScoreLevels = DecisionMaxScoreLevels,
+                    MaxImages = DecisionMaxImages,
+                    MaxVideos = DecisionMaxVideos,
                     QuestionTypes = new DecisionQuestionTypeCapabilities
                     {
                         Boolean = ModelCapability.Supported,

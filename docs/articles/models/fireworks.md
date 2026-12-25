@@ -39,6 +39,8 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 Use `FireworksModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Fireworks` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
 
+For the maximum input tokens (`MaxTokens`), cast the embedding section: `(FireworksEmbeddingCapabilities)model.Endpoints["embedding"].Capabilities.Embedding!`.
+
 ```csharp
 using Vercel.AI.Fireworks;
 

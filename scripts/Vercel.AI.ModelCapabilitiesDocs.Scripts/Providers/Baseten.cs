@@ -30,7 +30,7 @@ internal static class Baseten
                             x.Tools.Streaming
                         ),
                         CapabilityColumn.Of<BasetenLanguageCapabilities>("JSON Schema", x =>
-                            x.JsonSchema
+                            x.StructuredOutput.JsonSchema
                         ),
                     ]
                 ),

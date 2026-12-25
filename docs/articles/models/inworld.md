@@ -176,6 +176,8 @@ A failed speech or transcription request throws an `ApiException`. Its message i
 
 Use `InworldModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Inworld` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
 
+For `DeliveryMode`, `Temperature`, `Steering`, `Reasoning` and `CustomPronunciation`, cast the speech section: `(InworldSpeechCapabilities)model.Endpoints["speech"].Capabilities.Speech!`.
+
 ```csharp
 using Vercel.AI.Inworld;
 

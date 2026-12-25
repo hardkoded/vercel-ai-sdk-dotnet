@@ -24,3 +24,37 @@ internal static class OpenResponsesProviderOptions
             ),
         };
 }
+
+/// <summary>
+/// The model catalog of the adapter. This protocol accepts arbitrary model ids, so undeclared backend capabilities
+/// remain unknown. Maps to <c>open-responses-model-catalog.ts</c>.
+/// </summary>
+internal static class OpenResponsesModelCatalog
+{
+    /// <summary>
+    /// An arbitrary configured model; this adapter does not own a hosted inventory. Maps to
+    /// <c>openResponsesModelCatalog</c>.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, ModelEntry<object>> Entries = new Dictionary<
+        string,
+        ModelEntry<object>
+    >(StringComparer.Ordinal)
+    {
+        ["*"] = GetOpenResponsesModelEntry("*"),
+    };
+
+    /// <summary>Returns the entry of any model id. Maps to <c>getOpenResponsesModelEntry</c>.</summary>
+    public static ModelEntry<object> GetOpenResponsesModelEntry(string modelId) =>
+        new()
+        {
+            Capabilities = new ModelCapabilities { Language = new LanguageCapabilities() },
+            ProviderOptions = new ModelProviderOptions
+            {
+                Language = OpenResponsesProviderOptions.Language.Keys.ToDictionary(
+                    key => key,
+                    _ => ModelCapability.Unknown,
+                    StringComparer.Ordinal
+                ),
+            },
+        };
+}
