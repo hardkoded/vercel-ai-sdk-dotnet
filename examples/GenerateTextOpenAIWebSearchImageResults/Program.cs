@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Provider;
@@ -53,10 +54,8 @@ static void PrintImageResults(OpenAIWebSearchOutput? output)
     {
         if (item.Type == "imageResult")
         {
-            Console.WriteLine(
-                $"Image result: {item.ImageUrl} ({item.ImageWidth}x{item.ImageHeight}) "
-                    + $"from {item.SourceWebsiteUrl}, thumbnail {item.ThumbnailUrl}, caption {item.Caption}"
-            );
+            // Serialized, so line breaks and control characters from the web stay escaped on the console.
+            Console.WriteLine("Image result: " + JsonSerializer.Serialize(item));
         }
     }
 }
