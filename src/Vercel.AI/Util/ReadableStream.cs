@@ -466,6 +466,10 @@ public class ReadableStream<T>
                     {
                         cancellation.Cancel();
                     }
+                    catch (AggregateException)
+                    {
+                        // a callback on the token failed: the enumerator is still disposed
+                    }
                     finally
                     {
                         bool release;
@@ -859,10 +863,10 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
 
     // For a wrapper of this stream that is cancelled. An iterator that never started holds no reader, and disposing it
     // does not reach this stream, so the stream is cancelled directly.
-    internal void CancelFromWrapper(object? reason)
+    internal Task CancelFromWrapper(object? reason)
     {
         CancelReason = reason;
-        _ = Stream.CancelUnlessLockedAsync(reason);
+        return Stream.CancelUnlessLockedAsync(reason);
     }
 
     /// <summary>Starts an iterator that cancels the stream when exited early.</summary>

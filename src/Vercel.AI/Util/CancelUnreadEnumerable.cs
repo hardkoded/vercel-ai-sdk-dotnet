@@ -60,7 +60,7 @@ internal static class CancelUnreadEnumerable
     {
         if (source is AsyncIterableStream<T> stream)
         {
-            stream.CancelFromWrapper(null);
+            await stream.CancelFromWrapper(null).ConfigureAwait(false);
             return;
         }
 
