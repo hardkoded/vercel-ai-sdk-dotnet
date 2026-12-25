@@ -79,13 +79,11 @@ public static class UIMessageStreamExtensions
             throw new ArgumentNullException(nameof(result));
         }
 
-        return result.StopsWhenCancelledUnread(
-            UIMessageStreamConverter.ToUIMessageStreamWithDefaultTools(
-                result.Stream(cancellationToken),
-                options,
-                result.Tools,
-                cancellationToken
-            )
+        return UIMessageStreamConverter.ToUIMessageStreamWithDefaultTools(
+            result.Stream(cancellationToken),
+            options,
+            result.Tools,
+            cancellationToken
         );
     }
 

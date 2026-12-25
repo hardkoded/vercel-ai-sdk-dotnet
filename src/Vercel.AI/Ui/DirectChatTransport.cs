@@ -9,6 +9,7 @@ using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Ui;
 
@@ -222,14 +223,25 @@ internal static class DirectChatTransportCore
         };
 #pragma warning restore CS0618
 
-        return ReleaseLinkAsync(
-            UIMessageStreamConverter.ToUIMessageStream(
-                result.Stream(cancellationToken),
-                chunkOptions,
-                cancellationToken
-            ),
-            link,
+        var chunks = UIMessageStreamConverter.ToUIMessageStream(
+            result.Stream(cancellationToken),
+            chunkOptions,
             cancellationToken
+        );
+        return new CancelUnreadEnumerable<JsonObject>(
+            ReleaseLinkAsync(chunks, link, cancellationToken),
+            async () =>
+            {
+                try
+                {
+                    // disposed directly, so an error of OnEnd reaches the caller
+                    await chunks.GetAsyncEnumerator().DisposeAsync().ConfigureAwait(false);
+                }
+                finally
+                {
+                    link.Dispose();
+                }
+            }
         );
     }
 

@@ -126,10 +126,28 @@ public static partial class UIMessageStreamConverter
     }
 
     // The tools of the call are the default of options.Tools, as the result passes them to toUIMessageStream upstream.
-    internal static async IAsyncEnumerable<JsonObject> ToUIMessageStreamWithDefaultTools(
+    internal static IAsyncEnumerable<JsonObject> ToUIMessageStreamWithDefaultTools(
         IAsyncEnumerable<TextStreamPart> stream,
         UIMessageStreamOptions? options,
         IReadOnlyList<Tool>? defaultTools,
+        CancellationToken cancellationToken = default
+    )
+    {
+        IAsyncEnumerable<JsonObject> Run(bool cancelledUnread) =>
+            RunToUIMessageStream(stream, options, defaultTools, cancelledUnread, cancellationToken);
+
+        return new CancelUnreadEnumerable<JsonObject>(Run(cancelledUnread: false), async () =>
+        {
+            await using var enumerator = Run(cancelledUnread: true).GetAsyncEnumerator();
+            await enumerator.MoveNextAsync().ConfigureAwait(false);
+        });
+    }
+
+    private static async IAsyncEnumerable<JsonObject> RunToUIMessageStream(
+        IAsyncEnumerable<TextStreamPart> stream,
+        UIMessageStreamOptions? options,
+        IReadOnlyList<Tool>? defaultTools,
+        bool cancelledUnread,
         [EnumeratorCancellation] CancellationToken cancellationToken = default
     )
     {
@@ -166,54 +184,72 @@ public static partial class UIMessageStreamConverter
             outcome = new UIMessageStreamOutcome(UIMessageStreamOutcomeStatus.Failed, error);
         }
 
-        // when there are no original messages (no persistence), the client generates the message id
-        var responseMessageId =
-            options.GenerateMessageId != null
-                ? GetResponseUIMessageId(options.OriginalMessages, options.GenerateMessageId)
-                : null;
-
-        var chunkOptions = new ToUIMessageChunkOptions
+        // A stream that ends without a read of the parts cancels them, so a single-consumer result does not wait for one.
+        var sourceRead = false;
+        try
         {
-            Tools = options.Tools ?? defaultTools,
-            SendReasoning = options.SendReasoning,
-            SendSources = options.SendSources,
-            SendStart = options.SendStart,
-            SendFinish = options.SendFinish,
-            OnError = options.OnError,
-            RedactToolErrors = options.RedactToolErrors,
-            ResponseMessageId = responseMessageId,
-        };
+            // when there are no original messages (no persistence), the client generates the message id
+            var responseMessageId =
+                options.GenerateMessageId != null
+                    ? GetResponseUIMessageId(options.OriginalMessages, options.GenerateMessageId)
+                    : null;
 
-        var chunks = TrackOutcome(
-            ConvertToUIMessageChunks(
-                stream,
-                chunkOptions,
-                options.MessageMetadata,
-                SetSourceOutcome,
-                cancellationToken
-            ),
-            FailOutcome
-        );
+            var chunkOptions = new ToUIMessageChunkOptions
+            {
+                Tools = options.Tools ?? defaultTools,
+                SendReasoning = options.SendReasoning,
+                SendSources = options.SendSources,
+                SendStart = options.SendStart,
+                SendFinish = options.SendFinish,
+                OnError = options.OnError,
+                RedactToolErrors = options.RedactToolErrors,
+                ResponseMessageId = responseMessageId,
+            };
 
-        await foreach (
-            var chunk in HandleUIMessageStreamFinish(
-                    chunks,
-                    responseMessageId ?? options.GenerateMessageId?.Invoke(),
-                    options.OriginalMessages,
-                    options.OnStepEnd,
-                    options.OnEnd,
-                    error => (options.OnError ?? (_ => "An error occurred."))(error),
-                    () => outcome,
-#pragma warning disable CS0618 // the deprecated aliases are resolved by HandleUIMessageStreamFinish
-                    options.OnStepFinish,
-                    options.OnFinish,
-#pragma warning restore CS0618
+            var chunks = TrackOutcome(
+                ConvertToUIMessageChunks(
+                    stream,
+                    chunkOptions,
+                    options.MessageMetadata,
+                    SetSourceOutcome,
+                    () => sourceRead = true,
                     cancellationToken
-                )
-                .ConfigureAwait(false)
-        )
+                ),
+                FailOutcome
+            );
+
+            var finished = HandleUIMessageStreamFinish(
+                chunks,
+                responseMessageId ?? options.GenerateMessageId?.Invoke(),
+                options.OriginalMessages,
+                options.OnStepEnd,
+                options.OnEnd,
+                error => (options.OnError ?? (_ => "An error occurred."))(error),
+                () => outcome,
+#pragma warning disable CS0618 // the deprecated aliases are resolved by HandleUIMessageStreamFinish
+                options.OnStepFinish,
+                options.OnFinish,
+#pragma warning restore CS0618
+                cancellationToken
+            );
+
+            if (cancelledUnread)
+            {
+                await using var unread = finished.GetAsyncEnumerator();
+                yield break;
+            }
+
+            await foreach (var chunk in finished.ConfigureAwait(false))
+            {
+                yield return chunk;
+            }
+        }
+        finally
         {
-            yield return chunk;
+            if (!sourceRead)
+            {
+                await CancelUnreadEnumerable.CancelSourceAsync(stream).ConfigureAwait(false);
+            }
         }
     }
 
@@ -248,6 +284,7 @@ public static partial class UIMessageStreamConverter
         ToUIMessageChunkOptions chunkOptions,
         Func<TextStreamPart, JsonElement?>? messageMetadataSelector,
         Action<UIMessageStreamOutcome> setSourceOutcome,
+        Action onSourceRead,
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
@@ -265,6 +302,7 @@ public static partial class UIMessageStreamConverter
         string? mismatchedToolCallIdInEarlierStep = null;
         var hasWarnedAboutToolErrorMismatch = false;
 
+        onSourceRead();
         await foreach (var part in stream.WithCancellation(cancellationToken).ConfigureAwait(false))
         {
             // the source declares the outcome of the stream

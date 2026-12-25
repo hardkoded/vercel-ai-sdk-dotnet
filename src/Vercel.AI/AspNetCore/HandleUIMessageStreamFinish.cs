@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using Vercel.AI.Ui;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.AspNetCore;
 
@@ -14,7 +15,7 @@ public static partial class UIMessageStreamConverter
     /// Injects the response message id into the <c>start</c> chunk, tracks the message state, and calls the step and stream end callbacks.
     /// Maps to <c>handleUIMessageStreamFinish</c>.
     /// </summary>
-    internal static async IAsyncEnumerable<JsonObject> HandleUIMessageStreamFinish(
+    internal static IAsyncEnumerable<JsonObject> HandleUIMessageStreamFinish(
         IAsyncEnumerable<JsonObject> stream,
         string? messageId,
         IReadOnlyList<UIMessage>? originalMessages,
@@ -24,14 +25,43 @@ public static partial class UIMessageStreamConverter
         Func<UIMessageStreamOutcome>? getOutcome,
         Func<UIMessageStreamOnStepEndEvent, Task>? onStepFinish = null,
         Func<UIMessageStreamOnEndEvent, Task>? onFinish = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        IAsyncEnumerable<JsonObject> Run(bool cancelledUnread) =>
+            RunUIMessageStreamFinish(
+                stream,
+                messageId,
+                originalMessages,
+                onStepEnd ?? onStepFinish,
+                onEnd ?? onFinish,
+                onError,
+                getOutcome,
+                cancelledUnread,
+                cancellationToken
+            );
+
+        // upstream's TransformStream calls onEnd from its cancel, also when nothing was read
+        return new CancelUnreadEnumerable<JsonObject>(Run(cancelledUnread: false), async () =>
+        {
+            await using var enumerator = Run(cancelledUnread: true).GetAsyncEnumerator();
+            await enumerator.MoveNextAsync().ConfigureAwait(false);
+        });
+    }
+
+    private static async IAsyncEnumerable<JsonObject> RunUIMessageStreamFinish(
+        IAsyncEnumerable<JsonObject> stream,
+        string? messageId,
+        IReadOnlyList<UIMessage>? originalMessages,
+        Func<UIMessageStreamOnStepEndEvent, Task>? onStepEnd,
+        Func<UIMessageStreamOnEndEvent, Task>? onEnd,
+        Action<Exception> onError,
+        Func<UIMessageStreamOutcome>? getOutcome,
+        bool cancelledUnread,
         [EnumeratorCancellation] CancellationToken cancellationToken = default
     )
     {
         originalMessages ??= [];
-
-        // onStepFinish and onFinish are the deprecated aliases of onStepEnd and onEnd
-        onStepEnd ??= onStepFinish;
-        onEnd ??= onFinish;
 
         // last message is only relevant for assistant messages
         UIMessage? lastMessage =
@@ -86,9 +116,31 @@ public static partial class UIMessageStreamConverter
 
         var idInjectedStream = InjectId(cancellationToken);
 
+        // the consumer cancelled before the first read: onEnd runs, then the source is cancelled
+        async Task CancelAsync(Func<bool, Task>? callOnEnd)
+        {
+            try
+            {
+                if (callOnEnd != null)
+                {
+                    await callOnEnd(true).ConfigureAwait(false);
+                }
+            }
+            finally
+            {
+                await CancelUnreadEnumerable.CancelSourceAsync(stream).ConfigureAwait(false);
+            }
+        }
+
         // Only process the stream if we need to track state for callbacks
         if (onEnd == null && onStepEnd == null)
         {
+            if (cancelledUnread)
+            {
+                await CancelAsync(null).ConfigureAwait(false);
+                yield break;
+            }
+
             await foreach (var chunk in idInjectedStream.ConfigureAwait(false))
             {
                 yield return chunk;
@@ -184,6 +236,12 @@ public static partial class UIMessageStreamConverter
             {
                 onError(error);
             }
+        }
+
+        if (cancelledUnread)
+        {
+            await CancelAsync(CallOnEnd).ConfigureAwait(false);
+            yield break;
         }
 
         var completed = false;
