@@ -44,6 +44,12 @@ public sealed class GoogleVertexAnthropicOptions
     public GoogleAuthOptions? GoogleAuthOptions { get; set; }
 
     /// <summary>
+    /// The service account that <see cref="GoogleVertexEdge"/> signs in with when <see cref="GenerateAuthToken"/> is not set.
+    /// When null, it is read from the environment. Maps to <c>googleCredentials</c>.
+    /// </summary>
+    public GoogleCredentials? GoogleCredentials { get; set; }
+
+    /// <summary>
     /// Enables native structured output in <c>structuredOutputMode: "auto"</c> for Claude 4.5 and newer. Defaults to false.
     /// Requires the Google Cloud organization policy to allow the <c>structured_outputs</c> feature for each model used.
     /// This does not enable strict tool input schemas.
@@ -59,6 +65,7 @@ public sealed class GoogleVertexAnthropicOptions
             BaseUrl = BaseUrl,
             GenerateAuthToken = GenerateAuthToken,
             GoogleAuthOptions = GoogleAuthOptions,
+            GoogleCredentials = GoogleCredentials,
             SupportsNativeStructuredOutput = SupportsNativeStructuredOutput,
         };
         foreach (var pair in Headers)
@@ -95,6 +102,12 @@ public sealed class GoogleVertexPartnerOptions
     public GoogleAuthOptions? GoogleAuthOptions { get; set; }
 
     /// <summary>
+    /// The service account that <see cref="GoogleVertexEdge"/> signs in with when <see cref="GenerateAuthToken"/> is not set.
+    /// When null, it is read from the environment. Maps to <c>googleCredentials</c>.
+    /// </summary>
+    public GoogleCredentials? GoogleCredentials { get; set; }
+
+    /// <summary>
     /// Client for image downloads and redirect hops off the provider origin. It carries no credentials and must not follow redirects,
     /// because each hop is validated before it is requested. Null uses a shared client that does not follow them.
     /// Upstream sends these downloads through the configured <c>fetch</c>.
@@ -110,6 +123,7 @@ public sealed class GoogleVertexPartnerOptions
             BaseUrl = BaseUrl,
             GenerateAuthToken = GenerateAuthToken,
             GoogleAuthOptions = GoogleAuthOptions,
+            GoogleCredentials = GoogleCredentials,
             DownloadHttpClient = DownloadHttpClient,
         };
         foreach (var pair in Headers)
