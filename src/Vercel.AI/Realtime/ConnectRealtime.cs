@@ -538,13 +538,6 @@ public static class ConnectRealtime
                     TaskCreationOptions.RunContinuationsAsynchronously
                 );
                 promise = _closePromise = _finishClose.Task;
-                // Include queued sends and serialization in the shutdown deadline.
-                _closeTimer = new Timer(
-                    _ => FailClose(new TimeoutException("Realtime connection close timed out")),
-                    null,
-                    timeoutMs,
-                    Timeout.Infinite
-                );
                 requestClose = !_closing;
                 _closing = true;
             }
@@ -568,6 +561,21 @@ public static class ConnectRealtime
                 else
                 {
                     CloseSocket(1000);
+                }
+            }
+
+            // Armed after the close is initiated: the timer runs on another thread, while upstream's cannot fire before
+            // close() returns. Queued sends and serialization are still inside the shutdown deadline.
+            lock (_gate)
+            {
+                if (!_closed)
+                {
+                    _closeTimer = new Timer(
+                        _ => FailClose(new TimeoutException("Realtime connection close timed out")),
+                        null,
+                        timeoutMs,
+                        Timeout.Infinite
+                    );
                 }
             }
 
