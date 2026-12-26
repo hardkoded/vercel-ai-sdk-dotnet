@@ -4,6 +4,7 @@
 
 using System.Text.Json.Nodes;
 using Vercel.AI.AmazonBedrock;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using static Vercel.AI.Tests.Upstream.AmazonBedrock.BedrockStreamSupport;
 
@@ -187,7 +188,7 @@ public sealed class ToolMessagesTests
     )]
     public void Should_throw_error_for_unsupported_image_format_in_tool_result_content()
     {
-        var error = Assert.Throws<AiSdkException>(() =>
+        var error = Assert.Throws<UnsupportedFunctionalityException>(() =>
             Convert(
                 new UserContentPart[]
                 {
@@ -209,7 +210,7 @@ public sealed class ToolMessagesTests
     )]
     public void Should_throw_error_for_unsupported_mime_type_in_tool_result_file_content()
     {
-        var error = Assert.Throws<AiSdkException>(() =>
+        var error = Assert.Throws<UnsupportedFunctionalityException>(() =>
             Convert(
                 new UserContentPart[]
                 {

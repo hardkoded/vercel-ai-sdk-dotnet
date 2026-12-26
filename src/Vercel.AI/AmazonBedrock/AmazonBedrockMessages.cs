@@ -5,6 +5,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -380,6 +381,11 @@ public static class AmazonBedrockMessages
             : file.ProviderReference != null ? "reference"
             : "url";
         var functionality = "tool result file data of type \"" + dataType + "\"";
+        if (dataType != "data" && !(dataType == "url" && IsS3Url(file.Url)))
+        {
+            throw Unsupported(functionality);
+        }
+
         var mediaType = ResolveFullMediaType(file);
         switch (TopLevel(mediaType))
         {
@@ -402,29 +408,17 @@ public static class AmazonBedrockMessages
                     },
                 };
             default:
-                if (file.Data == null && file.Base64 == null)
+                if (dataType != "data")
                 {
-                    throw new AiSdkException(functionality + " is not supported.");
+                    throw Unsupported(functionality);
                 }
 
-                var format = DocumentFormat(mediaType);
-                var enableCitations = CitationsEnabled(file.ProviderOptions);
-                var document = new JsonObject
-                {
-                    ["format"] = format,
-                    ["name"] = documentNames.Next(file.FileName),
-                    ["source"] = DocumentSource(
-                        file.Base64 ?? System.Convert.ToBase64String(file.Data!),
-                        format,
-                        enableCitations
-                    ),
-                };
-                if (enableCitations)
-                {
-                    document["citations"] = new JsonObject { ["enabled"] = true };
-                }
-
-                return new JsonObject { ["document"] = document };
+                return DocumentBlock(
+                    file,
+                    file.Base64 ?? System.Convert.ToBase64String(file.Data!),
+                    DocumentFormat(mediaType),
+                    documentNames
+                );
         }
     }
 
@@ -642,59 +636,80 @@ public static class AmazonBedrockMessages
         return null;
     }
 
+    /// <summary>Converts a user file part, as the <c>file</c> case of upstream <c>convertToAmazonBedrockChatMessages</c> does.</summary>
     private static JsonObject FileBlock(FileContentPart file, DocumentNames documentNames)
     {
-        JsonObject source;
+        if (file.ProviderReference != null)
+        {
+            throw Unsupported("file parts with provider references");
+        }
+
         if (file.Text != null)
         {
-            // Maps to the upstream 'text' file data case: the UTF-8 bytes of the text are the file data.
-            source = BytesSource(
-                System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(file.Text))
+            // Inline text is always a document. A media type that is not full counts as text/plain.
+            var textMediaType = MediaTypes.IsFullMediaType(file.MediaType ?? string.Empty)
+                ? file.MediaType!
+                : "text/plain";
+            return DocumentBlock(
+                file,
+                System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(file.Text)),
+                DocumentFormat(textMediaType),
+                documentNames
             );
         }
-        else
-        {
-            source = MediaSource(file, "File URL data");
-        }
 
+        // Rejects a URL that is not s3: before the media type is resolved.
+        var source = MediaSource(file, "File URL data");
         var mediaType = ResolveFullMediaType(file);
-        var topLevel = TopLevel(mediaType);
-        if (string.Equals(topLevel, "image", StringComparison.OrdinalIgnoreCase))
+        switch (TopLevel(mediaType))
         {
-            return new JsonObject
-            {
-                ["image"] = new JsonObject
+            case "image":
+                return new JsonObject
                 {
-                    ["format"] = ImageFormat(mediaType),
-                    ["source"] = source,
-                },
-            };
-        }
-
-        if (string.Equals(topLevel, "video", StringComparison.OrdinalIgnoreCase))
-        {
-            return new JsonObject
-            {
-                ["video"] = new JsonObject
+                    ["image"] = new JsonObject
+                    {
+                        ["format"] = ImageFormat(mediaType),
+                        ["source"] = source,
+                    },
+                };
+            case "video":
+                return new JsonObject
                 {
-                    ["format"] = VideoFormat(mediaType),
-                    ["source"] = source,
-                },
-            };
-        }
+                    ["video"] = new JsonObject
+                    {
+                        ["format"] = VideoFormat(mediaType),
+                        ["source"] = source,
+                    },
+                };
+            default:
+                // A document cannot come from a URL.
+                if (source["bytes"] is not { } bytes)
+                {
+                    throw Unsupported("File URL data");
+                }
 
-        var documentFormat = DocumentFormat(mediaType);
+                return DocumentBlock(
+                    file,
+                    bytes.GetValue<string>(),
+                    DocumentFormat(mediaType),
+                    documentNames
+                );
+        }
+    }
+
+    private static JsonObject DocumentBlock(
+        FileContentPart file,
+        string base64,
+        string format,
+        DocumentNames documentNames
+    )
+    {
         var enableCitations = CitationsEnabled(file.ProviderOptions);
-        if (source["bytes"] is { } bytes)
-        {
-            source = DocumentSource(bytes.GetValue<string>(), documentFormat, enableCitations);
-        }
-
         var document = new JsonObject
         {
-            ["format"] = documentFormat,
+            ["format"] = format,
             ["name"] = documentNames.Next(file.FileName),
-            ["source"] = source,
+            ["source"] = DocumentSource(base64, format, enableCitations),
         };
         if (enableCitations)
         {
@@ -703,6 +718,9 @@ public static class AmazonBedrockMessages
 
         return new JsonObject { ["document"] = document };
     }
+
+    private static UnsupportedFunctionalityException Unsupported(string functionality) =>
+        new(functionality, "'" + functionality + "' functionality not supported.");
 
     /// <summary>
     /// Maps to <c>resolveFullMediaType</c>: a top-level-only media type such as <c>image</c> takes its subtype from
@@ -765,18 +783,16 @@ public static class AmazonBedrockMessages
             return BytesSource(file.Base64);
         }
 
-        if (
-            !string.IsNullOrEmpty(file.Url)
-            && file.Url!.StartsWith("s3://", StringComparison.OrdinalIgnoreCase)
-        )
+        if (IsS3Url(file.Url))
         {
             return new JsonObject { ["s3Location"] = new JsonObject { ["uri"] = file.Url } };
         }
 
-        throw new AiSdkException(
-            functionality + " is not supported. Bedrock file parts accept bytes or an s3:// URL."
-        );
+        throw Unsupported(functionality);
     }
+
+    private static bool IsS3Url(string? url) =>
+        url?.StartsWith("s3:", StringComparison.OrdinalIgnoreCase) == true;
 
     private static string ImageFormat(string mediaType)
     {
@@ -791,7 +807,8 @@ public static class AmazonBedrockMessages
             case "image/webp":
                 return "webp";
             default:
-                throw new AiSdkException(
+                throw new UnsupportedFunctionalityException(
+                    "image mime type: " + mediaType,
                     "Unsupported image mime type: "
                         + mediaType
                         + ", expected one of: image/jpeg, image/png, image/gif, image/webp"
@@ -823,7 +840,8 @@ public static class AmazonBedrockMessages
             case "video/3gpp":
                 return "three_gp";
             default:
-                throw new AiSdkException(
+                throw new UnsupportedFunctionalityException(
+                    "video mime type: " + mediaType,
                     "Unsupported video mime type: "
                         + mediaType
                         + ", expected one of: video/x-matroska, video/quicktime, video/mp4, video/webm, video/x-flv, video/mpeg, video/mpg, video/wmv, video/x-ms-wmv, video/3gpp"
@@ -854,7 +872,8 @@ public static class AmazonBedrockMessages
             case "text/markdown":
                 return "md";
             default:
-                throw new AiSdkException(
+                throw new UnsupportedFunctionalityException(
+                    "file mime type: " + mediaType,
                     "Unsupported file mime type: "
                         + mediaType
                         + ", expected one of: application/pdf, text/csv, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/html, text/plain, text/markdown"
