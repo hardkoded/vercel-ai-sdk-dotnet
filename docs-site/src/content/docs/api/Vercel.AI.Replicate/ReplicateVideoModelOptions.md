@@ -26,7 +26,7 @@ Assign it to `ProviderOptions` as it is. A null property is the same as an omitt
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L17)
 
 ## Properties
 
@@ -45,7 +45,7 @@ Options this class does not model, in order. They are sent to the API as they ar
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L125)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L126)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_CondAug_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_CondAug"></a>
@@ -62,7 +62,7 @@ Stable Video Diffusion. Sent as `cond_aug`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L108)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_DecodingT_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_DecodingT"></a>
@@ -79,7 +79,7 @@ Stable Video Diffusion. Sent as `decoding_t`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L111)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_Entries_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_Entries"></a>
@@ -96,7 +96,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L20)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_FramesPerSecond_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_FramesPerSecond"></a>
@@ -113,7 +113,7 @@ Stable Video Diffusion. Sent as `frames_per_second`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L120)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_GuidanceScale_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_GuidanceScale"></a>
@@ -130,7 +130,7 @@ Sent as `guidance_scale`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L99)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_MaxWaitTimeInSeconds_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_MaxWaitTimeInSeconds"></a>
@@ -147,7 +147,7 @@ Maximum wait in seconds. Must be positive.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L96)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_MotionBucketId_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_MotionBucketId"></a>
@@ -164,7 +164,7 @@ Stable Video Diffusion. Sent as `motion_bucket_id`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L105)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_NumInferenceSteps_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_NumInferenceSteps"></a>
@@ -181,7 +181,7 @@ Sent as `num_inference_steps`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L102)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_PollIntervalMs_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_PollIntervalMs"></a>
@@ -198,7 +198,7 @@ Poll interval in milliseconds. Must be positive.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L90)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_PollTimeoutMs_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_PollTimeoutMs"></a>
@@ -215,7 +215,7 @@ Poll timeout in milliseconds. Must be positive.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L93)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_PromptOptimizer_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_PromptOptimizer"></a>
@@ -232,7 +232,7 @@ MiniMax. Sent as `prompt_optimizer`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L123)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_SizingStrategy_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_SizingStrategy"></a>
@@ -249,7 +249,7 @@ Stable Video Diffusion. Sent as `sizing_strategy`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L116)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L117)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_VideoLength_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_VideoLength"></a>
@@ -266,7 +266,7 @@ Stable Video Diffusion. Sent as `video_length`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L114)
 
 ## Methods
 
@@ -291,7 +291,7 @@ Reads `providerOptions.replicate`. Returns null when absent. An invalid value th
 
 **Returns:** [ReplicateVideoModelOptions](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L131)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L132)
 
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_ToProviderOptions_"></a>
 <a id="Vercel_AI_Replicate_ReplicateVideoModelOptions_ToProviderOptions"></a>
@@ -308,4 +308,4 @@ Returns the options under `replicate`. Options that are not set are omitted.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Replicate/ReplicateVideoModelOptions.cs#L23)

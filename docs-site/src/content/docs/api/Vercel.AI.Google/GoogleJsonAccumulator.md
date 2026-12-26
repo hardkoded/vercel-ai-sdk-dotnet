@@ -1,6 +1,6 @@
 ---
 title: "GoogleJsonAccumulator"
-description: "Builds a JSON object from Gemini streaming partialArgs chunks. Concatenated text deltas plus Finalize() match the serialized object. Keys such as proto are s..."
+description: "Builds a JSON object from Gemini streaming partialArgs chunks. Concatenated text deltas plus Finalize() match the serialized object. Keys such as __proto__ a..."
 editUrl: false
 prev: false
 next: false
@@ -25,7 +25,7 @@ Keys such as `__proto__` are stored as ordinary properties.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L77)
 
 ## Methods
 
@@ -44,7 +44,7 @@ Closes any open containers and returns the suffix required to finish the JSON te
 
 **Returns:** [GooglePartialArgumentsFinal](/api/Vercel.AI.Google/GooglePartialArgumentsFinal/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L102)
 
 <a id="Vercel_AI_Google_GoogleJsonAccumulator_Process_"></a>
 <a id="Vercel_AI_Google_GoogleJsonAccumulator_Process_System_Collections_Generic_IReadOnlyList_Vercel_AI_Google_GooglePartialArgument__"></a>
@@ -67,4 +67,4 @@ Applies one batch of partial arguments.
 
 **Returns:** [GooglePartialArgumentsUpdate](/api/Vercel.AI.Google/GooglePartialArgumentsUpdate/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L85)

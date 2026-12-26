@@ -25,7 +25,7 @@ five levels deep, which the SDK checks at runtime. Maps to `DecisionFallbackCond
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L331)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L332)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Matches when all of the conditions match.
 
 **Value:** [IList&lt;DecisionFallbackCondition&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L346)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L347)
 
 <a id="Vercel_AI_Gateway_DecisionFallbackCondition_Any_"></a>
 <a id="Vercel_AI_Gateway_DecisionFallbackCondition_Any"></a>
@@ -61,7 +61,7 @@ Matches when any of the conditions matches.
 
 **Value:** [IList&lt;DecisionFallbackCondition&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L343)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L344)
 
 <a id="Vercel_AI_Gateway_DecisionFallbackCondition_AtLeast_"></a>
 <a id="Vercel_AI_Gateway_DecisionFallbackCondition_AtLeast"></a>
@@ -78,7 +78,7 @@ Matches when at least `Count` of the conditions match.
 
 **Value:** [(int Count, IList&lt;DecisionFallbackCondition&gt; Conditions)?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L349)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L350)
 
 <a id="Vercel_AI_Gateway_DecisionFallbackCondition_ConfidenceBelow_"></a>
 <a id="Vercel_AI_Gateway_DecisionFallbackCondition_ConfidenceBelow"></a>
@@ -95,7 +95,7 @@ Matches when the confidence is below this number (0 to 1).
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L337)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L338)
 
 <a id="Vercel_AI_Gateway_DecisionFallbackCondition_ProbabilityBetween_"></a>
 <a id="Vercel_AI_Gateway_DecisionFallbackCondition_ProbabilityBetween"></a>
@@ -112,7 +112,7 @@ Matches when the probability is between these two numbers (0 to 1).
 
 **Value:** [(double Minimum, double Maximum)?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L340)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L341)
 
 <a id="Vercel_AI_Gateway_DecisionFallbackCondition_Question_"></a>
 <a id="Vercel_AI_Gateway_DecisionFallbackCondition_Question"></a>
@@ -129,4 +129,4 @@ The question ID the condition checks. Without it, the check applies to every mat
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L334)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L335)

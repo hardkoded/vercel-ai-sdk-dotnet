@@ -23,7 +23,7 @@ Extras of the Gateway Exa Search tool. Maps to `ExaSearchExtrasConfig`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L446)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L447)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Number of image links to return per result. Maps to `imageLinks`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L452)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L453)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchExtrasConfig_Links_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchExtrasConfig_Links"></a>
@@ -59,4 +59,4 @@ Number of links to return per result. Maps to `links`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L449)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L450)

@@ -21,7 +21,7 @@ public enum GoogleInteractionsMediaResolution
 
 Media resolution of an interaction. Maps to the `mediaResolution` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L34)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 2
 
 **Value:** [GoogleInteractionsMediaResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L43)
 
 <a id="Vercel_AI_Google_GoogleInteractionsMediaResolution_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 0
 
 **Value:** [GoogleInteractionsMediaResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L37)
 
 <a id="Vercel_AI_Google_GoogleInteractionsMediaResolution_Medium"></a>
 
@@ -71,7 +71,7 @@ Medium = 1
 
 **Value:** [GoogleInteractionsMediaResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L40)
 
 <a id="Vercel_AI_Google_GoogleInteractionsMediaResolution_UltraHigh"></a>
 
@@ -87,4 +87,4 @@ UltraHigh = 3
 
 **Value:** [GoogleInteractionsMediaResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L46)

@@ -1,6 +1,6 @@
 ---
 title: "DeepgramEntity"
-description: "One entity Deepgram detected (detectentities). StartWord and EndWord index the channel's words. RawValue is the entity as spoken, before formatting, when Dee..."
+description: "One entity Deepgram detected (detect_entities). StartWord and EndWord index the channel's words. RawValue is the entity as spoken, before formatting, when De..."
 editUrl: false
 prev: false
 next: false
@@ -25,7 +25,7 @@ to `DeepgramEntity`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L57)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Index of the audio channel.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L60)
 
 <a id="Vercel_AI_Deepgram_DeepgramEntity_Confidence_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramEntity_Confidence"></a>
@@ -61,7 +61,7 @@ Confidence of the detection.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L72)
 
 <a id="Vercel_AI_Deepgram_DeepgramEntity_EndWord_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramEntity_EndWord"></a>
@@ -78,7 +78,7 @@ Index of the last word.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L78)
 
 <a id="Vercel_AI_Deepgram_DeepgramEntity_Label_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramEntity_Label"></a>
@@ -95,7 +95,7 @@ Entity label.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L63)
 
 <a id="Vercel_AI_Deepgram_DeepgramEntity_RawValue_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramEntity_RawValue"></a>
@@ -112,7 +112,7 @@ The entity as spoken.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L69)
 
 <a id="Vercel_AI_Deepgram_DeepgramEntity_StartWord_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramEntity_StartWord"></a>
@@ -129,7 +129,7 @@ Index of the first word.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L75)
 
 <a id="Vercel_AI_Deepgram_DeepgramEntity_Value_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramEntity_Value"></a>
@@ -146,4 +146,4 @@ Entity value.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L66)

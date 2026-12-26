@@ -23,7 +23,7 @@ Indexes extensions by id and by wire type.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L151)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L179)
 
 ## Constructors
 
@@ -40,7 +40,7 @@ public OpenResponsesExtensionRegistry()
 
 Creates an empty registry.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L154)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L182)
 
 ## Properties
 
@@ -59,7 +59,7 @@ Event type to the extension that decodes it.
 
 **Value:** [IDictionary&lt;string, OpenResponsesExtension&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L164)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L192)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtensionRegistry_ByExtensionId_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtensionRegistry_ByExtensionId"></a>
@@ -76,7 +76,7 @@ Extension id to the extension.
 
 **Value:** [IDictionary&lt;string, OpenResponsesExtension&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L167)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L195)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtensionRegistry_ByItemType_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtensionRegistry_ByItemType"></a>
@@ -93,7 +93,7 @@ Item type to the extension that decodes it.
 
 **Value:** [IDictionary&lt;string, OpenResponsesExtension&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L170)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L198)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtensionRegistry_ByProviderToolId_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtensionRegistry_ByProviderToolId"></a>
@@ -110,7 +110,7 @@ Provider-tool id to the extension that encodes it.
 
 **Value:** [IDictionary&lt;string, OpenResponsesExtension&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L173)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L201)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtensionRegistry_ByToolType_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtensionRegistry_ByToolType"></a>
@@ -127,4 +127,4 @@ Tool type to the extension that encodes it.
 
 **Value:** [IDictionary&lt;string, OpenResponsesExtension&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L176)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L204)

@@ -1,6 +1,6 @@
 ---
 title: "ManagedSubscribeInput"
-description: "The input of CancellationToken). Maps to ManagedSubscribeInput."
+description: "The input of SubscribeAsync(ManagedSubscribeInput, CancellationToken). Maps to ManagedSubscribeInput."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class ManagedSubscribeInput
 ```
 
 
-The input of `CancellationToken)`. Maps to `ManagedSubscribeInput`.
+The input of [SubscribeAsync(ManagedSubscribeInput, CancellationToken)](/api/Vercel.AI.Mcp/IMcpEventOperations/#Vercel_AI_Mcp_IMcpEventOperations_SubscribeAsync_Vercel_AI_Mcp_ManagedSubscribeInput_System_Threading_CancellationToken_). Maps to `ManagedSubscribeInput`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

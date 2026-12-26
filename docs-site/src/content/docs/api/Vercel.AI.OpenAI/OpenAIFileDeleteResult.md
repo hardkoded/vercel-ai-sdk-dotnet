@@ -1,6 +1,6 @@
 ---
 title: "OpenAIFileDeleteResult"
-description: "Result of CancellationToken)."
+description: "Result of DeleteAsync(OpenAIFileReference, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class OpenAIFileDeleteResult
 ```
 
 
-Result of `CancellationToken)`.
+Result of [DeleteAsync(OpenAIFileReference, CancellationToken)](/api/Vercel.AI.OpenAI/OpenAIFileStore/#Vercel_AI_OpenAI_OpenAIFileStore_DeleteAsync_Vercel_AI_OpenAI_OpenAIFileReference_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

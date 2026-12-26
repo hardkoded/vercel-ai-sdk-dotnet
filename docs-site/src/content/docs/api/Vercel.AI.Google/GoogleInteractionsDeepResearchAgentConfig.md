@@ -23,7 +23,7 @@ The deep research agent configuration. Maps to the `{ type: 'deep-research' }` m
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GoogleInteractionsAgentConfig](/api/Vercel.AI.Google/GoogleInteractionsAgentConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L273)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Whether the agent plans collaboratively with the user.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L281)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L282)
 
 <a id="Vercel_AI_Google_GoogleInteractionsDeepResearchAgentConfig_ThinkingSummaries_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsDeepResearchAgentConfig_ThinkingSummaries"></a>
@@ -59,7 +59,7 @@ Whether the agent returns thinking summaries.
 
 **Value:** `GoogleInteractionsThinkingSummaries?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L275)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L276)
 
 <a id="Vercel_AI_Google_GoogleInteractionsDeepResearchAgentConfig_Visualization_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsDeepResearchAgentConfig_Visualization"></a>
@@ -76,4 +76,4 @@ Whether the agent visualizes its findings.
 
 **Value:** `GoogleInteractionsVisualization?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L278)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L279)

@@ -25,7 +25,7 @@ and `buildXaiSessionConfig`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeEventMapper.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeEventMapper.cs#L17)
 
 ## Methods
 
@@ -50,7 +50,7 @@ Builds the xAI `session` object from a normalized session config. Maps to `build
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeEventMapper.cs#L301)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeEventMapper.cs#L302)
 
 <a id="Vercel_AI_Xai_XaiRealtimeEventMapper_ParseXaiRealtimeServerEvent_"></a>
 <a id="Vercel_AI_Xai_XaiRealtimeEventMapper_ParseXaiRealtimeServerEvent_System_Text_Json_JsonElement_"></a>
@@ -73,7 +73,7 @@ Maps one xAI server event. Maps to `parseXaiRealtimeServerEvent`.
 
 **Returns:** [RealtimeModelV4ServerEvent](/api/Vercel.AI.Provider/RealtimeModelV4ServerEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeEventMapper.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeEventMapper.cs#L20)
 
 <a id="Vercel_AI_Xai_XaiRealtimeEventMapper_SerializeXaiRealtimeClientEvent_"></a>
 <a id="Vercel_AI_Xai_XaiRealtimeEventMapper_SerializeXaiRealtimeClientEvent_Vercel_AI_Provider_RealtimeModelV4ClientEvent_"></a>
@@ -96,4 +96,4 @@ Maps one normalized client event to the xAI wire event. Returns null when xAI ha
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeEventMapper.cs#L194)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeEventMapper.cs#L195)

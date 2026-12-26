@@ -23,7 +23,7 @@ Options of [ToolSearch(OpenAIToolSearchToolOptions)](/api/Vercel.AI.OpenAI/OpenA
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L304)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L324)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Description of the tool.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L310)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L330)
 
 <a id="Vercel_AI_OpenAI_OpenAIToolSearchToolOptions_Execution_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIToolSearchToolOptions_Execution"></a>
@@ -59,7 +59,7 @@ Where the search runs: `server` or `client`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L307)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L327)
 
 <a id="Vercel_AI_OpenAI_OpenAIToolSearchToolOptions_Parameters_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIToolSearchToolOptions_Parameters"></a>
@@ -76,4 +76,4 @@ JSON schema of the search arguments.
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L313)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L333)

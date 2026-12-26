@@ -1,6 +1,6 @@
 ---
 title: "ChatRegenerateOptions"
-description: "Options of CancellationToken)."
+description: "Options of RegenerateAsync(ChatRegenerateOptions, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class ChatRegenerateOptions : ChatRequestOptions
 ```
 
 
-Options of `CancellationToken)`.
+Options of [RegenerateAsync(ChatRegenerateOptions, CancellationToken)](/api/Vercel.AI.Ui/AbstractChat/#Vercel_AI_Ui_AbstractChat_RegenerateAsync_Vercel_AI_Ui_ChatRegenerateOptions_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ChatRequestOptions](/api/Vercel.AI.Ui/ChatRequestOptions/)
 

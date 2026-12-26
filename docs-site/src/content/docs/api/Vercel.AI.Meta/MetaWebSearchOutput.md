@@ -1,6 +1,6 @@
 ---
 title: "MetaWebSearchOutput"
-description: "The output of the meta.websearch tool. Maps to MetaWebSearchOutput."
+description: "The output of the meta.web_search tool. Maps to MetaWebSearchOutput."
 editUrl: false
 prev: false
 next: false

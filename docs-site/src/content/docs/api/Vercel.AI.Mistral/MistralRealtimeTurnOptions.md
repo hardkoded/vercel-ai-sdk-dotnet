@@ -23,7 +23,7 @@ Interruptions and reminders. Maps to `turn`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L78)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Upstream `allowInterruptions`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L81)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeTurnOptions_Inactivity_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeTurnOptions_Inactivity"></a>
@@ -59,4 +59,4 @@ Upstream `inactivity`.
 
 **Value:** [MistralRealtimeInactivityOptions](/api/Vercel.AI.Mistral/MistralRealtimeInactivityOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L84)

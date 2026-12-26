@@ -1,6 +1,6 @@
 ---
 title: "PerplexityFinanceSearchTool"
-description: "The financesearch native tool."
+description: "The finance_search native tool."
 editUrl: false
 prev: false
 next: false

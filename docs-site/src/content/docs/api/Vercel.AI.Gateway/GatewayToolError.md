@@ -23,7 +23,7 @@ Error returned as the output of a Gateway provider-executed tool instead of a re
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L14)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Fields the schema does not declare.
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L43)
 
 <a id="Vercel_AI_Gateway_GatewayToolError_Error_"></a>
 <a id="Vercel_AI_Gateway_GatewayToolError_Error"></a>
@@ -62,7 +62,7 @@ Error code: `api_error`, `configuration_error`, `execution_error`, `gateway_rate
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L20)
 
 <a id="Vercel_AI_Gateway_GatewayToolError_Message_"></a>
 <a id="Vercel_AI_Gateway_GatewayToolError_Message"></a>
@@ -80,7 +80,7 @@ Error message.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L24)
 
 <a id="Vercel_AI_Gateway_GatewayToolError_RetryAfter_"></a>
 <a id="Vercel_AI_Gateway_GatewayToolError_RetryAfter"></a>
@@ -99,7 +99,7 @@ Retry-After value of a rate limit response.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L33)
 
 <a id="Vercel_AI_Gateway_GatewayToolError_StatusCode_"></a>
 <a id="Vercel_AI_Gateway_GatewayToolError_StatusCode"></a>
@@ -118,7 +118,7 @@ HTTP status code, when the error came from an HTTP response.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L28)
 
 <a id="Vercel_AI_Gateway_GatewayToolError_StatusText_"></a>
 <a id="Vercel_AI_Gateway_GatewayToolError_StatusText"></a>
@@ -137,4 +137,4 @@ HTTP status text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayToolError.cs#L38)

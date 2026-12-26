@@ -23,7 +23,7 @@ Maps an Anthropic Messages JSON body onto a generate result.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L70)
 
 ## Methods
 
@@ -51,7 +51,7 @@ Parses a Messages response body.
 
 **Returns:** [LanguageModelGenerateResult](/api/Vercel.AI.Provider/LanguageModelGenerateResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L79)
 
 <a id="Vercel_AI_Anthropic_AnthropicResponse_Parse_System_Text_Json_JsonElement_Vercel_AI_Anthropic_AnthropicParseContext_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__Vercel_AI_Provider_LanguageModelStreamRequest_"></a>
 
@@ -77,4 +77,4 @@ Parses a Messages response object.
 
 **Returns:** [LanguageModelGenerateResult](/api/Vercel.AI.Provider/LanguageModelGenerateResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L93)

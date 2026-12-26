@@ -23,7 +23,7 @@ Normalized request sent to `doStartBatch`. Maps to `BatchV4Request`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L145)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L146)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a normalized request.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `options` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L148)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L149)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Request id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L158)
 
 <a id="Vercel_AI_Operations_NormalizedBatchRequest_ModelId_"></a>
 <a id="Vercel_AI_Operations_NormalizedBatchRequest_ModelId"></a>
@@ -85,7 +85,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L164)
 
 <a id="Vercel_AI_Operations_NormalizedBatchRequest_Options_"></a>
 <a id="Vercel_AI_Operations_NormalizedBatchRequest_Options"></a>
@@ -102,7 +102,7 @@ Normalized options as JSON. [ToTextCallOptions(string)](#Vercel_AI_Operations_No
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L167)
 
 <a id="Vercel_AI_Operations_NormalizedBatchRequest_Type_"></a>
 <a id="Vercel_AI_Operations_NormalizedBatchRequest_Type"></a>
@@ -119,7 +119,7 @@ Request type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L160)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L161)
 
 ## Methods
 
@@ -139,7 +139,7 @@ Typed view of [Options](#Vercel_AI_Operations_NormalizedBatchRequest_Options) fo
 
 **Returns:** [ImageCallOptions](/api/Vercel.AI.Provider/ImageCallOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L191)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L192)
 
 <a id="Vercel_AI_Operations_NormalizedBatchRequest_ToTextCallOptions_"></a>
 <a id="Vercel_AI_Operations_NormalizedBatchRequest_ToTextCallOptions_System_String_"></a>
@@ -165,4 +165,4 @@ Never carries headers, an abort signal, or raw chunks.
 
 **Returns:** [LanguageModelCallOptions](/api/Vercel.AI.Provider/LanguageModelCallOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L175)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L176)

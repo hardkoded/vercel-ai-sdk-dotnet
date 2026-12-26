@@ -1,6 +1,6 @@
 ---
 title: "TopazVideoModel"
-description: "Topaz video model. CancellationToken) creates an express request: Topaz fetches URL inputs itself, and file inputs are uploaded to the returned URL. Cancella..."
+description: "Topaz video model. DoStartAsync(VideoModelCall, CancellationToken) creates an express request: Topaz fetches URL inputs itself, and file inputs are uploaded..."
 editUrl: false
 prev: false
 next: false
@@ -19,8 +19,8 @@ public sealed class TopazVideoModel : IVideoModel
 ```
 
 
-Topaz video model. `CancellationToken)` creates an express request: Topaz fetches URL inputs itself, and
-file inputs are uploaded to the returned URL. `CancellationToken)` polls the request and reports the
+Topaz video model. [DoStartAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Topaz_TopazVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) creates an express request: Topaz fetches URL inputs itself, and
+file inputs are uploaded to the returned URL. [DoStatusAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Topaz_TopazVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) polls the request and reports the
 download URL Topaz returns. The operation is a JSON object with the `requestId` and the
 `outputContainer`.
 

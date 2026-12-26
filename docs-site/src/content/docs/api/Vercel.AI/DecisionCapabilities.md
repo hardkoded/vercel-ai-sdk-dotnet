@@ -23,9 +23,9 @@ Upstream `ModelCapabilities.decision`. Not sealed: a provider derives its own ty
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [PerplexityDecisionCapabilities](/api/Vercel.AI.Perplexity/PerplexityDecisionCapabilities/)
+**Derived:** [BasetenDecisionCapabilities](/api/Vercel.AI.Baseten/BasetenDecisionCapabilities/), [HeyGenDecisionCapabilities](/api/Vercel.AI.HeyGen/HeyGenDecisionCapabilities/), [LiquidDecisionCapabilities](/api/Vercel.AI.Liquid/LiquidDecisionCapabilities/), [PerplexityDecisionCapabilities](/api/Vercel.AI.Perplexity/PerplexityDecisionCapabilities/), [SubquadraticDecisionCapabilities](/api/Vercel.AI.Subquadratic/SubquadraticDecisionCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L289)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L292)
 
 ## Properties
 
@@ -44,7 +44,7 @@ A human-readable model description. Not in the upstream type; upstream TypeSafe 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L292)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L295)
 
 <a id="Vercel_AI_DecisionCapabilities_Inputs_"></a>
 <a id="Vercel_AI_DecisionCapabilities_Inputs"></a>
@@ -61,7 +61,7 @@ Upstream `inputs`.
 
 **Value:** [DecisionInputCapabilities](/api/Vercel.AI/DecisionInputCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L298)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L301)
 
 <a id="Vercel_AI_DecisionCapabilities_MaxOutputTokens_"></a>
 <a id="Vercel_AI_DecisionCapabilities_MaxOutputTokens"></a>
@@ -78,7 +78,7 @@ Upstream `maxOutputTokens`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L304)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L307)
 
 <a id="Vercel_AI_DecisionCapabilities_QuestionTypes_"></a>
 <a id="Vercel_AI_DecisionCapabilities_QuestionTypes"></a>
@@ -95,7 +95,7 @@ Upstream `questionTypes`.
 
 **Value:** [DecisionQuestionTypeCapabilities](/api/Vercel.AI/DecisionQuestionTypeCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L295)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L298)
 
 <a id="Vercel_AI_DecisionCapabilities_Reasoning_"></a>
 <a id="Vercel_AI_DecisionCapabilities_Reasoning"></a>
@@ -112,4 +112,4 @@ Upstream `reasoning`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L301)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L304)

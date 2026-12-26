@@ -21,7 +21,7 @@ public enum McpAppToolVisibility
 
 Where an MCP App tool is visible. Maps to `MCPAppToolVisibility`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L13)
 
 ## Fields
 
@@ -39,7 +39,7 @@ The rendered app can call the tool.
 
 **Value:** [McpAppToolVisibility](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L19)
 
 <a id="Vercel_AI_Mcp_McpAppToolVisibility_Model"></a>
 
@@ -55,4 +55,4 @@ The model can call the tool.
 
 **Value:** [McpAppToolVisibility](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L16)

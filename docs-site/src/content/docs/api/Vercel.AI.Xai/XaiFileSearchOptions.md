@@ -1,6 +1,6 @@
 ---
 title: "XaiFileSearchOptions"
-description: "Arguments of String). Maps to fileSearchArgsSchema."
+description: "Arguments of FileSearch(XaiFileSearchOptions, string). Maps to fileSearchArgsSchema."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class XaiFileSearchOptions
 ```
 
 
-Arguments of `String)`. Maps to `fileSearchArgsSchema`.
+Arguments of [FileSearch(XaiFileSearchOptions, string)](/api/Vercel.AI.Xai/XaiTools/#Vercel_AI_Xai_XaiTools_FileSearch_Vercel_AI_Xai_XaiFileSearchOptions_System_String_). Maps to `fileSearchArgsSchema`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L70)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates the arguments.
 | --- | --- | --- |
 | `vectorStoreIds` | [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L73)
 
 ## Properties
 
@@ -65,7 +65,7 @@ Maximum number of results to return.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L82)
 
 <a id="Vercel_AI_Xai_XaiFileSearchOptions_VectorStoreIds_"></a>
 <a id="Vercel_AI_Xai_XaiFileSearchOptions_VectorStoreIds"></a>
@@ -82,4 +82,4 @@ Vector store (collection) ids to search.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L79)

@@ -1,6 +1,6 @@
 ---
 title: "XaiClientSecret"
-description: "Client secret returned by /realtime/clientsecrets."
+description: "Client secret returned by /realtime/client_secrets."
 editUrl: false
 prev: false
 next: false

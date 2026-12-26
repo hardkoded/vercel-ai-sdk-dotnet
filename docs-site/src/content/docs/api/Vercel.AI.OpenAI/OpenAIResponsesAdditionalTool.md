@@ -27,7 +27,7 @@ own definition for the registered tool. Maps to `OpenAIResponsesAdditionalTool`.
 
 **Derived:** [OpenAIResponsesCustomToolDefinition](/api/Vercel.AI.OpenAI/OpenAIResponsesCustomToolDefinition/), [OpenAIResponsesFunctionToolDefinition](/api/Vercel.AI.OpenAI/OpenAIResponsesFunctionToolDefinition/), [OpenAIResponsesNamespaceToolDefinition](/api/Vercel.AI.OpenAI/OpenAIResponsesNamespaceToolDefinition/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L16)
 
 ## Properties
 
@@ -46,4 +46,4 @@ The tool name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L21)

@@ -23,7 +23,7 @@ Serializes call options and parses results in the Language Model V4 JSON shape t
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/V4Json.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/V4Json.cs#L16)
 
 ## Methods
 
@@ -48,7 +48,7 @@ Serializes `options` as a V4 call body.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/V4Json.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/V4Json.cs#L19)
 
 <a id="Vercel_AI_Gateway_V4Json_ParseGenerate_"></a>
 <a id="Vercel_AI_Gateway_V4Json_ParseGenerate_System_Text_Json_JsonElement_"></a>
@@ -71,7 +71,7 @@ Parses a V4 generate result.
 
 **Returns:** [LanguageModelGenerateResult](/api/Vercel.AI.Provider/LanguageModelGenerateResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/V4Json.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/V4Json.cs#L165)
 
 <a id="Vercel_AI_Gateway_V4Json_ParseStreamPart_"></a>
 <a id="Vercel_AI_Gateway_V4Json_ParseStreamPart_System_String_"></a>
@@ -94,4 +94,4 @@ Parses one SSE JSON object into a stream part.
 
 **Returns:** [LanguageModelStreamPart](/api/Vercel.AI.Provider/LanguageModelStreamPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/V4Json.cs#L201)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/V4Json.cs#L200)

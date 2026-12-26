@@ -26,7 +26,7 @@ Validates a tool call input against the JSON Schema of a tool. Covers the keywor
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ToolInputSchemaValidator.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ToolInputSchemaValidator.cs#L17)
 
 ## Methods
 
@@ -52,4 +52,4 @@ Returns the validation errors of `value`, or an empty list when it is valid.
 
 **Returns:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ToolInputSchemaValidator.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ToolInputSchemaValidator.cs#L20)

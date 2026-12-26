@@ -23,7 +23,7 @@ Arguments passed to [Log(LogWarningsOptions)](/api/Vercel.AI.Util/LogWarnings/#V
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L106)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates the options.
 | `provider` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `model` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L109)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Model id, when the call was scoped to one.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L127)
 
 <a id="Vercel_AI_Util_LogWarningsOptions_Provider_"></a>
 <a id="Vercel_AI_Util_LogWarningsOptions_Provider"></a>
@@ -84,7 +84,7 @@ Provider id, when the call was scoped to one.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L124)
 
 <a id="Vercel_AI_Util_LogWarningsOptions_Warnings_"></a>
 <a id="Vercel_AI_Util_LogWarningsOptions_Warnings"></a>
@@ -101,4 +101,4 @@ Warnings returned by the provider.
 
 **Value:** [IReadOnlyList&lt;ModelWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L121)

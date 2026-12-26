@@ -23,7 +23,7 @@ Copies the latest Anthropic container id into the next call's provider options.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicContainer.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicContainer.cs#L11)
 
 ## Methods
 
@@ -50,4 +50,4 @@ Maps to `forwardAnthropicContainerIdFromLastStep`.
 
 **Returns:** [PrepareStepUpdate](/api/Vercel.AI/PrepareStepUpdate/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicContainer.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicContainer.cs#L18)

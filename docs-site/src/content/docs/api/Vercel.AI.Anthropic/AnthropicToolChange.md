@@ -24,7 +24,7 @@ Maps to an entry of `toolChanges`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L761)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L762)
 
 ## Properties
 
@@ -43,7 +43,7 @@ The tool, for an addition by value.
 
 **Value:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L777)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L778)
 
 <a id="Vercel_AI_Anthropic_AnthropicToolChange_ToolName_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicToolChange_ToolName"></a>
@@ -60,7 +60,7 @@ Name of the tool, for a change by reference.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L774)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L775)
 
 <a id="Vercel_AI_Anthropic_AnthropicToolChange_Type_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicToolChange_Type"></a>
@@ -77,7 +77,7 @@ public string Type { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L771)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L772)
 
 ## Methods
 
@@ -102,7 +102,7 @@ Adds a tool that is declared in the tools of the call.
 
 **Returns:** [AnthropicToolChange](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L780)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L781)
 
 <a id="Vercel_AI_Anthropic_AnthropicToolChange_Add_Vercel_AI_Tool_"></a>
 
@@ -124,7 +124,7 @@ Adds a tool by value. It does not need to be declared in the tools of the call.
 
 **Returns:** [AnthropicToolChange](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L784)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L785)
 
 <a id="Vercel_AI_Anthropic_AnthropicToolChange_Remove_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicToolChange_Remove_System_String_"></a>
@@ -147,4 +147,4 @@ Removes a tool.
 
 **Returns:** [AnthropicToolChange](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L788)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L789)

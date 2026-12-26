@@ -23,7 +23,7 @@ Turns plain text into the UI message chunks a text-only client expects.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/TextUIMessageStream.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/TextUIMessageStream.cs#L13)
 
 ## Methods
 
@@ -50,7 +50,7 @@ Decodes UTF-8 chunks and passes each decoded piece to `onTextPart`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/TextUIMessageStream.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/TextUIMessageStream.cs#L53)
 
 <a id="Vercel_AI_AspNetCore_TextUIMessageStream_TransformAsync_"></a>
 <a id="Vercel_AI_AspNetCore_TextUIMessageStream_TransformAsync_System_Collections_Generic_IAsyncEnumerable_System_String__System_Threading_CancellationToken_"></a>
@@ -75,4 +75,4 @@ An empty source still emits the surrounding chunks and no text delta.
 
 **Returns:** [IAsyncEnumerable&lt;JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/TextUIMessageStream.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/TextUIMessageStream.cs#L21)

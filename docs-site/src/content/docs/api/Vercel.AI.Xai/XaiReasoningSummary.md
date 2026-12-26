@@ -21,7 +21,7 @@ public enum XaiReasoningSummary
 
 Requested reasoning summary level.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L34)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Auto = 0
 
 **Value:** [XaiReasoningSummary](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L37)
 
 <a id="Vercel_AI_Xai_XaiReasoningSummary_Concise"></a>
 
@@ -55,7 +55,7 @@ Concise = 1
 
 **Value:** [XaiReasoningSummary](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L40)
 
 <a id="Vercel_AI_Xai_XaiReasoningSummary_Detailed"></a>
 
@@ -71,4 +71,4 @@ Detailed = 2
 
 **Value:** [XaiReasoningSummary](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L43)

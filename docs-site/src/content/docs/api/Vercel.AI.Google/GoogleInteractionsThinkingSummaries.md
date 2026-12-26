@@ -21,7 +21,7 @@ public enum GoogleInteractionsThinkingSummaries
 
 Whether the model returns thinking summaries. Maps to the `thinkingSummaries` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Auto = 0
 
 **Value:** [GoogleInteractionsThinkingSummaries](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L17)
 
 <a id="Vercel_AI_Google_GoogleInteractionsThinkingSummaries_None"></a>
 
@@ -55,4 +55,4 @@ None = 1
 
 **Value:** [GoogleInteractionsThinkingSummaries](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L20)

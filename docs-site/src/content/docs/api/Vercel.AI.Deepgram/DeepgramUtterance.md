@@ -23,7 +23,7 @@ An utterance (`utterances: true`).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L199)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L200)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Index of the audio channel.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L202)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L203)
 
 <a id="Vercel_AI_Deepgram_DeepgramUtterance_Confidence_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramUtterance_Confidence"></a>
@@ -59,7 +59,7 @@ Confidence of the utterance.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L217)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L218)
 
 <a id="Vercel_AI_Deepgram_DeepgramUtterance_EndSecond_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramUtterance_EndSecond"></a>
@@ -76,7 +76,7 @@ End of the utterance, in seconds.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L211)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L212)
 
 <a id="Vercel_AI_Deepgram_DeepgramUtterance_Speaker_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramUtterance_Speaker"></a>
@@ -93,7 +93,7 @@ The speaker.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L214)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L215)
 
 <a id="Vercel_AI_Deepgram_DeepgramUtterance_StartSecond_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramUtterance_StartSecond"></a>
@@ -110,7 +110,7 @@ Start of the utterance, in seconds.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L208)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L209)
 
 <a id="Vercel_AI_Deepgram_DeepgramUtterance_Text_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramUtterance_Text"></a>
@@ -127,4 +127,4 @@ Text of the utterance.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L205)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L206)

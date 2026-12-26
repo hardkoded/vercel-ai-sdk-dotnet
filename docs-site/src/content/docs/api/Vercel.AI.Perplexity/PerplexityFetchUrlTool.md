@@ -1,6 +1,6 @@
 ---
 title: "PerplexityFetchUrlTool"
-description: "The fetchurl native tool."
+description: "The fetch_url native tool."
 editUrl: false
 prev: false
 next: false

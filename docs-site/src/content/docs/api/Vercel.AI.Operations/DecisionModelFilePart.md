@@ -23,7 +23,7 @@ A file part the model receives. Maps to `LanguageModelV4FilePart`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [DecisionModelStatePart](/api/Vercel.AI.Operations/DecisionModelStatePart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L133)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L131)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a file part.
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `data` | [LanguageModelFilePart](/api/Vercel.AI.Prompt/LanguageModelFilePart/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L136)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L134)
 
 ## Properties
 
@@ -66,7 +66,7 @@ File data: inline bytes or base64, a URL, a provider reference, or text.
 
 **Value:** [LanguageModelFilePart](/api/Vercel.AI.Prompt/LanguageModelFilePart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L145)
 
 <a id="Vercel_AI_Operations_DecisionModelFilePart_FileName_"></a>
 <a id="Vercel_AI_Operations_DecisionModelFilePart_FileName"></a>
@@ -83,7 +83,7 @@ Optional file name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L148)
 
 <a id="Vercel_AI_Operations_DecisionModelFilePart_MediaType_"></a>
 <a id="Vercel_AI_Operations_DecisionModelFilePart_MediaType"></a>
@@ -96,11 +96,11 @@ public string MediaType { get; }
 ```
 
 
-Media type. It is a full type after `DownloadResult%7d%7d%7d)`.
+Media type. It is a full type after [PrepareDecisionStateAsync(DecisionState, CancellationToken, Func&lt;IReadOnlyList&lt;DownloadRequestItem&gt;, Task&lt;IReadOnlyList&lt;DownloadResult&gt;&gt;&gt;)](/api/Vercel.AI.Operations/DecisionState/#Vercel_AI_Operations_DecisionState_PrepareDecisionStateAsync_Vercel_AI_Operations_DecisionState_System_Threading_CancellationToken_System_Func_System_Collections_Generic_IReadOnlyList_Vercel_AI_Util_DownloadRequestItem__System_Threading_Tasks_Task_System_Collections_Generic_IReadOnlyList_Vercel_AI_Util_DownloadResult____).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L142)
 
 <a id="Vercel_AI_Operations_DecisionModelFilePart_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_DecisionModelFilePart_ProviderOptions"></a>
@@ -117,4 +117,4 @@ Provider-specific options for this part.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L153)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L151)

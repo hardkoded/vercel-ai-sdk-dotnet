@@ -1,6 +1,6 @@
 ---
 title: "BlackForestLabsImageModel"
-description: "Black Forest Labs image model. It submits the request, polls pollingurl until the task is Ready, then downloads the sample. Model ids pick the legacy, FLUX 3..."
+description: "Black Forest Labs image model. It submits the request, polls polling_url until the task is Ready, then downloads the sample. Model ids pick the legacy, FLUX..."
 editUrl: false
 prev: false
 next: false

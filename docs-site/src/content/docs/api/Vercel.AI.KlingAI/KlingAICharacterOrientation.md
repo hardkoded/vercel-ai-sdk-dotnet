@@ -21,7 +21,7 @@ public enum KlingAICharacterOrientation
 
 Where the character orientation of a motion-control video comes from. Maps to the `characterOrientation` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L45)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Image = 0
 
 **Value:** [KlingAICharacterOrientation](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L48)
 
 <a id="Vercel_AI_KlingAI_KlingAICharacterOrientation_Video"></a>
 
@@ -55,4 +55,4 @@ Video = 1
 
 **Value:** [KlingAICharacterOrientation](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L51)

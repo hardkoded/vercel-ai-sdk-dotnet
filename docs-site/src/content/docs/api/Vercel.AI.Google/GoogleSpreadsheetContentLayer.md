@@ -21,7 +21,7 @@ public enum GoogleSpreadsheetContentLayer
 
 Content layer of a spreadsheet. Maps to `spreadsheetMetadata.contentLayers`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L38)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Data = 0
 
 **Value:** [GoogleSpreadsheetContentLayer](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L41)
 
 <a id="Vercel_AI_Google_GoogleSpreadsheetContentLayer_Formulas"></a>
 
@@ -55,7 +55,7 @@ Formulas = 1
 
 **Value:** [GoogleSpreadsheetContentLayer](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L44)
 
 <a id="Vercel_AI_Google_GoogleSpreadsheetContentLayer_Visual"></a>
 
@@ -71,4 +71,4 @@ Visual = 2
 
 **Value:** [GoogleSpreadsheetContentLayer](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L47)

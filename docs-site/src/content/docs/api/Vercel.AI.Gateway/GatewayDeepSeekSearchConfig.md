@@ -23,7 +23,7 @@ Developer-only configuration of the Gateway DeepSeek Search tool. Maps to `DeepS
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L90)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Maximum number of results, 1–50 (default: 10). Maps to `count`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L96)
 
 <a id="Vercel_AI_Gateway_GatewayDeepSeekSearchConfig_Localization_"></a>
 <a id="Vercel_AI_Gateway_GatewayDeepSeekSearchConfig_Localization"></a>
@@ -59,7 +59,7 @@ Developer-configured IP address for result localization. Maps to `localization`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L108)
 
 <a id="Vercel_AI_Gateway_GatewayDeepSeekSearchConfig_NeedContent_"></a>
 <a id="Vercel_AI_Gateway_GatewayDeepSeekSearchConfig_NeedContent"></a>
@@ -76,7 +76,7 @@ Include available page content (default: false). Maps to `needContent`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L99)
 
 <a id="Vercel_AI_Gateway_GatewayDeepSeekSearchConfig_OriQuestion_"></a>
 <a id="Vercel_AI_Gateway_GatewayDeepSeekSearchConfig_OriQuestion"></a>
@@ -93,7 +93,7 @@ Original question, 1–128 Unicode characters. Maps to `oriQuestion`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L102)
 
 <a id="Vercel_AI_Gateway_GatewayDeepSeekSearchConfig_OriQuestionNull_"></a>
 <a id="Vercel_AI_Gateway_GatewayDeepSeekSearchConfig_OriQuestionNull"></a>
@@ -110,7 +110,7 @@ Sends `oriQuestion: null` (an absent question). Takes precedence over [OriQuesti
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L105)
 
 <a id="Vercel_AI_Gateway_GatewayDeepSeekSearchConfig_Query_"></a>
 <a id="Vercel_AI_Gateway_GatewayDeepSeekSearchConfig_Query"></a>
@@ -127,4 +127,4 @@ Pin the query instead of allowing the model to choose it. Maps to `query`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L93)

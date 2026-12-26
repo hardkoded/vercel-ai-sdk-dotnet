@@ -21,7 +21,7 @@ public enum GatewayCredentialType
 
 The kind of credentials a request used.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L45)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Bring your own key (`byok`).
 
 **Value:** [GatewayCredentialType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L48)
 
 <a id="Vercel_AI_Gateway_GatewayCredentialType_System"></a>
 
@@ -55,4 +55,4 @@ System credentials (`system`).
 
 **Value:** [GatewayCredentialType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L51)

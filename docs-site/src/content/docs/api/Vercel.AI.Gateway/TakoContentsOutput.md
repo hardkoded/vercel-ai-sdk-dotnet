@@ -25,7 +25,7 @@ Output of the Tako Contents tool: a [TakoContentsResponse](/api/Vercel.AI.Gatewa
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L561)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L562)
 
 ## Properties
 
@@ -44,7 +44,7 @@ The error (`TakoContentsError`). Null when the tool returned a response.
 
 **Value:** [GatewayToolError](/api/Vercel.AI.Gateway/GatewayToolError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L568)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L569)
 
 <a id="Vercel_AI_Gateway_TakoContentsOutput_Response_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsOutput_Response"></a>
@@ -61,4 +61,4 @@ The response. Null when the tool returned an error.
 
 **Value:** [TakoContentsResponse](/api/Vercel.AI.Gateway/TakoContentsResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L565)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L566)

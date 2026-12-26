@@ -23,7 +23,7 @@ Prepares Gemini function and provider-defined tools.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GooglePrepareTools.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GooglePrepareTools.cs#L70)
 
 ## Methods
 
@@ -52,4 +52,4 @@ Prepares tools for `modelId`.
 
 **Returns:** [GoogleToolPreparation](/api/Vercel.AI.Google/GoogleToolPreparation/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GooglePrepareTools.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GooglePrepareTools.cs#L73)

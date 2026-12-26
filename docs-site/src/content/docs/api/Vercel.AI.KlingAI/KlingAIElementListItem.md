@@ -1,6 +1,6 @@
 ---
 title: "KlingAIElementListItem"
-description: "An element of the element list. Maps to an item of elementList, elementid on the wire."
+description: "An element of the element list. Maps to an item of elementList, element_id on the wire."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ An element of the element list. Maps to an item of `elementList`, `element_id` o
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L235)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L236)
 
 ## Properties
 
@@ -42,4 +42,4 @@ The id of the element.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L238)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L239)

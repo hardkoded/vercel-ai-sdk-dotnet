@@ -25,4 +25,4 @@ The agent configuration of an interaction. Maps to the `agentConfig` union of `G
 
 **Derived:** [GoogleInteractionsDeepResearchAgentConfig](/api/Vercel.AI.Google/GoogleInteractionsDeepResearchAgentConfig/), [GoogleInteractionsDynamicAgentConfig](/api/Vercel.AI.Google/GoogleInteractionsDynamicAgentConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L259)

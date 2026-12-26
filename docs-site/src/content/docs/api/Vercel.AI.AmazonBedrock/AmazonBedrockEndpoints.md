@@ -127,7 +127,7 @@ public static string Resolve(string? baseUrl, Func<string> getRegion, string ser
 ```
 
 
-Same as `String)`, but `getRegion` only runs when no
+Same as [Resolve(string, string, string)](#Vercel_AI_AmazonBedrock_AmazonBedrockEndpoints_Resolve_System_String_System_String_System_String_), but `getRegion` only runs when no
 explicit endpoint is configured.
 
 **Parameters**

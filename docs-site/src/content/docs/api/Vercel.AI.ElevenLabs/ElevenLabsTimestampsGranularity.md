@@ -21,7 +21,7 @@ public enum ElevenLabsTimestampsGranularity
 
 The granularity of transcript timestamps. Maps to the `timestampsGranularity` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Character = 2
 
 **Value:** [ElevenLabsTimestampsGranularity](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L23)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTimestampsGranularity_None"></a>
 
@@ -55,7 +55,7 @@ None = 0
 
 **Value:** [ElevenLabsTimestampsGranularity](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L17)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTimestampsGranularity_Word"></a>
 
@@ -71,4 +71,4 @@ Word = 1
 
 **Value:** [ElevenLabsTimestampsGranularity](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L20)

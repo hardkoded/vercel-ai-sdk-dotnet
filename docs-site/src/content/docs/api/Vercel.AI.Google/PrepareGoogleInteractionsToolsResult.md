@@ -1,6 +1,6 @@
 ---
 title: "PrepareGoogleInteractionsToolsResult"
-description: "Result of ToolChoice): the tools and toolchoice request fields and the warnings."
+description: "Result of Prepare(IReadOnlyList<LanguageModelTool>, ToolChoice): the tools and tool_choice request fields and the warnings."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class PrepareGoogleInteractionsToolsResult
 ```
 
 
-Result of `ToolChoice)`: the `tools` and `tool_choice` request fields and the warnings.
+Result of [Prepare(IReadOnlyList&lt;LanguageModelTool&gt;, ToolChoice)](/api/Vercel.AI.Google/GoogleInteractionsTools/#Vercel_AI_Google_GoogleInteractionsTools_Prepare_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_LanguageModelTool__Vercel_AI_Provider_ToolChoice_): the `tools` and `tool_choice` request fields and the warnings.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L13)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a result.
 | `toolChoice` | [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode) |  |
 | `toolWarnings` | [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L16)
 
 ## Properties
 
@@ -67,7 +67,7 @@ The Interactions `tool_choice`, or null when it is omitted.
 
 **Value:** [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L31)
 
 <a id="Vercel_AI_Google_PrepareGoogleInteractionsToolsResult_ToolWarnings_"></a>
 <a id="Vercel_AI_Google_PrepareGoogleInteractionsToolsResult_ToolWarnings"></a>
@@ -84,7 +84,7 @@ Warnings of dropped tools.
 
 **Value:** [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L34)
 
 <a id="Vercel_AI_Google_PrepareGoogleInteractionsToolsResult_Tools_"></a>
 <a id="Vercel_AI_Google_PrepareGoogleInteractionsToolsResult_Tools"></a>
@@ -101,4 +101,4 @@ The Interactions `tools[]`, or null when there is none.
 
 **Value:** [JsonArray](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonarray)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L28)

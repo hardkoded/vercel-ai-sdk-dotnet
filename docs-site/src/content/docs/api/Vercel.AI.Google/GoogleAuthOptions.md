@@ -23,7 +23,7 @@ Authentication options for Application Default Credentials. Maps to `GoogleAuthO
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexAuthGoogleAuthLibrary.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexAuthGoogleAuthLibrary.cs#L14)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Path of a service account or authorized user JSON key file. Maps to `keyFile`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexAuthGoogleAuthLibrary.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexAuthGoogleAuthLibrary.cs#L20)
 
 <a id="Vercel_AI_Google_GoogleAuthOptions_ProjectId_"></a>
 <a id="Vercel_AI_Google_GoogleAuthOptions_ProjectId"></a>
@@ -59,7 +59,7 @@ Project id. Maps to `projectId`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexAuthGoogleAuthLibrary.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexAuthGoogleAuthLibrary.cs#L23)
 
 <a id="Vercel_AI_Google_GoogleAuthOptions_Scopes_"></a>
 <a id="Vercel_AI_Google_GoogleAuthOptions_Scopes"></a>
@@ -76,4 +76,4 @@ OAuth scopes. Defaults to `https://www.googleapis.com/auth/cloud-platform`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexAuthGoogleAuthLibrary.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexAuthGoogleAuthLibrary.cs#L17)

@@ -1,6 +1,6 @@
 ---
 title: "XaiMcpServerOptions"
-description: "Arguments of String). Maps to mcpServerArgsSchema."
+description: "Arguments of McpServer(XaiMcpServerOptions, string). Maps to mcpServerArgsSchema."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class XaiMcpServerOptions
 ```
 
 
-Arguments of `String)`. Maps to `mcpServerArgsSchema`.
+Arguments of [McpServer(XaiMcpServerOptions, string)](/api/Vercel.AI.Xai/XaiTools/#Vercel_AI_Xai_XaiTools_McpServer_Vercel_AI_Xai_XaiMcpServerOptions_System_String_). Maps to `mcpServerArgsSchema`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L86)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates the arguments.
 | --- | --- | --- |
 | `serverUrl` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L89)
 
 ## Properties
 
@@ -65,7 +65,7 @@ Names of the tools the model may call.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L104)
 
 <a id="Vercel_AI_Xai_XaiMcpServerOptions_Authorization_"></a>
 <a id="Vercel_AI_Xai_XaiMcpServerOptions_Authorization"></a>
@@ -82,7 +82,7 @@ The authorization header value.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L110)
 
 <a id="Vercel_AI_Xai_XaiMcpServerOptions_Headers_"></a>
 <a id="Vercel_AI_Xai_XaiMcpServerOptions_Headers"></a>
@@ -99,7 +99,7 @@ Custom headers to send.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L107)
 
 <a id="Vercel_AI_Xai_XaiMcpServerOptions_ServerDescription_"></a>
 <a id="Vercel_AI_Xai_XaiMcpServerOptions_ServerDescription"></a>
@@ -116,7 +116,7 @@ A description of the MCP server.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L101)
 
 <a id="Vercel_AI_Xai_XaiMcpServerOptions_ServerLabel_"></a>
 <a id="Vercel_AI_Xai_XaiMcpServerOptions_ServerLabel"></a>
@@ -133,7 +133,7 @@ A label for the MCP server.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L98)
 
 <a id="Vercel_AI_Xai_XaiMcpServerOptions_ServerUrl_"></a>
 <a id="Vercel_AI_Xai_XaiMcpServerOptions_ServerUrl"></a>
@@ -150,4 +150,4 @@ The URL of the MCP server.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L95)

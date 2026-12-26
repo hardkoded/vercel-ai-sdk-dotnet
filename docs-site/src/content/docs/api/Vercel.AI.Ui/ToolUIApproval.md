@@ -23,7 +23,7 @@ The approval of a tool call in a [ToolUIPart](/api/Vercel.AI.Ui/ToolUIPart/).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L279)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L288)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates an approval.
 | --- | --- | --- |
 | `id` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L282)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L291)
 
 ## Properties
 
@@ -65,7 +65,7 @@ Whether the call was approved. Null while the approval is requested.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L291)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L300)
 
 <a id="Vercel_AI_Ui_ToolUIApproval_Descriptor_"></a>
 <a id="Vercel_AI_Ui_ToolUIApproval_Descriptor"></a>
@@ -82,7 +82,7 @@ A descriptor of the approval, as the UI keeps it. Maps to `descriptor`.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L303)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L312)
 
 <a id="Vercel_AI_Ui_ToolUIApproval_Id_"></a>
 <a id="Vercel_AI_Ui_ToolUIApproval_Id"></a>
@@ -99,7 +99,7 @@ The approval id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L288)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L297)
 
 <a id="Vercel_AI_Ui_ToolUIApproval_InputSchemaInput_"></a>
 <a id="Vercel_AI_Ui_ToolUIApproval_InputSchemaInput"></a>
@@ -116,7 +116,7 @@ The input of the call before its input schema transformed it. Maps to `inputSche
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L309)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L318)
 
 <a id="Vercel_AI_Ui_ToolUIApproval_IsAutomatic_"></a>
 <a id="Vercel_AI_Ui_ToolUIApproval_IsAutomatic"></a>
@@ -133,7 +133,7 @@ Whether the approval was decided automatically.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L300)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L309)
 
 <a id="Vercel_AI_Ui_ToolUIApproval_Reason_"></a>
 <a id="Vercel_AI_Ui_ToolUIApproval_Reason"></a>
@@ -150,7 +150,7 @@ Why the call was approved or denied.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L306)
 
 <a id="Vercel_AI_Ui_ToolUIApproval_RequestReason_"></a>
 <a id="Vercel_AI_Ui_ToolUIApproval_RequestReason"></a>
@@ -167,7 +167,7 @@ Why the approval was requested.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L294)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L303)
 
 <a id="Vercel_AI_Ui_ToolUIApproval_Signature_"></a>
 <a id="Vercel_AI_Ui_ToolUIApproval_Signature"></a>
@@ -184,4 +184,4 @@ HMAC-SHA256 signature that binds the approval request to its tool call. Maps to 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L306)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/UIMessages.cs#L315)

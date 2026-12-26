@@ -23,7 +23,7 @@ Output of the Tako Contents tool. Deserialize the tool output into [TakoContents
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L538)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L539)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Fields the schema does not declare.
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L553)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L554)
 
 <a id="Vercel_AI_Gateway_TakoContentsResponse_Contents_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsResponse_Contents"></a>
@@ -61,7 +61,7 @@ One item per call today.
 
 **Value:** [IList&lt;TakoContentItem&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L545)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L546)
 
 <a id="Vercel_AI_Gateway_TakoContentsResponse_RequestId_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsResponse_RequestId"></a>
@@ -79,7 +79,7 @@ Request id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L541)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L542)
 
 <a id="Vercel_AI_Gateway_TakoContentsResponse_Usage_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsResponse_Usage"></a>
@@ -97,4 +97,4 @@ Usage. `TotalCostUsd` is the call's charge.
 
 **Value:** [TakoUsage](/api/Vercel.AI.Gateway/TakoUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L549)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L550)

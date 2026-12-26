@@ -21,7 +21,7 @@ public enum GoogleInteractionsEnvironmentSourceType
 
 Kind of an environment source. Maps to the `environment.sources[].type` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L105)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Gcs = 0
 
 **Value:** [GoogleInteractionsEnvironmentSourceType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L108)
 
 <a id="Vercel_AI_Google_GoogleInteractionsEnvironmentSourceType_Inline"></a>
 
@@ -55,7 +55,7 @@ Inline = 2
 
 **Value:** [GoogleInteractionsEnvironmentSourceType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L114)
 
 <a id="Vercel_AI_Google_GoogleInteractionsEnvironmentSourceType_Repository"></a>
 
@@ -71,4 +71,4 @@ Repository = 1
 
 **Value:** [GoogleInteractionsEnvironmentSourceType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L111)

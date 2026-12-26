@@ -23,7 +23,7 @@ Output settings for the enhanced video.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L45)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Audio bitrate, e.g. `192k`. Topaz uses the codec default when omitted.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L63)
 
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_AudioCodec_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_AudioCodec"></a>
@@ -59,7 +59,7 @@ Audio codec of the output video. Defaults to `AAC`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L60)
 
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_AudioTransfer_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_AudioTransfer"></a>
@@ -76,7 +76,7 @@ How to handle the input audio track. Defaults to `Copy`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L66)
 
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_Container_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_Container"></a>
@@ -93,7 +93,7 @@ Container of the output video. Defaults to the input container when Topaz can pr
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L92)
 
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_CropToFit_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_CropToFit"></a>
@@ -110,7 +110,7 @@ Center-crop to fit the output dimensions.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L87)
 
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_DynamicCompressionLevel_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_DynamicCompressionLevel"></a>
@@ -127,7 +127,7 @@ Automatic constant-quality compression level. Topaz defaults to `High` unless `v
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L84)
 
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_FrameRate_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_FrameRate"></a>
@@ -145,7 +145,7 @@ rate when a frame-interpolation filter is present.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L57)
 
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_Height_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_Height"></a>
@@ -162,7 +162,7 @@ Height of the output video in pixels. Takes precedence over the `resolution` cal
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L51)
 
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_VideoBitrate_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_VideoBitrate"></a>
@@ -179,7 +179,7 @@ Constant bitrate, e.g. `20m`. Required for `VP9`. Mutually exclusive with `dynam
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L81)
 
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_VideoEncoder_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_VideoEncoder"></a>
@@ -197,7 +197,7 @@ Video encoder. Topaz defaults to `H265`. `ProRes` forces a `mov` container, `AV1
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L72)
 
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_VideoProfile_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_VideoProfile"></a>
@@ -215,7 +215,7 @@ profile when omitted.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L78)
 
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_Width_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoOutputOptions_Width"></a>
@@ -232,4 +232,4 @@ Width of the output video in pixels. Takes precedence over the `resolution` call
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L48)

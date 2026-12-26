@@ -23,7 +23,7 @@ One item of [Media](/api/Vercel.AI.Alibaba/AlibabaVideoModelOptions/#Vercel_AI_A
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L14)
 
 ## Properties
 
@@ -42,7 +42,7 @@ URL to an audio file used as voice reference for this media item.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L26)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptionsMedia_Type_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptionsMedia_Type"></a>
@@ -60,7 +60,7 @@ link are wan3-only.
 
 **Value:** [AlibabaVideoMediaType](/api/Vercel.AI.Alibaba/AlibabaVideoMediaType/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L20)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptionsMedia_Url_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptionsMedia_Url"></a>
@@ -77,4 +77,4 @@ Public URL, or a `data:{mime};base64,{data}` URI for images.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L23)

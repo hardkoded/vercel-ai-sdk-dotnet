@@ -1,6 +1,6 @@
 ---
 title: "StreamSpeechResult"
-description: "Result of CancellationToken). Maps to StreamSpeechResult."
+description: "Result of Start(StreamSpeechRequest, CancellationToken). Maps to StreamSpeechResult."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class StreamSpeechResult
 ```
 
 
-Result of `CancellationToken)`. Maps to `StreamSpeechResult`.
+Result of [Start(StreamSpeechRequest, CancellationToken)](/api/Vercel.AI.Operations/StreamSpeech/#Vercel_AI_Operations_StreamSpeech_Start_Vercel_AI_Operations_StreamSpeechRequest_System_Threading_CancellationToken_). Maps to `StreamSpeechResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

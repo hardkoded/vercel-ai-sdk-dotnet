@@ -1,6 +1,6 @@
 ---
 title: "FingerprintTool"
-description: "A tool definition pinned by FingerprintTool%7d)."
+description: "A tool definition pinned by FingerprintTools(IReadOnlyDictionary<string, FingerprintTool>)."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class FingerprintTool
 ```
 
 
-A tool definition pinned by `FingerprintTool%7d)`.
+A tool definition pinned by [FingerprintTools(IReadOnlyDictionary&lt;string, FingerprintTool&gt;)](/api/Vercel.AI.GenerateText/ToolFingerprints/#Vercel_AI_GenerateText_ToolFingerprints_FingerprintTools_System_Collections_Generic_IReadOnlyDictionary_System_String_Vercel_AI_GenerateText_FingerprintTool__).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolFingerprint.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolFingerprint.cs#L13)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a tool definition.
 | `descriptionIsFunction` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `title` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolFingerprint.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolFingerprint.cs#L16)
 
 ## Properties
 
@@ -68,7 +68,7 @@ String description. Ignored when [DescriptionIsFunction](#Vercel_AI_GenerateText
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolFingerprint.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolFingerprint.cs#L33)
 
 <a id="Vercel_AI_GenerateText_FingerprintTool_DescriptionIsFunction_"></a>
 <a id="Vercel_AI_GenerateText_FingerprintTool_DescriptionIsFunction"></a>
@@ -85,7 +85,7 @@ True when the description is a function. Only the presence of a function is pinn
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolFingerprint.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolFingerprint.cs#L36)
 
 <a id="Vercel_AI_GenerateText_FingerprintTool_InputSchema_"></a>
 <a id="Vercel_AI_GenerateText_FingerprintTool_InputSchema"></a>
@@ -102,7 +102,7 @@ JSON Schema for the tool input.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolFingerprint.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolFingerprint.cs#L30)
 
 <a id="Vercel_AI_GenerateText_FingerprintTool_Title_"></a>
 <a id="Vercel_AI_GenerateText_FingerprintTool_Title"></a>
@@ -119,4 +119,4 @@ Tool title.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolFingerprint.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolFingerprint.cs#L39)

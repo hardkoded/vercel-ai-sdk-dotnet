@@ -1,6 +1,6 @@
 ---
 title: "OpenAIVideoFrameOptions"
-description: "The frame options of a videoread call. Maps to frames."
+description: "The frame options of a video_read call. Maps to frames."
 editUrl: false
 prev: false
 next: false

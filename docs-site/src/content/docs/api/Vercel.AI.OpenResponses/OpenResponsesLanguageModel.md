@@ -25,7 +25,7 @@ Posts to `/responses`.
 
 **Implements:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L146)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a model.
 | `provider` | [OpenResponsesProvider](/api/Vercel.AI.OpenResponses/OpenResponsesProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L142)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L165)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L159)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L187)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_Provider_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_Provider"></a>
@@ -85,7 +85,7 @@ Provider id, such as `openai`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L156)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L184)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_SpecificationVersion"></a>
@@ -102,7 +102,7 @@ Always `V4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L149)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L172)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_SupportedUrls_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_SupportedUrls"></a>
@@ -120,9 +120,34 @@ must match. Prompt file URLs that match are passed through. All others are downl
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L152)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L178)
 
 ## Methods
+
+<a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_Deserialize_"></a>
+<a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_Deserialize_Vercel_AI_ProviderUtils_SerializedModelOptions_System_Action_Vercel_AI_OpenResponses_OpenResponsesOptions__System_Net_Http_HttpMessageHandler_"></a>
+
+### `Deserialize(SerializedModelOptions, Action<OpenResponsesOptions>?, HttpMessageHandler?)`
+
+
+```csharp
+public static OpenResponsesLanguageModel Deserialize(SerializedModelOptions serialized, Action<OpenResponsesOptions>? configure = null, HttpMessageHandler? handler = null)
+```
+
+
+Restores a model from [Serialize()](#Vercel_AI_OpenResponses_OpenResponsesLanguageModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `serialized` | [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/) | The serialized model id and config. |
+| `configure` | [Action&lt;OpenResponsesOptions&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) | Sets what is not serialized, such as the API key, headers and the ID generator. |
+| `handler` | [HttpMessageHandler](https://learn.microsoft.com/dotnet/api/system.net.http.httpmessagehandler) | HTTP handler. Pass one from tests. |
+
+**Returns:** [OpenResponsesLanguageModel](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L246)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_DoGenerateAsync_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_DoGenerateAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
@@ -146,7 +171,7 @@ Generates a complete result.
 
 **Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L186)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L317)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_DoStreamAsync_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_DoStreamAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
@@ -170,7 +195,7 @@ Streams partial results. The result carries the stream with the request and resp
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L221)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L354)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_Serialize_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesLanguageModel_Serialize"></a>
@@ -184,8 +209,9 @@ public SerializedModelOptions Serialize()
 
 
 Serializes the model id and config for a workflow boundary. Maps to `[WORKFLOW_SERIALIZE]`.
-Throws a [SerializationError](/api/Vercel.AI.ProviderUtils/SerializationError/) when extensions are registered, because their codecs cannot cross the boundary.
+Throws a [SerializationError](/api/Vercel.AI.ProviderUtils/SerializationError/) when extensions, a `TransformRequestBody` hook or a
+`SupportedUrlsProvider` are configured, because a function cannot cross the boundary.
 
 **Returns:** [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L167)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L196)

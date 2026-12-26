@@ -23,7 +23,7 @@ Output of the DeepSeek Fetch tool. Maps to `DeepSeekFetchResponse`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekFetch.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekFetch.cs#L92)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Fields the schema does not declare.
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekFetch.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekFetch.cs#L103)
 
 <a id="Vercel_AI_Gateway_DeepSeekFetchResponse_Content_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekFetchResponse_Content"></a>
@@ -61,7 +61,7 @@ Page content as Markdown.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekFetch.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekFetch.cs#L99)
 
 <a id="Vercel_AI_Gateway_DeepSeekFetchResponse_Title_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekFetchResponse_Title"></a>
@@ -79,4 +79,4 @@ Page title.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekFetch.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekFetch.cs#L95)

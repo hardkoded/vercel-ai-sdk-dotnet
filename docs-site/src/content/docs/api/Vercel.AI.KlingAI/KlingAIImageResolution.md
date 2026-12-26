@@ -21,7 +21,7 @@ public enum KlingAIImageResolution
 
 Output image resolution tier of a Kling AI image. Maps to the `resolution` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L15)
 
 ## Fields
 
@@ -39,7 +39,7 @@ K2 = 0
 
 **Value:** [KlingAIImageResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L18)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageResolution_K4"></a>
 
@@ -55,7 +55,7 @@ K4 = 1
 
 **Value:** [KlingAIImageResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L21)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageResolution_K8"></a>
 
@@ -71,4 +71,4 @@ K8 = 2
 
 **Value:** [KlingAIImageResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L24)

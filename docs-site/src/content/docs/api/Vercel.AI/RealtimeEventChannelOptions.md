@@ -23,7 +23,7 @@ The options of a [RealtimeEventChannel](/api/Vercel.AI/RealtimeEventChannel/). M
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L14)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates the options.
 | `onEvent` | [Func&lt;RealtimeModelV4ServerEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 | `onError` | [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L17)
 
 ## Properties
 
@@ -68,7 +68,7 @@ The queue bound. Defaults to 512.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L46)
 
 <a id="Vercel_AI_RealtimeEventChannelOptions_MaxPendingBytes_"></a>
 <a id="Vercel_AI_RealtimeEventChannelOptions_MaxPendingBytes"></a>
@@ -85,7 +85,7 @@ The bound on the bytes of pending incoming messages. Defaults to 8 MiB.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L49)
 
 <a id="Vercel_AI_RealtimeEventChannelOptions_Model_"></a>
 <a id="Vercel_AI_RealtimeEventChannelOptions_Model"></a>
@@ -102,7 +102,7 @@ The model whose codec the channel uses.
 
 **Value:** [IClientRealtimeModel](/api/Vercel.AI.Provider/IClientRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L31)
 
 <a id="Vercel_AI_RealtimeEventChannelOptions_OnError_"></a>
 <a id="Vercel_AI_RealtimeEventChannelOptions_OnError"></a>
@@ -119,7 +119,7 @@ Receives recoverable errors.
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L40)
 
 <a id="Vercel_AI_RealtimeEventChannelOptions_OnEvent_"></a>
 <a id="Vercel_AI_RealtimeEventChannelOptions_OnEvent"></a>
@@ -136,7 +136,7 @@ Receives each normalized server event.
 
 **Value:** [Func&lt;RealtimeModelV4ServerEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L37)
 
 <a id="Vercel_AI_RealtimeEventChannelOptions_OnFatalError_"></a>
 <a id="Vercel_AI_RealtimeEventChannelOptions_OnFatalError"></a>
@@ -153,7 +153,7 @@ Receives errors after which the input protocol cannot continue.
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L43)
 
 <a id="Vercel_AI_RealtimeEventChannelOptions_Send_"></a>
 <a id="Vercel_AI_RealtimeEventChannelOptions_Send"></a>
@@ -170,4 +170,4 @@ Writes a serialized message to the connection.
 
 **Value:** [Action&lt;JsonNode&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L34)

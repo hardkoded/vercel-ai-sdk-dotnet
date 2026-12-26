@@ -23,7 +23,7 @@ Content of a card or web result. Maps to `TakoResultContent`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L805)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L806)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Fields the schema does not declare.
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L872)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L873)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_CardData_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_CardData"></a>
@@ -61,7 +61,7 @@ Card data.
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L828)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L829)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_CardDataSchema_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_CardDataSchema"></a>
@@ -79,7 +79,7 @@ Card data schema.
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L832)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L833)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_ContentFormat_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_ContentFormat"></a>
@@ -97,7 +97,7 @@ public string? ContentFormat { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L808)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L809)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_Cost_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_Cost"></a>
@@ -115,7 +115,7 @@ Cost.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L812)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L813)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_Data_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_Data"></a>
@@ -133,7 +133,7 @@ Serialized data.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L816)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L817)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_Dataset_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_Dataset"></a>
@@ -151,7 +151,7 @@ Inline dataset.
 
 **Value:** [TakoDataset](/api/Vercel.AI.Gateway/TakoDataset/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L824)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L825)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_ExpiresAt_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_ExpiresAt"></a>
@@ -169,7 +169,7 @@ Expiry of [Url](#Vercel_AI_Gateway_TakoResultContent_Url).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L840)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L841)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_ExportPricing_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_ExportPricing"></a>
@@ -187,7 +187,7 @@ Export pricing.
 
 **Value:** [TakoExportPricing](/api/Vercel.AI.Gateway/TakoExportPricing/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L864)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L865)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_Manifest_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_Manifest"></a>
@@ -205,7 +205,7 @@ Manifest.
 
 **Value:** [IList&lt;TakoManifestColumn&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L868)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L869)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_PremiumRows_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_PremiumRows"></a>
@@ -223,7 +223,7 @@ Distinct records per premium class (for example `company_record`) among delivere
 
 **Value:** [IDictionary&lt;string, double&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L852)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L853)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_Records_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_Records"></a>
@@ -241,7 +241,7 @@ Records.
 
 **Value:** [IList&lt;IDictionary&lt;string, TakoDatasetCell&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L820)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L821)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_RedactedCells_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_RedactedCells"></a>
@@ -259,7 +259,7 @@ Column header to the 0-based delivered-row positions whose premium value was wit
 
 **Value:** [IDictionary&lt;string, IList&lt;double&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L856)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L857)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_TotalMatching_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_TotalMatching"></a>
@@ -277,7 +277,7 @@ Full set size when the card lists only a capped slice of it.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L860)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L861)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_TotalRows_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_TotalRows"></a>
@@ -295,7 +295,7 @@ Total rows.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L844)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L845)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_Truncated_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_Truncated"></a>
@@ -313,7 +313,7 @@ Whether the rows were truncated.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L848)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L849)
 
 <a id="Vercel_AI_Gateway_TakoResultContent_Url_"></a>
 <a id="Vercel_AI_Gateway_TakoResultContent_Url"></a>
@@ -331,4 +331,4 @@ Url of the data.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L836)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L837)

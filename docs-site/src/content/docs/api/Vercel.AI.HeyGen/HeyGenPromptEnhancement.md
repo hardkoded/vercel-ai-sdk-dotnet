@@ -21,7 +21,7 @@ public enum HeyGenPromptEnhancement
 
 How HeyGen enhances the prompt. Maps to the `promptEnhancement` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L43)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Disabled = 3
 
 **Value:** [HeyGenPromptEnhancement](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L55)
 
 <a id="Vercel_AI_HeyGen_HeyGenPromptEnhancement_Quality"></a>
 
@@ -55,7 +55,7 @@ Quality = 1
 
 **Value:** [HeyGenPromptEnhancement](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L49)
 
 <a id="Vercel_AI_HeyGen_HeyGenPromptEnhancement_Turbo"></a>
 
@@ -71,7 +71,7 @@ Turbo = 0
 
 **Value:** [HeyGenPromptEnhancement](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L46)
 
 <a id="Vercel_AI_HeyGen_HeyGenPromptEnhancement_Ultraquality"></a>
 
@@ -87,4 +87,4 @@ Ultraquality = 2
 
 **Value:** [HeyGenPromptEnhancement](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L52)

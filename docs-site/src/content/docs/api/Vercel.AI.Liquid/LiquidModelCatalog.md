@@ -23,7 +23,7 @@ Known Liquid model ids, the adapter limits and the capability catalog. Upstream 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L41)
 
 ## Fields
 
@@ -41,7 +41,7 @@ Most audio clips per request. Upstream `liquidDecisionModelLimits.maxAudioClips`
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L74)
 
 <a id="Vercel_AI_Liquid_LiquidModelCatalog_DecisionMaxChoiceOptions"></a>
 
@@ -57,7 +57,7 @@ Most options of a choice question. Upstream `liquidDecisionModelLimits.maxChoice
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L62)
 
 <a id="Vercel_AI_Liquid_LiquidModelCatalog_DecisionMaxImages"></a>
 
@@ -73,7 +73,7 @@ Most images per request. Upstream `liquidDecisionModelLimits.maxImages`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L71)
 
 <a id="Vercel_AI_Liquid_LiquidModelCatalog_DecisionMaxQuestions"></a>
 
@@ -89,7 +89,7 @@ Most questions per request. Upstream `liquidDecisionModelLimits.maxQuestions`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L56)
 
 <a id="Vercel_AI_Liquid_LiquidModelCatalog_DecisionMaxScoreLevels"></a>
 
@@ -105,7 +105,7 @@ Most levels of a score question. Upstream `liquidDecisionModelLimits.maxScoreLev
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L68)
 
 <a id="Vercel_AI_Liquid_LiquidModelCatalog_DecisionMinChoiceOptions"></a>
 
@@ -121,7 +121,7 @@ Fewest options of a choice question. Upstream `liquidDecisionModelLimits.minChoi
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L59)
 
 <a id="Vercel_AI_Liquid_LiquidModelCatalog_DecisionMinScoreLevels"></a>
 
@@ -137,7 +137,7 @@ Fewest levels of a score question. Upstream `liquidDecisionModelLimits.minScoreL
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L65)
 
 <a id="Vercel_AI_Liquid_LiquidModelCatalog_DecisionModelIds"></a>
 
@@ -153,7 +153,7 @@ Known decision model ids. Other ids are passed through unchanged. Upstream `deci
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L44)
 
 <a id="Vercel_AI_Liquid_LiquidModelCatalog_DecisionSupportedQuestionTypes"></a>
 
@@ -169,7 +169,7 @@ Question types Liquid Decisions supports. Upstream `liquidDecisionModelLimits.su
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L47)
 
 <a id="Vercel_AI_Liquid_LiquidModelCatalog_Entries"></a>
 
@@ -185,7 +185,7 @@ Entries of every known model id. Upstream `liquidModelCatalog`; renamed because 
 
 **Value:** [IReadOnlyDictionary&lt;string, ModelEntry&lt;object&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L79)
 
 ## Methods
 
@@ -210,4 +210,4 @@ Returns the catalog entry of a decision model. Upstream `getLiquidDecisionModelE
 
 **Returns:** `ModelEntry&lt;object&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidModelCatalog.cs#L82)

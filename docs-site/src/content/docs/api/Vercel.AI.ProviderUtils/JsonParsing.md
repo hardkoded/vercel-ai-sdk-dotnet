@@ -23,7 +23,7 @@ Parses JSON text, optionally checking it against a JSON Schema document.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L240)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L160)
 
 ## Methods
 
@@ -48,7 +48,7 @@ True when [Parse(string)](/api/Vercel.AI.ProviderUtils/SecureJson/#Vercel_AI_Pro
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L243)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L163)
 
 <a id="Vercel_AI_ProviderUtils_JsonParsing_Parse_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonParsing_Parse_System_String_System_Text_Json_Nodes_JsonNode_"></a>
@@ -72,7 +72,7 @@ Parses `text`. Schema failures throw [TypeValidationException](/api/Vercel.AI.Pr
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L257)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L177)
 
 <a id="Vercel_AI_ProviderUtils_JsonParsing_SafeParse_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonParsing_SafeParse_System_String_System_Text_Json_Nodes_JsonNode_"></a>
@@ -96,7 +96,7 @@ Parses `text` without throwing for invalid JSON or schema mismatches.
 
 **Returns:** [JsonParseResult](/api/Vercel.AI.ProviderUtils/JsonParseResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L273)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L193)
 
 <a id="Vercel_AI_ProviderUtils_JsonParsing_SafeValidateTypes_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonParsing_SafeValidateTypes_System_Text_Json_JsonElement_System_Text_Json_Nodes_JsonNode_"></a>
@@ -120,7 +120,7 @@ Validates `value` without throwing. Maps to `safeValidateTypes`.
 
 **Returns:** [JsonParseResult](/api/Vercel.AI.ProviderUtils/JsonParseResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L322)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L242)
 
 <a id="Vercel_AI_ProviderUtils_JsonParsing_ValidateTypes_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonParsing_ValidateTypes_System_Text_Json_JsonElement_System_Text_Json_Nodes_JsonNode_"></a>
@@ -150,7 +150,7 @@ Returns `value` projected through `schema`. Maps to `validateTypes`.
 | --- | --- |
 | [TypeValidationException](/api/Vercel.AI.ProviderUtils/TypeValidationException/) | The value does not match the schema. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L291)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L211)
 
 <a id="Vercel_AI_ProviderUtils_JsonParsing_ValidateTypes_System_Text_Json_JsonElement_System_Text_Json_Nodes_JsonNode_Vercel_AI_ProviderUtils_TypeValidationContext_"></a>
 
@@ -180,4 +180,4 @@ Returns `value` projected through `schema` and reports a failure with `context`.
 | --- | --- |
 | [TypeValidationException](/api/Vercel.AI.ProviderUtils/TypeValidationException/) | The value does not match the schema. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L303)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L223)

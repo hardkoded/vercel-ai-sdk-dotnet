@@ -25,7 +25,7 @@ A generated file.
 
 **Derived:** [GoogleGeneratedFile](/api/Vercel.AI.Google/GoogleGeneratedFile/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L562)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L637)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates file content from bytes. Maps to `new DefaultGeneratedFile({ data: Uint8
 | `data` | [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte) |  |
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L565)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L640)
 
 <a id="Vercel_AI_Provider_GeneratedFile__ctor_System_String_System_String_"></a>
 
@@ -70,7 +70,7 @@ Creates file content from a base64 string. Maps to `new DefaultGeneratedFile({ d
 | `base64` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L573)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L648)
 
 ## Properties
 
@@ -89,7 +89,7 @@ File as a base64 string. Encoded on first read and cached. Maps to `DefaultGener
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L587)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L662)
 
 <a id="Vercel_AI_Provider_GeneratedFile_Data_"></a>
 <a id="Vercel_AI_Provider_GeneratedFile_Data"></a>
@@ -106,7 +106,7 @@ File bytes. Decoded from base64 on first read and cached. Maps to `DefaultGenera
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L584)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L659)
 
 <a id="Vercel_AI_Provider_GeneratedFile_MediaType_"></a>
 <a id="Vercel_AI_Provider_GeneratedFile_MediaType"></a>
@@ -123,7 +123,7 @@ IANA media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L590)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L665)
 
 <a id="Vercel_AI_Provider_GeneratedFile_Text_"></a>
 <a id="Vercel_AI_Provider_GeneratedFile_Text"></a>
@@ -141,4 +141,4 @@ Maps to `DefaultGeneratedFile.text`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L596)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L671)

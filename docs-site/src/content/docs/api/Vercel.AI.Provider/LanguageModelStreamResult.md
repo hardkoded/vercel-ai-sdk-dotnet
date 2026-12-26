@@ -1,6 +1,6 @@
 ---
 title: "LanguageModelStreamResult"
-description: "What CancellationToken) returns: the stream plus the request and response info. Maps to the { stream, request, response } object returned by doStream. Enumer..."
+description: "What DoStreamAsync(LanguageModelCallOptions, CancellationToken) returns: the stream plus the request and response info. Maps to the { stream, request, respon..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class LanguageModelStreamResult : IAsyncEnumerable<LanguageModelSt
 ```
 
 
-What `CancellationToken)` returns: the stream plus the request and response info.
+What [DoStreamAsync(LanguageModelCallOptions, CancellationToken)](/api/Vercel.AI.Provider/ILanguageModel/#Vercel_AI_Provider_ILanguageModel_DoStreamAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_) returns: the stream plus the request and response info.
 Maps to the `{ stream, request, response }` object returned by `doStream`.
 Enumerating the result enumerates [Stream](#Vercel_AI_Provider_LanguageModelStreamResult_Stream).
 A provider opens the HTTP response in `DoStreamAsync`. Dispose the result to release that response when you stop without enumerating the stream, or while you enumerate it.
@@ -29,7 +29,7 @@ Disposing is safe to repeat, and it does nothing after the stream has ended.
 
 **Implements:** [IAsyncEnumerable&lt;LanguageModelStreamPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1), [IAsyncDisposable](https://learn.microsoft.com/dotnet/api/system.iasyncdisposable), [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3946)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4086)
 
 ## Constructors
 
@@ -55,7 +55,7 @@ Creates a stream result.
 | `response` | [LanguageModelStreamResponse](/api/Vercel.AI.Provider/LanguageModelStreamResponse/) | Response info. |
 | `resource` | [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable) | A resource the provider opened for the stream, such as the HTTP response. The result disposes it once. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3962)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4102)
 
 ## Properties
 
@@ -74,7 +74,7 @@ Request info, when the model reports it.
 
 **Value:** [LanguageModelStreamRequest](/api/Vercel.AI.Provider/LanguageModelStreamRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4001)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4141)
 
 <a id="Vercel_AI_Provider_LanguageModelStreamResult_Response_"></a>
 <a id="Vercel_AI_Provider_LanguageModelStreamResult_Response"></a>
@@ -91,7 +91,7 @@ Response info, when the model reports it.
 
 **Value:** [LanguageModelStreamResponse](/api/Vercel.AI.Provider/LanguageModelStreamResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4004)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4144)
 
 <a id="Vercel_AI_Provider_LanguageModelStreamResult_Stream_"></a>
 <a id="Vercel_AI_Provider_LanguageModelStreamResult_Stream"></a>
@@ -108,7 +108,7 @@ The stream parts.
 
 **Value:** [IAsyncEnumerable&lt;LanguageModelStreamPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3976)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4116)
 
 ## Methods
 
@@ -134,7 +134,7 @@ unambiguous, because the result is both an async enumerable and an async disposa
 
 **Returns:** [ConfiguredCancelableAsyncEnumerable&lt;LanguageModelStreamPart&gt;](https://learn.microsoft.com/dotnet/api/system.runtime.compilerservices.configuredcancelableasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4018)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4158)
 
 <a id="Vercel_AI_Provider_LanguageModelStreamResult_Dispose_"></a>
 <a id="Vercel_AI_Provider_LanguageModelStreamResult_Dispose"></a>
@@ -149,7 +149,7 @@ public void Dispose()
 
 Releases the resource the provider opened for this stream. Safe to call more than once.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4026)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4166)
 
 <a id="Vercel_AI_Provider_LanguageModelStreamResult_DisposeAsync_"></a>
 <a id="Vercel_AI_Provider_LanguageModelStreamResult_DisposeAsync"></a>
@@ -166,7 +166,7 @@ Releases the resource the provider opened for this stream. Safe to call more tha
 
 **Returns:** [ValueTask](https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4033)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4173)
 
 <a id="Vercel_AI_Provider_LanguageModelStreamResult_GetAsyncEnumerator_"></a>
 <a id="Vercel_AI_Provider_LanguageModelStreamResult_GetAsyncEnumerator_System_Threading_CancellationToken_"></a>
@@ -189,4 +189,4 @@ Returns an enumerator that iterates asynchronously through the collection.
 
 **Returns:** [IAsyncEnumerator&lt;LanguageModelStreamPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerator-1) — An enumerator that can be used to iterate asynchronously through the collection.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4007)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L4147)

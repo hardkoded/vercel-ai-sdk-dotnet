@@ -21,7 +21,7 @@ public enum GoogleInteractionsVideoResolution
 
 Resolution of a generated video. Maps to the video `responseFormat.resolution` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L79)
 
 ## Fields
 
@@ -39,7 +39,7 @@ K4 = 3
 
 **Value:** [GoogleInteractionsVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L91)
 
 <a id="Vercel_AI_Google_GoogleInteractionsVideoResolution_P1080"></a>
 
@@ -55,7 +55,7 @@ P1080 = 2
 
 **Value:** [GoogleInteractionsVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L88)
 
 <a id="Vercel_AI_Google_GoogleInteractionsVideoResolution_P360"></a>
 
@@ -71,7 +71,7 @@ P360 = 0
 
 **Value:** [GoogleInteractionsVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L82)
 
 <a id="Vercel_AI_Google_GoogleInteractionsVideoResolution_P720"></a>
 
@@ -87,4 +87,4 @@ P720 = 1
 
 **Value:** [GoogleInteractionsVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L85)

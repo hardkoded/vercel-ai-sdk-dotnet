@@ -23,7 +23,7 @@ Page selection for document file parts. Maps to `documentMetadata`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L86)
 
 ## Properties
 
@@ -45,7 +45,7 @@ The layers to include.
 
 **Value:** [IReadOnlyList&lt;GoogleDocumentContentLayer&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L99)
 
 <a id="Vercel_AI_Google_GoogleDocumentMetadata_EndPage_"></a>
 <a id="Vercel_AI_Google_GoogleDocumentMetadata_EndPage"></a>
@@ -64,7 +64,7 @@ public int? EndPage { get; set; }
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L94)
 
 <a id="Vercel_AI_Google_GoogleDocumentMetadata_StartPage_"></a>
 <a id="Vercel_AI_Google_GoogleDocumentMetadata_StartPage"></a>
@@ -83,4 +83,4 @@ public int? StartPage { get; set; }
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L89)

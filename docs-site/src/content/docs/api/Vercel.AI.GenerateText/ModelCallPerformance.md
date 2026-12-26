@@ -23,7 +23,7 @@ Performance of one model call. Maps to `performance` of the `model-call-end` par
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L52)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Effective output tokens per second over the full model response.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L58)
 
 <a id="Vercel_AI_GenerateText_ModelCallPerformance_EffectiveTotalTokensPerSecond_"></a>
 <a id="Vercel_AI_GenerateText_ModelCallPerformance_EffectiveTotalTokensPerSecond"></a>
@@ -59,7 +59,7 @@ Effective input and output tokens per second over the full model response.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L67)
 
 <a id="Vercel_AI_GenerateText_ModelCallPerformance_InputTokensPerSecond_"></a>
 <a id="Vercel_AI_GenerateText_ModelCallPerformance_InputTokensPerSecond"></a>
@@ -76,7 +76,7 @@ Input tokens per second before the first output chunk.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L64)
 
 <a id="Vercel_AI_GenerateText_ModelCallPerformance_OutputTokensPerSecond_"></a>
 <a id="Vercel_AI_GenerateText_ModelCallPerformance_OutputTokensPerSecond"></a>
@@ -93,7 +93,7 @@ Output tokens per second after the first output chunk.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L61)
 
 <a id="Vercel_AI_GenerateText_ModelCallPerformance_ResponseTimeMs_"></a>
 <a id="Vercel_AI_GenerateText_ModelCallPerformance_ResponseTimeMs"></a>
@@ -110,7 +110,7 @@ Time the model call took, in milliseconds.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L55)
 
 <a id="Vercel_AI_GenerateText_ModelCallPerformance_TimeBetweenOutputChunksMs_"></a>
 <a id="Vercel_AI_GenerateText_ModelCallPerformance_TimeBetweenOutputChunksMs"></a>
@@ -127,7 +127,7 @@ Gaps between output chunks. Only set with at least two output chunks.
 
 **Value:** [OutputChunkTimingStats](/api/Vercel.AI/OutputChunkTimingStats/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L73)
 
 <a id="Vercel_AI_GenerateText_ModelCallPerformance_TimeToFirstOutputMs_"></a>
 <a id="Vercel_AI_GenerateText_ModelCallPerformance_TimeToFirstOutputMs"></a>
@@ -144,4 +144,4 @@ Time until the first generated output chunk, in milliseconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/StreamLanguageModelCall.cs#L70)

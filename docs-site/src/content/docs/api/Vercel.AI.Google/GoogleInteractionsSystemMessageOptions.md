@@ -26,7 +26,7 @@ The `google` options of a system message sent to the Gemini Interactions API. Ma
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsSystemMessageOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsSystemMessageOptions.cs#L16)
 
 ## Properties
 
@@ -45,7 +45,7 @@ Names of registered function tools to add at this point in the conversation.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsSystemMessageOptions.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsSystemMessageOptions.cs#L25)
 
 <a id="Vercel_AI_Google_GoogleInteractionsSystemMessageOptions_Entries_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsSystemMessageOptions_Entries"></a>
@@ -62,7 +62,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsSystemMessageOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsSystemMessageOptions.cs#L19)
 
 <a id="Vercel_AI_Google_GoogleInteractionsSystemMessageOptions_RemovedTools_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsSystemMessageOptions_RemovedTools"></a>
@@ -79,7 +79,7 @@ Names of registered function tools to remove at this point in the conversation.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsSystemMessageOptions.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsSystemMessageOptions.cs#L28)
 
 <a id="Vercel_AI_Google_GoogleInteractionsSystemMessageOptions_SystemInput_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsSystemMessageOptions_SystemInput"></a>
@@ -96,7 +96,7 @@ Sends this message as a `system_input`, even before the first local user turn.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsSystemMessageOptions.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsSystemMessageOptions.cs#L22)
 
 ## Methods
 
@@ -122,4 +122,4 @@ default), ready for `SystemModelMessage.ProviderOptions`.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsSystemMessageOptions.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsSystemMessageOptions.cs#L34)

@@ -57,7 +57,7 @@ exchanges tokens, or redirects the user to the authorization server.
 
 **Returns:** [Task&lt;AuthResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L980)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L982)
 
 <a id="Vercel_AI_Mcp_OAuth_BuildDiscoveryUrls_"></a>
 <a id="Vercel_AI_Mcp_OAuth_BuildDiscoveryUrls_System_String_"></a>
@@ -169,7 +169,7 @@ to a default when the metadata is missing.
 
 **Returns:** [Task&lt;OAuthTokens&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L698)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L700)
 
 <a id="Vercel_AI_Mcp_OAuth_ExtractResourceMetadataUrl_"></a>
 <a id="Vercel_AI_Mcp_OAuth_ExtractResourceMetadataUrl_System_Net_Http_HttpResponseMessage_"></a>
@@ -306,7 +306,7 @@ Parses an OAuth error response. A standard OAuth 2.0 error becomes the matching 
 
 **Returns:** [MCPClientOAuthError](/api/Vercel.AI.Mcp/MCPClientOAuthError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L938)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L940)
 
 <a id="Vercel_AI_Mcp_OAuth_ParseErrorResponse_Vercel_AI_Util_DownloadResponse_"></a>
 
@@ -329,7 +329,7 @@ Parses an OAuth error response. A standard OAuth 2.0 error becomes the matching 
 
 **Returns:** [MCPClientOAuthError](/api/Vercel.AI.Mcp/MCPClientOAuthError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L924)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L926)
 
 <a id="Vercel_AI_Mcp_OAuth_RefreshAuthorizationAsync_"></a>
 <a id="Vercel_AI_Mcp_OAuth_RefreshAuthorizationAsync_System_String_Vercel_AI_Mcp_OAuthClientInformation_System_String_Vercel_AI_Mcp_AuthorizationServerMetadata_System_Uri_System_Func_Vercel_AI_Util_HeaderCollection_Vercel_AI_Mcp_UrlSearchParams_System_String_Vercel_AI_Mcp_AuthorizationServerMetadata_System_Threading_Tasks_Task__Vercel_AI_Util_DownloadFetch_System_String_System_Threading_CancellationToken_"></a>
@@ -360,7 +360,7 @@ Exchanges a refresh token for new tokens. Keeps the original refresh token when 
 
 **Returns:** [Task&lt;OAuthTokens&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L781)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L783)
 
 <a id="Vercel_AI_Mcp_OAuth_RegisterClientAsync_"></a>
 <a id="Vercel_AI_Mcp_OAuth_RegisterClientAsync_System_String_Vercel_AI_Mcp_OAuthClientMetadata_Vercel_AI_Mcp_AuthorizationServerMetadata_Vercel_AI_Util_DownloadFetch_System_String_System_Threading_CancellationToken_"></a>
@@ -388,7 +388,7 @@ Performs OAuth 2.0 Dynamic Client Registration (RFC 7591).
 
 **Returns:** [Task&lt;OAuthClientInformationFull&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L867)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L869)
 
 <a id="Vercel_AI_Mcp_OAuth_SelectResourceURLAsync_"></a>
 <a id="Vercel_AI_Mcp_OAuth_SelectResourceURLAsync_System_String_Vercel_AI_Mcp_IOAuthClientProvider_Vercel_AI_Mcp_OAuthProtectedResourceMetadata_"></a>
@@ -413,7 +413,7 @@ Validates and selects the resource value sent to the authorization server.
 
 **Returns:** [Task&lt;Uri&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L1078)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L1080)
 
 <a id="Vercel_AI_Mcp_OAuth_StartAuthorizationAsync_"></a>
 <a id="Vercel_AI_Mcp_OAuth_StartAuthorizationAsync_System_String_Vercel_AI_Mcp_OAuthClientInformation_System_String_Vercel_AI_Mcp_AuthorizationServerMetadata_System_String_System_String_System_Uri_"></a>
@@ -442,4 +442,4 @@ Starts the authorization code flow with PKCE. Returns the authorization URL and 
 
 **Returns:** [Task&lt;(Uri AuthorizationUrl, string CodeVerifier)&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L622)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuth.cs#L624)

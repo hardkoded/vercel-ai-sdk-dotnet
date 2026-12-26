@@ -25,7 +25,7 @@ A decision model refused one or more questions.
 
 **Implements:** [ISerializable](https://learn.microsoft.com/dotnet/api/system.runtime.serialization.iserializable), [IErrorMarkers](/api/Vercel.AI.Util/IErrorMarkers/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L12)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates the error for the refused questions.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `message` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L23)
 
 ## Fields
 
@@ -69,7 +69,7 @@ Marker for [IsInstance(object)](#Vercel_AI_Util_DecisionRefusalError_IsInstance_
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L15)
 
 ## Properties
 
@@ -88,7 +88,7 @@ Decision model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L57)
 
 <a id="Vercel_AI_Util_DecisionRefusalError_Provider_"></a>
 <a id="Vercel_AI_Util_DecisionRefusalError_Provider"></a>
@@ -105,7 +105,7 @@ Decision provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L54)
 
 <a id="Vercel_AI_Util_DecisionRefusalError_QuestionIds_"></a>
 <a id="Vercel_AI_Util_DecisionRefusalError_QuestionIds"></a>
@@ -122,7 +122,7 @@ Refused question ids, in question order.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L51)
 
 ## Methods
 
@@ -147,4 +147,4 @@ Returns whether `error` carries this error's marker.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/DecisionRefusalError.cs#L60)

@@ -1,6 +1,6 @@
 ---
 title: "Ai"
-description: "Static entry points. String model ids use the AI Gateway and AIGATEWAYAPIKEY."
+description: "Static entry points. String model ids use the AI Gateway and AI_GATEWAY_API_KEY."
 editUrl: false
 prev: false
 next: false

@@ -1,6 +1,6 @@
 ---
 title: "TelemetryRegistry"
-description: "Globally registered telemetry integrations. Maps to telemetry-registry.ts and globalThis.AISDKTELEMETRYINTEGRATIONS."
+description: "Globally registered telemetry integrations. Maps to telemetry-registry.ts and globalThis.AI_SDK_TELEMETRY_INTEGRATIONS."
 editUrl: false
 prev: false
 next: false
@@ -40,7 +40,7 @@ public static IReadOnlyList<ITelemetry>? Integrations { get; set; }
 
 
 The globally registered integrations (`AI_SDK_TELEMETRY_INTEGRATIONS`). Set it to `null` to clear them.
-Prefer `ITelemetry%5b%5d)`.
+Prefer [RegisterTelemetry(params ITelemetry\[\])](#Vercel_AI_TelemetryRegistry_RegisterTelemetry_Vercel_AI_ITelemetry___).
 
 **Value:** [IReadOnlyList&lt;ITelemetry&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 

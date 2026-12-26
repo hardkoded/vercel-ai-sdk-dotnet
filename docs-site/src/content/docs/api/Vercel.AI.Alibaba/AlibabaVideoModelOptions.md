@@ -26,7 +26,7 @@ Provider options for Alibaba video generation, sent under `providerOptions.aliba
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L33)
 
 ## Properties
 
@@ -46,7 +46,7 @@ Defaults to true on wan3.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L60)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_AudioUrl_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_AudioUrl"></a>
@@ -63,7 +63,7 @@ URL to audio file for audio-video sync (WAV/MP3, 3-30s, max 15MB).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L42)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Entries_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Entries"></a>
@@ -80,7 +80,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L36)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Media_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Media"></a>
@@ -103,7 +103,7 @@ top-level call option, so they can only be passed here; audio references can als
 
 **Value:** [IReadOnlyList&lt;AlibabaVideoModelOptionsMedia&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L77)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_NegativePrompt_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_NegativePrompt"></a>
@@ -120,7 +120,7 @@ Negative prompt to specify what to avoid (max 500 chars).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L39)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_OutputFormat_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_OutputFormat"></a>
@@ -137,7 +137,7 @@ Output container for wan3 models such as HappyWan: mp4 (the default) or mov.
 
 **Value:** `AlibabaVideoOutputFormat?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L101)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PollIntervalMs_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PollIntervalMs"></a>
@@ -154,7 +154,7 @@ Polling interval in milliseconds. Defaults to 5000 (5 seconds).
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L104)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PollTimeoutMs_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PollTimeoutMs"></a>
@@ -171,7 +171,7 @@ Maximum wait time in milliseconds for video generation. Defaults to 600000 (10 m
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L107)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PromptExtend_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PromptExtend"></a>
@@ -188,7 +188,7 @@ Enable prompt extension/rewriting for better generation. Defaults to true.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L45)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Ratio_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Ratio"></a>
@@ -206,7 +206,7 @@ Aspect ratio (wan2.7 text-to-video and reference-to-video models, and every wan3
 
 **Value:** `AlibabaVideoRatio?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L83)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReferenceTaskType_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReferenceTaskType"></a>
@@ -227,7 +227,7 @@ image-to-video requests must use `auto`. One of `auto`, `reference`, `edit`,
 
 **Value:** `AlibabaVideoReferenceTaskType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L92)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReferenceUrls_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReferenceUrls"></a>
@@ -245,7 +245,7 @@ videos (0-3), max 5 total. Use character identifiers (character1, character2) in
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L66)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReturnLastFrame_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReturnLastFrame"></a>
@@ -263,7 +263,7 @@ returned as `providerMetadata.alibaba.lastFrameUrl`. Defaults to false.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L98)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ShotType_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ShotType"></a>
@@ -281,7 +281,7 @@ Shot type: single-shot or multi-shot narrative
 
 **Value:** `AlibabaVideoShotType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L51)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Watermark_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Watermark"></a>
@@ -298,7 +298,7 @@ Whether to add watermark to generated video. Defaults to false.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L54)
 
 ## Methods
 
@@ -324,7 +324,7 @@ Reads `providerOptions.alibaba`. Returns null when absent. An invalid value thro
 
 **Returns:** [AlibabaVideoModelOptions](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L238)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L239)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ToProviderOptions_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ToProviderOptions"></a>
@@ -347,4 +347,4 @@ Validates the options and returns them under `alibaba`. Options that are not set
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has the wrong value. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L111)

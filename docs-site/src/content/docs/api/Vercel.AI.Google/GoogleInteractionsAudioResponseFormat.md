@@ -23,7 +23,7 @@ An audio output format. Maps to the `{ type: 'audio' }` entry of `responseFormat
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GoogleInteractionsResponseFormat](/api/Vercel.AI.Google/GoogleInteractionsResponseFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L185)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L186)
 
 ## Properties
 
@@ -42,4 +42,4 @@ The media type of the audio.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L188)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L189)

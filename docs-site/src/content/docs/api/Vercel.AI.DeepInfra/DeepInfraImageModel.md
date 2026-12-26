@@ -26,7 +26,7 @@ Edits post multipart to the OpenAI-compatible `/openai/images/edits` route.
 
 **Implements:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L20)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates an image model. `clock` sets the response timestamp and defaults to UTC 
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `clock` | [Func&lt;DateTimeOffset&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L26)
 
 ## Properties
 
@@ -70,7 +70,7 @@ DeepInfra accepts one image per call.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L44)
 
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ModelId_"></a>
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ModelId"></a>
@@ -87,7 +87,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L41)
 
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_Provider_"></a>
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_Provider"></a>
@@ -104,7 +104,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L38)
 
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_SupportsFileInputs_"></a>
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_SupportsFileInputs"></a>
@@ -121,7 +121,7 @@ True when the model takes input images, false when it does not, null when unknow
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L47)
 
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_SupportsMaskInputs_"></a>
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_SupportsMaskInputs"></a>
@@ -138,7 +138,7 @@ True when the model takes a mask, false when it takes input images but no mask, 
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L50)
 
 ## Methods
 
@@ -164,7 +164,7 @@ Generates images. Maps to `doGenerate` on an image model.
 
 **Returns:** [Task&lt;ImageModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L67)
 
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_DoGenerateAsync_Vercel_AI_Provider_ImageCallOptions_System_Threading_CancellationToken_"></a>
 
@@ -185,7 +185,7 @@ public Task<ImageGenerationResult> DoGenerateAsync(ImageCallOptions options, Can
 
 **Returns:** [Task&lt;ImageGenerationResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L93)
 
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ReadError_"></a>
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ReadError_System_String_"></a>
@@ -208,7 +208,7 @@ Reads `detail.error`, then the shared OpenAI-compatible error message.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L155)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L174)
 
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ResolveMaxImagesPerCallAsync_"></a>
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ResolveMaxImagesPerCallAsync_System_Threading_CancellationToken_"></a>
@@ -231,7 +231,7 @@ Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/ap
 
 **Returns:** [Task&lt;int?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L63)
 
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ResolveSupportsFileInputsAsync_"></a>
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ResolveSupportsFileInputsAsync_System_Threading_CancellationToken_"></a>
@@ -254,7 +254,7 @@ Resolves [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Pro
 
 **Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L55)
 
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ResolveSupportsMaskInputsAsync_"></a>
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ResolveSupportsMaskInputsAsync_System_Threading_CancellationToken_"></a>
@@ -277,4 +277,4 @@ Resolves [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Pro
 
 **Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L59)

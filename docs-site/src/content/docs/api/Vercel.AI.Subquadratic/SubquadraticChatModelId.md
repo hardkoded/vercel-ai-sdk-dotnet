@@ -23,7 +23,7 @@ Known SubQ chat model ids. Maps to `SubquadraticChatModelId`; any other string i
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L13)
 
 ## Fields
 
@@ -41,7 +41,7 @@ public const string Savant14 = "subq-savant-1.4"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L16)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticChatModelId_SavantLatest"></a>
 
@@ -57,4 +57,4 @@ public const string SavantLatest = "subq-savant-latest"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L19)

@@ -21,7 +21,7 @@ public enum MoonshotAIReasoningEffort
 
 Reasoning effort of Kimi K3.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L99)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 1
 
 **Value:** [MoonshotAIReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L105)
 
 <a id="Vercel_AI_Moonshot_MoonshotAIReasoningEffort_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 0
 
 **Value:** [MoonshotAIReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L102)
 
 <a id="Vercel_AI_Moonshot_MoonshotAIReasoningEffort_Max"></a>
 
@@ -71,4 +71,4 @@ Max = 2
 
 **Value:** [MoonshotAIReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L108)

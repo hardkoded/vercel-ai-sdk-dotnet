@@ -1,6 +1,6 @@
 ---
 title: "AnthropicToolPreparer"
-description: "Builds the Anthropic tools and toolchoice fields."
+description: "Builds the Anthropic tools and tool_choice fields."
 editUrl: false
 prev: false
 next: false

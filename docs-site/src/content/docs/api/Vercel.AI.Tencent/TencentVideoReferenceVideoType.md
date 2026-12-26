@@ -21,7 +21,7 @@ public enum TencentVideoReferenceVideoType
 
 How reference videos are used. Maps to the `referenceVideoType` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L37)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Base = 1
 
 **Value:** [TencentVideoReferenceVideoType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L43)
 
 <a id="Vercel_AI_Tencent_TencentVideoReferenceVideoType_Feature"></a>
 
@@ -55,4 +55,4 @@ Feature = 0
 
 **Value:** [TencentVideoReferenceVideoType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L40)

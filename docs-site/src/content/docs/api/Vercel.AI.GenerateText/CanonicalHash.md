@@ -23,7 +23,7 @@ Canonical JSON and SHA-256 digests used by tool fingerprints and approval signat
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CanonicalHash.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CanonicalHash.cs#L13)
 
 ## Methods
 
@@ -48,7 +48,7 @@ Serializes `value` with sorted object keys.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CanonicalHash.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CanonicalHash.cs#L16)
 
 <a id="Vercel_AI_GenerateText_CanonicalHash_HashCanonical_"></a>
 <a id="Vercel_AI_GenerateText_CanonicalHash_HashCanonical_System_Text_Json_JsonElement_"></a>
@@ -71,7 +71,7 @@ SHA-256 digest of [CanonicalJson(JsonElement)](#Vercel_AI_GenerateText_Canonical
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CanonicalHash.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CanonicalHash.cs#L22)
 
 <a id="Vercel_AI_GenerateText_CanonicalHash_ToBase64Url_"></a>
 <a id="Vercel_AI_GenerateText_CanonicalHash_ToBase64Url_System_Byte___"></a>
@@ -94,4 +94,4 @@ Encodes `bytes` as unpadded base64url.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CanonicalHash.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CanonicalHash.cs#L30)

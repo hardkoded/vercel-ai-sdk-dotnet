@@ -1,6 +1,6 @@
 ---
 title: "McpToolHeaders"
-description: "Reads x-mcp-header annotations and encodes Mcp-Param- headers."
+description: "Reads x-mcp-header annotations and encodes Mcp-Param-* headers."
 editUrl: false
 prev: false
 next: false

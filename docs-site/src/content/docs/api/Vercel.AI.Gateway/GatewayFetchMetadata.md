@@ -23,7 +23,7 @@ Fetches the available models (`GET /config`) and the credits (`GET /v1/credits`)
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayFetchMetadata.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayFetchMetadata.cs#L28)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Initializes a new instance of the [GatewayFetchMetadata](./) class.
 | --- | --- | --- |
 | `config` | [GatewayConfig](/api/Vercel.AI.Gateway/GatewayConfig/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayFetchMetadata.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayFetchMetadata.cs#L33)
 
 ## Methods
 
@@ -71,7 +71,7 @@ Gets the models the Gateway offers.
 
 **Returns:** [Task&lt;GatewayFetchMetadataResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayFetchMetadata.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayFetchMetadata.cs#L39)
 
 <a id="Vercel_AI_Gateway_GatewayFetchMetadata_GetCreditsAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayFetchMetadata_GetCreditsAsync_System_Threading_CancellationToken_"></a>
@@ -94,4 +94,4 @@ Gets the credit balance of the account.
 
 **Returns:** [Task&lt;GatewayCreditsResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayFetchMetadata.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayFetchMetadata.cs#L64)

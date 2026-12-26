@@ -23,7 +23,7 @@ The result of `resources/templates/list`. Maps to `ListResourceTemplatesResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L119)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a result.
 | `resourceTemplates` | [IReadOnlyList&lt;McpResourceTemplate&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `nextCursor` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L122)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The cursor of the next page, if any.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L136)
 
 <a id="Vercel_AI_Mcp_McpListResourceTemplatesResult_ResourceTemplates_"></a>
 <a id="Vercel_AI_Mcp_McpListResourceTemplatesResult_ResourceTemplates"></a>
@@ -83,4 +83,4 @@ The templates.
 
 **Value:** [IReadOnlyList&lt;McpResourceTemplate&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L133)

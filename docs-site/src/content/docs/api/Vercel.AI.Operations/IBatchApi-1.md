@@ -21,7 +21,7 @@ public interface IBatchApi<out TModelIds> : IBatchApi where TModelIds : BatchMod
 
 Batch API whose accepted model IDs have a declared type. Maps to `BatchV4<TModelIds>`. Derive a type from
 [BatchModelIds](/api/Vercel.AI.Operations/BatchModelIds/) to expose the closed model-id sets of a provider, and implement this interface to hand
-callers that type. The runtime check of `CancellationToken)` still applies to every request.
+callers that type. The runtime check of [StartBatchAsync(StartBatchOptions, CancellationToken)](/api/Vercel.AI.Operations/Batch/#Vercel_AI_Operations_Batch_StartBatchAsync_Vercel_AI_Operations_StartBatchOptions_System_Threading_CancellationToken_) still applies to every request.
 
 **Type parameters**
 
@@ -29,4 +29,4 @@ callers that type. The runtime check of `CancellationToken)` still applies to ev
 | --- | --- |
 | `TModelIds` | Model IDs accepted for each modality. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L958)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L959)

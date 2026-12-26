@@ -23,7 +23,7 @@ A message of a prompt. Maps to `PromptMessage`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L305)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L306)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a prompt message.
 | `role` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `content` | [McpPromptContent](/api/Vercel.AI.Mcp/McpPromptContent/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L308)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L309)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The content of the message.
 
 **Value:** [McpPromptContent](/api/Vercel.AI.Mcp/McpPromptContent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L318)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L319)
 
 <a id="Vercel_AI_Mcp_McpPromptMessage_Role_"></a>
 <a id="Vercel_AI_Mcp_McpPromptMessage_Role"></a>
@@ -83,4 +83,4 @@ The role: `user` or `assistant`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L315)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L316)

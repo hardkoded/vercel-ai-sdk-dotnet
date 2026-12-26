@@ -1,6 +1,6 @@
 ---
 title: "GoogleFileSearchOptions"
-description: "Arguments of String). Maps to GoogleFileSearchToolArgs."
+description: "Arguments of FileSearch(GoogleFileSearchOptions, string). Maps to GoogleFileSearchToolArgs."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class GoogleFileSearchOptions
 ```
 
 
-Arguments of `String)`. Maps to `GoogleFileSearchToolArgs`.
+Arguments of [FileSearch(GoogleFileSearchOptions, string)](/api/Vercel.AI.Google/GoogleTools/#Vercel_AI_Google_GoogleTools_FileSearch_Vercel_AI_Google_GoogleFileSearchOptions_System_String_). Maps to `GoogleFileSearchToolArgs`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L22)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates the arguments.
 | --- | --- | --- |
 | `fileSearchStoreNames` | [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L25)
 
 ## Properties
 
@@ -65,7 +65,7 @@ Names of the file search stores to retrieve from, such as `fileSearchStores/my-s
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L32)
 
 <a id="Vercel_AI_Google_GoogleFileSearchOptions_MetadataFilter_"></a>
 <a id="Vercel_AI_Google_GoogleFileSearchOptions_MetadataFilter"></a>
@@ -82,7 +82,7 @@ Filter expression for the retrieved documents. See https://google.aip.dev/160.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L38)
 
 <a id="Vercel_AI_Google_GoogleFileSearchOptions_TopK_"></a>
 <a id="Vercel_AI_Google_GoogleFileSearchOptions_TopK"></a>
@@ -99,4 +99,4 @@ Number of retrieval chunks to return.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L35)

@@ -1,6 +1,6 @@
 ---
 title: "RerankResult"
-description: "Result of CancellationToken)."
+description: "Result of RerankAsync(RerankRequest, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class RerankResult
 ```
 
 
-Result of `CancellationToken)`.
+Result of [RerankAsync(RerankRequest, CancellationToken)](/api/Vercel.AI.Operations/Rerank/#Vercel_AI_Operations_Rerank_RerankAsync_Vercel_AI_Operations_RerankRequest_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

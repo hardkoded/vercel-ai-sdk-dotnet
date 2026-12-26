@@ -23,7 +23,7 @@ HMAC approval signatures. Maps to `signToolApproval` and `verifyToolApprovalSign
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolApprovalSignature.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolApprovalSignature.cs#L13)
 
 ## Methods
 
@@ -52,7 +52,7 @@ Returns a signature when `secret` is set, and null when it is not.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolApprovalSignature.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolApprovalSignature.cs#L52)
 
 <a id="Vercel_AI_GenerateText_ToolApprovalSignatures_SignToolApproval_"></a>
 <a id="Vercel_AI_GenerateText_ToolApprovalSignatures_SignToolApproval_System_Byte___System_String_System_String_System_String_System_Text_Json_JsonElement_"></a>
@@ -79,7 +79,7 @@ Signs a tool approval with a raw secret.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolApprovalSignature.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolApprovalSignature.cs#L35)
 
 <a id="Vercel_AI_GenerateText_ToolApprovalSignatures_SignToolApproval_System_String_System_String_System_String_System_String_System_Text_Json_JsonElement_"></a>
 
@@ -105,7 +105,7 @@ Signs a tool approval. Equivalent inputs with different key order produce the sa
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolApprovalSignature.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolApprovalSignature.cs#L18)
 
 <a id="Vercel_AI_GenerateText_ToolApprovalSignatures_VerifyToolApprovalSignature_"></a>
 <a id="Vercel_AI_GenerateText_ToolApprovalSignatures_VerifyToolApprovalSignature_System_Byte___System_String_System_String_System_String_System_String_System_Text_Json_JsonElement_"></a>
@@ -133,7 +133,7 @@ Verifies a signature with a raw secret.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolApprovalSignature.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolApprovalSignature.cs#L97)
 
 <a id="Vercel_AI_GenerateText_ToolApprovalSignatures_VerifyToolApprovalSignature_System_String_System_String_System_String_System_String_System_String_System_Text_Json_JsonElement_"></a>
 
@@ -161,4 +161,4 @@ a legacy newline-joined payload.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolApprovalSignature.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolApprovalSignature.cs#L72)

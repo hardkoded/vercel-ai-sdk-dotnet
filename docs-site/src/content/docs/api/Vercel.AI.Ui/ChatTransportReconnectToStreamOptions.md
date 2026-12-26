@@ -1,6 +1,6 @@
 ---
 title: "ChatTransportReconnectToStreamOptions"
-description: "Options of CancellationToken)."
+description: "Options of ReconnectToStreamAsync(ChatTransportReconnectToStreamOptions, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class ChatTransportReconnectToStreamOptions : ChatRequestOptions
 ```
 
 
-Options of `CancellationToken)`.
+Options of [ReconnectToStreamAsync(ChatTransportReconnectToStreamOptions, CancellationToken)](/api/Vercel.AI.Ui/IChatTransport/#Vercel_AI_Ui_IChatTransport_ReconnectToStreamAsync_Vercel_AI_Ui_ChatTransportReconnectToStreamOptions_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ChatRequestOptions](/api/Vercel.AI.Ui/ChatRequestOptions/)
 

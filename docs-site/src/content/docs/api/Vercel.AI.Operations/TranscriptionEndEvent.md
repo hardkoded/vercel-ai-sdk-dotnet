@@ -1,6 +1,6 @@
 ---
 title: "TranscriptionEndEvent"
-description: "Event passed to telemetry when CancellationToken) completes. Raw audio is not included. Maps to TranscriptionEndEvent."
+description: "Event passed to telemetry when TranscribeAsync(TranscribeRequest, CancellationToken) completes. Raw audio is not included. Maps to TranscriptionEndEvent."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class TranscriptionEndEvent : IOperationEndEvent
 ```
 
 
-Event passed to telemetry when `CancellationToken)` completes. Raw audio is not included. Maps to `TranscriptionEndEvent`.
+Event passed to telemetry when [TranscribeAsync(TranscribeRequest, CancellationToken)](/api/Vercel.AI.Operations/Transcribe/#Vercel_AI_Operations_Transcribe_TranscribeAsync_Vercel_AI_Operations_TranscribeRequest_System_Threading_CancellationToken_) completes. Raw audio is not included. Maps to `TranscriptionEndEvent`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

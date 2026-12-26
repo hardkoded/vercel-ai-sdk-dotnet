@@ -1,6 +1,6 @@
 ---
 title: "XaiWebSearchOptions"
-description: "Arguments of String). Maps to webSearchArgsSchema."
+description: "Arguments of WebSearch(XaiWebSearchOptions, string). Maps to webSearchArgsSchema."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class XaiWebSearchOptions
 ```
 
 
-Arguments of `String)`. Maps to `webSearchArgsSchema`.
+Arguments of [WebSearch(XaiWebSearchOptions, string)](/api/Vercel.AI.Xai/XaiTools/#Vercel_AI_Xai_XaiTools_WebSearch_Vercel_AI_Xai_XaiWebSearchOptions_System_String_). Maps to `webSearchArgsSchema`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L25)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Domains to search. At most 5.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L28)
 
 <a id="Vercel_AI_Xai_XaiWebSearchOptions_EnableImageSearch_"></a>
 <a id="Vercel_AI_Xai_XaiWebSearchOptions_EnableImageSearch"></a>
@@ -59,7 +59,7 @@ Whether the tool searches for images.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L34)
 
 <a id="Vercel_AI_Xai_XaiWebSearchOptions_EnableImageUnderstanding_"></a>
 <a id="Vercel_AI_Xai_XaiWebSearchOptions_EnableImageUnderstanding"></a>
@@ -76,7 +76,7 @@ Whether the tool understands the images it finds.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L37)
 
 <a id="Vercel_AI_Xai_XaiWebSearchOptions_ExcludedDomains_"></a>
 <a id="Vercel_AI_Xai_XaiWebSearchOptions_ExcludedDomains"></a>
@@ -93,4 +93,4 @@ Domains to leave out. At most 5.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L31)

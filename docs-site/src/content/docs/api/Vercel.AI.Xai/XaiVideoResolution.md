@@ -21,7 +21,7 @@ public enum XaiVideoResolution
 
 The output resolution of an xAI video. Maps to the `resolution` enum of `xaiVideoModelOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L27)
 
 ## Fields
 
@@ -39,7 +39,7 @@ P1080 = 2
 
 **Value:** [XaiVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L36)
 
 <a id="Vercel_AI_Xai_XaiVideoResolution_P480"></a>
 
@@ -55,7 +55,7 @@ P480 = 0
 
 **Value:** [XaiVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L30)
 
 <a id="Vercel_AI_Xai_XaiVideoResolution_P720"></a>
 
@@ -71,4 +71,4 @@ P720 = 1
 
 **Value:** [XaiVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L33)

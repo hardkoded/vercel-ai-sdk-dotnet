@@ -1,6 +1,6 @@
 ---
 title: "XaiImageGenerationOptions"
-description: "Arguments of String). Maps to imageGenerationArgsSchema."
+description: "Arguments of ImageGeneration(XaiImageGenerationOptions, string). Maps to imageGenerationArgsSchema."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class XaiImageGenerationOptions
 ```
 
 
-Arguments of `String)`. Maps to `imageGenerationArgsSchema`.
+Arguments of [ImageGeneration(XaiImageGenerationOptions, string)](/api/Vercel.AI.Xai/XaiTools/#Vercel_AI_Xai_XaiTools_ImageGeneration_Vercel_AI_Xai_XaiImageGenerationOptions_System_String_). Maps to `imageGenerationArgsSchema`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L63)
 
 ## Properties
 
@@ -42,4 +42,4 @@ What the tool can do. xAI uses [Auto](/api/Vercel.AI.Xai/XaiImageGenerationActio
 
 **Value:** `XaiImageGenerationAction?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L66)

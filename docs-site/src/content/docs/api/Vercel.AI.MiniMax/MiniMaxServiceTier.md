@@ -21,7 +21,7 @@ public enum MiniMaxServiceTier
 
 Request admission tier of [ServiceTier](/api/Vercel.AI.MiniMax/MiniMaxLanguageModelOptions/#Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_ServiceTier).
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L43)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Priority = 1
 
 **Value:** [MiniMaxServiceTier](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L49)
 
 <a id="Vercel_AI_MiniMax_MiniMaxServiceTier_Standard"></a>
 
@@ -55,4 +55,4 @@ Standard = 0
 
 **Value:** [MiniMaxServiceTier](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L46)

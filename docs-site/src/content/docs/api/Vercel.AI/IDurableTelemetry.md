@@ -1,6 +1,6 @@
 ---
 title: "IDurableTelemetry"
-description: "The durable hook of a telemetry integration. Maps to the type of experimentaldurable in Telemetry."
+description: "The durable hook of a telemetry integration. Maps to the type of experimental_durable in Telemetry."
 editUrl: false
 prev: false
 next: false

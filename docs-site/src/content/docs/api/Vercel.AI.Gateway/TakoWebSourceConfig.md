@@ -23,7 +23,7 @@ Options of the web source. Maps to `TakoWebSourceConfig`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L539)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L540)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Maximum extracted characters per web page when including contents. Maps to `arti
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L563)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L564)
 
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_Category_"></a>
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_Category"></a>
@@ -59,7 +59,7 @@ Optional web-result category filter: `finance`, `news` or `sports`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L548)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L549)
 
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_Count_"></a>
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_Count"></a>
@@ -76,7 +76,7 @@ Maximum number of web results to return (1-20).
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L542)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L543)
 
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_ExcludeDomains_"></a>
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_ExcludeDomains"></a>
@@ -93,7 +93,7 @@ Exclude results from these bare domains. Maps to `excludeDomains`.
 
 **Value:** [IList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L554)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L555)
 
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_Highlights_"></a>
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_Highlights"></a>
@@ -110,7 +110,7 @@ Include highlighted passages in web results. Defaults to true in AI Gateway.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L560)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L561)
 
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_IncludeContents_"></a>
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_IncludeContents"></a>
@@ -127,7 +127,7 @@ Inline extracted web page text. This can add a data charge.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L545)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L546)
 
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_IncludeDomains_"></a>
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_IncludeDomains"></a>
@@ -144,7 +144,7 @@ Only return results from these bare domains. Maps to `includeDomains`.
 
 **Value:** [IList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L551)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L552)
 
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_PublishedAfter_"></a>
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_PublishedAfter"></a>
@@ -161,7 +161,7 @@ Keep results published on or after this ISO date. Maps to `publishedAfter`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L566)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L567)
 
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_PublishedBefore_"></a>
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_PublishedBefore"></a>
@@ -178,7 +178,7 @@ Keep results published on or before this ISO date. Maps to `publishedBefore`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L569)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L570)
 
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_SnippetMaxChars_"></a>
 <a id="Vercel_AI_Gateway_TakoWebSourceConfig_SnippetMaxChars"></a>
@@ -195,4 +195,4 @@ Maximum characters in each web-result snippet. Maps to `snippetMaxChars`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L557)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L558)

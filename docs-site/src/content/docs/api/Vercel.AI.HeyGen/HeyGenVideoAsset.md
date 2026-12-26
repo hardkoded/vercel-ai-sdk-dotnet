@@ -23,7 +23,7 @@ An image, video or audio input of a HeyGen video. Maps to `HeyGenVideoAsset`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L59)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The id of an existing HeyGen asset.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L70)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoAsset_Data_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoAsset_Data"></a>
@@ -59,7 +59,7 @@ The base64 data of a base64 asset.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L76)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoAsset_MediaType_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoAsset_MediaType"></a>
@@ -76,7 +76,7 @@ The media type of a base64 asset.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L73)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoAsset_Url_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoAsset_Url"></a>
@@ -93,7 +93,7 @@ The HTTPS URL of a URL asset.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L67)
 
 ## Methods
 
@@ -118,7 +118,7 @@ An existing HeyGen asset.
 
 **Returns:** [HeyGenVideoAsset](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L82)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoAsset_FromBase64_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoAsset_FromBase64_System_String_System_String_"></a>
@@ -142,7 +142,7 @@ An asset given as base64 data.
 
 **Returns:** [HeyGenVideoAsset](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L86)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoAsset_FromUrl_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoAsset_FromUrl_System_String_"></a>
@@ -165,4 +165,4 @@ An asset at an HTTPS URL.
 
 **Returns:** [HeyGenVideoAsset](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L79)

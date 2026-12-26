@@ -26,7 +26,7 @@ Provider options of a system message. Assign it to `ProviderOptions` of a system
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L858)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L859)
 
 ## Properties
 
@@ -45,7 +45,7 @@ When the ephemeral system message is cleared. Only for a system message in the m
 
 **Value:** `AnthropicSystemMessageClearAt?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L888)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L889)
 
 <a id="Vercel_AI_Anthropic_AnthropicSystemMessageProviderOptions_Effort_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicSystemMessageProviderOptions_Effort"></a>
@@ -62,7 +62,7 @@ Model effort from the next user turn until a later message changes it.
 
 **Value:** `AnthropicSystemMessageEffort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L891)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L892)
 
 <a id="Vercel_AI_Anthropic_AnthropicSystemMessageProviderOptions_Entries_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicSystemMessageProviderOptions_Entries"></a>
@@ -79,7 +79,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L861)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L862)
 
 <a id="Vercel_AI_Anthropic_AnthropicSystemMessageProviderOptions_ToolChanges_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicSystemMessageProviderOptions_ToolChanges"></a>
@@ -96,4 +96,4 @@ Tools added to or removed from the conversation between turns.
 
 **Value:** [IReadOnlyList&lt;AnthropicToolChange&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L894)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L895)

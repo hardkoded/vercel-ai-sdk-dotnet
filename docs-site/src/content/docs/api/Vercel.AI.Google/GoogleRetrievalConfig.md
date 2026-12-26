@@ -23,7 +23,7 @@ Grounding retrieval configuration. Maps to the `retrievalConfig` object of `Goog
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L440)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L441)
 
 ## Properties
 
@@ -42,4 +42,4 @@ The location context for Google Maps and Google Search grounding.
 
 **Value:** [GoogleLatLng](/api/Vercel.AI.Google/GoogleLatLng/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L443)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L444)

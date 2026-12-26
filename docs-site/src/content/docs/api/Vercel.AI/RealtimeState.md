@@ -25,7 +25,7 @@ The state a [RealtimeEventReducer](/api/Vercel.AI/RealtimeEventReducer/) folds e
 
 **Implements:** [IEquatable&lt;RealtimeState&gt;](https://learn.microsoft.com/dotnet/api/system.iequatable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L33)
 
 ## Properties
 
@@ -44,7 +44,7 @@ The most recent server events.
 
 **Value:** [IReadOnlyList&lt;RealtimeModelV4ServerEvent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L42)
 
 <a id="Vercel_AI_RealtimeState_IsCapturing_"></a>
 <a id="Vercel_AI_RealtimeState_IsCapturing"></a>
@@ -61,7 +61,7 @@ Whether the microphone is capturing.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L45)
 
 <a id="Vercel_AI_RealtimeState_IsPlaying_"></a>
 <a id="Vercel_AI_RealtimeState_IsPlaying"></a>
@@ -78,7 +78,7 @@ Whether audio is playing.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L48)
 
 <a id="Vercel_AI_RealtimeState_Messages_"></a>
 <a id="Vercel_AI_RealtimeState_Messages"></a>
@@ -95,7 +95,7 @@ The conversation as UI messages.
 
 **Value:** [IReadOnlyList&lt;UIMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L39)
 
 <a id="Vercel_AI_RealtimeState_Session_"></a>
 <a id="Vercel_AI_RealtimeState_Session"></a>
@@ -112,7 +112,7 @@ The session-level state.
 
 **Value:** [RealtimeSessionState](/api/Vercel.AI/RealtimeSessionState/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L51)
 
 <a id="Vercel_AI_RealtimeState_Status_"></a>
 <a id="Vercel_AI_RealtimeState_Status"></a>
@@ -129,4 +129,4 @@ The connection status.
 
 **Value:** [RealtimeStatus](/api/Vercel.AI/RealtimeStatus/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L36)

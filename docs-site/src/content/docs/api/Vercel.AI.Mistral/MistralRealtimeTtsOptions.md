@@ -23,7 +23,7 @@ Speech synthesis settings. `sessionConfig.voice` overrides [VoiceId](#Vercel_AI_
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L52)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Upstream `model`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L55)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeTtsOptions_PhonemeHints_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeTtsOptions_PhonemeHints"></a>
@@ -59,7 +59,7 @@ Upstream `phonemeHints`.
 
 **Value:** [IReadOnlyDictionary&lt;string, IReadOnlyList&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L61)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeTtsOptions_VoiceId_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeTtsOptions_VoiceId"></a>
@@ -76,4 +76,4 @@ Upstream `voiceId`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L58)

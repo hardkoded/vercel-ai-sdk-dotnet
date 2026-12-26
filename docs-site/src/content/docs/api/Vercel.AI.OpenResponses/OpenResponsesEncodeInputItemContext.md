@@ -23,7 +23,7 @@ Input of [EncodeInputItem](/api/Vercel.AI.OpenResponses/OpenResponsesExtension/#
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L71)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates the context.
 | `part` | [AssistantContentPart](/api/Vercel.AI.Provider/AssistantContentPart/) |  |
 | `tool` | [LanguageModelTool](/api/Vercel.AI.Provider/LanguageModelTool/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L74)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The history part: an [AssistantToolCallPart](/api/Vercel.AI.Provider/AssistantTo
 
 **Value:** [AssistantContentPart](/api/Vercel.AI.Provider/AssistantContentPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L81)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesEncodeInputItemContext_Tool_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesEncodeInputItemContext_Tool"></a>
@@ -83,4 +83,4 @@ The provider-defined tool the part belongs to.
 
 **Value:** [LanguageModelTool](/api/Vercel.AI.Provider/LanguageModelTool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L84)

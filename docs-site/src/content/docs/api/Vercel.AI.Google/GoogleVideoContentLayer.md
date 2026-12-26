@@ -21,7 +21,7 @@ public enum GoogleVideoContentLayer
 
 Content layer of a video. Maps to `videoMetadata.contentLayers`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L51)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Audio = 1
 
 **Value:** [GoogleVideoContentLayer](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L57)
 
 <a id="Vercel_AI_Google_GoogleVideoContentLayer_Frames"></a>
 
@@ -55,7 +55,7 @@ Frames = 0
 
 **Value:** [GoogleVideoContentLayer](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L54)
 
 <a id="Vercel_AI_Google_GoogleVideoContentLayer_Transcript"></a>
 
@@ -71,4 +71,4 @@ Transcript = 2
 
 **Value:** [GoogleVideoContentLayer](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L60)

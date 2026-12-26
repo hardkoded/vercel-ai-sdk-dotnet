@@ -25,7 +25,7 @@ The `quiverai` provider options of an image call. Maps to `QuiverAIImageModelOpt
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L52)
 
 ## Properties
 
@@ -44,7 +44,7 @@ SVG root attributes requested for generation or vectorization.
 
 **Value:** [QuiverAIImageAttributes](/api/Vercel.AI.QuiverAI/QuiverAIImageAttributes/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L76)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_AutoCrop_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_AutoCrop"></a>
@@ -61,7 +61,7 @@ Whether to auto-crop the input image before vectorization. Only used when the op
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L100)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_Entries_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_Entries"></a>
@@ -78,7 +78,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L55)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_Instructions_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_Instructions"></a>
@@ -95,7 +95,7 @@ Extra style guidance for prompt-based generation.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L61)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_MaxOutputTokens_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_MaxOutputTokens"></a>
@@ -112,7 +112,7 @@ Maximum number of output tokens (1 - 65536 for Arrow 2 and 2.5 SVG endpoints, 13
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L91)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_MaxReviewSteps_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_MaxReviewSteps"></a>
@@ -129,7 +129,7 @@ Maximum number of edit review and redo steps (0-5).
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L73)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_Operation_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_Operation"></a>
@@ -146,7 +146,7 @@ The operation to perform. Defaults to `generate`.
 
 **Value:** `QuiverAIImageOperation?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L58)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_OrchestratorMaxOutputTokens_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_OrchestratorMaxOutputTokens"></a>
@@ -163,7 +163,7 @@ Provider orchestrator token budget for SVG editing (1-65536).
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L94)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_PresencePenalty_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_PresencePenalty"></a>
@@ -180,7 +180,7 @@ Presence penalty (-2 to 2). Set [PresencePenaltyIsNull](#Vercel_AI_QuiverAI_Quiv
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L85)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_PresencePenaltyIsNull_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_PresencePenaltyIsNull"></a>
@@ -197,7 +197,7 @@ Sends `presencePenalty: null` (upstream's nullable) when [PresencePenalty](#Verc
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L88)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_ReasoningEffort_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_ReasoningEffort"></a>
@@ -214,7 +214,7 @@ Reasoning effort applied to generation or vectorization.
 
 **Value:** `QuiverAIReasoningEffort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L64)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_ReferenceImages_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_ReferenceImages"></a>
@@ -228,11 +228,11 @@ public IReadOnlyList<QuiverAIImageReference>? ReferenceImages { get; set; }
 
 
 Optional reference images for SVG editing (at most 4). Use
-`Byte%5b%5d)` to convert binary inputs.
+[Prepare(byte\[\])](/api/Vercel.AI.QuiverAI/QuiverAIImageReference/#Vercel_AI_QuiverAI_QuiverAIImageReference_Prepare_System_Byte___) to convert binary inputs.
 
 **Value:** [IReadOnlyList&lt;QuiverAIImageReference&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L70)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_ShallowMaxOutputTokens_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_ShallowMaxOutputTokens"></a>
@@ -249,7 +249,7 @@ Provider shallow edit token budget for SVG editing (1-65536).
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L97)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_TargetSize_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_TargetSize"></a>
@@ -266,7 +266,7 @@ Target canvas size in pixels for vectorization (128 - 4096). Only used when the 
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L103)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_Temperature_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_Temperature"></a>
@@ -283,7 +283,7 @@ Sampling temperature (0-2).
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L79)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_TopP_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelOptions_TopP"></a>
@@ -300,7 +300,7 @@ Nucleus sampling top-p (0-1).
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L82)
 
 ## Methods
 
@@ -327,4 +327,4 @@ The model validates the values when it is called.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L110)

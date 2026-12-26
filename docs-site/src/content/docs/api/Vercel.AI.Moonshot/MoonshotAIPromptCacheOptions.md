@@ -23,7 +23,7 @@ Context caching options of Kimi K3 models.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L193)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L194)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The cache mode.
 
 **Value:** `MoonshotAIPromptCacheMode?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L196)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L197)
 
 <a id="Vercel_AI_Moonshot_MoonshotAIPromptCacheOptions_Ttl_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAIPromptCacheOptions_Ttl"></a>
@@ -59,4 +59,4 @@ The cache write tier.
 
 **Value:** `MoonshotAIPromptCacheTtl?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L199)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L200)

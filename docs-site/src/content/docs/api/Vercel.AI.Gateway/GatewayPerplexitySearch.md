@@ -24,7 +24,7 @@ model. Maps to `gatewayTools.perplexitySearch`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L15)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Input schema the model fills: `query` and the optional search filters.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L77)
 
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearch_OutputSchema_"></a>
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearch_OutputSchema"></a>
@@ -60,7 +60,7 @@ Output schema: a search response or an error.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L80)
 
 ## Methods
 
@@ -86,4 +86,4 @@ Maps to `gatewayTools.perplexitySearch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L86)

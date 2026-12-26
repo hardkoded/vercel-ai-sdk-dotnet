@@ -23,7 +23,7 @@ Request routing of an Azure-owned model. Maps to `AzureRequestConfig` in `azure-
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L8)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L10)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Image provider options the model supports, by name. Null for models without an i
 
 **Value:** [IReadOnlyDictionary&lt;string, bool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L30)
 
 <a id="Vercel_AI_Azure_AzureModelRequestConfig_MaiImage_"></a>
 <a id="Vercel_AI_Azure_AzureModelRequestConfig_MaiImage"></a>
@@ -59,7 +59,7 @@ True when the model uses the MAI image API. Maps to `image.api === 'mai'`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L33)
 
 <a id="Vercel_AI_Azure_AzureModelRequestConfig_MaiStreamingTranscription_"></a>
 <a id="Vercel_AI_Azure_AzureModelRequestConfig_MaiStreamingTranscription"></a>
@@ -76,7 +76,7 @@ True when the model uses MAI streaming transcription. Maps to `transcription.api
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L45)
 
 <a id="Vercel_AI_Azure_AzureModelRequestConfig_SpeechVoiceModel_"></a>
 <a id="Vercel_AI_Azure_AzureModelRequestConfig_SpeechVoiceModel"></a>
@@ -93,7 +93,7 @@ Voice model name for the Azure Speech API, for example `MAI-Voice-2`. Maps to `s
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L36)
 
 <a id="Vercel_AI_Azure_AzureModelRequestConfig_TranscribeName_"></a>
 <a id="Vercel_AI_Azure_AzureModelRequestConfig_TranscribeName"></a>
@@ -110,7 +110,7 @@ Model name for the Azure Speech transcription API. Maps to `transcription.name`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L39)
 
 <a id="Vercel_AI_Azure_AzureModelRequestConfig_TranscribeSupportsTimestamps_"></a>
 <a id="Vercel_AI_Azure_AzureModelRequestConfig_TranscribeSupportsTimestamps"></a>
@@ -127,4 +127,4 @@ True when the Speech transcription model returns timestamps. Maps to `transcript
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L42)

@@ -21,7 +21,7 @@ public enum GoogleMediaProcessing
 
 How Gemini processes a video file part. Maps to the `mediaProcessing` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L15)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Agentic = 1
 
 **Value:** [GoogleMediaProcessing](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L21)
 
 <a id="Vercel_AI_Google_GoogleMediaProcessing_Auto"></a>
 
@@ -55,7 +55,7 @@ Auto = 0
 
 **Value:** [GoogleMediaProcessing](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L18)
 
 <a id="Vercel_AI_Google_GoogleMediaProcessing_Static"></a>
 
@@ -71,4 +71,4 @@ Static = 2
 
 **Value:** [GoogleMediaProcessing](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L24)

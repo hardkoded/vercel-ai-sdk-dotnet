@@ -1,6 +1,6 @@
 ---
 title: "UnauthorizedClientError"
-description: "OAuth unauthorizedclient."
+description: "OAuth unauthorized_client."
 editUrl: false
 prev: false
 next: false

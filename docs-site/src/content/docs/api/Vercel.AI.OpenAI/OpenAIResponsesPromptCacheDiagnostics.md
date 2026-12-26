@@ -23,7 +23,7 @@ Maps to `OpenAIResponsesPromptCacheDiagnostics`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L50)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The tokens that missed the cache (`cache_missed_tokens`).
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L59)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesPromptCacheDiagnostics_ComparisonReusableTokens_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesPromptCacheDiagnostics_ComparisonReusableTokens"></a>
@@ -59,7 +59,7 @@ The tokens that could be reused (`comparison_reusable_tokens`).
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L62)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesPromptCacheDiagnostics_Reason_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesPromptCacheDiagnostics_Reason"></a>
@@ -76,7 +76,7 @@ Why the cache missed.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L56)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesPromptCacheDiagnostics_Type_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesPromptCacheDiagnostics_Type"></a>
@@ -93,4 +93,4 @@ The diagnostics type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L53)

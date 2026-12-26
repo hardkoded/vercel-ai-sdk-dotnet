@@ -23,7 +23,7 @@ The options of a custom search. Maps to `{ query, tools }` of `ToolSearchFunctio
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L28)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates the options.
 | `query` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `tools` | [IList&lt;ToolSearchCandidate&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L31)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The query the model sent.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L38)
 
 <a id="Vercel_AI_Operations_ToolSearchOptions_Tools_"></a>
 <a id="Vercel_AI_Operations_ToolSearchOptions_Tools"></a>
@@ -83,4 +83,4 @@ The eligible deferred tools. A copy: changing it does not change the SDK metadat
 
 **Value:** [IList&lt;ToolSearchCandidate&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L41)

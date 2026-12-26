@@ -26,7 +26,7 @@ Maps to `XaiImageModelOptions` of `xai-image-model-options.ts`.
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L57)
 
 ## Properties
 
@@ -45,7 +45,7 @@ The aspect ratio. Maps to `aspect_ratio`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L67)
 
 <a id="Vercel_AI_Xai_XaiImageModelOptions_Entries_"></a>
 <a id="Vercel_AI_Xai_XaiImageModelOptions_Entries"></a>
@@ -62,7 +62,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L60)
 
 <a id="Vercel_AI_Xai_XaiImageModelOptions_OutputFormat_"></a>
 <a id="Vercel_AI_Xai_XaiImageModelOptions_OutputFormat"></a>
@@ -79,7 +79,7 @@ The output format of the image. Maps to `output_format`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L70)
 
 <a id="Vercel_AI_Xai_XaiImageModelOptions_Quality_"></a>
 <a id="Vercel_AI_Xai_XaiImageModelOptions_Quality"></a>
@@ -96,7 +96,7 @@ The quality of the image.
 
 **Value:** `XaiImageQuality?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L79)
 
 <a id="Vercel_AI_Xai_XaiImageModelOptions_Resolution_"></a>
 <a id="Vercel_AI_Xai_XaiImageModelOptions_Resolution"></a>
@@ -113,7 +113,7 @@ The output resolution.
 
 **Value:** `XaiImageResolution?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L76)
 
 <a id="Vercel_AI_Xai_XaiImageModelOptions_ResponseFormat_"></a>
 <a id="Vercel_AI_Xai_XaiImageModelOptions_ResponseFormat"></a>
@@ -130,7 +130,7 @@ Whether the image is returned as a URL or as base64 data.
 
 **Value:** `XaiImageResponseFormat?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L85)
 
 <a id="Vercel_AI_Xai_XaiImageModelOptions_StorageOptions_"></a>
 <a id="Vercel_AI_Xai_XaiImageModelOptions_StorageOptions"></a>
@@ -147,7 +147,7 @@ Stores the generated image in the xAI Files API.
 
 **Value:** [XaiImageStorageOptions](/api/Vercel.AI.Xai/XaiImageStorageOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L88)
 
 <a id="Vercel_AI_Xai_XaiImageModelOptions_SyncMode_"></a>
 <a id="Vercel_AI_Xai_XaiImageModelOptions_SyncMode"></a>
@@ -164,7 +164,7 @@ Whether the request waits for the image. Maps to `sync_mode`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L73)
 
 <a id="Vercel_AI_Xai_XaiImageModelOptions_User_"></a>
 <a id="Vercel_AI_Xai_XaiImageModelOptions_User"></a>
@@ -181,7 +181,7 @@ A unique identifier representing the end user, for abuse monitoring.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L82)
 
 ## Methods
 
@@ -206,4 +206,4 @@ Validates the options and builds the `xai` provider options entry. Options that 
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value that xAI does not accept. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L100)

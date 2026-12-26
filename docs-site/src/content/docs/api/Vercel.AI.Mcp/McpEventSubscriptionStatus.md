@@ -21,7 +21,7 @@ public enum McpEventSubscriptionStatus
 
 The state of a stored subscription.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L248)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L249)
 
 ## Fields
 
@@ -39,7 +39,7 @@ The server confirmed the subscription.
 
 **Value:** [McpEventSubscriptionStatus](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L254)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L255)
 
 <a id="Vercel_AI_Mcp_McpEventSubscriptionStatus_Pending"></a>
 
@@ -55,4 +55,4 @@ The server has not confirmed the subscription yet.
 
 **Value:** [McpEventSubscriptionStatus](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L251)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L252)

@@ -23,7 +23,7 @@ Options for streaming a dialogue between several voices. Maps to `dialogue`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L82)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Voice settings shared by the speakers.
 
 **Value:** [ElevenLabsDialogueVoiceSettings](/api/Vercel.AI.ElevenLabs/ElevenLabsDialogueVoiceSettings/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L88)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsDialogueOptions_Voices_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsDialogueOptions_Voices"></a>
@@ -59,4 +59,4 @@ The voice IDs of the speakers, one to ten.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L85)

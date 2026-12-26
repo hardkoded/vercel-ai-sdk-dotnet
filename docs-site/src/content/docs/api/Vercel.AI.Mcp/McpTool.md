@@ -23,7 +23,7 @@ A tool definition from `tools/list`. Maps to `MCPTool`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L23)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a tool definition.
 | --- | --- | --- |
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L26)
 
 ## Properties
 
@@ -65,7 +65,7 @@ The behavior hints of the tool. Maps to `annotations`.
 
 **Value:** [McpToolAnnotations](/api/Vercel.AI.Mcp/McpToolAnnotations/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L47)
 
 <a id="Vercel_AI_Mcp_McpTool_Description_"></a>
 <a id="Vercel_AI_Mcp_McpTool_Description"></a>
@@ -82,7 +82,7 @@ The tool description.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L38)
 
 <a id="Vercel_AI_Mcp_McpTool_InputSchema_"></a>
 <a id="Vercel_AI_Mcp_McpTool_InputSchema"></a>
@@ -99,7 +99,7 @@ The JSON Schema of the tool input. Maps to `inputSchema`. Default `{ "type": "ob
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L41)
 
 <a id="Vercel_AI_Mcp_McpTool_Meta_"></a>
 <a id="Vercel_AI_Mcp_McpTool_Meta"></a>
@@ -116,7 +116,7 @@ The `_meta` of the tool. Maps to `_meta`.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L50)
 
 <a id="Vercel_AI_Mcp_McpTool_Name_"></a>
 <a id="Vercel_AI_Mcp_McpTool_Name"></a>
@@ -133,7 +133,7 @@ The tool name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L32)
 
 <a id="Vercel_AI_Mcp_McpTool_OutputSchema_"></a>
 <a id="Vercel_AI_Mcp_McpTool_OutputSchema"></a>
@@ -150,7 +150,7 @@ The JSON Schema of the tool output, if the server declares one. Maps to `outputS
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L44)
 
 <a id="Vercel_AI_Mcp_McpTool_Title_"></a>
 <a id="Vercel_AI_Mcp_McpTool_Title"></a>
@@ -167,4 +167,4 @@ The tool title.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L35)

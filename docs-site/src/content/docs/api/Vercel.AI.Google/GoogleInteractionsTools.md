@@ -1,6 +1,6 @@
 ---
 title: "GoogleInteractionsTools"
-description: "Maps tool definitions and toolChoice onto the Gemini Interactions tools[] and toolchoice request fields. Port of prepare-google-interactions-tools.ts."
+description: "Maps tool definitions and toolChoice onto the Gemini Interactions tools[] and tool_choice request fields. Port of prepare-google-interactions-tools.ts."
 editUrl: false
 prev: false
 next: false
@@ -24,7 +24,7 @@ Port of `prepare-google-interactions-tools.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L41)
 
 ## Methods
 
@@ -50,4 +50,4 @@ Maps `tools` and `toolChoice`. `toolChoice: none` omits every tool.
 
 **Returns:** [PrepareGoogleInteractionsToolsResult](/api/Vercel.AI.Google/PrepareGoogleInteractionsToolsResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsTools.cs#L44)

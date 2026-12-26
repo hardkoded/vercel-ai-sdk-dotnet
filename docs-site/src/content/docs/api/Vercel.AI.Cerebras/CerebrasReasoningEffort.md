@@ -21,7 +21,7 @@ public enum CerebrasReasoningEffort
 
 Reasoning effort. Maps to the `reasoningEffort` enum of `CerebrasLanguageModelChatOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L31)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 3
 
 **Value:** [CerebrasReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L43)
 
 <a id="Vercel_AI_Cerebras_CerebrasReasoningEffort_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 1
 
 **Value:** [CerebrasReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L37)
 
 <a id="Vercel_AI_Cerebras_CerebrasReasoningEffort_Medium"></a>
 
@@ -71,7 +71,7 @@ Medium = 2
 
 **Value:** [CerebrasReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L40)
 
 <a id="Vercel_AI_Cerebras_CerebrasReasoningEffort_None"></a>
 
@@ -87,4 +87,4 @@ None = 0
 
 **Value:** [CerebrasReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L34)

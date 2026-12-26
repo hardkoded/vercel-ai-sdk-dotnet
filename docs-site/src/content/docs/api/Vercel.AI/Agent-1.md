@@ -1,6 +1,6 @@
 ---
 title: "Agent<TCallOptions>"
-description: "An agent that takes options on each call. Maps to ToolLoopAgent with a CALLOPTIONS type."
+description: "An agent that takes options on each call. Maps to ToolLoopAgent with a CALL_OPTIONS type."
 editUrl: false
 prev: false
 next: false
@@ -31,7 +31,7 @@ An agent that takes options on each call. Maps to `ToolLoopAgent` with a `CALL_O
 
 **Implements:** `IAgent&lt;TCallOptions&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1689)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1512)
 
 ## Constructors
 
@@ -55,7 +55,7 @@ Creates an agent. The default stop condition is 20 steps.
 | `options` | `AgentOptions&lt;TCallOptions&gt;` |  |
 | `client` | [IAiClient](/api/Vercel.AI/IAiClient/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1698)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1521)
 
 ## Properties
 
@@ -74,7 +74,7 @@ Agent options.
 
 **Value:** `AgentOptions&lt;TCallOptions&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1710)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1533)
 
 <a id="Vercel_AI_Agent_1_Tools_"></a>
 <a id="Vercel_AI_Agent_1_Tools"></a>
@@ -91,18 +91,18 @@ The tools of the agent. Maps to `tools`.
 
 **Value:** [IReadOnlyList&lt;Tool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1713)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1536)
 
 ## Methods
 
 <a id="Vercel_AI_Agent_1_GenerateAsync_"></a>
-<a id="Vercel_AI_Agent_1_GenerateAsync_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_ModelMessage___0_System_Threading_CancellationToken_Vercel_AI_Prompt_TimeoutConfiguration_Vercel_AI_GenerateText_ISteering_Vercel_AI_ProviderUtils_ISandboxSession_System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__"></a>
+<a id="Vercel_AI_Agent_1_GenerateAsync_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_ModelMessage___0_System_Threading_CancellationToken_Vercel_AI_Prompt_TimeoutConfiguration_Vercel_AI_GenerateText_ISteering_Vercel_AI_ProviderUtils_ISandboxSession_System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__"></a>
 
-### `GenerateAsync(IReadOnlyList<ModelMessage>, TCallOptions, CancellationToken, TimeoutConfiguration?, ISteering?, ISandboxSession?, Func<GenerateTextStepStartEvent, CancellationToken, Task>?, Func<ToolExecutionStartEvent, CancellationToken, Task>?, Func<ToolExecutionEndEvent, CancellationToken, Task>?, Func<GenerateTextStartEvent, CancellationToken, Task>?, Func<StepResult, CancellationToken, Task>?, Func<GenerateTextResult, CancellationToken, Task>?, Func<GenerateTextStartEvent, CancellationToken, Task>?, Func<GenerateTextStepStartEvent, CancellationToken, Task>?, Func<StepResult, CancellationToken, Task>?, Func<GenerateTextResult, CancellationToken, Task>?, Func<ToolExecutionStartEvent, CancellationToken, Task>?, Func<ToolExecutionEndEvent, CancellationToken, Task>?)`
+### `GenerateAsync(IReadOnlyList<ModelMessage>, TCallOptions, CancellationToken, TimeoutConfiguration?, ISteering?, ISandboxSession?, Func<GenerateTextStepStartEvent, CancellationToken, Task>?, Func<ToolExecutionStartEvent, CancellationToken, Task>?, Func<ToolExecutionEndEvent, CancellationToken, Task>?, Func<GenerateTextStartEvent, CancellationToken, Task>?, Func<StepResult, CancellationToken, Task>?, Func<GenerateTextResult, CancellationToken, Task>?)`
 
 
 ```csharp
-public Task<GenerateTextResult> GenerateAsync(IReadOnlyList<ModelMessage> messages, TCallOptions options, CancellationToken cancellationToken = default, TimeoutConfiguration? timeout = null, ISteering? experimentalSteering = null, ISandboxSession? experimentalSandbox = null, Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null, Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null, Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null, Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null, Func<StepResult, CancellationToken, Task>? onStepEnd = null, Func<GenerateTextResult, CancellationToken, Task>? onEnd = null, Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null, Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null, Func<StepResult, CancellationToken, Task>? onStepFinish = null, Func<GenerateTextResult, CancellationToken, Task>? onFinish = null, Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null, Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null)
+public Task<GenerateTextResult> GenerateAsync(IReadOnlyList<ModelMessage> messages, TCallOptions options, CancellationToken cancellationToken = default, TimeoutConfiguration? timeout = null, ISteering? experimentalSteering = null, ISandboxSession? experimentalSandbox = null, Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null, Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null, Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null, Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null, Func<StepResult, CancellationToken, Task>? onStepEnd = null, Func<GenerateTextResult, CancellationToken, Task>? onEnd = null)
 ```
 
 
@@ -124,29 +124,23 @@ Generates a reply to `messages` with `options`. Maps to `generate`.
 | `onStart` | [Func&lt;GenerateTextStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
 | `onStepEnd` | [Func&lt;StepResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
 | `onEnd` | [Func&lt;GenerateTextResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnStart` | [Func&lt;GenerateTextStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnStepStart` | [Func&lt;GenerateTextStepStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `onStepFinish` | [Func&lt;StepResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `onFinish` | [Func&lt;GenerateTextResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnToolCallStart` | [Func&lt;ToolExecutionStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnToolCallFinish` | [Func&lt;ToolExecutionEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
 
 **Returns:** [Task&lt;GenerateTextResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1765)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1576)
 
-<a id="Vercel_AI_Agent_1_GenerateAsync_System_String__0_System_Threading_CancellationToken_Vercel_AI_Prompt_TimeoutConfiguration_Vercel_AI_GenerateText_ISteering_Vercel_AI_ProviderUtils_ISandboxSession_System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__"></a>
+<a id="Vercel_AI_Agent_1_GenerateAsync_System_String__0_System_Threading_CancellationToken_Vercel_AI_Prompt_TimeoutConfiguration_Vercel_AI_GenerateText_ISteering_Vercel_AI_ProviderUtils_ISandboxSession_System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__"></a>
 
-### `GenerateAsync(string, TCallOptions, CancellationToken, TimeoutConfiguration?, ISteering?, ISandboxSession?, Func<GenerateTextStepStartEvent, CancellationToken, Task>?, Func<ToolExecutionStartEvent, CancellationToken, Task>?, Func<ToolExecutionEndEvent, CancellationToken, Task>?, Func<GenerateTextStartEvent, CancellationToken, Task>?, Func<StepResult, CancellationToken, Task>?, Func<GenerateTextResult, CancellationToken, Task>?, Func<GenerateTextStartEvent, CancellationToken, Task>?, Func<GenerateTextStepStartEvent, CancellationToken, Task>?, Func<StepResult, CancellationToken, Task>?, Func<GenerateTextResult, CancellationToken, Task>?, Func<ToolExecutionStartEvent, CancellationToken, Task>?, Func<ToolExecutionEndEvent, CancellationToken, Task>?)`
+### `GenerateAsync(string, TCallOptions, CancellationToken, TimeoutConfiguration?, ISteering?, ISandboxSession?, Func<GenerateTextStepStartEvent, CancellationToken, Task>?, Func<ToolExecutionStartEvent, CancellationToken, Task>?, Func<ToolExecutionEndEvent, CancellationToken, Task>?, Func<GenerateTextStartEvent, CancellationToken, Task>?, Func<StepResult, CancellationToken, Task>?, Func<GenerateTextResult, CancellationToken, Task>?)`
 
 
 ```csharp
-public Task<GenerateTextResult> GenerateAsync(string prompt, TCallOptions options, CancellationToken cancellationToken = default, TimeoutConfiguration? timeout = null, ISteering? experimentalSteering = null, ISandboxSession? experimentalSandbox = null, Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null, Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null, Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null, Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null, Func<StepResult, CancellationToken, Task>? onStepEnd = null, Func<GenerateTextResult, CancellationToken, Task>? onEnd = null, Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null, Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null, Func<StepResult, CancellationToken, Task>? onStepFinish = null, Func<GenerateTextResult, CancellationToken, Task>? onFinish = null, Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null, Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null)
+public Task<GenerateTextResult> GenerateAsync(string prompt, TCallOptions options, CancellationToken cancellationToken = default, TimeoutConfiguration? timeout = null, ISteering? experimentalSteering = null, ISandboxSession? experimentalSandbox = null, Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null, Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null, Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null, Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null, Func<StepResult, CancellationToken, Task>? onStepEnd = null, Func<GenerateTextResult, CancellationToken, Task>? onEnd = null)
 ```
 
 
 Generates a reply to `prompt` with `options`, which are validated against
-`CallOptionsSchema` first. Maps to `generate`.
+[CallOptionsSchema](/api/Vercel.AI/AgentOptions-1/#Vercel_AI_AgentOptions_1_CallOptionsSchema) first. Maps to `generate`.
 
 **Parameters**
 
@@ -164,25 +158,19 @@ Generates a reply to `prompt` with `options`, which are validated against
 | `onStart` | [Func&lt;GenerateTextStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
 | `onStepEnd` | [Func&lt;StepResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
 | `onEnd` | [Func&lt;GenerateTextResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnStart` | [Func&lt;GenerateTextStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnStepStart` | [Func&lt;GenerateTextStepStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `onStepFinish` | [Func&lt;StepResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `onFinish` | [Func&lt;GenerateTextResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnToolCallStart` | [Func&lt;ToolExecutionStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnToolCallFinish` | [Func&lt;ToolExecutionEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
 
 **Returns:** [Task&lt;GenerateTextResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1719)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1542)
 
 <a id="Vercel_AI_Agent_1_Stream_"></a>
-<a id="Vercel_AI_Agent_1_Stream_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_ModelMessage___0_System_Threading_CancellationToken_Vercel_AI_Util_AbortSignal_Vercel_AI_Prompt_TimeoutConfiguration_Vercel_AI_GenerateText_ISteering_System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__Vercel_AI_ProviderUtils_ISandboxSession_System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__"></a>
+<a id="Vercel_AI_Agent_1_Stream_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_ModelMessage___0_System_Threading_CancellationToken_Vercel_AI_Util_AbortSignal_Vercel_AI_Prompt_TimeoutConfiguration_Vercel_AI_GenerateText_ISteering_System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__Vercel_AI_ProviderUtils_ISandboxSession_System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__"></a>
 
-### `Stream(IReadOnlyList<ModelMessage>, TCallOptions, CancellationToken, AbortSignal?, TimeoutConfiguration?, ISteering?, Func<StepResult, CancellationToken, Task>?, ISandboxSession?, Func<GenerateTextStepStartEvent, CancellationToken, Task>?, Func<ToolExecutionStartEvent, CancellationToken, Task>?, Func<ToolExecutionEndEvent, CancellationToken, Task>?, Func<GenerateTextStartEvent, CancellationToken, Task>?, Func<GenerateTextResult, CancellationToken, Task>?, Func<GenerateTextStartEvent, CancellationToken, Task>?, Func<GenerateTextStepStartEvent, CancellationToken, Task>?, Func<StepResult, CancellationToken, Task>?, Func<GenerateTextResult, CancellationToken, Task>?, Func<ToolExecutionStartEvent, CancellationToken, Task>?, Func<ToolExecutionEndEvent, CancellationToken, Task>?)`
+### `Stream(IReadOnlyList<ModelMessage>, TCallOptions, CancellationToken, AbortSignal?, TimeoutConfiguration?, ISteering?, Func<StepResult, CancellationToken, Task>?, ISandboxSession?, Func<GenerateTextStepStartEvent, CancellationToken, Task>?, Func<ToolExecutionStartEvent, CancellationToken, Task>?, Func<ToolExecutionEndEvent, CancellationToken, Task>?, Func<GenerateTextStartEvent, CancellationToken, Task>?, Func<GenerateTextResult, CancellationToken, Task>?)`
 
 
 ```csharp
-public StreamTextResult Stream(IReadOnlyList<ModelMessage> messages, TCallOptions options, CancellationToken cancellationToken = default, AbortSignal? abortSignal = null, TimeoutConfiguration? timeout = null, ISteering? experimentalSteering = null, Func<StepResult, CancellationToken, Task>? onStepEnd = null, ISandboxSession? experimentalSandbox = null, Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null, Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null, Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null, Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null, Func<GenerateTextResult, CancellationToken, Task>? onEnd = null, Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null, Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null, Func<StepResult, CancellationToken, Task>? onStepFinish = null, Func<GenerateTextResult, CancellationToken, Task>? onFinish = null, Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null, Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null)
+public StreamTextResult Stream(IReadOnlyList<ModelMessage> messages, TCallOptions options, CancellationToken cancellationToken = default, AbortSignal? abortSignal = null, TimeoutConfiguration? timeout = null, ISteering? experimentalSteering = null, Func<StepResult, CancellationToken, Task>? onStepEnd = null, ISandboxSession? experimentalSandbox = null, Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null, Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null, Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null, Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null, Func<GenerateTextResult, CancellationToken, Task>? onEnd = null)
 ```
 
 
@@ -205,24 +193,18 @@ Streams a reply to `messages` with `options`. Maps to `stream`.
 | `onToolExecutionEnd` | [Func&lt;ToolExecutionEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
 | `onStart` | [Func&lt;GenerateTextStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
 | `onEnd` | [Func&lt;GenerateTextResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnStart` | [Func&lt;GenerateTextStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnStepStart` | [Func&lt;GenerateTextStepStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `onStepFinish` | [Func&lt;StepResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `onFinish` | [Func&lt;GenerateTextResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnToolCallStart` | [Func&lt;ToolExecutionStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnToolCallFinish` | [Func&lt;ToolExecutionEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
 
 **Returns:** [StreamTextResult](/api/Vercel.AI/StreamTextResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1863)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1650)
 
-<a id="Vercel_AI_Agent_1_Stream_System_String__0_System_Threading_CancellationToken_Vercel_AI_Util_AbortSignal_Vercel_AI_Prompt_TimeoutConfiguration_Vercel_AI_GenerateText_ISteering_Vercel_AI_ProviderUtils_ISandboxSession_System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__"></a>
+<a id="Vercel_AI_Agent_1_Stream_System_String__0_System_Threading_CancellationToken_Vercel_AI_Util_AbortSignal_Vercel_AI_Prompt_TimeoutConfiguration_Vercel_AI_GenerateText_ISteering_Vercel_AI_ProviderUtils_ISandboxSession_System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__"></a>
 
-### `Stream(string, TCallOptions, CancellationToken, AbortSignal?, TimeoutConfiguration?, ISteering?, ISandboxSession?, Func<GenerateTextStepStartEvent, CancellationToken, Task>?, Func<ToolExecutionStartEvent, CancellationToken, Task>?, Func<ToolExecutionEndEvent, CancellationToken, Task>?, Func<GenerateTextStartEvent, CancellationToken, Task>?, Func<StepResult, CancellationToken, Task>?, Func<GenerateTextResult, CancellationToken, Task>?, Func<GenerateTextStartEvent, CancellationToken, Task>?, Func<GenerateTextStepStartEvent, CancellationToken, Task>?, Func<StepResult, CancellationToken, Task>?, Func<GenerateTextResult, CancellationToken, Task>?, Func<ToolExecutionStartEvent, CancellationToken, Task>?, Func<ToolExecutionEndEvent, CancellationToken, Task>?)`
+### `Stream(string, TCallOptions, CancellationToken, AbortSignal?, TimeoutConfiguration?, ISteering?, ISandboxSession?, Func<GenerateTextStepStartEvent, CancellationToken, Task>?, Func<ToolExecutionStartEvent, CancellationToken, Task>?, Func<ToolExecutionEndEvent, CancellationToken, Task>?, Func<GenerateTextStartEvent, CancellationToken, Task>?, Func<StepResult, CancellationToken, Task>?, Func<GenerateTextResult, CancellationToken, Task>?)`
 
 
 ```csharp
-public StreamTextResult Stream(string prompt, TCallOptions options, CancellationToken cancellationToken = default, AbortSignal? abortSignal = null, TimeoutConfiguration? timeout = null, ISteering? experimentalSteering = null, ISandboxSession? experimentalSandbox = null, Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null, Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null, Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null, Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null, Func<StepResult, CancellationToken, Task>? onStepEnd = null, Func<GenerateTextResult, CancellationToken, Task>? onEnd = null, Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null, Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null, Func<StepResult, CancellationToken, Task>? onStepFinish = null, Func<GenerateTextResult, CancellationToken, Task>? onFinish = null, Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null, Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null)
+public StreamTextResult Stream(string prompt, TCallOptions options, CancellationToken cancellationToken = default, AbortSignal? abortSignal = null, TimeoutConfiguration? timeout = null, ISteering? experimentalSteering = null, ISandboxSession? experimentalSandbox = null, Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null, Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null, Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null, Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null, Func<StepResult, CancellationToken, Task>? onStepEnd = null, Func<GenerateTextResult, CancellationToken, Task>? onEnd = null)
 ```
 
 
@@ -245,13 +227,7 @@ Streams a reply to `prompt` with `options`. Maps to `stream`.
 | `onStart` | [Func&lt;GenerateTextStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
 | `onStepEnd` | [Func&lt;StepResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
 | `onEnd` | [Func&lt;GenerateTextResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnStart` | [Func&lt;GenerateTextStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnStepStart` | [Func&lt;GenerateTextStepStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `onStepFinish` | [Func&lt;StepResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `onFinish` | [Func&lt;GenerateTextResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnToolCallStart` | [Func&lt;ToolExecutionStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `experimentalOnToolCallFinish` | [Func&lt;ToolExecutionEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
 
 **Returns:** [StreamTextResult](/api/Vercel.AI/StreamTextResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1815)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1614)

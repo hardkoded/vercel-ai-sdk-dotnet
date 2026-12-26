@@ -23,7 +23,7 @@ The movement of a [Simple](/api/Vercel.AI.KlingAI/KlingAICameraControlType/#Verc
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L170)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L171)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Horizontal movement.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L173)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L174)
 
 <a id="Vercel_AI_KlingAI_KlingAICameraControlConfig_Pan_"></a>
 <a id="Vercel_AI_KlingAI_KlingAICameraControlConfig_Pan"></a>
@@ -59,7 +59,7 @@ Pan.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L179)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L180)
 
 <a id="Vercel_AI_KlingAI_KlingAICameraControlConfig_Roll_"></a>
 <a id="Vercel_AI_KlingAI_KlingAICameraControlConfig_Roll"></a>
@@ -76,7 +76,7 @@ Roll.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L185)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L186)
 
 <a id="Vercel_AI_KlingAI_KlingAICameraControlConfig_Tilt_"></a>
 <a id="Vercel_AI_KlingAI_KlingAICameraControlConfig_Tilt"></a>
@@ -93,7 +93,7 @@ Tilt.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L182)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L183)
 
 <a id="Vercel_AI_KlingAI_KlingAICameraControlConfig_Vertical_"></a>
 <a id="Vercel_AI_KlingAI_KlingAICameraControlConfig_Vertical"></a>
@@ -110,7 +110,7 @@ Vertical movement.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L176)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L177)
 
 <a id="Vercel_AI_KlingAI_KlingAICameraControlConfig_Zoom_"></a>
 <a id="Vercel_AI_KlingAI_KlingAICameraControlConfig_Zoom"></a>
@@ -127,4 +127,4 @@ Zoom.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L188)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L189)

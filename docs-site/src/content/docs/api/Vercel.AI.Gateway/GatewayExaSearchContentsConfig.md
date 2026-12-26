@@ -24,7 +24,7 @@ Content extraction controls of the Gateway Exa Search tool. Upstream types `text
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L242)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L243)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Extra links to return. Maps to `extras`.
 
 **Value:** [GatewayExaSearchExtrasConfig](/api/Vercel.AI.Gateway/GatewayExaSearchExtrasConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L273)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_Highlights_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_Highlights"></a>
@@ -60,7 +60,7 @@ Return highlights. Use [HighlightsOptions](#Vercel_AI_Gateway_GatewayExaSearchCo
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L251)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L252)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_HighlightsOptions_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_HighlightsOptions"></a>
@@ -77,7 +77,7 @@ Highlights options. Maps to `highlights: ExaSearchHighlightsConfig`.
 
 **Value:** [GatewayExaSearchHighlightsConfig](/api/Vercel.AI.Gateway/GatewayExaSearchHighlightsConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L254)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L255)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_LivecrawlTimeout_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_LivecrawlTimeout"></a>
@@ -94,7 +94,7 @@ Timeout of a live crawl. Maps to `livecrawlTimeout`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L260)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L261)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_MaxAgeHours_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_MaxAgeHours"></a>
@@ -111,7 +111,7 @@ Maximum age of cached content in hours. Maps to `maxAgeHours`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L257)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L258)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_SubpageTarget_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_SubpageTarget"></a>
@@ -128,7 +128,7 @@ A subpage target. Use [SubpageTargets](#Vercel_AI_Gateway_GatewayExaSearchConten
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L266)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L267)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_SubpageTargets_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_SubpageTargets"></a>
@@ -145,7 +145,7 @@ Several subpage targets. Maps to `subpageTarget: string[]`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L269)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L270)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_Subpages_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_Subpages"></a>
@@ -162,7 +162,7 @@ Number of subpages to return per result. Maps to `subpages`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L263)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L264)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_Text_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_Text"></a>
@@ -179,7 +179,7 @@ Return the page text. Use [TextOptions](#Vercel_AI_Gateway_GatewayExaSearchConte
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L245)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L246)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_TextOptions_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchContentsConfig_TextOptions"></a>
@@ -196,4 +196,4 @@ Text extraction options. Maps to `text: ExaSearchTextConfig`.
 
 **Value:** [GatewayExaSearchTextConfig](/api/Vercel.AI.Gateway/GatewayExaSearchTextConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L248)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L249)

@@ -23,7 +23,7 @@ Folds normalized server events into UI messages. Maps to `RealtimeEventReducer`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L144)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a reducer that keeps `maxEvents` events.
 | --- | --- | --- |
 | `maxEvents` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L158)
 
 ## Methods
 
@@ -73,7 +73,7 @@ Marks a tool call as answered. Maps to `addToolOutput`.
 
 **Returns:** [RealtimeToolOutputResult](/api/Vercel.AI/RealtimeToolOutputResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L197)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L198)
 
 <a id="Vercel_AI_RealtimeEventReducer_AddUserTextMessage_"></a>
 <a id="Vercel_AI_RealtimeEventReducer_AddUserTextMessage_Vercel_AI_RealtimeState_System_String_"></a>
@@ -97,7 +97,7 @@ Adds a user text message. Maps to `addUserTextMessage`.
 
 **Returns:** [RealtimeState](/api/Vercel.AI/RealtimeState/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L187)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L188)
 
 <a id="Vercel_AI_RealtimeEventReducer_CreateInitialRealtimeState_"></a>
 <a id="Vercel_AI_RealtimeEventReducer_CreateInitialRealtimeState"></a>
@@ -114,7 +114,7 @@ Creates the initial state. Maps to `createInitialRealtimeState`.
 
 **Returns:** [RealtimeState](/api/Vercel.AI/RealtimeState/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L164)
 
 <a id="Vercel_AI_RealtimeEventReducer_ReduceServerEventAsync_"></a>
 <a id="Vercel_AI_RealtimeEventReducer_ReduceServerEventAsync_Vercel_AI_RealtimeState_Vercel_AI_Provider_RealtimeModelV4ServerEvent_"></a>
@@ -138,7 +138,7 @@ Folds a server event into the state. Maps to `reduceServerEvent`.
 
 **Returns:** [Task&lt;RealtimeReduction&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L214)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L215)
 
 <a id="Vercel_AI_RealtimeEventReducer_SetCapturing_"></a>
 <a id="Vercel_AI_RealtimeEventReducer_SetCapturing_Vercel_AI_RealtimeState_System_Boolean_"></a>
@@ -162,7 +162,7 @@ Sets whether the microphone captures. Maps to `setCapturing`.
 
 **Returns:** [RealtimeState](/api/Vercel.AI/RealtimeState/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L173)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L174)
 
 <a id="Vercel_AI_RealtimeEventReducer_SetPlaying_"></a>
 <a id="Vercel_AI_RealtimeEventReducer_SetPlaying_Vercel_AI_RealtimeState_System_Boolean_"></a>
@@ -186,7 +186,7 @@ Sets whether audio plays. Maps to `setPlaying`.
 
 **Returns:** [RealtimeState](/api/Vercel.AI/RealtimeState/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L180)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L181)
 
 <a id="Vercel_AI_RealtimeEventReducer_SetStatus_"></a>
 <a id="Vercel_AI_RealtimeEventReducer_SetStatus_Vercel_AI_RealtimeState_Vercel_AI_RealtimeStatus_"></a>
@@ -210,4 +210,4 @@ Sets the status. Maps to `setStatus`.
 
 **Returns:** [RealtimeState](/api/Vercel.AI/RealtimeState/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L167)

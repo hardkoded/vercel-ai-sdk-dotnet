@@ -184,7 +184,7 @@ public Task<IRealtimeSession> ConnectAsync(CancellationToken cancellationToken)
 
 
 Always throws [AiSdkException](/api/Vercel.AI.Provider/AiSdkException/): this model does not open a session. Use
-`CancellationToken)` and the server-owned event mapping instead.
+[GetServerWebSocketConfigAsync(RealtimeModelV4SessionIntent?, CancellationToken)](#Vercel_AI_Google_GoogleInteractionsRealtimeModel_GetServerWebSocketConfigAsync_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__System_Threading_CancellationToken_) and the server-owned event mapping instead.
 
 **Parameters**
 

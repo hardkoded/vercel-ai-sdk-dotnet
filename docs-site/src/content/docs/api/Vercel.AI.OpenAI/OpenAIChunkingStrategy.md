@@ -1,6 +1,6 @@
 ---
 title: "OpenAIChunkingStrategy"
-description: "Controls how the audio is split into chunks before transcription. Leave the properties unset to send auto; set any of them to send a servervad object. Maps t..."
+description: "Controls how the audio is split into chunks before transcription. Leave the properties unset to send auto; set any of them to send a server_vad object. Maps..."
 editUrl: false
 prev: false
 next: false

@@ -26,7 +26,7 @@ Maps to `HeyGenVideoModelOptions` of `heygen-video-model-options.ts`.
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L112)
 
 ## Properties
 
@@ -45,7 +45,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L130)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_Image_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_Image"></a>
@@ -62,7 +62,7 @@ First frame, including an existing HeyGen asset. It cannot be combined with a st
 
 **Value:** [HeyGenVideoAsset](/api/Vercel.AI.HeyGen/HeyGenVideoAsset/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L142)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_Mode_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_Mode"></a>
@@ -79,7 +79,7 @@ How the video is generated. Inferred from the supplied image and references when
 
 **Value:** `HeyGenVideoMode?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L133)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_PromptEnhancement_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_PromptEnhancement"></a>
@@ -96,7 +96,7 @@ How the prompt is enhanced. Defaults to quality. Use disabled to preserve the or
 
 **Value:** `HeyGenPromptEnhancement?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L139)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_ReferenceAudio_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_ReferenceAudio"></a>
@@ -113,7 +113,7 @@ Additional reference audio, up to 3.
 
 **Value:** [IReadOnlyList&lt;HeyGenVideoAsset&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L151)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_ReferenceImages_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_ReferenceImages"></a>
@@ -130,7 +130,7 @@ Additional reference images, up to 9, appended after the standard input referenc
 
 **Value:** [IReadOnlyList&lt;HeyGenVideoAsset&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L145)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_ReferenceVideos_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_ReferenceVideos"></a>
@@ -147,7 +147,7 @@ Additional reference videos, up to 3.
 
 **Value:** [IReadOnlyList&lt;HeyGenVideoAsset&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L148)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_Resolution_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModelOptions_Resolution"></a>
@@ -164,7 +164,7 @@ Output size class. Takes precedence over the standard resolution option.
 
 **Value:** `HeyGenVideoResolution?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L136)
 
 ## Methods
 
@@ -189,4 +189,4 @@ Validates the options and builds the `heygen` provider options entry. Options th
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value that HeyGen does not accept. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L156)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L157)

@@ -1,6 +1,6 @@
 ---
 title: "DirectChatTransportOptions<TCallOptions>"
-description: "Options of DirectChatTransport%601. Maps to DirectChatTransportOptions with a CALLOPTIONS type."
+description: "Options of DirectChatTransport<TCallOptions>. Maps to DirectChatTransportOptions with a CALL_OPTIONS type."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public class DirectChatTransportOptions<TCallOptions>
 ```
 
 
-Options of `DirectChatTransport%601`. Maps to `DirectChatTransportOptions` with a `CALL_OPTIONS` type.
+Options of [DirectChatTransport&lt;TCallOptions&gt;](/api/Vercel.AI.Ui/DirectChatTransport-1/). Maps to `DirectChatTransportOptions` with a `CALL_OPTIONS` type.
 
 **Type parameters**
 

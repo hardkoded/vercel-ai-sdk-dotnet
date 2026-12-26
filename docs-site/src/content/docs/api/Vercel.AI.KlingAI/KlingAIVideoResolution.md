@@ -21,7 +21,7 @@ public enum KlingAIVideoResolution
 
 The output resolution of a Kling 4.x video. Maps to the `resolution` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L65)
 
 ## Fields
 
@@ -39,7 +39,7 @@ K4 = 3
 
 **Value:** [KlingAIVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L77)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoResolution_P1080"></a>
 
@@ -55,7 +55,7 @@ P1080 = 2
 
 **Value:** [KlingAIVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L74)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoResolution_P480"></a>
 
@@ -71,7 +71,7 @@ P480 = 0
 
 **Value:** [KlingAIVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L68)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoResolution_P720"></a>
 
@@ -87,4 +87,4 @@ P720 = 1
 
 **Value:** [KlingAIVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L71)

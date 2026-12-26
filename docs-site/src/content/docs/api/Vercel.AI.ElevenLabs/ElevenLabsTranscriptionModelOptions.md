@@ -27,7 +27,7 @@ ElevenLabs transcription options. Assign it to `ProviderOptions` as it is. Maps 
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L141)
 
 ## Properties
 
@@ -46,7 +46,7 @@ Whether speakers are identified. Defaults to true.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L159)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_Entries_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_Entries"></a>
@@ -63,7 +63,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L144)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_FileFormat_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_FileFormat"></a>
@@ -80,7 +80,7 @@ The format of the audio file. Defaults to `other`.
 
 **Value:** `ElevenLabsFileFormat?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L162)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_LanguageCode_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_LanguageCode"></a>
@@ -97,7 +97,7 @@ The language of the audio, as an ISO 639-1 or ISO 639-3 code.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L147)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_NumSpeakers_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_NumSpeakers"></a>
@@ -114,7 +114,41 @@ The number of speakers in the audio, between 1 and 32.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L153)
+
+<a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_NumbersFormat_"></a>
+<a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_NumbersFormat"></a>
+
+### NumbersFormat
+
+
+```csharp
+public ElevenLabsNumbersFormat? NumbersFormat { get; set; }
+```
+
+
+How numbers are written in the transcript. `scribe_v3` only.
+
+**Value:** `ElevenLabsNumbersFormat?`
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L168)
+
+<a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_SecondaryLanguageCodes_"></a>
+<a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_SecondaryLanguageCodes"></a>
+
+### SecondaryLanguageCodes
+
+
+```csharp
+public IReadOnlyList<string>? SecondaryLanguageCodes { get; set; }
+```
+
+
+ISO 639-1 or ISO 639-3 codes of other languages that may be spoken. `scribe_v3` only.
+
+**Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L171)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_SourceUrl_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_SourceUrl"></a>
@@ -131,7 +165,7 @@ The URL of the audio to transcribe, instead of the uploaded audio.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L165)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_Streaming_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_Streaming"></a>
@@ -148,7 +182,7 @@ Options for realtime transcription.
 
 **Value:** [ElevenLabsTranscriptionStreamingOptions](/api/Vercel.AI.ElevenLabs/ElevenLabsTranscriptionStreamingOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L174)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_TagAudioEvents_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_TagAudioEvents"></a>
@@ -165,7 +199,7 @@ Whether audio events such as laughter are tagged. Defaults to true.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L150)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_TimestampsGranularity_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionModelOptions_TimestampsGranularity"></a>
@@ -182,7 +216,7 @@ The granularity of timestamps. Defaults to `word`.
 
 **Value:** `ElevenLabsTimestampsGranularity?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L156)
 
 ## Methods
 
@@ -207,4 +241,4 @@ Validates the options and returns them under `elevenlabs`. Options that are not 
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | An option has the wrong shape or is out of range. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L178)

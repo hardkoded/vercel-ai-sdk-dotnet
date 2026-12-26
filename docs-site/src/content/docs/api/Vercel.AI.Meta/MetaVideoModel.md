@@ -1,6 +1,6 @@
 ---
 title: "MetaVideoModel"
-description: "Meta Muse Video 2 model over /videos. CancellationToken) creates a job and CancellationToken) reads it and downloads the MP4 once it is completed. The operat..."
+description: "Meta Muse Video 2 model over /videos. DoStartAsync(VideoModelCall, CancellationToken) creates a job and DoStatusAsync(VideoModelCall, CancellationToken) read..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class MetaVideoModel : IVideoModel
 ```
 
 
-Meta Muse Video 2 model over `/videos`. `CancellationToken)` creates a job and `CancellationToken)` reads it
+Meta Muse Video 2 model over `/videos`. [DoStartAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Meta_MetaVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) creates a job and [DoStatusAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Meta_MetaVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) reads it
 and downloads the MP4 once it is completed. The operation is a JSON object with `videoId`, `referenceVideoCount` and
 `hasPreviousVideo`. Maps to `MetaVideoModel`.
 

@@ -21,7 +21,7 @@ public enum KlingAIImageResultType
 
 Output generation mode of a Kling AI image. Maps to the `resultType` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L59)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Series = 1
 
 **Value:** [KlingAIImageResultType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L65)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageResultType_Single"></a>
 
@@ -55,4 +55,4 @@ Single = 0
 
 **Value:** [KlingAIImageResultType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L62)

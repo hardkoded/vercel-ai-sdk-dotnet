@@ -1,6 +1,6 @@
 ---
 title: "MapToolResultContext"
-description: "Context passed to the ToolModelMessage%7d) transform callback for each tool-result part. Maps to MapToolResultContext."
+description: "Context passed to the MapToolResults(IReadOnlyList<ModelMessage>, Func<MapToolResultContext, ToolModelMessage>) transform callback for each tool-result part...."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class MapToolResultContext
 ```
 
 
-Context passed to the `ToolModelMessage%7d)` transform callback for each `tool-result` part. Maps to `MapToolResultContext`.
+Context passed to the [MapToolResults(IReadOnlyList&lt;ModelMessage&gt;, Func&lt;MapToolResultContext, ToolModelMessage&gt;)](/api/Vercel.AI.Compaction/ToolResultMapping/#Vercel_AI_Compaction_ToolResultMapping_MapToolResults_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_ModelMessage__System_Func_Vercel_AI_Compaction_MapToolResultContext_Vercel_AI_Provider_ToolModelMessage__) transform callback for each `tool-result` part. Maps to `MapToolResultContext`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

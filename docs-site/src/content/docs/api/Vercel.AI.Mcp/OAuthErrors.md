@@ -1,6 +1,6 @@
 ---
 title: "OAuthErrors"
-description: "Maps an OAuth error code to its error type. Maps to OAUTHERRORS."
+description: "Maps an OAuth error code to its error type. Maps to OAUTH_ERRORS."
 editUrl: false
 prev: false
 next: false

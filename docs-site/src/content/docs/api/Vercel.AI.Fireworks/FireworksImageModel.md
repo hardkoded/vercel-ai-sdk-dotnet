@@ -1,6 +1,6 @@
 ---
 title: "FireworksImageModel"
-description: "Fireworks image model. Sync models return bytes. Kontext models poll getresult."
+description: "Fireworks image model. Sync models return bytes. Kontext models poll get_result."
 editUrl: false
 prev: false
 next: false

@@ -1,6 +1,6 @@
 ---
 title: "ResponseHandler<TResult>"
-description: "Handles a response. Maps to upstream's ResponseHandler. TResult is the handled result, such as a ResponseHandlerResult%601 or a JsonResponseHandlerResult%601..."
+description: "Handles a response. Maps to upstream's ResponseHandler. TResult is the handled result, such as a ResponseHandlerResult<T> or a JsonResponseHandlerResult<T>...."
 editUrl: false
 prev: false
 next: false
@@ -20,7 +20,7 @@ public delegate Task<TResult> ResponseHandler<TResult>(HttpResponseMessage respo
 
 
 Handles a response. Maps to upstream's `ResponseHandler`. `TResult` is the handled result, such as a
-`ResponseHandlerResult%601` or a `JsonResponseHandlerResult%601`. A handler of failed responses returns the error to throw.
+[ResponseHandlerResult&lt;T&gt;](/api/Vercel.AI.ProviderUtils/ResponseHandlerResult-1/) or a [JsonResponseHandlerResult&lt;T&gt;](/api/Vercel.AI.ProviderUtils/JsonResponseHandlerResult-1/). A handler of failed responses returns the error to throw.
 
 **Type parameters**
 

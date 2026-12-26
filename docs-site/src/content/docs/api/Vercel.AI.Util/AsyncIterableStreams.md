@@ -23,7 +23,7 @@ Wraps readable streams so they can be consumed with async iteration.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L854)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L991)
 
 ## Methods
 
@@ -54,7 +54,7 @@ Attaches an async iterator to `stream` without inserting another transform.
 
 **Returns:** `AsyncIterableStream&lt;T&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L857)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L994)
 
 <a id="Vercel_AI_Util_AsyncIterableStreams_CreateAsyncIterableStream_"></a>
 <a id="Vercel_AI_Util_AsyncIterableStreams_CreateAsyncIterableStream__1_Vercel_AI_Util_ReadableStream___0__"></a>
@@ -84,4 +84,4 @@ Cancelling the result cancels `source`.
 
 **Returns:** `AsyncIterableStream&lt;T&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L866)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1003)

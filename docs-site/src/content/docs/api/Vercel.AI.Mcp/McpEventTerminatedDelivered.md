@@ -23,7 +23,7 @@ The arguments of [OnTerminated](/api/Vercel.AI.Mcp/McpEventWebhookOptions/#Verce
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L74)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates the arguments.
 | `messageId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `termination` | [McpEventTerminated](/api/Vercel.AI.Mcp/McpEventTerminated/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L77)
 
 ## Properties
 
@@ -67,7 +67,7 @@ The `webhook-id` of the delivery.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L92)
 
 <a id="Vercel_AI_Mcp_McpEventTerminatedDelivered_Subscription_"></a>
 <a id="Vercel_AI_Mcp_McpEventTerminatedDelivered_Subscription"></a>
@@ -84,7 +84,7 @@ The subscription.
 
 **Value:** [McpEventSubscriptionInfo](/api/Vercel.AI.Mcp/McpEventSubscriptionInfo/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L89)
 
 <a id="Vercel_AI_Mcp_McpEventTerminatedDelivered_Termination_"></a>
 <a id="Vercel_AI_Mcp_McpEventTerminatedDelivered_Termination"></a>
@@ -101,4 +101,4 @@ The termination.
 
 **Value:** [McpEventTerminated](/api/Vercel.AI.Mcp/McpEventTerminated/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L95)

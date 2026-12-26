@@ -25,4 +25,4 @@ The `caller` of a tool call. Maps to the `caller` of `ResponsesToolCallProviderM
 
 **Derived:** [ResponsesDirectToolCallCaller](/api/Vercel.AI.OpenAI/ResponsesDirectToolCallCaller/), [ResponsesProgramToolCallCaller](/api/Vercel.AI.OpenAI/ResponsesProgramToolCallCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L207)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L208)

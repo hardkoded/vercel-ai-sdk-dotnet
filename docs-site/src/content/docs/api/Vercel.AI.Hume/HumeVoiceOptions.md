@@ -23,7 +23,7 @@ Voice of an utterance, given by [Id](#Vercel_AI_Hume_HumeVoiceOptions_Id) or by 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L24)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Id of the voice. Wins over [Name](#Vercel_AI_Hume_HumeVoiceOptions_Name).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L27)
 
 <a id="Vercel_AI_Hume_HumeVoiceOptions_Name_"></a>
 <a id="Vercel_AI_Hume_HumeVoiceOptions_Name"></a>
@@ -59,7 +59,7 @@ Name of the voice.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L30)
 
 <a id="Vercel_AI_Hume_HumeVoiceOptions_Provider_"></a>
 <a id="Vercel_AI_Hume_HumeVoiceOptions_Provider"></a>
@@ -76,4 +76,4 @@ Provider of the voice.
 
 **Value:** `HumeVoiceProvider?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L33)

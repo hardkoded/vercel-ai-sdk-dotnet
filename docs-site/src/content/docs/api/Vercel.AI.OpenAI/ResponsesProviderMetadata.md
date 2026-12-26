@@ -24,7 +24,7 @@ in `openai-responses-provider-metadata.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L69)
 
 ## Properties
 
@@ -43,7 +43,7 @@ The input transformations OpenAI applied.
 
 **Value:** [IReadOnlyList&lt;OpenAIResponsesInputTransformation&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L87)
 
 <a id="Vercel_AI_OpenAI_ResponsesProviderMetadata_Logprobs_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesProviderMetadata_Logprobs"></a>
@@ -60,7 +60,7 @@ The log probabilities, one list per output text. An entry is null when OpenAI re
 
 **Value:** [IReadOnlyList&lt;IReadOnlyList&lt;OpenAIResponsesTokenLogprob&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L75)
 
 <a id="Vercel_AI_OpenAI_ResponsesProviderMetadata_PromptCacheDiagnostics_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesProviderMetadata_PromptCacheDiagnostics"></a>
@@ -77,7 +77,7 @@ The prompt cache diagnostics.
 
 **Value:** [OpenAIResponsesPromptCacheDiagnostics](/api/Vercel.AI.OpenAI/OpenAIResponsesPromptCacheDiagnostics/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L84)
 
 <a id="Vercel_AI_OpenAI_ResponsesProviderMetadata_ReasoningContext_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesProviderMetadata_ReasoningContext"></a>
@@ -94,7 +94,7 @@ The reasoning context.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L81)
 
 <a id="Vercel_AI_OpenAI_ResponsesProviderMetadata_ResponseId_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesProviderMetadata_ResponseId"></a>
@@ -111,7 +111,7 @@ The id of the response (`responseId`).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L72)
 
 <a id="Vercel_AI_OpenAI_ResponsesProviderMetadata_ServiceTier_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesProviderMetadata_ServiceTier"></a>
@@ -128,4 +128,4 @@ The service tier that handled the request.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L78)

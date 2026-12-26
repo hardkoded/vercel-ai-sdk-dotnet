@@ -1,6 +1,6 @@
 ---
 title: "GoogleRealtimeModel"
-description: "Realtime model for Gemini Live. Maps to GoogleRealtimeModel. Event mapping is local; opening the Live socket is left to the caller, which uses CancellationTo..."
+description: "Realtime model for Gemini Live. Maps to GoogleRealtimeModel. Event mapping is local; opening the Live socket is left to the caller, which uses GetServerWebSo..."
 editUrl: false
 prev: false
 next: false
@@ -20,7 +20,7 @@ public sealed class GoogleRealtimeModel : IServerWebSocketRealtimeModel, IClient
 
 
 Realtime model for Gemini Live. Maps to `GoogleRealtimeModel`. Event mapping is local; opening the Live
-socket is left to the caller, which uses `CancellationToken)` or a client secret.
+socket is left to the caller, which uses [GetServerWebSocketConfigAsync(RealtimeModelV4SessionIntent?, CancellationToken)](#Vercel_AI_Google_GoogleRealtimeModel_GetServerWebSocketConfigAsync_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__System_Threading_CancellationToken_) or a client secret.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
@@ -133,7 +133,7 @@ Builds the Live `setup` object for a normalized session config.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L734)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L760)
 
 <a id="Vercel_AI_Google_GoogleRealtimeModel_BuildUri_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeModel_BuildUri"></a>
@@ -219,7 +219,7 @@ Maps to `createServerEventParser`.
 
 **Returns:** [Func&lt;JsonElement, IReadOnlyList&lt;RealtimeModelV4ServerEvent&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L676)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L702)
 
 <a id="Vercel_AI_Google_GoogleRealtimeModel_GetHealthCheckResponse_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeModel_GetHealthCheckResponse_System_Text_Json_JsonElement_"></a>
@@ -242,7 +242,7 @@ The model has no health check, so no response is sent. Maps to the absent `getHe
 
 **Returns:** [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L722)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L748)
 
 <a id="Vercel_AI_Google_GoogleRealtimeModel_GetServerWebSocketConfigAsync_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeModel_GetServerWebSocketConfigAsync_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__System_Threading_CancellationToken_"></a>
@@ -267,7 +267,7 @@ credential the model was constructed with. Unsupported intents throw before any 
 
 **Returns:** [Task&lt;RealtimeModelV4ServerConnection&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L655)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L681)
 
 <a id="Vercel_AI_Google_GoogleRealtimeModel_GetWebRTCConfig_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeModel_GetWebRTCConfig"></a>
@@ -284,7 +284,7 @@ The model has no WebRTC event channel. Maps to the absent `getWebRTCConfig`.
 
 **Returns:** [RealtimeModelV4WebRTCConfig](/api/Vercel.AI.Provider/RealtimeModelV4WebRTCConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L728)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L754)
 
 <a id="Vercel_AI_Google_GoogleRealtimeModel_GetWebSocketConfig_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeModel_GetWebSocketConfig_System_String_System_String_"></a>
@@ -297,7 +297,7 @@ public RealtimeModelV4WebSocketConfig GetWebSocketConfig(string token, string ur
 ```
 
 
-The URL a client opens with a token from `CancellationToken)`. The token travels in the query
+The URL a client opens with a token from [CreateClientSecretAsync(RealtimeModelV4SessionConfig, int?, CancellationToken)](#Vercel_AI_Google_GoogleRealtimeModel_CreateClientSecretAsync_Vercel_AI_Provider_RealtimeModelV4SessionConfig_System_Nullable_System_Int32__System_Threading_CancellationToken_). The token travels in the query
 string, so there are no subprotocols. Maps to `getWebSocketConfig`.
 
 **Parameters**
@@ -309,7 +309,7 @@ string, so there are no subprotocols. Maps to `getWebSocketConfig`.
 
 **Returns:** [RealtimeModelV4WebSocketConfig](/api/Vercel.AI.Provider/RealtimeModelV4WebSocketConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L647)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L673)
 
 <a id="Vercel_AI_Google_GoogleRealtimeModel_ParseServerEvent_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeModel_ParseServerEvent_System_Text_Json_JsonElement_"></a>
@@ -332,7 +332,7 @@ Maps one server message with this model's shared event mapper.
 
 **Returns:** [IReadOnlyList&lt;RealtimeModelV4ServerEvent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L667)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L693)
 
 <a id="Vercel_AI_Google_GoogleRealtimeModel_SerializeClientEvent_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeModel_SerializeClientEvent_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__"></a>
@@ -356,7 +356,7 @@ Serializes a client event with this model's event mapper.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L683)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L709)
 
 <a id="Vercel_AI_Google_GoogleRealtimeModel_SerializeClientEventAsync_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeModel_SerializeClientEventAsync_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__"></a>
@@ -380,4 +380,4 @@ Serializes a normalized client event into the provider wire format. Maps to `ser
 
 **Returns:** [Task&lt;JsonNode&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L713)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L739)

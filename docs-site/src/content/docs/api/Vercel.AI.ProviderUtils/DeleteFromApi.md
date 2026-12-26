@@ -39,7 +39,7 @@ public static Task<TResult> DeleteFromApiAsync<TResult>(string url, ResponseHand
 
 
 Sends a DELETE request. For URLs built from developer-configured endpoints only: there is no untrusted-URL validation path
-(use `String)` with `validateUrl` for response-supplied URLs).
+(use [GetFromApiAsync&lt;TResult&gt;(string, ResponseHandler&lt;TResult&gt;, ResponseHandler&lt;Exception&gt;, IReadOnlyDictionary&lt;string, string&gt;, CancellationToken, FetchFunction, bool?, string, string)](/api/Vercel.AI.ProviderUtils/GetFromApi/#Vercel_AI_ProviderUtils_GetFromApi_GetFromApiAsync__1_System_String_Vercel_AI_ProviderUtils_ResponseHandler___0__Vercel_AI_ProviderUtils_ResponseHandler_System_Exception__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_Vercel_AI_ProviderUtils_FetchFunction_System_Nullable_System_Boolean__System_String_System_String_) with `validateUrl` for response-supplied URLs).
 
 **Type parameters**
 

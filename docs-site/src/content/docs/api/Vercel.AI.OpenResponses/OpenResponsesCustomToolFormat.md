@@ -23,7 +23,7 @@ The raw text format of a custom tool. Maps to the `format` member of `OpenRespon
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L15)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Grammar definition. Used with the `grammar` type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L24)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesCustomToolFormat_Syntax_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesCustomToolFormat_Syntax"></a>
@@ -59,7 +59,7 @@ Grammar syntax: `regex` or `lark`. Used with the `grammar` type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L21)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesCustomToolFormat_Type_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesCustomToolFormat_Type"></a>
@@ -76,4 +76,4 @@ The format type: `grammar` or `text`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L18)

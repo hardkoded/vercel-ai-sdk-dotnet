@@ -1,6 +1,6 @@
 ---
 title: "GetVideoStatus"
-description: "Reads video operation status. Maps to experimentalgetVideoStatus."
+description: "Reads video operation status. Maps to experimental_getVideoStatus."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ Reads video operation status. Maps to `experimental_getVideoStatus`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L1415)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L1416)
 
 ## Methods
 
@@ -49,4 +49,4 @@ Performs one status check.
 
 **Returns:** [Task&lt;VideoStatusResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L1418)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L1419)

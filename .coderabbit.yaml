@@ -1,5 +1,10 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 reviews:
+  path_filters:
+    # Output of `npm run api`. A regeneration touches more files than CodeRabbit accepts, so it would skip the whole PR.
+    - "!docs-site/src/content/docs/api/**"
+    - "!docs-site/public/api/**"
+    - "!docs-site/src/generated/**"
   pre_merge_checks:
     docstrings:
       mode: "off"

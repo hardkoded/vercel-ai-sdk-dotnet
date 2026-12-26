@@ -23,7 +23,7 @@ OAuth 2.0 Protected Resource Metadata (RFC 9728). Maps to `OAuthProtectedResourc
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L265)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L266)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Authorization details types the resource supports.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L301)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L302)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_AuthorizationServers_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_AuthorizationServers"></a>
@@ -59,7 +59,7 @@ Authorization servers that can issue tokens for the resource.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L271)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L272)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_BearerMethodsSupported_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_BearerMethodsSupported"></a>
@@ -76,7 +76,7 @@ Bearer token methods the resource supports.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L280)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L281)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_DpopBoundAccessTokensRequired_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_DpopBoundAccessTokensRequired"></a>
@@ -93,7 +93,7 @@ Whether DPoP-bound tokens are required.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L307)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L308)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_DpopSigningAlgValuesSupported_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_DpopSigningAlgValuesSupported"></a>
@@ -110,7 +110,7 @@ DPoP signing algorithms the resource supports.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L304)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L305)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_JwksUri_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_JwksUri"></a>
@@ -127,7 +127,7 @@ URL of the resource's JSON Web Key Set.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L274)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L275)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_Resource_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_Resource"></a>
@@ -144,7 +144,7 @@ Resource identifier.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L268)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L269)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_ResourceDocumentation_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_ResourceDocumentation"></a>
@@ -161,7 +161,7 @@ Resource documentation URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L289)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L290)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_ResourceName_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_ResourceName"></a>
@@ -178,7 +178,7 @@ Human-readable resource name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L286)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L287)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_ResourcePolicyUri_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_ResourcePolicyUri"></a>
@@ -195,7 +195,7 @@ Resource policy URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L292)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L293)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_ResourceSigningAlgValuesSupported_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_ResourceSigningAlgValuesSupported"></a>
@@ -212,7 +212,7 @@ Signing algorithms the resource supports.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L283)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L284)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_ResourceTosUri_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_ResourceTosUri"></a>
@@ -229,7 +229,7 @@ Resource terms of service URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L295)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L296)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_ScopesSupported_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_ScopesSupported"></a>
@@ -246,7 +246,7 @@ Scopes the resource supports.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L277)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L278)
 
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_TlsClientCertificateBoundAccessTokens_"></a>
 <a id="Vercel_AI_Mcp_OAuthProtectedResourceMetadata_TlsClientCertificateBoundAccessTokens"></a>
@@ -263,7 +263,7 @@ Whether tokens are bound to client certificates.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L298)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L299)
 
 ## Methods
 
@@ -288,4 +288,4 @@ Reads protected resource metadata. Unknown properties are ignored.
 
 **Returns:** [OAuthProtectedResourceMetadata](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L310)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L311)

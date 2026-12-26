@@ -287,7 +287,7 @@ public SerializedModelOptions Serialize()
 
 Serializes the model id and the JSON-serializable provider settings for a workflow boundary. Maps to
 `[WORKFLOW_SERIALIZE]`. The API key and the token provider are not part of the serialized config. Pass the key
-to `HttpMessageHandler)`.
+to [Deserialize(SerializedModelOptions, string, HttpMessageHandler)](#Vercel_AI_Azure_AzureImageModel_Deserialize_Vercel_AI_ProviderUtils_SerializedModelOptions_System_String_System_Net_Http_HttpMessageHandler_).
 
 **Returns:** [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/)
 

@@ -1,6 +1,6 @@
 ---
 title: "PerplexityEmbeddingModel"
-description: "Perplexity embeddings at {base}/v1/embeddings. Perplexity returns quantized vectors as base64, so the model decodes base64int8 (the default) or base64binary..."
+description: "Perplexity embeddings at {base}/v1/embeddings. Perplexity returns quantized vectors as base64, so the model decodes base64_int8 (the default) or base64_binar..."
 editUrl: false
 prev: false
 next: false

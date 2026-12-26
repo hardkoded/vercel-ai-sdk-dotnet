@@ -24,7 +24,7 @@ its catalog declares, and its lookup returns that instance, so a caller reads th
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [CohereEmbeddingCapabilities](/api/Vercel.AI.Cohere/CohereEmbeddingCapabilities/), [DeepInfraEmbeddingCapabilities](/api/Vercel.AI.DeepInfra/DeepInfraEmbeddingCapabilities/), [PerplexityEmbeddingCapabilities](/api/Vercel.AI.Perplexity/PerplexityEmbeddingCapabilities/), [TogetherAIEmbeddingCapabilities](/api/Vercel.AI.TogetherAI/TogetherAIEmbeddingCapabilities/), [VoyageEmbeddingCapabilities](/api/Vercel.AI.Voyage/VoyageEmbeddingCapabilities/)
+**Derived:** [AlibabaEmbeddingCapabilities](/api/Vercel.AI.Alibaba/AlibabaEmbeddingCapabilities/), [CohereEmbeddingCapabilities](/api/Vercel.AI.Cohere/CohereEmbeddingCapabilities/), [DeepInfraEmbeddingCapabilities](/api/Vercel.AI.DeepInfra/DeepInfraEmbeddingCapabilities/), [FireworksEmbeddingCapabilities](/api/Vercel.AI.Fireworks/FireworksEmbeddingCapabilities/), [PerplexityEmbeddingCapabilities](/api/Vercel.AI.Perplexity/PerplexityEmbeddingCapabilities/), [TogetherAIEmbeddingCapabilities](/api/Vercel.AI.TogetherAI/TogetherAIEmbeddingCapabilities/), [VoyageEmbeddingCapabilities](/api/Vercel.AI.Voyage/VoyageEmbeddingCapabilities/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L166)
 

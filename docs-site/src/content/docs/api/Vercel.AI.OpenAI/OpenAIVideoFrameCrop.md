@@ -1,6 +1,6 @@
 ---
 title: "OpenAIVideoFrameCrop"
-description: "A crop rectangle of the frames a videoread call requests. Maps to frames.crop."
+description: "A crop rectangle of the frames a video_read call requests. Maps to frames.crop."
 editUrl: false
 prev: false
 next: false

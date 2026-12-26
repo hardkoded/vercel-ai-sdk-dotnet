@@ -21,7 +21,7 @@ public static class VercelRequestContext
 
 The ambient Vercel request context. Maps to the `@vercel/request-context` object that Vercel stores on
 `globalThis[Symbol.for('@vercel/request-context')]` and that `getContext` in `@vercel/oidc` reads.
-A .NET host supplies it with `String%7d)`, for example from ASP.NET Core middleware.
+A .NET host supplies it with [Use(IReadOnlyDictionary&lt;string, string&gt;)](#Vercel_AI_Gateway_VercelRequestContext_Use_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__), for example from ASP.NET Core middleware.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

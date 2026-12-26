@@ -1,6 +1,6 @@
 ---
 title: "HeyGenVideoModel"
-description: "HeyGen video model. CancellationToken) submits a job and CancellationToken) reads it. The operation is a JSON object with videoId, mode and resolution. The r..."
+description: "HeyGen video model. DoStartAsync(VideoModelCall, CancellationToken) submits a job and DoStatusAsync(VideoModelCall, CancellationToken) reads it. The operatio..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class HeyGenVideoModel : IVideoModel
 ```
 
 
-HeyGen video model. `CancellationToken)` submits a job and `CancellationToken)` reads it.
+HeyGen video model. [DoStartAsync(VideoModelCall, CancellationToken)](#Vercel_AI_HeyGen_HeyGenVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) submits a job and [DoStatusAsync(VideoModelCall, CancellationToken)](#Vercel_AI_HeyGen_HeyGenVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) reads it.
 The operation is a JSON object with `videoId`, `mode` and `resolution`.
 The result is the signed video URL. The bytes are not downloaded.
 
@@ -311,7 +311,7 @@ Reads operation status.
 
 **Returns:** [Task&lt;VideoStatusResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L274)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_HandleWebhookAsync_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_HandleWebhookAsync_System_Func_System_Threading_Tasks_Task_Vercel_AI_Operations_VideoWebhook___System_Threading_CancellationToken_"></a>

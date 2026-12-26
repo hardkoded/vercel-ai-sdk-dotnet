@@ -21,7 +21,7 @@ public enum GooglePersonGeneration
 
 Whether people may be generated. Vertex AI only. Maps to the `imageConfig.personGeneration` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L215)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L216)
 
 ## Fields
 
@@ -39,7 +39,7 @@ AllowAdult = 2
 
 **Value:** [GooglePersonGeneration](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L224)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L225)
 
 <a id="Vercel_AI_Google_GooglePersonGeneration_AllowAll"></a>
 
@@ -55,7 +55,7 @@ AllowAll = 1
 
 **Value:** [GooglePersonGeneration](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L221)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L222)
 
 <a id="Vercel_AI_Google_GooglePersonGeneration_AllowNone"></a>
 
@@ -71,7 +71,7 @@ AllowNone = 3
 
 **Value:** [GooglePersonGeneration](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L227)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L228)
 
 <a id="Vercel_AI_Google_GooglePersonGeneration_Unspecified"></a>
 
@@ -87,4 +87,4 @@ Unspecified = 0
 
 **Value:** [GooglePersonGeneration](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L218)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L219)

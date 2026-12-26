@@ -73,7 +73,7 @@ Rewrites a Bedrock error body into the Anthropic `{ type: error, error }` shape.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L224)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L226)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicRequests_Transform_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicRequests_Transform_System_Text_Json_Nodes_JsonObject_System_Collections_Generic_IReadOnlyList_System_String__"></a>

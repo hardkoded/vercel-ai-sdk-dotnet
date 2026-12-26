@@ -23,7 +23,7 @@ A row of a spend report. Maps to `GatewaySpendReportRow`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L86)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Gets or sets the number of cache creation input tokens.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L125)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_CachedInputTokens_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_CachedInputTokens"></a>
@@ -59,7 +59,7 @@ Gets or sets the number of cached input tokens.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L122)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_CredentialType_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_CredentialType"></a>
@@ -76,7 +76,7 @@ Gets or sets the credential type (present when grouped by credential type).
 
 **Value:** `GatewayCredentialType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L107)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_Day_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_Day"></a>
@@ -93,7 +93,7 @@ Gets or sets the date string (present when grouped by day).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L89)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_Hour_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_Hour"></a>
@@ -110,7 +110,7 @@ Gets or sets the hour timestamp (present when grouped by day with an hour date p
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L92)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_InputTokens_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_InputTokens"></a>
@@ -127,7 +127,7 @@ Gets or sets the number of input tokens.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L116)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_MarketCost_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_MarketCost"></a>
@@ -144,7 +144,7 @@ Gets or sets the market cost in USD.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L113)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_Model_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_Model"></a>
@@ -161,7 +161,7 @@ Gets or sets the model identifier (present when grouped by model).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L98)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_OutputTokens_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_OutputTokens"></a>
@@ -178,7 +178,7 @@ Gets or sets the number of output tokens.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L119)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_Provider_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_Provider"></a>
@@ -195,7 +195,7 @@ Gets or sets the provider name (present when grouped by provider).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L104)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_ReasoningTokens_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_ReasoningTokens"></a>
@@ -212,7 +212,7 @@ Gets or sets the number of reasoning tokens.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L128)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_RequestCount_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_RequestCount"></a>
@@ -229,7 +229,7 @@ Gets or sets the number of requests.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L131)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_Tag_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_Tag"></a>
@@ -246,7 +246,7 @@ Gets or sets the tag value (present when grouped by tag).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L101)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_TotalCost_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_TotalCost"></a>
@@ -263,7 +263,7 @@ Gets or sets the total cost in USD.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L110)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_User_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportRow_User"></a>
@@ -280,4 +280,4 @@ Gets or sets the user identifier (present when grouped by user).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L95)

@@ -23,7 +23,7 @@ Which passages of each document are returned. Maps to `relevantSpans`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L14)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The maximum number of spans per document.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L20)
 
 <a id="Vercel_AI_Cohere_CohereRelevantSpansOptions_Threshold_"></a>
 <a id="Vercel_AI_Cohere_CohereRelevantSpansOptions_Threshold"></a>
@@ -59,4 +59,4 @@ The minimum relevance of a span.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L17)

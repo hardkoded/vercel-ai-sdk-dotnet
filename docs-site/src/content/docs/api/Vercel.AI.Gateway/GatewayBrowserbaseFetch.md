@@ -24,7 +24,7 @@ extracted with a schema. The AI Gateway executes it for any model. Maps to `gate
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L15)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Input schema the model fills: `url` and the optional fetch settings.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L59)
 
 <a id="Vercel_AI_Gateway_GatewayBrowserbaseFetch_OutputSchema_"></a>
 <a id="Vercel_AI_Gateway_GatewayBrowserbaseFetch_OutputSchema"></a>
@@ -60,7 +60,7 @@ Output schema: a fetch response or an error.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L62)
 
 ## Methods
 
@@ -86,4 +86,4 @@ Maps to `gatewayTools.browserbaseFetch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L68)

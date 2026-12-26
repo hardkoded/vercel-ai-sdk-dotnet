@@ -1,6 +1,6 @@
 ---
 title: "TranscribeRequest"
-description: "Options for CancellationToken)."
+description: "Options for TranscribeAsync(TranscribeRequest, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class TranscribeRequest : OperationRequest
 ```
 
 
-Options for `CancellationToken)`.
+Options for [TranscribeAsync(TranscribeRequest, CancellationToken)](/api/Vercel.AI.Operations/Transcribe/#Vercel_AI_Operations_Transcribe_TranscribeAsync_Vercel_AI_Operations_TranscribeRequest_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/)
 

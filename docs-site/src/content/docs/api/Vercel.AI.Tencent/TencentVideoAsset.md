@@ -23,7 +23,7 @@ A VOD material registered with `CreateAigcMaterial`. Upstream `assets` entries.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L116)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The kind of the asset. Defaults to [Image](/api/Vercel.AI.Tencent/TencentVideoAs
 
 **Value:** `TencentVideoAssetCategory?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L125)
 
 <a id="Vercel_AI_Tencent_TencentVideoAsset_Url_"></a>
 <a id="Vercel_AI_Tencent_TencentVideoAsset_Url"></a>
@@ -59,7 +59,7 @@ Asset URL, for example `asset://asset-…`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L119)
 
 <a id="Vercel_AI_Tencent_TencentVideoAsset_Usage_"></a>
 <a id="Vercel_AI_Tencent_TencentVideoAsset_Usage"></a>
@@ -76,4 +76,4 @@ What the asset is used for. Defaults to [Reference](/api/Vercel.AI.Tencent/Tence
 
 **Value:** `TencentVideoAssetUsage?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L122)

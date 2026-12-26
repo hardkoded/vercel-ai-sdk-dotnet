@@ -23,7 +23,7 @@ A tool call a program made (`{ type: 'program', callerId }`).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ResponsesToolCallCaller](/api/Vercel.AI.OpenAI/ResponsesToolCallCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L227)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L228)
 
 ## Properties
 
@@ -42,4 +42,4 @@ The id of the calling program.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L230)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L231)

@@ -26,27 +26,27 @@ Anthropic Messages provider.
 | [AnthropicBatch](/api/Vercel.AI.Anthropic/AnthropicBatch/) | Validation and status mapping for the Anthropic Message Batches API. |
 | [AnthropicBatchApi](/api/Vercel.AI.Anthropic/AnthropicBatchApi/) | Anthropic Message Batches API. Starts, inspects, cancels, and lists batches, and downloads the JSONL results of a finished batch. |
 | [AnthropicBatchCounts](/api/Vercel.AI.Anthropic/AnthropicBatchCounts/) | Request counts derived from an Anthropic message batch. |
-| [AnthropicBetweenToolsThinking](/api/Vercel.AI.Anthropic/AnthropicBetweenToolsThinking/) | No upfront thinking, but progress notes between tool calls, for claude-sonnet-5-5. Maps to the { type: 'betweentools' } member. |
+| [AnthropicBetweenToolsThinking](/api/Vercel.AI.Anthropic/AnthropicBetweenToolsThinking/) | No upfront thinking, but progress notes between tool calls, for claude-sonnet-5-5. Maps to the { type: 'between_tools' } member. |
 | [AnthropicBlockBinding](/api/Vercel.AI.Anthropic/AnthropicBlockBinding/) | How thinking blocks are bound to an existing thinking prefix. Maps to the thinking.blockBinding object. |
 | [AnthropicBlockBindingThinking](/api/Vercel.AI.Anthropic/AnthropicBlockBindingThinking/) | Controls only how thinking blocks are bound to an existing thinking prefix. Maps to the { blockBinding } member of thinking. |
 | [AnthropicCacheControl](/api/Vercel.AI.Anthropic/AnthropicCacheControl/) | A cache breakpoint. Maps to the cacheControl option of AnthropicLanguageModelOptions. |
-| [AnthropicCacheControlValidator](/api/Vercel.AI.Anthropic/AnthropicCacheControlValidator/) | Reads cachecontrol and enforces Anthropic's four-breakpoint limit. |
+| [AnthropicCacheControlValidator](/api/Vercel.AI.Anthropic/AnthropicCacheControlValidator/) | Reads cache_control and enforces Anthropic's four-breakpoint limit. |
 | [AnthropicCitationsOptions](/api/Vercel.AI.Anthropic/AnthropicCitationsOptions/) | Citation settings of a document. Maps to citations. |
-| [AnthropicClearThinkingEdit](/api/Vercel.AI.Anthropic/AnthropicClearThinkingEdit/) | Clears old thinking blocks. Maps to the clearthinking20251015 edit. |
-| [AnthropicClearToolUsesEdit](/api/Vercel.AI.Anthropic/AnthropicClearToolUsesEdit/) | Clears old tool uses. Maps to the cleartooluses20250919 edit. |
-| [AnthropicCompactEdit](/api/Vercel.AI.Anthropic/AnthropicCompactEdit/) | Compacts the conversation. Maps to the compact20260112 edit. |
+| [AnthropicClearThinkingEdit](/api/Vercel.AI.Anthropic/AnthropicClearThinkingEdit/) | Clears old thinking blocks. Maps to the clear_thinking_20251015 edit. |
+| [AnthropicClearToolUsesEdit](/api/Vercel.AI.Anthropic/AnthropicClearToolUsesEdit/) | Clears old tool uses. Maps to the clear_tool_uses_20250919 edit. |
+| [AnthropicCompactEdit](/api/Vercel.AI.Anthropic/AnthropicCompactEdit/) | Compacts the conversation. Maps to the compact_20260112 edit. |
 | [AnthropicCompaction](/api/Vercel.AI.Anthropic/AnthropicCompaction/) | An on-demand summary of the conversation. Maps to the compaction option. |
-| [AnthropicComputerToolsetMemberConfig](/api/Vercel.AI.Anthropic/AnthropicComputerToolsetMemberConfig/) | Configuration of one member of the computer toolset. Maps to a configs entry of computerToolset20260801. |
+| [AnthropicComputerToolsetMemberConfig](/api/Vercel.AI.Anthropic/AnthropicComputerToolsetMemberConfig/) | Configuration of one member of the computer toolset. Maps to a configs entry of computerToolset_20260801. |
 | [AnthropicContainer](/api/Vercel.AI.Anthropic/AnthropicContainer/) | Copies the latest Anthropic container id into the next call's provider options. |
 | [AnthropicContainerOptions](/api/Vercel.AI.Anthropic/AnthropicContainerOptions/) | The code execution container of a request. Maps to the container option of AnthropicLanguageModelOptions. |
 | [AnthropicContainerSkill](/api/Vercel.AI.Anthropic/AnthropicContainerSkill/) | An Agent Skill of a container. Maps to an entry of container.skills. |
 | [AnthropicContextEdit](/api/Vercel.AI.Anthropic/AnthropicContextEdit/) | An edit of the context of a request. Maps to an entry of contextManagement.edits. |
 | [AnthropicContextTrigger](/api/Vercel.AI.Anthropic/AnthropicContextTrigger/) | A trigger of a context management edit. Maps to the trigger object. |
 | [AnthropicCustomContent](/api/Vercel.AI.Anthropic/AnthropicCustomContent/) | A provider block the V4 content list has no dedicated type for. |
-| [AnthropicDangerousToolUseSafeguard](/api/Vercel.AI.Anthropic/AnthropicDangerousToolUseSafeguard/) | A server-side safeguard that classifies every tooluse block for dangerous actions. Maps to an entry of safeguards with the type dangeroustooluse. |
+| [AnthropicDangerousToolUseSafeguard](/api/Vercel.AI.Anthropic/AnthropicDangerousToolUseSafeguard/) | A server-side safeguard that classifies every tool_use block for dangerous actions. Maps to an entry of safeguards with the type dangerous_tool_use. |
 | [AnthropicDisabledThinking](/api/Vercel.AI.Anthropic/AnthropicDisabledThinking/) | Disables thinking. Maps to the { type: 'disabled' } member. |
 | [AnthropicEnabledThinking](/api/Vercel.AI.Anthropic/AnthropicEnabledThinking/) | Extended thinking with a token budget, for models before Opus 4.6. Maps to the { type: 'enabled' } member. |
-| [AnthropicErrorData](/api/Vercel.AI.Anthropic/AnthropicErrorData/) | Parsed Anthropic error body. Unknown fields are dropped. details keeps errorcode and unsupported. |
+| [AnthropicErrorData](/api/Vercel.AI.Anthropic/AnthropicErrorData/) | Parsed Anthropic error body. Unknown fields are dropped. details keeps error_code and unsupported. |
 | [AnthropicEvaluationAnswer](/api/Vercel.AI.Anthropic/AnthropicEvaluationAnswer/) | One parsed answer. |
 | [AnthropicEvaluationModel](/api/Vercel.AI.Anthropic/AnthropicEvaluationModel/) | Builds and scores Anthropic evaluation requests on the Messages API. |
 | [AnthropicEvaluationQuestion](/api/Vercel.AI.Anthropic/AnthropicEvaluationQuestion/) | One evaluation question. |
@@ -58,7 +58,7 @@ Anthropic Messages provider.
 | [AnthropicFilePartProviderOptions](/api/Vercel.AI.Anthropic/AnthropicFilePartProviderOptions/) | Provider options of a file part. Assign it to ProviderOptions of a file part as it is. Maps to AnthropicFilePartProviderOptions. |
 | [AnthropicFiles](/api/Vercel.AI.Anthropic/AnthropicFiles/) | Anthropic Files API upload. |
 | [AnthropicInlineToolResult](/api/Vercel.AI.Anthropic/AnthropicInlineToolResult/) | The Anthropic form of a tool that a mid-conversation tool change defines by value. |
-| [AnthropicJsonSchema](/api/Vercel.AI.Anthropic/AnthropicJsonSchema/) | Relaxes a JSON Schema so it can be sent as Anthropic outputconfig.format.schema. The caller's original schema is not modified. |
+| [AnthropicJsonSchema](/api/Vercel.AI.Anthropic/AnthropicJsonSchema/) | Relaxes a JSON Schema so it can be sent as Anthropic output_config.format.schema. The caller's original schema is not modified. |
 | [AnthropicLanguageCapabilities](/api/Vercel.AI.Anthropic/AnthropicLanguageCapabilities/) | Maps to AnthropicLanguageCapabilities. |
 | [AnthropicLanguageModel](/api/Vercel.AI.Anthropic/AnthropicLanguageModel/) | Anthropic Messages language model. |
 | [AnthropicLanguageModelOptions](/api/Vercel.AI.Anthropic/AnthropicLanguageModelOptions/) | Provider options of Anthropic messages. Assign it to ProviderOptions of a call, a message or a message part as it is. Maps to AnthropicLanguageModelOptions of anthropic-language-model-options.ts. |
@@ -85,7 +85,7 @@ Anthropic Messages provider.
 | [AnthropicSkillFile](/api/Vercel.AI.Anthropic/AnthropicSkillFile/) | A skill file sent as multipart files[]. |
 | [AnthropicSkills](/api/Vercel.AI.Anthropic/AnthropicSkills/) | Anthropic Skills API. |
 | [AnthropicSkillUpload](/api/Vercel.AI.Anthropic/AnthropicSkillUpload/) | Result of uploading a skill. |
-| [AnthropicStopReason](/api/Vercel.AI.Anthropic/AnthropicStopReason/) | Maps an Anthropic stopreason onto the SDK finish reason. |
+| [AnthropicStopReason](/api/Vercel.AI.Anthropic/AnthropicStopReason/) | Maps an Anthropic stop_reason onto the SDK finish reason. |
 | [AnthropicStream](/api/Vercel.AI.Anthropic/AnthropicStream/) | Turns Anthropic SSE JSON events into SDK stream parts. |
 | [AnthropicStreamError](/api/Vercel.AI.Anthropic/AnthropicStreamError/) | HTTP status implied by an Anthropic stream error type. |
 | [AnthropicSystemMessageProviderOptions](/api/Vercel.AI.Anthropic/AnthropicSystemMessageProviderOptions/) | Provider options of a system message. Assign it to ProviderOptions of a system message as it is. Maps to AnthropicSystemMessageProviderOptions. |
@@ -96,7 +96,8 @@ Anthropic Messages provider.
 | [AnthropicToolCapabilities](/api/Vercel.AI.Anthropic/AnthropicToolCapabilities/) | Maps to the tools section of AnthropicLanguageCapabilities. |
 | [AnthropicToolChange](/api/Vercel.AI.Anthropic/AnthropicToolChange/) | A change of the conversation's tool set: Add(string), Add(Tool) or Remove(string). Maps to an entry of toolChanges. |
 | [AnthropicToolDefinition](/api/Vercel.AI.Anthropic/AnthropicToolDefinition/) | A function or provider tool passed to AnthropicToolPreparer. |
-| [AnthropicToolPreparer](/api/Vercel.AI.Anthropic/AnthropicToolPreparer/) | Builds the Anthropic tools and toolchoice fields. |
+| [AnthropicToolOptions](/api/Vercel.AI.Anthropic/AnthropicToolOptions/) | Provider options of a tool. Assign it to Tool.ProviderOptions as it is. Maps to AnthropicToolOptions. |
+| [AnthropicToolPreparer](/api/Vercel.AI.Anthropic/AnthropicToolPreparer/) | Builds the Anthropic tools and tool_choice fields. |
 | [AnthropicToolResultProviderOptions](/api/Vercel.AI.Anthropic/AnthropicToolResultProviderOptions/) | Provider options of a tool result. Assign it to ProviderOptions of a tool result part as it is. Maps to AnthropicToolResultProviderOptions. |
 | [AnthropicTools](/api/Vercel.AI.Anthropic/AnthropicTools/) | Factories of the Anthropic provider-defined tools. Maps to anthropic.tools. |
 | [AnthropicUploadedFile](/api/Vercel.AI.Anthropic/AnthropicUploadedFile/) | Files API upload or metadata result. |
@@ -129,4 +130,4 @@ Anthropic Messages provider.
 | Type | Summary |
 | --- | --- |
 | [AnthropicInlineToolConverter](/api/Vercel.AI.Anthropic/AnthropicInlineToolConverter/) | Converts a tool that a mid-conversation tool change adds by value (a function or provider tool object) into its Anthropic definition. Maps to AnthropicInlineToolConverter. |
-| [AnthropicMediaPartConverter](/api/Vercel.AI.Anthropic/AnthropicMediaPartConverter/) | Converts one file part for a provider that speaks the Messages protocol. Receives the part in the SDK message JSON shape. Returns the image or video block without cachecontrol, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> to use the default conversion. |
+| [AnthropicMediaPartConverter](/api/Vercel.AI.Anthropic/AnthropicMediaPartConverter/) | Converts one file part for a provider that speaks the Messages protocol. Receives the part in the SDK message JSON shape. Returns the image or video block without cache_control, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt; to use the default conversion. |

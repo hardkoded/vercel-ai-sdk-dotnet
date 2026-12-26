@@ -23,7 +23,7 @@ The arguments of [ValidateArguments](/api/Vercel.AI.Mcp/McpEventsConfig/#Vercel_
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L435)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L436)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates the arguments.
 | `definition` | [McpEventDefinition](/api/Vercel.AI.Mcp/McpEventDefinition/) |  |
 | `arguments` | [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L438)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L439)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The subscription arguments.
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L448)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L449)
 
 <a id="Vercel_AI_Mcp_McpEventArgumentsValidation_Definition_"></a>
 <a id="Vercel_AI_Mcp_McpEventArgumentsValidation_Definition"></a>
@@ -83,4 +83,4 @@ The definition of the event.
 
 **Value:** [McpEventDefinition](/api/Vercel.AI.Mcp/McpEventDefinition/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L445)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L446)

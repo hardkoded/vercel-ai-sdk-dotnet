@@ -20,7 +20,7 @@ Public types in the `Vercel.AI.Cartesia` namespace.
 | [CartesiaProvider](/api/Vercel.AI.Cartesia/CartesiaProvider/) | Cartesia provider. |
 | [CartesiaRealtimeCapabilities](/api/Vercel.AI.Cartesia/CartesiaRealtimeCapabilities/) | Realtime capabilities of a Cartesia model. Maps to the realtime section of getCartesiaRealtimeModelEntry. |
 | [CartesiaRealtimeClientSecret](/api/Vercel.AI.Cartesia/CartesiaRealtimeClientSecret/) | A realtime client secret. Maps to RealtimeModelV4ClientSecretResult. |
-| [CartesiaRealtimeFactory](/api/Vercel.AI.Cartesia/CartesiaRealtimeFactory/) | Creates Cartesia realtime models and client secrets. Maps to experimentalrealtime. |
+| [CartesiaRealtimeFactory](/api/Vercel.AI.Cartesia/CartesiaRealtimeFactory/) | Creates Cartesia realtime models and client secrets. Maps to experimental_realtime. |
 | [CartesiaRealtimeModel](/api/Vercel.AI.Cartesia/CartesiaRealtimeModel/) | Realtime Ink model using Cartesia's STT WebSocket APIs. Maps to CartesiaRealtimeModel. |
 | [CartesiaRealtimeModelConfig](/api/Vercel.AI.Cartesia/CartesiaRealtimeModelConfig/) | Settings of CartesiaRealtimeModel. Maps to CartesiaRealtimeModelConfig. |
 | [CartesiaServiceCollectionExtensions](/api/Vercel.AI.Cartesia/CartesiaServiceCollectionExtensions/) | Registers Cartesia. |

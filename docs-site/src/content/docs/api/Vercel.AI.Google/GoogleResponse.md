@@ -23,7 +23,7 @@ Parses a Gemini generateContent response.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L14)
 
 ## Methods
 
@@ -49,7 +49,7 @@ Parses one generateContent JSON document.
 
 **Returns:** [LanguageModelGenerateResult](/api/Vercel.AI.Provider/LanguageModelGenerateResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L17)
 
 <a id="Vercel_AI_Google_GoogleResponse_Sources_"></a>
 <a id="Vercel_AI_Google_GoogleResponse_Sources_System_Text_Json_JsonElement_Vercel_AI_Google_GoogleParseContext_System_Collections_Generic_HashSet_System_String__"></a>
@@ -75,4 +75,4 @@ A source whose key is in `emittedSourceKeys` is skipped; new keys are added.
 
 **Returns:** [IReadOnlyList&lt;GeneratedContent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L120)

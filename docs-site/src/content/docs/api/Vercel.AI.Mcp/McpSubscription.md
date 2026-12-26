@@ -23,7 +23,7 @@ An acknowledged `subscriptions/listen` subscription. Maps to upstream's `MCPSubs
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L164)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Completes when the subscription ends, with how it ended. It never faults.
 
 **Value:** [Task&lt;McpSubscriptionCloseResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L187)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L188)
 
 <a id="Vercel_AI_Mcp_McpSubscription_Id_"></a>
 <a id="Vercel_AI_Mcp_McpSubscription_Id"></a>
@@ -59,7 +59,7 @@ The JSON-RPC id of the `subscriptions/listen` request, which is the `subscriptio
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L181)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L182)
 
 <a id="Vercel_AI_Mcp_McpSubscription_Notifications_"></a>
 <a id="Vercel_AI_Mcp_McpSubscription_Notifications"></a>
@@ -76,7 +76,7 @@ The subset of the requested notifications the server agreed to honor.
 
 **Value:** [McpSubscriptionFilter](/api/Vercel.AI.Mcp/McpSubscriptionFilter/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L184)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L185)
 
 ## Methods
 
@@ -96,4 +96,4 @@ Calling it again is harmless. Maps to `close`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L193)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L194)

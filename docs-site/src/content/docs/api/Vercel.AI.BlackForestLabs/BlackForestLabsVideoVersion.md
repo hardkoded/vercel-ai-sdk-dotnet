@@ -21,7 +21,7 @@ public enum BlackForestLabsVideoVersion
 
 The model version to pin. Maps to the `version` literal.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L77)
 
 ## Fields
 
@@ -39,4 +39,4 @@ Latest = 0
 
 **Value:** [BlackForestLabsVideoVersion](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L80)

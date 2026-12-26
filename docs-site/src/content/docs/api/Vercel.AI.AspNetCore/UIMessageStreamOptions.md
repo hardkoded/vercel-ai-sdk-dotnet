@@ -1,6 +1,6 @@
 ---
 title: "UIMessageStreamOptions"
-description: "Options of CancellationToken). Maps to UIMessageStreamOptions."
+description: "Options of ToUIMessageStream(IAsyncEnumerable<TextStreamPart>, UIMessageStreamOptions, CancellationToken). Maps to UIMessageStreamOptions."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class UIMessageStreamOptions
 ```
 
 
-Options of `CancellationToken)`. Maps to `UIMessageStreamOptions`.
+Options of [ToUIMessageStream(IAsyncEnumerable&lt;TextStreamPart&gt;, UIMessageStreamOptions, CancellationToken)](/api/Vercel.AI.AspNetCore/UIMessageStreamConverter/#Vercel_AI_AspNetCore_UIMessageStreamConverter_ToUIMessageStream_System_Collections_Generic_IAsyncEnumerable_Vercel_AI_TextStreamPart__Vercel_AI_AspNetCore_UIMessageStreamOptions_System_Threading_CancellationToken_). Maps to `UIMessageStreamOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

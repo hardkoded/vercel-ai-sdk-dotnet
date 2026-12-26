@@ -1,6 +1,6 @@
 ---
 title: "FalVideoModel"
-description: "Fal video model. CancellationToken) submits a job to the Fal queue and CancellationToken) reads it. The operation is a JSON object with the responseUrl and t..."
+description: "Fal video model. DoStartAsync(VideoModelCall, CancellationToken) submits a job to the Fal queue and DoStatusAsync(VideoModelCall, CancellationToken) reads it..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class FalVideoModel : IVideoModel
 ```
 
 
-Fal video model. `CancellationToken)` submits a job to the Fal queue and `CancellationToken)` reads it.
+Fal video model. [DoStartAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Fal_FalVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) submits a job to the Fal queue and [DoStatusAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Fal_FalVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) reads it.
 The operation is a JSON object with the `responseUrl` and the `submitUrl`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
@@ -51,7 +51,7 @@ Creates a model. `clock` sets the response timestamp. Maps to `_internal.current
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `clock` | [Func&lt;DateTimeOffset&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L25)
 
 ## Properties
 
@@ -70,7 +70,7 @@ True when `doGenerate` exists.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L45)
 
 <a id="Vercel_AI_Fal_FalVideoModel_CanStart_"></a>
 <a id="Vercel_AI_Fal_FalVideoModel_CanStart"></a>
@@ -87,7 +87,7 @@ True when `doStart` exists.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L48)
 
 <a id="Vercel_AI_Fal_FalVideoModel_CanStatus_"></a>
 <a id="Vercel_AI_Fal_FalVideoModel_CanStatus"></a>
@@ -104,7 +104,7 @@ True when `doStatus` exists.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L51)
 
 <a id="Vercel_AI_Fal_FalVideoModel_CanWebhook_"></a>
 <a id="Vercel_AI_Fal_FalVideoModel_CanWebhook"></a>
@@ -121,7 +121,7 @@ True. Fal notifies the webhook URL when the job completes.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L54)
 
 <a id="Vercel_AI_Fal_FalVideoModel_MaxVideosPerCall_"></a>
 <a id="Vercel_AI_Fal_FalVideoModel_MaxVideosPerCall"></a>
@@ -138,7 +138,7 @@ Fal video models create one video at a time.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L42)
 
 <a id="Vercel_AI_Fal_FalVideoModel_ModelId_"></a>
 <a id="Vercel_AI_Fal_FalVideoModel_ModelId"></a>
@@ -155,7 +155,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L39)
 
 <a id="Vercel_AI_Fal_FalVideoModel_Provider_"></a>
 <a id="Vercel_AI_Fal_FalVideoModel_Provider"></a>
@@ -172,7 +172,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L36)
 
 <a id="Vercel_AI_Fal_FalVideoModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Fal_FalVideoModel_SpecificationVersion"></a>
@@ -189,7 +189,7 @@ Specification version. Always `v4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L33)
 
 ## Methods
 
@@ -215,7 +215,7 @@ Generates videos in one call.
 
 **Returns:** [Task&lt;VideoModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L87)
 
 <a id="Vercel_AI_Fal_FalVideoModel_DoGenerateAsync_Vercel_AI_Provider_VideoCallOptions_System_Threading_CancellationToken_"></a>
 
@@ -238,7 +238,7 @@ Starts a job and polls it until the video is ready.
 
 **Returns:** [Task&lt;VideoResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L66)
 
 <a id="Vercel_AI_Fal_FalVideoModel_DoStartAsync_"></a>
 <a id="Vercel_AI_Fal_FalVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_"></a>
@@ -262,7 +262,7 @@ Starts an asynchronous generation.
 
 **Returns:** [Task&lt;VideoStartResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L107)
 
 <a id="Vercel_AI_Fal_FalVideoModel_DoStatusAsync_"></a>
 <a id="Vercel_AI_Fal_FalVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_"></a>
@@ -286,7 +286,7 @@ Reads operation status.
 
 **Returns:** [Task&lt;VideoStatusResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L130)
 
 <a id="Vercel_AI_Fal_FalVideoModel_HandleWebhookAsync_"></a>
 <a id="Vercel_AI_Fal_FalVideoModel_HandleWebhookAsync_System_Func_System_Threading_Tasks_Task_Vercel_AI_Operations_VideoWebhook___System_Threading_CancellationToken_"></a>
@@ -310,7 +310,7 @@ Port of `handleWebhookOption`. The URL and the received task pass straight throu
 
 **Returns:** [Task&lt;VideoWebhook&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L96)
 
 <a id="Vercel_AI_Fal_FalVideoModel_ResolveMaxVideosPerCallAsync_"></a>
 <a id="Vercel_AI_Fal_FalVideoModel_ResolveMaxVideosPerCallAsync_System_Threading_CancellationToken_"></a>
@@ -333,4 +333,4 @@ Resolves a functional limit. The default is [MaxVideosPerCall](/api/Vercel.AI.Pr
 
 **Returns:** [Task&lt;int?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModel.cs#L60)

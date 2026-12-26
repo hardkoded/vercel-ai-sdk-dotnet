@@ -23,7 +23,7 @@ Configuration of the Gateway Perplexity Search tool. Maps to `PerplexitySearchCo
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L104)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Default two-letter ISO 3166-1 alpha-2 country code for regional search results, 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L116)
 
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearchConfig_MaxResults_"></a>
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearchConfig_MaxResults"></a>
@@ -59,7 +59,7 @@ Default maximum number of search results to return (1-20, default: 10). Maps to 
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L107)
 
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearchConfig_MaxTokens_"></a>
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearchConfig_MaxTokens"></a>
@@ -76,7 +76,7 @@ Default maximum total tokens across all search results (default: 25000, max: 100
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L113)
 
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearchConfig_MaxTokensPerPage_"></a>
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearchConfig_MaxTokensPerPage"></a>
@@ -93,7 +93,7 @@ Default maximum tokens to extract per search result page (256-2048, default: 204
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L110)
 
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearchConfig_SearchDomainFilter_"></a>
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearchConfig_SearchDomainFilter"></a>
@@ -111,7 +111,7 @@ Maps to `searchDomainFilter`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L122)
 
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearchConfig_SearchLanguageFilter_"></a>
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearchConfig_SearchLanguageFilter"></a>
@@ -128,7 +128,7 @@ Default list of ISO 639-1 language codes to filter results (max 10, lowercase). 
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L125)
 
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearchConfig_SearchRecencyFilter_"></a>
 <a id="Vercel_AI_Gateway_GatewayPerplexitySearchConfig_SearchRecencyFilter"></a>
@@ -146,4 +146,4 @@ search_after_date or search_before_date input at runtime. Maps to `searchRecency
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayPerplexitySearch.cs#L131)

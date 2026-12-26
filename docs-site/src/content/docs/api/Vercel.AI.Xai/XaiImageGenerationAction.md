@@ -1,6 +1,6 @@
 ---
 title: "XaiImageGenerationAction"
-description: "Restricts what the xai.imagegeneration tool can do. Maps to the action argument."
+description: "Restricts what the xai.image_generation tool can do. Maps to the action argument."
 editUrl: false
 prev: false
 next: false
@@ -21,7 +21,7 @@ public enum XaiImageGenerationAction
 
 Restricts what the `xai.image_generation` tool can do. Maps to the `action` argument.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L12)
 
 ## Fields
 
@@ -39,7 +39,7 @@ The model can generate and edit images.
 
 **Value:** [XaiImageGenerationAction](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L15)
 
 <a id="Vercel_AI_Xai_XaiImageGenerationAction_Edit"></a>
 
@@ -55,7 +55,7 @@ Image editing only.
 
 **Value:** [XaiImageGenerationAction](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L21)
 
 <a id="Vercel_AI_Xai_XaiImageGenerationAction_Generate"></a>
 
@@ -71,4 +71,4 @@ Text-to-image generation only.
 
 **Value:** [XaiImageGenerationAction](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L18)

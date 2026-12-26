@@ -23,7 +23,7 @@ One streamed function-call argument fragment.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L14)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Boolean fragment.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L29)
 
 <a id="Vercel_AI_Google_GooglePartialArgument_HasNull_"></a>
 <a id="Vercel_AI_Google_GooglePartialArgument_HasNull"></a>
@@ -59,7 +59,7 @@ True when the fragment is JSON null.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L32)
 
 <a id="Vercel_AI_Google_GooglePartialArgument_HasString_"></a>
 <a id="Vercel_AI_Google_GooglePartialArgument_HasString"></a>
@@ -76,7 +76,7 @@ True when [StringValue](#Vercel_AI_Google_GooglePartialArgument_StringValue) was
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L23)
 
 <a id="Vercel_AI_Google_GooglePartialArgument_JsonPath_"></a>
 <a id="Vercel_AI_Google_GooglePartialArgument_JsonPath"></a>
@@ -93,7 +93,7 @@ JSONPath such as `$.recipe.ingredients[0].name`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L17)
 
 <a id="Vercel_AI_Google_GooglePartialArgument_NumberValue_"></a>
 <a id="Vercel_AI_Google_GooglePartialArgument_NumberValue"></a>
@@ -110,7 +110,7 @@ Number fragment.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L26)
 
 <a id="Vercel_AI_Google_GooglePartialArgument_StringValue_"></a>
 <a id="Vercel_AI_Google_GooglePartialArgument_StringValue"></a>
@@ -127,7 +127,7 @@ String fragment, when this chunk carries one.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L20)
 
 <a id="Vercel_AI_Google_GooglePartialArgument_WillContinue_"></a>
 <a id="Vercel_AI_Google_GooglePartialArgument_WillContinue"></a>
@@ -144,4 +144,4 @@ True when a string value will be continued by a later chunk.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleJsonAccumulator.cs#L35)

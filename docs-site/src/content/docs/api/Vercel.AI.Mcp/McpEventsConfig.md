@@ -24,7 +24,7 @@ Maps to `MCPEventsConfig`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L455)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L456)
 
 ## Properties
 
@@ -43,7 +43,7 @@ A managed adapter that owns subscriptions.
 
 **Value:** [IMcpEventAdapter](/api/Vercel.AI.Mcp/IMcpEventAdapter/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L471)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L472)
 
 <a id="Vercel_AI_Mcp_McpEventsConfig_Store_"></a>
 <a id="Vercel_AI_Mcp_McpEventsConfig_Store"></a>
@@ -60,7 +60,7 @@ A private durable store for direct event subscriptions.
 
 **Value:** [IMcpEventStore](/api/Vercel.AI.Mcp/IMcpEventStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L458)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L459)
 
 <a id="Vercel_AI_Mcp_McpEventsConfig_ValidateArguments_"></a>
 <a id="Vercel_AI_Mcp_McpEventsConfig_ValidateArguments"></a>
@@ -78,4 +78,4 @@ Throw to reject before persisting or subscribing. Only with [Store](#Vercel_AI_M
 
 **Value:** [Func&lt;McpEventArgumentsValidation, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L464)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L465)

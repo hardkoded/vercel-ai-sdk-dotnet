@@ -23,7 +23,7 @@ One DeepSeek search result. Maps to `DeepSeekSearchResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L146)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L147)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Fields the schema does not declare.
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L189)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L190)
 
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Authority_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Authority"></a>
@@ -61,7 +61,7 @@ Source authority.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L149)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L150)
 
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Content_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Content"></a>
@@ -79,7 +79,7 @@ Page content.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L153)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L154)
 
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Date_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Date"></a>
@@ -97,7 +97,7 @@ Publication date.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L158)
 
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_RerankScore_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_RerankScore"></a>
@@ -115,7 +115,7 @@ Rerank score.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L161)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L162)
 
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_SiteIcon_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_SiteIcon"></a>
@@ -133,7 +133,7 @@ Site icon URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L165)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L166)
 
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_SiteName_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_SiteName"></a>
@@ -151,7 +151,7 @@ Site name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L169)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L170)
 
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Snippet_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Snippet"></a>
@@ -169,7 +169,7 @@ Snippet.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L173)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L174)
 
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Summary_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Summary"></a>
@@ -187,7 +187,7 @@ Summary.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L177)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L178)
 
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Title_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Title"></a>
@@ -205,7 +205,7 @@ Title.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L181)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L182)
 
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Url_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekSearchResult_Url"></a>
@@ -223,4 +223,4 @@ URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L185)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L186)

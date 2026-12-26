@@ -1,6 +1,6 @@
 ---
 title: "McpSubscriptionNotification"
-description: "A change notification routed to a subscription: notifications/tools/listchanged, notifications/prompts/listchanged, notifications/resources/listchanged or no..."
+description: "A change notification routed to a subscription: notifications/tools/list_changed, notifications/prompts/list_changed, notifications/resources/list_changed or..."
 editUrl: false
 prev: false
 next: false
@@ -25,7 +25,7 @@ Maps to upstream's `MCPSubscriptionNotification`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L125)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L126)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a notification.
 | `method` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `parameters` | [JsonRpcNotificationParams](/api/Vercel.AI.Mcp/JsonRpcNotificationParams/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L128)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L129)
 
 ## Properties
 
@@ -68,7 +68,7 @@ The notification method.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L136)
 
 <a id="Vercel_AI_Mcp_McpSubscriptionNotification_Params_"></a>
 <a id="Vercel_AI_Mcp_McpSubscriptionNotification_Params"></a>
@@ -85,4 +85,4 @@ The notification parameters, when the server sent them.
 
 **Value:** [JsonRpcNotificationParams](/api/Vercel.AI.Mcp/JsonRpcNotificationParams/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L139)

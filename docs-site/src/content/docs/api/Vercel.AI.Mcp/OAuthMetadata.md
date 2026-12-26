@@ -23,7 +23,7 @@ OAuth 2.0 authorization server metadata (RFC 8414). Maps to `OAuthMetadataSchema
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [AuthorizationServerMetadata](/api/Vercel.AI.Mcp/AuthorizationServerMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L423)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L424)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Signing algorithms for token endpoint client authentication.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L426)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L427)
 
 ## Methods
 
@@ -67,4 +67,4 @@ Reads OAuth authorization server metadata. Unknown properties are ignored.
 
 **Returns:** [OAuthMetadata](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L429)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L430)

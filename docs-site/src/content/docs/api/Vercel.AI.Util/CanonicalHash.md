@@ -23,7 +23,7 @@ Canonical JSON and its SHA-256 base64url digest.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/CanonicalHash.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/CanonicalHash.cs#L14)
 
 ## Methods
 
@@ -49,7 +49,7 @@ Serializes `value` with object keys sorted.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/CanonicalHash.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/CanonicalHash.cs#L20)
 
 <a id="Vercel_AI_Util_CanonicalHash_HashCanonical_"></a>
 <a id="Vercel_AI_Util_CanonicalHash_HashCanonical_System_Object_"></a>
@@ -72,7 +72,7 @@ SHA-256 digest of [CanonicalJson(object)](#Vercel_AI_Util_CanonicalHash_Canonica
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/CanonicalHash.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/CanonicalHash.cs#L79)
 
 <a id="Vercel_AI_Util_CanonicalHash_ToBase64Url_"></a>
 <a id="Vercel_AI_Util_CanonicalHash_ToBase64Url_System_Byte___"></a>
@@ -95,4 +95,4 @@ Encodes `bytes` as base64url without padding.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/CanonicalHash.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/CanonicalHash.cs#L90)

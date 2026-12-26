@@ -1,6 +1,6 @@
 ---
 title: "GoogleVertexNode"
-description: "Port of google-vertex-provider.ts and the -provider-node.ts files of the Anthropic, MaaS and xAI partner providers: the providers that authenticate with Appl..."
+description: "Port of google-vertex-provider.ts and the *-provider-node.ts files of the Anthropic, MaaS and xAI partner providers: the providers that authenticate with App..."
 editUrl: false
 prev: false
 next: false

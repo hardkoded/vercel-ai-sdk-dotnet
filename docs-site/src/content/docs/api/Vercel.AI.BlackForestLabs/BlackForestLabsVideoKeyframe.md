@@ -24,7 +24,7 @@ when [Seconds](#Vercel_AI_BlackForestLabs_BlackForestLabsVideoKeyframe_Seconds) 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L87)
 
 ## Properties
 
@@ -43,7 +43,7 @@ The image: a URL or base64 data.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L90)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoKeyframe_Seconds_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoKeyframe_Seconds"></a>
@@ -60,4 +60,4 @@ The second of the clip that the image is pinned to, from 0 to 20. Timed keyframe
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L93)

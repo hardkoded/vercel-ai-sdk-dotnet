@@ -23,7 +23,7 @@ Adaptive thinking, for Sonnet 4.6, Opus 4.6 and newer models. Maps to the `{ typ
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [AnthropicThinkingOption](/api/Vercel.AI.Anthropic/AnthropicThinkingOption/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L197)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L198)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Sonnet 5.6. The provider adds the required beta.
 
 **Value:** [AnthropicBlockBinding](/api/Vercel.AI.Anthropic/AnthropicBlockBinding/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L206)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L207)
 
 <a id="Vercel_AI_Anthropic_AnthropicAdaptiveThinking_Display_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicAdaptiveThinking_Display"></a>
@@ -60,4 +60,4 @@ Whether thinking content is included in the response.
 
 **Value:** `AnthropicThinkingDisplay?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L200)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L201)

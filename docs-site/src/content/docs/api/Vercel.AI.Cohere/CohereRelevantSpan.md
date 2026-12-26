@@ -25,7 +25,7 @@ A relevant span. Positions count Unicode code points.
 
 **Implements:** [IEquatable&lt;CohereRelevantSpan&gt;](https://learn.microsoft.com/dotnet/api/system.iequatable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1085)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1084)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ A relevant span. Positions count Unicode code points.
 | `End` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 | `Score` | [double](https://learn.microsoft.com/dotnet/api/system.double) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1085)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1084)
 
 ## Properties
 
@@ -67,7 +67,7 @@ public int End { get; init; }
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1085)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1084)
 
 <a id="Vercel_AI_Cohere_CohereRelevantSpan_Score_"></a>
 <a id="Vercel_AI_Cohere_CohereRelevantSpan_Score"></a>
@@ -82,7 +82,7 @@ public double Score { get; init; }
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1085)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1084)
 
 <a id="Vercel_AI_Cohere_CohereRelevantSpan_Start_"></a>
 <a id="Vercel_AI_Cohere_CohereRelevantSpan_Start"></a>
@@ -97,4 +97,4 @@ public int Start { get; init; }
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1085)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1084)

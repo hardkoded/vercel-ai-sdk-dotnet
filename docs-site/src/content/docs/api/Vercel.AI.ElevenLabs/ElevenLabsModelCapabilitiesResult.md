@@ -24,7 +24,7 @@ Result of [Get(string)](/api/Vercel.AI.ElevenLabs/ElevenLabsModelCapabilitiesLoo
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ModelCapabilitiesResult](/api/Vercel.AI.ProviderUtils/ModelCapabilitiesResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsModelCapabilitiesLookup.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsModelCapabilitiesLookup.cs#L44)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates the result.
 | `speech` | [ElevenLabsSpeechRuntimeCapabilities](/api/Vercel.AI.ElevenLabs/ElevenLabsSpeechRuntimeCapabilities/) |  |
 | `transcription` | [ElevenLabsTranscriptionRuntimeCapabilities](/api/Vercel.AI.ElevenLabs/ElevenLabsTranscriptionRuntimeCapabilities/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsModelCapabilitiesLookup.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsModelCapabilitiesLookup.cs#L47)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Extra speech capabilities. Null when the model has no speech endpoint.
 
 **Value:** [ElevenLabsSpeechRuntimeCapabilities](/api/Vercel.AI.ElevenLabs/ElevenLabsSpeechRuntimeCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsModelCapabilitiesLookup.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsModelCapabilitiesLookup.cs#L59)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsModelCapabilitiesResult_Transcription_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsModelCapabilitiesResult_Transcription"></a>
@@ -85,4 +85,4 @@ Extra transcription capabilities. Null when the model has no transcription endpo
 
 **Value:** [ElevenLabsTranscriptionRuntimeCapabilities](/api/Vercel.AI.ElevenLabs/ElevenLabsTranscriptionRuntimeCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsModelCapabilitiesLookup.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsModelCapabilitiesLookup.cs#L62)

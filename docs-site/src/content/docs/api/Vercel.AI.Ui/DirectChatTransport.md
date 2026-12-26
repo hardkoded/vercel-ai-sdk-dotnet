@@ -26,7 +26,7 @@ Useful for server-side rendering, testing without network and single-process app
 
 **Implements:** [IChatTransport](/api/Vercel.AI.Ui/IChatTransport/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L52)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a transport.
 | --- | --- | --- |
 | `options` | [DirectChatTransportOptions](/api/Vercel.AI.Ui/DirectChatTransportOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L58)
 
 ## Properties
 
@@ -69,7 +69,7 @@ Complete replays must reset the streaming message state before processing the fi
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L71)
 
 ## Methods
 
@@ -87,7 +87,7 @@ public void Close()
 Releases persistent resources owned by the transport. Maps to `close`.
 The caller that creates a transport owns its lifecycle.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L74)
 
 <a id="Vercel_AI_Ui_DirectChatTransport_ReconnectToStreamAsync_"></a>
 <a id="Vercel_AI_Ui_DirectChatTransport_ReconnectToStreamAsync_Vercel_AI_Ui_ChatTransportReconnectToStreamOptions_System_Threading_CancellationToken_"></a>
@@ -112,7 +112,7 @@ Always returns null.
 
 **Returns:** [Task&lt;IAsyncEnumerable&lt;JsonObject&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L93)
 
 <a id="Vercel_AI_Ui_DirectChatTransport_SendMessagesAsync_"></a>
 <a id="Vercel_AI_Ui_DirectChatTransport_SendMessagesAsync_Vercel_AI_Ui_ChatTransportSendMessagesOptions_System_Threading_CancellationToken_"></a>
@@ -136,4 +136,4 @@ Sends messages to the chat API endpoint and returns the streaming response.
 
 **Returns:** [Task&lt;IAsyncEnumerable&lt;JsonObject&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L77)

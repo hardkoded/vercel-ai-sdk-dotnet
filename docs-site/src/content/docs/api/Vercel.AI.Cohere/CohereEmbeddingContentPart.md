@@ -23,7 +23,7 @@ A part of the content of one embedding value: an image or text.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L64)
 
 ## Methods
 
@@ -48,7 +48,7 @@ An image given as a base64 data URI in `image/jpeg`, `image/png`, `image/webp` o
 
 **Returns:** [CohereEmbeddingContentPart](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L71)
 
 <a id="Vercel_AI_Cohere_CohereEmbeddingContentPart_FromText_"></a>
 <a id="Vercel_AI_Cohere_CohereEmbeddingContentPart_FromText_System_String_"></a>
@@ -71,4 +71,4 @@ A text part.
 
 **Returns:** [CohereEmbeddingContentPart](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L81)

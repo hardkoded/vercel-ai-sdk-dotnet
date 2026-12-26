@@ -21,7 +21,7 @@ public enum HeyGenVideoResolution
 
 Output size class of a HeyGen video. Maps to the `resolution` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L27)
 
 ## Fields
 
@@ -39,7 +39,7 @@ K2 = 3
 
 **Value:** [HeyGenVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L39)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoResolution_P1080"></a>
 
@@ -55,7 +55,7 @@ P1080 = 2
 
 **Value:** [HeyGenVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L36)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoResolution_P480"></a>
 
@@ -71,7 +71,7 @@ P480 = 0
 
 **Value:** [HeyGenVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L30)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoResolution_P768"></a>
 
@@ -87,4 +87,4 @@ P768 = 1
 
 **Value:** [HeyGenVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L33)

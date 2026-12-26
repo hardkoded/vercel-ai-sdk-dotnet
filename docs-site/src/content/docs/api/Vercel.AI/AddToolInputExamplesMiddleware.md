@@ -26,7 +26,7 @@ Maps to `addToolInputExamplesMiddleware`.
 
 **Implements:** [ILanguageModelMiddleware](/api/Vercel.AI/ILanguageModelMiddleware/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AddToolInputExamplesMiddleware.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AddToolInputExamplesMiddleware.cs#L15)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates the middleware.
 | `format` | [Func&lt;ToolInputExample, int, string&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) | Formats one example from the example and its index. Default: the compact JSON of the input. |
 | `remove` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) | Whether to remove `InputExamples` from the tool after adding them to the description. Default true. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AddToolInputExamplesMiddleware.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AddToolInputExamplesMiddleware.cs#L25)
 
 ## Methods
 
@@ -79,4 +79,4 @@ Transforms the call options before the call. Maps to `transformParams`.
 
 **Returns:** [Task&lt;LanguageModelCallOptions&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AddToolInputExamplesMiddleware.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AddToolInputExamplesMiddleware.cs#L37)

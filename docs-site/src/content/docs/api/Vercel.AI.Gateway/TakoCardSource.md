@@ -23,7 +23,7 @@ A source of a [TakoCard](/api/Vercel.AI.Gateway/TakoCard/).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L877)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L878)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Source description.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L884)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L885)
 
 <a id="Vercel_AI_Gateway_TakoCardSource_SourceIndex_"></a>
 <a id="Vercel_AI_Gateway_TakoCardSource_SourceIndex"></a>
@@ -61,7 +61,7 @@ public string SourceIndex { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L888)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L889)
 
 <a id="Vercel_AI_Gateway_TakoCardSource_SourceName_"></a>
 <a id="Vercel_AI_Gateway_TakoCardSource_SourceName"></a>
@@ -79,7 +79,7 @@ Source name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L880)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L881)
 
 <a id="Vercel_AI_Gateway_TakoCardSource_SourceText_"></a>
 <a id="Vercel_AI_Gateway_TakoCardSource_SourceText"></a>
@@ -97,7 +97,7 @@ Source text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L892)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L893)
 
 <a id="Vercel_AI_Gateway_TakoCardSource_Url_"></a>
 <a id="Vercel_AI_Gateway_TakoCardSource_Url"></a>
@@ -115,4 +115,4 @@ Source url.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L896)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L897)

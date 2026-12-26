@@ -21,7 +21,7 @@ public enum TencentVideoAudio
 
 Audio of a TokenHub Kling video. Maps to the `audio` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Native = 0
 
 **Value:** [TencentVideoAudio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L17)
 
 <a id="Vercel_AI_Tencent_TencentVideoAudio_Off"></a>
 
@@ -55,7 +55,7 @@ Off = 2
 
 **Value:** [TencentVideoAudio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L23)
 
 <a id="Vercel_AI_Tencent_TencentVideoAudio_Original"></a>
 
@@ -71,4 +71,4 @@ Original = 1
 
 **Value:** [TencentVideoAudio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L20)

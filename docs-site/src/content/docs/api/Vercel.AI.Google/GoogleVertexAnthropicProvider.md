@@ -1,6 +1,6 @@
 ---
 title: "GoogleVertexAnthropicProvider"
-description: "Anthropic on Vertex. Sends the Anthropic Messages body to rawPredict with anthropicversion in the body. Vertex does not accept URL sources or strict tools. N..."
+description: "Anthropic on Vertex. Sends the Anthropic Messages body to rawPredict with anthropic_version in the body. Vertex does not accept URL sources or strict tools...."
 editUrl: false
 prev: false
 next: false

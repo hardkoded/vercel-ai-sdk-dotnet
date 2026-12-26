@@ -1,6 +1,6 @@
 ---
 title: "InvalidClientError"
-description: "OAuth invalidclient."
+description: "OAuth invalid_client."
 editUrl: false
 prev: false
 next: false

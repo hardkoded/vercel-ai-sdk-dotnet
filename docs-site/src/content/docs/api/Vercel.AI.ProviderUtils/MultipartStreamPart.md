@@ -26,7 +26,7 @@ which providers may depend on (xAI requires expiry fields to precede the file pa
 
 **Derived:** [MultipartStreamFieldPart](/api/Vercel.AI.ProviderUtils/MultipartStreamFieldPart/), [MultipartStreamFilePart](/api/Vercel.AI.ProviderUtils/MultipartStreamFilePart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L17)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a part.
 | --- | --- | --- |
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L20)
 
 ## Properties
 
@@ -68,4 +68,4 @@ The form field name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L26)

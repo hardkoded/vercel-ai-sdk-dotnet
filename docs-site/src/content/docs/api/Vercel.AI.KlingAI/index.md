@@ -19,7 +19,7 @@ Public types in the `Vercel.AI.KlingAI` namespace.
 | [KlingAICameraControlConfig](/api/Vercel.AI.KlingAI/KlingAICameraControlConfig/) | The movement of a Simple camera. Maps to cameraControl.config. |
 | [KlingAIDynamicMask](/api/Vercel.AI.KlingAI/KlingAIDynamicMask/) | A dynamic brush mask. Maps to an item of dynamicMasks. |
 | [KlingAIElement](/api/Vercel.AI.KlingAI/KlingAIElement/) | An element and the id that the prompt cites it by. Maps to an item of elements. |
-| [KlingAIElementListItem](/api/Vercel.AI.KlingAI/KlingAIElementListItem/) | An element of the element list. Maps to an item of elementList, elementid on the wire. |
+| [KlingAIElementListItem](/api/Vercel.AI.KlingAI/KlingAIElementListItem/) | An element of the element list. Maps to an item of elementList, element_id on the wire. |
 | [KlingAIImageModel](/api/Vercel.AI.KlingAI/KlingAIImageModel/) | KlingAI image model (Kling Image 4.0). It submits a task, polls GET /tasks and downloads the images. Maps to KlingAIImageModel. |
 | [KlingAIImageModelOptions](/api/Vercel.AI.KlingAI/KlingAIImageModelOptions/) | The klingai provider options of an image call. Assign it to ProviderOptions as it is. Maps to KlingAIImageModelOptions and klingaiImageModelOptionsSchema in klingai-image-model-options.ts. |
 | [KlingAIModelCapabilitiesLookup](/api/Vercel.AI.KlingAI/KlingAIModelCapabilitiesLookup/) | Public model capability lookup. Upstream klingaiModelCapabilities. |
@@ -30,9 +30,9 @@ Public types in the `Vercel.AI.KlingAI` namespace.
 | [KlingAIServiceCollectionExtensions](/api/Vercel.AI.KlingAI/KlingAIServiceCollectionExtensions/) | Registers KlingAI. |
 | [KlingAITrajectoryPoint](/api/Vercel.AI.KlingAI/KlingAITrajectoryPoint/) | A point on the trajectory of a dynamic mask. |
 | [KlingAIV4VideoContent](/api/Vercel.AI.KlingAI/KlingAIV4VideoContent/) | One content of a Kling 4.x request. Maps to KlingAIV4VideoContent. |
-| [KlingAIVideoModel](/api/Vercel.AI.KlingAI/KlingAIVideoModel/) | KlingAI video model. CancellationToken) creates a task and CancellationToken) reads it. The mode comes from the model id suffix: -t2v, -i2v or -motion-control. The operation is a JSON object with the taskId and the endpointPath. |
+| [KlingAIVideoModel](/api/Vercel.AI.KlingAI/KlingAIVideoModel/) | KlingAI video model. DoStartAsync(VideoModelCall, CancellationToken) creates a task and DoStatusAsync(VideoModelCall, CancellationToken) reads it. The mode comes from the model id suffix: -t2v, -i2v or -motion-control. The operation is a JSON object with the taskId and the endpointPath. |
 | [KlingAIVideoModelOptions](/api/Vercel.AI.KlingAI/KlingAIVideoModelOptions/) | The klingai provider options of a video call. A null value counts as not set. Maps to KlingAIVideoModelOptions and its schemas in klingai-video-model-options.ts. |
-| [KlingAIVoiceListItem](/api/Vercel.AI.KlingAI/KlingAIVoiceListItem/) | A voice of the voice list. Maps to an item of voiceList, voiceid on the wire. |
+| [KlingAIVoiceListItem](/api/Vercel.AI.KlingAI/KlingAIVoiceListItem/) | A voice of the voice list. Maps to an item of voiceList, voice_id on the wire. |
 
 ## Enums
 

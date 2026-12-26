@@ -23,7 +23,7 @@ The outbound network policy of an agent sandbox. Maps to `environment.network`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L351)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L352)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The domains the sandbox may reach.
 
 **Value:** [IReadOnlyList&lt;GoogleInteractionsAllowlistEntry&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L357)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L358)
 
 <a id="Vercel_AI_Google_GoogleInteractionsEnvironmentNetwork_Disabled_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsEnvironmentNetwork_Disabled"></a>
@@ -59,4 +59,4 @@ Blocks all outbound traffic. Set either this or [Allowlist](#Vercel_AI_Google_Go
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L354)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L355)

@@ -25,7 +25,7 @@ before it has the video. Setting any of them requires all four.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L18)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Container of the input video. Detected from the input file's media type or URL e
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L41)
 
 <a id="Vercel_AI_Topaz_TopazVideoSourceOptions_Duration_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoSourceOptions_Duration"></a>
@@ -61,7 +61,7 @@ Duration of the input video in seconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L27)
 
 <a id="Vercel_AI_Topaz_TopazVideoSourceOptions_FrameCount_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoSourceOptions_FrameCount"></a>
@@ -79,7 +79,7 @@ only correct for constant-frame-rate input, so set it explicitly for variable-fr
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L36)
 
 <a id="Vercel_AI_Topaz_TopazVideoSourceOptions_FrameRate_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoSourceOptions_FrameRate"></a>
@@ -96,7 +96,7 @@ Frame rate of the input video.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L30)
 
 <a id="Vercel_AI_Topaz_TopazVideoSourceOptions_Height_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoSourceOptions_Height"></a>
@@ -113,7 +113,7 @@ Height of the input video in pixels.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L24)
 
 <a id="Vercel_AI_Topaz_TopazVideoSourceOptions_Width_"></a>
 <a id="Vercel_AI_Topaz_TopazVideoSourceOptions_Width"></a>
@@ -130,4 +130,4 @@ Width of the input video in pixels.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazVideoModelOptions.cs#L21)

@@ -37,7 +37,7 @@ public const string HttpClientName = "Vercel.AI"
 ```
 
 
-Named HTTP client used by `AiSdkOptions%7d)`.
+Named HTTP client used by [AddAiSdk(IServiceCollection, Action&lt;AiSdkOptions&gt;)](#Vercel_AI_AiSdkServiceCollectionExtensions_AddAiSdk_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Vercel_AI_AiSdkOptions__).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 

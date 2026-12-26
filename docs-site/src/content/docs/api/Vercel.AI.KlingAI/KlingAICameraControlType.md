@@ -21,7 +21,7 @@ public enum KlingAICameraControlType
 
 Type of a camera movement. Maps to the `type` enum of `cameraControl`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L151)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L152)
 
 ## Fields
 
@@ -39,7 +39,7 @@ DownBack = 1
 
 **Value:** [KlingAICameraControlType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L158)
 
 <a id="Vercel_AI_KlingAI_KlingAICameraControlType_ForwardUp"></a>
 
@@ -55,7 +55,7 @@ ForwardUp = 2
 
 **Value:** [KlingAICameraControlType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L160)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L161)
 
 <a id="Vercel_AI_KlingAI_KlingAICameraControlType_LeftTurnForward"></a>
 
@@ -71,7 +71,7 @@ LeftTurnForward = 4
 
 **Value:** [KlingAICameraControlType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L167)
 
 <a id="Vercel_AI_KlingAI_KlingAICameraControlType_RightTurnForward"></a>
 
@@ -87,7 +87,7 @@ RightTurnForward = 3
 
 **Value:** [KlingAICameraControlType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L164)
 
 <a id="Vercel_AI_KlingAI_KlingAICameraControlType_Simple"></a>
 
@@ -103,4 +103,4 @@ Simple = 0
 
 **Value:** [KlingAICameraControlType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L154)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L155)

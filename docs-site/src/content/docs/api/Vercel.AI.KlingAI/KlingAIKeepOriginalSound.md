@@ -21,7 +21,7 @@ public enum KlingAIKeepOriginalSound
 
 Whether motion control keeps the original sound. Maps to the `keepOriginalSound` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L55)
 
 ## Fields
 
@@ -39,7 +39,7 @@ No = 1
 
 **Value:** [KlingAIKeepOriginalSound](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L61)
 
 <a id="Vercel_AI_KlingAI_KlingAIKeepOriginalSound_Yes"></a>
 
@@ -55,4 +55,4 @@ Yes = 0
 
 **Value:** [KlingAIKeepOriginalSound](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L58)

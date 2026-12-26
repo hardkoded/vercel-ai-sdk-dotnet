@@ -1,6 +1,6 @@
 ---
 title: "StreamTextOptions"
-description: "Options for CancellationToken)."
+description: "Options for StreamTextAsync(StreamTextOptions, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class StreamTextOptions : GenerateTextOptions
 ```
 
 
-Options for `CancellationToken)`.
+Options for [StreamTextAsync(StreamTextOptions, CancellationToken)](/api/Vercel.AI/IAiClient/#Vercel_AI_IAiClient_StreamTextAsync_Vercel_AI_StreamTextOptions_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GenerateTextOptions](/api/Vercel.AI/GenerateTextOptions/)
 

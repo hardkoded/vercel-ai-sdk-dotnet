@@ -82,7 +82,7 @@ public static bool IsUrlSupported(string mediaType, string url, IReadOnlyDiction
 
 
 True when a pattern in `supportedUrls` (regular expression text per media type) matches `url`.
-See `Regex%7d%7d)`.
+See [IsUrlSupported(string, string, IReadOnlyDictionary&lt;string, IReadOnlyList&lt;Regex&gt;&gt;)](#Vercel_AI_ProviderUtils_UrlSupport_IsUrlSupported_System_String_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Collections_Generic_IReadOnlyList_System_Text_RegularExpressions_Regex___).
 
 **Parameters**
 

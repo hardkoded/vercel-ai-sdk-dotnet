@@ -23,7 +23,9 @@ Upstream `ModelCapabilities.realtime`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L382)
+**Derived:** [CartesiaRealtimeCapabilities](/api/Vercel.AI.Cartesia/CartesiaRealtimeCapabilities/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L385)
 
 ## Properties
 
@@ -42,7 +44,7 @@ Upstream `connections`: `client-secret-websocket`, `server-websocket`, `webrtc` 
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L391)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L394)
 
 <a id="Vercel_AI_RealtimeCapabilities_Conversation_"></a>
 <a id="Vercel_AI_RealtimeCapabilities_Conversation"></a>
@@ -59,7 +61,7 @@ Upstream `conversation`: `continuous` or `turn-based`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L385)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L388)
 
 <a id="Vercel_AI_RealtimeCapabilities_Finalization_"></a>
 <a id="Vercel_AI_RealtimeCapabilities_Finalization"></a>
@@ -76,7 +78,7 @@ Upstream `finalization`: `session-close` or `transport-close`. Null preserves tr
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L397)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L400)
 
 <a id="Vercel_AI_RealtimeCapabilities_Startup_"></a>
 <a id="Vercel_AI_RealtimeCapabilities_Startup"></a>
@@ -93,7 +95,7 @@ Upstream `startup`: `session-start` or `session-update`. Null preserves session-
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L394)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L397)
 
 <a id="Vercel_AI_RealtimeCapabilities_Transports_"></a>
 <a id="Vercel_AI_RealtimeCapabilities_Transports"></a>
@@ -110,4 +112,4 @@ Upstream `transports`: `websocket` or `webrtc`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L388)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L391)

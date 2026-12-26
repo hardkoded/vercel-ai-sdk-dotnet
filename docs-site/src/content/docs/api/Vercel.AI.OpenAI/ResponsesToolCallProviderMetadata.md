@@ -23,7 +23,7 @@ The `openai` entry of the provider metadata of a tool call. Maps to `ResponsesTo
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L234)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L235)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Whether the call runs asynchronously (`async`).
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L240)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L241)
 
 <a id="Vercel_AI_OpenAI_ResponsesToolCallProviderMetadata_Caller_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesToolCallProviderMetadata_Caller"></a>
@@ -59,7 +59,7 @@ Who made the call.
 
 **Value:** [ResponsesToolCallCaller](/api/Vercel.AI.OpenAI/ResponsesToolCallCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L247)
 
 <a id="Vercel_AI_OpenAI_ResponsesToolCallProviderMetadata_ItemId_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesToolCallProviderMetadata_ItemId"></a>
@@ -76,7 +76,7 @@ The id of the tool call item.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L237)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L238)
 
 <a id="Vercel_AI_OpenAI_ResponsesToolCallProviderMetadata_Namespace_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesToolCallProviderMetadata_Namespace"></a>
@@ -93,4 +93,4 @@ The namespace of the tool.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L243)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L244)

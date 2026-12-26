@@ -21,7 +21,7 @@ public enum CohereSafetyMode
 
 Safety instruction inserted into the prompt. Maps to the `safetyMode` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Contextual = 0
 
 **Value:** [CohereSafetyMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L17)
 
 <a id="Vercel_AI_Cohere_CohereSafetyMode_Off"></a>
 
@@ -55,7 +55,7 @@ Off = 2
 
 **Value:** [CohereSafetyMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L23)
 
 <a id="Vercel_AI_Cohere_CohereSafetyMode_Strict"></a>
 
@@ -71,4 +71,4 @@ Strict = 1
 
 **Value:** [CohereSafetyMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L20)

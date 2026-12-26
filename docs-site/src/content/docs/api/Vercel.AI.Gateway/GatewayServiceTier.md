@@ -21,7 +21,7 @@ public enum GatewayServiceTier
 
 Unified service tier intent. Maps to the `serviceTier` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L36)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Fast = 2
 
 **Value:** [GatewayServiceTier](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L45)
 
 <a id="Vercel_AI_Gateway_GatewayServiceTier_Flex"></a>
 
@@ -55,7 +55,7 @@ Flex = 0
 
 **Value:** [GatewayServiceTier](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L39)
 
 <a id="Vercel_AI_Gateway_GatewayServiceTier_Priority"></a>
 
@@ -71,4 +71,4 @@ Priority = 1
 
 **Value:** [GatewayServiceTier](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L42)

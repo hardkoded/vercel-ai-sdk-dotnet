@@ -23,7 +23,7 @@ A reference to a prompt or a resource template to complete. Maps to `ref` of `Co
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L358)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L359)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The prompt name of a `ref/prompt` reference.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L371)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L372)
 
 <a id="Vercel_AI_Mcp_McpCompletionReference_Type_"></a>
 <a id="Vercel_AI_Mcp_McpCompletionReference_Type"></a>
@@ -59,7 +59,7 @@ The type: `ref/prompt` or `ref/resource`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L368)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L369)
 
 <a id="Vercel_AI_Mcp_McpCompletionReference_Uri_"></a>
 <a id="Vercel_AI_Mcp_McpCompletionReference_Uri"></a>
@@ -76,7 +76,7 @@ The URI template of a `ref/resource` reference.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L374)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L375)
 
 ## Methods
 
@@ -101,7 +101,7 @@ Creates a `ref/prompt` reference.
 
 **Returns:** [McpCompletionReference](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L377)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L378)
 
 <a id="Vercel_AI_Mcp_McpCompletionReference_Resource_"></a>
 <a id="Vercel_AI_Mcp_McpCompletionReference_Resource_System_String_"></a>
@@ -124,4 +124,4 @@ Creates a `ref/resource` reference.
 
 **Returns:** [McpCompletionReference](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L381)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L382)

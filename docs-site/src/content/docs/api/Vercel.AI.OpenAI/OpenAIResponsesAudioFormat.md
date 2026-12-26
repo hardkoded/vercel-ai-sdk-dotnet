@@ -1,6 +1,6 @@
 ---
 title: "OpenAIResponsesAudioFormat"
-description: "Audio format metadata of an audio/ input in the Responses API. Maps to OpenAIResponsesAudioFormat. Optional for the container formats (audio/wav, audio/mpeg,..."
+description: "Audio format metadata of an audio/* input in the Responses API. Maps to OpenAIResponsesAudioFormat. Optional for the container formats (audio/wav, audio/mpeg..."
 editUrl: false
 prev: false
 next: false
@@ -26,7 +26,7 @@ Optional for the container formats (`audio/wav`, `audio/mpeg`, `audio/mp4`, `aud
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L18)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ Creates the format. Pass `sampleRate` for `audio/pcm`.
 | `type` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `sampleRate` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L27)
 
 ## Properties
 
@@ -69,7 +69,7 @@ The sample rate in Hz. Required, and only allowed, when [Type](#Vercel_AI_OpenAI
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L24)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesAudioFormat_Type_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesAudioFormat_Type"></a>
@@ -86,4 +86,4 @@ One of `audio/wav`, `audio/mpeg`, `audio/mp4`, `audio/webm`, `audio/ogg` or `aud
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L21)

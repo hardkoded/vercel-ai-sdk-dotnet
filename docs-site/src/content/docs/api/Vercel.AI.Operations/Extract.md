@@ -1,6 +1,6 @@
 ---
 title: "Extract"
-description: "Extracts typed field values from one shared state. Maps to experimentalextract."
+description: "Extracts typed field values from one shared state. Maps to experimental_extract."
 editUrl: false
 prev: false
 next: false

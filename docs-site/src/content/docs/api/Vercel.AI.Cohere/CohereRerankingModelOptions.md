@@ -26,7 +26,7 @@ Cohere reranking options. Assign it to `ProviderOptions` as it is. Maps to `Cohe
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L27)
 
 ## Properties
 
@@ -45,7 +45,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L30)
 
 <a id="Vercel_AI_Cohere_CohereRerankingModelOptions_MaxTokensPerDoc_"></a>
 <a id="Vercel_AI_Cohere_CohereRerankingModelOptions_MaxTokensPerDoc"></a>
@@ -62,7 +62,7 @@ The maximum number of tokens of a document.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L33)
 
 <a id="Vercel_AI_Cohere_CohereRerankingModelOptions_Priority_"></a>
 <a id="Vercel_AI_Cohere_CohereRerankingModelOptions_Priority"></a>
@@ -79,7 +79,7 @@ Request priority. Lower values are handled first.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L36)
 
 <a id="Vercel_AI_Cohere_CohereRerankingModelOptions_RelevantSpans_"></a>
 <a id="Vercel_AI_Cohere_CohereRerankingModelOptions_RelevantSpans"></a>
@@ -96,7 +96,7 @@ Returns the most relevant spans of each document. An empty object uses the defau
 
 **Value:** [CohereRelevantSpansOptions](/api/Vercel.AI.Cohere/CohereRelevantSpansOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L39)
 
 ## Methods
 
@@ -115,4 +115,4 @@ Returns the options under `cohere`. Options that are not set are omitted.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereRerankingModelOptions.cs#L42)

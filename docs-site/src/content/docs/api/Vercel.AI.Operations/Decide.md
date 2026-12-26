@@ -1,6 +1,6 @@
 ---
 title: "Decide"
-description: "Decides typed questions. Maps to experimentaldecide."
+description: "Decides typed questions. Maps to experimental_decide."
 editUrl: false
 prev: false
 next: false

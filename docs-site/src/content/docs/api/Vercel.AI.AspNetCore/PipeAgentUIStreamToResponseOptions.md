@@ -1,6 +1,6 @@
 ---
 title: "PipeAgentUIStreamToResponseOptions"
-description: "Options of CancellationToken). Maps to the options of pipeAgentUIStreamToResponse."
+description: "Options of PipeAgentUIStreamToResponse(PipeAgentUIStreamToResponseOptions, CancellationToken). Maps to the options of pipeAgentUIStreamToResponse."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class PipeAgentUIStreamToResponseOptions : CreateAgentUIStreamResp
 ```
 
 
-Options of `CancellationToken)`. Maps to the options of `pipeAgentUIStreamToResponse`.
+Options of [PipeAgentUIStreamToResponse(PipeAgentUIStreamToResponseOptions, CancellationToken)](/api/Vercel.AI.AspNetCore/UIMessageStreamConverter/#Vercel_AI_AspNetCore_UIMessageStreamConverter_PipeAgentUIStreamToResponse_Vercel_AI_AspNetCore_PipeAgentUIStreamToResponseOptions_System_Threading_CancellationToken_). Maps to the options of `pipeAgentUIStreamToResponse`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [CreateAgentUIStreamOptionsBase](/api/Vercel.AI.AspNetCore/CreateAgentUIStreamOptionsBase/) → [CreateAgentUIStreamOptions](/api/Vercel.AI.AspNetCore/CreateAgentUIStreamOptions/) → [CreateAgentUIStreamResponseOptions](/api/Vercel.AI.AspNetCore/CreateAgentUIStreamResponseOptions/)
 

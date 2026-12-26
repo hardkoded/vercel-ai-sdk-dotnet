@@ -26,7 +26,7 @@ No socket is opened, so this compiles on netstandard2.0. Maps to `GoogleRealtime
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeEventMapper.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeEventMapper.cs#L20)
 
 ## Methods
 
@@ -53,7 +53,7 @@ Builds a Google-specific session configuration from a normalized config. Used to
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeEventMapper.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeEventMapper.cs#L61)
 
 <a id="Vercel_AI_Google_GoogleRealtimeEventMapper_ParseServerEvent_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeEventMapper_ParseServerEvent_System_Text_Json_JsonElement_"></a>
@@ -77,7 +77,7 @@ Maps one Gemini Live server message into normalized events. Only a shared wire f
 
 **Returns:** [IReadOnlyList&lt;RealtimeModelV4ServerEvent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeEventMapper.cs#L211)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeEventMapper.cs#L212)
 
 <a id="Vercel_AI_Google_GoogleRealtimeEventMapper_SerializeClientEvent_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeEventMapper_SerializeClientEvent_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_String_"></a>
@@ -101,4 +101,4 @@ Serializes a normalized client event. Returns null for events Gemini Live ignore
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeEventMapper.cs#L252)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeEventMapper.cs#L253)

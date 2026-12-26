@@ -1,6 +1,6 @@
 ---
 title: "ResponsesFileCitationAnnotation"
-description: "filecitation."
+description: "file_citation."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ public sealed class ResponsesFileCitationAnnotation : ResponsesOutputTextAnnotat
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ResponsesOutputTextAnnotationProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesOutputTextAnnotationProviderMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L341)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L342)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The file id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L344)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L345)
 
 <a id="Vercel_AI_OpenAI_ResponsesFileCitationAnnotation_Filename_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesFileCitationAnnotation_Filename"></a>
@@ -59,7 +59,7 @@ The file name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L347)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L348)
 
 <a id="Vercel_AI_OpenAI_ResponsesFileCitationAnnotation_Index_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesFileCitationAnnotation_Index"></a>
@@ -76,4 +76,4 @@ The index in the text.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L350)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L351)

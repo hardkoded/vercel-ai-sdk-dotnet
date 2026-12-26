@@ -24,7 +24,7 @@ in `cohere-chat-provider-metadata.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L14)
 
 ## Properties
 
@@ -44,7 +44,7 @@ since Cohere does not bill the tokens it adds to the prompt itself. Keys that Co
 
 **Value:** [CohereBilledUnits](/api/Vercel.AI.Cohere/CohereBilledUnits/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L20)
 
 <a id="Vercel_AI_Cohere_CohereLanguageModelChatProviderMetadata_Logprobs_"></a>
 <a id="Vercel_AI_Cohere_CohereLanguageModelChatProviderMetadata_Logprobs"></a>
@@ -61,7 +61,7 @@ The log probabilities of the generated tokens, in Cohere's shape. Returned when 
 
 **Value:** [IReadOnlyList&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L25)
 
 ## Methods
 
@@ -86,4 +86,4 @@ Reads the Cohere entry of a chat `providerMetadata`. Returns null when there is 
 
 **Returns:** [CohereLanguageModelChatProviderMetadata](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L28)

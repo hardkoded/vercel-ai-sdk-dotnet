@@ -23,7 +23,7 @@ An MCP server to use in a request. Maps to an entry of `mcpServers`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L296)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L297)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The token that authorizes calls to the server.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L305)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L306)
 
 <a id="Vercel_AI_Anthropic_AnthropicMcpServer_Name_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicMcpServer_Name"></a>
@@ -59,7 +59,7 @@ The name of the server.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L299)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L300)
 
 <a id="Vercel_AI_Anthropic_AnthropicMcpServer_ToolConfiguration_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicMcpServer_ToolConfiguration"></a>
@@ -76,7 +76,7 @@ The tool settings of the server.
 
 **Value:** [AnthropicMcpToolConfiguration](/api/Vercel.AI.Anthropic/AnthropicMcpToolConfiguration/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L308)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L309)
 
 <a id="Vercel_AI_Anthropic_AnthropicMcpServer_Url_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicMcpServer_Url"></a>
@@ -93,4 +93,4 @@ The URL of the server.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L302)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L303)

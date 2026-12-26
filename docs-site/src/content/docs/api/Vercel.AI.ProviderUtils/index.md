@@ -16,7 +16,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | --- | --- |
 | [AbortErrors](/api/Vercel.AI.ProviderUtils/AbortErrors/) | Recognizes abort and timeout failures that must not be retried. |
 | [ApiKeys](/api/Vercel.AI.ProviderUtils/ApiKeys/) | Resolves an API key from an explicit value or an environment variable. |
-| [AsyncToolExecutionUtils](/api/Vercel.AI.ProviderUtils/AsyncToolExecutionUtils/) | Experimental. Opt-in capability for wait tools, kept off the public members of Tool. Maps to EXPERIMENTALASYNCTOOLEXECUTION, the symbol property of a wait tool. |
+| [AsyncToolExecutionUtils](/api/Vercel.AI.ProviderUtils/AsyncToolExecutionUtils/) | Experimental. Opt-in capability for wait tools, kept off the public members of Tool. Maps to EXPERIMENTAL_ASYNC_TOOL_EXECUTION, the symbol property of a wait tool. |
 | [AsyncToolRunningResult](/api/Vercel.AI.ProviderUtils/AsyncToolRunningResult/) | The result that stands for a call while it runs. Maps to the return value of getRunningResult. |
 | [AsyncToolRunningResultOptions](/api/Vercel.AI.ProviderUtils/AsyncToolRunningResultOptions/) | The call that GetRunningResult(AsyncToolRunningResultOptions) decides about. |
 | [AsyncToolWaitResultOptions](/api/Vercel.AI.ProviderUtils/AsyncToolWaitResultOptions/) | The state that GetWaitResult(AsyncToolWaitResultOptions) answers for. |
@@ -59,7 +59,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [ModelCapabilitiesResult](/api/Vercel.AI.ProviderUtils/ModelCapabilitiesResult/) | Public metadata of a catalog model, grouped by endpoint. Upstream ModelCapabilitiesResult. |
 | [ModelEndpointCapabilities](/api/Vercel.AI.ProviderUtils/ModelEndpointCapabilities/) | Metadata of one endpoint of a model. Upstream ModelCapabilitiesResult['endpoints'][endpoint]. |
 | [ModelOptionsSerialization](/api/Vercel.AI.ProviderUtils/ModelOptionsSerialization/) | Serializes model options for a workflow boundary. Maps to serializeModelOptions. |
-| [ModelProviderOptionSupport](/api/Vercel.AI.ProviderUtils/ModelProviderOptionSupport/) | A provider option with its description and the support of one model. Upstream ProviderOptionDefinition & { support: ModelCapability }. |
+| [ModelProviderOptionSupport](/api/Vercel.AI.ProviderUtils/ModelProviderOptionSupport/) | A provider option with its description and the support of one model. Upstream ProviderOptionDefinition &amp; { support: ModelCapability }. |
 | [MultipartStreamFieldPart](/api/Vercel.AI.ProviderUtils/MultipartStreamFieldPart/) | A text field. Maps to { type: 'field' }. |
 | [MultipartStreamFilePart](/api/Vercel.AI.ProviderUtils/MultipartStreamFilePart/) | A file. Maps to { type: 'file' }. The content is a Stream or a byte array. |
 | [MultipartStreamPart](/api/Vercel.AI.ProviderUtils/MultipartStreamPart/) | A part of a streaming multipart/form-data request body. Maps to MultipartStreamPart. Parts are emitted in array order, which providers may depend on (xAI requires expiry fields to precede the file part). |
@@ -69,7 +69,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [PathSegments](/api/Vercel.AI.ProviderUtils/PathSegments/) | Encodes provider-returned identifiers for URL paths. |
 | [PostMultipartStreamToApi](/api/Vercel.AI.ProviderUtils/PostMultipartStreamToApi/) | Sends a streaming multipart/form-data request. Maps to postMultipartStreamToApi. |
 | [PostToApi](/api/Vercel.AI.ProviderUtils/PostToApi/) | Sends POST requests and handles the response. Maps to postJsonToApi, postFormDataToApi, and postToApi. |
-| [PostToApiBody](/api/Vercel.AI.ProviderUtils/PostToApiBody/) | The body of FetchFunction). Maps to the body option of postToApi. |
+| [PostToApiBody](/api/Vercel.AI.ProviderUtils/PostToApiBody/) | The body of PostToApiAsync&lt;TResult&gt;(string, PostToApiBody, ResponseHandler&lt;TResult&gt;, ResponseHandler&lt;Exception&gt;, IReadOnlyDictionary&lt;string, string&gt;, CancellationToken, FetchFunction). Maps to the body option of postToApi. |
 | [ProviderHttp](/api/Vercel.AI.ProviderUtils/ProviderHttp/) | Sends JSON and SSE requests with the SDK retry policy. |
 | [ProviderOptionsResolver](/api/Vercel.AI.ProviderUtils/ProviderOptionsResolver/) | Resolves options that a model accepts under more than one providerOptions namespace. |
 | [ProviderReferences](/api/Vercel.AI.ProviderUtils/ProviderReferences/) | Helpers for provider references: maps from provider name to a provider-specific id. |
@@ -78,8 +78,8 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [ProviderValues.BatchRequestCounts](/api/Vercel.AI.ProviderUtils/ProviderValues.BatchRequestCounts/) | Complete batch request counts. |
 | [ProviderValues.RuntimeProbe](/api/Vercel.AI.ProviderUtils/ProviderValues.RuntimeProbe/) | Inputs for GetRuntimeEnvironmentUserAgent(RuntimeProbe). |
 | [ReasoningMap](/api/Vercel.AI.ProviderUtils/ReasoningMap/) | Maps reasoning levels onto provider effort and token budgets. |
-| [Resolvable&lt;T&gt;](/api/Vercel.AI.ProviderUtils/Resolvable-1/) | A value, a task, or a synchronous or asynchronous callback that produces the value. Maps to the upstream Resolvable<T> of @ai-sdk/provider-utils. A callback is called every time the value is resolved, so a provider setting such as an API key is resolved per request. |
-| [ResolvedProviderOptions&lt;T&gt;](/api/Vercel.AI.ProviderUtils/ResolvedProviderOptions-1/) | Result of Func%7b%60%600%2c%60%600%2c%60%600%7d). |
+| [Resolvable&lt;T&gt;](/api/Vercel.AI.ProviderUtils/Resolvable-1/) | A value, a task, or a synchronous or asynchronous callback that produces the value. Maps to the upstream Resolvable&lt;T&gt; of @ai-sdk/provider-utils. A callback is called every time the value is resolved, so a provider setting such as an API key is resolved per request. |
+| [ResolvedProviderOptions&lt;T&gt;](/api/Vercel.AI.ProviderUtils/ResolvedProviderOptions-1/) | Result of Resolve&lt;T&gt;(IReadOnlyDictionary&lt;string, JsonElement&gt;, IEnumerable&lt;string&gt;, ProviderOptionsResolution, Func&lt;JsonElement, T&gt;, Func&lt;T, T, T&gt;). |
 | [ResponseBodies](/api/Vercel.AI.ProviderUtils/ResponseBodies/) | Reads and releases HTTP response bodies. |
 | [ResponseHandlerResult&lt;T&gt;](/api/Vercel.AI.ProviderUtils/ResponseHandlerResult-1/) | A handled response value with the response headers. |
 | [ResponseHandlers](/api/Vercel.AI.ProviderUtils/ResponseHandlers/) | Response handlers for binary, event stream, and error responses. Maps to createBinaryResponseHandler, createBinaryStreamResponseHandler, createEventSourceResponseHandler, createJsonErrorResponseHandler, and createStatusCodeErrorResponseHandler. |
@@ -102,7 +102,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [SandboxWriteBinaryFileOptions](/api/Vercel.AI.ProviderUtils/SandboxWriteBinaryFileOptions/) | Options of WriteBinaryFileAsync(SandboxWriteBinaryFileOptions). Maps to SandboxWriteBinaryFileOptions. |
 | [SandboxWriteFileOptions](/api/Vercel.AI.ProviderUtils/SandboxWriteFileOptions/) | Options of WriteFileAsync(SandboxWriteFileOptions). Maps to SandboxWriteFileOptions. |
 | [SandboxWriteTextFileOptions](/api/Vercel.AI.ProviderUtils/SandboxWriteTextFileOptions/) | Options of WriteTextFileAsync(SandboxWriteTextFileOptions). Maps to SandboxWriteTextFileOptions. |
-| [SecureJson](/api/Vercel.AI.ProviderUtils/SecureJson/) | Parses JSON and rejects proto and constructor.prototype payload keys. Maps to secure-json-parse.ts. |
+| [SecureJson](/api/Vercel.AI.ProviderUtils/SecureJson/) | Parses JSON and rejects \_\_proto\_\_ and constructor.prototype payload keys. Maps to secure-json-parse.ts. |
 | [SerializationError](/api/Vercel.AI.ProviderUtils/SerializationError/) | A value could not be serialized. Maps to SerializationError. |
 | [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/) | A serialized model id and config. Maps to the result of serializeModelOptions. |
 | [SpeechStreamClientFrame](/api/Vercel.AI.ProviderUtils/SpeechStreamClientFrame/) | Server-side classification of a client text frame. Maps to SpeechStreamClientFrame. |
@@ -141,7 +141,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | --- | --- |
 | [IAsyncToolExecutionProtocol](/api/Vercel.AI.ProviderUtils/IAsyncToolExecutionProtocol/) | Experimental. Protocol supplied by a wait tool for running client tools across steps. Attach it with WithExperimentalAsyncToolExecution. A tool can be shared by concurrent calls, so keep per-call state out of fields. Maps to AsyncToolExecutionProtocol in async-tool-execution.ts. |
 | [ISandboxProcess](/api/Vercel.AI.ProviderUtils/ISandboxProcess/) | Handle to a long-running process started with SpawnAsync(SandboxSpawnOptions). Maps to SandboxProcess. |
-| [ISandboxSession](/api/Vercel.AI.ProviderUtils/ISandboxSession/) | Sandbox session that can execute commands and read and write files. Relative paths in every method resolve against the same base directory: the directory that RunAsync(SandboxRunOptions) and SpawnAsync(SandboxSpawnOptions) start in when no working directory is given. Absolute paths are used as is. Maps to SandboxSession (ExperimentalSandboxSession). |
+| [ISandboxSession](/api/Vercel.AI.ProviderUtils/ISandboxSession/) | Sandbox session that can execute commands and read and write files. Relative paths in every method resolve against the same base directory: the directory that RunAsync(SandboxRunOptions) and SpawnAsync(SandboxSpawnOptions) start in when no working directory is given. Absolute paths are used as is. Maps to SandboxSession (Experimental_SandboxSession). |
 | [IWebSocketLike](/api/Vercel.AI.ProviderUtils/IWebSocketLike/) | The WebSocket surface used by providers. Maps to WebSocketLike. |
 
 ## Enums
@@ -159,5 +159,5 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | Type | Summary |
 | --- | --- |
 | [FetchFunction](/api/Vercel.AI.ProviderUtils/FetchFunction/) | Sends a request. Maps to FetchFunction. The default sends it with HttpClient. |
-| [ResponseHandler&lt;TResult&gt;](/api/Vercel.AI.ProviderUtils/ResponseHandler-1/) | Handles a response. Maps to upstream's ResponseHandler. TResult is the handled result, such as a ResponseHandlerResult%601 or a JsonResponseHandlerResult%601. A handler of failed responses returns the error to throw. |
+| [ResponseHandler&lt;TResult&gt;](/api/Vercel.AI.ProviderUtils/ResponseHandler-1/) | Handles a response. Maps to upstream's ResponseHandler. TResult is the handled result, such as a ResponseHandlerResult&lt;T&gt; or a JsonResponseHandlerResult&lt;T&gt;. A handler of failed responses returns the error to throw. |
 | [WebSocketFactory](/api/Vercel.AI.ProviderUtils/WebSocketFactory/) | Creates a socket. Maps to WebSocketConstructor. |

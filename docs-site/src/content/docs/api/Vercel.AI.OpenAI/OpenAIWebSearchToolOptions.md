@@ -78,6 +78,42 @@ Whether the tool may reach the live web.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L56)
 
+<a id="Vercel_AI_OpenAI_OpenAIWebSearchToolOptions_ImageSettings_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIWebSearchToolOptions_ImageSettings"></a>
+
+### ImageSettings
+
+
+```csharp
+public OpenAIWebSearchImageSettings? ImageSettings { get; set; }
+```
+
+
+Image-specific settings applied when searching for image results.
+
+**Value:** [OpenAIWebSearchImageSettings](/api/Vercel.AI.OpenAI/OpenAIWebSearchImageSettings/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L65)
+
+<a id="Vercel_AI_OpenAI_OpenAIWebSearchToolOptions_SearchContentTypes_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIWebSearchToolOptions_SearchContentTypes"></a>
+
+### SearchContentTypes
+
+
+```csharp
+public IReadOnlyList<string>? SearchContentTypes { get; set; }
+```
+
+
+Content types to include in web search results: `text`, `image`, or both. With `image`, the request
+includes `web_search_call.results` and the tool output has them in `results`.
+Add `text` alongside `image` for supporting text results.
+
+**Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L72)
+
 <a id="Vercel_AI_OpenAI_OpenAIWebSearchToolOptions_SearchContextSize_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIWebSearchToolOptions_SearchContextSize"></a>
 
@@ -93,7 +129,7 @@ Search context size: `low`, `medium`, or `high`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L75)
 
 <a id="Vercel_AI_OpenAI_OpenAIWebSearchToolOptions_UserLocation_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIWebSearchToolOptions_UserLocation"></a>
@@ -110,4 +146,4 @@ Approximate user location.
 
 **Value:** [OpenAIApproximateLocation](/api/Vercel.AI.OpenAI/OpenAIApproximateLocation/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L78)

@@ -23,7 +23,7 @@ A namespace of function tools (`type: 'namespace'`).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OpenAIResponsesAdditionalTool](/api/Vercel.AI.OpenAI/OpenAIResponsesAdditionalTool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L116)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The namespace description.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L119)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesNamespaceToolDefinition_Tools_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesNamespaceToolDefinition_Tools"></a>
@@ -59,4 +59,4 @@ The function tools of the namespace. At least one.
 
 **Value:** [IReadOnlyList&lt;OpenAIResponsesFunctionToolDefinition&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L122)

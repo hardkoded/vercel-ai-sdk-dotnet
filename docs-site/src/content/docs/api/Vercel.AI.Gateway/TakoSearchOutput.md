@@ -25,7 +25,7 @@ Output of the Tako search tool: a [TakoSearchResponse](/api/Vercel.AI.Gateway/Ta
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1180)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1181)
 
 ## Properties
 
@@ -44,7 +44,7 @@ The error (`TakoSearchError`). Null when the tool returned a response.
 
 **Value:** [GatewayToolError](/api/Vercel.AI.Gateway/GatewayToolError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1187)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1188)
 
 <a id="Vercel_AI_Gateway_TakoSearchOutput_Response_"></a>
 <a id="Vercel_AI_Gateway_TakoSearchOutput_Response"></a>
@@ -61,4 +61,4 @@ The search response. Null when the tool returned an error.
 
 **Value:** [TakoSearchResponse](/api/Vercel.AI.Gateway/TakoSearchResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1184)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1185)

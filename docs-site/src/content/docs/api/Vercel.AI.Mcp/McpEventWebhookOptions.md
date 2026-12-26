@@ -23,7 +23,7 @@ The options of [Create(McpEventWebhookOptions)](/api/Vercel.AI.Mcp/McpEventWebho
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L99)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Called with each error the handler turns into a 400 or 503.
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L131)
 
 <a id="Vercel_AI_Mcp_McpEventWebhookOptions_OnEvent_"></a>
 <a id="Vercel_AI_Mcp_McpEventWebhookOptions_OnEvent"></a>
@@ -60,7 +60,7 @@ deduplicate by subscription ID + event ID. Throw to return 503 so the server can
 
 **Value:** [Func&lt;McpEventDelivered, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L114)
 
 <a id="Vercel_AI_Mcp_McpEventWebhookOptions_OnGap_"></a>
 <a id="Vercel_AI_Mcp_McpEventWebhookOptions_OnGap"></a>
@@ -79,7 +79,7 @@ Throw to return 503 without changing saved state. Deduplicate by subscription ID
 
 **Value:** [Func&lt;McpEventGapDelivered, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L121)
 
 <a id="Vercel_AI_Mcp_McpEventWebhookOptions_OnTerminated_"></a>
 <a id="Vercel_AI_Mcp_McpEventWebhookOptions_OnTerminated"></a>
@@ -98,7 +98,7 @@ succeeds. Throw to return 503 without changing saved state. Deduplicate by subsc
 
 **Value:** [Func&lt;McpEventTerminatedDelivered, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L128)
 
 <a id="Vercel_AI_Mcp_McpEventWebhookOptions_Store_"></a>
 <a id="Vercel_AI_Mcp_McpEventWebhookOptions_Store"></a>
@@ -115,7 +115,7 @@ The store that holds the subscriptions, including the signing secrets.
 
 **Value:** [IMcpEventStore](/api/Vercel.AI.Mcp/IMcpEventStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L102)
 
 <a id="Vercel_AI_Mcp_McpEventWebhookOptions_ValidatePayload_"></a>
 <a id="Vercel_AI_Mcp_McpEventWebhookOptions_ValidatePayload"></a>
@@ -133,4 +133,4 @@ the payload with 400 before [OnEvent](#Vercel_AI_Mcp_McpEventWebhookOptions_OnEv
 
 **Value:** [Func&lt;McpEventPayloadValidation, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L108)

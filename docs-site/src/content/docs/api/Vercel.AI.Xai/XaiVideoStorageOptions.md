@@ -23,7 +23,7 @@ Store the generated video in the xAI Files API. Upstream `XaiVideoStorageOptions
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L50)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Seconds until the stored file expires. Positive, at most 2,592,000.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L56)
 
 <a id="Vercel_AI_Xai_XaiVideoStorageOptions_Filename_"></a>
 <a id="Vercel_AI_Xai_XaiVideoStorageOptions_Filename"></a>
@@ -59,7 +59,7 @@ File name of the stored video.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L53)
 
 <a id="Vercel_AI_Xai_XaiVideoStorageOptions_PublicUrl_"></a>
 <a id="Vercel_AI_Xai_XaiVideoStorageOptions_PublicUrl"></a>
@@ -76,7 +76,7 @@ True to create a public URL with the default lifetime. Set [PublicUrlExpiresAfte
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L59)
 
 <a id="Vercel_AI_Xai_XaiVideoStorageOptions_PublicUrlExpiresAfter_"></a>
 <a id="Vercel_AI_Xai_XaiVideoStorageOptions_PublicUrlExpiresAfter"></a>
@@ -93,4 +93,4 @@ Lifetime of the public URL in seconds, from 3,600 to 2,592,000. When set, a publ
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L62)

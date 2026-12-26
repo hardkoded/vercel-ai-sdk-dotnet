@@ -14,9 +14,9 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 
 | Type | Summary |
 | --- | --- |
-| [OpenAIApplyPatchInput](/api/Vercel.AI.OpenAI/OpenAIApplyPatchInput/) | The input the model sends to the applypatch tool. |
-| [OpenAIApplyPatchOperation](/api/Vercel.AI.OpenAI/OpenAIApplyPatchOperation/) | A patch operation of the applypatch tool: createfile, deletefile, or updatefile. |
-| [OpenAIApplyPatchOutput](/api/Vercel.AI.OpenAI/OpenAIApplyPatchOutput/) | The output of the applypatch tool, what the application sends back. |
+| [OpenAIApplyPatchInput](/api/Vercel.AI.OpenAI/OpenAIApplyPatchInput/) | The input the model sends to the apply_patch tool. |
+| [OpenAIApplyPatchOperation](/api/Vercel.AI.OpenAI/OpenAIApplyPatchOperation/) | A patch operation of the apply_patch tool: create_file, delete_file, or update_file. |
+| [OpenAIApplyPatchOutput](/api/Vercel.AI.OpenAI/OpenAIApplyPatchOutput/) | The output of the apply_patch tool, what the application sends back. |
 | [OpenAIApplyPatchToolOptions](/api/Vercel.AI.OpenAI/OpenAIApplyPatchToolOptions/) | Options of ApplyPatch(OpenAIApplyPatchToolOptions). |
 | [OpenAIApproximateLocation](/api/Vercel.AI.OpenAI/OpenAIApproximateLocation/) | An approximate user location for the OpenAI web search tools. |
 | [OpenAIBatchApi](/api/Vercel.AI.OpenAI/OpenAIBatchApi/) | OpenAI Batch API. Starts, reads, cancels, and lists Responses batches, and downloads their results. |
@@ -32,7 +32,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIChatPromptPart](/api/Vercel.AI.OpenAI/OpenAIChatPromptPart/) | One user or assistant content part. |
 | [OpenAIChatToolPreparation](/api/Vercel.AI.OpenAI/OpenAIChatToolPreparation/) | Chat Completions tools and tool choice. |
 | [OpenAIChatTools](/api/Vercel.AI.OpenAI/OpenAIChatTools/) | Prepares Chat Completions function tools. |
-| [OpenAIChunkingStrategy](/api/Vercel.AI.OpenAI/OpenAIChunkingStrategy/) | Controls how the audio is split into chunks before transcription. Leave the properties unset to send auto; set any of them to send a servervad object. Maps to chunkingStrategy. |
+| [OpenAIChunkingStrategy](/api/Vercel.AI.OpenAI/OpenAIChunkingStrategy/) | Controls how the audio is split into chunks before transcription. Leave the properties unset to send auto; set any of them to send a server_vad object. Maps to chunkingStrategy. |
 | [OpenAICodeInterpreterToolOptions](/api/Vercel.AI.OpenAI/OpenAICodeInterpreterToolOptions/) | Options of CodeInterpreter(OpenAICodeInterpreterToolOptions). ContainerId and FileIds are alternatives; with neither the container is created automatically. |
 | [OpenAICompletionLanguageModel](/api/Vercel.AI.OpenAI/OpenAICompletionLanguageModel/) | OpenAI legacy completions language model. |
 | [OpenAICompletionPreparedRequest](/api/Vercel.AI.OpenAI/OpenAICompletionPreparedRequest/) | Completion request body and warnings. |
@@ -43,8 +43,8 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIEmbeddingCallResult](/api/Vercel.AI.OpenAI/OpenAIEmbeddingCallResult/) | Embedding vectors plus the raw response. |
 | [OpenAIEmbeddingModel](/api/Vercel.AI.OpenAI/OpenAIEmbeddingModel/) | OpenAI embeddings model. |
 | [OpenAIEmbeddingModelOptions](/api/Vercel.AI.OpenAI/OpenAIEmbeddingModelOptions/) | OpenAI embedding options. Assign it to ProviderOptions as it is. Maps to OpenAIEmbeddingModelOptions. |
-| [OpenAIFileDeleteResult](/api/Vercel.AI.OpenAI/OpenAIFileDeleteResult/) | Result of CancellationToken). |
-| [OpenAIFileDownload](/api/Vercel.AI.OpenAI/OpenAIFileDownload/) | Result of CancellationToken). |
+| [OpenAIFileDeleteResult](/api/Vercel.AI.OpenAI/OpenAIFileDeleteResult/) | Result of DeleteAsync(OpenAIFileReference, CancellationToken). |
+| [OpenAIFileDownload](/api/Vercel.AI.OpenAI/OpenAIFileDownload/) | Result of DownloadAsync(OpenAIFileReference, CancellationToken). |
 | [OpenAIFileMetadata](/api/Vercel.AI.OpenAI/OpenAIFileMetadata/) | Metadata returned by the OpenAI Files API. |
 | [OpenAIFileReference](/api/Vercel.AI.OpenAI/OpenAIFileReference/) | A file reference that carries an OpenAI file id. |
 | [OpenAIFileSearchFilter](/api/Vercel.AI.OpenAI/OpenAIFileSearchFilter/) | A file search filter: a comparison (Key, Type, one value) or a compound (and/or over Filters). |
@@ -86,11 +86,11 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIRealtimeModelLiveServerEventSelector](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLiveServerEventSelector/) | A server event the Live data channel forwards to the client. |
 | [OpenAIRealtimeModelLiveWebRTCConfig](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLiveWebRTCConfig/) | The data channel a Live WebRTC client opens. Maps to the result of getWebRTCConfig. |
 | [OpenAIRealtimeModelLiveWebRTCSession](/api/Vercel.AI.OpenAI/OpenAIRealtimeModelLiveWebRTCSession/) | The answer of a Live WebRTC session creation. Maps to the result of doCreateWebRTCSession. |
-| [OpenAIRealtimeOptions](/api/Vercel.AI.OpenAI/OpenAIRealtimeOptions/) | Options of OpenAIRealtimeOptions). Maps to OpenAIRealtimeOptions. |
+| [OpenAIRealtimeOptions](/api/Vercel.AI.OpenAI/OpenAIRealtimeOptions/) | Options of RealtimeModel(string, OpenAIRealtimeOptions). Maps to OpenAIRealtimeOptions. |
 | [OpenAIRealtimeWebSocketConfig](/api/Vercel.AI.OpenAI/OpenAIRealtimeWebSocketConfig/) | URL and subprotocols a client opens a WebSocket with. Maps to the result of getWebSocketConfig. |
 | [OpenAIResponsesAdditionalTool](/api/Vercel.AI.OpenAI/OpenAIResponsesAdditionalTool/) | A single OpenAI-format tool definition that can be loaded at a position in the conversation. History is replayable, so the provider treats these as references to tools registered for the current request and sends its own definition for the registered tool. Maps to OpenAIResponsesAdditionalTool. |
-| [OpenAIResponsesAllowedTools](/api/Vercel.AI.OpenAI/OpenAIResponsesAllowedTools/) | The tools a request may call, sent as toolchoice: { type: "allowedtools" }. Maps to the allowedTools option of the OpenAI Responses provider options. |
-| [OpenAIResponsesAudioFormat](/api/Vercel.AI.OpenAI/OpenAIResponsesAudioFormat/) | Audio format metadata of an audio/ input in the Responses API. Maps to OpenAIResponsesAudioFormat. Optional for the container formats (audio/wav, audio/mpeg, audio/mp4, audio/webm, audio/ogg). Required for raw mono signed 16-bit little-endian PCM (audio/pcm) with an integer SampleRate from 8,000 to 48,000 Hz. |
+| [OpenAIResponsesAllowedTools](/api/Vercel.AI.OpenAI/OpenAIResponsesAllowedTools/) | The tools a request may call, sent as tool_choice: { type: "allowed_tools" }. Maps to the allowedTools option of the OpenAI Responses provider options. |
+| [OpenAIResponsesAudioFormat](/api/Vercel.AI.OpenAI/OpenAIResponsesAudioFormat/) | Audio format metadata of an audio/\* input in the Responses API. Maps to OpenAIResponsesAudioFormat. Optional for the container formats (audio/wav, audio/mpeg, audio/mp4, audio/webm, audio/ogg). Required for raw mono signed 16-bit little-endian PCM (audio/pcm) with an integer SampleRate from 8,000 to 48,000 Hz. |
 | [OpenAIResponsesCompactionProviderMetadata](/api/Vercel.AI.OpenAI/OpenAIResponsesCompactionProviderMetadata/) | Maps to OpenaiResponsesCompactionProviderMetadata. |
 | [OpenAIResponsesContextManagement](/api/Vercel.AI.OpenAI/OpenAIResponsesContextManagement/) | Server-side compaction. Maps to an entry of contextManagement of the Responses options. |
 | [OpenAIResponsesCustomToolDefinition](/api/Vercel.AI.OpenAI/OpenAIResponsesCustomToolDefinition/) | A custom tool definition (type: 'custom'). |
@@ -108,7 +108,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIResponsesSourceDocumentProviderMetadata](/api/Vercel.AI.OpenAI/OpenAIResponsesSourceDocumentProviderMetadata/) | Maps to OpenaiResponsesSourceDocumentProviderMetadata. |
 | [OpenAIResponsesSystemMessageOptions](/api/Vercel.AI.OpenAI/OpenAIResponsesSystemMessageOptions/) | The openai options of a system message in Responses history. Maps to OpenAIResponsesSystemMessageOptions. |
 | [OpenAIResponsesTextFormat](/api/Vercel.AI.OpenAI/OpenAIResponsesTextFormat/) | Text format accepted by textFormat and textFormatUpdate: OpenAIResponsesTextFormatText or OpenAIResponsesTextFormatJsonSchema. Maps to OpenAIResponsesTextFormat (openai-responses-text-format.ts). |
-| [OpenAIResponsesTextFormatJsonSchema](/api/Vercel.AI.OpenAI/OpenAIResponsesTextFormatJsonSchema/) | A JSON Schema format (the jsonschema type). |
+| [OpenAIResponsesTextFormatJsonSchema](/api/Vercel.AI.OpenAI/OpenAIResponsesTextFormatJsonSchema/) | A JSON Schema format (the json_schema type). |
 | [OpenAIResponsesTextFormatText](/api/Vercel.AI.OpenAI/OpenAIResponsesTextFormatText/) | The plain text format (type: 'text'). |
 | [OpenAIResponsesTextProviderMetadata](/api/Vercel.AI.OpenAI/OpenAIResponsesTextProviderMetadata/) | Maps to OpenaiResponsesTextProviderMetadata. |
 | [OpenAIResponsesTokenLogprob](/api/Vercel.AI.OpenAI/OpenAIResponsesTokenLogprob/) | A token of a log probability entry. Maps to the items of OpenAIResponsesLogprobs. |
@@ -144,7 +144,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIToolCapabilities](/api/Vercel.AI.OpenAI/OpenAIToolCapabilities/) | Tool support of an OpenAI language endpoint. Upstream tools of the responses and chat endpoints. |
 | [OpenAIToolNamespace](/api/Vercel.AI.OpenAI/OpenAIToolNamespace/) | The namespace of an OpenAIToolOptions. |
 | [OpenAIToolOptions](/api/Vercel.AI.OpenAI/OpenAIToolOptions/) | The openai options of a tool. Maps to OpenAIToolOptions in openai-responses-prepare-tools.ts. |
-| [OpenAITools](/api/Vercel.AI.OpenAI/OpenAITools/) | Factories for the OpenAI provider-defined tools, the port of upstream openaiTools. Each builds the LanguageModelTool that OpenAI Responses maps to a hosted tool. |
+| [OpenAITools](/api/Vercel.AI.OpenAI/OpenAITools/) | Factories for the OpenAI provider-defined tools, the port of upstream openaiTools. Each builds the Tool that OpenAI Responses maps to a hosted or client tool, with the input and output schemas of the upstream factory. |
 | [OpenAIToolSearchToolOptions](/api/Vercel.AI.OpenAI/OpenAIToolSearchToolOptions/) | Options of ToolSearch(OpenAIToolSearchToolOptions). |
 | [OpenAITranscriptionCall](/api/Vercel.AI.OpenAI/OpenAITranscriptionCall/) | Transcription settings beyond the audio payload. |
 | [OpenAITranscriptionCapabilities](/api/Vercel.AI.OpenAI/OpenAITranscriptionCapabilities/) | Transcription capabilities of an OpenAI model. Maps to OpenAITranscriptionCapabilities of openai-model-catalog.ts. |
@@ -155,32 +155,39 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIUnsupportedTool](/api/Vercel.AI.OpenAI/OpenAIUnsupportedTool/) | A non-function tool passed to Chat Completions preparation. |
 | [OpenAIVideoAudio](/api/Vercel.AI.OpenAI/OpenAIVideoAudio/) | The audio of a read result. Maps to the inline audio object of videoReadOutputSchema; typed here because C# has no inline shapes. |
 | [OpenAIVideoFrame](/api/Vercel.AI.OpenAI/OpenAIVideoFrame/) | A frame of a read result. Maps to the inline frames element of videoReadOutputSchema; typed here because C# has no inline shapes. |
-| [OpenAIVideoFrameCrop](/api/Vercel.AI.OpenAI/OpenAIVideoFrameCrop/) | A crop rectangle of the frames a videoread call requests. Maps to frames.crop. |
-| [OpenAIVideoFrameOptions](/api/Vercel.AI.OpenAI/OpenAIVideoFrameOptions/) | The frame options of a videoread call. Maps to frames. |
-| [OpenAIVideoFrameSize](/api/Vercel.AI.OpenAI/OpenAIVideoFrameSize/) | The size of the frames a videoread call requests. Maps to frames.size. |
+| [OpenAIVideoFrameCrop](/api/Vercel.AI.OpenAI/OpenAIVideoFrameCrop/) | A crop rectangle of the frames a video_read call requests. Maps to frames.crop. |
+| [OpenAIVideoFrameOptions](/api/Vercel.AI.OpenAI/OpenAIVideoFrameOptions/) | The frame options of a video_read call. Maps to frames. |
+| [OpenAIVideoFrameSize](/api/Vercel.AI.OpenAI/OpenAIVideoFrameSize/) | The size of the frames a video_read call requests. Maps to frames.size. |
 | [OpenAIVideoMetadata](/api/Vercel.AI.OpenAI/OpenAIVideoMetadata/) | The metadata of a video. |
-| [OpenAIVideoReadInput](/api/Vercel.AI.OpenAI/OpenAIVideoReadInput/) | The input of a videoread call. Maps to OpenAIVideoReadInput: a metadata or a read call. |
-| [OpenAIVideoReadOutput](/api/Vercel.AI.OpenAI/OpenAIVideoReadOutput/) | The result of a videoread call. Maps to OpenAIVideoReadOutput. |
-| [OpenAIVideoReadOutputValue](/api/Vercel.AI.OpenAI/OpenAIVideoReadOutputValue/) | The output of a videoread result: a text, the metadata of a video, or the frames and audio of a read. Set Text, Metadata, or Frames and Audio. |
-| [OpenAIVideoReadToolOptions](/api/Vercel.AI.OpenAI/OpenAIVideoReadToolOptions/) | Options of VideoRead(OpenAIVideoReadToolOptions). Maps to OpenAIVideoReadArgs and the factory options of videoRead; named like the other ToolOptions of this port, which also carry execute. |
+| [OpenAIVideoReadInput](/api/Vercel.AI.OpenAI/OpenAIVideoReadInput/) | The input of a video_read call. Maps to OpenAIVideoReadInput: a metadata or a read call. |
+| [OpenAIVideoReadOutput](/api/Vercel.AI.OpenAI/OpenAIVideoReadOutput/) | The result of a video_read call. Maps to OpenAIVideoReadOutput. |
+| [OpenAIVideoReadOutputValue](/api/Vercel.AI.OpenAI/OpenAIVideoReadOutputValue/) | The output of a video_read result: a text, the metadata of a video, or the frames and audio of a read. Set Text, Metadata, or Frames and Audio. |
+| [OpenAIVideoReadToolOptions](/api/Vercel.AI.OpenAI/OpenAIVideoReadToolOptions/) | Options of VideoRead(OpenAIVideoReadToolOptions). Maps to OpenAIVideoReadArgs and the factory options of videoRead; named like the other \*ToolOptions of this port, which also carry execute. |
+| [OpenAIWebSearchAction](/api/Vercel.AI.OpenAI/OpenAIWebSearchAction/) | The action of a WebSearch(OpenAIWebSearchToolOptions) call: search, openPage, or findInPage. Maps to action of webSearchOutputSchema. |
+| [OpenAIWebSearchImageSettings](/api/Vercel.AI.OpenAI/OpenAIWebSearchImageSettings/) | Image settings of OpenAIWebSearchToolOptions. Maps to the upstream imageSettings arg. |
+| [OpenAIWebSearchOutput](/api/Vercel.AI.OpenAI/OpenAIWebSearchOutput/) | The output of the WebSearch(OpenAIWebSearchToolOptions) tool. Read it with GetOutput&lt;OpenAIWebSearchOutput&gt;() on a tool result that is not an error. Maps to webSearchOutputSchema. |
+| [OpenAIWebSearchPreviewAction](/api/Vercel.AI.OpenAI/OpenAIWebSearchPreviewAction/) | The action of a web_search_preview call: search, openPage, or findInPage. Maps to action of webSearchPreviewOutputSchema. |
+| [OpenAIWebSearchPreviewOutput](/api/Vercel.AI.OpenAI/OpenAIWebSearchPreviewOutput/) | The output of the web_search_preview tool. Read it with GetOutput&lt;OpenAIWebSearchPreviewOutput&gt;() on a tool result that is not an error. Maps to webSearchPreviewOutputSchema. |
 | [OpenAIWebSearchPreviewToolOptions](/api/Vercel.AI.OpenAI/OpenAIWebSearchPreviewToolOptions/) | Options of WebSearchPreview(OpenAIWebSearchPreviewToolOptions). |
+| [OpenAIWebSearchResult](/api/Vercel.AI.OpenAI/OpenAIWebSearchResult/) | One result of a WebSearch(OpenAIWebSearchToolOptions) call: an imageResult or a textResult. Maps to an entry of results in webSearchOutputSchema. |
+| [OpenAIWebSearchSource](/api/Vercel.AI.OpenAI/OpenAIWebSearchSource/) | A source the model cites for a WebSearch(OpenAIWebSearchToolOptions) call: a url or an api. Maps to an entry of sources in webSearchOutputSchema. |
 | [OpenAIWebSearchToolOptions](/api/Vercel.AI.OpenAI/OpenAIWebSearchToolOptions/) | Options of WebSearch(OpenAIWebSearchToolOptions). |
 | [PreparedResponsesTools](/api/Vercel.AI.OpenAI/PreparedResponsesTools/) | Tools prepared for the OpenAI Responses API. |
-| [PrepareResponsesToolsOptions](/api/Vercel.AI.OpenAI/PrepareResponsesToolsOptions/) | Options of PrepareResponsesToolsOptions) besides the tools and the tool choice. |
+| [PrepareResponsesToolsOptions](/api/Vercel.AI.OpenAI/PrepareResponsesToolsOptions/) | Options of PrepareResponsesTools(IReadOnlyList&lt;LanguageModelTool&gt;, ToolChoice, PrepareResponsesToolsOptions) besides the tools and the tool choice. |
 | [ResponsesCompactionProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesCompactionProviderMetadata/) | The openai entry of the provider metadata of a compaction part. Maps to ResponsesCompactionProviderMetadata. |
-| [ResponsesContainerFileCitationAnnotation](/api/Vercel.AI.OpenAI/ResponsesContainerFileCitationAnnotation/) | containerfilecitation. |
+| [ResponsesContainerFileCitationAnnotation](/api/Vercel.AI.OpenAI/ResponsesContainerFileCitationAnnotation/) | container_file_citation. |
 | [ResponsesDirectToolCallCaller](/api/Vercel.AI.OpenAI/ResponsesDirectToolCallCaller/) | A tool call the model made directly ({ type: 'direct' }). |
-| [ResponsesFileCitationAnnotation](/api/Vercel.AI.OpenAI/ResponsesFileCitationAnnotation/) | filecitation. |
-| [ResponsesFilePathAnnotation](/api/Vercel.AI.OpenAI/ResponsesFilePathAnnotation/) | filepath. |
-| [ResponsesOutputTextAnnotationProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesOutputTextAnnotationProviderMetadata/) | An annotation of an output text. Maps to the annotation of response.outputtext.annotation.added. |
+| [ResponsesFileCitationAnnotation](/api/Vercel.AI.OpenAI/ResponsesFileCitationAnnotation/) | file_citation. |
+| [ResponsesFilePathAnnotation](/api/Vercel.AI.OpenAI/ResponsesFilePathAnnotation/) | file_path. |
+| [ResponsesOutputTextAnnotationProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesOutputTextAnnotationProviderMetadata/) | An annotation of an output text. Maps to the annotation of response.output_text.annotation.added. |
 | [ResponsesProgramToolCallCaller](/api/Vercel.AI.OpenAI/ResponsesProgramToolCallCaller/) | A tool call a program made ({ type: 'program', callerId }). |
 | [ResponsesProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesProviderMetadata/) | The openai entry of the provider metadata of a Responses result. Maps to ResponsesProviderMetadata in openai-responses-provider-metadata.ts. |
 | [ResponsesReasoningProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesReasoningProviderMetadata/) | The openai entry of the provider metadata of a reasoning part. Maps to ResponsesReasoningProviderMetadata. |
-| [ResponsesSourceDocumentProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesSourceDocumentProviderMetadata/) | The openai entry of the provider metadata of a document source. Maps to ResponsesSourceDocumentProviderMetadata. The type is filesearch, filecitation, containerfilecitation or filepath. |
+| [ResponsesSourceDocumentProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesSourceDocumentProviderMetadata/) | The openai entry of the provider metadata of a document source. Maps to ResponsesSourceDocumentProviderMetadata. The type is file_search, file_citation, container_file_citation or file_path. |
 | [ResponsesTextProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesTextProviderMetadata/) | The openai entry of the provider metadata of a text part. Maps to ResponsesTextProviderMetadata. |
 | [ResponsesToolCallCaller](/api/Vercel.AI.OpenAI/ResponsesToolCallCaller/) | The caller of a tool call. Maps to the caller of ResponsesToolCallProviderMetadata. |
 | [ResponsesToolCallProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesToolCallProviderMetadata/) | The openai entry of the provider metadata of a tool call. Maps to ResponsesToolCallProviderMetadata. |
-| [ResponsesUrlCitationAnnotation](/api/Vercel.AI.OpenAI/ResponsesUrlCitationAnnotation/) | urlcitation. |
+| [ResponsesUrlCitationAnnotation](/api/Vercel.AI.OpenAI/ResponsesUrlCitationAnnotation/) | url_citation. |
 
 ## Enums
 

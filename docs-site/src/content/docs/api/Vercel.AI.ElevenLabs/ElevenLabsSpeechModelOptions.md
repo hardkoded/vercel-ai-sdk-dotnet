@@ -26,7 +26,7 @@ ElevenLabs speech options. Assign it to `ProviderOptions` as it is. Maps to `Ele
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L332)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L333)
 
 ## Properties
 
@@ -45,7 +45,7 @@ Whether the text is normalized for its language.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L368)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L369)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_ApplyTextNormalization_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_ApplyTextNormalization"></a>
@@ -62,7 +62,7 @@ Whether the text is normalized before it is spoken.
 
 **Value:** `ElevenLabsTextNormalization?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L365)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L366)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_CompositionPlan_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_CompositionPlan"></a>
@@ -79,7 +79,7 @@ A composition plan sent in place of the prompt.
 
 **Value:** [ElevenLabsCompositionPlan](/api/Vercel.AI.ElevenLabs/ElevenLabsCompositionPlan/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L389)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L390)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_Dialogue_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_Dialogue"></a>
@@ -96,7 +96,7 @@ Options for streaming a dialogue between several voices.
 
 **Value:** [ElevenLabsDialogueOptions](/api/Vercel.AI.ElevenLabs/ElevenLabsDialogueOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L377)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L378)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_DurationSeconds_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_DurationSeconds"></a>
@@ -113,7 +113,7 @@ The duration of a sound effect in seconds, between 0.5 and 30.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L392)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L393)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_EnableLogging_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_EnableLogging"></a>
@@ -130,7 +130,7 @@ Whether ElevenLabs logs the request. Disable it for zero retention.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L371)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L372)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_Entries_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_Entries"></a>
@@ -147,7 +147,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L335)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L336)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_ForceInstrumental_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_ForceInstrumental"></a>
@@ -164,7 +164,7 @@ Whether generated music has no vocals.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L386)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L387)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_Inputs_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_Inputs"></a>
@@ -181,7 +181,7 @@ The lines of a dialogue, each with its own voice.
 
 **Value:** [IReadOnlyList&lt;ElevenLabsDialogueInput&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L380)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L381)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_LanguageCode_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_LanguageCode"></a>
@@ -198,7 +198,7 @@ The language of the text, as an ISO 639-1 code.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L341)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L342)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_Loop_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_Loop"></a>
@@ -215,7 +215,7 @@ Whether a sound effect loops smoothly.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L398)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L399)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_MusicLengthMs_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_MusicLengthMs"></a>
@@ -232,7 +232,7 @@ The length of generated music in milliseconds, between 3000 and 600000.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L383)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L384)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_NextRequestIds_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_NextRequestIds"></a>
@@ -249,7 +249,7 @@ Up to three request IDs of the audio that comes after.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L362)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L363)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_NextText_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_NextText"></a>
@@ -266,7 +266,7 @@ The text that comes after this request.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L356)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L357)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_PreviousRequestIds_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_PreviousRequestIds"></a>
@@ -283,7 +283,7 @@ Up to three request IDs of the audio that came before.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L359)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L360)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_PreviousText_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_PreviousText"></a>
@@ -300,7 +300,7 @@ The text that came before this request.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L353)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L354)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_PromptInfluence_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_PromptInfluence"></a>
@@ -317,7 +317,7 @@ How closely a sound effect follows the prompt, between 0 and 1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L395)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L396)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_PronunciationDictionaryLocators_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_PronunciationDictionaryLocators"></a>
@@ -334,7 +334,7 @@ Up to three pronunciation dictionaries to apply.
 
 **Value:** [IReadOnlyList&lt;ElevenLabsPronunciationDictionaryLocator&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L347)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L348)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_Seed_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_Seed"></a>
@@ -351,7 +351,7 @@ The seed for deterministic output, between 0 and 4294967295.
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L350)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L351)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_Streaming_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_Streaming"></a>
@@ -368,7 +368,7 @@ Options for streaming speech over the WebSocket.
 
 **Value:** [ElevenLabsSpeechStreamingOptions](/api/Vercel.AI.ElevenLabs/ElevenLabsSpeechStreamingOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L374)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L375)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_VoiceSettings_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_VoiceSettings"></a>
@@ -385,7 +385,7 @@ Voice settings of the request.
 
 **Value:** [ElevenLabsVoiceSettings](/api/Vercel.AI.ElevenLabs/ElevenLabsVoiceSettings/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L344)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L345)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_WithTimestamps_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsSpeechModelOptions_WithTimestamps"></a>
@@ -402,7 +402,7 @@ Returns speech character alignment or music lyric word timestamps.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L338)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L339)
 
 ## Methods
 
@@ -427,4 +427,4 @@ Validates the options and returns them under `elevenlabs`. Options that are not 
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | An option has the wrong shape or is out of range. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L402)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L403)

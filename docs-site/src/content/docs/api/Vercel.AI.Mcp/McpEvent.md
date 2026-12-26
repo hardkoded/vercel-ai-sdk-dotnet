@@ -23,7 +23,7 @@ An event delivered to a webhook. Maps to `MCPEvent`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L123)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The members the server sent that this type does not model.
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L144)
 
 <a id="Vercel_AI_Mcp_McpEvent_Cursor_"></a>
 <a id="Vercel_AI_Mcp_McpEvent_Cursor"></a>
@@ -59,7 +59,7 @@ The cursor after this event. Null when the server sent `null`; see [HasCursor](#
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L137)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L138)
 
 <a id="Vercel_AI_Mcp_McpEvent_Data_"></a>
 <a id="Vercel_AI_Mcp_McpEvent_Data"></a>
@@ -76,7 +76,7 @@ The event data.
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L134)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L135)
 
 <a id="Vercel_AI_Mcp_McpEvent_EventId_"></a>
 <a id="Vercel_AI_Mcp_McpEvent_EventId"></a>
@@ -93,7 +93,7 @@ The event ID. Not empty.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L125)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L126)
 
 <a id="Vercel_AI_Mcp_McpEvent_HasCursor_"></a>
 <a id="Vercel_AI_Mcp_McpEvent_HasCursor"></a>
@@ -110,7 +110,7 @@ Whether the delivery carried a `cursor` member, even a null one. Maps to `cursor
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L141)
 
 <a id="Vercel_AI_Mcp_McpEvent_Name_"></a>
 <a id="Vercel_AI_Mcp_McpEvent_Name"></a>
@@ -127,7 +127,7 @@ The event name. Not empty.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L128)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L129)
 
 <a id="Vercel_AI_Mcp_McpEvent_Timestamp_"></a>
 <a id="Vercel_AI_Mcp_McpEvent_Timestamp"></a>
@@ -144,4 +144,4 @@ The event time, as an ISO 8601 date time with offset.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L131)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L132)

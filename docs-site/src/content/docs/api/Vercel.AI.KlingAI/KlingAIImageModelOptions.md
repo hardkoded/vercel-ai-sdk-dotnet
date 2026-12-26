@@ -26,7 +26,7 @@ Maps to `KlingAIImageModelOptions` and `klingaiImageModelOptionsSchema` in `klin
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L96)
 
 ## Properties
 
@@ -45,7 +45,7 @@ Aspect ratio. Overrides the top-level aspect ratio and additionally supports `au
 
 **Value:** `KlingAIImageAspectRatio?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L122)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_CallbackUrl_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_CallbackUrl"></a>
@@ -62,7 +62,7 @@ Callback URL for asynchronous task status notifications.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L142)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L143)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_Elements_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_Elements"></a>
@@ -79,7 +79,7 @@ Multi-image reference elements. Reference images and elements together must not 
 
 **Value:** [IReadOnlyList&lt;KlingAIElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L131)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_Entries_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_Entries"></a>
@@ -96,7 +96,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L116)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_ExternalTaskId_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_ExternalTaskId"></a>
@@ -113,7 +113,7 @@ User-defined external task id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L139)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L140)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_FileIds_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_FileIds"></a>
@@ -130,7 +130,7 @@ Custom reference ids, by index of the input files, for citing images as `@id` in
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L133)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L134)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_PollIntervalMs_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_PollIntervalMs"></a>
@@ -147,7 +147,7 @@ Polling interval in milliseconds. Must be positive.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L145)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L146)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_PollTimeoutMs_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_PollTimeoutMs"></a>
@@ -164,7 +164,7 @@ Maximum time in milliseconds to wait for image generation. Must be positive.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L148)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L149)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_Resolution_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_Resolution"></a>
@@ -181,7 +181,7 @@ Output image resolution tier.
 
 **Value:** `KlingAIImageResolution?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L119)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_ResultType_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_ResultType"></a>
@@ -198,7 +198,7 @@ Single images or a coordinated series.
 
 **Value:** `KlingAIImageResultType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L125)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_SeriesAmount_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_SeriesAmount"></a>
@@ -215,7 +215,7 @@ Series size, for [Series](/api/Vercel.AI.KlingAI/KlingAIImageResultType/#Vercel_
 
 **Value:** [KlingAISeriesAmount](/api/Vercel.AI.KlingAI/KlingAISeriesAmount/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L128)
 
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_WatermarkEnabled_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIImageModelOptions_WatermarkEnabled"></a>
@@ -232,7 +232,7 @@ Whether to generate watermarked results simultaneously.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L136)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L137)
 
 ## Methods
 
@@ -257,4 +257,4 @@ Validates the options and builds the `klingai` provider options entry. Options t
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value that Kling AI does not accept. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L161)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L162)

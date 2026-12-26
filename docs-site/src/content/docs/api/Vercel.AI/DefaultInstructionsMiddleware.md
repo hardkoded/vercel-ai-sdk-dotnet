@@ -25,7 +25,7 @@ Prepends default instructions when the prompt has no system message. Maps to `de
 
 **Implements:** [ILanguageModelMiddleware](/api/Vercel.AI/ILanguageModelMiddleware/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L1019)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L1015)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates middleware with several system messages, kept in order.
 | --- | --- | --- |
 | `instructions` | [IEnumerable&lt;SystemModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L1028)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L1024)
 
 <a id="Vercel_AI_DefaultInstructionsMiddleware__ctor_System_String_"></a>
 
@@ -68,7 +68,7 @@ Creates middleware with one system message.
 | --- | --- | --- |
 | `instructions` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L1024)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L1020)
 
 ## Properties
 
@@ -87,7 +87,7 @@ Instructions to prepend.
 
 **Value:** [IReadOnlyList&lt;SystemModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L1036)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L1032)
 
 ## Methods
 
@@ -115,4 +115,4 @@ Transforms the call options before the call. Maps to `transformParams`.
 
 **Returns:** [Task&lt;LanguageModelCallOptions&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L1039)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L1035)

@@ -1,6 +1,6 @@
 ---
 title: "GatewayGenerationInfoParams"
-description: "Parameters for CancellationToken)."
+description: "Parameters for GetGenerationInfoAsync(GatewayGenerationInfoParams, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class GatewayGenerationInfoParams
 ```
 
 
-Parameters for `CancellationToken)`.
+Parameters for [GetGenerationInfoAsync(GatewayGenerationInfoParams, CancellationToken)](/api/Vercel.AI.Gateway/GatewayGenerationInfoFetcher/#Vercel_AI_Gateway_GatewayGenerationInfoFetcher_GetGenerationInfoAsync_Vercel_AI_Gateway_GatewayGenerationInfoParams_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

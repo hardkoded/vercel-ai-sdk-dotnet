@@ -26,7 +26,7 @@ Maps to `AssemblyAITranscriptionModelOptions` of `assemblyai-transcription-model
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L136)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L137)
 
 ## Properties
 
@@ -45,7 +45,7 @@ End time of the audio in milliseconds. Maps to `audioEndAt`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L142)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L143)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_AudioStartFrom_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_AudioStartFrom"></a>
@@ -62,7 +62,7 @@ Start time of the audio in milliseconds. Maps to `audioStartFrom`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L145)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L146)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_AutoChapters_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_AutoChapters"></a>
@@ -79,7 +79,7 @@ Whether to automatically generate chapters. Maps to `autoChapters`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L148)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L149)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_AutoHighlights_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_AutoHighlights"></a>
@@ -96,7 +96,7 @@ Whether to automatically generate highlights. Maps to `autoHighlights`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L151)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L152)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_BoostParam_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_BoostParam"></a>
@@ -113,7 +113,7 @@ Boost parameter for [WordBoost](#Vercel_AI_AssemblyAI_AssemblyAITranscriptionMod
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L154)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L155)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_ContentSafety_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_ContentSafety"></a>
@@ -130,7 +130,7 @@ Whether to enable content safety filtering. Maps to `contentSafety`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L158)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_ContentSafetyConfidence_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_ContentSafetyConfidence"></a>
@@ -147,7 +147,7 @@ Confidence threshold for content safety filtering (25-100). Maps to `contentSafe
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L160)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L161)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_CustomSpelling_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_CustomSpelling"></a>
@@ -164,7 +164,7 @@ Custom spelling rules. Maps to `customSpelling`.
 
 **Value:** [IReadOnlyList&lt;AssemblyAICustomSpelling&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L164)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Disfluencies_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Disfluencies"></a>
@@ -181,7 +181,7 @@ Whether to include filler words (um, uh, etc.). Maps to `disfluencies`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L167)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Domain_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Domain"></a>
@@ -198,7 +198,7 @@ Domain-specific model, currently `medical-v1`. Maps to `domain`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L169)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L170)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_EntityDetection_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_EntityDetection"></a>
@@ -215,7 +215,7 @@ Whether to enable entity detection. Maps to `entityDetection`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L173)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Entries_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Entries"></a>
@@ -232,7 +232,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L139)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L140)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_FilterProfanity_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_FilterProfanity"></a>
@@ -249,7 +249,7 @@ Whether to filter profanity. Maps to `filterProfanity`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L175)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L176)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_FormatText_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_FormatText"></a>
@@ -266,7 +266,7 @@ Whether to format text with punctuation and capitalization. Maps to `formatText`
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L178)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L179)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_IabCategories_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_IabCategories"></a>
@@ -283,7 +283,7 @@ Whether to enable IAB categories detection. Maps to `iabCategories`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L181)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L182)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_KeytermsPrompt_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_KeytermsPrompt"></a>
@@ -300,7 +300,7 @@ Domain-specific keyterms to boost recognition for (max 6 words per phrase). Maps
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L184)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L185)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_LanguageCode_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_LanguageCode"></a>
@@ -317,7 +317,7 @@ Language code for the transcription. Maps to `languageCode`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L187)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L188)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_LanguageConfidenceThreshold_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_LanguageConfidenceThreshold"></a>
@@ -334,7 +334,7 @@ Confidence threshold for language detection. Maps to `languageConfidenceThreshol
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L190)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L191)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_LanguageDetection_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_LanguageDetection"></a>
@@ -351,7 +351,7 @@ Whether to enable language detection. Maps to `languageDetection`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L193)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L194)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_LanguageDetectionOptions_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_LanguageDetectionOptions"></a>
@@ -368,7 +368,7 @@ Options for automatic language detection. Maps to `languageDetectionOptions`.
 
 **Value:** [AssemblyAILanguageDetectionOptions](/api/Vercel.AI.AssemblyAI/AssemblyAILanguageDetectionOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L196)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L197)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Multichannel_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Multichannel"></a>
@@ -385,7 +385,7 @@ Whether to process audio as multichannel. Maps to `multichannel`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L199)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L200)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Prompt_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Prompt"></a>
@@ -402,7 +402,7 @@ Natural-language context (up to 1,500 words) to steer the model. Maps to `prompt
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L202)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L203)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Punctuate_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Punctuate"></a>
@@ -419,7 +419,7 @@ Whether to add punctuation. Maps to `punctuate`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L205)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L206)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPii_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPii"></a>
@@ -436,7 +436,7 @@ Whether to redact personally identifiable information (PII). Maps to `redactPii`
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L208)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L209)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPiiAudio_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPiiAudio"></a>
@@ -453,7 +453,7 @@ Whether to redact PII in the audio file. Maps to `redactPiiAudio`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L211)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L212)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPiiAudioOptions_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPiiAudioOptions"></a>
@@ -470,7 +470,7 @@ Options for PII-redacted audio files. Requires [RedactPiiAudio](#Vercel_AI_Assem
 
 **Value:** [AssemblyAIRedactPiiAudioOptions](/api/Vercel.AI.AssemblyAI/AssemblyAIRedactPiiAudioOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L214)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L215)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPiiAudioQuality_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPiiAudioQuality"></a>
@@ -487,7 +487,7 @@ Audio format for PII redaction. Maps to `redactPiiAudioQuality`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L217)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L218)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPiiPolicies_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPiiPolicies"></a>
@@ -504,7 +504,7 @@ List of PII types to redact. Maps to `redactPiiPolicies`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L220)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L221)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPiiReturnUnredacted_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPiiReturnUnredacted"></a>
@@ -521,7 +521,7 @@ Return the original unredacted transcript alongside the redacted one. Requires [
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L223)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L224)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPiiSub_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactPiiSub"></a>
@@ -538,7 +538,7 @@ Substitution method for redacted PII. Maps to `redactPiiSub`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L226)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L227)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactStaticEntities_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RedactStaticEntities"></a>
@@ -555,7 +555,7 @@ Map of user-defined labels to exact terms to redact. Requires [RedactPii](#Verce
 
 **Value:** [IReadOnlyDictionary&lt;string, IReadOnlyList&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L229)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L230)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RemoveAudioTags_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_RemoveAudioTags"></a>
@@ -572,7 +572,7 @@ Remove inline annotations from rich transcripts: `all` or `speaker`. Maps to `re
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L232)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L233)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SentimentAnalysis_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SentimentAnalysis"></a>
@@ -589,7 +589,7 @@ Whether to enable sentiment analysis. Maps to `sentimentAnalysis`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L235)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L236)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SpeakerLabels_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SpeakerLabels"></a>
@@ -606,7 +606,7 @@ Whether to identify different speakers. Maps to `speakerLabels`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L238)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L239)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SpeakerOptions_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SpeakerOptions"></a>
@@ -623,7 +623,7 @@ Options for speaker diarization. Maps to `speakerOptions`.
 
 **Value:** [AssemblyAISpeakerOptions](/api/Vercel.AI.AssemblyAI/AssemblyAISpeakerOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L241)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L242)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SpeakersExpected_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SpeakersExpected"></a>
@@ -640,7 +640,7 @@ Number of speakers expected in the audio. Maps to `speakersExpected`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L244)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L245)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SpeechThreshold_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SpeechThreshold"></a>
@@ -657,7 +657,7 @@ Threshold for speech detection (0-1). Maps to `speechThreshold`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L247)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L248)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Streaming_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Streaming"></a>
@@ -675,7 +675,7 @@ options apply to pre-recorded transcription only. Maps to `streaming`.
 
 **Value:** [AssemblyAIStreamingOptions](/api/Vercel.AI.AssemblyAI/AssemblyAIStreamingOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L253)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L254)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Summarization_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Summarization"></a>
@@ -692,7 +692,7 @@ Whether to generate a summary. Maps to `summarization`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L256)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L257)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SummaryModel_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SummaryModel"></a>
@@ -709,7 +709,7 @@ Model to use for summarization. Maps to `summaryModel`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L259)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L260)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SummaryType_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_SummaryType"></a>
@@ -726,7 +726,7 @@ Type of summary to generate. Maps to `summaryType`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L262)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L263)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Temperature_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_Temperature"></a>
@@ -743,7 +743,7 @@ Sampling temperature (0-1). Maps to `temperature`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L265)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L266)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_WebhookAuthHeaderName_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_WebhookAuthHeaderName"></a>
@@ -760,7 +760,7 @@ Name of the authentication header for webhook requests. Maps to `webhookAuthHead
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L268)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L269)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_WebhookAuthHeaderValue_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_WebhookAuthHeaderValue"></a>
@@ -777,7 +777,7 @@ Value of the authentication header for webhook requests. Maps to `webhookAuthHea
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L271)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L272)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_WebhookUrl_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_WebhookUrl"></a>
@@ -794,7 +794,7 @@ URL to send webhook notifications to. Maps to `webhookUrl`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L274)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L275)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_WordBoost_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_WordBoost"></a>
@@ -811,7 +811,7 @@ List of words to boost recognition for. Deprecated, use [KeytermsPrompt](#Vercel
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L277)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L278)
 
 ## Methods
 
@@ -842,7 +842,7 @@ Reads `providerOptions.assemblyai`. Maps to `parseProviderOptions` with `assembl
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has the wrong shape or is out of range. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L412)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L413)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_ToProviderOptions_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAITranscriptionModelOptions_ToProviderOptions"></a>
@@ -865,4 +865,4 @@ Validates the options and returns them under `assemblyai`. Options that are not 
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value AssemblyAI does not accept. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L281)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L282)

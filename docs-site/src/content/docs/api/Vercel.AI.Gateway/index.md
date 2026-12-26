@@ -31,7 +31,7 @@ Vercel AI Gateway provider.
 | [GatewayBrowserbaseSearch](/api/Vercel.AI.Gateway/GatewayBrowserbaseSearch/) | Declares the Gateway Browserbase Search tool: a web search through Browserbase. The AI Gateway executes it for any model. Maps to gatewayTools.browserbaseSearch. |
 | [GatewayBrowserbaseSearchConfig](/api/Vercel.AI.Gateway/GatewayBrowserbaseSearchConfig/) | Configuration of the Gateway Browserbase Search tool. Maps to BrowserbaseSearchConfig. |
 | [GatewayCatalogProviderOptions](/api/Vercel.AI.Gateway/GatewayCatalogProviderOptions/) | Options accepted under providerOptions.gateway, grouped by model type. Maps to gatewayProviderOptions. |
-| [GatewayConditions](/api/Vercel.AI.Gateway/GatewayConditions/) | Shared Gateway condition constants. Maps to GATEWAYCONDITIONS. |
+| [GatewayConditions](/api/Vercel.AI.Gateway/GatewayConditions/) | Shared Gateway condition constants. Maps to GATEWAY_CONDITIONS. |
 | [GatewayConfig](/api/Vercel.AI.Gateway/GatewayConfig/) | Configuration shared by Gateway fetchers (GatewayConfig). |
 | [GatewayCreditsResponse](/api/Vercel.AI.Gateway/GatewayCreditsResponse/) | The Gateway credit balance. Maps to GatewayCreditsResponse. |
 | [GatewayDecisionModel](/api/Vercel.AI.Gateway/GatewayDecisionModel/) | Answers questions through the Gateway /decision-model route. |
@@ -58,7 +58,7 @@ Vercel AI Gateway provider.
 | [GatewayForbiddenError](/api/Vercel.AI.Gateway/GatewayForbiddenError/) | The request was rejected by policy. |
 | [GatewayGenerationInfo](/api/Vercel.AI.Gateway/GatewayGenerationInfo/) | Information about a Gateway generation. |
 | [GatewayGenerationInfoFetcher](/api/Vercel.AI.Gateway/GatewayGenerationInfoFetcher/) | Fetches generation info (GET /v1/generation?id=) from the Gateway. |
-| [GatewayGenerationInfoParams](/api/Vercel.AI.Gateway/GatewayGenerationInfoParams/) | Parameters for CancellationToken). |
+| [GatewayGenerationInfoParams](/api/Vercel.AI.Gateway/GatewayGenerationInfoParams/) | Parameters for GetGenerationInfoAsync(GatewayGenerationInfoParams, CancellationToken). |
 | [GatewayImageModel](/api/Vercel.AI.Gateway/GatewayImageModel/) | Gateway image model. |
 | [GatewayImageModelId](/api/Vercel.AI.Gateway/GatewayImageModelId/) | Known AI Gateway model ids. Maps to GatewayImageModelId; any other string is accepted too. |
 | [GatewayInternalServerError](/api/Vercel.AI.Gateway/GatewayInternalServerError/) | The Gateway failed internally. |
@@ -111,11 +111,11 @@ Vercel AI Gateway provider.
 | [GatewaySpeechModel](/api/Vercel.AI.Gateway/GatewaySpeechModel/) | Gateway speech model, routed through /speech-model. Maps to GatewaySpeechModel in gateway-speech-model.ts. Streaming speech runs over the /speech-model WebSocket. |
 | [GatewaySpeechModelId](/api/Vercel.AI.Gateway/GatewaySpeechModelId/) | Known AI Gateway model ids. Maps to GatewaySpeechModelId; any other string is accepted too. |
 | [GatewaySpendReport](/api/Vercel.AI.Gateway/GatewaySpendReport/) | Fetches a spend report (GET /v1/report) from the Gateway. |
-| [GatewaySpendReportParams](/api/Vercel.AI.Gateway/GatewaySpendReportParams/) | Parameters of CancellationToken). Maps to GatewaySpendReportParams. |
+| [GatewaySpendReportParams](/api/Vercel.AI.Gateway/GatewaySpendReportParams/) | Parameters of GetSpendReportAsync(GatewaySpendReportParams, CancellationToken). Maps to GatewaySpendReportParams. |
 | [GatewaySpendReportResponse](/api/Vercel.AI.Gateway/GatewaySpendReportResponse/) | A spend report. Maps to GatewaySpendReportResponse. |
 | [GatewaySpendReportRow](/api/Vercel.AI.Gateway/GatewaySpendReportRow/) | A row of a spend report. Maps to GatewaySpendReportRow. |
 | [GatewayTakoContents](/api/Vercel.AI.Gateway/GatewayTakoContents/) | The Gateway Tako Contents tool. It fetches the data behind one Tako result: a card's rows, or a web page's extracted text. It pairs with GatewayTakoSearch. Maps to takoContents. |
-| [GatewayTakoContentsConfig](/api/Vercel.AI.Gateway/GatewayTakoContentsConfig/) | Developer configuration for Tako Contents. Each value overrides the value the model sends in a tool call. Premium, MaxCostUsd and ExtraBody are developer-only: they are not in the input schema, so the model can't see or set them. The SDK sets no defaults; the Gateway applies them. A card export is billed at the card's content.exportpricing: a baseline plus a rate per 1,000 rows. Premium cells, and cards whose exportpricing.variablecostmaxusd is set, can cost more. Use quoteonly to get an export's price first. Maps to TakoContentsConfig. |
+| [GatewayTakoContentsConfig](/api/Vercel.AI.Gateway/GatewayTakoContentsConfig/) | Developer configuration for Tako Contents. Each value overrides the value the model sends in a tool call. Premium, MaxCostUsd and ExtraBody are developer-only: they are not in the input schema, so the model can't see or set them. The SDK sets no defaults; the Gateway applies them. A card export is billed at the card's content.export_pricing: a baseline plus a rate per 1,000 rows. Premium cells, and cards whose export_pricing.variable_cost_max_usd is set, can cost more. Use quote_only to get an export's price first. Maps to TakoContentsConfig. |
 | [GatewayTakoSearch](/api/Vercel.AI.Gateway/GatewayTakoSearch/) | JSON schemas for the Gateway Tako search tool. |
 | [GatewayTakoSearchConfig](/api/Vercel.AI.Gateway/GatewayTakoSearchConfig/) | Developer-only configuration of the Gateway Tako search tool. These options are not part of the tool input, so the model cannot see or set them. The Gateway applies the defaults and validates them. Maps to TakoSearchConfig. |
 | [GatewayTimeoutError](/api/Vercel.AI.Gateway/GatewayTimeoutError/) | The client timed out before the Gateway responded. |
@@ -123,7 +123,7 @@ Vercel AI Gateway provider.
 | [GatewayTranscriptionFactoryGetTokenResult](/api/Vercel.AI.Gateway/GatewayTranscriptionFactoryGetTokenResult/) | The result of minting a streaming transcription client secret. Maps to GatewayTranscriptionFactoryGetTokenResult. |
 | [GatewayTranscriptionModel](/api/Vercel.AI.Gateway/GatewayTranscriptionModel/) | Gateway transcription model, routed through /transcription-model. Maps to GatewayTranscriptionModel. Streaming transcription runs over the /transcription-model WebSocket. |
 | [GatewayTranscriptionModelId](/api/Vercel.AI.Gateway/GatewayTranscriptionModelId/) | Known AI Gateway model ids. Maps to GatewayTranscriptionModelId; any other string is accepted too. |
-| [GatewayVideoModel](/api/Vercel.AI.Gateway/GatewayVideoModel/) | Gateway video model. CancellationToken) reads the first data event of an SSE response from /video-model. CancellationToken) and CancellationToken) use /video-model/start and /video-model/status. Maps to GatewayVideoModel in gateway-video-model.ts. |
+| [GatewayVideoModel](/api/Vercel.AI.Gateway/GatewayVideoModel/) | Gateway video model. DoGenerateAsync(VideoModelCall, CancellationToken) reads the first data event of an SSE response from /video-model. DoStartAsync(VideoModelCall, CancellationToken) and DoStatusAsync(VideoModelCall, CancellationToken) use /video-model/start and /video-model/status. Maps to GatewayVideoModel in gateway-video-model.ts. |
 | [GatewayVideoModelId](/api/Vercel.AI.Gateway/GatewayVideoModelId/) | Known AI Gateway model ids. Maps to GatewayVideoModelId; any other string is accepted too. |
 | [GatewayVideoWebhookEvent](/api/Vercel.AI.Gateway/GatewayVideoWebhookEvent/) | Terminal webhook event of an asynchronous video job. Maps to GatewayVideoWebhookEvent. |
 | [GatewayWebhook](/api/Vercel.AI.Gateway/GatewayWebhook/) | Verifies AI Gateway webhook deliveries. Maps to gateway-webhook.ts. |
@@ -139,14 +139,14 @@ Vercel AI Gateway provider.
 | [TakoContentsManifestColumn](/api/Vercel.AI.Gateway/TakoContentsManifestColumn/) | A column of the manifest of a Tako Contents item. Maps to TakoContentItem['manifest']. |
 | [TakoContentsOutput](/api/Vercel.AI.Gateway/TakoContentsOutput/) | Output of the Tako Contents tool: a TakoContentsResponse or a GatewayToolError. Maps to TakoContentsOutput (TakoContentsError \| TakoContentsResponse, where TakoContentsError is GatewayToolError). |
 | [TakoContentsResponse](/api/Vercel.AI.Gateway/TakoContentsResponse/) | Output of the Tako Contents tool. Deserialize the tool output into TakoContentsOutput. Maps to TakoContentsResponse. |
-| [TakoCostUsage](/api/Vercel.AI.Gateway/TakoCostUsage/) | Cost of one part of a Tako search. Maps to TakoSearchResponse['usage']['compute'] and ['variablecost']. |
+| [TakoCostUsage](/api/Vercel.AI.Gateway/TakoCostUsage/) | Cost of one part of a Tako search. Maps to TakoSearchResponse['usage']['compute'] and ['variable_cost']. |
 | [TakoDataFreshness](/api/Vercel.AI.Gateway/TakoDataFreshness/) | Freshness of the data of a TakoCard. |
 | [TakoDataset](/api/Vercel.AI.Gateway/TakoDataset/) | Inline dataset of a result content. Maps to TakoResultContent['dataset']. |
 | [TakoDatasetColumn](/api/Vercel.AI.Gateway/TakoDatasetColumn/) | A column of a TakoDataset. |
 | [TakoDatasetSource](/api/Vercel.AI.Gateway/TakoDatasetSource/) | A source of a TakoDataset. |
 | [TakoDataSourceConfig](/api/Vercel.AI.Gateway/TakoDataSourceConfig/) | Options of the curated data source. Maps to TakoDataSourceConfig. |
 | [TakoDataUsage](/api/Vercel.AI.Gateway/TakoDataUsage/) | Data cost of a Tako search. Maps to TakoSearchResponse['usage']['data']. |
-| [TakoExportPricing](/api/Vercel.AI.Gateway/TakoExportPricing/) | Pricing of exporting a card's rows. Maps to TakoResultContent['exportpricing']. |
+| [TakoExportPricing](/api/Vercel.AI.Gateway/TakoExportPricing/) | Pricing of exporting a card's rows. Maps to TakoResultContent['export_pricing']. |
 | [TakoLocation](/api/Vercel.AI.Gateway/TakoLocation/) | End-user coordinates for localized results. Maps to TakoSearchConfig['location']. |
 | [TakoManifestColumn](/api/Vercel.AI.Gateway/TakoManifestColumn/) | A column of the manifest of a result content. |
 | [TakoMethodology](/api/Vercel.AI.Gateway/TakoMethodology/) | A methodology of a TakoCard. |
@@ -162,7 +162,7 @@ Vercel AI Gateway provider.
 | [TakoWebResult](/api/Vercel.AI.Gateway/TakoWebResult/) | A web result of a Tako search response. Maps to TakoWebResult. |
 | [TakoWebSourceConfig](/api/Vercel.AI.Gateway/TakoWebSourceConfig/) | Options of the web source. Maps to TakoWebSourceConfig. |
 | [V4Json](/api/Vercel.AI.Gateway/V4Json/) | Serializes call options and parses results in the Language Model V4 JSON shape the Gateway expects. |
-| [VercelRequestContext](/api/Vercel.AI.Gateway/VercelRequestContext/) | The ambient Vercel request context. Maps to the @vercel/request-context object that Vercel stores on globalThis[Symbol.for('@vercel/request-context')] and that getContext in @vercel/oidc reads. A .NET host supplies it with String%7d), for example from ASP.NET Core middleware. |
+| [VercelRequestContext](/api/Vercel.AI.Gateway/VercelRequestContext/) | The ambient Vercel request context. Maps to the @vercel/request-context object that Vercel stores on globalThis[Symbol.for('@vercel/request-context')] and that getContext in @vercel/oidc reads. A .NET host supplies it with Use(IReadOnlyDictionary&lt;string, string&gt;), for example from ASP.NET Core middleware. |
 | [VerifyGatewayWebhookOptions](/api/Vercel.AI.Gateway/VerifyGatewayWebhookOptions/) | Options of GatewayWebhook.VerifyGatewayWebhookAsync. Maps to VerifyGatewayWebhookOptions. |
 
 ## Structs

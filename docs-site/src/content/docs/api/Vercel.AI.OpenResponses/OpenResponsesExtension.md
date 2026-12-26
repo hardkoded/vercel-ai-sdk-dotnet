@@ -23,7 +23,7 @@ One Open Responses extension. Tool, item, and event capabilities are registered 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L121)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Explicitly enables non-portable bare discriminator registration for this extensi
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L133)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_BareEventTypes_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_BareEventTypes"></a>
@@ -60,7 +60,7 @@ Exact non-namespaced streaming event types decoded by this extension. Must be pr
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L145)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_BareItemTypes_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_BareItemTypes"></a>
@@ -77,7 +77,7 @@ Exact non-namespaced item types decoded by a documented implementation extension
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L142)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_BareToolType_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_BareToolType"></a>
@@ -95,7 +95,7 @@ Exact non-namespaced tool type used by a documented implementation extension. Mu
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L139)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_DecodeEvent_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_DecodeEvent"></a>
@@ -112,7 +112,7 @@ Decodes a streaming event into stream parts. Present or absent together with [Ev
 
 **Value:** [Func&lt;OpenResponsesDecodeEventContext, IReadOnlyList&lt;LanguageModelStreamPart&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L172)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_DecodeItem_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_DecodeItem"></a>
@@ -129,7 +129,7 @@ Decodes a completed item into content parts. The model adds a `open-responses.ex
 
 **Value:** [Func&lt;OpenResponsesDecodeItemContext, IReadOnlyList&lt;GeneratedContent&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L160)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_EncodeInputItem_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_EncodeInputItem"></a>
@@ -146,7 +146,7 @@ Encodes a history part when no original wire item is available. Every returned i
 
 **Value:** [Func&lt;OpenResponsesEncodeInputItemContext, IReadOnlyList&lt;JsonObject&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L166)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_EncodeTool_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_EncodeTool"></a>
@@ -163,7 +163,7 @@ Encodes a provider tool. Return null when its arguments cannot be encoded. The m
 
 **Value:** [Func&lt;OpenResponsesToolContext, JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L154)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_EncodeToolChoice_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_EncodeToolChoice"></a>
@@ -180,7 +180,7 @@ Encodes a specific tool choice. The model adds [ToolType](#Vercel_AI_OpenRespons
 
 **Value:** [Func&lt;OpenResponsesToolContext, JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L157)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_EventTypes_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_EventTypes"></a>
@@ -197,7 +197,7 @@ Namespaced event types. Required together with [DecodeEvent](#Vercel_AI_OpenResp
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L151)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_Id_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_Id"></a>
@@ -214,7 +214,7 @@ Extension id in `implementor.extension` form.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L124)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_ItemTypes_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_ItemTypes"></a>
@@ -231,7 +231,7 @@ Namespaced item types. Required together with [DecodeItem](#Vercel_AI_OpenRespon
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L148)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_ToolType_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesExtension_ToolType"></a>
@@ -248,4 +248,4 @@ Namespaced tool type. Required together with [EncodeTool](#Vercel_AI_OpenRespons
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesExtension.cs#L127)

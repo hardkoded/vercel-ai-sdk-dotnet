@@ -285,7 +285,7 @@ Returns &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L63)
 
 <a id="Vercel_AI_AspNetCore_UIMessageStreamConverter_ToUIMessageStream_"></a>
 <a id="Vercel_AI_AspNetCore_UIMessageStreamConverter_ToUIMessageStream_System_Collections_Generic_IAsyncEnumerable_Vercel_AI_TextStreamPart__Vercel_AI_AspNetCore_UIMessageStreamOptions_System_Threading_CancellationToken_"></a>
@@ -324,7 +324,7 @@ public static IAsyncEnumerable<JsonObject> ToUIMessageStream(ReadableStream<Text
 ```
 
 
-Converts a `ReadableStream%601` of [TextStreamPart](/api/Vercel.AI/TextStreamPart/) parts into a stream of UI message chunks, as
+Converts a [ReadableStream&lt;T&gt;](/api/Vercel.AI.Util/ReadableStream-1/) of [TextStreamPart](/api/Vercel.AI/TextStreamPart/) parts into a stream of UI message chunks, as
 `toUIMessageStream` does with its `stream`. The source reader lock is released when the conversion completes,
 fails, or the consumer cancels it.
 

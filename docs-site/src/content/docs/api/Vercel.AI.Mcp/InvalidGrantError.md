@@ -1,6 +1,6 @@
 ---
 title: "InvalidGrantError"
-description: "OAuth invalidgrant."
+description: "OAuth invalid_grant."
 editUrl: false
 prev: false
 next: false

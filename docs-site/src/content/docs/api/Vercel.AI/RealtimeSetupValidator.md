@@ -23,7 +23,7 @@ Validates the realtime setup response. Maps to `validate-realtime-setup.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/ValidateRealtimeSetup.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/ValidateRealtimeSetup.cs#L12)
 
 ## Methods
 
@@ -48,4 +48,4 @@ Validates and converts a setup payload. Maps to `validateRealtimeSetup`.
 
 **Returns:** [RealtimeSetupResponse](/api/Vercel.AI/RealtimeSetupResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/ValidateRealtimeSetup.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/ValidateRealtimeSetup.cs#L18)

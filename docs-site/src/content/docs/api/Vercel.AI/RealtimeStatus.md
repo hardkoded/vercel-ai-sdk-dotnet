@@ -21,7 +21,7 @@ public enum RealtimeStatus
 
 The status of a realtime connection. Maps to `RealtimeStatus`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Maps to `'closing'`.
 
 **Value:** [RealtimeStatus](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L26)
 
 <a id="Vercel_AI_RealtimeStatus_Connected"></a>
 
@@ -55,7 +55,7 @@ Maps to `'connected'`.
 
 **Value:** [RealtimeStatus](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L23)
 
 <a id="Vercel_AI_RealtimeStatus_Connecting"></a>
 
@@ -71,7 +71,7 @@ Maps to `'connecting'`.
 
 **Value:** [RealtimeStatus](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L20)
 
 <a id="Vercel_AI_RealtimeStatus_Disconnected"></a>
 
@@ -87,7 +87,7 @@ Maps to `'disconnected'`.
 
 **Value:** [RealtimeStatus](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L17)
 
 <a id="Vercel_AI_RealtimeStatus_Error"></a>
 
@@ -103,4 +103,4 @@ Maps to `'error'`.
 
 **Value:** [RealtimeStatus](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L29)

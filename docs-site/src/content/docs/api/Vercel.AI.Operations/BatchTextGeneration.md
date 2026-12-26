@@ -23,7 +23,7 @@ A provider text generation inside a batch item.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L457)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L458)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Content parts.
 
 **Value:** [IReadOnlyList&lt;BatchContentPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L460)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L461)
 
 <a id="Vercel_AI_Operations_BatchTextGeneration_FinishReason_"></a>
 <a id="Vercel_AI_Operations_BatchTextGeneration_FinishReason"></a>
@@ -59,7 +59,7 @@ Unified finish reason.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L463)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L464)
 
 <a id="Vercel_AI_Operations_BatchTextGeneration_ModelId_"></a>
 <a id="Vercel_AI_Operations_BatchTextGeneration_ModelId"></a>
@@ -76,7 +76,7 @@ Response model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L478)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L479)
 
 <a id="Vercel_AI_Operations_BatchTextGeneration_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_BatchTextGeneration_ProviderMetadata"></a>
@@ -93,7 +93,7 @@ Provider metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L481)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L482)
 
 <a id="Vercel_AI_Operations_BatchTextGeneration_RawFinishReason_"></a>
 <a id="Vercel_AI_Operations_BatchTextGeneration_RawFinishReason"></a>
@@ -110,7 +110,7 @@ Raw finish reason.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L466)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L467)
 
 <a id="Vercel_AI_Operations_BatchTextGeneration_ResponseId_"></a>
 <a id="Vercel_AI_Operations_BatchTextGeneration_ResponseId"></a>
@@ -127,7 +127,7 @@ Response id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L472)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L473)
 
 <a id="Vercel_AI_Operations_BatchTextGeneration_StructuredOutputText_"></a>
 <a id="Vercel_AI_Operations_BatchTextGeneration_StructuredOutputText"></a>
@@ -144,7 +144,7 @@ The text a JSON output parses instead of the joined text parts. Maps to `structu
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L484)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L485)
 
 <a id="Vercel_AI_Operations_BatchTextGeneration_Timestamp_"></a>
 <a id="Vercel_AI_Operations_BatchTextGeneration_Timestamp"></a>
@@ -161,7 +161,7 @@ Response timestamp.
 
 **Value:** [DateTime?](https://learn.microsoft.com/dotnet/api/system.datetime)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L475)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L476)
 
 <a id="Vercel_AI_Operations_BatchTextGeneration_Usage_"></a>
 <a id="Vercel_AI_Operations_BatchTextGeneration_Usage"></a>
@@ -178,4 +178,4 @@ Provider usage.
 
 **Value:** [BatchModelUsage](/api/Vercel.AI.Operations/BatchModelUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L469)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L470)

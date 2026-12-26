@@ -107,7 +107,7 @@ public Action<ServerResponse>? Flush { get; set; }
 ```
 
 
-Called after each successful `Byte%5b%5d)` with this response.
+Called after each successful [Write(byte\[\])](#Vercel_AI_Util_ServerResponse_Write_System_Byte___) with this response.
 
 **Value:** [Action&lt;ServerResponse&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
@@ -141,7 +141,7 @@ public int StatusCode { get; }
 ```
 
 
-Status code passed to `String)`.
+Status code passed to [WriteHead(int, string)](#Vercel_AI_Util_ServerResponse_WriteHead_System_Int32_System_String_).
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
@@ -158,7 +158,7 @@ public string StatusMessage { get; }
 ```
 
 
-Status text passed to `String)`.
+Status text passed to [WriteHead(int, string)](#Vercel_AI_Util_ServerResponse_WriteHead_System_Int32_System_String_).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
@@ -175,7 +175,7 @@ public int WriteCallCount { get; }
 ```
 
 
-How many times `Byte%5b%5d)` was called.
+How many times [Write(byte\[\])](#Vercel_AI_Util_ServerResponse_Write_System_Byte___) was called.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
@@ -192,7 +192,7 @@ public List<byte[]> WrittenChunks { get; }
 ```
 
 
-Chunks accepted by `Byte%5b%5d)`.
+Chunks accepted by [Write(byte\[\])](#Vercel_AI_Util_ServerResponse_Write_System_Byte___).
 
 **Value:** [List&lt;byte\[\]&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1)
 

@@ -26,7 +26,7 @@ adds without an SDK release go in [AdditionalProperties](#Vercel_AI_Gateway_Gate
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L59)
 
 ## Properties
 
@@ -46,7 +46,7 @@ can not replace them.
 
 **Value:** [IDictionary&lt;string, JsonNode&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L161)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L162)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_AllowFallbackFromFast_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_AllowFallbackFromFast"></a>
@@ -65,7 +65,7 @@ Defaults to &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-refer
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L69)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Byok_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Byok"></a>
@@ -82,7 +82,7 @@ Request-scoped BYOK credentials to use instead of cached credentials.
 
 **Value:** [IDictionary&lt;string, IList&lt;IDictionary&lt;string, JsonNode&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L72)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Caching_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Caching"></a>
@@ -99,7 +99,7 @@ Enables automatic caching behavior when supported by the Gateway.
 
 **Value:** `GatewayCaching?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L75)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_DisallowPromptTraining_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_DisallowPromptTraining"></a>
@@ -116,7 +116,7 @@ Filter to providers that do not train on prompt data.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L84)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Entries_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Entries"></a>
@@ -133,7 +133,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L62)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_ExperimentalStreamingImageDecoding_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_ExperimentalStreamingImageDecoding"></a>
@@ -151,7 +151,7 @@ Defaults to &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-refer
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L81)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Has_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Has"></a>
@@ -170,7 +170,7 @@ Restrict routing to provider models that satisfy every given entry: capability t
 
 **Value:** [IList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L97)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Headquarters_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Headquarters"></a>
@@ -188,7 +188,7 @@ or prefix every code with `!` to exclude countries instead. A list can't mix the
 
 **Value:** [IList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L90)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_IdempotencyKey_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_IdempotencyKey"></a>
@@ -206,7 +206,7 @@ creating a duplicate.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L103)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Models_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Models"></a>
@@ -224,7 +224,7 @@ decision when [When](/api/Vercel.AI.Gateway/GatewayModelFallback/#Vercel_AI_Gate
 
 **Value:** [IList&lt;GatewayModelFallback&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L109)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Only_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Only"></a>
@@ -241,7 +241,7 @@ Provider slugs that are the only ones allowed to be used.
 
 **Value:** [IList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L112)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Order_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Order"></a>
@@ -258,7 +258,7 @@ Provider slugs specifying the provider attempt order.
 
 **Value:** [IList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L115)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_ProviderTimeoutsByok_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_ProviderTimeoutsByok"></a>
@@ -275,7 +275,7 @@ Per-provider timeouts for BYOK credentials in milliseconds.
 
 **Value:** [IDictionary&lt;string, double&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L118)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_QuotaEntityId_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_QuotaEntityId"></a>
@@ -292,7 +292,7 @@ Entity identifier against which quota is tracked.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L121)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_ServiceTier_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_ServiceTier"></a>
@@ -311,7 +311,7 @@ translates it into the tier option of the provider that serves the request.
 
 **Value:** `GatewayServiceTier?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L128)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_SessionAffinity_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_SessionAffinity"></a>
@@ -329,7 +329,7 @@ affinity is on by default for language models.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L133)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L134)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_SessionId_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_SessionId"></a>
@@ -348,7 +348,7 @@ so that provider's prompt cache stays warm.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L141)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Sort_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Sort"></a>
@@ -365,7 +365,7 @@ Sort providers by a performance or cost metric before routing.
 
 **Value:** `GatewaySort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L144)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Speed_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Speed"></a>
@@ -382,7 +382,7 @@ Request the faster serving path for models that offer one.
 
 **Value:** `GatewaySpeed?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L146)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L147)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Tags_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_Tags"></a>
@@ -399,7 +399,7 @@ User-specified tags for reporting and filtering usage.
 
 **Value:** [IList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L149)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L150)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_User_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_User"></a>
@@ -416,7 +416,7 @@ End-user identifier for spend tracking and attribution.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L152)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L153)
 
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_ZeroDataRetention_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderOptions_ZeroDataRetention"></a>
@@ -433,7 +433,7 @@ Filter to providers with zero data retention agreements.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L155)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L156)
 
 ## Methods
 
@@ -459,4 +459,4 @@ Validates the options and returns them as call provider options under `gateway`,
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | An option has the wrong value. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L169)

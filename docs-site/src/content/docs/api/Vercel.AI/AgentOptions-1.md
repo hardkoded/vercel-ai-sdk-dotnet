@@ -1,6 +1,6 @@
 ---
 title: "AgentOptions<TCallOptions>"
-description: "Agent settings with call options. Maps to ToolLoopAgentSettings with a CALLOPTIONS type."
+description: "Agent settings with call options. Maps to ToolLoopAgentSettings with a CALL_OPTIONS type."
 editUrl: false
 prev: false
 next: false
@@ -44,7 +44,7 @@ public JsonNode? CallOptionsSchema { get; set; }
 ```
 
 
-The JSON schema of the call options. Each call validates its options against it before `PrepareCall` runs
+The JSON schema of the call options. Each call validates its options against it before [PrepareCall](#Vercel_AI_AgentOptions_1_PrepareCall) runs
 and throws a [TypeValidationException](/api/Vercel.AI.ProviderUtils/TypeValidationException/) (context field `options`) on a mismatch. Maps to `callOptionsSchema`.
 
 **Value:** [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode)
@@ -63,7 +63,7 @@ public Func<GenerateTextOptions, TCallOptions, GenerateTextOptions?>? PrepareCal
 
 
 Called before each call with the options the agent would use and the validated call options. Return replacement options, or null to keep them.
-It replaces [PrepareCall](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_PrepareCall), which `Agent%601` ignores. Maps to `prepareCall`.
+It replaces [PrepareCall](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_PrepareCall), which [Agent&lt;TCallOptions&gt;](/api/Vercel.AI/Agent-1/) ignores. Maps to `prepareCall`.
 
 **Value:** [Func&lt;GenerateTextOptions, TCallOptions, GenerateTextOptions&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 

@@ -23,7 +23,7 @@ Builds a Converse `toolConfig` from V4 function tools.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockTools.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockTools.cs#L25)
 
 ## Methods
 
@@ -53,7 +53,7 @@ Anthropic models, which keep every function tool.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockTools.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockTools.cs#L32)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockTools_Prepare_System_String_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_LanguageModelTool__Vercel_AI_Provider_ToolChoice_System_Nullable_System_Int32__System_Nullable_System_Boolean__System_Collections_Generic_List_Vercel_AI_Provider_CallWarning___System_Text_Json_Nodes_JsonObject__"></a>
 
@@ -85,7 +85,7 @@ disabled by default to keep the response to the named tool.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockTools.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockTools.cs#L46)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockTools_Prepare_System_String_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_LanguageModelTool__Vercel_AI_Provider_ToolChoice_System_Nullable_Vercel_AI_AmazonBedrock_AmazonBedrockChatModelFamily__System_Nullable_System_Int32__System_Nullable_System_Boolean__System_Boolean_System_Collections_Generic_List_Vercel_AI_Provider_CallWarning___System_Text_Json_Nodes_JsonObject__System_Collections_Generic_HashSet_System_String___"></a>
 
@@ -119,4 +119,4 @@ Prepares function tools and Anthropic provider tools.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockTools.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockTools.cs#L74)

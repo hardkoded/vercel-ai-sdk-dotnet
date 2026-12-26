@@ -1,6 +1,6 @@
 ---
 title: "AudioChunkStream"
-description: "Audio the model may take ownership of. Chunks are written with Byte%5b%5d) or Write(string) (base64) and read through GetReader()."
+description: "Audio the model may take ownership of. Chunks are written with Write(byte[]) or Write(string) (base64) and read through GetReader()."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class AudioChunkStream
 ```
 
 
-Audio the model may take ownership of. Chunks are written with `Byte%5b%5d)` or
+Audio the model may take ownership of. Chunks are written with [Write(byte\[\])](#Vercel_AI_Operations_AudioChunkStream_Write_System_Byte___) or
 [Write(string)](#Vercel_AI_Operations_AudioChunkStream_Write_System_String_) (base64) and read through [GetReader()](#Vercel_AI_Operations_AudioChunkStream_GetReader).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)

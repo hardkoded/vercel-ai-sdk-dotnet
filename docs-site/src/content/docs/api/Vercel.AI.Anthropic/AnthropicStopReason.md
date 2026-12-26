@@ -1,6 +1,6 @@
 ---
 title: "AnthropicStopReason"
-description: "Maps an Anthropic stopreason onto the SDK finish reason."
+description: "Maps an Anthropic stop_reason onto the SDK finish reason."
 editUrl: false
 prev: false
 next: false

@@ -23,7 +23,7 @@ A request that a tool call be approved.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ApprovalHistoryPart](/api/Vercel.AI.GenerateText/ApprovalHistoryPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L50)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates an approval request part.
 | `approvalId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `toolCallId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L53)
 
 ## Properties
 
@@ -66,7 +66,7 @@ Approval id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L61)
 
 <a id="Vercel_AI_GenerateText_ApprovalRequestPart_InputSchemaInput_"></a>
 <a id="Vercel_AI_GenerateText_ApprovalRequestPart_InputSchemaInput"></a>
@@ -83,7 +83,7 @@ The input of the call before the input schema transformed it, when it differs fr
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L73)
 
 <a id="Vercel_AI_GenerateText_ApprovalRequestPart_Reason_"></a>
 <a id="Vercel_AI_GenerateText_ApprovalRequestPart_Reason"></a>
@@ -100,7 +100,7 @@ Why the call needed approval, when a reason was given.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L70)
 
 <a id="Vercel_AI_GenerateText_ApprovalRequestPart_Signature_"></a>
 <a id="Vercel_AI_GenerateText_ApprovalRequestPart_Signature"></a>
@@ -117,7 +117,7 @@ HMAC-SHA256 signature that binds this request to its tool call, when the request
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L67)
 
 <a id="Vercel_AI_GenerateText_ApprovalRequestPart_ToolCallId_"></a>
 <a id="Vercel_AI_GenerateText_ApprovalRequestPart_ToolCallId"></a>
@@ -134,4 +134,4 @@ Tool call id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L64)

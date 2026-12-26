@@ -1,6 +1,6 @@
 ---
 title: "GenerateTextOptions"
-description: "Options for CancellationToken). Property names follow generateText."
+description: "Options for GenerateTextAsync(GenerateTextOptions, CancellationToken). Property names follow generateText."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public class GenerateTextOptions
 ```
 
 
-Options for `CancellationToken)`. Property names follow `generateText`.
+Options for [GenerateTextAsync(GenerateTextOptions, CancellationToken)](/api/Vercel.AI/IAiClient/#Vercel_AI_IAiClient_GenerateTextAsync_Vercel_AI_GenerateTextOptions_System_Threading_CancellationToken_). Property names follow `generateText`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
@@ -75,7 +75,7 @@ public Func<IReadOnlyList<DownloadRequestItem>, Task<IReadOnlyList<DownloadResul
 ```
 
 
-Custom download function for URLs in the prompt and for generated file URLs returned by the model. Pass `DownloadFetch)`
+Custom download function for URLs in the prompt and for generated file URLs returned by the model. Pass [CreateDownload(long?, DownloadFetch)](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_CreateDownload_System_Nullable_System_Int64__Vercel_AI_Util_DownloadFetch_)
 to route them through a custom [DownloadFetch](/api/Vercel.AI.Util/DownloadFetch/). By default, prompt files are downloaded when the model does not support
 their URL (see [SupportedUrls](/api/Vercel.AI.Provider/ILanguageModel/#Vercel_AI_Provider_ILanguageModel_SupportedUrls)), and generated file URLs are downloaded with [Download](/api/Vercel.AI.Util/Download/).
 The function receives one [DownloadRequestItem](/api/Vercel.AI.Util/DownloadRequestItem/) per prompt URL, with [IsUrlSupportedByModel](/api/Vercel.AI.Util/DownloadRequestItem/#Vercel_AI_Util_DownloadRequestItem_IsUrlSupportedByModel) set,

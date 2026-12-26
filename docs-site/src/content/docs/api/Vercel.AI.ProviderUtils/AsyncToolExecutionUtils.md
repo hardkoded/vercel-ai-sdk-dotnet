@@ -1,6 +1,6 @@
 ---
 title: "AsyncToolExecutionUtils"
-description: "Experimental. Opt-in capability for wait tools, kept off the public members of Tool. Maps to EXPERIMENTALASYNCTOOLEXECUTION, the symbol property of a wait tool."
+description: "Experimental. Opt-in capability for wait tools, kept off the public members of Tool. Maps to EXPERIMENTAL_ASYNC_TOOL_EXECUTION, the symbol property of a wait..."
 editUrl: false
 prev: false
 next: false

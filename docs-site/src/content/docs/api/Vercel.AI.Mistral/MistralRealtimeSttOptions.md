@@ -23,7 +23,7 @@ Speech recognition settings of the managed voice agent. Maps to `stt`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L33)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Upstream `contextBias`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L42)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeSttOptions_Language_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeSttOptions_Language"></a>
@@ -59,7 +59,7 @@ Upstream `language`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L39)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeSttOptions_Model_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeSttOptions_Model"></a>
@@ -76,7 +76,7 @@ Upstream `model`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L36)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeSttOptions_TargetStreamingDelayMs_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeSttOptions_TargetStreamingDelayMs"></a>
@@ -93,7 +93,7 @@ Upstream `targetStreamingDelayMs`, 80 to 1200.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L45)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeSttOptions_TurnDetection_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeSttOptions_TurnDetection"></a>
@@ -110,4 +110,4 @@ Upstream `turnDetection`.
 
 **Value:** [MistralRealtimeTurnDetection](/api/Vercel.AI.Mistral/MistralRealtimeTurnDetection/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModelOptions.cs#L48)

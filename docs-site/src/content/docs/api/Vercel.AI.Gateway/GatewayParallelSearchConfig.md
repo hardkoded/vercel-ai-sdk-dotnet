@@ -23,7 +23,7 @@ Configuration of the Gateway Parallel Search tool. Maps to `ParallelSearchConfig
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L142)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L143)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Default excerpt configuration for controlling result length. Maps to `excerpts`.
 
 **Value:** [GatewayParallelSearchExcerpts](/api/Vercel.AI.Gateway/GatewayParallelSearchExcerpts/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L158)
 
 <a id="Vercel_AI_Gateway_GatewayParallelSearchConfig_FetchPolicy_"></a>
 <a id="Vercel_AI_Gateway_GatewayParallelSearchConfig_FetchPolicy"></a>
@@ -59,7 +59,7 @@ Default fetch policy for controlling content freshness. Maps to `fetchPolicy`.
 
 **Value:** [GatewayParallelSearchFetchPolicy](/api/Vercel.AI.Gateway/GatewayParallelSearchFetchPolicy/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L164)
 
 <a id="Vercel_AI_Gateway_GatewayParallelSearchConfig_Location_"></a>
 <a id="Vercel_AI_Gateway_GatewayParallelSearchConfig_Location"></a>
@@ -76,7 +76,7 @@ ISO 3166-1 alpha-2 country code to localize results, such as `us`. Invalid codes
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L167)
 
 <a id="Vercel_AI_Gateway_GatewayParallelSearchConfig_MaxCharsTotal_"></a>
 <a id="Vercel_AI_Gateway_GatewayParallelSearchConfig_MaxCharsTotal"></a>
@@ -93,7 +93,7 @@ Maximum total characters across all result excerpts. Maps to `maxCharsTotal`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L160)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L161)
 
 <a id="Vercel_AI_Gateway_GatewayParallelSearchConfig_MaxResults_"></a>
 <a id="Vercel_AI_Gateway_GatewayParallelSearchConfig_MaxResults"></a>
@@ -110,7 +110,7 @@ Default maximum number of results to return (1-20, default: 10). Maps to `maxRes
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L151)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L152)
 
 <a id="Vercel_AI_Gateway_GatewayParallelSearchConfig_Mode_"></a>
 <a id="Vercel_AI_Gateway_GatewayParallelSearchConfig_Mode"></a>
@@ -128,7 +128,7 @@ Search mode: `turbo`, `fast`, `basic` (the default), `advanced`, or the deprecat
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L148)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L149)
 
 <a id="Vercel_AI_Gateway_GatewayParallelSearchConfig_SourcePolicy_"></a>
 <a id="Vercel_AI_Gateway_GatewayParallelSearchConfig_SourcePolicy"></a>
@@ -145,4 +145,4 @@ Default source policy for controlling which domains to include or exclude. Maps 
 
 **Value:** [GatewayParallelSearchSourcePolicy](/api/Vercel.AI.Gateway/GatewayParallelSearchSourcePolicy/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L154)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L155)

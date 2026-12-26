@@ -1,6 +1,6 @@
 ---
 title: "OpenAIApplyPatchOutput"
-description: "The output of the applypatch tool, what the application sends back."
+description: "The output of the apply_patch tool, what the application sends back."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ The output of the apply_patch tool, what the application sends back.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L89)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Optional human-readable log text, such as patch results or errors.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L95)
 
 <a id="Vercel_AI_OpenAI_OpenAIApplyPatchOutput_Status_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIApplyPatchOutput_Status"></a>
@@ -59,4 +59,4 @@ public string Status { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L92)

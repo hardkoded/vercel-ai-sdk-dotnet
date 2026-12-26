@@ -1,6 +1,6 @@
 ---
 title: "TogetherAIRerankingModel"
-description: "Together reranking model. Posts /rerank and reads relevancescore."
+description: "Together reranking model. Posts /rerank and reads relevance_score."
 editUrl: false
 prev: false
 next: false
@@ -25,7 +25,7 @@ Together reranking model. Posts `/rerank` and reads `relevance_score`.
 
 **Implements:** [IRerankingModel](/api/Vercel.AI.Provider/IRerankingModel/), [IRerankCaller](/api/Vercel.AI.Operations/IRerankCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIRerankingModel.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIRerankingModel.cs#L13)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a reranking model.
 | `provider` | [TogetherAIProvider](/api/Vercel.AI.TogetherAI/TogetherAIProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIRerankingModel.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIRerankingModel.cs#L18)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIRerankingModel.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIRerankingModel.cs#L28)
 
 <a id="Vercel_AI_TogetherAI_TogetherAIRerankingModel_Provider_"></a>
 <a id="Vercel_AI_TogetherAI_TogetherAIRerankingModel_Provider"></a>
@@ -85,7 +85,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIRerankingModel.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIRerankingModel.cs#L25)
 
 ## Methods
 
@@ -115,7 +115,7 @@ Reranks documents for a query. `headers` are sent with this call and override th
 
 **Returns:** [Task&lt;RerankResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIRerankingModel.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIRerankingModel.cs#L31)
 
 <a id="Vercel_AI_TogetherAI_TogetherAIRerankingModel_DoRerankAsync_Vercel_AI_Operations_RerankModelCall_System_Threading_CancellationToken_"></a>
 
@@ -138,4 +138,4 @@ Reranks text or object documents. `togetherai.rankFields` is sent as `rank_field
 
 **Returns:** [Task&lt;RerankModelResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIRerankingModel.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIRerankingModel.cs#L59)

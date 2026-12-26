@@ -23,7 +23,7 @@ Per-generation tool discovery. Maps to `prepare-tool-search.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/PrepareToolSearch.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/PrepareToolSearch.cs#L22)
 
 ## Methods
 
@@ -50,4 +50,4 @@ An omitted routing entry permits direct calls. An explicit empty list permits no
 
 **Returns:** [PrepareToolSearchStep](/api/Vercel.AI.Operations/PrepareToolSearchStep/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/PrepareToolSearch.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/PrepareToolSearch.cs#L48)

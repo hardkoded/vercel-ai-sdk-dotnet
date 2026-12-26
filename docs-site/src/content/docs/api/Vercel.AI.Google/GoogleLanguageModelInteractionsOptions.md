@@ -26,7 +26,7 @@ Provider options of `google.Interactions(...)` calls. Assign it to `ProviderOpti
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L438)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L439)
 
 ## Properties
 
@@ -45,7 +45,7 @@ The agent to call.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L453)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L454)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_AgentConfig_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_AgentConfig"></a>
@@ -62,7 +62,7 @@ The agent configuration.
 
 **Value:** [GoogleInteractionsAgentConfig](/api/Vercel.AI.Google/GoogleInteractionsAgentConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L456)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L457)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_Background_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_Background"></a>
@@ -79,7 +79,7 @@ Runs the interaction in the background and polls until it completes.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L495)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L496)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_Entries_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_Entries"></a>
@@ -96,7 +96,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L441)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L442)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_Environment_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_Environment"></a>
@@ -113,7 +113,7 @@ The sandbox environment of an agent call.
 
 **Value:** [GoogleInteractionsEnvironment](/api/Vercel.AI.Google/GoogleInteractionsEnvironment/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L498)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L499)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ImageConfig_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ImageConfig"></a>
@@ -130,7 +130,7 @@ Image settings. Prefer [ResponseFormat](#Vercel_AI_Google_GoogleLanguageModelInt
 
 **Value:** [GoogleInteractionsImageConfig](/api/Vercel.AI.Google/GoogleInteractionsImageConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L468)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L469)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ImageTask_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ImageTask"></a>
@@ -147,7 +147,7 @@ The image task, sent as `generation_config.image_config.task`.
 
 **Value:** `GoogleImageTask?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L474)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L475)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_InteractionId_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_InteractionId"></a>
@@ -164,7 +164,7 @@ The interaction id the SDK sets on assistant messages.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L489)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L490)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_Labels_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_Labels"></a>
@@ -181,7 +181,7 @@ User-defined request metadata, including `safety_identifier`.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L444)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L445)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_MediaResolution_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_MediaResolution"></a>
@@ -198,7 +198,7 @@ The media resolution.
 
 **Value:** `GoogleInteractionsMediaResolution?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L471)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L472)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_PollingTimeoutMs_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_PollingTimeoutMs"></a>
@@ -215,7 +215,7 @@ The maximum time in milliseconds to poll a background interaction. The default i
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L492)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L493)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_PreviousInteractionId_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_PreviousInteractionId"></a>
@@ -232,7 +232,7 @@ The interaction this one continues. Earlier turns of that interaction are not se
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L447)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L448)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ResponseFormat_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ResponseFormat"></a>
@@ -249,7 +249,7 @@ Output-format entries for image, audio, video or non-JSON text outputs. They are
 
 **Value:** [IReadOnlyList&lt;GoogleInteractionsResponseFormat&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L465)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L466)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ResponseModalities_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ResponseModalities"></a>
@@ -266,7 +266,7 @@ The output modalities.
 
 **Value:** [IReadOnlyList&lt;GoogleInteractionsResponseModality&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L477)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L478)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ServiceTier_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ServiceTier"></a>
@@ -283,7 +283,7 @@ The service tier.
 
 **Value:** `GoogleServiceTier?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L480)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L481)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_Signature_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_Signature"></a>
@@ -300,7 +300,7 @@ The signature of a `thought` or `function_call` block, round-tripped unchanged.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L486)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L487)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_Store_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_Store"></a>
@@ -317,7 +317,7 @@ Whether the interaction is stored.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L450)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L451)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_SystemInstruction_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_SystemInstruction"></a>
@@ -334,7 +334,7 @@ An alternative to a system message. A system message wins and a warning is emitt
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L483)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L484)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ThinkingLevel_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ThinkingLevel"></a>
@@ -351,7 +351,7 @@ The thinking depth.
 
 **Value:** `GoogleThinkingLevel?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L459)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L460)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ThinkingSummaries_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ThinkingSummaries"></a>
@@ -368,7 +368,7 @@ Whether the model returns thinking summaries.
 
 **Value:** `GoogleInteractionsThinkingSummaries?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L462)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L463)
 
 ## Methods
 
@@ -393,4 +393,4 @@ Validates the options and builds the `google` provider options entry. Options th
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value the Interactions API does not accept. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L502)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L503)

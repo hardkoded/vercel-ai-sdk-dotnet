@@ -21,7 +21,7 @@ public enum DeepSeekThinkingType
 
 The `deepseek` provider options of a chat call. Maps to `DeepSeekLanguageModelChatOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L16)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Adaptive = 0
 
 **Value:** [DeepSeekThinkingType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L19)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekThinkingType_Disabled"></a>
 
@@ -55,7 +55,7 @@ Disabled = 2
 
 **Value:** [DeepSeekThinkingType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L25)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekThinkingType_Enabled"></a>
 
@@ -71,4 +71,4 @@ Enabled = 1
 
 **Value:** [DeepSeekThinkingType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L22)

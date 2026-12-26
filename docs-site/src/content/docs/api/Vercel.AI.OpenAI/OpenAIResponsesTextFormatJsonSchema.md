@@ -1,6 +1,6 @@
 ---
 title: "OpenAIResponsesTextFormatJsonSchema"
-description: "A JSON Schema format (the jsonschema type)."
+description: "A JSON Schema format (the json_schema type)."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ A JSON Schema format (the `json_schema` type).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OpenAIResponsesTextFormat](/api/Vercel.AI.OpenAI/OpenAIResponsesTextFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesTextFormat.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesTextFormat.cs#L95)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The format description.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesTextFormat.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesTextFormat.cs#L104)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesTextFormatJsonSchema_Name_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesTextFormatJsonSchema_Name"></a>
@@ -59,7 +59,7 @@ The format name: 1 to 64 characters of letters, digits, `_` or `-`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesTextFormat.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesTextFormat.cs#L98)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesTextFormatJsonSchema_Schema_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesTextFormatJsonSchema_Schema"></a>
@@ -76,7 +76,7 @@ The JSON Schema, an object.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesTextFormat.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesTextFormat.cs#L101)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesTextFormatJsonSchema_Strict_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesTextFormatJsonSchema_Strict"></a>
@@ -93,4 +93,4 @@ Strict mode.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesTextFormat.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesTextFormat.cs#L107)

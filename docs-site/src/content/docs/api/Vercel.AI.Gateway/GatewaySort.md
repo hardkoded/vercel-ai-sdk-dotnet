@@ -21,7 +21,7 @@ public enum GatewaySort
 
 Metric the Gateway sorts providers by. Maps to the `sort` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L23)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Cost = 0
 
 **Value:** [GatewaySort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L26)
 
 <a id="Vercel_AI_Gateway_GatewaySort_Tps"></a>
 
@@ -55,7 +55,7 @@ Tps = 1
 
 **Value:** [GatewaySort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L29)
 
 <a id="Vercel_AI_Gateway_GatewaySort_Ttft"></a>
 
@@ -71,4 +71,4 @@ Ttft = 2
 
 **Value:** [GatewaySort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L32)

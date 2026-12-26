@@ -23,7 +23,7 @@ Some events are no longer available. Maps to the `gap` control.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [McpEventControl](/api/Vercel.AI.Mcp/McpEventControl/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L156)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L157)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a gap control.
 | --- | --- | --- |
 | `cursor` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L159)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L160)
 
 ## Properties
 
@@ -65,7 +65,7 @@ The fresh cursor.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L169)
 
 <a id="Vercel_AI_Mcp_McpEventGap_Truncated_"></a>
 <a id="Vercel_AI_Mcp_McpEventGap_Truncated"></a>
@@ -82,7 +82,7 @@ Always true: the replay was truncated.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L171)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L172)
 
 <a id="Vercel_AI_Mcp_McpEventGap_Type_"></a>
 <a id="Vercel_AI_Mcp_McpEventGap_Type"></a>
@@ -99,4 +99,4 @@ The control type: `gap` or `terminated`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L165)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L166)

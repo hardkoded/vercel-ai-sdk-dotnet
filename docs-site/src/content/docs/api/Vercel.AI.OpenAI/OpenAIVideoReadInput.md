@@ -1,6 +1,6 @@
 ---
 title: "OpenAIVideoReadInput"
-description: "The input of a videoread call. Maps to OpenAIVideoReadInput: a metadata or a read call."
+description: "The input of a video_read call. Maps to OpenAIVideoReadInput: a metadata or a read call."
 editUrl: false
 prev: false
 next: false

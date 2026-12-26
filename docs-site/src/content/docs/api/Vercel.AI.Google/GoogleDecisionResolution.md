@@ -21,7 +21,7 @@ public enum GoogleDecisionResolution
 
 Visual resolution of decision state. Maps to the `resolutionSchema` enum of `google-decision-model-options.ts`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModelOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModelOptions.cs#L13)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 2
 
 **Value:** [GoogleDecisionResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModelOptions.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModelOptions.cs#L22)
 
 <a id="Vercel_AI_Google_GoogleDecisionResolution_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 0
 
 **Value:** [GoogleDecisionResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModelOptions.cs#L16)
 
 <a id="Vercel_AI_Google_GoogleDecisionResolution_Medium"></a>
 
@@ -71,7 +71,7 @@ Medium = 1
 
 **Value:** [GoogleDecisionResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModelOptions.cs#L19)
 
 <a id="Vercel_AI_Google_GoogleDecisionResolution_UltraHigh"></a>
 
@@ -87,4 +87,4 @@ UltraHigh = 3
 
 **Value:** [GoogleDecisionResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModelOptions.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModelOptions.cs#L25)

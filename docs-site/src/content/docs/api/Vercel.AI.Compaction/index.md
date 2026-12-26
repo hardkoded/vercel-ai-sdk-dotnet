@@ -14,8 +14,8 @@ Helpers that compact long conversations: token usage, summary messages, exchange
 
 | Type | Summary |
 | --- | --- |
-| [ExtractSummaryResult&lt;TMessage&gt;](/api/Vercel.AI.Compaction/ExtractSummaryResult-1/) | Result of IReadOnlyList%7b%60%600%7d). Maps to ExtractSummaryResult. |
-| [MapToolResultContext](/api/Vercel.AI.Compaction/MapToolResultContext/) | Context passed to the ToolModelMessage%7d) transform callback for each tool-result part. Maps to MapToolResultContext. |
+| [ExtractSummaryResult&lt;TMessage&gt;](/api/Vercel.AI.Compaction/ExtractSummaryResult-1/) | Result of ExtractSummary&lt;TMessage&gt;(IReadOnlyList&lt;TMessage&gt;). Maps to ExtractSummaryResult. |
+| [MapToolResultContext](/api/Vercel.AI.Compaction/MapToolResultContext/) | Context passed to the MapToolResults(IReadOnlyList&lt;ModelMessage&gt;, Func&lt;MapToolResultContext, ToolModelMessage&gt;) transform callback for each tool-result part. Maps to MapToolResultContext. |
 | [MessageExchange](/api/Vercel.AI.Compaction/MessageExchange/) | An atomic unit of messages that should not be split apart when slicing or compacting conversation history. Maps to MessageExchange. |
 | [MessageExchanges](/api/Vercel.AI.Compaction/MessageExchanges/) | Groups messages into atomic exchanges and splits them for compaction. Maps to group-message-exchanges.ts. |
 | [MessageValidationIssue](/api/Vercel.AI.Compaction/MessageValidationIssue/) | A single validation issue discovered in a message history. Maps to MessageValidationIssue. |
@@ -37,5 +37,5 @@ Helpers that compact long conversations: token usage, summary messages, exchange
 
 | Type | Summary |
 | --- | --- |
-| [MessageExchangeKind](/api/Vercel.AI.Compaction/MessageExchangeKind/) | Classification of an atomic exchange group returned by ModelMessage%7d). Maps to MessageExchangeKind. |
+| [MessageExchangeKind](/api/Vercel.AI.Compaction/MessageExchangeKind/) | Classification of an atomic exchange group returned by GroupMessageExchanges(IReadOnlyList&lt;ModelMessage&gt;). Maps to MessageExchangeKind. |
 | [MessageValidationIssueCode](/api/Vercel.AI.Compaction/MessageValidationIssueCode/) | Machine-readable codes for issues returned by ValidateModelMessages(ValidateModelMessagesOptions). Maps to MessageValidationIssueCode. |

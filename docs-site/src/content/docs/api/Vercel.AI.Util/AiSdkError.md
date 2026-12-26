@@ -190,7 +190,7 @@ protected void SetMarker(string marker, bool value)
 ```
 
 
-Records a marker used by `String)`.
+Records a marker used by [HasMarker(object, string)](#Vercel_AI_Util_AiSdkError_HasMarker_System_Object_System_String_).
 
 **Parameters**
 

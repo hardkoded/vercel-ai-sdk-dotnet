@@ -25,7 +25,7 @@ An extraction model declined to extract one or more fields.
 
 **Implements:** [ISerializable](https://learn.microsoft.com/dotnet/api/system.runtime.serialization.iserializable), [IErrorMarkers](/api/Vercel.AI.Util/IErrorMarkers/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L12)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates the error for the refused fields.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `message` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L23)
 
 ## Fields
 
@@ -69,7 +69,7 @@ Marker for [IsInstance(object)](#Vercel_AI_Util_ExtractionRefusalError_IsInstanc
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L15)
 
 ## Properties
 
@@ -88,7 +88,7 @@ Refused field ids, in field order.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L51)
 
 <a id="Vercel_AI_Util_ExtractionRefusalError_ModelId_"></a>
 <a id="Vercel_AI_Util_ExtractionRefusalError_ModelId"></a>
@@ -105,7 +105,7 @@ Extraction model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L57)
 
 <a id="Vercel_AI_Util_ExtractionRefusalError_Provider_"></a>
 <a id="Vercel_AI_Util_ExtractionRefusalError_Provider"></a>
@@ -122,7 +122,7 @@ Extraction provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L54)
 
 ## Methods
 
@@ -147,4 +147,4 @@ Returns whether `error` carries this error's marker.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ExtractionRefusalError.cs#L60)

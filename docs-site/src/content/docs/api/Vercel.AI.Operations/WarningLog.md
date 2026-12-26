@@ -1,6 +1,6 @@
 ---
 title: "WarningLog"
-description: "Warning logger. Observer sees every call, including empty warning lists. Logger maps to globalThis.AISDKLOGWARNINGS."
+description: "Warning logger. Observer sees every call, including empty warning lists. Logger maps to globalThis.AI_SDK_LOG_WARNINGS."
 editUrl: false
 prev: false
 next: false

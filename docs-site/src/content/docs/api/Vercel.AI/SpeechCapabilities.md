@@ -24,9 +24,9 @@ fields its catalog declares, and its lookup returns that instance, so a caller r
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [MistralSpeechCapabilities](/api/Vercel.AI.Mistral/MistralSpeechCapabilities/), [XaiSpeechCapabilities](/api/Vercel.AI.Xai/XaiSpeechCapabilities/)
+**Derived:** [FishAudioSpeechCapabilities](/api/Vercel.AI.FishAudio/FishAudioSpeechCapabilities/), [HumeSpeechCapabilities](/api/Vercel.AI.Hume/HumeSpeechCapabilities/), [InworldSpeechCapabilities](/api/Vercel.AI.Inworld/InworldSpeechCapabilities/), [MistralSpeechCapabilities](/api/Vercel.AI.Mistral/MistralSpeechCapabilities/), [XaiSpeechCapabilities](/api/Vercel.AI.Xai/XaiSpeechCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L372)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L375)
 
 ## Properties
 
@@ -45,7 +45,7 @@ A human-readable model description. Not in the upstream type; upstream Fal entri
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L375)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L378)
 
 <a id="Vercel_AI_SpeechCapabilities_Instructions_"></a>
 <a id="Vercel_AI_SpeechCapabilities_Instructions"></a>
@@ -62,4 +62,4 @@ Upstream `instructions`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L378)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L381)

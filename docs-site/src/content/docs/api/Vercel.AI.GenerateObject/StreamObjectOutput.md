@@ -21,7 +21,7 @@ public enum StreamObjectOutput
 
 The type of the output of `streamObject`. Maps to the `output` option.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/StreamObject.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/StreamObject.cs#L19)
 
 ## Fields
 
@@ -39,7 +39,7 @@ The output is an array.
 
 **Value:** [StreamObjectOutput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/StreamObject.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/StreamObject.cs#L25)
 
 <a id="Vercel_AI_GenerateObject_StreamObjectOutput_Enum"></a>
 
@@ -55,7 +55,7 @@ The output is an enum.
 
 **Value:** [StreamObjectOutput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/StreamObject.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/StreamObject.cs#L28)
 
 <a id="Vercel_AI_GenerateObject_StreamObjectOutput_NoSchema"></a>
 
@@ -71,7 +71,7 @@ The output is not a schema.
 
 **Value:** [StreamObjectOutput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/StreamObject.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/StreamObject.cs#L31)
 
 <a id="Vercel_AI_GenerateObject_StreamObjectOutput_Object"></a>
 
@@ -87,4 +87,4 @@ The output is an object.
 
 **Value:** [StreamObjectOutput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/StreamObject.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/StreamObject.cs#L22)

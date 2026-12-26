@@ -56,7 +56,7 @@ public object Constructor { get; set; }
 ```
 
 
-Identity compared by `Object)` before properties.
+Identity compared by [IsDeepEqualData(object, object)](/api/Vercel.AI.Util/DeepEqual/#Vercel_AI_Util_DeepEqual_IsDeepEqualData_System_Object_System_Object_) before properties.
 
 **Value:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

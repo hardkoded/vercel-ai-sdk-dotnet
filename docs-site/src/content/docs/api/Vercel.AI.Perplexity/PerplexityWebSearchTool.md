@@ -1,6 +1,6 @@
 ---
 title: "PerplexityWebSearchTool"
-description: "The websearch native tool."
+description: "The web_search native tool."
 editUrl: false
 prev: false
 next: false

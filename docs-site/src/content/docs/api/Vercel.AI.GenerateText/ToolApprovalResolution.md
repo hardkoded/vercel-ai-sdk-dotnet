@@ -23,7 +23,7 @@ Resolves the approval state of a tool call. Maps to `resolveToolApproval`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L40)
 
 ## Methods
 
@@ -61,4 +61,4 @@ The result is never null: a null status becomes `not-applicable`.
 | --- | --- |
 | [TypeValidationException](/api/Vercel.AI.GenerateText/TypeValidationException/) | The context of the tool does not match its [ContextSchema](/api/Vercel.AI/Tool/#Vercel_AI_Tool_ContextSchema). |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L54)

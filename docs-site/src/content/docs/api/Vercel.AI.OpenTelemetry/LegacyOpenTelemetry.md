@@ -1,6 +1,6 @@
 ---
 title: "LegacyOpenTelemetry"
-description: "Telemetry integration that records the ai. attribute spans of the previous AI SDK telemetry on an ActivitySource. Maps to LegacyOpenTelemetry in packages/ote..."
+description: "Telemetry integration that records the ai.* attribute spans of the previous AI SDK telemetry on an ActivitySource. Maps to LegacyOpenTelemetry in packages/ot..."
 editUrl: false
 prev: false
 next: false
@@ -21,7 +21,7 @@ public class LegacyOpenTelemetry : ITelemetry
 
 Telemetry integration that records the `ai.*` attribute spans of the previous AI SDK telemetry on an
 [ActivitySource](https://learn.microsoft.com/dotnet/api/system.diagnostics.activitysource). Maps to `LegacyOpenTelemetry` in `packages/otel/src/legacy-open-telemetry.ts`. Pass it in
-[Integrations](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryOptions_Integrations) or register it with `ITelemetry%5b%5d)`.
+[Integrations](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryOptions_Integrations) or register it with [RegisterTelemetry(params ITelemetry\[\])](/api/Vercel.AI/TelemetryRegistry/#Vercel_AI_TelemetryRegistry_RegisterTelemetry_Vercel_AI_ITelemetry___).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
@@ -239,7 +239,7 @@ public Func<IOperationEndEvent, CancellationToken, Task>? OnEnd { get; }
 ```
 
 
-Called when an operation completes. Maps to `onEnd`. Receives a [GenerateTextResult](/api/Vercel.AI/GenerateTextResult/), a `GenerateObjectEndEvent%601`,
+Called when an operation completes. Maps to `onEnd`. Receives a [GenerateTextResult](/api/Vercel.AI/GenerateTextResult/), a [GenerateObjectEndEvent&lt;T&gt;](/api/Vercel.AI.GenerateObject/GenerateObjectEndEvent-1/),
 an [EmbedEndEvent](/api/Vercel.AI.Operations/EmbedEndEvent/), a [RerankEndEvent](/api/Vercel.AI.Operations/RerankEndEvent/), a [GenerateSpeechEndEvent](/api/Vercel.AI.Operations/GenerateSpeechEndEvent/) or a [TranscriptionEndEvent](/api/Vercel.AI.Operations/TranscriptionEndEvent/).
 
 **Value:** [Func&lt;IOperationEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)

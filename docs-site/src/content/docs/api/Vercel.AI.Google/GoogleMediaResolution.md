@@ -23,7 +23,7 @@ Rendering resolution for one file. Maps to `mediaResolution`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L74)
 
 ## Properties
 
@@ -45,4 +45,4 @@ public GoogleMediaResolutionLevel Level { get; set; }
 
 **Value:** [GoogleMediaResolutionLevel](/api/Vercel.AI.Google/GoogleMediaResolutionLevel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L80)

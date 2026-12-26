@@ -1,6 +1,6 @@
 ---
 title: "OpenAIVideoFrameSize"
-description: "The size of the frames a videoread call requests. Maps to frames.size."
+description: "The size of the frames a video_read call requests. Maps to frames.size."
 editUrl: false
 prev: false
 next: false

@@ -23,7 +23,7 @@ Public types in the `Vercel.AI.HeyGen` namespace.
 | [HeyGenProviderOptions](/api/Vercel.AI.HeyGen/HeyGenProviderOptions/) | Known options accepted under providerOptions.heygen. Upstream heyGenProviderOptions. |
 | [HeyGenServiceCollectionExtensions](/api/Vercel.AI.HeyGen/HeyGenServiceCollectionExtensions/) | Registers HeyGen. |
 | [HeyGenVideoAsset](/api/Vercel.AI.HeyGen/HeyGenVideoAsset/) | An image, video or audio input of a HeyGen video. Maps to HeyGenVideoAsset. |
-| [HeyGenVideoModel](/api/Vercel.AI.HeyGen/HeyGenVideoModel/) | HeyGen video model. CancellationToken) submits a job and CancellationToken) reads it. The operation is a JSON object with videoId, mode and resolution. The result is the signed video URL. The bytes are not downloaded. |
+| [HeyGenVideoModel](/api/Vercel.AI.HeyGen/HeyGenVideoModel/) | HeyGen video model. DoStartAsync(VideoModelCall, CancellationToken) submits a job and DoStatusAsync(VideoModelCall, CancellationToken) reads it. The operation is a JSON object with videoId, mode and resolution. The result is the signed video URL. The bytes are not downloaded. |
 | [HeyGenVideoModelOptions](/api/Vercel.AI.HeyGen/HeyGenVideoModelOptions/) | The heygen provider options of a video call. Assign it to ProviderOptions as it is. Maps to HeyGenVideoModelOptions of heygen-video-model-options.ts. |
 
 ## Enums

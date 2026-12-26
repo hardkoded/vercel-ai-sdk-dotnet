@@ -1,6 +1,6 @@
 ---
 title: "PrepareRetries.Result"
-description: "Result of Task%7d)."
+description: "Result of Prepare(int?, CancellationToken, string, int, int?, Func<int, CancellationToken, Task>)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class PrepareRetries.Result
 ```
 
 
-Result of `Task%7d)`.
+Result of [Prepare(int?, CancellationToken, string, int, int?, Func&lt;int, CancellationToken, Task&gt;)](/api/Vercel.AI.Util/PrepareRetries/#Vercel_AI_Util_PrepareRetries_Prepare_System_Nullable_System_Int32__System_Threading_CancellationToken_System_String_System_Int32_System_Nullable_System_Int32__System_Func_System_Int32_System_Threading_CancellationToken_System_Threading_Tasks_Task__).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

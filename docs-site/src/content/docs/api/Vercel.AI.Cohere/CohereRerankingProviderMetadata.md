@@ -23,7 +23,7 @@ Typed view of `providerMetadata.cohere` of a rerank result (upstream `CohereRera
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1038)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1037)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Relevant spans per ranked document, in ranking order. Set only when the `relevan
 
 **Value:** [IReadOnlyList&lt;CohereRelevantSpansEntry&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1041)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1040)
 
 ## Methods
 
@@ -67,4 +67,4 @@ Reads the Cohere entry of a rerank `providerMetadata`. Returns null when there i
 
 **Returns:** [CohereRerankingProviderMetadata](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1046)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1045)

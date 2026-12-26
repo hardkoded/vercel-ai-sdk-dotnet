@@ -23,7 +23,7 @@ Embedding vector result.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L31)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ Creates an embedding result.
 | `response` | [EmbeddingResponseInfo](/api/Vercel.AI.Provider/EmbeddingResponseInfo/) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L34)
 
 ## Properties
 
@@ -69,7 +69,7 @@ One vector per input value.
 
 **Value:** [IReadOnlyList&lt;float\[\]&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L59)
 
 <a id="Vercel_AI_Provider_EmbeddingResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_Provider_EmbeddingResult_ProviderMetadata"></a>
@@ -86,7 +86,7 @@ Provider-specific metadata of this call, keyed by provider name. Maps to `provid
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L56)
 
 <a id="Vercel_AI_Provider_EmbeddingResult_Response_"></a>
 <a id="Vercel_AI_Provider_EmbeddingResult_Response"></a>
@@ -103,7 +103,7 @@ Raw HTTP response of this call, when the provider reports it.
 
 **Value:** [EmbeddingResponseInfo](/api/Vercel.AI.Provider/EmbeddingResponseInfo/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L53)
 
 <a id="Vercel_AI_Provider_EmbeddingResult_Tokens_"></a>
 <a id="Vercel_AI_Provider_EmbeddingResult_Tokens"></a>
@@ -120,7 +120,7 @@ Token usage, when the provider reports it.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L62)
 
 <a id="Vercel_AI_Provider_EmbeddingResult_Warnings_"></a>
 <a id="Vercel_AI_Provider_EmbeddingResult_Warnings"></a>
@@ -137,4 +137,4 @@ Warnings of this call.
 
 **Value:** [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L50)

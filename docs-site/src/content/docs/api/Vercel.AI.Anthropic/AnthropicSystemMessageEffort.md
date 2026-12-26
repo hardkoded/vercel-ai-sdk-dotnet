@@ -21,7 +21,7 @@ public enum AnthropicSystemMessageEffort
 
 Effort set by a system message. Maps to the `effort` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L739)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L740)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 2
 
 **Value:** [AnthropicSystemMessageEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L748)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L749)
 
 <a id="Vercel_AI_Anthropic_AnthropicSystemMessageEffort_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 0
 
 **Value:** [AnthropicSystemMessageEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L742)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L743)
 
 <a id="Vercel_AI_Anthropic_AnthropicSystemMessageEffort_Max"></a>
 
@@ -71,7 +71,7 @@ Max = 4
 
 **Value:** [AnthropicSystemMessageEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L754)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L755)
 
 <a id="Vercel_AI_Anthropic_AnthropicSystemMessageEffort_Medium"></a>
 
@@ -87,7 +87,7 @@ Medium = 1
 
 **Value:** [AnthropicSystemMessageEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L745)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L746)
 
 <a id="Vercel_AI_Anthropic_AnthropicSystemMessageEffort_XHigh"></a>
 
@@ -103,4 +103,4 @@ XHigh = 3
 
 **Value:** [AnthropicSystemMessageEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L751)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L752)

@@ -1,6 +1,6 @@
 ---
 title: "IStreamingSpeechCaller"
-description: "A speech model that can also stream speech audio for streamed text input. Maps to ExperimentalStreamingSpeechModelV4."
+description: "A speech model that can also stream speech audio for streamed text input. Maps to Experimental_StreamingSpeechModelV4."
 editUrl: false
 prev: false
 next: false

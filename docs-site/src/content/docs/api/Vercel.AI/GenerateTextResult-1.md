@@ -1,6 +1,6 @@
 ---
 title: "GenerateTextResult<TOutput>"
-description: "Result of generateText whose parsed output has the type of the OutputSpec%601 of the call. Maps to GenerateTextResult<TOOLS, OUTPUT>."
+description: "Result of generateText whose parsed output has the type of the OutputSpec<TOutput> of the call. Maps to GenerateTextResult<TOOLS, OUTPUT>."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class GenerateTextResult<TOutput> : GenerateTextResult, IOperation
 ```
 
 
-Result of `generateText` whose parsed output has the type of the `OutputSpec%601` of the call.
+Result of `generateText` whose parsed output has the type of the [OutputSpec&lt;TOutput&gt;](/api/Vercel.AI/OutputSpec-1/) of the call.
 Maps to `GenerateTextResult<TOOLS, OUTPUT>`.
 
 **Type parameters**
@@ -32,7 +32,7 @@ Maps to `GenerateTextResult<TOOLS, OUTPUT>`.
 
 **Implements:** [IOperationEndEvent](/api/Vercel.AI/IOperationEndEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2794)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2924)
 
 ## Properties
 
@@ -53,4 +53,4 @@ A mismatch with `TOutput` throws [JsonException](https://learn.microsoft.com/dot
 
 **Value:** `TOutput`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2813)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2943)

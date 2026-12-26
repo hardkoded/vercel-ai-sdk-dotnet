@@ -215,6 +215,10 @@ A value below 1 throws `InvalidArgumentError` (`Parameter` is `toolCallConcurren
 
 The option controls the tool calls that the SDK runs itself. It does not limit how many tool calls the model generates, and it does not schedule provider-executed tools. Provider options such as `parallelToolCalls` control model generation instead. When the call is canceled, tool calls that are still queued do not start.
 
+## Provider tool results
+
+A result of a provider-executed tool answers a tool call of the same model response. `GenerateTextAsync` throws `AiSdkException` (`Tool call <id> not found.`) for a result without such a call, unless the tool named by the result is a provider tool in `Tools` with `SupportsDeferredResults`, which may return its result in a later step. `StreamTextAsync` does not check this.
+
 ## Provider-executed tool approval
 
 A provider-executed tool, such as an MCP tool, can ask for approval before the provider runs it. The model returns a `GeneratedToolApprovalRequest` (`tool-approval-request`) next to the tool call. The step keeps it in `Content` with its `ToolCall` filled in, and `StreamText` emits a `ToolApprovalRequestPart`. The step ends there, because there is no client tool call to run, and the finish reason stays `tool-calls`.

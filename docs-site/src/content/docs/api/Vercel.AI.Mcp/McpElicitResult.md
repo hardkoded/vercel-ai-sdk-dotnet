@@ -23,7 +23,7 @@ The answer to an `elicitation/create` request. Maps to `ElicitResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L64)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a result. `action` is `accept`, `decline` or `cancel`.
 | --- | --- | --- |
 | `action` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L67)
 
 ## Properties
 
@@ -65,7 +65,7 @@ What the user did: `accept`, `decline` or `cancel`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L81)
 
 <a id="Vercel_AI_Mcp_McpElicitResult_Content_"></a>
 <a id="Vercel_AI_Mcp_McpElicitResult_Content"></a>
@@ -82,4 +82,4 @@ The submitted form values, when the action is `accept`.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L84)

@@ -26,7 +26,7 @@ and the `groqLanguageModelChatOptions` schema in `groq-chat-language-model-optio
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L17)
 
 ## Properties
 
@@ -45,7 +45,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L20)
 
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_ParallelToolCalls_"></a>
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_ParallelToolCalls"></a>
@@ -62,7 +62,7 @@ Whether to enable parallel function calling during tool use.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L30)
 
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_ReasoningEffort_"></a>
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_ReasoningEffort"></a>
@@ -79,7 +79,7 @@ Reasoning effort level: `none`, `default`, `low`, `medium` or `high`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L27)
 
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_ReasoningFormat_"></a>
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_ReasoningFormat"></a>
@@ -96,7 +96,7 @@ public string? ReasoningFormat { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L24)
 
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_ServiceTier_"></a>
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_ServiceTier"></a>
@@ -113,7 +113,7 @@ Service tier: `on_demand`, `performance`, `flex` or `auto`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L42)
 
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_StrictJsonSchema_"></a>
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_StrictJsonSchema"></a>
@@ -130,7 +130,7 @@ Whether to use strict JSON schema validation.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L39)
 
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_StructuredOutputs_"></a>
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_StructuredOutputs"></a>
@@ -147,7 +147,7 @@ Whether to use structured outputs.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L36)
 
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_User_"></a>
 <a id="Vercel_AI_Groq_GroqLanguageModelChatOptions_User"></a>
@@ -164,4 +164,4 @@ A unique identifier representing the end user.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqChatLanguageModelOptions.cs#L33)

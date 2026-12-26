@@ -23,7 +23,7 @@ Configuration of the Gateway Exa Search tool. Maps to `ExaSearchConfig`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L154)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L155)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Default category filter: `company`, `people`, `research paper`, `news`, `persona
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L167)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_Contents_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_Contents"></a>
@@ -60,7 +60,7 @@ Default content extraction controls. Maps to `contents`.
 
 **Value:** [GatewayExaSearchContentsConfig](/api/Vercel.AI.Gateway/GatewayExaSearchContentsConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L184)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L185)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_EndPublishedDate_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_EndPublishedDate"></a>
@@ -77,7 +77,7 @@ Default end of the published date filter, in ISO 8601 format. Maps to `endPublis
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L181)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L182)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_ExcludeDomains_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_ExcludeDomains"></a>
@@ -94,7 +94,7 @@ Default domains to exclude. Maps to `excludeDomains`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L175)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L176)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_IncludeDomains_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_IncludeDomains"></a>
@@ -111,7 +111,7 @@ Default domains to include. Maps to `includeDomains`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L173)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_NumResults_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_NumResults"></a>
@@ -128,7 +128,7 @@ Default maximum number of results to return (1-100, default: 10). Maps to `numRe
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L160)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L161)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_StartPublishedDate_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_StartPublishedDate"></a>
@@ -145,7 +145,7 @@ Default start of the published date filter, in ISO 8601 format. Maps to `startPu
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L178)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L179)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_Type_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_Type"></a>
@@ -162,7 +162,7 @@ Default search method: `auto`, `fast` or `instant`. Exa defaults to `auto` when 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L158)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_UserLocation_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchConfig_UserLocation"></a>
@@ -179,4 +179,4 @@ Default two-letter ISO country code for location-aware search. Maps to `userLoca
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L169)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L170)

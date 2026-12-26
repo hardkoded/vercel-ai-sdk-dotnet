@@ -1,6 +1,6 @@
 ---
 title: "SecureJson"
-description: "Parses JSON and rejects proto and constructor.prototype payload keys."
+description: "Parses JSON and rejects __proto__ and constructor.prototype payload keys. Maps to secure-json-parse.ts."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public static class SecureJson
 ```
 
 
-Parses JSON and rejects `__proto__` and `constructor.prototype` payload keys.
+Parses JSON and rejects `__proto__` and `constructor.prototype` payload keys. Maps to `secure-json-parse.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L161)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SecureJsonParse.cs#L12)
 
 ## Methods
 
@@ -38,7 +38,8 @@ public static JsonElement Parse(string text)
 ```
 
 
-Parses `text` and returns a detached element.
+Parses `text` and returns a detached element. A member that a later member with the same name
+overrides is removed, as `JSON.parse` drops it.
 
 **Parameters**
 
@@ -48,4 +49,4 @@ Parses `text` and returns a detached element.
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L176)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SecureJsonParse.cs#L37)

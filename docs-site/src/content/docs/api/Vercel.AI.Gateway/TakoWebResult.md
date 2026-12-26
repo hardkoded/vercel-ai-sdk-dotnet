@@ -23,7 +23,7 @@ A web result of a Tako search response. Maps to `TakoWebResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1061)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1062)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Fields the schema does not declare.
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1088)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1089)
 
 <a id="Vercel_AI_Gateway_TakoWebResult_Content_"></a>
 <a id="Vercel_AI_Gateway_TakoWebResult_Content"></a>
@@ -61,7 +61,7 @@ Content.
 
 **Value:** [TakoResultContent](/api/Vercel.AI.Gateway/TakoResultContent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1084)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1085)
 
 <a id="Vercel_AI_Gateway_TakoWebResult_PublishDate_"></a>
 <a id="Vercel_AI_Gateway_TakoWebResult_PublishDate"></a>
@@ -79,7 +79,7 @@ Publish date.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1080)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1081)
 
 <a id="Vercel_AI_Gateway_TakoWebResult_Snippet_"></a>
 <a id="Vercel_AI_Gateway_TakoWebResult_Snippet"></a>
@@ -97,7 +97,7 @@ Snippet.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1072)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1073)
 
 <a id="Vercel_AI_Gateway_TakoWebResult_SourceName_"></a>
 <a id="Vercel_AI_Gateway_TakoWebResult_SourceName"></a>
@@ -115,7 +115,7 @@ Source name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1076)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1077)
 
 <a id="Vercel_AI_Gateway_TakoWebResult_Title_"></a>
 <a id="Vercel_AI_Gateway_TakoWebResult_Title"></a>
@@ -133,7 +133,7 @@ Title.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1064)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1065)
 
 <a id="Vercel_AI_Gateway_TakoWebResult_Url_"></a>
 <a id="Vercel_AI_Gateway_TakoWebResult_Url"></a>
@@ -151,4 +151,4 @@ Url.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1068)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1069)

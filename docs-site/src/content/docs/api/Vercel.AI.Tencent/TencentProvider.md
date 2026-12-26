@@ -143,7 +143,7 @@ Creates a provider.
 | Name | Type | Description |
 | --- | --- | --- |
 | `options` | [OpenAICompatibleOptions](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleOptions/) | Provider options. |
-| `handler` | [HttpMessageHandler](https://learn.microsoft.com/dotnet/api/system.net.http.httpmessagehandler) | Optional message handler. The provider follows redirects by hand so a status poll cannot send the credentials to another host. It sets `AllowAutoRedirect = false` on a supplied handler that exposes it (see `HttpMessageHandler)`). |
+| `handler` | [HttpMessageHandler](https://learn.microsoft.com/dotnet/api/system.net.http.httpmessagehandler) | Optional message handler. The provider follows redirects by hand so a status poll cannot send the credentials to another host. It sets `AllowAutoRedirect = false` on a supplied handler that exposes it (see [Create(OpenAICompatibleOptions, HttpMessageHandler)](/api/Vercel.AI.KlingAI/KlingAIProvider/#Vercel_AI_KlingAI_KlingAIProvider_Create_Vercel_AI_OpenAICompatible_OpenAICompatibleOptions_System_Net_Http_HttpMessageHandler_)). |
 
 **Returns:** [TencentProvider](./)
 

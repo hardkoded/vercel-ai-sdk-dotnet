@@ -23,7 +23,7 @@ The models the Gateway offers. Maps to `GatewayFetchMetadataResponse`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayFetchMetadata.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayFetchMetadata.cs#L11)
 
 ## Properties
 
@@ -42,4 +42,4 @@ Gets or sets the models.
 
 **Value:** [IReadOnlyList&lt;GatewayLanguageModelEntry&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayFetchMetadata.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayFetchMetadata.cs#L14)

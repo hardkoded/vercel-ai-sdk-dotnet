@@ -29,7 +29,7 @@ API (Azure) accept these options under their own provider options key. Maps to `
 
 **Derived:** [OpenAIImageModelEditOptions](/api/Vercel.AI.OpenAI/OpenAIImageModelEditOptions/), [OpenAIImageModelGenerationOptions](/api/Vercel.AI.OpenAI/OpenAIImageModelGenerationOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L35)
 
 ## Properties
 
@@ -48,7 +48,7 @@ public string? Background { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L74)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_Complexity_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_Complexity"></a>
@@ -65,7 +65,7 @@ How much detail the model puts into the image: `low`, `medium` or `high`. The AP
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L83)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_Entries_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_Entries"></a>
@@ -82,7 +82,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L38)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_OutputCompression_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_OutputCompression"></a>
@@ -99,7 +99,7 @@ Compression level, 0 to 100, for the `jpeg` and `webp` output formats.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L86)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_OutputFormat_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_OutputFormat"></a>
@@ -116,7 +116,7 @@ public string? OutputFormat { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L77)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_Quality_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_Quality"></a>
@@ -133,7 +133,7 @@ public string? Quality { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L71)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_SafetyIdentifier_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_SafetyIdentifier"></a>
@@ -150,7 +150,7 @@ A stable identifier, up to 128 characters, such as a hashed username or email ad
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L92)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_Svg_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_Svg"></a>
@@ -167,7 +167,7 @@ Selects the model and reasoning effort that author SVG output. Requires `outputF
 
 **Value:** [OpenAIImageSvgOptions](/api/Vercel.AI.OpenAI/OpenAIImageSvgOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L80)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_User_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageModelOptions_User"></a>
@@ -184,7 +184,7 @@ A unique identifier for your end-user, which helps OpenAI detect abuse.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L89)
 
 ## Methods
 
@@ -209,4 +209,4 @@ Validates the options and builds the `openai` provider options entry. Options th
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value the OpenAI image API does not accept. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L110)

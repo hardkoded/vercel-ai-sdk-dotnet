@@ -23,7 +23,7 @@ The arguments of [ValidatePayload](/api/Vercel.AI.Mcp/McpEventWebhookOptions/#Ve
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L15)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates the arguments.
 | `definition` | [McpEventDefinition](/api/Vercel.AI.Mcp/McpEventDefinition/) |  |
 | `data` | [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L18)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The event data.
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L28)
 
 <a id="Vercel_AI_Mcp_McpEventPayloadValidation_Definition_"></a>
 <a id="Vercel_AI_Mcp_McpEventPayloadValidation_Definition"></a>
@@ -83,4 +83,4 @@ The definition of the event.
 
 **Value:** [McpEventDefinition](/api/Vercel.AI.Mcp/McpEventDefinition/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L25)

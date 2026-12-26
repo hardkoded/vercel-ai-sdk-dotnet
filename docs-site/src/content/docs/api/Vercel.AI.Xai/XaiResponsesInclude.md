@@ -21,7 +21,7 @@ public enum XaiResponsesInclude
 
 Additional output data of an xAI response.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L57)
 
 ## Fields
 
@@ -39,7 +39,7 @@ CodeInterpreterCallOutputs = 2
 
 **Value:** [XaiResponsesInclude](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L66)
 
 <a id="Vercel_AI_Xai_XaiResponsesInclude_FileSearchCallResults"></a>
 
@@ -55,7 +55,7 @@ FileSearchCallResults = 0
 
 **Value:** [XaiResponsesInclude](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L60)
 
 <a id="Vercel_AI_Xai_XaiResponsesInclude_NoInlineCitations"></a>
 
@@ -71,7 +71,7 @@ NoInlineCitations = 4
 
 **Value:** [XaiResponsesInclude](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L72)
 
 <a id="Vercel_AI_Xai_XaiResponsesInclude_ReasoningEncryptedContent"></a>
 
@@ -87,7 +87,7 @@ ReasoningEncryptedContent = 3
 
 **Value:** [XaiResponsesInclude](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L69)
 
 <a id="Vercel_AI_Xai_XaiResponsesInclude_WebSearchCallActionSources"></a>
 
@@ -103,4 +103,4 @@ WebSearchCallActionSources = 1
 
 **Value:** [XaiResponsesInclude](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L63)

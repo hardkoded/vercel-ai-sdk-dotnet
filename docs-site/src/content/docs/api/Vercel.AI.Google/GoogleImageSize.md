@@ -21,7 +21,7 @@ public enum GoogleImageSize
 
 Size of a generated image. Maps to the `imageConfig.imageSize` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L173)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L174)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Size1K = 0
 
 **Value:** [GoogleImageSize](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L176)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L177)
 
 <a id="Vercel_AI_Google_GoogleImageSize_Size2K"></a>
 
@@ -55,7 +55,7 @@ Size2K = 1
 
 **Value:** [GoogleImageSize](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L179)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L180)
 
 <a id="Vercel_AI_Google_GoogleImageSize_Size4K"></a>
 
@@ -71,7 +71,7 @@ Size4K = 2
 
 **Value:** [GoogleImageSize](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L182)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L183)
 
 <a id="Vercel_AI_Google_GoogleImageSize_Size512"></a>
 
@@ -87,7 +87,7 @@ Size512 = 4
 
 **Value:** [GoogleImageSize](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L188)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L189)
 
 <a id="Vercel_AI_Google_GoogleImageSize_Size8K"></a>
 
@@ -103,4 +103,4 @@ Size8K = 3
 
 **Value:** [GoogleImageSize](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L185)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L186)

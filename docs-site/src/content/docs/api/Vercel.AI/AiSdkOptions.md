@@ -1,6 +1,6 @@
 ---
 title: "AiSdkOptions"
-description: "Options for AiSdkOptions%7d)."
+description: "Options for AddAiSdk(IServiceCollection, Action<AiSdkOptions>)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class AiSdkOptions
 ```
 
 
-Options for `AiSdkOptions%7d)`.
+Options for [AddAiSdk(IServiceCollection, Action&lt;AiSdkOptions&gt;)](/api/Vercel.AI/AiSdkServiceCollectionExtensions/#Vercel_AI_AiSdkServiceCollectionExtensions_AddAiSdk_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Vercel_AI_AiSdkOptions__).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

@@ -1,6 +1,6 @@
 ---
 title: "AnthropicJsonSchema"
-description: "Relaxes a JSON Schema so it can be sent as Anthropic outputconfig.format.schema. The caller's original schema is not modified."
+description: "Relaxes a JSON Schema so it can be sent as Anthropic output_config.format.schema. The caller's original schema is not modified."
 editUrl: false
 prev: false
 next: false
@@ -24,7 +24,7 @@ The caller's original schema is not modified.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicJsonSchema.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicJsonSchema.cs#L17)
 
 ## Methods
 
@@ -49,7 +49,7 @@ Returns a schema Anthropic's constrained decoder accepts.
 
 **Returns:** [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicJsonSchema.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicJsonSchema.cs#L52)
 
 <a id="Vercel_AI_Anthropic_AnthropicJsonSchema_Sanitize_System_Text_Json_Nodes_JsonNode_"></a>
 
@@ -71,4 +71,4 @@ Returns a schema Anthropic's constrained decoder accepts.
 
 **Returns:** [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicJsonSchema.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicJsonSchema.cs#L58)

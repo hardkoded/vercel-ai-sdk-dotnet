@@ -23,7 +23,7 @@ Role of an input image in a mask-constrained edit. Maps to `imageMetadata`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L139)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L140)
 
 ## Properties
 
@@ -44,4 +44,4 @@ The role of the image. Defaults to [BaseImage](/api/Vercel.AI.Google/GoogleImage
 
 **Value:** [GoogleImageReferenceType](/api/Vercel.AI.Google/GoogleImageReferenceType/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L142)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L143)

@@ -171,7 +171,7 @@ Sends every question in one Decisions request.
 
 **Returns:** [Task&lt;DecisionModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidDecisionModel.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidDecisionModel.cs#L131)
 
 <a id="Vercel_AI_Liquid_DecisionLiquidModel_Serialize_"></a>
 <a id="Vercel_AI_Liquid_DecisionLiquidModel_Serialize"></a>

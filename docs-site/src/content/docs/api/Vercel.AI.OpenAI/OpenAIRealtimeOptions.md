@@ -1,6 +1,6 @@
 ---
 title: "OpenAIRealtimeOptions"
-description: "Options of OpenAIRealtimeOptions). Maps to OpenAIRealtimeOptions."
+description: "Options of RealtimeModel(string, OpenAIRealtimeOptions). Maps to OpenAIRealtimeOptions."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class OpenAIRealtimeOptions
 ```
 
 
-Options of `OpenAIRealtimeOptions)`. Maps to `OpenAIRealtimeOptions`.
+Options of [RealtimeModel(string, OpenAIRealtimeOptions)](/api/Vercel.AI.OpenAI/OpenAIProvider/#Vercel_AI_OpenAI_OpenAIProvider_RealtimeModel_System_String_Vercel_AI_OpenAI_OpenAIRealtimeOptions_). Maps to `OpenAIRealtimeOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

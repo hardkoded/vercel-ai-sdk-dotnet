@@ -24,7 +24,7 @@ Public capability metadata projected by `gatewayModelCapabilities()`. Maps to
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L248)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L254)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Whether the model supports fast-mode routing.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L260)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L266)
 
 <a id="Vercel_AI_Gateway_GatewayPublicModelCapabilities_Providers_"></a>
 <a id="Vercel_AI_Gateway_GatewayPublicModelCapabilities_Providers"></a>
@@ -60,7 +60,7 @@ Public upstream provider slugs serving this model in AI Gateway.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L251)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L257)
 
 <a id="Vercel_AI_Gateway_GatewayPublicModelCapabilities_Reasoning_"></a>
 <a id="Vercel_AI_Gateway_GatewayPublicModelCapabilities_Reasoning"></a>
@@ -77,7 +77,7 @@ Whether the model supports reasoning in AI Gateway.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L257)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L263)
 
 <a id="Vercel_AI_Gateway_GatewayPublicModelCapabilities_Tiers_"></a>
 <a id="Vercel_AI_Gateway_GatewayPublicModelCapabilities_Tiers"></a>
@@ -94,7 +94,7 @@ Configured priced service tiers by provider slug.
 
 **Value:** [IReadOnlyDictionary&lt;string, ServiceTierSupport&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L263)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L269)
 
 <a id="Vercel_AI_Gateway_GatewayPublicModelCapabilities_Variant_"></a>
 <a id="Vercel_AI_Gateway_GatewayPublicModelCapabilities_Variant"></a>
@@ -111,4 +111,4 @@ Synthesized variant suffix when applicable.
 
 **Value:** `GatewayModelVariant?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L254)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L260)

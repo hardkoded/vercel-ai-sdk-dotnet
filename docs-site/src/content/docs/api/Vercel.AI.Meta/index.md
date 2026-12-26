@@ -32,17 +32,17 @@ Public types in the `Vercel.AI.Meta` namespace.
 | [MetaServiceCollectionExtensions](/api/Vercel.AI.Meta/MetaServiceCollectionExtensions/) | Registers MetaProvider. |
 | [MetaTools](/api/Vercel.AI.Meta/MetaTools/) | Tools that Meta runs for the model on the Responses API. Maps to metaTools. |
 | [MetaVideoBlockReason](/api/Vercel.AI.Meta/MetaVideoBlockReason/) | A reason Meta blocked a video. Maps to MetaVideoBlockReason. |
-| [MetaVideoContentDeliveryError](/api/Vercel.AI.Meta/MetaVideoContentDeliveryError/) | Thrown when a Meta video job finished (status: completed) but downloading the MP4 from /v1/videos/{videoid}/content failed. A retryable failure (429/5xx) is still retried as a status check without creating the job again, and the completed job's metadata stays available if delivery fails for good. Maps to MetaVideoContentDeliveryError. |
+| [MetaVideoContentDeliveryError](/api/Vercel.AI.Meta/MetaVideoContentDeliveryError/) | Thrown when a Meta video job finished (status: completed) but downloading the MP4 from /v1/videos/{video_id}/content failed. A retryable failure (429/5xx) is still retried as a status check without creating the job again, and the completed job's metadata stays available if delivery fails for good. Maps to MetaVideoContentDeliveryError. |
 | [MetaVideoErrorMetadata](/api/Vercel.AI.Meta/MetaVideoErrorMetadata/) | The error of a failed Meta video job. Maps to MetaVideoErrorMetadata. |
 | [MetaVideoJobMetadata](/api/Vercel.AI.Meta/MetaVideoJobMetadata/) | Metadata of one Meta video job. Maps to MetaVideoJobMetadata. |
-| [MetaVideoModel](/api/Vercel.AI.Meta/MetaVideoModel/) | Meta Muse Video 2 model over /videos. CancellationToken) creates a job and CancellationToken) reads it and downloads the MP4 once it is completed. The operation is a JSON object with videoId, referenceVideoCount and hasPreviousVideo. Maps to MetaVideoModel. |
+| [MetaVideoModel](/api/Vercel.AI.Meta/MetaVideoModel/) | Meta Muse Video 2 model over /videos. DoStartAsync(VideoModelCall, CancellationToken) creates a job and DoStatusAsync(VideoModelCall, CancellationToken) reads it and downloads the MP4 once it is completed. The operation is a JSON object with videoId, referenceVideoCount and hasPreviousVideo. Maps to MetaVideoModel. |
 | [MetaVideoModelConfig](/api/Vercel.AI.Meta/MetaVideoModelConfig/) | Configuration of MetaVideoModel. Maps to MetaVideoModelConfig. |
 | [MetaVideoModelOptions](/api/Vercel.AI.Meta/MetaVideoModelOptions/) | The meta provider options of a video call. Maps to metaVideoModelOptions. |
 | [MetaVideoProviderMetadata](/api/Vercel.AI.Meta/MetaVideoProviderMetadata/) | The providerMetadata.meta of a Meta video result: the job metadata and the metadata of every job of the call. Maps to MetaVideoProviderMetadata. |
 | [MetaVideoReference](/api/Vercel.AI.Meta/MetaVideoReference/) | A reference to an image, a video or an audio clip. Exactly one of the members is set. Maps to MetaVideoImageReference, MetaVideoVideoReference and MetaVideoAudioReference. |
 | [MetaVideoUsageMetadata](/api/Vercel.AI.Meta/MetaVideoUsageMetadata/) | Usage reported for a completed job. Maps to MetaVideoUsageMetadata. |
 | [MetaWebSearchAction](/api/Vercel.AI.Meta/MetaWebSearchAction/) | What the model did in a web search call. Maps to action of MetaWebSearchOutput. |
-| [MetaWebSearchOutput](/api/Vercel.AI.Meta/MetaWebSearchOutput/) | The output of the meta.websearch tool. Maps to MetaWebSearchOutput. |
+| [MetaWebSearchOutput](/api/Vercel.AI.Meta/MetaWebSearchOutput/) | The output of the meta.web_search tool. Maps to MetaWebSearchOutput. |
 | [MetaWebSearchSource](/api/Vercel.AI.Meta/MetaWebSearchSource/) | A source of a web search call: a url or an api. |
 | [MetaWebSearchToolOptions](/api/Vercel.AI.Meta/MetaWebSearchToolOptions/) | Options of WebSearch(MetaWebSearchToolOptions). Maps to MetaWebSearchArgs. |
 | [MetaWebSearchUserLocation](/api/Vercel.AI.Meta/MetaWebSearchUserLocation/) | An approximate user location. Maps to userLocation of MetaWebSearchArgs. |

@@ -21,7 +21,7 @@ public enum BlackForestLabsVideoMode
 
 Speed and quality trade-off of FLUX 3.1 video. Maps to the `mode` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L67)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Fast = 0
 
 **Value:** [BlackForestLabsVideoMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L70)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoMode_Quality"></a>
 
@@ -55,4 +55,4 @@ Quality = 1
 
 **Value:** [BlackForestLabsVideoMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L73)

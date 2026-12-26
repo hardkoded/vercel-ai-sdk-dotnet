@@ -1,6 +1,6 @@
 ---
 title: "OpenAIResponsesAllowedTools"
-description: "The tools a request may call, sent as toolchoice: { type: \"allowedtools\" }. Maps to the allowedTools option of the OpenAI Responses provider options."
+description: "The tools a request may call, sent as tool_choice: { type: \"allowed_tools\" }. Maps to the allowedTools option of the OpenAI Responses provider options."
 editUrl: false
 prev: false
 next: false

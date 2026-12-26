@@ -23,7 +23,7 @@ A column of the manifest of a Tako Contents item. Maps to `TakoContentItem['mani
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L411)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L412)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Fields the schema does not declare.
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L438)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L439)
 
 <a id="Vercel_AI_Gateway_TakoContentsManifestColumn_Dtype_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsManifestColumn_Dtype"></a>
@@ -61,7 +61,7 @@ Data type. Tako may add types, so any string is accepted.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L414)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L415)
 
 <a id="Vercel_AI_Gateway_TakoContentsManifestColumn_Entity_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsManifestColumn_Entity"></a>
@@ -79,7 +79,7 @@ Entity.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L418)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L419)
 
 <a id="Vercel_AI_Gateway_TakoContentsManifestColumn_Metric_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsManifestColumn_Metric"></a>
@@ -97,7 +97,7 @@ Metric.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L422)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L423)
 
 <a id="Vercel_AI_Gateway_TakoContentsManifestColumn_Name_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsManifestColumn_Name"></a>
@@ -115,7 +115,7 @@ Name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L426)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L427)
 
 <a id="Vercel_AI_Gateway_TakoContentsManifestColumn_PremiumClass_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsManifestColumn_PremiumClass"></a>
@@ -133,7 +133,7 @@ Set on a premium column, such as `company_record` or `person_contact`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L434)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L435)
 
 <a id="Vercel_AI_Gateway_TakoContentsManifestColumn_Unit_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsManifestColumn_Unit"></a>
@@ -151,4 +151,4 @@ Unit.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L430)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L431)

@@ -1,6 +1,6 @@
 ---
 title: "RealtimeToolDefinitions"
-description: "Converts a tool set into realtime session tool definitions. Maps to experimentalgetRealtimeToolDefinitions."
+description: "Converts a tool set into realtime session tool definitions. Maps to experimental_getRealtimeToolDefinitions."
 editUrl: false
 prev: false
 next: false

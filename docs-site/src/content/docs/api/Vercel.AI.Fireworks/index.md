@@ -17,7 +17,7 @@ Public types in the `Vercel.AI.Fireworks` namespace.
 | [FireworksEmbeddingCapabilities](/api/Vercel.AI.Fireworks/FireworksEmbeddingCapabilities/) | Embedding capabilities of a Fireworks model. Maps to the catalog's EmbeddingCapabilities. |
 | [FireworksEmbeddingModelOptions](/api/Vercel.AI.Fireworks/FireworksEmbeddingModelOptions/) | The fireworks provider options of an embedding call. Upstream's schema is empty, so it has no properties. Maps to FireworksEmbeddingModelOptions. |
 | [FireworksImageCapabilities](/api/Vercel.AI.Fireworks/FireworksImageCapabilities/) | Image capabilities of a Fireworks model. Maps to the catalog's image entry type. |
-| [FireworksImageModel](/api/Vercel.AI.Fireworks/FireworksImageModel/) | Fireworks image model. Sync models return bytes. Kontext models poll getresult. |
+| [FireworksImageModel](/api/Vercel.AI.Fireworks/FireworksImageModel/) | Fireworks image model. Sync models return bytes. Kontext models poll get_result. |
 | [FireworksImageModelOptions](/api/Vercel.AI.Fireworks/FireworksImageModelOptions/) | Fireworks image options. Assign it to ProviderOptions as it is. Maps to FireworksImageModelOptions. |
 | [FireworksLanguageCapabilities](/api/Vercel.AI.Fireworks/FireworksLanguageCapabilities/) | Language capabilities of a Fireworks model. Maps to the catalog's language entry type. |
 | [FireworksLanguageModelOptions](/api/Vercel.AI.Fireworks/FireworksLanguageModelOptions/) | Fireworks language model options. Assign it to ProviderOptions as it is. Maps to FireworksLanguageModelOptions. |

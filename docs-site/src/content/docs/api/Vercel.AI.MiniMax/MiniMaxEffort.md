@@ -21,7 +21,7 @@ public enum MiniMaxEffort
 
 Reasoning effort of [Effort](/api/Vercel.AI.MiniMax/MiniMaxLanguageModelOptions/#Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_Effort).
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L24)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 2
 
 **Value:** [MiniMaxEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L33)
 
 <a id="Vercel_AI_MiniMax_MiniMaxEffort_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 0
 
 **Value:** [MiniMaxEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L27)
 
 <a id="Vercel_AI_MiniMax_MiniMaxEffort_Max"></a>
 
@@ -71,7 +71,7 @@ Max = 4
 
 **Value:** [MiniMaxEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L39)
 
 <a id="Vercel_AI_MiniMax_MiniMaxEffort_Medium"></a>
 
@@ -87,7 +87,7 @@ Medium = 1
 
 **Value:** [MiniMaxEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L30)
 
 <a id="Vercel_AI_MiniMax_MiniMaxEffort_XHigh"></a>
 
@@ -103,4 +103,4 @@ XHigh = 3
 
 **Value:** [MiniMaxEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L36)

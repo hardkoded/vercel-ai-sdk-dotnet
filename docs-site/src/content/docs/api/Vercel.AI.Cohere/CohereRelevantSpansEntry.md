@@ -25,7 +25,7 @@ Relevant spans of one reranked document.
 
 **Implements:** [IEquatable&lt;CohereRelevantSpansEntry&gt;](https://learn.microsoft.com/dotnet/api/system.iequatable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1082)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1081)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Relevant spans of one reranked document.
 | `Index` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 | `Spans` | [IReadOnlyList&lt;CohereRelevantSpan&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1082)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1081)
 
 ## Properties
 
@@ -66,7 +66,7 @@ public int Index { get; init; }
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1082)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1081)
 
 <a id="Vercel_AI_Cohere_CohereRelevantSpansEntry_Spans_"></a>
 <a id="Vercel_AI_Cohere_CohereRelevantSpansEntry_Spans"></a>
@@ -81,4 +81,4 @@ public IReadOnlyList<CohereRelevantSpan> Spans { get; init; }
 
 **Value:** [IReadOnlyList&lt;CohereRelevantSpan&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1082)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1081)

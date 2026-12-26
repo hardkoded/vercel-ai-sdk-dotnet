@@ -23,7 +23,7 @@ An `elicitation/create` request from the server. Maps to `ElicitationRequest`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L19)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The message shown to the user. Maps to `params.message`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L25)
 
 <a id="Vercel_AI_Mcp_McpElicitationRequest_Method_"></a>
 <a id="Vercel_AI_Mcp_McpElicitationRequest_Method"></a>
@@ -59,7 +59,7 @@ The method, always `elicitation/create`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L22)
 
 <a id="Vercel_AI_Mcp_McpElicitationRequest_RequestedSchema_"></a>
 <a id="Vercel_AI_Mcp_McpElicitationRequest_RequestedSchema"></a>
@@ -76,4 +76,4 @@ The JSON schema of the form to fill. Maps to `params.requestedSchema`.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpElicitation.cs#L28)

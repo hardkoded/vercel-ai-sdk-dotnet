@@ -21,7 +21,7 @@ public enum TencentVideoPersonGeneration
 
 Whether VOD may generate people. Maps to the `personGeneration` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L60)
 
 ## Fields
 
@@ -39,7 +39,7 @@ AllowAdult = 0
 
 **Value:** [TencentVideoPersonGeneration](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L63)
 
 <a id="Vercel_AI_Tencent_TencentVideoPersonGeneration_Disallowed"></a>
 
@@ -55,4 +55,4 @@ Disallowed = 1
 
 **Value:** [TencentVideoPersonGeneration](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L66)

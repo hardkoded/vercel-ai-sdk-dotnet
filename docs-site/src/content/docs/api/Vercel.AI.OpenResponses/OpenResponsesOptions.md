@@ -111,7 +111,24 @@ Codecs for Open Responses extension tools, items, and streaming events. Experime
 
 **Value:** [IReadOnlyList&lt;OpenResponsesExtension&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L66)
+
+<a id="Vercel_AI_OpenResponses_OpenResponsesOptions_GenerateId_"></a>
+<a id="Vercel_AI_OpenResponses_OpenResponsesOptions_GenerateId"></a>
+
+### GenerateId
+
+
+```csharp
+public Func<string>? GenerateId { get; set; }
+```
+
+
+ID generator for generated parts such as URL citation sources. Maps to `generateId`.
+
+**Value:** [Func&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L69)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesOptions_GetResponseErrorMetadata_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesOptions_GetResponseErrorMetadata"></a>
@@ -129,7 +146,7 @@ Applies to both generation and streaming errors. Maps to `getResponseErrorMetada
 
 **Value:** [Func&lt;JsonElement, OpenResponsesErrorMetadata&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L63)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesOptions_Headers_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesOptions_Headers"></a>
@@ -138,15 +155,15 @@ Applies to both generation and streaming errors. Maps to `getResponseErrorMetada
 
 
 ```csharp
-public Resolvable<IReadOnlyDictionary<string, string>>? Headers { get; set; }
+public Resolvable<IReadOnlyDictionary<string, string?>>? Headers { get; set; }
 ```
 
 
-Extra headers sent with every request. A callback is resolved before each request.
+Extra headers sent with every request. A callback is resolved before each request. A null value leaves the header out.
 
 **Value:** `Resolvable&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L57)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesOptions_Name_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesOptions_Name"></a>
@@ -200,6 +217,60 @@ and reported as an unsupported `responseFormat` warning. Maps to `structuredOutp
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L47)
+
+<a id="Vercel_AI_OpenResponses_OpenResponsesOptions_SupportedUrls_"></a>
+<a id="Vercel_AI_OpenResponses_OpenResponsesOptions_SupportedUrls"></a>
+
+### SupportedUrls
+
+
+```csharp
+public IReadOnlyDictionary<string, string>? SupportedUrls { get; set; }
+```
+
+
+URL patterns by media type that the endpoint can fetch directly. Each value is a regular expression. Defaults to
+HTTP and HTTPS URLs of images. Maps to `supportedUrls`.
+
+**Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L75)
+
+<a id="Vercel_AI_OpenResponses_OpenResponsesOptions_SupportedUrlsProvider_"></a>
+<a id="Vercel_AI_OpenResponses_OpenResponsesOptions_SupportedUrlsProvider"></a>
+
+### SupportedUrlsProvider
+
+
+```csharp
+public Func<IReadOnlyDictionary<string, string>>? SupportedUrlsProvider { get; set; }
+```
+
+
+Returns the URL patterns when they are needed. When set, it wins over [SupportedUrls](#Vercel_AI_OpenResponses_OpenResponsesOptions_SupportedUrls). A model with
+this callback cannot be serialized. Maps to the function form of `supportedUrls`.
+
+**Value:** [Func&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L81)
+
+<a id="Vercel_AI_OpenResponses_OpenResponsesOptions_TransformRequestBody_"></a>
+<a id="Vercel_AI_OpenResponses_OpenResponsesOptions_TransformRequestBody"></a>
+
+### TransformRequestBody
+
+
+```csharp
+public OpenResponsesTransformRequestBody? TransformRequestBody { get; set; }
+```
+
+
+Changes the request body before it is sent to the endpoint, for example to add vendor-specific fields. A model
+with this hook cannot be serialized. Maps to `transformRequestBody`.
+
+**Value:** [OpenResponsesTransformRequestBody](/api/Vercel.AI.OpenResponses/OpenResponsesTransformRequestBody/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesProvider.cs#L87)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesOptions_UserAgentSuffix_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesOptions_UserAgentSuffix"></a>

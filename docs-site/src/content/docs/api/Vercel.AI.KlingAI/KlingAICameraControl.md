@@ -23,7 +23,7 @@ Camera movement. Maps to `cameraControl`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L192)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L193)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The movement of a [Simple](/api/Vercel.AI.KlingAI/KlingAICameraControlType/#Verc
 
 **Value:** [KlingAICameraControlConfig](/api/Vercel.AI.KlingAI/KlingAICameraControlConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L198)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L199)
 
 <a id="Vercel_AI_KlingAI_KlingAICameraControl_Type_"></a>
 <a id="Vercel_AI_KlingAI_KlingAICameraControl_Type"></a>
@@ -59,4 +59,4 @@ The type of movement.
 
 **Value:** [KlingAICameraControlType](/api/Vercel.AI.KlingAI/KlingAICameraControlType/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L195)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L196)

@@ -1,6 +1,6 @@
 ---
 title: "DeepgramFeatureUsage"
-description: "Usage that Deepgram reports for one audio intelligence feature (metadata.summaryinfo, topicsinfo, intentsinfo, sentimentinfo). Counts are copied as Deepgram..."
+description: "Usage that Deepgram reports for one audio intelligence feature (metadata.summary_info, topics_info, intents_info, sentiment_info). Counts are copied as Deepg..."
 editUrl: false
 prev: false
 next: false
@@ -25,7 +25,7 @@ count Deepgram does not report as a non-negative integer is left out. Maps to `D
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L18)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Input tokens.
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L24)
 
 <a id="Vercel_AI_Deepgram_DeepgramFeatureUsage_ModelUuid_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramFeatureUsage_ModelUuid"></a>
@@ -61,7 +61,7 @@ The model that ran the feature.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L21)
 
 <a id="Vercel_AI_Deepgram_DeepgramFeatureUsage_OutputTokens_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramFeatureUsage_OutputTokens"></a>
@@ -78,4 +78,4 @@ Output tokens.
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L27)

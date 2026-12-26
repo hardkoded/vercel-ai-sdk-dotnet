@@ -62,7 +62,7 @@ public TMany? Many { get; }
 ```
 
 
-The list. Default when `IsMany` is false.
+The list. Default when [IsMany](#Vercel_AI_EmbedEventValue_2_IsMany) is false.
 
 **Value:** `TMany`
 
@@ -79,7 +79,7 @@ public TOne? One { get; }
 ```
 
 
-The single item. Default when `IsMany` is true.
+The single item. Default when [IsMany](#Vercel_AI_EmbedEventValue_2_IsMany) is true.
 
 **Value:** `TOne`
 

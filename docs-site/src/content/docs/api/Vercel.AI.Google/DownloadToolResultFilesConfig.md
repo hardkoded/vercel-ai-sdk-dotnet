@@ -23,7 +23,7 @@ The `downloadToolResultFiles` config of [GoogleLanguageModelConfig](/api/Vercel.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1671)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1668)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates the settings.
 | `maxBytes` | [long](https://learn.microsoft.com/dotnet/api/system.int64) |  |
 | `supportsGoogleCloudStorageUrls` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1674)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1671)
 
 ## Properties
 
@@ -66,7 +66,7 @@ Transport for untrusted file URLs, without provider authentication. Not serializ
 
 **Value:** [DownloadFetch](/api/Vercel.AI.Util/DownloadFetch/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1687)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1684)
 
 <a id="Vercel_AI_Google_DownloadToolResultFilesConfig_MaxBytes_"></a>
 <a id="Vercel_AI_Google_DownloadToolResultFilesConfig_MaxBytes"></a>
@@ -83,7 +83,7 @@ Maximum size of each downloaded file in bytes.
 
 **Value:** [long](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1681)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1678)
 
 <a id="Vercel_AI_Google_DownloadToolResultFilesConfig_SupportsGoogleCloudStorageUrls_"></a>
 <a id="Vercel_AI_Google_DownloadToolResultFilesConfig_SupportsGoogleCloudStorageUrls"></a>
@@ -100,4 +100,4 @@ Whether `gs://` URLs reach the model without a download.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1684)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1681)

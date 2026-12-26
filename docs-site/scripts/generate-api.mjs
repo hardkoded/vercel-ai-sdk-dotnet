@@ -196,7 +196,7 @@ function renderNamespace(ns) {
         lines.push(`## ${kindHeading[kind]}`, "");
         lines.push("| Type | Summary |", "| --- | --- |");
         for (const type of group) {
-            const summary = tableCell(plain(type.summary) || "");
+            const summary = tableCell(escapeMarkdown(plain(type.summary)));
             lines.push(`| ${linkToUid(pageId, type.uid, displayName(type))} | ${summary} |`);
         }
         lines.push("");
@@ -475,9 +475,9 @@ function renderComment(value, fromId) {
     let text = asText(value).replace(/\r\n/g, "\n").trim();
     if (!text) return "";
     text = text.replace(/<pre><code(?:\s+class="lang-(\w+)")?>([\s\S]*?)<\/code><\/pre>/gi, (_, lang, code) => fence(decode(code), lang || "csharp"));
-    text = text.replace(/\[([^\]]+)\]\(xref:([^)]+)\)/g, (_, label, uid) => linkToUid(fromId, uid, label));
-    text = text.replace(/<xref href="([^"]+)"[^>]*>([\s\S]*?)<\/xref>/gi, (_, href, inner) => linkToUid(fromId, decode(href), decode(inner).trim() || undefined));
-    text = text.replace(/<xref href="([^"]+)"[^>]*\/>/gi, (_, href) => linkToUid(fromId, decode(href)));
+    text = text.replace(/\[([^\]]+)\]\(xref:([^)]+)\)/g, (_, label, uid) => linkToUid(fromId, hrefUid(uid), label));
+    text = text.replace(/<xref href="([^"]+)"[^>]*>([\s\S]*?)<\/xref>/gi, (_, href, inner) => linkToUid(fromId, hrefUid(href), decode(inner).trim() || undefined));
+    text = text.replace(/<xref href="([^"]+)"[^>]*\/>/gi, (_, href) => linkToUid(fromId, hrefUid(href)));
     text = text.replace(/<see(?:also)?\s+cref="([^"]+)"\s*\/>/gi, (_, cref) => linkToUid(fromId, cref));
     text = text.replace(/<para>([\s\S]*?)<\/para>/gi, (_, inner) => `\n\n${inner.trim()}\n\n`);
     text = text.replace(/<br\s*\/?>/gi, "\n");
@@ -505,6 +505,11 @@ function escapeAnglesOutsideCode(markdown) {
     return parts.map((part, index) => (index % 2 === 1 ? part : part.replace(/</g, "&lt;").replace(/>/g, "&gt;"))).join("");
 }
 
+// DocFX percent-encodes the uid in an xref: a method uid has `%2c` between its parameters and `%60` before its arity.
+function hrefUid(href) {
+    return decodeURIComponent(decode(href));
+}
+
 function decode(value) {
     return String(value)
         .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
@@ -525,9 +530,13 @@ function asText(value) {
 
 function plain(value) {
     return renderComment(value, "api")
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/\[((?:\\.|[^\]\\])+)\]\([^)]*\)/g, (_, label) => label.replace(/\\([[\]])/g, "$1"))
         .replace(/<a\s+id="[^"]+"><\/a>/g, "")
-        .replace(/[`*_]/g, "")
+        // Emphasis is only `*` here. An `_` is part of a name, and a `*` in a code span is part of the code.
+        .split(/(`[^`\n]*`)/g)
+        .map((part, index) => (index % 2 === 1 ? part : part.replace(/\*/g, "")))
+        .join("")
+        .replace(/`/g, "")
         .replace(/&lt;/g, "<")
         .replace(/&gt;/g, ">")
         .replace(/&amp;/g, "&")
@@ -537,6 +546,11 @@ function plain(value) {
 
 function tableCell(value) {
     return value.replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
+}
+
+// Plain text back into Markdown: `<T>` is not an HTML tag, and `*` or an `_` at the edge of a word is not emphasis.
+function escapeMarkdown(value) {
+    return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\*|(?<![A-Za-z0-9])_|_(?![A-Za-z0-9])/g, "\\$&");
 }
 
 function truncate(value, max) {
