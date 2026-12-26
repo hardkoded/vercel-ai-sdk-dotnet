@@ -246,12 +246,17 @@ public sealed class StreamTranscriptionTests
         {
             Parts = new[]
             {
-                new ModelStreamPart { Type = "transcript-delta", Delta = "x" },
+                new ModelStreamPart { Type = "stream-start" },
+                new ModelStreamPart { Type = "transcript-delta", Delta = "Hel" },
+                new ModelStreamPart { Type = "transcript-delta", Delta = "lo" },
             },
             Completes = false,
         };
         var ends = 0;
         var errors = new List<TelemetryErrorEvent>();
+        var errorReported = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
         var result = StreamTranscriptionOperation.Start(
             new StreamTranscriptionRequest
             {
@@ -273,6 +278,7 @@ public sealed class StreamTranscriptionTests
                             OnError = (e, _) =>
                             {
                                 errors.Add(e);
+                                errorReported.TrySetResult();
                                 return Task.CompletedTask;
                             },
                         },
@@ -286,13 +292,15 @@ public sealed class StreamTranscriptionTests
             break;
         }
 
-        // The pump cancels the model stream before it rejects the result promises.
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => result.Text);
+        // The pump rejects the result promises before it calls OnError, so wait for the callback.
+        await errorReported.Task.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.True(model.Stream!.Cancelled);
         Assert.Equal(0, ends);
         Assert.Single(errors);
         Assert.Equal("call-1", errors[0].CallId);
         Assert.NotNull(errors[0].Error);
+        Assert.Equal(AiSdkVersion.Version, errors[0].AiVersion);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => result.Text);
     }
 
     [Fact]
