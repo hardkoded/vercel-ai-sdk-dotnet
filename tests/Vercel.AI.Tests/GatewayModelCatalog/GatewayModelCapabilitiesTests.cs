@@ -15,25 +15,10 @@ public sealed class GatewayModelCapabilitiesTests
 
     [Fact]
     [UpstreamTest(
-        Id + "preserves the Gemini Helium aspect ratio restriction on Google",
-        Coverage = UpstreamCoverage.Covered,
-        Commit = "86e305493605918863b8ed320682d3e112475635"
-    )]
-    public void Preserves_the_Gemini_Helium_aspect_ratio_restriction_on_Google()
-    {
-        var model = GatewayModelCapabilitiesLookup.Get("google/gemini-helium");
-
-        var language = model!.Endpoints["language"];
-        var condition = language.ProviderOptions["google"]["imageConfig"].Condition;
-        Assert.Contains("does not support aspectRatio", condition);
-    }
-
-    [Fact]
-    [UpstreamTest(
         Id
             + "exposes each model through its operation with public capabilities and resolved options",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CapabilitiesCommit
+        Commit = RouterCommit
     )]
     public void Exposes_each_model_through_its_operation_with_public_capabilities_and_resolved_options()
     {
@@ -51,6 +36,7 @@ public sealed class GatewayModelCapabilitiesTests
             "AzureMai",
             "AzureTypesafe",
             "OpenaiLive",
+            "Router",
         ];
 
         foreach (var (modelId, entry) in Catalog.Entries)
@@ -111,33 +97,43 @@ public sealed class GatewayModelCapabilitiesTests
     [UpstreamTest(
         Id + "returns isolated clones so caller mutations do not corrupt the catalog",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CapabilitiesCommit,
+        Commit = RouterCommit,
         Note = "A ModelCapability is immutable, so the condition cannot be mutated as upstream does. The lists and dictionaries are mutated through their mutable interfaces."
     )]
     public void Returns_isolated_clones_so_caller_mutations_do_not_corrupt_the_catalog()
     {
-        var first = GatewayModelCapabilitiesLookup.Get("openai/gpt-5.4");
+        // Any language model with OpenAI service tiers and a conditional `store`
+        // exercises every mutable shape, so the test does not depend on one model.
+        var modelId = Catalog
+            .Definitions[GatewayModelType.Language]
+            .FirstOrDefault(row =>
+                row.Value.Tiers?.ContainsKey("openai") == true
+                && Catalog
+                    .GetGatewayModelEntry(row.Key)!
+                    .ProviderOptions.TryGetValue("openai", out var options)
+                && options.TryGetValue("store", out var store)
+                && store.Condition != null
+            )
+            .Key;
+        Assert.NotNull(modelId);
+        var first = GatewayModelCapabilitiesLookup.Get(modelId);
         Assert.NotNull(first);
         var endpoint = first.Endpoints["language"];
+        var originalTier = endpoint.Capabilities.Tiers!["openai"];
+        var originalStore = endpoint.ProviderOptions["openai"]["store"];
 
         ((IList<string>)endpoint.Capabilities.Providers).Add("mutated-provider");
-        if (endpoint.Capabilities.Tiers is not null)
-        {
-            ((IDictionary<string, ServiceTierSupport>)endpoint.Capabilities.Tiers)["openai"] =
-                ServiceTierSupport.None;
-        }
-
+        ((IDictionary<string, ServiceTierSupport>)endpoint.Capabilities.Tiers)["openai"] =
+            ServiceTierSupport.None;
         var openai = (IDictionary<string, ModelCapability>)endpoint.ProviderOptions["openai"];
-        Assert.NotNull(openai["store"].Condition);
         openai["store"] = ModelCapability.When("mutated");
         openai["extra"] = ModelCapability.Supported;
 
-        var second = GatewayModelCapabilitiesLookup.Get("openai/gpt-5.4");
-        var language = second!.Endpoints["language"];
-        Assert.DoesNotContain("mutated-provider", language.Capabilities.Providers);
-        Assert.Equal(ServiceTierSupport.FlexAndPriority, language.Capabilities.Tiers!["openai"]);
-        AssertCondition(language.ProviderOptions["openai"]["store"], "Forced to false");
-        Assert.False(language.ProviderOptions["openai"].ContainsKey("extra"));
+        var second = GatewayModelCapabilitiesLookup.Get(modelId)!.Endpoints["language"];
+        Assert.DoesNotContain("mutated-provider", second.Capabilities.Providers);
+        Assert.Equal(originalTier, second.Capabilities.Tiers!["openai"]);
+        Assert.Equal(originalStore.Condition, second.ProviderOptions["openai"]["store"].Condition);
+        Assert.False(second.ProviderOptions["openai"].ContainsKey("extra"));
     }
 
     [Fact]

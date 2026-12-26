@@ -7,17 +7,17 @@ using static Vercel.AI.Tests.GatewayModelCatalog.GatewayModelCatalogTestSupport;
 
 namespace Vercel.AI.Tests.GatewayModelCatalog;
 
-/// <summary>Port of <c>gateway-model-catalog.test.ts</c> &gt; <c>gatewayModelCatalog</c> &gt; <c>OpenAI &amp; Azure &amp; Bedrock Mantle Gateway rules</c>.</summary>
+/// <summary>Port of <c>gateway-model-catalog.test.ts</c> &gt; <c>buildGatewayModelEntry</c> &gt; <c>OpenAI &amp; Azure &amp; Bedrock Mantle Gateway rules</c>.</summary>
 public sealed class OpenAIAzureBedrockMantleGatewayRulesTests
 {
     private const string Id =
-        Prefix + "gatewayModelCatalog > OpenAI & Azure & Bedrock Mantle Gateway rules::";
+        Prefix + "buildGatewayModelEntry > OpenAI & Azure & Bedrock Mantle Gateway rules::";
 
     [Fact]
     [UpstreamTest(
         Id + "enforces store: false, BYOK-only state options, and per-model service tiers",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
     public void Enforces_store_false_BYOK_only_state_options_and_per_model_service_tiers()
     {
@@ -41,7 +41,7 @@ public sealed class OpenAIAzureBedrockMantleGatewayRulesTests
         Id
             + "distinguishes Bedrock Mantle (openai namespace) from Bedrock Converse (bedrock namespace)",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
     public void Distinguishes_Bedrock_Mantle_openai_namespace_from_Bedrock_Converse_bedrock_namespace()
     {

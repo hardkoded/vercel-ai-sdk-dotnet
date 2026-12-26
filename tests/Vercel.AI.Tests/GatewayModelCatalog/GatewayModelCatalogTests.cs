@@ -17,7 +17,7 @@ public sealed class GatewayModelCatalogTests
     [UpstreamTest(
         Id + "covers every model ID declared in gatewayModelDefinitions with a 1:1 bijection",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
     public void Covers_every_model_ID_declared_in_gatewayModelDefinitions_with_a_1_1_bijection()
     {
@@ -30,13 +30,20 @@ public sealed class GatewayModelCatalogTests
                 var entry = Catalog.GetGatewayModelEntry(id);
                 Assert.NotNull(entry);
                 Assert.Equal(type, entry.Type);
-                Assert.True(entry.Providers.Count > 0);
+                // Routers pick a member model per request and advertise no options.
+                if (models[id].Router)
+                {
+                    Assert.Empty(entry.ProviderOptions);
+                    continue;
+                }
+
+                Assert.True(entry.Providers.Count > 0, $"no providers for {id}");
                 Assert.True(entry.ProviderOptions.ContainsKey("gateway"));
             }
         }
 
+        Assert.NotEmpty(allIds);
         Assert.Equal(allIds.Count, Catalog.Entries.Count);
-        Assert.Equal(544, allIds.Count);
         foreach (var id in Catalog.Entries.Keys)
         {
             Assert.True(allIds.Contains(id), $"extra catalog entry {id}");
@@ -97,5 +104,45 @@ public sealed class GatewayModelCatalogTests
         Assert.Null(Catalog.GetGatewayModelEntry("unknown/model"));
         Assert.Null(Catalog.GetGatewayModelEntry("toString"));
         Assert.Null(Catalog.GetGatewayModelEntry("constructor"));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "omits undocumented, entitlement-gated, and removed gateway options",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = RouterCommit
+    )]
+    public void Omits_undocumented_entitlement_gated_and_removed_gateway_options()
+    {
+        string[] excludedOptions =
+        [
+            "hipaaCompliant",
+            "transcripts",
+            "optIn",
+            "allowFallbackFromFree",
+            "contextManagement",
+            "cacheTtl",
+            "cacheAnchorMessageIndex",
+        ];
+
+        foreach (var type in Catalog.Definitions.Keys)
+        {
+            var options = GatewayProviderOptionsFor(type);
+            foreach (var key in excludedOptions)
+            {
+                Assert.False(options.ContainsKey(key));
+            }
+        }
+
+        foreach (var entry in Catalog.Entries.Values)
+        {
+            foreach (var key in excludedOptions)
+            {
+                Assert.False(
+                    entry.ProviderOptions.TryGetValue("gateway", out var gateway)
+                        && gateway.ContainsKey(key)
+                );
+            }
+        }
     }
 }

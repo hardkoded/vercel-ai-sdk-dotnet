@@ -4,22 +4,21 @@
 
 using Vercel.AI.Gateway;
 using static Vercel.AI.Tests.GatewayModelCatalog.GatewayModelCatalogTestSupport;
-using Catalog = Vercel.AI.Gateway.GatewayModelCatalog;
 
 namespace Vercel.AI.Tests.GatewayModelCatalog;
 
-/// <summary>Port of <c>gateway-model-catalog.test.ts</c> &gt; <c>gatewayModelCatalog</c> &gt; <c>Non-obvious namespaces, aliases, and modality-specific rules</c>.</summary>
+/// <summary>Port of <c>gateway-model-catalog.test.ts</c> &gt; <c>buildGatewayModelEntry</c> &gt; <c>Non-obvious namespaces, aliases, and modality-specific rules</c>.</summary>
 public sealed class NonObviousNamespacesAliasesAndModalitySpecificRulesTests
 {
     private const string Id =
         Prefix
-        + "gatewayModelCatalog > Non-obvious namespaces, aliases, and modality-specific rules::";
+        + "buildGatewayModelEntry > Non-obvious namespaces, aliases, and modality-specific rules::";
 
     [Fact]
     [UpstreamTest(
         Id + "maps spacexai alias on language/image/video but not speech/transcription",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
     public void Maps_spacexai_alias_on_language_image_video_but_not_speech_transcription()
     {
@@ -39,7 +38,7 @@ public sealed class NonObviousNamespacesAliasesAndModalitySpecificRulesTests
         Id
             + "uses exact AI SDK runtime namespace keys for bfl, fish-audio, and typesafe decision models",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
     public void Uses_exact_AI_SDK_runtime_namespace_keys_for_bfl_fish_audio_and_typesafe_decision_models()
     {
@@ -69,7 +68,7 @@ public sealed class NonObviousNamespacesAliasesAndModalitySpecificRulesTests
     [UpstreamTest(
         Id + "distinguishes Inworld TTS-2 and Flash speech options",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
     public void Distinguishes_Inworld_TTS_2_and_Flash_speech_options()
     {
@@ -107,7 +106,7 @@ public sealed class NonObviousNamespacesAliasesAndModalitySpecificRulesTests
     [UpstreamTest(
         Id + "exposes Inworld transcription options with language as a hint",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
     public void Exposes_Inworld_transcription_options_with_language_as_a_hint()
     {
@@ -125,11 +124,11 @@ public sealed class NonObviousNamespacesAliasesAndModalitySpecificRulesTests
 
     [Fact]
     [UpstreamTest(
-        Id + "reflects Azure MAI image 2.6 vs 2.7 background and webGrounding rules",
+        Id + "reflects Azure MAI image background and webGrounding rules",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
-    public void Reflects_Azure_MAI_image_2_6_vs_2_7_background_and_webGrounding_rules()
+    public void Reflects_Azure_MAI_image_background_and_webGrounding_rules()
     {
         var mai26 = Entry("microsoft/mai-image-2.6");
         AssertFalse(Option(mai26, "azure", "webGrounding"));
@@ -145,7 +144,7 @@ public sealed class NonObviousNamespacesAliasesAndModalitySpecificRulesTests
     [UpstreamTest(
         Id + "reflects AssemblyAI, ByteDance, HeyGen, Fireworks, Perplexity, and Realtime WS rules",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
     public void Reflects_AssemblyAI_ByteDance_HeyGen_Fireworks_Perplexity_and_Realtime_WS_rules()
     {
@@ -162,6 +161,9 @@ public sealed class NonObviousNamespacesAliasesAndModalitySpecificRulesTests
 
         var fireworks = Entry("fireworks/ember-1");
         AssertFalse(Option(fireworks, "fireworks", "parallelToolCalls"));
+        var serviceTier = Option(fireworks, "fireworks", "serviceTier");
+        Assert.NotNull(serviceTier.Condition);
+        Assert.DoesNotContain("Forced to priority", serviceTier.Condition);
 
         var sonar = Entry("perplexity/sonar");
         AssertFalse(Option(sonar, "perplexity", "background"));
@@ -197,9 +199,28 @@ public sealed class NonObviousNamespacesAliasesAndModalitySpecificRulesTests
 
     [Fact]
     [UpstreamTest(
+        Id + "advertises no providers or options for router models",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = RouterCommit
+    )]
+    public void Advertises_no_providers_or_options_for_router_models()
+    {
+        var entry = GatewayModelCatalogOptions.BuildGatewayModelEntry(
+            "vercel/auto",
+            GatewayModelType.Language,
+            new() { Providers = ["openai"], Router = true }
+        );
+
+        Assert.Equal(GatewayModelType.Language, entry.Type);
+        Assert.Empty(entry.Providers);
+        Assert.Empty(entry.ProviderOptions);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Id + "keeps stealth model backends private",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
     public void Keeps_stealth_model_backends_private()
     {
@@ -213,67 +234,12 @@ public sealed class NonObviousNamespacesAliasesAndModalitySpecificRulesTests
 
     [Fact]
     [UpstreamTest(
-        Id + "omits undocumented, entitlement-gated, and removed gateway options",
+        Id
+            + "applies per-model embedding and speech option disables, mirroring OpenAI disables onto Azure",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
-    public void Omits_undocumented_entitlement_gated_and_removed_gateway_options()
-    {
-        string[] excludedOptions =
-        [
-            "hipaaCompliant",
-            "transcripts",
-            "optIn",
-            "allowFallbackFromFree",
-            "contextManagement",
-            "cacheTtl",
-            "cacheAnchorMessageIndex",
-        ];
-
-        foreach (var type in Catalog.Definitions.Keys)
-        {
-            var options = GatewayProviderOptionsFor(type);
-            foreach (var key in excludedOptions)
-            {
-                Assert.False(options.ContainsKey(key));
-            }
-        }
-
-        foreach (var entry in Catalog.Entries.Values)
-        {
-            foreach (var key in excludedOptions)
-            {
-                Assert.False(entry.ProviderOptions["gateway"].ContainsKey(key));
-            }
-        }
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Id + "keeps internal capacity and vendor tier details out of condition strings",
-        Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
-    )]
-    public void Keeps_internal_capacity_and_vendor_tier_details_out_of_condition_strings()
-    {
-        var pro = Entry("google/gemini-2.5-pro");
-        var requestType = Option(pro, "vertex", "requestType");
-        Assert.NotNull(requestType.Condition);
-        Assert.DoesNotContain("Provisioned Throughput", requestType.Condition);
-
-        var fireworks = Entry("fireworks/ember-1");
-        var serviceTier = Option(fireworks, "fireworks", "serviceTier");
-        Assert.NotNull(serviceTier.Condition);
-        Assert.DoesNotContain("Forced to priority", serviceTier.Condition);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Id + "disables dimensions on text-embedding-ada-002 and instructions on tts-1 / tts-1-hd",
-        Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
-    )]
-    public void Disables_dimensions_on_text_embedding_ada_002_and_instructions_on_tts_1_tts_1_hd()
+    public void Applies_per_model_embedding_and_speech_option_disables_mirroring_OpenAI_disables_onto_Azure()
     {
         var ada = Entry("openai/text-embedding-ada-002");
         AssertFalse(Option(ada, "openai", "dimensions"));

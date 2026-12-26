@@ -4375,7 +4375,9 @@ public static class GatewayModelCapabilitiesLookup
 {
     /// <summary>
     /// Returns the declared capabilities and resolved provider options for a Gateway model, or null for an id the
-    /// catalog does not list. The result is a copy: changing it does not change the catalog.
+    /// catalog does not list. The result is a copy: changing it does not change the catalog. Router models such as
+    /// <c>vercel/auto</c> choose the model per request, so they list no providers and no per-model options;
+    /// <c>gateway</c> options still apply.
     /// </summary>
     public static GatewayModelCapabilitiesResult? Get(string modelId)
     {
