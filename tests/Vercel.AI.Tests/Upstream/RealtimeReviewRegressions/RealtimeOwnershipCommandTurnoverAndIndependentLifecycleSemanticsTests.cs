@@ -6,6 +6,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.Tests.Upstream.ProviderUtils;
 using Vercel.AI.Tests.Upstream.RealtimeFixtures;
 using Vercel.AI.Ui;
 
@@ -892,6 +893,8 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
         await session.Connect();
         Socket.BufferedAmount = 8 * 1024 * 1024;
         Socket.Open();
+        // .NET-only: large frames are sent on the thread pool, so wait for them. Upstream's flushEvents is deterministic.
+        await Wait.UntilAsync(() => SentSnapshot(Socket).Length >= 1);
         await Flush();
         var start = Assert.Single(Socket.Sent)!;
         Assert.Equal(
@@ -916,6 +919,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
                         raw = new { },
                     }
         );
+        await Wait.UntilAsync(() => session.Snapshot.Status == RealtimeStatus.Connected);
         session.SendTextMessage(content);
         session.SendAudio(audio);
         await Emit(
@@ -930,6 +934,8 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
                 raw = new { },
             }
         );
+        // session start, text message, response request, audio and tool output
+        await Wait.UntilAsync(() => SentSnapshot(Socket).Length >= 5);
         Assert.Equal(1, Volatile.Read(ref toolCalls));
         var sent = SentSnapshot(Socket);
         Assert.Contains(sent, e =>
@@ -953,6 +959,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
         await session.ResumeAudioCapture();
         var sentCount = Socket.Sent.Count;
         _browser.Contexts[1].Processors[0].OnAudioProcess?.Invoke(new float[1024]);
+        await Wait.UntilAsync(() => SentSnapshot(Socket).Length > sentCount);
         await Flush();
         Assert.Equal(sentCount + 1, Socket.Sent.Count);
         Assert.Equal("input-audio-append", Types(Socket)[^1]);
