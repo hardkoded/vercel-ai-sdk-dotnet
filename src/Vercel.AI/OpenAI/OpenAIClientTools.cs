@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Vercel.AI.GenerateText;
 using Vercel.AI.ProviderUtils;
@@ -95,6 +96,156 @@ public sealed class OpenAIApplyPatchOutput
     public string? Output { get; set; }
 }
 
+/// <summary>The action of a <see cref="OpenAILocalShellInput"/>. Maps to the <c>action</c> of the upstream local shell input.</summary>
+public sealed class OpenAILocalShellAction
+{
+    /// <summary>The action type: <c>exec</c>.</summary>
+    public string Type { get; set; } = "exec";
+
+    /// <summary>The command to run.</summary>
+    public IReadOnlyList<string> Command { get; set; } = [];
+
+    /// <summary>Optional timeout in milliseconds for the command.</summary>
+    public double? TimeoutMs { get; set; }
+
+    /// <summary>Optional user to run the command as.</summary>
+    public string? User { get; set; }
+
+    /// <summary>Optional working directory to run the command in.</summary>
+    public string? WorkingDirectory { get; set; }
+
+    /// <summary>Environment variables to set for the command.</summary>
+    public IReadOnlyDictionary<string, string>? Env { get; set; }
+}
+
+/// <summary>The input the model sends to the local shell tool.</summary>
+public sealed class OpenAILocalShellInput
+{
+    /// <summary>The command to execute.</summary>
+    public OpenAILocalShellAction Action { get; set; } = new();
+}
+
+/// <summary>The output of the local shell tool, what the application sends back.</summary>
+public sealed class OpenAILocalShellOutput
+{
+    /// <summary>The output of the local shell tool call.</summary>
+    public string Output { get; set; } = "";
+}
+
+/// <summary>A point of the path of a <c>drag</c> <see cref="OpenAIComputerAction"/>.</summary>
+public sealed class OpenAIComputerPoint
+{
+    /// <summary>Horizontal coordinate.</summary>
+    public double X { get; set; }
+
+    /// <summary>Vertical coordinate.</summary>
+    public double Y { get; set; }
+}
+
+/// <summary>
+/// One UI action of the computer tool. <see cref="Type"/> says which members are set: <c>click</c>, <c>double_click</c>,
+/// <c>drag</c>, <c>keypress</c>, <c>move</c>, <c>screenshot</c>, <c>scroll</c>, <c>type</c>, or <c>wait</c>.
+/// </summary>
+public sealed class OpenAIComputerAction
+{
+    /// <summary>The action type.</summary>
+    public string Type { get; set; } = "";
+
+    /// <summary>Button of a <c>click</c>: <c>left</c>, <c>right</c>, <c>wheel</c>, <c>back</c>, or <c>forward</c>.</summary>
+    public string? Button { get; set; }
+
+    /// <summary>Horizontal coordinate of a <c>click</c>, <c>double_click</c>, <c>move</c>, or <c>scroll</c>.</summary>
+    public double? X { get; set; }
+
+    /// <summary>Vertical coordinate of a <c>click</c>, <c>double_click</c>, <c>move</c>, or <c>scroll</c>.</summary>
+    public double? Y { get; set; }
+
+    /// <summary>Path of a <c>drag</c>.</summary>
+    public IReadOnlyList<OpenAIComputerPoint>? Path { get; set; }
+
+    /// <summary>Keys of a <c>keypress</c>, or keys held during a pointer action.</summary>
+    public IReadOnlyList<string>? Keys { get; set; }
+
+    /// <summary>Horizontal scroll distance of a <c>scroll</c>.</summary>
+    public double? ScrollX { get; set; }
+
+    /// <summary>Vertical scroll distance of a <c>scroll</c>.</summary>
+    public double? ScrollY { get; set; }
+
+    /// <summary>Text of a <c>type</c> action.</summary>
+    public string? Text { get; set; }
+}
+
+/// <summary>A safety check of the computer tool.</summary>
+public sealed class OpenAIComputerSafetyCheck
+{
+    /// <summary>The safety check id.</summary>
+    public string Id { get; set; } = "";
+
+    /// <summary>The safety check code.</summary>
+    public string? Code { get; set; }
+
+    /// <summary>The safety check message.</summary>
+    public string? Message { get; set; }
+}
+
+/// <summary>The input the model sends to the computer tool.</summary>
+public sealed class OpenAIComputerInput
+{
+    /// <summary>Ordered UI actions to execute.</summary>
+    public IReadOnlyList<OpenAIComputerAction> Actions { get; set; } = [];
+
+    /// <summary>Safety checks that must be acknowledged before continuing.</summary>
+    public IReadOnlyList<OpenAIComputerSafetyCheck> PendingSafetyChecks { get; set; } = [];
+
+    /// <summary>Status of the computer call: <c>in_progress</c>, <c>completed</c>, or <c>incomplete</c>.</summary>
+    public string Status { get; set; } = "";
+}
+
+/// <summary>A screenshot of the computer tool. It needs <see cref="ImageUrl"/> or <see cref="FileId"/>.</summary>
+public sealed class OpenAIComputerScreenshot
+{
+    /// <summary>The output type: <c>computer_screenshot</c>.</summary>
+    public string Type { get; set; } = "computer_screenshot";
+
+    /// <summary>URL of the screenshot, such as a data URL.</summary>
+    public string? ImageUrl { get; set; }
+
+    /// <summary>Id of an uploaded screenshot file.</summary>
+    public string? FileId { get; set; }
+
+    /// <summary>Image detail: <c>auto</c>, <c>low</c>, <c>high</c>, or <c>original</c>.</summary>
+    public string? Detail { get; set; }
+}
+
+/// <summary>The output of the computer tool, what the application sends back.</summary>
+public sealed class OpenAIComputerOutput
+{
+    /// <summary>The screenshot captured after executing all actions.</summary>
+    public OpenAIComputerScreenshot Output { get; set; } = new();
+
+    /// <summary>Safety checks that the application has reviewed and acknowledged.</summary>
+    public IReadOnlyList<OpenAIComputerSafetyCheck>? AcknowledgedSafetyChecks { get; set; }
+}
+
+/// <summary>The input the model sends to the tool search tool.</summary>
+public sealed class OpenAIToolSearchInput
+{
+    /// <summary>The arguments of the <c>tool_search_call</c>, in the shape of <see cref="OpenAIToolSearchToolOptions.Parameters"/>.</summary>
+    public JsonElement? Arguments { get; set; }
+
+    /// <summary>The call id of the <c>tool_search_call</c>. Present for client-executed search, null for hosted.</summary>
+    [JsonPropertyName("call_id")]
+    public string? CallId { get; set; }
+}
+
+/// <summary>The output of the tool search tool, what the application sends back.</summary>
+public sealed class OpenAIToolSearchOutput
+{
+    /// <summary>The tools to load, each a JSON object whose members depend on its <c>type</c>.</summary>
+    public IReadOnlyList<JsonObject> Tools { get; set; } = [];
+}
+
 internal static class OpenAIClientTools
 {
     internal static readonly JsonSerializerOptions Json = new()
@@ -132,6 +283,12 @@ internal static class OpenAIClientTools
                     .ConfigureAwait(false);
                 return JsonStrings.Serialize(output, Json);
             };
+        }
+
+        // A string result reaches the model as text, as upstream's `createToolModelOutput` sends it.
+        if (typeof(TOutput) == typeof(string))
+        {
+            tool.ToModelOutput = Tool.ToModelOutputValue;
         }
 
         tool.NeedsApproval = needsApproval;

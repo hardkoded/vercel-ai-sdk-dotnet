@@ -25,7 +25,7 @@ MCP over a child process using newline-delimited JSON-RPC messages.
 
 **Implements:** [IMcpRequestIdTransport](/api/Vercel.AI.Mcp/IMcpRequestIdTransport/), [IMcpCancellationTransport](/api/Vercel.AI.Mcp/IMcpCancellationTransport/), [IMcpNotificationTransport](/api/Vercel.AI.Mcp/IMcpNotificationTransport/), [IMcpLifecycleTransport](/api/Vercel.AI.Mcp/IMcpLifecycleTransport/), [IMcpServerRequestTransport](/api/Vercel.AI.Mcp/IMcpServerRequestTransport/), [IMcpTransport](/api/Vercel.AI.Mcp/IMcpTransport/), [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2492)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2486)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Maps to the `StdioMCPTransport` constructor.
 | --- | --- | --- |
 | `options` | [StdioMcpOptions](/api/Vercel.AI.Mcp/StdioMcpOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2514)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2508)
 
 ## Properties
 
@@ -68,7 +68,7 @@ True when the transport guarantees that an aborted request delivers no late resp
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2782)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2776)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_OnClose_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_OnClose"></a>
@@ -85,7 +85,7 @@ Called once when the transport closes, after [CloseAsync(CancellationToken)](#Ve
 
 **Value:** [Action](https://learn.microsoft.com/dotnet/api/system.action)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2533)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2527)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_OnError_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_OnError"></a>
@@ -102,7 +102,7 @@ Called with spawn and stream errors. Maps to `onerror`.
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2536)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2530)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_OnMessage_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_OnMessage"></a>
@@ -119,7 +119,7 @@ Called with each JSON-RPC message the server writes to stdout. Maps to `onmessag
 
 **Value:** [Action&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2539)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2533)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_ProcessId_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_ProcessId"></a>
@@ -136,7 +136,7 @@ Child process id.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2542)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2536)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_SendsCancellationNotification_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_SendsCancellationNotification"></a>
@@ -154,7 +154,7 @@ times out. Maps to `sendsCancellationNotification`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2779)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2773)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_StandardError_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_StandardError"></a>
@@ -171,7 +171,7 @@ The child's stderr, when [RedirectStandardError](/api/Vercel.AI.Mcp/StdioMcpOpti
 
 **Value:** [StreamReader](https://learn.microsoft.com/dotnet/api/system.io.streamreader)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2545)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2539)
 
 ## Methods
 
@@ -200,7 +200,7 @@ through `onRequestId` before it is sent.
 
 **Returns:** [Task&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2804)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2798)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_CallAsync_System_String_System_Text_Json_JsonElement_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Int32_System_Threading_CancellationToken_"></a>
 
@@ -227,7 +227,7 @@ Calls `method` under `requestId`, which [ReserveRequestId()](/api/Vercel.AI.Mcp/
 
 **Returns:** [Task&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2795)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2789)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_CallAsync_System_String_System_Text_Json_JsonElement_System_Threading_CancellationToken_"></a>
 
@@ -251,7 +251,7 @@ Calls `method` and returns the JSON-RPC result.
 
 **Returns:** [Task&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2785)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2779)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_CloseAsync_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_CloseAsync_System_Threading_CancellationToken_"></a>
@@ -274,7 +274,7 @@ Kills the child process and raises [OnClose](#Vercel_AI_Mcp_StdioMcpTransport_On
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2586)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2580)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_CreateStartInfo_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_CreateStartInfo_Vercel_AI_Mcp_StdioMcpOptions_"></a>
@@ -298,7 +298,7 @@ so the child does not inherit every variable of this process.
 
 **Returns:** [ProcessStartInfo](https://learn.microsoft.com/dotnet/api/system.diagnostics.processstartinfo)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2687)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2681)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_Dispose_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_Dispose"></a>
@@ -313,7 +313,7 @@ public void Dispose()
 
 Kills the child process, if one was started.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L3009)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L3003)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_NotifyAsync_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_NotifyAsync_System_String_System_Text_Json_JsonElement_System_Threading_CancellationToken_"></a>
@@ -338,7 +338,7 @@ Sends the notification `method`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2985)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2979)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_ReserveRequestId_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_ReserveRequestId"></a>
@@ -355,7 +355,7 @@ Reserves the id of the next request. The client passes it back to [CallAsync(str
 
 **Returns:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2792)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2786)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_SendAsync_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_SendAsync_System_Text_Json_JsonElement_System_Threading_CancellationToken_"></a>
@@ -379,7 +379,7 @@ Writes one JSON-RPC message to the server's stdin. Maps to `send()`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L3027)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L3021)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_Start_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_Start_System_String_System_Collections_Generic_IReadOnlyList_System_String__"></a>
@@ -403,7 +403,7 @@ Starts `fileName` and speaks MCP on its stdin and stdout.
 
 **Returns:** [StdioMcpTransport](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2612)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2606)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_Start_Vercel_AI_Mcp_StdioMcpOptions_"></a>
 
@@ -425,7 +425,7 @@ Starts the server described by `options`.
 
 **Returns:** [StdioMcpTransport](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2618)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2612)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_StartAsync_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_StartAsync_System_Threading_CancellationToken_"></a>
@@ -449,4 +449,4 @@ through [OnError](#Vercel_AI_Mcp_StdioMcpTransport_OnError) and thrown. Maps to 
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2552)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L2546)

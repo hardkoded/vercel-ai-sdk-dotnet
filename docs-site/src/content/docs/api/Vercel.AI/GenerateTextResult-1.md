@@ -32,7 +32,7 @@ Maps to `GenerateTextResult<TOOLS, OUTPUT>`.
 
 **Implements:** [IOperationEndEvent](/api/Vercel.AI/IOperationEndEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2924)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2849)
 
 ## Properties
 
@@ -53,4 +53,4 @@ A mismatch with `TOutput` throws [JsonException](https://learn.microsoft.com/dot
 
 **Value:** `TOutput`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2943)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2868)

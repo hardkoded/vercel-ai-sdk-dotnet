@@ -47,6 +47,7 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [DecisionAnswer](/api/Vercel.AI.Operations/DecisionAnswer/) | One model answer. Numbers are returned unchanged. |
 | [DecisionBooleanCriteria](/api/Vercel.AI.Operations/DecisionBooleanCriteria/) | Optional descriptions of the true and false outcomes of a boolean question. A side that is never set is left out of the wire request. A side set to null is sent as null. |
 | [DecisionBox](/api/Vercel.AI.Operations/DecisionBox/) | Edges in [0, 1], measured from the image's top-left corner. |
+| [DecisionCaller](/api/Vercel.AI.Operations/DecisionCaller/) | Helpers for IDecisionCaller. |
 | [DecisionChoiceCriteria](/api/Vercel.AI.Operations/DecisionChoiceCriteria/) | Criteria of a choice question: a nonempty map of option names to descriptions. A null description means none. |
 | [DecisionCriteria](/api/Vercel.AI.Operations/DecisionCriteria/) | Criteria of a decision question. Maps to the criteria member of DecisionModelV4Question. |
 | [DecisionFilePart](/api/Vercel.AI.Operations/DecisionFilePart/) | A file part of decision state. A URL is downloaded before the model call. |
@@ -84,6 +85,17 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [EmbedRequest](/api/Vercel.AI.Operations/EmbedRequest/) | Options for EmbedAsync(EmbedRequest, CancellationToken). |
 | [EmbedResult](/api/Vercel.AI.Operations/EmbedResult/) | Result of EmbedAsync(EmbedRequest, CancellationToken). |
 | [EmbedStartEvent](/api/Vercel.AI.Operations/EmbedStartEvent/) | Start event for embed and embedMany. |
+| [Evaluate](/api/Vercel.AI.Operations/Evaluate/) | Deprecated alias of Decide. |
+| [EvaluateEvent](/api/Vercel.AI.Operations/EvaluateEvent/) | Deprecated alias of DecideEvent. |
+| [EvaluateModelEvent](/api/Vercel.AI.Operations/EvaluateModelEvent/) | Deprecated alias of DecisionModelEvent. |
+| [EvaluateRequest](/api/Vercel.AI.Operations/EvaluateRequest/) | Deprecated alias of DecideRequest. |
+| [EvaluateResult](/api/Vercel.AI.Operations/EvaluateResult/) | Deprecated alias of DecisionResult. |
+| [EvaluationAnswer](/api/Vercel.AI.Operations/EvaluationAnswer/) | Deprecated alias of DecisionAnswer. |
+| [EvaluationModelCall](/api/Vercel.AI.Operations/EvaluationModelCall/) | Deprecated alias of DecisionModelCall. |
+| [EvaluationModelResult](/api/Vercel.AI.Operations/EvaluationModelResult/) | Deprecated alias of DecisionModelResult. |
+| [EvaluationQuestion](/api/Vercel.AI.Operations/EvaluationQuestion/) | Deprecated alias of DecisionQuestion. |
+| [EvaluationRounding](/api/Vercel.AI.Operations/EvaluationRounding/) | Deprecated alias of DecisionRounding. |
+| [EvaluationUnsupportedQuestionTypeException](/api/Vercel.AI.Operations/EvaluationUnsupportedQuestionTypeException/) | Deprecated alias of DecisionUnsupportedQuestionTypeException. |
 | [Extract](/api/Vercel.AI.Operations/Extract/) | Extracts typed field values from one shared state. Maps to experimental_extract. |
 | [ExtractEndEvent](/api/Vercel.AI.Operations/ExtractEndEvent/) | Event passed to OnEnd for extraction operations. Maps to ExtractEndEvent. Called when the operation completes successfully. |
 | [ExtractionAnswer](/api/Vercel.AI.Operations/ExtractionAnswer/) | One model answer. Maps to ExtractionModelV4Answer. The value member is split by type: Text for text, date, time, and datetime, Number for number and duration, and TextItems or NumberItems for list. All are null when the state has no value for the field. |
@@ -252,6 +264,9 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [IDecisionCaller](/api/Vercel.AI.Operations/IDecisionCaller/) | Decision model used by Decide. |
 | [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/) | A provider that returns decision models. ProviderRegistry and CustomProvider resolve decision models through it. Maps to the optional decisionModel factory of a provider. |
 | [IEmbeddingCaller](/api/Vercel.AI.Operations/IEmbeddingCaller/) | Embedding model used by Embed and EmbedMany. |
+| [IEvaluationCaller](/api/Vercel.AI.Operations/IEvaluationCaller/) | Deprecated decision model contract. Implement IDecisionCaller instead. |
+| [IEvaluationDecisionCaller](/api/Vercel.AI.Operations/IEvaluationDecisionCaller/) | A decision model that also has the deprecated DoEvaluateAsync(EvaluationModelCall, CancellationToken). Returned by the deprecated EvaluationModel accessors of ProviderRegistry and CustomProvider. Both methods decide the same way. |
+| [IEvaluationProvider](/api/Vercel.AI.Operations/IEvaluationProvider/) | Deprecated provider factory for decision models. Implement IDecisionProvider instead. A provider that implements both is asked through IDecisionProvider only. |
 | [IExtractionCaller](/api/Vercel.AI.Operations/IExtractionCaller/) | Experimental extraction model used by ExtractAsync(ExtractRequest, CancellationToken). Maps to ExtractionModelV4. |
 | [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/) | A provider that returns extraction models. String model ids resolve through it. Maps to the optional extractionModel factory of a provider. |
 | [IFileStore](/api/Vercel.AI.Operations/IFileStore/) | Files API. |

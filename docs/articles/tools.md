@@ -76,7 +76,7 @@ private static Tool WeatherTool() =>
         needsApproval: (input, options) => Task.FromResult(input.City == "Atlantis")
     );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L540-L562' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-29' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L541-L563' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-29' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The default stop condition is one step. That step’s tool calls still run, and the loop stops before a second model call. Raise `IsStepCount`, or use `HasToolCall` / `IsLoopFinished`, when the model should see the tool result.
@@ -459,7 +459,7 @@ private static Tool WaitTool() =>
     Tool.ProviderDefined("my-provider.wait", "wait", JsonSerializer.SerializeToElement(new { }))
         .WithExperimentalAsyncToolExecution(new MyWaitProtocol());
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L564-L588' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-wait-protocol' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L565-L589' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-wait-protocol' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `WithExperimentalAsyncToolExecution` returns a copy of the tool. The API can change in any release.
@@ -564,7 +564,7 @@ var tools = new[]
     ),
 };
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L512-L526' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-27' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L513-L527' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-27' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The download link comes from a tool result, so a server that fetches it should treat it as untrusted input. `GuardedFetch` blocks private network addresses and checks the connection; see the `GenerateTextGatewayToolTakoContentsParams` example.
@@ -598,7 +598,7 @@ foreach (var item in output?.Response?.Contents ?? [])
     Console.WriteLine($"{item.SourceUrl}: {item.Delivery}, {item.TotalRows ?? 0} rows");
 }
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L531-L537' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-28' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L532-L538' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-28' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Tool failures, including a call refused by `MaxCostUsd`, arrive as tool errors: a `ToolErrorPart` in the stream, and a tool result with `IsError` set from `GenerateTextAsync`. `GatewayTakoContents.OutputSchema` describes the output.
@@ -722,7 +722,7 @@ Earlier video references stay in the prompt on later turns. With `store` (the de
 
 ## Custom tools
 
-A custom tool is a non-function tool that takes free-form text. OpenAI Responses supports it. Declare it with `OpenAITools.CustomTool(new OpenAICustomToolOptions { Name = ... })`. Add `GrammarSyntax` (`regex` or `lark`) and `GrammarDefinition` to constrain the input. The tool has no `Execute`. Run it yourself and send the result back in a `ToolModelMessage`.
+A custom tool is a non-function tool that takes free-form text. OpenAI Responses supports it. Declare it with `OpenAITools.CustomTool(new OpenAICustomToolOptions { Name = ... })`. Add `GrammarSyntax` (`regex` or `lark`) and `GrammarDefinition` to constrain the input. Set `Execute` to run its calls in the loop. It takes the raw input string, and the string it returns reaches the model as text. `NeedsApproval` and `NeedsApprovalFunction` ask for approval first. Set `Async` to let the model continue without waiting for the result. Without `Execute`, send the result back yourself in a `ToolModelMessage`.
 
 <!-- snippet: articles-tools-14 -->
 <a id='snippet-articles-tools-14'></a>
@@ -734,15 +734,14 @@ var writeSql = OpenAITools.CustomTool(
         Description = "Write a SQL SELECT query to answer the user question.",
         GrammarSyntax = "regex",
         GrammarDefinition = "SELECT .+",
+        Execute = (sql, options) => Task.FromResult($"Ran: {sql}"),
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L316-L326' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-14' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L316-L327' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-14' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 When you send a custom tool call back in the next request, OpenAI Responses sends it as a `custom_tool_call` item. A string input is sent as is, and any other input as JSON. A call with an `itemId` in its OpenAI provider options is sent as an `item_reference` when the response is stored. An `async` option is kept. The result of the call is sent as `custom_tool_call_output`.
-
-OpenAI Responses does not yet read `custom_tool_call` items in a response ([#571](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/571)), nor stream them ([#495](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/495)). Until then, a response that calls a custom tool does not return the call.
 
 ## Web fetch tool
 
@@ -763,7 +762,7 @@ var result = await client.GenerateTextAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L331-L341' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-15' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L332-L342' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-15' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `WebFetchTools.Create` takes an optional `WebFetchToolOptions` and returns the tool, named `webFetch`, ready for `Tools`.
@@ -810,7 +809,7 @@ var webFetch = WebFetchTools.Create(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L346-L353' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-16' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L347-L354' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-16' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `MaxLength` counts UTF-16 code units. It defaults to 50,000. A limit of one still returns a whole two-unit character when it comes first.
@@ -835,7 +834,7 @@ var response = await Download.FetchUntrustedUrlAsync(
     fetch: guardedFetch
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L362-L369' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-17' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L363-L370' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-17' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Fetched content is untrusted and can contain prompt injections. When an agent has access to private data, a model could also be instructed to send that data to another site, for example in a URL query string. Restrict fetching with `AllowedDomains`, enable `RequireUrlInUserMessage` so only URLs from user messages can be fetched, or require tool approval (`NeedsApproval`).
@@ -863,7 +862,7 @@ var tools = await McpClient.ConnectAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L378-L392' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-18' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L379-L393' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-18' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 With an `OutputSchema`, the tool returns the `structuredContent` of the result, validated against the schema. Without `structuredContent`, it parses the first text content as JSON and validates that. A mismatch, invalid JSON, or a result with neither throws an `MCPClientError`. A result with `isError` set is returned as is, with no validation. The schema is also set as `Tool.OutputSchema`.
@@ -981,7 +980,7 @@ var client = await McpClient.CreateAsync(
 );
 var resource = await McpApps.ReadMcpAppResourceAsync(client, "ui://my-server/dashboard");
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L397-L403' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-19' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L398-L404' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-19' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## MCP resources, prompts and completions
@@ -1005,7 +1004,7 @@ var completion = await client.CompleteAsync(
     new McpCompleteParams(McpCompletionReference.Prompt("code_review"), "language", "py")
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L408-L418' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-20' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L409-L419' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-20' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## MCP tool call retries
@@ -1020,7 +1019,7 @@ var tools = await McpClient.ConnectAsync(
     new McpClientOptions { MaxRetries = 2 }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L423-L428' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-21' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L424-L429' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-21' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## MCP transports
@@ -1034,7 +1033,7 @@ Namespaces: `var transport = new SseMcpTransport(httpClient, new Uri("https://ex
 ```cs
 var tools = await McpClient.ConnectAsync(transport);
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L433-L435' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-22' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L434-L436' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-22' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `SseMcpTransport` mirrors upstream's `start`, `send`, `close`, `onmessage`, `onerror`, `onclose`, and `protocolVersion` as `StartAsync`, `SendAsync`, `CloseAsync`, `OnMessage`, `OnError`, `OnClose`, and `ProtocolVersion`. `CallAsync` starts the transport when needed. The `fetch` option is the `HttpClient` you pass in. The `redirect` option is the `McpRedirectMode` parameter (`Error` by default, `Follow` to accept redirects). In `Error` mode the transport throws an `MCPClientError` when a response is a redirect or comes from a different URL than the one it requested, because it cannot turn off redirects on your `HttpClient`. For a strict guarantee, build the client with `AllowAutoRedirect = false`.
@@ -1064,7 +1063,7 @@ var transport = new HttpMcpTransport(
     myProvider
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L440-L446' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-23' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L441-L447' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-23' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `IOAuthClientProvider` mirrors upstream's interface. The members upstream marks optional (`addClientAuthentication`, `invalidateCredentials`, `isClientInformationDynamicallyRegistered`, `saveClientInformation`, `authorizationServerInformation`, `saveAuthorizationServerInformation`, `validateAuthorizationServerURL`, `state`, `saveState`, `storedState`, `validateResourceURL`) are properties that hold a delegate. Return `null` to leave one out. Upstream's `tokens`, `saveTokens`, `redirectToAuthorization`, `saveCodeVerifier`, `codeVerifier` and `clientInformation` are `TokensAsync`, `SaveTokensAsync`, `RedirectToAuthorizationAsync`, `SaveCodeVerifierAsync`, `CodeVerifierAsync` and `ClientInformationAsync`. `redirectUrl` and `clientMetadata` are `RedirectUrl` and `ClientMetadata`. `URLSearchParams` is `UrlSearchParams`, and `Headers` is `HeaderCollection`.
@@ -1157,7 +1156,7 @@ var subscription = await client.Events.SubscribeAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L451-L480' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-24' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L452-L481' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-24' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `McpEventSignature.CreateMcpEventSecret`, `DecodeMcpEventSecret` and `VerifyMcpEventSignature` are public for custom handlers. On the modern protocol, `HttpMcpTransport` sends `Mcp-Method` on every request and `Mcp-Name` on `tools/call`, `prompts/get`, `resources/read` (the `uri`) and the `events/*` methods that carry a name.
@@ -1219,7 +1218,7 @@ var tool = new PromptTool("function")
 };
 var prepared = PromptTools.PrepareTools(tools, experimentalSandbox: session);
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L488-L495' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-25' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L489-L496' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-25' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 **Breaking change:** `ToolDescriptionContext.SandboxDescription` and the `sandboxDescription` parameter of `PromptTools.PrepareTools` are removed. Pass the session as `experimentalSandbox` and read `context.ExperimentalSandbox?.Description`.
@@ -1238,7 +1237,7 @@ var fetch = GatewayDeepSeekFetch.Create(
     new GatewayDeepSeekFetchConfig { Url = "https://example.com" }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L500-L507' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-26' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L501-L508' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-26' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `GatewayDeepSeekSearchConfig` is developer-only: the model can't see or set it, except where it pins an input.

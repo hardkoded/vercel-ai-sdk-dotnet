@@ -37,6 +37,13 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAICompletionLanguageModel](/api/Vercel.AI.OpenAI/OpenAICompletionLanguageModel/) | OpenAI legacy completions language model. |
 | [OpenAICompletionPreparedRequest](/api/Vercel.AI.OpenAI/OpenAICompletionPreparedRequest/) | Completion request body and warnings. |
 | [OpenAICompletionPrompt](/api/Vercel.AI.OpenAI/OpenAICompletionPrompt/) | A completion prompt and its default stop sequences. |
+| [OpenAIComputerAction](/api/Vercel.AI.OpenAI/OpenAIComputerAction/) | One UI action of the computer tool. Type says which members are set: click, double_click, drag, keypress, move, screenshot, scroll, type, or wait. |
+| [OpenAIComputerInput](/api/Vercel.AI.OpenAI/OpenAIComputerInput/) | The input the model sends to the computer tool. |
+| [OpenAIComputerOutput](/api/Vercel.AI.OpenAI/OpenAIComputerOutput/) | The output of the computer tool, what the application sends back. |
+| [OpenAIComputerPoint](/api/Vercel.AI.OpenAI/OpenAIComputerPoint/) | A point of the path of a drag OpenAIComputerAction. |
+| [OpenAIComputerSafetyCheck](/api/Vercel.AI.OpenAI/OpenAIComputerSafetyCheck/) | A safety check of the computer tool. |
+| [OpenAIComputerScreenshot](/api/Vercel.AI.OpenAI/OpenAIComputerScreenshot/) | A screenshot of the computer tool. It needs ImageUrl or FileId. |
+| [OpenAIComputerToolOptions](/api/Vercel.AI.OpenAI/OpenAIComputerToolOptions/) | Options of Computer(OpenAIComputerToolOptions). |
 | [OpenAICustomToolOptions](/api/Vercel.AI.OpenAI/OpenAICustomToolOptions/) | Options of CustomTool(OpenAICustomToolOptions). |
 | [OpenAIDecisionModel](/api/Vercel.AI.OpenAI/OpenAIDecisionModel/) | Answers questions through the OpenAI Decisions API (POST /decisions). |
 | [OpenAIDecisionModelOptions](/api/Vercel.AI.OpenAI/OpenAIDecisionModelOptions/) | OpenAI decision options. Assign it to ProviderOptions as it is. Maps to OpenAIDecisionModelOptions. |
@@ -70,6 +77,10 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAILanguageModelChatOptions](/api/Vercel.AI.OpenAI/OpenAILanguageModelChatOptions/) | Provider options of the OpenAI Chat Completions API. Assign it to ProviderOptions as it is. Maps to OpenAILanguageModelChatOptions of openai-chat-language-model-options.ts. |
 | [OpenAILanguageModelCompletionOptions](/api/Vercel.AI.OpenAI/OpenAILanguageModelCompletionOptions/) | OpenAI completion options. Assign it to ProviderOptions as it is. Maps to OpenAILanguageModelCompletionOptions. |
 | [OpenAILanguageModelResponsesOptions](/api/Vercel.AI.OpenAI/OpenAILanguageModelResponsesOptions/) | Provider options of the OpenAI Responses API. Assign it to ProviderOptions as it is. Maps to OpenAILanguageModelResponsesOptions of openai-responses-language-model-options.ts. |
+| [OpenAILocalShellAction](/api/Vercel.AI.OpenAI/OpenAILocalShellAction/) | The action of a OpenAILocalShellInput. Maps to the action of the upstream local shell input. |
+| [OpenAILocalShellInput](/api/Vercel.AI.OpenAI/OpenAILocalShellInput/) | The input the model sends to the local shell tool. |
+| [OpenAILocalShellOutput](/api/Vercel.AI.OpenAI/OpenAILocalShellOutput/) | The output of the local shell tool, what the application sends back. |
+| [OpenAILocalShellToolOptions](/api/Vercel.AI.OpenAI/OpenAILocalShellToolOptions/) | Options of LocalShell(OpenAILocalShellToolOptions). |
 | [OpenAIMcpToolOptions](/api/Vercel.AI.OpenAI/OpenAIMcpToolOptions/) | Options of Mcp(OpenAIMcpToolOptions). One of ServerUrl, ConnectorId, or TunnelId must be set. TunnelId cannot be combined with ServerUrl or ConnectorId. |
 | [OpenAIModelCapabilitiesLookup](/api/Vercel.AI.OpenAI/OpenAIModelCapabilitiesLookup/) | Public model capability lookup. Upstream openaiModelCapabilities. |
 | [OpenAIOptions](/api/Vercel.AI.OpenAI/OpenAIOptions/) | OpenAI provider settings. |
@@ -145,6 +156,8 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIToolNamespace](/api/Vercel.AI.OpenAI/OpenAIToolNamespace/) | The namespace of an OpenAIToolOptions. |
 | [OpenAIToolOptions](/api/Vercel.AI.OpenAI/OpenAIToolOptions/) | The openai options of a tool. Maps to OpenAIToolOptions in openai-responses-prepare-tools.ts. |
 | [OpenAITools](/api/Vercel.AI.OpenAI/OpenAITools/) | Factories for the OpenAI provider-defined tools, the port of upstream openaiTools. Each builds the Tool that OpenAI Responses maps to a hosted or client tool, with the input and output schemas of the upstream factory. |
+| [OpenAIToolSearchInput](/api/Vercel.AI.OpenAI/OpenAIToolSearchInput/) | The input the model sends to the tool search tool. |
+| [OpenAIToolSearchOutput](/api/Vercel.AI.OpenAI/OpenAIToolSearchOutput/) | The output of the tool search tool, what the application sends back. |
 | [OpenAIToolSearchToolOptions](/api/Vercel.AI.OpenAI/OpenAIToolSearchToolOptions/) | Options of ToolSearch(OpenAIToolSearchToolOptions). |
 | [OpenAITranscriptionCall](/api/Vercel.AI.OpenAI/OpenAITranscriptionCall/) | Transcription settings beyond the audio payload. |
 | [OpenAITranscriptionCapabilities](/api/Vercel.AI.OpenAI/OpenAITranscriptionCapabilities/) | Transcription capabilities of an OpenAI model. Maps to OpenAITranscriptionCapabilities of openai-model-catalog.ts. |
