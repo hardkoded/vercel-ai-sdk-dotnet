@@ -65,6 +65,7 @@ public sealed class DoStreamPdfInputFileTests
               {
                 "finishReason":{"unified":"stop"},
                 "type":"finish",
+                "providerMetadata":{"lmstudio":{"responseId":"resp_051ebd7ab60063870069d4fe8ac1348194bf06d0a4646af05f","serviceTier":"default"}},
                 "usage":{
                   "inputTokens":{"cacheRead":0,"noCache":44,"total":44},
                   "outputTokens":{"reasoning":0,"text":4,"total":4},

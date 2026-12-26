@@ -101,14 +101,12 @@ public sealed class DoGenerateManualHistoryReplayTests
             """.Replace("@ANNOTATION@", Annotation)
         );
 
-        var model = Model(capture);
+        var model = Model(capture, generateId: MockId());
         var first = await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
-        var text = Assert.IsType<GeneratedText>(Assert.Single(first.Content));
-        Assert.Equal("Sourced answer", text.Text);
         JsonAssert.Equal(
-            text.ProviderMetadata!.Value,
-            """{"lmstudio":{"itemId":"msg_annotated","annotations":[@ANNOTATION@]}}""".Replace(
+            ToJson(first.Content),
+            """[{"type":"text","text":"Sourced answer","citations":[{"source":{"type":"source","sourceType":"url","id":"https://example.com/source","url":"https://example.com/source","title":"Example source"},"startIndex":0,"endIndex":7}],"providerMetadata":{"lmstudio":{"itemId":"msg_annotated","annotations":[@ANNOTATION@]}}},{"type":"source","sourceType":"url","id":"id-0","url":"https://example.com/source","title":"Example source"}]""".Replace(
                 "@ANNOTATION@",
                 Annotation
             )

@@ -16,7 +16,9 @@ internal static class OpenResponsesLanguageModelSupport
     /// <summary>A model named <c>lmstudio</c>, like the upstream <c>createModel</c>.</summary>
     internal static OpenResponsesLanguageModel Model(
         RequestCaptureHandler capture,
-        string modelId = "gemma-7b-it"
+        string modelId = "gemma-7b-it",
+        Func<string>? generateId = null,
+        Action<OpenResponsesOptions>? configure = null
     )
     {
         var options = new OpenResponsesOptions
@@ -24,9 +26,18 @@ internal static class OpenResponsesLanguageModelSupport
             ApiKey = "test-key",
             BaseUrl = "https://localhost:1234/v1",
             Name = "lmstudio",
+            GenerateId = generateId,
         };
+        configure?.Invoke(options);
         return (OpenResponsesLanguageModel)
             OpenResponsesProvider.Create(options, capture).LanguageModel(modelId);
+    }
+
+    /// <summary>Ids <c>id-0</c>, <c>id-1</c>, and so on, like the upstream <c>mockId</c>.</summary>
+    internal static Func<string> MockId()
+    {
+        var next = 0;
+        return () => "id-" + next++.ToString(CultureInfo.InvariantCulture);
     }
 
     /// <summary>Replays a recorded JSON response, like the upstream <c>prepareJsonFixtureResponse</c>.</summary>
@@ -116,6 +127,24 @@ internal static class OpenResponsesLanguageModelSupport
                 break;
             case TextEndStreamPart text:
                 Add(json, text.Id, null, text.ProviderMetadata);
+                if (text.Citations is { } citations)
+                {
+                    json["citations"] = Citations(citations);
+                }
+
+                break;
+            case ToolInputStartStreamPart input:
+                Add(json, input.Id, null, input.ProviderMetadata);
+                Set(json, "toolName", input.ToolName);
+                break;
+            case ToolInputDeltaStreamPart input:
+                Add(json, input.Id, input.Delta, null);
+                break;
+            case ToolInputEndStreamPart input:
+                Add(json, input.Id, null, null);
+                break;
+            case SourceStreamPart source:
+                Source(json, source.Id, source.Url, source.Title);
                 break;
             case ReasoningStartStreamPart reasoning:
                 Add(json, reasoning.Id, null, reasoning.ProviderMetadata);
@@ -158,7 +187,15 @@ internal static class OpenResponsesLanguageModelSupport
             {
                 case GeneratedText text:
                     json["text"] = text.Text;
+                    if (text.Citations is { } citations)
+                    {
+                        json["citations"] = Citations(citations);
+                    }
+
                     Add(json, null, null, text.ProviderMetadata);
+                    break;
+                case GeneratedSource source:
+                    Source(json, source.Id, source.Url, source.Title);
                     break;
                 case GeneratedReasoning reasoning:
                     json["text"] = reasoning.Text;
@@ -208,6 +245,8 @@ internal static class OpenResponsesLanguageModelSupport
                     break;
                 case GeneratedText text:
                     parts.Add(new AssistantTextPart(text.Text, Options(text.ProviderMetadata)));
+                    break;
+                case GeneratedSource:
                     break;
                 case GeneratedToolCall call:
                     parts.Add(new AssistantToolCallPart(call));
@@ -264,6 +303,31 @@ internal static class OpenResponsesLanguageModelSupport
         }
 
         return json;
+    }
+
+    private static void Source(JsonObject json, string id, string url, string? title)
+    {
+        json["sourceType"] = "url";
+        json["id"] = id;
+        json["url"] = url;
+        Set(json, "title", title);
+    }
+
+    private static JsonArray Citations(IReadOnlyList<Citation> citations)
+    {
+        var array = new JsonArray();
+        foreach (var citation in citations)
+        {
+            var source = (GeneratedSource)citation.Source;
+            var json = new JsonObject { ["type"] = "source" };
+            Source(json, source.Id, source.Url, source.Title);
+            var item = new JsonObject { ["source"] = json };
+            Set(item, "startIndex", citation.StartIndex);
+            Set(item, "endIndex", citation.EndIndex);
+            array.Add(item);
+        }
+
+        return array;
     }
 
     private static void Add(

@@ -40,8 +40,16 @@ public enum OpenResponsesItemMode
 public sealed class OpenResponsesDecodeItemContext
 {
     /// <summary>Creates the context.</summary>
-    public OpenResponsesDecodeItemContext(JsonObject item, OpenResponsesItemMode mode)
+    public OpenResponsesDecodeItemContext(
+        JsonObject item,
+        OpenResponsesItemMode mode,
+        string? toolName = null,
+        Func<string>? generateId = null
+    )
     {
+        ToolName = toolName;
+        GenerateId = generateId;
+
         Item = item;
         Mode = mode;
     }
@@ -51,6 +59,12 @@ public sealed class OpenResponsesDecodeItemContext
 
     /// <summary>Where the item came from.</summary>
     public OpenResponsesItemMode Mode { get; }
+
+    /// <summary>The name the caller registered for the provider tool of this extension, when it is in the call's tools.</summary>
+    public string? ToolName { get; }
+
+    /// <summary>The ID generator of the model.</summary>
+    public Func<string>? GenerateId { get; }
 }
 
 /// <summary>Input of <see cref="OpenResponsesExtension.EncodeInputItem"/>.</summary>
@@ -74,8 +88,16 @@ public sealed class OpenResponsesEncodeInputItemContext
 public sealed class OpenResponsesDecodeEventContext
 {
     /// <summary>Creates the context.</summary>
-    public OpenResponsesDecodeEventContext(JsonObject @event, IDictionary<string, object?> state)
+    public OpenResponsesDecodeEventContext(
+        JsonObject @event,
+        IDictionary<string, object?> state,
+        string? toolName = null,
+        Func<string>? generateId = null
+    )
     {
+        ToolName = toolName;
+        GenerateId = generateId;
+
         Event = @event;
         State = state;
     }
@@ -85,6 +107,12 @@ public sealed class OpenResponsesDecodeEventContext
 
     /// <summary>State that lasts for one response stream.</summary>
     public IDictionary<string, object?> State { get; }
+
+    /// <summary>The name the caller registered for the provider tool of this extension, when it is in the call's tools.</summary>
+    public string? ToolName { get; }
+
+    /// <summary>The ID generator of the model.</summary>
+    public Func<string>? GenerateId { get; }
 }
 
 /// <summary>
@@ -214,6 +242,7 @@ public static class OpenResponsesExtensions
         "response.incomplete",
         "response.output_item.added",
         "response.output_item.done",
+        "response.output_text.annotation.added",
         "response.output_text.delta",
         "response.output_text.done",
         "response.reasoning_summary_part.added",
@@ -525,7 +554,9 @@ internal static class OpenResponsesExtensionItems
         OpenResponsesExtensionRegistry registry,
         string providerOptionsName,
         JsonObject item,
-        OpenResponsesItemMode mode
+        OpenResponsesItemMode mode,
+        string? toolName,
+        Func<string> generateId
     )
     {
         var type = (string)item["type"]!;
@@ -537,7 +568,9 @@ internal static class OpenResponsesExtensionItems
             return null;
         }
 
-        var decoded = extension.DecodeItem(new OpenResponsesDecodeItemContext(item, mode));
+        var decoded = extension.DecodeItem(
+            new OpenResponsesDecodeItemContext(item, mode, toolName, generateId)
+        );
         if (decoded == null)
         {
             return null;

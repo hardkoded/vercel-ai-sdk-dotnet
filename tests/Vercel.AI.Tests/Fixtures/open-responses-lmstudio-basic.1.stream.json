@@ -1436,6 +1436,12 @@
     "finishReason": {
       "unified": "stop"
     },
+    "providerMetadata": {
+      "lmstudio": {
+        "responseId": "resp_604f426346767f2cd7f98c793d9cfd27cba9ef834509019c",
+        "serviceTier": "default"
+      }
+    },
     "type": "finish",
     "usage": {
       "inputTokens": {

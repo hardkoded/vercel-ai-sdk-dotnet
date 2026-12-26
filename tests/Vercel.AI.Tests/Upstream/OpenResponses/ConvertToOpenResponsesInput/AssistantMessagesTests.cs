@@ -118,7 +118,6 @@ public sealed class AssistantMessagesTests
                 "id":"rs_123",
                 "type":"reasoning",
                 "summary":[{"type":"summary_text","text":"safe summary"}],
-                "content":[{"type":"reasoning_text","text":"safe summary"}],
                 "encrypted_content":"encrypted-state"
               }
             ]
