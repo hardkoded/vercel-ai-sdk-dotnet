@@ -175,13 +175,6 @@ public sealed class OpenAIProvider
         return new Operations.ExtractionLanguageModel(ResponsesModel(modelId), "openai.extraction");
     }
 
-    /// <summary>Deprecated alias of <see cref="DecisionModel"/>. Maps to <c>evaluationModel</c>.</summary>
-    [Obsolete("Use DecisionModel instead.")]
-    public OpenAIDecisionModel EvaluationModel(string modelId)
-    {
-        return DecisionModel(modelId);
-    }
-
     /// <inheritdoc />
     public override ILanguageModel LanguageModel(string modelId)
     {

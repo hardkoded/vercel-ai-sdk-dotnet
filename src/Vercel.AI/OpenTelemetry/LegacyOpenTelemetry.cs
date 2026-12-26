@@ -154,7 +154,6 @@ public class LegacyOpenTelemetry : ITelemetry
         };
 
     /// <inheritdoc />
-    [Obsolete("Maps to the deprecated onObjectStepStart of upstream.")]
     public Func<GenerateObjectStepStartEvent, CancellationToken, Task>? OnObjectStepStart =>
         (e, _) =>
         {
@@ -201,10 +200,6 @@ public class LegacyOpenTelemetry : ITelemetry
             OnStepEndCore(e);
             return Task.CompletedTask;
         };
-
-    /// <inheritdoc />
-    [Obsolete("Use OnStepEnd instead.")]
-    public Func<StepResult, CancellationToken, Task>? OnStepFinish => OnStepEnd;
 
     /// <inheritdoc />
     public Func<GenerateTextStepErrorEvent, CancellationToken, Task>? OnStepError =>
@@ -319,30 +314,8 @@ public class LegacyOpenTelemetry : ITelemetry
     /// <inheritdoc />
     public Func<LanguageModelCallEndEvent, CancellationToken, Task>? OnLanguageModelCallEnd => null;
 
-#pragma warning disable CS0618 // The current hooks call the deprecated ones on purpose.
-    // The current hooks route through the deprecated ones, so a subclass that overrides a deprecated hook keeps working.
     /// <inheritdoc />
     public virtual Func<DecideEvent, CancellationToken, Task>? OnDecideStart =>
-        (e, ct) => OnEvaluateStart?.Invoke(EvaluateEvent.From(e), ct) ?? Task.CompletedTask;
-
-    /// <inheritdoc />
-    public virtual Func<DecisionModelEvent, CancellationToken, Task>? OnDecisionModelCallStart =>
-        (e, ct) =>
-            OnEvaluationModelCallStart?.Invoke(EvaluateModelEvent.From(e), ct)
-            ?? Task.CompletedTask;
-
-    /// <inheritdoc />
-    public virtual Func<DecisionModelEvent, CancellationToken, Task>? OnDecisionModelCallEnd =>
-        (e, ct) =>
-            OnEvaluationModelCallEnd?.Invoke(EvaluateModelEvent.From(e), ct) ?? Task.CompletedTask;
-
-    /// <inheritdoc />
-    public virtual Func<DecideEvent, CancellationToken, Task>? OnDecideEnd =>
-        (e, ct) => OnEvaluateEnd?.Invoke(EvaluateEvent.From(e), ct) ?? Task.CompletedTask;
-
-    /// <inheritdoc />
-    [Obsolete("Use OnDecideStart instead.")]
-    public virtual Func<EvaluateEvent, CancellationToken, Task>? OnEvaluateStart =>
         (e, _) =>
         {
             OnDecideOperationStart(e);
@@ -350,8 +323,7 @@ public class LegacyOpenTelemetry : ITelemetry
         };
 
     /// <inheritdoc />
-    [Obsolete("Use OnDecisionModelCallStart instead.")]
-    public virtual Func<EvaluateModelEvent, CancellationToken, Task>? OnEvaluationModelCallStart =>
+    public virtual Func<DecisionModelEvent, CancellationToken, Task>? OnDecisionModelCallStart =>
         (e, _) =>
         {
             OnDecisionModelCallStartCore(e);
@@ -359,8 +331,7 @@ public class LegacyOpenTelemetry : ITelemetry
         };
 
     /// <inheritdoc />
-    [Obsolete("Use OnDecisionModelCallEnd instead.")]
-    public virtual Func<EvaluateModelEvent, CancellationToken, Task>? OnEvaluationModelCallEnd =>
+    public virtual Func<DecisionModelEvent, CancellationToken, Task>? OnDecisionModelCallEnd =>
         (e, _) =>
         {
             OnDecisionModelCallEndCore(e);
@@ -368,14 +339,12 @@ public class LegacyOpenTelemetry : ITelemetry
         };
 
     /// <inheritdoc />
-    [Obsolete("Use OnDecideEnd instead.")]
-    public virtual Func<EvaluateEvent, CancellationToken, Task>? OnEvaluateEnd =>
+    public virtual Func<DecideEvent, CancellationToken, Task>? OnDecideEnd =>
         (e, _) =>
         {
             OnDecideOperationEnd(e);
             return Task.CompletedTask;
         };
-#pragma warning restore CS0618
 
     /// <inheritdoc />
     public Func<ExtractStartEvent, CancellationToken, Task>? OnExtractStart => null;

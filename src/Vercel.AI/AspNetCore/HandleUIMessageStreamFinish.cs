@@ -23,8 +23,6 @@ public static partial class UIMessageStreamConverter
         Func<UIMessageStreamOnEndEvent, Task>? onEnd,
         Action<Exception> onError,
         Func<UIMessageStreamOutcome>? getOutcome,
-        Func<UIMessageStreamOnStepEndEvent, Task>? onStepFinish = null,
-        Func<UIMessageStreamOnEndEvent, Task>? onFinish = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -33,8 +31,8 @@ public static partial class UIMessageStreamConverter
                 stream,
                 messageId,
                 originalMessages,
-                onStepEnd ?? onStepFinish,
-                onEnd ?? onFinish,
+                onStepEnd,
+                onEnd,
                 onError,
                 getOutcome,
                 cancelledUnread,

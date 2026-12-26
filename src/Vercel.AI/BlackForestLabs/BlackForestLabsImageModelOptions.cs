@@ -139,46 +139,6 @@ public sealed class BlackForestLabsImageModelOptions : SharedProviderOptions
     /// <summary>Strength of the image prompt, from 0 to 1.</summary>
     public double? ImagePromptStrength { get; set; }
 
-    /// <summary>Reference image 1: a URL or base64 data. Deprecated: use the images of the prompt.</summary>
-    [Obsolete("Use the images of the prompt instead.")]
-    public string? InputImage { get; set; }
-
-    /// <summary>Reference image 2: a URL or base64 data. Deprecated: use the images of the prompt.</summary>
-    [Obsolete("Use the images of the prompt instead.")]
-    public string? InputImage2 { get; set; }
-
-    /// <summary>Reference image 3: a URL or base64 data. Deprecated: use the images of the prompt.</summary>
-    [Obsolete("Use the images of the prompt instead.")]
-    public string? InputImage3 { get; set; }
-
-    /// <summary>Reference image 4: a URL or base64 data. Deprecated: use the images of the prompt.</summary>
-    [Obsolete("Use the images of the prompt instead.")]
-    public string? InputImage4 { get; set; }
-
-    /// <summary>Reference image 5: a URL or base64 data. Deprecated: use the images of the prompt.</summary>
-    [Obsolete("Use the images of the prompt instead.")]
-    public string? InputImage5 { get; set; }
-
-    /// <summary>Reference image 6: a URL or base64 data. Deprecated: use the images of the prompt.</summary>
-    [Obsolete("Use the images of the prompt instead.")]
-    public string? InputImage6 { get; set; }
-
-    /// <summary>Reference image 7: a URL or base64 data. Deprecated: use the images of the prompt.</summary>
-    [Obsolete("Use the images of the prompt instead.")]
-    public string? InputImage7 { get; set; }
-
-    /// <summary>Reference image 8: a URL or base64 data. Deprecated: use the images of the prompt.</summary>
-    [Obsolete("Use the images of the prompt instead.")]
-    public string? InputImage8 { get; set; }
-
-    /// <summary>Reference image 9: a URL or base64 data. Deprecated: use the images of the prompt.</summary>
-    [Obsolete("Use the images of the prompt instead.")]
-    public string? InputImage9 { get; set; }
-
-    /// <summary>Reference image 10: a URL or base64 data. Deprecated: use the images of the prompt.</summary>
-    [Obsolete("Use the images of the prompt instead.")]
-    public string? InputImage10 { get; set; }
-
     /// <summary>Number of inference steps.</summary>
     public int? Steps { get; set; }
 
@@ -219,7 +179,6 @@ public sealed class BlackForestLabsImageModelOptions : SharedProviderOptions
     public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
     {
         var json = new JsonObject();
-#pragma warning disable CS0618 // The deprecated input images are still sent, as upstream does.
         if (Resolution is { } resolution)
         {
             json["resolution"] = s_resolutions[(int)resolution];
@@ -246,16 +205,6 @@ public sealed class BlackForestLabsImageModelOptions : SharedProviderOptions
             json["imagePromptStrength"] = imagePromptStrength;
         }
 
-        ProviderOptionsJson.Set(json, "inputImage", InputImage);
-        ProviderOptionsJson.Set(json, "inputImage2", InputImage2);
-        ProviderOptionsJson.Set(json, "inputImage3", InputImage3);
-        ProviderOptionsJson.Set(json, "inputImage4", InputImage4);
-        ProviderOptionsJson.Set(json, "inputImage5", InputImage5);
-        ProviderOptionsJson.Set(json, "inputImage6", InputImage6);
-        ProviderOptionsJson.Set(json, "inputImage7", InputImage7);
-        ProviderOptionsJson.Set(json, "inputImage8", InputImage8);
-        ProviderOptionsJson.Set(json, "inputImage9", InputImage9);
-        ProviderOptionsJson.Set(json, "inputImage10", InputImage10);
         if (Steps is { } steps)
         {
             json["steps"] = steps;
@@ -308,7 +257,6 @@ public sealed class BlackForestLabsImageModelOptions : SharedProviderOptions
             json["pollTimeoutMillis"] = pollTimeoutMillis;
         }
 
-#pragma warning restore CS0618
         return ProviderOptionsJson.Wrap("blackForestLabs", json);
     }
 }

@@ -161,30 +161,6 @@ public sealed class GoogleProviderTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should support deprecated methods",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Should_support_deprecated_methods()
-    {
-        var (provider, _) = Create();
-
-#pragma warning disable CS0618 // Type or member is obsolete
-        var language = provider.GenerativeAI("gemini-pro");
-        var embedding = provider.Embedding("embedding-001");
-        var embeddingModel = provider.EmbeddingModel("embedding-001");
-        var textEmbedding = provider.TextEmbedding("embedding-001");
-        var textEmbeddingModel = provider.TextEmbeddingModel("embedding-001");
-#pragma warning restore CS0618
-
-        Assert.IsType<global::Vercel.AI.Google.GoogleLanguageModel>(language);
-        Assert.IsType<global::Vercel.AI.Google.GoogleEmbeddingModel>(embedding);
-        Assert.IsType<global::Vercel.AI.Google.GoogleEmbeddingModel>(embeddingModel);
-        Assert.IsType<global::Vercel.AI.Google.GoogleEmbeddingModel>(textEmbedding);
-        Assert.IsType<global::Vercel.AI.Google.GoogleEmbeddingModel>(textEmbeddingModel);
-    }
-
-    [Fact]
-    [UpstreamTest(
         Prefix + "should include YouTube URLs in supportedUrls",
         Coverage = UpstreamCoverage.Covered
     )]

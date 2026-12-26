@@ -89,13 +89,11 @@ public class AnthropicOptions
 }
 
 /// <summary>Anthropic Messages provider.</summary>
-#pragma warning disable CS0618
 public class AnthropicProvider
     : ProviderBase,
         Operations.IBatchProvider,
         Operations.IDecisionProvider,
-        Operations.IExtractionProvider,
-        Operations.IEvaluationProvider
+        Operations.IExtractionProvider
 {
     /// <summary>Provider id used for dependency injection.</summary>
     public const string ProviderName = "anthropic";
@@ -266,20 +264,6 @@ public class AnthropicProvider
     {
         return DecisionModel(modelId);
     }
-
-    /// <summary>Deprecated alias of <see cref="DecisionModel"/>. Maps to <c>evaluationModel</c>.</summary>
-    [Obsolete("Use DecisionModel instead.")]
-    public Operations.DecisionLanguageModel EvaluationModel(string modelId)
-    {
-        return DecisionModel(modelId);
-    }
-
-#pragma warning disable CS0618
-    Operations.IEvaluationCaller? Operations.IEvaluationProvider.EvaluationModel(string modelId)
-    {
-        return DecisionModel(modelId);
-    }
-#pragma warning restore CS0618
 
     /// <summary>Message Batches API. Starts a batch and downloads batch results.</summary>
     public Operations.IBatchApi? ExperimentalBatch()
@@ -629,7 +613,6 @@ public class AnthropicProvider
             || trimmed.Equals("https://api.anthropic.com/v1", StringComparison.OrdinalIgnoreCase);
     }
 }
-#pragma warning restore CS0618
 
 /// <summary>Anthropic Messages language model.</summary>
 public class AnthropicLanguageModel : ILanguageModel

@@ -33,12 +33,14 @@ public sealed class CreateAgentUIStreamTests
     [InlineData(true)]
     [UpstreamTest(
         Prefix + "preserves generation callbacks and UI continuations (continuation: %s)",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Partial,
+        Note = "Does not check that the deprecated onStepFinish is skipped. The port has no onStepFinish alias (issue #3058)."
     )]
-    public async Task Preserves_generation_callbacks_and_UI_continuations(bool isContinuation)
+    public async Task Partial_Preserves_generation_callbacks_and_UI_continuations(
+        bool isContinuation
+    )
     {
         var events = new List<string>();
-        var onStepFinishCalls = 0;
         var uiCalls = new List<UIMessageStreamOnStepEndEvent>();
         var originalMessage = isContinuation
             ? new UIMessage(UIMessageRole.Assistant, [new TextUIPart("Previous")])
@@ -75,13 +77,6 @@ public sealed class CreateAgentUIStreamTests
 
                     return Task.CompletedTask;
                 },
-#pragma warning disable CS0618
-                OnStepFinish = (_, _) =>
-                {
-                    onStepFinishCalls++;
-                    return Task.CompletedTask;
-                },
-#pragma warning restore CS0618
                 OnUIMessageStepEnd = e =>
                 {
                     lock (events)
@@ -136,7 +131,6 @@ public sealed class CreateAgentUIStreamTests
                 }
             )
         );
-        Assert.Equal(0, onStepFinishCalls);
         Assert.Single(originalMessage.Parts);
     }
 

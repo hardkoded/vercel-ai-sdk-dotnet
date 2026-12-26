@@ -7,8 +7,6 @@ using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream.GenerateText;
 using Vercel.AI.Tests.Upstream.GenerateTextSteering;
 
-#pragma warning disable CS0618 // OnStepFinish and OnFinish are the deprecated aliases the upstream tests exercise
-
 namespace Vercel.AI.Tests.Upstream.ToolLoopAgent;
 
 /// <summary>Port of <c>tool-loop-agent.test.ts</c> &gt; <c>ToolLoopAgent</c> &gt; <c>onStepFinish > stream</c>.</summary>
@@ -29,7 +27,7 @@ public sealed class OnStepFinishStreamTests
             new AgentOptions
             {
                 Model = SteeringTestModel.Stream(() => HelloWorldStream(true)),
-                OnStepFinish = (_, _) =>
+                OnStepEnd = (_, _) =>
                 {
                     calls.Add("constructor");
                     return Task.CompletedTask;
@@ -54,7 +52,7 @@ public sealed class OnStepFinishStreamTests
             ToolLoopAgentInstructions.Client()
         );
         await ToolExecutionCallbackSupport.ConsumeAsync(
-            agent.Stream("Hello, world!", onStepFinish: (_, _) =>
+            agent.Stream("Hello, world!", onStepEnd: (_, _) =>
             {
                 calls.Add("method");
                 return Task.CompletedTask;
@@ -75,7 +73,7 @@ public sealed class OnStepFinishStreamTests
             new AgentOptions
             {
                 Model = SteeringTestModel.Stream(() => HelloWorldStream(true)),
-                OnStepFinish = (_, _) =>
+                OnStepEnd = (_, _) =>
                 {
                     calls.Add("constructor");
                     return Task.CompletedTask;
@@ -84,7 +82,7 @@ public sealed class OnStepFinishStreamTests
             ToolLoopAgentInstructions.Client()
         );
         await ToolExecutionCallbackSupport.ConsumeAsync(
-            agent.Stream("Hello, world!", onStepFinish: (_, _) =>
+            agent.Stream("Hello, world!", onStepEnd: (_, _) =>
             {
                 calls.Add("method");
                 return Task.CompletedTask;
@@ -106,7 +104,7 @@ public sealed class OnStepFinishStreamTests
             ToolLoopAgentInstructions.Client()
         );
         await ToolExecutionCallbackSupport.ConsumeAsync(
-            agent.Stream("Hello, world!", onStepFinish: (r, _) =>
+            agent.Stream("Hello, world!", onStepEnd: (r, _) =>
             {
                 captured = r;
                 return Task.CompletedTask;

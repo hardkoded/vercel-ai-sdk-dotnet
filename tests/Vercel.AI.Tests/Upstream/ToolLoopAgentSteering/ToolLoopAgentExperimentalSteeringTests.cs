@@ -273,16 +273,7 @@ public sealed class ToolLoopAgentExperimentalSteeringTests
             Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
             Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
             Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
-            Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
-            Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
-            Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart =
-                null,
-            Func<StepResult, CancellationToken, Task>? onStepFinish = null,
-            Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
-            Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart =
-                null,
-            Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish =
-                null
+            Func<GenerateTextResult, CancellationToken, Task>? onEnd = null
         )
         {
             StreamCalls++;

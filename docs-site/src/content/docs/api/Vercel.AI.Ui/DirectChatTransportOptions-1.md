@@ -29,7 +29,7 @@ Options of [DirectChatTransport&lt;TCallOptions&gt;](/api/Vercel.AI.Ui/DirectCha
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L31)
 
 ## Properties
 
@@ -48,7 +48,7 @@ The agent to use for generating responses. Maps to `agent`.
 
 **Value:** `IAgent&lt;TCallOptions&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L34)
 
 <a id="Vercel_AI_Ui_DirectChatTransportOptions_1_Options_"></a>
 <a id="Vercel_AI_Ui_DirectChatTransportOptions_1_Options"></a>
@@ -65,7 +65,7 @@ Options to pass to the agent when calling it. Maps to `options`.
 
 **Value:** `TCallOptions`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L37)
 
 <a id="Vercel_AI_Ui_DirectChatTransportOptions_1_UIMessageStreamOptions_"></a>
 <a id="Vercel_AI_Ui_DirectChatTransportOptions_1_UIMessageStreamOptions"></a>
@@ -79,9 +79,8 @@ public UIMessageStreamOptions? UIMessageStreamOptions { get; init; }
 
 
 The UI message stream options, the `...UIMessageStreamOptions` rest of the upstream options.
-Its [OnFinish](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/#Vercel_AI_AspNetCore_UIMessageStreamOptions_OnFinish) is ignored, and its
-[OriginalMessages](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/#Vercel_AI_AspNetCore_UIMessageStreamOptions_OriginalMessages) default to the validated messages.
+Its [OriginalMessages](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/#Vercel_AI_AspNetCore_UIMessageStreamOptions_OriginalMessages) default to the validated messages.
 
 **Value:** [UIMessageStreamOptions](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L43)

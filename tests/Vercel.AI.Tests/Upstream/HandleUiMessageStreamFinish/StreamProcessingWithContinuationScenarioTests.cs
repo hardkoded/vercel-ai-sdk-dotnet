@@ -47,7 +47,7 @@ public sealed class StreamProcessingWithContinuationScenarioTests
             ),
             messageId: "msg-999", // this should be ignored since we're continuing
             originalMessages: originalMessages,
-            onFinish: e =>
+            onEnd: e =>
             {
                 onFinishCalls.Add(e);
                 return Task.CompletedTask;
@@ -97,7 +97,7 @@ public sealed class StreamProcessingWithContinuationScenarioTests
             ),
             messageId: "msg-001",
             originalMessages: originalMessages,
-            onFinish: e =>
+            onEnd: e =>
             {
                 onFinishCalls.Add(e);
                 return Task.CompletedTask;

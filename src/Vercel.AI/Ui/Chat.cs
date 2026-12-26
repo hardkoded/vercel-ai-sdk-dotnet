@@ -824,10 +824,6 @@ public abstract class AbstractChat
             FireAndForget(SettleQueueAsync(stopGeneration));
         });
 
-    /// <summary>Deprecated. Use <see cref="AddToolOutputAsync"/>. Maps to <c>addToolResult</c>.</summary>
-    [Obsolete("Use AddToolOutputAsync.")]
-    public Task AddToolResultAsync(ChatAddToolOutputOptions output) => AddToolOutputAsync(output);
-
     /// <summary>
     /// Aborts the current request, keeps the generated tokens if any, and waits for the request pipeline to finish.
     /// Maps to <c>stop</c>.

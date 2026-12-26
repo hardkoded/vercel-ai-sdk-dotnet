@@ -59,9 +59,7 @@ internal sealed class HandleUIMessageStreamFinishHarness
         IReadOnlyList<UIMessage>? originalMessages = null,
         Func<UIMessageStreamOnStepEndEvent, Task>? onStepEnd = null,
         Func<UIMessageStreamOnEndEvent, Task>? onEnd = null,
-        Func<UIMessageStreamOutcome>? getOutcome = null,
-        Func<UIMessageStreamOnStepEndEvent, Task>? onStepFinish = null,
-        Func<UIMessageStreamOnEndEvent, Task>? onFinish = null
+        Func<UIMessageStreamOutcome>? getOutcome = null
     ) =>
         UIMessageStreamConverter.HandleUIMessageStreamFinish(
             stream,
@@ -70,9 +68,7 @@ internal sealed class HandleUIMessageStreamFinishHarness
             onStepEnd,
             onEnd,
             Errors.Add,
-            getOutcome,
-            onStepFinish,
-            onFinish
+            getOutcome
         );
 
     /// <summary>A message with one text part.</summary>

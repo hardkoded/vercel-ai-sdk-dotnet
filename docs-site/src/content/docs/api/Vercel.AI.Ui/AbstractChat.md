@@ -238,34 +238,6 @@ Adds a tool output to the chat. Maps to `addToolOutput`.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L753)
 
-<a id="Vercel_AI_Ui_AbstractChat_AddToolResultAsync_"></a>
-<a id="Vercel_AI_Ui_AbstractChat_AddToolResultAsync_Vercel_AI_Ui_ChatAddToolOutputOptions_"></a>
-
-### AddToolResultAsync(ChatAddToolOutputOptions)
-
-
-```csharp
-[Obsolete("Use AddToolOutputAsync.")]
-public Task AddToolResultAsync(ChatAddToolOutputOptions output)
-```
-
-
-Deprecated. Use [AddToolOutputAsync(ChatAddToolOutputOptions)](#Vercel_AI_Ui_AbstractChat_AddToolOutputAsync_Vercel_AI_Ui_ChatAddToolOutputOptions_). Maps to `addToolResult`.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `output` | [ChatAddToolOutputOptions](/api/Vercel.AI.Ui/ChatAddToolOutputOptions/) |  |
-
-**Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L828)
-
 <a id="Vercel_AI_Ui_AbstractChat_ClearError_"></a>
 <a id="Vercel_AI_Ui_AbstractChat_ClearError"></a>
 
@@ -296,7 +268,7 @@ Stops active work and releases resources owned by the chat transport. Maps to `d
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L889)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L885)
 
 <a id="Vercel_AI_Ui_AbstractChat_ExperimentalRemoveQueuedMessage_"></a>
 <a id="Vercel_AI_Ui_AbstractChat_ExperimentalRemoveQueuedMessage_System_String_"></a>
@@ -483,4 +455,4 @@ Maps to `stop`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L835)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L831)

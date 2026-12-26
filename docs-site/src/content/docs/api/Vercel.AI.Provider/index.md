@@ -44,7 +44,6 @@ Language model, embedding, image, and other model contracts.
 | [EmbeddingResult](/api/Vercel.AI.Provider/EmbeddingResult/) | Embedding vector result. |
 | [ErrorMessage](/api/Vercel.AI.Provider/ErrorMessage/) | Formats an unknown thrown value the way getErrorMessage does. |
 | [ErrorStreamPart](/api/Vercel.AI.Provider/ErrorStreamPart/) | A stream error from the provider. |
-| [EvaluationResult](/api/Vercel.AI.Provider/EvaluationResult/) | Deprecated name of RubricResult. |
 | [FileContentPart](/api/Vercel.AI.Provider/FileContentPart/) | A file or image in a user message. |
 | [FileDataContentPart](/api/Vercel.AI.Provider/FileDataContentPart/) | A deprecated file-data part inside a tool result. Use FileContentPart with inline data instead. Maps to { type: 'file-data', data, mediaType, filename?, providerOptions } in the tool result content. |
 | [FileIdContentPart](/api/Vercel.AI.Provider/FileIdContentPart/) | A deprecated file-id part inside a tool result. Use FromProviderReference(string, IReadOnlyDictionary&lt;string, string&gt;, string, IReadOnlyDictionary&lt;string, JsonElement&gt;) instead. Maps to { type: 'file-id', fileId, providerOptions } in the tool result content, where fileId is a string or a map from provider name to file id. |
@@ -119,7 +118,6 @@ Language model, embedding, image, and other model contracts.
 | [RerankItem](/api/Vercel.AI.Provider/RerankItem/) | One reranked document. |
 | [RerankResult](/api/Vercel.AI.Provider/RerankResult/) | Rerank result. |
 | [ResponseMetadataStreamPart](/api/Vercel.AI.Provider/ResponseMetadataStreamPart/) | Identifies the provider response. |
-| [RubricModels](/api/Vercel.AI.Provider/RubricModels/) | Helpers for IRubricModel. |
 | [RubricResult](/api/Vercel.AI.Provider/RubricResult/) | Score of a candidate against a rubric. Returned by IRubricModel. |
 | [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/) | Provider options keyed by provider name. Maps to SharedV4ProviderOptions. Build one with a collection initializer, new SharedProviderOptions { { "cohere", new { language = "en" } } }: the value of each entry is any object, such as an anonymous object, a typed options class or a dictionary, and no JSON handling is needed. It is a read-only dictionary of JSON objects, so it fits every ProviderOptions property. A typed options class, such as GoogleDecisionModelOptions, derives from it, so it is assigned to ProviderOptions as it is, without a conversion. It validates its values each time the entries are read. |
 | [SourceStreamPart](/api/Vercel.AI.Provider/SourceStreamPart/) | A cited URL. |
@@ -159,7 +157,6 @@ Language model, embedding, image, and other model contracts.
 | [IClientRealtimeModel](/api/Vercel.AI.Provider/IClientRealtimeModel/) | The client-side codec of a realtime model. Maps to parseServerEvent, createServerEventParser, serializeClientEvent and getHealthCheckResponse of RealtimeModelV4. It is a separate interface because netstandard2.0 has no default interface members. |
 | [IClientSecretRealtimeModel](/api/Vercel.AI.Provider/IClientSecretRealtimeModel/) | A realtime model that can create an ephemeral client secret for browser-side WebSocket connections. Maps to the optional RealtimeModelV4.doCreateClientSecret. It is a separate interface because netstandard2.0 has no default interface members. |
 | [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/) | Embedding model specification. |
-| [IEvaluationModel](/api/Vercel.AI.Provider/IEvaluationModel/) | Deprecated name of IRubricModel. Pass it to EvaluationModel or AddEvaluationModel(string, IEvaluationModel). |
 | [IFileStore](/api/Vercel.AI.Provider/IFileStore/) | File store used by uploadFile. |
 | [IImageModel](/api/Vercel.AI.Provider/IImageModel/) | Image model specification. |
 | [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/) | Language model specification V4. doGenerate is DoGenerateAsync(LanguageModelCallOptions, CancellationToken) and doStream is DoStreamAsync(LanguageModelCallOptions, CancellationToken). |

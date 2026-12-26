@@ -65,18 +65,10 @@ public sealed class UIMessageStreamOptions
     /// <summary>Called when each step ends during multi-step agent runs. Maps to <c>onStepEnd</c>.</summary>
     public Func<UIMessageStreamOnStepEndEvent, Task>? OnStepEnd { get; init; }
 
-    /// <summary>Called when each step ends during multi-step agent runs. Maps to the deprecated <c>onStepFinish</c>. Use <see cref="OnStepEnd"/> instead.</summary>
-    [Obsolete("Use OnStepEnd instead.")]
-    public Func<UIMessageStreamOnStepEndEvent, Task>? OnStepFinish { get; init; }
-
     /// <summary>
     /// Called when the stream ends, whether it completed, failed, was aborted, or the consumer cancelled it. Maps to <c>onEnd</c>.
     /// </summary>
     public Func<UIMessageStreamOnEndEvent, Task>? OnEnd { get; init; }
-
-    /// <summary>Called when the stream ends. Maps to the deprecated <c>onFinish</c>. Use <see cref="OnEnd"/> instead.</summary>
-    [Obsolete("Use OnEnd instead.")]
-    public Func<UIMessageStreamOnEndEvent, Task>? OnFinish { get; init; }
 }
 
 public static partial class UIMessageStreamConverter
@@ -226,10 +218,6 @@ public static partial class UIMessageStreamConverter
                 options.OnEnd,
                 error => (options.OnError ?? (_ => "An error occurred."))(error),
                 () => outcome,
-#pragma warning disable CS0618 // the deprecated aliases are resolved by HandleUIMessageStreamFinish
-                options.OnStepFinish,
-                options.OnFinish,
-#pragma warning restore CS0618
                 cancellationToken
             );
 

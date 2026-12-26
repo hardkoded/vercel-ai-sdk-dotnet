@@ -121,7 +121,7 @@ Returns a batch model.
 
 **Returns:** [IBatchModel](/api/Vercel.AI.Provider/IBatchModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L237)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L230)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ChatModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ChatModel_System_String_"></a>
@@ -216,7 +216,7 @@ The user-agent suffix is appended after that, and per-call headers override the 
 
 **Returns:** [Task&lt;Dictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L290)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_DecisionModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_DecisionModel_System_String_"></a>
@@ -262,35 +262,7 @@ Returns an embedding model.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L197)
-
-<a id="Vercel_AI_OpenAI_OpenAIProvider_EvaluationModel_"></a>
-<a id="Vercel_AI_OpenAI_OpenAIProvider_EvaluationModel_System_String_"></a>
-
-### EvaluationModel(string)
-
-
-```csharp
-[Obsolete("Use DecisionModel instead.")]
-public OpenAIDecisionModel EvaluationModel(string modelId)
-```
-
-
-Deprecated alias of [DecisionModel(string)](#Vercel_AI_OpenAI_OpenAIProvider_DecisionModel_System_String_). Maps to `evaluationModel`.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-
-**Returns:** [OpenAIDecisionModel](/api/Vercel.AI.OpenAI/OpenAIDecisionModel/)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L179)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L190)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ExperimentalBatch_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ExperimentalBatch"></a>
@@ -307,7 +279,7 @@ Batch API. Downloads batch results.
 
 **Returns:** [IBatchApi](/api/Vercel.AI.Operations/IBatchApi/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L227)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L220)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ExperimentalRealtimeGetTokenAsync_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ExperimentalRealtimeGetTokenAsync_System_String_Vercel_AI_OpenAI_OpenAIRealtimeOptions_Vercel_AI_Provider_RealtimeModelV4SessionConfig_System_Nullable_System_Int32__System_Threading_CancellationToken_"></a>
@@ -335,7 +307,7 @@ Mints a short-lived client secret for a Realtime model. A Live model is rejected
 
 **Returns:** [Task&lt;OpenAIRealtimeClientSecret&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L275)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L268)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ExtractionModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ExtractionModel_System_String_"></a>
@@ -375,7 +347,7 @@ Returns a file store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/l
 
 **Returns:** [IFileStore](/api/Vercel.AI.Provider/IFileStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L243)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L236)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ImageModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ImageModel_System_String_"></a>
@@ -398,7 +370,7 @@ Returns an image model.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L203)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L196)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_LanguageModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_LanguageModel_System_String_"></a>
@@ -421,7 +393,7 @@ Returns a language model.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L186)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L179)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_RealtimeModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_RealtimeModel_System_String_"></a>
@@ -444,7 +416,7 @@ Returns a realtime model.
 
 **Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L255)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L248)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_RealtimeModel_System_String_Vercel_AI_OpenAI_OpenAIRealtimeOptions_"></a>
 
@@ -470,7 +442,7 @@ Maps to `experimental_realtime`.
 
 **Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L266)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L259)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ResponsesModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ResponsesModel_System_String_"></a>
@@ -510,7 +482,7 @@ Returns a skill store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/
 
 **Returns:** [ISkillStore](/api/Vercel.AI.Provider/ISkillStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L249)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L242)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_SpeechModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_SpeechModel_System_String_"></a>
@@ -533,7 +505,7 @@ Returns a speech model.
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L209)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L202)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_SpeechTranslationModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_SpeechTranslationModel_System_String_"></a>
@@ -556,7 +528,7 @@ Returns a speech translation model.
 
 **Returns:** [ISpeechTranslationModel](/api/Vercel.AI.Provider/ISpeechTranslationModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L221)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L214)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_TranscriptionModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_TranscriptionModel_System_String_"></a>
@@ -579,4 +551,4 @@ Returns a transcription model.
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L215)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L208)

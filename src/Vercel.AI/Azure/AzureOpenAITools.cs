@@ -43,9 +43,4 @@ public static class AzureOpenAITools
     /// <summary>The web search tool (<c>openai.web_search</c>).</summary>
     public static Tool WebSearch(OpenAIWebSearchToolOptions? options = null) =>
         OpenAITools.WebSearch(options);
-
-    /// <summary>The web search preview tool (<c>openai.web_search_preview</c>).</summary>
-    [Obsolete("Use WebSearch instead.")]
-    public static Tool WebSearchPreview(OpenAIWebSearchPreviewToolOptions? options = null) =>
-        OpenAITools.WebSearchPreview(options);
 }

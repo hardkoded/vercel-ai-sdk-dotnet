@@ -418,7 +418,7 @@ Before the loop runs a tool, `ToolCallParser.ParseToolCallAsync` parses the call
 - `RepairToolCall`: called once for a `NoSuchToolError` or `InvalidToolInputError`. It gets a `ToolCallRepairContext` (the call, the tools, `InputSchema(toolName)`, the error, `Messages`, `Instructions` and a `CancellationToken`) and returns a repaired `GeneratedToolCall`, or null to keep the error. If it throws, the result carries a `ToolCallRepairError`. Cancelling the token stops the wait and cancels `ParseToolCallAsync`.
 - `RefineToolInput`: a map from tool name to a function that returns a refined input for a valid call.
 
-On `GenerateTextOptions`, `StreamTextOptions` and `AgentOptions`, `ExperimentalRepairToolCall` is the deprecated alias of `RepairToolCall` (`experimental_repairToolCall` upstream). `RepairToolCall` wins when both are set.
+`RepairToolCall` on `GenerateTextOptions`, `StreamTextOptions` and `AgentOptions` maps to `repairToolCall` upstream.
 
 A `Tool` can carry a `Title` and `Metadata`. A parsed call copies both as `Title` and `ToolMetadata`; `ToolMetadata` stays apart from the model's `ProviderMetadata`. `Tool.DynamicTool(...)` declares a dynamic tool, and its parsed calls have `Dynamic` set. A provider-executed `GeneratedToolCall` with `Dynamic` set parses even when no tool matches.
 
@@ -746,7 +746,7 @@ OpenAI Responses does not yet read `custom_tool_call` items in a response ([#571
 
 ## Web fetch tool
 
-`WebFetchTools.Create` (`Vercel.AI.WebFetch`) lets agents read web pages and documents by URL. It maps to `experimental_createWebFetchTool` of `@ai-sdk/tool-web-fetch` and is part of `Vercel.AI`. `WebFetchTools.ExperimentalCreateWebFetchTool` is a deprecated alias of `Create` (upstream keeps `experimental_createWebFetchTool` as an alias of `createWebFetchTool`); use `Create`.
+`WebFetchTools.Create` (`Vercel.AI.WebFetch`) lets agents read web pages and documents by URL. It maps to `experimental_createWebFetchTool` of `@ai-sdk/tool-web-fetch` and is part of `Vercel.AI`.
 
 Namespaces: `Vercel.AI.WebFetch`.
 
@@ -962,7 +962,7 @@ Like upstream, the progress token is the JSON-RPC request id. `HttpMcpTransport`
 
 MCP Apps extend MCP tools with interactive `ui://` resources that a host renders. `McpApps` (`mcp-apps.ts` upstream) holds the helpers.
 
-- `McpClientOptions.Capabilities` (`capabilities` upstream) advertises client capabilities. Pass `McpApps.ClientCapabilities` (`mcpAppClientCapabilities`) only if your host can render `text/html;profile=mcp-app` resources safely. `McpClientOptions.ClientName` (`clientName`, with the deprecated `Name` as fallback) names the client in `clientInfo` and in the tool metadata. `McpClientOptions.Version` (`version`) sets the client version in `clientInfo`; it defaults to `1.0.0`.
+- `McpClientOptions.Capabilities` (`capabilities` upstream) advertises client capabilities. Pass `McpApps.ClientCapabilities` (`mcpAppClientCapabilities`) only if your host can render `text/html;profile=mcp-app` resources safely. `McpClientOptions.ClientName` (`clientName`) names the client in `clientInfo` and in the tool metadata. `McpClientOptions.Version` (`version`) sets the client version in `clientInfo`; it defaults to `1.0.0`.
 - `McpApps.GetMcpAppToolMeta`, `GetMcpAppResourceUri`, `IsMcpAppTool`, `SplitMcpAppTools` and `GetMcpAppResourceUris` read `_meta.ui` of an `McpTool` (the legacy `ui/resourceUri` key works too). A `resourceUri` that does not start with `ui://` throws an `MCPClientError`. Like upstream, listing tools fails as a whole when one tool has such a URI. Tools without visibility stay model-visible.
 - `McpApps.ReadMcpAppResourceAsync(client, uri)` reads a `ui://` resource through `McpClient.ReadResourceAsync` and returns an `McpAppResource` with the HTML (from `text` or a base64 `blob`) and the `_meta.ui` rendering metadata. A malformed field of that metadata is dropped, and unknown keys pass through.
 - `McpClient.CallToolAsync(name, arguments)` calls any tool, including tools only the app can see.
@@ -1330,7 +1330,7 @@ var search = GatewayParallelSearch.Create(
 - **Mode** _string?_ - `turbo`, `fast`, `basic` (default), `advanced`, or the deprecated `one-shot` (runs as `basic`) and `agentic` (runs as `advanced`). `turbo` supports English and Japanese only.
 - **MaxResults** _int?_ - Default maximum number of results (1-20, default `10`).
 - **SourcePolicy** - `IncludeDomains` (domains or domain/path prefixes; when set, `ExcludeDomains` is ignored), `ExcludeDomains` and `AfterDate` (`YYYY-MM-DD`).
-- **Excerpts** - `MaxCharsPerResult`. `MaxCharsTotal` is deprecated; use the top-level `MaxCharsTotal`.
+- **Excerpts** - `MaxCharsPerResult`.
 - **MaxCharsTotal** _int?_ - Maximum total characters across all excerpts.
 - **FetchPolicy** - `MaxAgeSeconds` (minimum 600), `TimeoutSeconds` and `DisableCacheFallback`.
 - **Location** _string?_ - ISO 3166-1 alpha-2 country code. Invalid codes are ignored with a warning.

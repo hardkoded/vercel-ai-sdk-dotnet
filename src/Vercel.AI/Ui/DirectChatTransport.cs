@@ -21,8 +21,7 @@ public class DirectChatTransportOptions
 
     /// <summary>
     /// The UI message stream options, the <c>...UIMessageStreamOptions</c> rest of the upstream options.
-    /// Its <see cref="UIMessageStreamOptions.OnFinish"/> is ignored, and its
-    /// <see cref="UIMessageStreamOptions.OriginalMessages"/> default to the validated messages.
+    /// Its <see cref="UIMessageStreamOptions.OriginalMessages"/> default to the validated messages.
     /// </summary>
     public UIMessageStreamOptions? UIMessageStreamOptions { get; init; }
 }
@@ -39,8 +38,7 @@ public class DirectChatTransportOptions<TCallOptions>
 
     /// <summary>
     /// The UI message stream options, the <c>...UIMessageStreamOptions</c> rest of the upstream options.
-    /// Its <see cref="UIMessageStreamOptions.OnFinish"/> is ignored, and its
-    /// <see cref="UIMessageStreamOptions.OriginalMessages"/> default to the validated messages.
+    /// Its <see cref="UIMessageStreamOptions.OriginalMessages"/> default to the validated messages.
     /// </summary>
     public UIMessageStreamOptions? UIMessageStreamOptions { get; init; }
 }
@@ -204,7 +202,6 @@ internal static class DirectChatTransportCore
         }
 
         // Return the UI message stream
-#pragma warning disable CS0618
         var chunkOptions = new UIMessageStreamOptions
         {
             Tools = agentTools,
@@ -218,10 +215,8 @@ internal static class DirectChatTransportCore
             GenerateMessageId = streamOptions?.GenerateMessageId,
             OriginalMessages = streamOptions?.OriginalMessages ?? validatedMessages,
             OnStepEnd = streamOptions?.OnStepEnd,
-            OnStepFinish = streamOptions?.OnStepFinish,
             OnEnd = streamOptions?.OnEnd,
         };
-#pragma warning restore CS0618
 
         var chunks = UIMessageStreamConverter.ToUIMessageStream(
             result.Stream(cancellationToken),

@@ -2,8 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-#pragma warning disable CS0618 // upstream tests the deprecated onFinish alias
-
 using System.Text.Json.Nodes;
 using Vercel.AI.AspNetCore;
 using Vercel.AI.Provider;
@@ -579,7 +577,7 @@ public sealed class CreateUIMessageStreamTests
                     writer.Write(Chunk("""{"type":"text-end","id":"1"}"""));
                     return null;
                 },
-                OnFinish = options =>
+                OnEnd = options =>
                 {
                     recordedOptions.Add(options);
                     return Task.CompletedTask;
@@ -706,7 +704,7 @@ public sealed class CreateUIMessageStreamTests
                     Original("0", UIMessageRole.User, new TextUIPart("0a")),
                     Original("1", UIMessageRole.Assistant, new TextUIPart("1a") { State = "done" }),
                 ],
-                OnFinish = options =>
+                OnEnd = options =>
                 {
                     recordedOptions.Add(options);
                     return Task.CompletedTask;
@@ -760,7 +758,7 @@ public sealed class CreateUIMessageStreamTests
                     Original("0", UIMessageRole.User, new TextUIPart("0a")),
                     // no assistant message
                 ],
-                OnFinish = options =>
+                OnEnd = options =>
                 {
                     recordedOptions.Add(options);
                     return Task.CompletedTask;
@@ -801,7 +799,7 @@ public sealed class CreateUIMessageStreamTests
                     Original("0", UIMessageRole.User, new TextUIPart("0a")),
                     // no assistant message
                 ],
-                OnFinish = options =>
+                OnEnd = options =>
                 {
                     recordedOptions.Add(options);
                     return Task.CompletedTask;

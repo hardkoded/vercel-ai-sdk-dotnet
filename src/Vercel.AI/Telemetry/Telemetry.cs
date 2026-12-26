@@ -10,7 +10,7 @@ namespace Vercel.AI;
 /// <summary>
 /// Implement this interface to create custom telemetry integrations. A callback is optional: return <c>null</c> from a property
 /// to skip it. Maps to <c>Telemetry</c> in <c>telemetry/telemetry.ts</c>. Only <c>onStart</c>, <c>onObjectStepStart</c>, <c>onObjectStepEnd</c> and the text generation callbacks ( <c>onStepStart</c>, <c>onLanguageModelCallStart</c>,
-/// <c>onLanguageModelCallEnd</c>, <c>onToolExecutionStart</c>, <c>onToolExecutionEnd</c>, <c>onStepEnd</c>, <c>onStepFinish</c>, <c>onEnd</c>,
+/// <c>onLanguageModelCallEnd</c>, <c>onToolExecutionStart</c>, <c>onToolExecutionEnd</c>, <c>onStepEnd</c>, <c>onEnd</c>,
 /// <c>onAbort</c> and <c>onError</c>) and the extract and decide callbacks are ported so far.
 /// </summary>
 public interface ITelemetry
@@ -44,9 +44,6 @@ public interface ITelemetry
 
     /// <summary>Called when a step completes. Maps to <c>onStepEnd</c>.</summary>
     Func<StepResult, CancellationToken, Task>? OnStepEnd { get; }
-
-    /// <summary>Deprecated alias of <see cref="OnStepEnd"/>. An integration with both gets both calls. Maps to <c>onStepFinish</c>.</summary>
-    Func<StepResult, CancellationToken, Task>? OnStepFinish { get; }
 
     /// <summary>Called when a streamed generation is aborted before it completes. Maps to <c>onAbort</c>.</summary>
     Func<StreamAbortContext, CancellationToken, Task>? OnAbort { get; }
@@ -114,22 +111,6 @@ public interface ITelemetry
 
     /// <summary>Called when an experimental decision completes. Maps to <c>experimental_onDecideEnd</c>.</summary>
     Func<DecideEvent, CancellationToken, Task>? OnDecideEnd { get; }
-
-    /// <summary>Deprecated alias of <see cref="OnDecideStart"/>. Maps to <c>experimental_onEvaluateStart</c>.</summary>
-    [Obsolete("Use OnDecideStart instead.")]
-    Func<EvaluateEvent, CancellationToken, Task>? OnEvaluateStart { get; }
-
-    /// <summary>Deprecated alias of <see cref="OnDecisionModelCallStart"/>. Maps to <c>experimental_onEvaluationModelCallStart</c>.</summary>
-    [Obsolete("Use OnDecisionModelCallStart instead.")]
-    Func<EvaluateModelEvent, CancellationToken, Task>? OnEvaluationModelCallStart { get; }
-
-    /// <summary>Deprecated alias of <see cref="OnDecisionModelCallEnd"/>. Maps to <c>experimental_onEvaluationModelCallEnd</c>.</summary>
-    [Obsolete("Use OnDecisionModelCallEnd instead.")]
-    Func<EvaluateModelEvent, CancellationToken, Task>? OnEvaluationModelCallEnd { get; }
-
-    /// <summary>Deprecated alias of <see cref="OnDecideEnd"/>. Maps to <c>experimental_onEvaluateEnd</c>.</summary>
-    [Obsolete("Use OnDecideEnd instead.")]
-    Func<EvaluateEvent, CancellationToken, Task>? OnEvaluateEnd { get; }
 
     /// <summary>Called when an experimental extraction begins. Maps to <c>experimental_onExtractStart</c>.</summary>
     Func<ExtractStartEvent, CancellationToken, Task>? OnExtractStart { get; }

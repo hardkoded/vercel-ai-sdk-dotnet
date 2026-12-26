@@ -173,42 +173,6 @@ public sealed class CreateTelemetryDispatcherTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "fans out step-end events to deprecated onStepFinish integrations",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Fans_out_step_end_events_to_deprecated_onStepFinish_integrations()
-    {
-        var stepEnd = 0;
-        var stepFinish = 0;
-        var telemetry = Vercel.AI.TelemetryDispatcher.Create(
-            Options(
-                new TestTelemetry
-                {
-                    OnStepEnd = (_, _) =>
-                    {
-                        stepEnd++;
-                        return Task.CompletedTask;
-                    },
-                },
-                new TestTelemetry
-                {
-                    OnStepFinish = (_, _) =>
-                    {
-                        stepFinish++;
-                        return Task.CompletedTask;
-                    },
-                }
-            )
-        );
-
-        await telemetry.OnStepEnd!(DispatcherEvents.Step(), CancellationToken.None);
-
-        Assert.Equal(1, stepEnd);
-        Assert.Equal(1, stepFinish);
-    }
-
-    [Fact]
-    [UpstreamTest(
         Prefix + "skips integrations that do not implement the method",
         Coverage = UpstreamCoverage.Covered
     )]

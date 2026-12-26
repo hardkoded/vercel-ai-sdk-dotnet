@@ -255,10 +255,6 @@ public sealed class GatewayParallelSearchExcerpts
     /// <summary>Maximum characters per result. Maps to <c>maxCharsPerResult</c>.</summary>
     public int? MaxCharsPerResult { get; set; }
 
-    /// <summary>Maximum total characters across all results. Deprecated: use <see cref="GatewayParallelSearchConfig.MaxCharsTotal"/>. Maps to <c>maxCharsTotal</c>.</summary>
-    [Obsolete("Use GatewayParallelSearchConfig.MaxCharsTotal instead.")]
-    public int? MaxCharsTotal { get; set; }
-
     internal JsonObject ToJson()
     {
         var json = new JsonObject();
@@ -266,13 +262,6 @@ public sealed class GatewayParallelSearchExcerpts
         {
             json["maxCharsPerResult"] = MaxCharsPerResult.Value;
         }
-
-#pragma warning disable CS0618
-        if (MaxCharsTotal.HasValue)
-        {
-            json["maxCharsTotal"] = MaxCharsTotal.Value;
-        }
-#pragma warning restore CS0618
 
         return json;
     }
