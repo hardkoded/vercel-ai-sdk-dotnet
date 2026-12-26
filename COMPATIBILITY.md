@@ -138,6 +138,7 @@ Not emitted yet, because the core stream does not surface them:
 The port does these as upstream does, although they look wrong. Change one only after upstream does.
 
 - `toTextStream` and `textStream` (`TextStreams.ToTextStream` and `StreamTextResult.TextStream()`) repeat a text block when a second `reset-step` arrives while the replay of that block is still partial (vercel/ai c3e7b1f5). For one text id, `Hello`, `reset-step`, `Hel`, `reset-step`, `Hello` yields `Hello`, `Hello`: the second `reset-step` replaces the replay targets with the text emitted since the first one, which is none. See [#2929](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/2929).
+- A non-streaming OpenAI Responses `local_shell` call loses its timeout and working directory in the parsed input (vercel/ai 731e76e). `DoGenerateAsync` passes the action as the API sent it, with `timeout_ms` and `working_directory`, but the tool's input schema declares `timeoutMs` and `workingDirectory`, so parsing drops both. With `GenerateTextAsync` and `OpenAITools.LocalShell()`, `Execute` and the `ArgumentsJson` of each `ToolCalls` entry have neither. The entry's `InputSchemaInput` keeps both, in snake_case as the API sent them. Streaming uses camelCase and keeps them. See [#3068](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/3068).
 
 ## Lone surrogates in JSON
 
