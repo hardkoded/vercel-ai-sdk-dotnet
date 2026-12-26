@@ -137,8 +137,9 @@ public sealed class GoogleVertexCloudSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            response,
+            emptyIsObject: true
         );
         var audio = Array.Empty<byte>();
         if (
@@ -536,8 +537,9 @@ public sealed class GoogleVertexSpeechTranscriptionModel : ITranscriptionModel, 
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            response,
+            emptyIsObject: true
         );
         var root = document.RootElement;
         var texts = new List<string>();

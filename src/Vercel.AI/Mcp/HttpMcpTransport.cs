@@ -739,7 +739,7 @@ public sealed class HttpMcpTransport
     {
         try
         {
-            document = JsonStrings.ParseDocument(body);
+            document = SecureJson.ParseDocument(body);
         }
         catch (JsonException)
         {

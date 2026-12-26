@@ -136,7 +136,7 @@ internal sealed class XaiResponsesStream
         JsonDocument document;
         try
         {
-            document = JsonStrings.ParseDocument(data);
+            document = SecureJson.ParseDocument(data);
         }
         catch (JsonException)
         {

@@ -588,8 +588,9 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            response,
+            emptyIsObject: true
         );
         return Read(
             document.RootElement,

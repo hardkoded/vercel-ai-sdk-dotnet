@@ -27,7 +27,7 @@ internal static class MetaError
     {
         try
         {
-            using var document = JsonStrings.ParseDocument(body);
+            using var document = SecureJson.ParseDocument(body);
             return document.RootElement.Clone();
         }
         catch (JsonException)
@@ -42,7 +42,7 @@ internal static class MetaError
     {
         try
         {
-            using var document = JsonStrings.ParseDocument(body);
+            using var document = SecureJson.ParseDocument(body);
             if (
                 document.RootElement.ValueKind == JsonValueKind.Object
                 && document.RootElement.TryGetProperty("error", out var error)

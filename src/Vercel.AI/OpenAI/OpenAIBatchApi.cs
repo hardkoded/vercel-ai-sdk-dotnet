@@ -186,7 +186,11 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            using var document = JsonDocument.Parse(bytes);
+            using var document = ResponseHandlers.ParseJsonResponseDocument(
+                Encoding.UTF8.GetString(bytes),
+                200,
+                Url("files").ToString()
+            );
             upload = document.RootElement.Clone();
         }
 

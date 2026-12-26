@@ -203,7 +203,11 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
             throw AmazonBedrockErrors.Create((int)response.StatusCode, text);
         }
 
-        using var parsed = JsonStrings.ParseDocument(text);
+        using var parsed = ResponseHandlers.ParseJsonResponseDocument(
+            text,
+            (int)response.StatusCode,
+            request.RequestUri!.ToString()
+        );
         var root = parsed.RootElement;
         var ranking = new List<Operations.RerankModelRank>();
         if (root.TryGetProperty("results", out var results))

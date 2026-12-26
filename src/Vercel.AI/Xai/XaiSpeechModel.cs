@@ -125,7 +125,7 @@ public sealed class XaiSpeechModel : ISpeechModel
         {
             try
             {
-                using var document = JsonStrings.ParseDocument(response.Body);
+                using var document = SecureJson.ParseDocument(response.Body);
                 envelope = document.RootElement.Clone();
                 raw = envelope;
                 audio = Text(envelope.Value, "audio") is { } encoded

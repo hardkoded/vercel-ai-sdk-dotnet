@@ -18,7 +18,7 @@ internal static class KlingAIError
     {
         try
         {
-            using var document = JsonStrings.ParseDocument(body ?? string.Empty);
+            using var document = SecureJson.ParseDocument(body ?? string.Empty);
             return
                 document.RootElement.ValueKind == JsonValueKind.Object
                 && document.RootElement.TryGetProperty("code", out var code)

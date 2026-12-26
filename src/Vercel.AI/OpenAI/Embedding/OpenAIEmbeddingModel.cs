@@ -148,8 +148,9 @@ public sealed class OpenAIEmbeddingModel : IEmbeddingModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            response,
+            emptyIsObject: true
         );
         var vectors = new List<float[]>();
         if (

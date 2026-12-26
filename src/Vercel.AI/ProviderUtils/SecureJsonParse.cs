@@ -4,6 +4,7 @@
 
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace Vercel.AI.ProviderUtils;
@@ -36,6 +37,15 @@ public static class SecureJson
     /// </summary>
     public static JsonElement Parse(string text)
     {
+        using (var document = ParseDocument(text))
+        {
+            return document.RootElement.Clone();
+        }
+    }
+
+    /// <summary><see cref="Parse"/> for a caller that reads a document and disposes it.</summary>
+    internal static JsonDocument ParseDocument(string text)
+    {
         if (text is null)
         {
             throw new ArgumentNullException(nameof(text));
@@ -45,28 +55,32 @@ public static class SecureJson
         text = JsonStrings.Readable(text);
 
         var suspect = SuspectProto.IsMatch(text) || SuspectConstructor.IsMatch(text);
-        using (var unique = ParseUniqueNames(text))
+        if (ParseUniqueNames(text) is { } unique)
         {
-            if (unique is not null)
-            {
-                return Checked(unique.RootElement, suspect);
-            }
+            return Checked(unique, suspect);
         }
 
         // The text is not JSON or repeats a name.
-        using (var document = JsonStrings.ParseDocument(text))
+        var document = JsonStrings.ParseDocument(text);
+        if (!HasOverriddenMembers(document.RootElement))
         {
-            if (!HasOverriddenMembers(document.RootElement))
-            {
-                return Checked(document.RootElement, suspect);
-            }
+            return Checked(document, suspect);
+        }
 
+        using (document)
+        {
             var builder = new StringBuilder(text.Length);
             AppendWithoutOverriddenMembers(builder, document.RootElement);
-            using (var filtered = JsonStrings.ParseDocument(builder.ToString()))
-            {
-                return Checked(filtered.RootElement, suspect);
-            }
+            return Checked(JsonStrings.ParseDocument(builder.ToString()), suspect);
+        }
+    }
+
+    /// <summary><see cref="Parse"/> for a caller that reads or edits nodes.</summary>
+    internal static JsonNode? ParseNode(string text)
+    {
+        using (var document = ParseDocument(text))
+        {
+            return document.RootElement.ToNode();
         }
     }
 
@@ -83,14 +97,24 @@ public static class SecureJson
         }
     }
 
-    private static JsonElement Checked(JsonElement root, bool suspect)
+    // Takes the document over, and disposes it when the check rejects it.
+    private static JsonDocument Checked(JsonDocument document, bool suspect)
     {
-        if (suspect)
+        if (!suspect)
         {
-            RejectForbidden(root);
+            return document;
         }
 
-        return root.Clone();
+        try
+        {
+            RejectForbidden(document.RootElement);
+            return document;
+        }
+        catch
+        {
+            document.Dispose();
+            throw;
+        }
     }
 
     /// <summary>

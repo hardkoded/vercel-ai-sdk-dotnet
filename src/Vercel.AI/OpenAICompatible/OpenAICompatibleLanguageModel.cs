@@ -133,8 +133,9 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         var response = await _provider
             .PostJsonAsync(RequestUri(), prepared.Json, headers, cancellationToken)
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            response,
+            emptyIsObject: true
         );
         return ConvertGenerateResponse(
                 document.RootElement,
@@ -370,7 +371,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             JsonException? parseError = null;
             try
             {
-                node = JsonStrings.ParseNode(data);
+                node = SecureJson.ParseNode(data);
             }
             catch (JsonException exception)
             {

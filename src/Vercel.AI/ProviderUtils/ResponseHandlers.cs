@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.OpenResponses;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.ProviderUtils;
@@ -127,6 +128,59 @@ public static class ResponseHandlers
             ResponseHeaders = responseHeaders,
         };
     }
+
+    /// <summary>
+    /// <see cref="ParseJsonResponse{T}"/> without a schema, for a caller that reads the document and disposes it.
+    /// </summary>
+    internal static JsonDocument ParseJsonResponseDocument(
+        string body,
+        int statusCode,
+        string url,
+        IReadOnlyDictionary<string, string>? responseHeaders = null
+    )
+    {
+        try
+        {
+            return SecureJson.ParseDocument(body);
+        }
+        catch (JsonException error)
+        {
+            throw new ApiException(
+                "Invalid JSON response",
+                statusCode,
+                body,
+                new JsonParseException(body, error)
+            )
+            {
+                Url = url,
+                ResponseHeaders = responseHeaders,
+            };
+        }
+    }
+
+    /// <summary>With <paramref name="emptyIsObject"/>, a blank body reads as <c>{}</c>.</summary>
+    internal static JsonDocument ParseJsonResponseDocument(
+        ProviderTextResponse response,
+        bool emptyIsObject = false
+    ) =>
+        ParseJsonResponseDocument(
+            emptyIsObject && string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body,
+            response.StatusCode,
+            response.Url,
+            response.Headers
+        );
+
+    /// <summary>With <paramref name="emptyIsObject"/>, a blank body reads as <c>{}</c>.</summary>
+    internal static JsonDocument ParseJsonResponseDocument(
+        ProviderExchangeResult response,
+        bool emptyIsObject = false
+    ) =>
+        ParseJsonResponseDocument(
+            emptyIsObject && string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body,
+            response.StatusCode,
+            response.Url,
+            response.Headers
+        );
 
     /// <summary>
     /// Creates a handler that parses a JSON body and validates it with <paramref name="validate"/>. Maps to <c>createJsonResponseHandler</c>.

@@ -53,7 +53,7 @@ internal static class FalError
     {
         try
         {
-            using var document = JsonStrings.ParseDocument(body);
+            using var document = SecureJson.ParseDocument(body);
             if (
                 document.RootElement.ValueKind == JsonValueKind.Object
                 && document.RootElement.TryGetProperty("error", out var error)

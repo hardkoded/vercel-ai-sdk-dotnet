@@ -280,7 +280,7 @@ public static class OpenAICompatibleTransforms
 
         try
         {
-            var root = JsonStrings.ParseNode(body) as JsonObject;
+            var root = SecureJson.ParseNode(body) as JsonObject;
             if (root?["error"] is not JsonObject error)
             {
                 return null;
@@ -314,7 +314,7 @@ public static class OpenAICompatibleTransforms
 
         try
         {
-            var error = (JsonStrings.ParseNode(body!) as JsonObject)?["error"];
+            var error = (SecureJson.ParseNode(body!) as JsonObject)?["error"];
             return error is JsonObject envelope ? Text(envelope["message"]) : Text(error);
         }
         catch (System.Text.Json.JsonException)
@@ -333,7 +333,7 @@ public static class OpenAICompatibleTransforms
 
         try
         {
-            var root = JsonStrings.ParseNode(body!) as JsonObject;
+            var root = SecureJson.ParseNode(body!) as JsonObject;
             return Text(root?["message"]);
         }
         catch (System.Text.Json.JsonException)
@@ -358,7 +358,7 @@ public static class OpenAICompatibleTransforms
 
         try
         {
-            var root = JsonStrings.ParseNode(body!) as JsonObject;
+            var root = SecureJson.ParseNode(body!) as JsonObject;
             if (root == null || root["error"] != null)
             {
                 return null;
@@ -381,7 +381,7 @@ public static class OpenAICompatibleTransforms
 
         try
         {
-            var parsed = JsonStrings.ParseNode(details!) as JsonObject;
+            var parsed = SecureJson.ParseNode(details!) as JsonObject;
             if (parsed?["error"] is JsonObject error)
             {
                 var message = Text(error["message"]);

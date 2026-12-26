@@ -941,7 +941,7 @@ public static class OAuth
     {
         try
         {
-            using var document = JsonStrings.ParseDocument(body);
+            using var document = SecureJson.ParseDocument(body);
             var result = OAuthErrorResponse.FromJson(document.RootElement);
             return OAuthErrors.Create(
                 result.Error,

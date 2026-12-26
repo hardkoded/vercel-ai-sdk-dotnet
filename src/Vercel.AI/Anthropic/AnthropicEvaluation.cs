@@ -214,7 +214,16 @@ public sealed class AnthropicEvaluationModel : IRubricModel
             prepared.ProviderOptionsName,
             prepared.UsedCustomProviderKey
         );
-        var generated = AnthropicResponse.Parse(response.Body, context, response.Headers);
+        using var message = ResponseHandlers.ParseJsonResponseDocument(
+            response,
+            emptyIsObject: true
+        );
+        var generated = AnthropicResponse.Parse(
+            message.RootElement,
+            context,
+            response.Body,
+            response.Headers
+        );
         if (generated.FinishReason != FinishReason.Stop)
         {
             throw new AiSdkException("Evaluation response finish reason must be stop.");

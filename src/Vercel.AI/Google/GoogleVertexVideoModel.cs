@@ -281,7 +281,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
     {
         try
         {
-            using var document = JsonStrings.ParseDocument(text);
+            using var document = SecureJson.ParseDocument(text);
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {

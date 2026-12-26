@@ -126,7 +126,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
         JsonDocument document;
         try
         {
-            document = JsonStrings.ParseDocument(
+            document = SecureJson.ParseDocument(
                 string.IsNullOrWhiteSpace(http.Body) ? "null" : http.Body
             );
         }
@@ -814,7 +814,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
             JsonDocument document;
             try
             {
-                document = JsonStrings.ParseDocument(data);
+                document = SecureJson.ParseDocument(data);
             }
             catch (JsonException)
             {

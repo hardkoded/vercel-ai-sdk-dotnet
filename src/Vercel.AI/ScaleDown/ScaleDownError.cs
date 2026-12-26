@@ -25,7 +25,7 @@ internal static class ScaleDownError
         object? data = null;
         try
         {
-            using var document = JsonStrings.ParseDocument(text);
+            using var document = SecureJson.ParseDocument(text);
             if (TryReadDetail(document.RootElement, out var detail))
             {
                 message = detail;

@@ -318,7 +318,7 @@ internal sealed class OpenResponsesStream
         JsonDocument document;
         try
         {
-            document = JsonStrings.ParseDocument(data);
+            document = SecureJson.ParseDocument(data);
         }
         catch (JsonException)
         {

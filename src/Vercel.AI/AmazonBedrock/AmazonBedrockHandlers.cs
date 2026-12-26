@@ -292,7 +292,7 @@ internal sealed class AmazonBedrockAnthropicResponseHandler : DelegatingHandler
         JsonNode? parsed;
         try
         {
-            parsed = JsonStrings.ParseNode(data);
+            parsed = SecureJson.ParseNode(data);
         }
         catch (JsonException)
         {
@@ -317,7 +317,7 @@ internal sealed class AmazonBedrockAnthropicResponseHandler : DelegatingHandler
         JsonNode? data;
         try
         {
-            data = JsonStrings.ParseNode(decoded.Data);
+            data = SecureJson.ParseNode(decoded.Data);
         }
         catch (JsonException)
         {

@@ -534,7 +534,7 @@ internal static class OpenAIJson
     {
         try
         {
-            return JsonStrings.ParseDocument(body);
+            return SecureJson.ParseDocument(body);
         }
         catch (JsonException exception)
         {

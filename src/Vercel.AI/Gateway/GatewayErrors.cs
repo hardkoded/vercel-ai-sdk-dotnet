@@ -674,7 +674,7 @@ public static class GatewayErrors
 
         try
         {
-            using var document = JsonStrings.ParseDocument(body);
+            using var document = SecureJson.ParseDocument(body);
             return Create(
                 document.RootElement,
                 statusCode,

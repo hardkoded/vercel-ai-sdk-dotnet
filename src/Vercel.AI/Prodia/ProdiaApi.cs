@@ -104,8 +104,7 @@ internal static class ProdiaApi
         {
             if (part.ContentDisposition.Contains("name=\"job\""))
             {
-                using var document = JsonDocument.Parse(part.Body);
-                return document.RootElement.Clone();
+                return JsonParsing.Parse(Encoding.UTF8.GetString(part.Body));
             }
         }
 

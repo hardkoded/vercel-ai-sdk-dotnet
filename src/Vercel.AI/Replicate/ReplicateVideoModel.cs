@@ -336,7 +336,7 @@ public sealed class ReplicateVideoModel : IVideoModel
         JsonElement prediction;
         try
         {
-            using var document = JsonStrings.ParseDocument(body);
+            using var document = SecureJson.ParseDocument(body);
             prediction = document.RootElement.Clone();
         }
         catch (JsonException)

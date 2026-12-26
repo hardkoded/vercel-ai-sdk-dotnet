@@ -593,7 +593,7 @@ public sealed class GatewayVideoModel : IVideoModel
     {
         try
         {
-            return JsonStrings.ParseDocument(data);
+            return SecureJson.ParseDocument(data);
         }
         catch (JsonException exception)
         {
@@ -658,8 +658,9 @@ public sealed class GatewayVideoModel : IVideoModel
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            var document = JsonStrings.ParseDocument(
-                string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
+            var document = ResponseHandlers.ParseJsonResponseDocument(
+                response,
+                emptyIsObject: true
             );
             return (document, document.RootElement, response.Headers);
         }

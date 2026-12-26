@@ -390,7 +390,12 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         }
 
         var headers = CopyHeaders(response);
-        using var document = JsonStrings.ParseDocument(text);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            text,
+            (int)response.StatusCode,
+            _provider.ConverseUri(ModelId).ToString(),
+            headers
+        );
         var invalid = AmazonBedrockResponseSchema.Validate(document.RootElement);
         if (invalid != null)
         {

@@ -4,6 +4,10 @@
 
 Every provider options schema of the upstream packages has a typed class that derives from `SharedProviderOptions`, such as `VoyageEmbeddingModelOptions`, `AmazonBedrockLanguageModelChatOptions` or `GoogleSpeechModelOptions`. Assign it to `ProviderOptions` as it is: it writes the options under the provider's key and leaves out what you did not set. Message and file part options have their own classes, such as `AnthropicSystemMessageProviderOptions` and `XaiFilePartProviderOptions`. A model registered under your own name, such as an OpenAI-compatible completion model, takes that name in the constructor of its options class. For a key that a class has no property for, build a plain `SharedProviderOptions` with `Add`.
 
+## Invalid responses
+
+Provider responses are parsed as upstream parses them, with `SecureJson`: a `__proto__` key, or a `constructor` object with a `prototype` key, is rejected, and a repeated name takes its last value. A successful response that fails to parse throws `ApiException` with the message `Invalid JSON response`, the status code and the body. An error body that fails to parse is not read for a message or error data.
+
 ## Wire protocols
 
 Native wire protocols have their own request mappers:

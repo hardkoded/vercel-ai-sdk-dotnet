@@ -404,7 +404,7 @@ public sealed class OpenAIDecisionModel : IDecisionCaller
     {
         try
         {
-            return JsonStrings.ParseDocument(string.IsNullOrWhiteSpace(body) ? "{}" : body);
+            return SecureJson.ParseDocument(string.IsNullOrWhiteSpace(body) ? "{}" : body);
         }
         catch (JsonException exception)
         {

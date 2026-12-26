@@ -130,7 +130,7 @@ public static class UIMessageChunks
                 continue;
             }
 
-            using var document = JsonStrings.ParseDocument(data);
+            using var document = SecureJson.ParseDocument(data);
             chunks.Add(Parse(document.RootElement));
         }
 

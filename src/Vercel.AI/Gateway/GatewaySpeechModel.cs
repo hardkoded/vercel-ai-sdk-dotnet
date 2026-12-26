@@ -167,7 +167,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
         JsonElement root;
         try
         {
-            using var document = JsonStrings.ParseDocument(response.Body);
+            using var document = SecureJson.ParseDocument(response.Body);
             root = document.RootElement.Clone();
         }
         catch (JsonException)

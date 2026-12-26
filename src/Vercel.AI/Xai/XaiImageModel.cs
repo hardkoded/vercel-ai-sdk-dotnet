@@ -341,7 +341,7 @@ public sealed class XaiImageModel : IImageModel
     {
         try
         {
-            using var document = JsonStrings.ParseDocument(body);
+            using var document = SecureJson.ParseDocument(body);
             var items = new List<XaiImageData>();
             foreach (var item in document.RootElement.GetProperty("data").EnumerateArray())
             {
@@ -383,7 +383,7 @@ public sealed class XaiImageModel : IImageModel
 
     private static double? ReadCost(string body)
     {
-        using var document = JsonStrings.ParseDocument(body);
+        using var document = SecureJson.ParseDocument(body);
         return
             document.RootElement.TryGetProperty("usage", out var usage)
             && usage.ValueKind == JsonValueKind.Object

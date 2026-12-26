@@ -1062,8 +1062,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             throw WithRequestBodyValues(error, prepared.Body);
         }
 
-        using var document = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            response,
+            emptyIsObject: true
         );
         var parsedResponse = OpenAIResponsesSchema.ParseResponse(document.RootElement)
             ?? throw new ProviderUtils.TypeValidationException(
@@ -1210,7 +1211,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 {
                     try
                     {
-                        chunkDocument = JsonStrings.ParseDocument(data);
+                        chunkDocument = SecureJson.ParseDocument(data);
                     }
                     catch (JsonException)
                     {
@@ -1231,7 +1232,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     if (typedChunk == null)
                     {
                         state.MarkParseError();
-                        var node = JsonStrings.ParseNode(data) as JsonObject;
+                        var node = SecureJson.ParseNode(data) as JsonObject;
                         yield return node != null && IsOpenAIChatCompletionChunk(node)
                             ? new ErrorStreamPart(
                                 CreateChatCompletionsMismatchError(
@@ -1322,7 +1323,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     {
         try
         {
-            return JsonStrings.ParseDocument(data);
+            return SecureJson.ParseDocument(data);
         }
         catch (JsonException)
         {

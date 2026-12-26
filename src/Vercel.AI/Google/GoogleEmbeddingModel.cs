@@ -102,7 +102,7 @@ public sealed class GoogleEmbeddingModel : IEmbeddingModel
             ApplyEmbeddingOptions(body, callOptions, dimensions);
             var single = await PostTextAsync(":embedContent", body, headers, cancellationToken)
                 .ConfigureAwait(false);
-            using var document = JsonStrings.ParseDocument(single.Body);
+            using var document = ResponseHandlers.ParseJsonResponseDocument(single);
             return new EmbeddingResult(
                 new[]
                 {
@@ -137,7 +137,7 @@ public sealed class GoogleEmbeddingModel : IEmbeddingModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var batch = JsonStrings.ParseDocument(batchResponse.Body);
+        using var batch = ResponseHandlers.ParseJsonResponseDocument(batchResponse);
         var vectors = new List<float[]>();
         foreach (var embedding in batch.RootElement.GetProperty("embeddings").EnumerateArray())
         {

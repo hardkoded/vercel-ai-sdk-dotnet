@@ -286,7 +286,7 @@ public static class ConnectRealtime
                         JsonElement value;
                         try
                         {
-                            using var document = JsonStrings.ParseDocument(text);
+                            using var document = SecureJson.ParseDocument(text);
                             value = document.RootElement.Clone();
                         }
                         catch (JsonException error)

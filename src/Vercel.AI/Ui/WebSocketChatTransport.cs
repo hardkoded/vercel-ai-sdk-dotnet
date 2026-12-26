@@ -1545,7 +1545,7 @@ public class WebSocketChatTransport : IChatTransport
         JsonElement frame;
         try
         {
-            using var document = JsonStrings.ParseDocument(text);
+            using var document = SecureJson.ParseDocument(text);
             frame = document.RootElement.Clone();
         }
         catch (JsonException)
