@@ -409,7 +409,7 @@ public sealed class McpConnectorVersionsTests
         message["stop_reason"] = null;
         var events = new List<string>
         {
-            """{"type":"message_start","message":""" + message.ToJsonString() + "}",
+            """{"type":"message_start","message":""" + message.StringifyJson() + "}",
         };
         for (var index = 0; index < blocks.Length; index++)
         {

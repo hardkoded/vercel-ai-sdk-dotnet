@@ -1693,6 +1693,29 @@ public static class AnthropicMessagesRequest
         return result;
     }
 
+    // The toolConfiguration checks of upstream's options schema. A value of another type must not read as "no restriction".
+    private static void ValidateToolConfiguration(JsonElement configuration)
+    {
+        var validEnabled =
+            !configuration.TryGetProperty("enabled", out var enabled)
+            || enabled.ValueKind is JsonValueKind.True or JsonValueKind.False or JsonValueKind.Null;
+        var validAllowed =
+            !configuration.TryGetProperty("allowedTools", out var allowed)
+            || allowed.ValueKind == JsonValueKind.Null
+            || (
+                allowed.ValueKind == JsonValueKind.Array
+                && allowed.EnumerateArray().All(name => name.ValueKind == JsonValueKind.String)
+            );
+        if (!validEnabled || !validAllowed)
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                null,
+                "invalid anthropic provider options"
+            );
+        }
+    }
+
     private static JsonArray MapMcp(JsonElement servers)
     {
         var result = new JsonArray();
@@ -1714,10 +1737,11 @@ public static class AnthropicMessagesRequest
                 && configuration.ValueKind == JsonValueKind.Object
             )
             {
+                ValidateToolConfiguration(configuration);
                 var mapped = new JsonObject();
                 if (configuration.TryGetProperty("allowedTools", out var allowed))
                 {
-                    mapped["allowed_tools"] = AnthropicJson.Node(allowed);
+                    mapped["allowed_tools"] = allowed.ToNode();
                 }
 
                 var enabled = AnthropicJson.Bool(configuration, "enabled");
