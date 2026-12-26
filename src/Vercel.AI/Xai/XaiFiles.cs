@@ -129,10 +129,10 @@ public sealed class XaiFileResult
     /// <summary>Size in bytes, when the response includes it.</summary>
     public long? ByteSize { get; }
 
-    /// <summary>Creation time.</summary>
+    /// <summary>Creation time. Null when the response omits it or it is outside the <see cref="DateTimeOffset"/> range.</summary>
     public DateTimeOffset? CreatedAt { get; }
 
-    /// <summary>Expiration time.</summary>
+    /// <summary>Expiration time. Null when the response omits it or it is outside the <see cref="DateTimeOffset"/> range.</summary>
     public DateTimeOffset? ExpiresAt { get; }
 }
 
@@ -631,9 +631,15 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
             response.FileName ?? uploadedName,
             mediaType,
             response.Bytes,
-            response.CreatedAt is { } created ? DateTimeOffset.FromUnixTimeSeconds(created) : null,
-            response.ExpiresAt is { } expires ? DateTimeOffset.FromUnixTimeSeconds(expires) : null
+            ToDateTimeOffset(response.CreatedAt),
+            ToDateTimeOffset(response.ExpiresAt)
         );
+
+    // Like an invalid JavaScript Date, a value outside DateTimeOffset's range gives no time.
+    private static DateTimeOffset? ToDateTimeOffset(long? seconds) =>
+        seconds is >= -62135596800 and <= 253402300799
+            ? DateTimeOffset.FromUnixTimeSeconds(seconds.Value)
+            : null;
 
     private sealed class MultipartPart
     {

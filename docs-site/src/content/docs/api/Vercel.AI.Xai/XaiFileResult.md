@@ -23,7 +23,7 @@ Result of an xAI file upload or metadata read.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L91)
 
 ## Constructors
 
@@ -52,7 +52,7 @@ Creates a file result.
 | `createdAt` | [DateTimeOffset?](https://learn.microsoft.com/dotnet/api/system.datetimeoffset) |  |
 | `expiresAt` | [DateTimeOffset?](https://learn.microsoft.com/dotnet/api/system.datetimeoffset) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L94)
 
 ## Properties
 
@@ -71,7 +71,7 @@ Size in bytes, when the response includes it.
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L125)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L130)
 
 <a id="Vercel_AI_Xai_XaiFileResult_CreatedAt_"></a>
 <a id="Vercel_AI_Xai_XaiFileResult_CreatedAt"></a>
@@ -84,11 +84,11 @@ public DateTimeOffset? CreatedAt { get; }
 ```
 
 
-Creation time.
+Creation time. Null when the response omits it or it is outside the [DateTimeOffset](https://learn.microsoft.com/dotnet/api/system.datetimeoffset) range.
 
 **Value:** [DateTimeOffset?](https://learn.microsoft.com/dotnet/api/system.datetimeoffset)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L128)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L133)
 
 <a id="Vercel_AI_Xai_XaiFileResult_ExpiresAt_"></a>
 <a id="Vercel_AI_Xai_XaiFileResult_ExpiresAt"></a>
@@ -101,11 +101,11 @@ public DateTimeOffset? ExpiresAt { get; }
 ```
 
 
-Expiration time.
+Expiration time. Null when the response omits it or it is outside the [DateTimeOffset](https://learn.microsoft.com/dotnet/api/system.datetimeoffset) range.
 
 **Value:** [DateTimeOffset?](https://learn.microsoft.com/dotnet/api/system.datetimeoffset)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L131)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L136)
 
 <a id="Vercel_AI_Xai_XaiFileResult_FileName_"></a>
 <a id="Vercel_AI_Xai_XaiFileResult_FileName"></a>
@@ -122,7 +122,7 @@ File name from the response, or the name that was uploaded.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L124)
 
 <a id="Vercel_AI_Xai_XaiFileResult_MediaType_"></a>
 <a id="Vercel_AI_Xai_XaiFileResult_MediaType"></a>
@@ -139,7 +139,7 @@ Media type supplied by the caller.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L127)
 
 <a id="Vercel_AI_Xai_XaiFileResult_Metadata_"></a>
 <a id="Vercel_AI_Xai_XaiFileResult_Metadata"></a>
@@ -156,7 +156,7 @@ Response fields. Fields the response did not return are null.
 
 **Value:** [XaiFileMetadata](/api/Vercel.AI.Xai/XaiFileMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L116)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L121)
 
 <a id="Vercel_AI_Xai_XaiFileResult_ProviderReference_"></a>
 <a id="Vercel_AI_Xai_XaiFileResult_ProviderReference"></a>
@@ -173,7 +173,7 @@ Reference containing the `xai` file id.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L118)
 
 <a id="Vercel_AI_Xai_XaiFileResult_Warnings_"></a>
 <a id="Vercel_AI_Xai_XaiFileResult_Warnings"></a>
@@ -190,4 +190,4 @@ Always empty.
 
 **Value:** [IReadOnlyList&lt;ModelWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L115)
