@@ -343,6 +343,15 @@
     "type": "text-end"
   },
   {
+    "id": "call_3466696471230001",
+    "toolName": "weather",
+    "type": "tool-input-start"
+  },
+  {
+    "id": "call_3466696471230001",
+    "type": "tool-input-end"
+  },
+  {
     "input": "{\"location\":\"San Francisco\"}",
     "providerMetadata": {
       "lmstudio": {
@@ -356,6 +365,12 @@
   {
     "finishReason": {
       "unified": "tool-calls"
+    },
+    "providerMetadata": {
+      "lmstudio": {
+        "responseId": "resp_83a575a640aadab0a95a3e0649f43693892dc467e666dbd7",
+        "serviceTier": "default"
+      }
     },
     "type": "finish",
     "usage": {

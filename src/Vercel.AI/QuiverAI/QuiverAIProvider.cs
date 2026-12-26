@@ -97,7 +97,9 @@ public sealed class QuiverAIProvider : OpenAICompatibleProvider
             ApiKeyEnvironmentVariable = "QUIVERAI_API_KEY",
             Headers = headers is null
                 ? null
-                : Resolvable<IReadOnlyDictionary<string, string>>.From(headers),
+                : Resolvable<IReadOnlyDictionary<string, string?>>.From(
+                    headers.ToDictionary(pair => pair.Key, pair => (string?)pair.Value)
+                ),
             GetResponseErrorMetadata = QuiverAIError.GetQuiverAIResponseErrorMetadata,
             StrictResponseInput = true,
             CustomToolId = "quiverai.custom",

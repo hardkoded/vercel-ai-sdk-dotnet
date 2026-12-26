@@ -442,6 +442,10 @@ public sealed class QuiverAILanguageModelTests
         Assert.Equal("{\"path\":\"icon.svg\"}", call.ArgumentsJson);
         JsonAssert.Equal(call.ProviderMetadata!.Value, "{\"quiverai\":{\"itemId\":\"fc_1\"}}");
         var finish = Assert.IsType<FinishStreamPart>(parts[^1]);
+        JsonAssert.Equal(
+            finish.ProviderMetadata!.Value,
+            "{\"quiverai\":{\"responseId\":\"resp_1\"}}"
+        );
         Assert.Equal(FinishReason.ToolCalls, finish.FinishReason);
         Assert.Equal(20, finish.Usage.InputTokens);
         Assert.Equal(12, finish.Usage.NoCacheInputTokens);

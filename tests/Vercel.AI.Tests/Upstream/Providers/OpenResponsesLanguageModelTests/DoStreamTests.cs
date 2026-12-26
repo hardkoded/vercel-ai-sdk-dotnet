@@ -271,7 +271,7 @@ public sealed class DoStreamTests
         AssertJson(Obj("{\"documents\":[\"doc_1\"]}"), JsonNode.Parse(result.Result.GetRawText()));
         AssertMetadata(reference, result.ProviderMetadata);
         var finish = Assert.IsType<FinishStreamPart>(parts[parts.Count - 1]);
-        Assert.Equal(FinishReason.ToolCalls, finish.FinishReason);
+        Assert.Equal(FinishReason.Stop, finish.FinishReason);
     }
 
     [Fact]
@@ -323,7 +323,7 @@ public sealed class DoStreamTests
             call.ProviderMetadata
         );
         var finish = Assert.IsType<FinishStreamPart>(parts[parts.Count - 1]);
-        Assert.Equal(FinishReason.ToolCalls, finish.FinishReason);
+        Assert.Equal(FinishReason.Stop, finish.FinishReason);
     }
 
     [Fact]
@@ -388,7 +388,7 @@ public sealed class DoStreamTests
 
         JsonAssert.Equal(
             ToJson(parts.OfType<TextEndStreamPart>().Single()),
-            """{"type":"text-end","id":"msg_annotated","providerMetadata":{"lmstudio":{"itemId":"msg_annotated","annotations":[ANNOTATION]}}}""".Replace(
+            """{"type":"text-end","id":"msg_annotated","citations":[{"source":{"type":"source","sourceType":"url","id":"https://example.com/source","url":"https://example.com/source","title":"Example source"},"startIndex":0,"endIndex":7}],"providerMetadata":{"lmstudio":{"itemId":"msg_annotated","annotations":[ANNOTATION]}}}""".Replace(
                 "ANNOTATION",
                 annotation
             )

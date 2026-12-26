@@ -42,7 +42,9 @@ internal static class OpenResponsesInput
         bool strictResponseInput = false,
         OpenResponsesExtensionRegistry? extensionRegistry = null,
         IReadOnlyDictionary<string, LanguageModelTool>? providerToolsByName = null,
-        string? customToolId = null
+        string? customToolId = null,
+        OpenResponsesSystemMessageMode? systemMessageMode = null,
+        bool? store = null
     )
     {
         providerToolsByName ??= new Dictionary<string, LanguageModelTool>(StringComparer.Ordinal);
@@ -56,7 +58,27 @@ internal static class OpenResponsesInput
             switch (message)
             {
                 case SystemModelMessage system:
-                    systemMessages.Add(system.Content);
+                    switch (systemMessageMode)
+                    {
+                        case OpenResponsesSystemMessageMode.System:
+                            input.Add(SystemItem("system", system.Content));
+                            break;
+                        case OpenResponsesSystemMessageMode.Developer:
+                            input.Add(SystemItem("developer", system.Content));
+                            break;
+                        case OpenResponsesSystemMessageMode.Remove:
+                            warnings.Add(
+                                new CallWarning(
+                                    "other",
+                                    "system messages are removed for this model"
+                                )
+                            );
+                            break;
+                        default:
+                            systemMessages.Add(system.Content);
+                            break;
+                    }
+
                     break;
                 case UserModelMessage user:
                     input.Add(
@@ -96,12 +118,45 @@ internal static class OpenResponsesInput
             }
         }
 
+        // When storage is disabled, summary-only reasoning items (without encrypted content or non-empty plaintext
+        // reasoning_text content) cannot be replayed because their server-assigned IDs were not persisted.
+        if (store == false && input.Any(IsUnreplayableReasoning))
+        {
+            warnings.Add(
+                new CallWarning(
+                    "other",
+                    "Reasoning parts without encrypted content are not supported when store is false. Skipping reasoning parts."
+                )
+            );
+            for (var index = input.Count - 1; index >= 0; index--)
+            {
+                if (IsUnreplayableReasoning(input[index]))
+                {
+                    input.RemoveAt(index);
+                }
+            }
+        }
+
         return new OpenResponsesInputResult(
             input,
             systemMessages.Count > 0 ? string.Join("\n", systemMessages) : null,
             warnings
         );
     }
+
+    private static JsonObject SystemItem(string role, string content) =>
+        new()
+        {
+            ["type"] = "message",
+            ["role"] = role,
+            ["content"] = content,
+        };
+
+    private static bool IsUnreplayableReasoning(JsonNode? item) =>
+        item is JsonObject reasoning
+        && (string?)reasoning["type"] == "reasoning"
+        && reasoning["encrypted_content"] == null
+        && reasoning["content"] is not JsonArray { Count: > 0 };
 
     private static JsonArray ConvertUser(UserModelMessage user, string providerOptionsName)
     {
@@ -193,6 +248,7 @@ internal static class OpenResponsesInput
     {
         var content = new JsonArray();
         string? messageId = null;
+        string? phase = null;
 
         void Flush()
         {
@@ -204,14 +260,14 @@ internal static class OpenResponsesInput
             if (strictResponseInput && messageId == null)
             {
                 // Assistant text without an item id is sent as an easy input message.
-                input.Add(
-                    new JsonObject
-                    {
-                        ["type"] = "message",
-                        ["role"] = "assistant",
-                        ["content"] = string.Concat(content.Select(part => (string?)part!["text"])),
-                    }
-                );
+                var easy = new JsonObject
+                {
+                    ["type"] = "message",
+                    ["role"] = "assistant",
+                    ["content"] = string.Concat(content.Select(part => (string?)part!["text"])),
+                };
+                ProviderOptionsJson.Set(easy, "phase", phase);
+                input.Add(easy);
             }
             else if (strictResponseInput)
             {
@@ -221,16 +277,16 @@ internal static class OpenResponsesInput
                     part["logprobs"] ??= new JsonArray();
                 }
 
-                input.Add(
-                    new JsonObject
-                    {
-                        ["id"] = messageId,
-                        ["type"] = "message",
-                        ["status"] = "completed",
-                        ["role"] = "assistant",
-                        ["content"] = content,
-                    }
-                );
+                var strict = new JsonObject
+                {
+                    ["id"] = messageId,
+                    ["type"] = "message",
+                    ["status"] = "completed",
+                    ["role"] = "assistant",
+                    ["content"] = content,
+                };
+                ProviderOptionsJson.Set(strict, "phase", phase);
+                input.Add(strict);
             }
             else
             {
@@ -245,11 +301,13 @@ internal static class OpenResponsesInput
                     item["id"] = messageId;
                 }
 
+                ProviderOptionsJson.Set(item, "phase", phase);
                 input.Add(item);
             }
 
             content = new JsonArray();
             messageId = null;
+            phase = null;
         }
 
         foreach (var part in assistant.Parts)
@@ -293,12 +351,14 @@ internal static class OpenResponsesInput
                     break;
                 case AssistantTextPart text:
                     var itemId = ItemId(providerData);
-                    if (content.Count > 0 && messageId != itemId)
+                    var textPhase = GetMessagePhase(Child(providerData, "phase"));
+                    if (content.Count > 0 && (messageId != itemId || phase != textPhase))
                     {
                         Flush();
                     }
 
                     messageId = itemId;
+                    phase = textPhase;
                     var outputText = new JsonObject
                     {
                         ["type"] = "output_text",
@@ -349,6 +409,16 @@ internal static class OpenResponsesInput
             && (string?)previous["id"] == (string?)id
         )
         {
+            var addedSummary = (JsonArray)item["summary"]!;
+            var previousSummary = (JsonArray)previous["summary"]!;
+            if (addedSummary.Count > 0 && (item["content"] == null || previousSummary.Count == 0))
+            {
+                foreach (var entry in addedSummary)
+                {
+                    previousSummary.Add(entry!.DeepClone());
+                }
+            }
+
             if (item["content"] is JsonArray added)
             {
                 var merged = previous["content"] as JsonArray ?? new JsonArray();
@@ -360,6 +430,11 @@ internal static class OpenResponsesInput
                 previous["content"] = merged;
             }
 
+            if (item["encrypted_content"] is { } encryptedContent)
+            {
+                previous["encrypted_content"] = encryptedContent.DeepClone();
+            }
+
             return;
         }
 
@@ -368,12 +443,21 @@ internal static class OpenResponsesInput
 
     private static JsonObject ReasoningItem(string text, JsonElement? providerData)
     {
-        var item = new JsonObject
+        var encryptedContent = Child(providerData, "reasoningEncryptedContent")
+            is { ValueKind: JsonValueKind.String } encrypted
+            ? encrypted.GetStringValue()
+            : null;
+        var summary = TypedTexts(Child(providerData, "reasoningSummary"), "summary_text");
+        if (summary == null)
         {
-            ["type"] = "reasoning",
-            ["summary"] = TypedTexts(Child(providerData, "reasoningSummary"), "summary_text")
-                ?? new JsonArray(),
-        };
+            summary = new JsonArray();
+            if (encryptedContent != null && text.Length > 0)
+            {
+                summary.Add(new JsonObject { ["type"] = "summary_text", ["text"] = text });
+            }
+        }
+
+        var item = new JsonObject { ["type"] = "reasoning", ["summary"] = summary };
         if (ItemId(providerData) is { } itemId)
         {
             item["id"] = itemId;
@@ -385,19 +469,16 @@ internal static class OpenResponsesInput
         {
             item["content"] = content;
         }
-        else if (!hasReasoningContent && text.Length > 0)
+        else if (!hasReasoningContent && encryptedContent == null && text.Length > 0)
         {
             item["content"] = new JsonArray(
                 new JsonObject { ["type"] = "reasoning_text", ["text"] = text }
             );
         }
 
-        if (
-            Child(providerData, "reasoningEncryptedContent") is
-            { ValueKind: JsonValueKind.String } encrypted
-        )
+        if (encryptedContent != null)
         {
-            item["encrypted_content"] = encrypted.GetStringValue();
+            item["encrypted_content"] = encryptedContent;
         }
 
         return item;
@@ -650,7 +731,6 @@ internal static class OpenResponsesInput
                 );
                 if (
                     items != null
-                    && items.Count > 0
                     && items.All(item =>
                         item != null
                         && OpenResponsesJson.IsExtensionItem(item)
@@ -743,6 +823,12 @@ internal static class OpenResponsesInput
             ? tool.ExecutionDeniedReason ?? "Tool call execution denied."
             : tool.OutputJson;
     }
+
+    private static string? GetMessagePhase(JsonElement? value) =>
+        value is { ValueKind: JsonValueKind.String } text
+        && text.GetStringValue() is "commentary" or "final_answer"
+            ? text.GetStringValue()
+            : null;
 
     private static string? ItemId(JsonElement? providerData)
     {

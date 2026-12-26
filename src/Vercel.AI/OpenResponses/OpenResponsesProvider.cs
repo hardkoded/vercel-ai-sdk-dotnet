@@ -51,8 +51,10 @@ public sealed class OpenResponsesOptions
     /// </summary>
     public string? UserAgentSuffix { get; set; }
 
-    /// <summary>Extra headers sent with every request. A callback is resolved before each request.</summary>
-    public Resolvable<IReadOnlyDictionary<string, string>>? Headers { get; set; }
+    /// <summary>
+    /// Extra headers sent with every request. A callback is resolved before each request. A null value leaves the header out.
+    /// </summary>
+    public Resolvable<IReadOnlyDictionary<string, string?>>? Headers { get; set; }
 
     /// <summary>
     /// Reads HTTP status and retry metadata from an endpoint-specific response <c>error</c> object.
@@ -62,6 +64,27 @@ public sealed class OpenResponsesOptions
 
     /// <summary>Codecs for Open Responses extension tools, items, and streaming events. Experimental.</summary>
     public IReadOnlyList<OpenResponsesExtension>? Extensions { get; set; }
+
+    /// <summary>ID generator for generated parts such as URL citation sources. Maps to <c>generateId</c>.</summary>
+    public Func<string>? GenerateId { get; set; }
+
+    /// <summary>
+    /// URL patterns by media type that the endpoint can fetch directly. Each value is a regular expression. Defaults to
+    /// HTTP and HTTPS URLs of images. Maps to <c>supportedUrls</c>.
+    /// </summary>
+    public IReadOnlyDictionary<string, string>? SupportedUrls { get; set; }
+
+    /// <summary>
+    /// Returns the URL patterns when they are needed. When set, it wins over <see cref="SupportedUrls"/>. A model with
+    /// this callback cannot be serialized. Maps to the function form of <c>supportedUrls</c>.
+    /// </summary>
+    public Func<IReadOnlyDictionary<string, string>>? SupportedUrlsProvider { get; set; }
+
+    /// <summary>
+    /// Changes the request body before it is sent to the endpoint, for example to add vendor-specific fields. A model
+    /// with this hook cannot be serialized. Maps to <c>transformRequestBody</c>.
+    /// </summary>
+    public OpenResponsesTransformRequestBody? TransformRequestBody { get; set; }
 }
 
 /// <summary>Status and retry metadata read from an endpoint-specific response error.</summary>
@@ -148,9 +171,14 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
     /// <inheritdoc />
     public string SpecificationVersion => "V4";
 
-    /// <inheritdoc />
-    public IReadOnlyDictionary<string, string> SupportedUrls { get; } =
+    private static readonly IReadOnlyDictionary<string, string> DefaultSupportedUrls =
         new Dictionary<string, string> { ["image/*"] = "^https?://.*\\z" };
+
+    /// <inheritdoc />
+    public IReadOnlyDictionary<string, string> SupportedUrls =>
+        _provider.Options.SupportedUrlsProvider?.Invoke()
+        ?? _provider.Options.SupportedUrls
+        ?? DefaultSupportedUrls;
 
     /// <inheritdoc />
     public string Provider => _provider.Name + ".responses";
@@ -162,7 +190,8 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
 
     /// <summary>
     /// Serializes the model id and config for a workflow boundary. Maps to <c>[WORKFLOW_SERIALIZE]</c>.
-    /// Throws a <see cref="SerializationError"/> when extensions are registered, because their codecs cannot cross the boundary.
+    /// Throws a <see cref="SerializationError"/> when extensions, a <c>TransformRequestBody</c> hook or a
+    /// <c>SupportedUrlsProvider</c> are configured, because a function cannot cross the boundary.
     /// </summary>
     public SerializedModelOptions Serialize()
     {
@@ -173,14 +202,116 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             );
         }
 
+        var options = _provider.Options;
+        if (options.TransformRequestBody != null)
+        {
+            throw new SerializationError(
+                "Open Responses models with a transformRequestBody hook cannot be serialized across workflow boundaries. Recreate the provider inside the workflow step."
+            );
+        }
+
+        if (options.SupportedUrlsProvider != null)
+        {
+            throw new SerializationError(
+                "Open Responses models with a supportedUrls callback cannot be serialized across workflow boundaries. Pass a static dictionary or recreate the provider inside the workflow step."
+            );
+        }
+
         var config = new Dictionary<string, object?>
         {
             ["provider"] = Provider,
             ["providerOptionsName"] = _provider.Name,
             ["url"] = RequestUri().ToString(),
+            ["strictResponseInput"] = options.StrictResponseInput,
+            ["structuredOutputs"] = options.StructuredOutputs,
+            ["customToolId"] = options.CustomToolId,
         };
+        if (options.SupportedUrls is { } supportedUrls)
+        {
+            config["supportedUrls"] = supportedUrls.ToDictionary(
+                pair => pair.Key,
+                pair => (object?)pair.Value
+            );
+        }
+
         return ModelOptionsSerialization.SerializeModelOptions(ModelId, config);
     }
+
+    /// <summary>Restores a model from <see cref="Serialize"/>. Maps to <c>[WORKFLOW_DESERIALIZE]</c>.</summary>
+    /// <param name="serialized">The serialized model id and config.</param>
+    /// <param name="configure">
+    /// Sets what is not serialized, such as the API key, headers and the ID generator.
+    /// </param>
+    /// <param name="handler">HTTP handler. Pass one from tests.</param>
+    public static OpenResponsesLanguageModel Deserialize(
+        SerializedModelOptions serialized,
+        Action<OpenResponsesOptions>? configure = null,
+        HttpMessageHandler? handler = null
+    )
+    {
+        if (serialized is null)
+        {
+            throw new ArgumentNullException(nameof(serialized));
+        }
+
+        var config = serialized.Config;
+        var options = new OpenResponsesOptions();
+        if (Text(config, "providerOptionsName") is { } name)
+        {
+            options.Name = name;
+        }
+
+        if (Text(config, "url") is { } url)
+        {
+            options.BaseUrl = url.EndsWith("/responses", StringComparison.Ordinal)
+                ? url.Substring(0, url.Length - "/responses".Length)
+                : url;
+        }
+
+        options.StrictResponseInput = Flag(config, "strictResponseInput") ?? false;
+        options.StructuredOutputs = Flag(config, "structuredOutputs") ?? true;
+        options.CustomToolId = Text(config, "customToolId") ?? options.CustomToolId;
+        options.SupportedUrls = config.TryGetValue("supportedUrls", out var urls)
+            ? urls switch
+            {
+                JsonElement { ValueKind: JsonValueKind.Object } json => json.EnumerateObject()
+                    .ToDictionary(
+                        property => property.Name,
+                        property => property.Value.GetStringValue()!
+                    ),
+                IEnumerable<KeyValuePair<string, object?>> pairs => pairs.ToDictionary(
+                    pair => pair.Key,
+                    pair => Text(pair.Value) ?? string.Empty
+                ),
+                _ => null,
+            }
+            : null;
+        configure?.Invoke(options);
+        return (OpenResponsesLanguageModel)
+            OpenResponsesProvider.Create(options, handler).LanguageModel(serialized.ModelId);
+    }
+
+    private static string? Text(IReadOnlyDictionary<string, object?> config, string key) =>
+        config.TryGetValue(key, out var value) ? Text(value) : null;
+
+    private static string? Text(object? value) =>
+        value switch
+        {
+            string text => text,
+            JsonElement { ValueKind: JsonValueKind.String } json => json.GetStringValue(),
+            _ => null,
+        };
+
+    private static bool? Flag(IReadOnlyDictionary<string, object?> config, string key) =>
+        config.TryGetValue(key, out var value)
+            ? value switch
+            {
+                bool flag => flag,
+                JsonElement { ValueKind: JsonValueKind.True } => true,
+                JsonElement { ValueKind: JsonValueKind.False } => false,
+                _ => null,
+            }
+            : null;
 
     /// <inheritdoc />
     public async Task<LanguageModelGenerateResult> DoGenerateAsync(
@@ -188,7 +319,9 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
         CancellationToken cancellationToken
     )
     {
-        var (body, warnings) = Prepare(options);
+        var prepared = Prepare(options);
+        var warnings = prepared.Warnings;
+        var body = Transform(prepared.Body, options, warnings);
         var uri = RequestUri();
         var http = await _provider
             .Http.SendJsonStringAsync(
@@ -213,7 +346,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
 
         using (document)
         {
-            return Parse(document.RootElement, body, warnings, uri, http);
+            return Parse(document.RootElement, body, prepared, uri, http);
         }
     }
 
@@ -223,8 +356,15 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
         CancellationToken cancellationToken
     )
     {
-        var (body, warnings) = Prepare(options);
-        body["stream"] = true;
+        var prepared = Prepare(options);
+        var warnings = prepared.Warnings;
+        prepared.Body["stream"] = true;
+        if (prepared.StreamOptions != null)
+        {
+            prepared.Body["stream_options"] = prepared.StreamOptions;
+        }
+
+        var body = Transform(prepared.Body, options, warnings);
         var json = body.StringifyJson();
         var sse = await _provider
             .Http.OpenSseResponseAsync(
@@ -235,14 +375,14 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             )
             .ConfigureAwait(false);
         return sse.ToStreamResult(
-            StreamAsync(options, warnings, sse.Events, cancellationToken),
+            StreamAsync(options, prepared, sse.Events, cancellationToken),
             json
         );
     }
 
     private async IAsyncEnumerable<LanguageModelStreamPart> StreamAsync(
         LanguageModelCallOptions options,
-        List<CallWarning> warnings,
+        PreparedRequest prepared,
         IAsyncEnumerable<string> events,
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
@@ -250,13 +390,16 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
         var session = new OpenResponsesStream(
             _provider.Name,
             Registry,
+            GenerateId,
+            prepared.LogprobsRequested,
+            prepared.ExtensionToolNamesById,
             _provider.Options.GetResponseErrorMetadata
         );
         var enumerator = events.GetAsyncEnumerator(cancellationToken);
         try
         {
             var more = await enumerator.MoveNextAsync().ConfigureAwait(false);
-            yield return new StreamStartStreamPart(warnings);
+            yield return new StreamStartStreamPart(prepared.Warnings);
             while (more)
             {
                 foreach (var part in session.Accept(enumerator.Current, options.IncludeRawChunks))
@@ -278,7 +421,27 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
         }
     }
 
-    private (JsonObject Body, List<CallWarning> Warnings) Prepare(LanguageModelCallOptions options)
+    private Func<string> GenerateId => _provider.Options.GenerateId ?? IdGenerator.Generate;
+
+    private JsonObject Transform(
+        JsonObject body,
+        LanguageModelCallOptions options,
+        List<CallWarning> warnings
+    ) =>
+        _provider.Options.TransformRequestBody?.Invoke(
+            body,
+            new OpenResponsesTransformRequestBodyContext(options.ProviderOptions, warnings)
+        ) ?? body;
+
+    private sealed record PreparedRequest(
+        JsonObject Body,
+        JsonObject? StreamOptions,
+        bool LogprobsRequested,
+        Dictionary<string, string> ExtensionToolNamesById,
+        List<CallWarning> Warnings
+    );
+
+    private PreparedRequest Prepare(LanguageModelCallOptions options)
     {
         if (options == null)
         {
@@ -301,6 +464,11 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             warnings.Add(new CallWarning("unsupported", "seed", null));
         }
 
+        var openResponsesOptions = OpenResponsesLanguageModelOptions.Parse(
+            options.ProviderOptions,
+            _provider.Name
+        );
+
         var providerToolsByName = new Dictionary<string, LanguageModelTool>(StringComparer.Ordinal);
         foreach (var tool in options.Tools ?? Array.Empty<LanguageModelTool>())
         {
@@ -316,7 +484,9 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             _provider.Options.StrictResponseInput,
             Registry,
             providerToolsByName,
-            _provider.Options.CustomToolId
+            _provider.Options.CustomToolId,
+            openResponsesOptions?.SystemMessageMode,
+            openResponsesOptions?.Store
         );
         warnings.AddRange(converted.Warnings);
         var encodedProviderTools = new Dictionary<string, OpenResponsesExtension>(
@@ -324,14 +494,65 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
         );
 
         var body = new JsonObject { ["model"] = ModelId, ["input"] = converted.Input };
+        var include = (openResponsesOptions?.Include ?? []).ToList();
+        if (
+            openResponsesOptions?.TopLogprobs != null
+            && !include.Contains(OpenResponsesInclude.MessageOutputTextLogprobs)
+        )
+        {
+            include.Add(OpenResponsesInclude.MessageOutputTextLogprobs);
+        }
+
         OpenAIJson.Set(body, "instructions", converted.Instructions);
+        OpenAIJson.Set(body, "previous_response_id", openResponsesOptions?.PreviousResponseId);
+        if (include.Count > 0)
+        {
+            body["include"] = OpenResponsesLanguageModelOptions.IncludeValues(include);
+        }
+
+        ProviderOptionsJson.Set(body, "store", openResponsesOptions?.Store);
+        if (openResponsesOptions?.Metadata is { } metadata)
+        {
+            body["metadata"] = ProviderOptionsJson.StringMap(metadata);
+        }
+
+        ProviderOptionsJson.Set(
+            body,
+            "parallel_tool_calls",
+            openResponsesOptions?.ParallelToolCalls
+        );
+        ProviderOptionsJson.Set(body, "max_tool_calls", openResponsesOptions?.MaxToolCalls);
+        ProviderOptionsJson.Set(body, "safety_identifier", openResponsesOptions?.SafetyIdentifier);
+        ProviderOptionsJson.Set(body, "prompt_cache_key", openResponsesOptions?.PromptCacheKey);
+        ProviderOptionsJson.Set(
+            body,
+            "truncation",
+            openResponsesOptions?.Truncation is { } truncation
+                ? ProviderOptionsJson.Lower(truncation)
+                : null
+        );
+        ProviderOptionsJson.Set(
+            body,
+            "service_tier",
+            openResponsesOptions?.ServiceTier is { } tier ? ProviderOptionsJson.Lower(tier) : null
+        );
+        ProviderOptionsJson.Set(body, "top_logprobs", openResponsesOptions?.TopLogprobs);
         OpenAIJson.Set(body, "max_output_tokens", options.MaxOutputTokens);
         OpenAIJson.Set(body, "temperature", options.Temperature);
         OpenAIJson.Set(body, "top_p", options.TopP);
         OpenAIJson.Set(body, "presence_penalty", options.PresencePenalty);
         OpenAIJson.Set(body, "frequency_penalty", options.FrequencyPenalty);
-        OpenAIJson.Set(body, "reasoning", Reasoning(options, warnings));
-        OpenAIJson.Set(body, "tools", Tools(options.Tools, encodedProviderTools, warnings));
+        OpenAIJson.Set(body, "reasoning", Reasoning(options, openResponsesOptions, warnings));
+        OpenAIJson.Set(
+            body,
+            "tools",
+            Tools(
+                options.Tools,
+                encodedProviderTools,
+                openResponsesOptions?.StrictJsonSchema,
+                warnings
+            )
+        );
         OpenAIJson.Set(
             body,
             "tool_choice",
@@ -347,6 +568,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             options.JsonResponse
             || options.JsonSchema
                 is { ValueKind: not JsonValueKind.Undefined and not JsonValueKind.Null };
+        JsonObject? format = null;
         if (isJson && !_provider.Options.StructuredOutputs)
         {
             warnings.Add(new CallWarning("unsupported", "responseFormat", null));
@@ -356,40 +578,63 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             { ValueKind: not JsonValueKind.Undefined and not JsonValueKind.Null } schema
         )
         {
-            var format = new JsonObject
+            format = new JsonObject
             {
                 ["type"] = "json_schema",
                 ["name"] = options.JsonSchemaName ?? "response",
             };
             OpenAIJson.Set(format, "description", options.JsonSchemaDescription);
             format["schema"] = schema.ToNode();
-            format["strict"] = true;
-            body["text"] = new JsonObject { ["format"] = format };
+            format["strict"] = openResponsesOptions?.StrictJsonSchema ?? true;
         }
         else if (options.JsonResponse)
         {
-            body["text"] = new JsonObject
-            {
-                ["format"] = new JsonObject { ["type"] = "json_object" },
-            };
+            format = new JsonObject { ["type"] = "json_object" };
         }
 
-        return (body, warnings);
+        if (format != null || openResponsesOptions?.TextVerbosity != null)
+        {
+            var text = new JsonObject();
+            ProviderOptionsJson.Set(text, "format", format);
+            if (openResponsesOptions?.TextVerbosity is { } verbosity)
+            {
+                text["verbosity"] = ProviderOptionsJson.Lower(verbosity);
+            }
+
+            body["text"] = text;
+        }
+
+        JsonObject? streamOptions = null;
+        if (openResponsesOptions?.StreamOptions?.IncludeObfuscation is { } obfuscation)
+        {
+            streamOptions = new JsonObject { ["include_obfuscation"] = obfuscation };
+        }
+
+        return new PreparedRequest(
+            body,
+            streamOptions,
+            include.Contains(OpenResponsesInclude.MessageOutputTextLogprobs),
+            encodedProviderTools
+                .GroupBy(pair => pair.Value.Id, StringComparer.Ordinal)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.Last().Key,
+                    StringComparer.Ordinal
+                ),
+            warnings
+        );
     }
 
-    private JsonObject? Reasoning(LanguageModelCallOptions options, List<CallWarning> warnings)
+    private JsonObject? Reasoning(
+        LanguageModelCallOptions options,
+        OpenResponsesLanguageModelOptions? openResponsesOptions,
+        List<CallWarning> warnings
+    )
     {
-        string? providerEffort = null;
-        string? providerSummary = null;
-        if (
-            options.ProviderOptions != null
-            && options.ProviderOptions.TryGetValue(_provider.Name, out var configured)
-            && configured.ValueKind == JsonValueKind.Object
-        )
-        {
-            providerEffort = OpenAIJson.String(configured, "reasoningEffort");
-            providerSummary = OpenAIJson.String(configured, "reasoningSummary");
-        }
+        var providerEffort = openResponsesOptions?.ReasoningEffort;
+        var providerSummary = openResponsesOptions?.ReasoningSummary is { } summary
+            ? ProviderOptionsJson.Lower(summary)
+            : null;
 
         var mappingWarnings = new List<ModelWarning>();
         var effort = ReasoningMap.MapReasoningToProviderEffort(
@@ -424,6 +669,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
     private JsonArray? Tools(
         IReadOnlyList<LanguageModelTool>? tools,
         Dictionary<string, OpenResponsesExtension> encodedProviderTools,
+        bool? strictJsonSchema,
         List<CallWarning> warnings
     )
     {
@@ -491,7 +737,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             var function = new JsonObject { ["type"] = "function", ["name"] = tool.Name };
             OpenAIJson.Set(function, "description", tool.Description);
             function["parameters"] = OpenAIJson.Node(tool.InputSchema);
-            if (tool.Strict is { } strict)
+            if ((tool.Strict ?? strictJsonSchema) is { } strict)
             {
                 function["strict"] = strict;
             }
@@ -633,7 +879,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
     private LanguageModelGenerateResult Parse(
         JsonElement response,
         JsonObject body,
-        List<CallWarning> warnings,
+        PreparedRequest prepared,
         Uri uri,
         ProviderTextResponse http
     )
@@ -684,7 +930,9 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
         }
 
         var content = new List<GeneratedContent>();
+        var logprobs = new JsonArray();
         var hasToolCalls = false;
+        var hasRefusal = false;
         foreach (var part in output.EnumerateArray())
         {
             switch (OpenAIJson.String(part, "type"))
@@ -739,18 +987,64 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
                         { ValueKind: JsonValueKind.Array } messageContent
                     )
                     {
+                        var messageId = OpenAIJson.String(part, "id");
+                        var phase = OpenAIJson.String(part, "phase");
                         foreach (var contentPart in messageContent.EnumerateArray())
                         {
+                            if (OpenAIJson.String(contentPart, "type") == "refusal")
+                            {
+                                hasRefusal = true;
+                                content.Add(
+                                    new GeneratedText(
+                                        OpenAIJson.String(contentPart, "refusal") ?? string.Empty,
+                                        providerMetadata: OpenResponsesResults.MessageMetadata(
+                                            _provider.Name,
+                                            messageId,
+                                            phase
+                                        )
+                                    )
+                                );
+                                continue;
+                            }
+
+                            if (OpenAIJson.String(contentPart, "text") is not { } text)
+                            {
+                                continue;
+                            }
+
+                            var annotations = OpenResponsesResults.GetOutputTextAnnotations(
+                                contentPart
+                            );
+                            if (
+                                prepared.LogprobsRequested
+                                && OpenResponsesResults.Logprobs(contentPart) is { } textLogprobs
+                            )
+                            {
+                                logprobs.Add((JsonNode)textLogprobs);
+                            }
+
                             content.Add(
                                 new GeneratedText(
-                                    OpenAIJson.String(contentPart, "text") ?? string.Empty,
-                                    providerMetadata: OpenResponsesResults.MessageMetadata(
+                                    text,
+                                    OpenResponsesResults.MapOpenResponsesCitations(annotations),
+                                    OpenResponsesResults.MessageMetadata(
                                         _provider.Name,
-                                        OpenAIJson.String(part, "id"),
-                                        OpenResponsesResults.Annotations(contentPart)
+                                        messageId,
+                                        phase,
+                                        annotations
                                     )
                                 )
                             );
+                            foreach (var annotation in annotations)
+                            {
+                                content.Add(
+                                    new GeneratedSource(
+                                        GenerateId(),
+                                        annotation.Url,
+                                        annotation.Title
+                                    )
+                                );
+                            }
                         }
                     }
 
@@ -794,14 +1088,19 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
                             Registry,
                             _provider.Name,
                             item,
-                            OpenResponsesItemMode.Generate
+                            OpenResponsesItemMode.Generate,
+                            Registry.ByItemType.TryGetValue((string)item["type"]!, out var owner)
+                            && prepared.ExtensionToolNamesById.TryGetValue(owner.Id, out var called)
+                                ? called
+                                : null,
+                            GenerateId
                         )
                             is { } decoded
                     )
                     {
                         content.AddRange(decoded);
                         hasToolCalls |= decoded.Any(decodedPart =>
-                            decodedPart is GeneratedToolCall
+                            decodedPart is GeneratedToolCall { ProviderExecuted: not true }
                         );
                     }
 
@@ -815,13 +1114,19 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
         );
         return new LanguageModelGenerateResult(
             content,
-            OpenResponsesFinishReason.Map(rawFinishReason, hasToolCalls),
+            OpenResponsesFinishReason.Map(rawFinishReason, hasToolCalls, hasRefusal),
             OpenAIJson.Child(response, "usage") is { ValueKind: JsonValueKind.Object } usage
                 ? OpenResponsesResults.Usage(usage)
                 : LanguageModelUsage.Null,
             rawFinishReason,
-            warnings,
+            prepared.Warnings,
             OpenAIJson.String(response, "id"),
+            OpenResponsesResults.ResponseMetadata(
+                _provider.Name,
+                OpenAIJson.String(response, "id"),
+                OpenAIJson.String(response, "service_tier"),
+                logprobs
+            ),
             rawResponse: http.Body,
             responseModelId: OpenAIJson.String(response, "model"),
             responseTimestamp: OpenAIJson.UnixSeconds(OpenAIJson.Unix(response, "created_at")),
@@ -861,7 +1166,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
         var configured = _provider.Options.Headers is null
             ? null
             : await _provider.Options.Headers.ResolveAsync(cancellationToken).ConfigureAwait(false);
-        foreach (var pair in configured ?? new Dictionary<string, string>())
+        foreach (var pair in configured ?? new Dictionary<string, string?>())
         {
             headers[pair.Key] = pair.Value;
         }
