@@ -43,12 +43,12 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L16-L26' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L15-L25' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Language models use Meta's Responses API, which is the only Meta endpoint that keeps reasoning across turns. They accept text, image, and PDF input, and support streaming, tool calls, and structured outputs. Images and PDFs can be passed as data or as URLs.
 
-Meta's Responses API follows the OpenAI Responses API. The provider is built on the OpenAI Responses model and adapts the requests where Meta differs, as described in the following sections.
+Meta's Responses API follows the Open Responses / OpenAI Responses protocol. The provider is built on the [Open Responses](open-responses.md) model and adapts the requests where Meta differs, as described in the following sections.
 
 ### Reasoning
 
@@ -68,7 +68,7 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.ReasoningText);
 ```
-<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L31-L42' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-2' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L30-L41' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Meta accepts `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. When `Reasoning` is omitted, Muse Wonder and Muse Ember use `max`, and Muse Spark uses `high`.
@@ -98,7 +98,7 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L47-L62' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-3' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L46-L61' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-3' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ### Multi-turn conversations
@@ -111,9 +111,9 @@ Meta recommends carrying reasoning across turns as encrypted reasoning, without 
 
 To let Meta manage the history, continue from a stored response with `PreviousResponseId`. The `store` default of the provider only applies without `PreviousResponseId`, so set `Store = true` on the first request.
 
-Requests with `PreviousResponseId` do not return encrypted reasoning, because Meta does not support the two together. This also applies when `Store` is `false`, which continues from a stored response without storing the new one.
+With `Store = true`, response messages that you send back are replayed in full, not as item references.
 
-> **Warning:** Do not combine `Store = true` with response messages that you send back yourself. The provider then refers to the earlier assistant text and reasoning by their item IDs, and the Meta API does not resolve these references, so the model does not see them. The provider warns in that case. Keep the `store` default, or send only the new messages together with `PreviousResponseId`.
+Requests with `PreviousResponseId` do not return encrypted reasoning, because Meta does not support the two together. This also applies when `Store` is `false`, which continues from a stored response without storing the new one.
 
 ### Message phase
 
@@ -166,7 +166,7 @@ var result = await Ai.GenerateTextAsync(
         Tools =
         [
             MetaTools.WebSearch(
-                new OpenAIWebSearchToolOptions { SearchContextSize = "medium" }
+                new MetaWebSearchToolOptions { SearchContextSize = "medium" }
             ),
         ],
     }
@@ -174,8 +174,10 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L67-L83' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-4' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L66-L82' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-4' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
+
+`MetaWebSearchToolOptions` sets `SearchContextSize` (`low`, `medium` or `high`) and `UserLocation`, an approximate location (`Country`, `City`, `Region`, `Timezone`). The calls have the input `{}` and an output that reads as `MetaWebSearchOutput`, with the `action` of the model and the retrieved `sources`. Each URL source is also returned as a source part. The provider asks for the sources with `include: ["web_search_call.action.sources"]` and returns the calls to Meta on later turns.
 
 ### Safety identifiers
 
@@ -183,7 +185,6 @@ Meta recommends a stable identifier for the end user behind a request, and requi
 
 ### Restrictions
 
-- **Temperature** and **TopP**: Omitted with an unsupported warning. Meta tunes its models for the default values.
 - **Image and PDF URLs**: Meta downloads URLs itself and follows the `robots.txt` of their origin. Pass the file data when Meta cannot download a URL.
 - **Audio and video input**: Not supported by the provider.
 
@@ -193,7 +194,8 @@ Meta models can also be used through the OpenAI provider with a custom base URL.
 
 - Options under `providerOptions.openai` still apply when `providerOptions.meta` is not set. `forceReasoning` is no longer needed.
 - Provider metadata is returned under `providerMetadata.meta`.
-- Encrypted reasoning that Meta produced and that earlier responses returned under `providerMetadata.openai` is still sent back to Meta. Reasoning from other providers is not sent.
+- The web search tool is `meta.web_search` (`MetaTools.WebSearch`), with the options that Meta documents. Web search history saved with the OpenAI tool is still replayed.
+- Encrypted reasoning that Meta produced and that earlier responses returned under `providerMetadata.openai` is still sent back to Meta. Reasoning from other providers is skipped with a warning.
 - The `phase` of assistant text that earlier responses returned under `providerMetadata.openai` is still sent back to Meta.
 - Other options of message parts under `providerOptions.openai`, such as item IDs, are not used. Set them under `providerOptions.meta`.
 
@@ -232,7 +234,7 @@ var result = await GenerateImage.GenerateImageAsync(
 
 await File.WriteAllBytesAsync("fox.webp", result.Image.Data!);
 ```
-<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L88-L99' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-5' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L87-L98' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-5' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `Size` sets the aspect ratio of the image. Meta produces the image at its own resolution, so the dimensions of the image can differ from the requested size. The size and file type that Meta generated are returned as `size` and `outputFormat` in `providerMetadata.meta.images`. `AspectRatio` and `Seed` are not supported and add an `unsupported` warning.

@@ -337,11 +337,10 @@ internal static class MetaModelCatalog
                 Support = ModelCapability.Supported,
                 Efforts = efforts,
             },
-            // Models are sent as reasoning models, which omits sampling settings.
             Sampling = new LanguageSamplingCapabilities
             {
-                Temperature = ModelCapability.Unsupported,
-                TopP = ModelCapability.Unsupported,
+                Temperature = ModelCapability.Supported,
+                TopP = ModelCapability.Supported,
                 Logprobs = ModelCapability.Unsupported,
             },
         };

@@ -10,9 +10,8 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.Meta;
 
 /// <summary>
-/// Options for Meta language models on the Responses API, set under <c>providerOptions.meta</c>. Meta's Responses API
-/// follows the OpenAI Responses API, so these are the OpenAI Responses options that the Meta Model API documents. Maps
-/// to <c>MetaLanguageModelResponsesOptions</c>.
+/// Options for Meta language models on the Responses API, set under <c>providerOptions.meta</c>. Maps to
+/// <c>MetaLanguageModelResponsesOptions</c>.
 /// </summary>
 public sealed class MetaLanguageModelResponsesOptions : SharedProviderOptions
 {

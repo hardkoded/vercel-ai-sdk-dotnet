@@ -30,8 +30,8 @@ internal sealed class PreparedMetaResponsesCallOptions
 }
 
 /// <summary>
-/// Adapts call options to the parts of Meta's Responses API that differ from the OpenAI Responses API, before they
-/// reach the OpenAI Responses model. Maps to <c>prepareMetaResponsesCallOptions</c> in
+/// Adapts call options to the parts of Meta's Responses API that differ from the Open Responses defaults, before
+/// they reach the Open Responses model. Maps to <c>prepareMetaResponsesCallOptions</c> in
 /// <c>prepare-meta-responses-call-options.ts</c>.
 /// </summary>
 internal static class PrepareMetaResponsesCallOptions
@@ -51,74 +51,80 @@ internal static class PrepareMetaResponsesCallOptions
         var warnings = new List<CallWarning>();
         var providerOptions = options.ProviderOptions;
 
-        // The OpenAI Responses model reads the request options from `meta` and falls back to `openai`, so the
-        // defaults go into the one it will read.
-        var namespaceName =
-            !HasOptions(providerOptions, "meta") && HasOptions(providerOptions, "openai")
-                ? "openai"
-                : "meta";
+        // Normalize the `providerOptions.openai` fallback into `providerOptions.meta`, so callers that move from the
+        // OpenAI provider keep working.
+        var source = HasOptions(providerOptions, "meta") ? "meta" : "openai";
         var requestOptions = new JsonObject();
         if (
             providerOptions != null
-            && providerOptions.TryGetValue(namespaceName, out var current)
+            && providerOptions.TryGetValue(source, out var current)
             && current.ValueKind == JsonValueKind.Object
         )
         {
             foreach (var property in current.EnumerateObject())
             {
-                requestOptions[property.Name] = property.Value.ToNode();
+                // `null` means omitted, except for `reasoningSummary`, where it disables summaries.
+                if (
+                    property.Value.ValueKind != JsonValueKind.Null
+                    || property.Name == "reasoningSummary"
+                )
+                {
+                    requestOptions[property.Name] = property.Value.ToNode();
+                }
             }
         }
 
         var reasoning = options.Reasoning;
 
-        // Meta models are reasoning models, which the OpenAI Responses model cannot tell from their IDs. Without this
-        // it would drop the reasoning options.
-        if (requestOptions["forceReasoning"] == null)
+        if (IsString(requestOptions["reasoningEffort"], "none"))
         {
-            requestOptions["forceReasoning"] = true;
+            // Meta rejects `none`. Omitting the effort would use the model default of `high` or `max`, so
+            // `minimal` is the closest that Meta accepts.
+            requestOptions["reasoningEffort"] = "minimal";
+            warnings.Add(
+                new CallWarning(
+                    "compatibility",
+                    "reasoningEffort",
+                    "reasoningEffort \"none\" is not supported by Meta models. mapped to effort \"minimal\"."
+                )
+            );
         }
-
-        if (IsTrue(requestOptions["forceReasoning"]))
+        else if (requestOptions["reasoningEffort"] == null)
         {
-            if (IsString(requestOptions["reasoningEffort"], "none"))
+            var modelWarnings = new List<ModelWarning>();
+            var efforts = MetaModelCatalog
+                .GetMetaLanguageModelEntry(modelId)
+                .Capabilities.Reasoning.Efforts!;
+            var mappedEffort = ReasoningMap.MapReasoningToProviderEffort(
+                reasoning,
+                efforts.ToDictionary(effort => effort, effort => effort),
+                modelWarnings
+            );
+            foreach (var warning in modelWarnings)
             {
-                // Meta rejects `none`. Omitting the effort would use the model default of `high` or `max`, so
-                // `minimal` is the closest that Meta accepts.
-                requestOptions["reasoningEffort"] = "minimal";
-                warnings.Add(
-                    new CallWarning(
-                        "compatibility",
-                        "reasoningEffort",
-                        "reasoningEffort \"none\" is not supported by Meta models. mapped to effort \"minimal\"."
-                    )
-                );
-            }
-            else if (requestOptions["reasoningEffort"] == null)
-            {
-                var modelWarnings = new List<ModelWarning>();
-                var efforts = MetaModelCatalog
-                    .GetMetaLanguageModelEntry(modelId)
-                    .Capabilities.Reasoning.Efforts!;
-                reasoning = ReasoningMap.MapReasoningToProviderEffort(
-                    reasoning,
-                    efforts.ToDictionary(effort => effort, effort => effort),
-                    modelWarnings
-                ) ?? reasoning;
-                foreach (var warning in modelWarnings)
+                if (ReasoningMap.ToCallWarning(warning) is { } callWarning)
                 {
-                    if (ReasoningMap.ToCallWarning(warning) is { } callWarning)
-                    {
-                        warnings.Add(callWarning);
-                    }
+                    warnings.Add(callWarning);
                 }
             }
 
-            // Meta returns reasoning text only as a summary, and only on request.
-            if (!requestOptions.ContainsKey("reasoningSummary"))
+            if (mappedEffort != null)
             {
-                requestOptions["reasoningSummary"] = "detailed";
+                requestOptions["reasoningEffort"] = mappedEffort;
+                reasoning = null;
             }
+        }
+
+        // Meta returns reasoning text only as a summary, and only on request.
+        if (!requestOptions.ContainsKey("reasoningSummary"))
+        {
+            requestOptions["reasoningSummary"] = "detailed";
+        }
+
+        // Default system messages to `developer` role items in `input`.
+        if (!requestOptions.ContainsKey("systemMessageMode"))
+        {
+            requestOptions["systemMessageMode"] = "developer";
         }
 
         // Meta recommends replaying encrypted reasoning without storing responses. Server-managed history needs stored
@@ -128,36 +134,39 @@ internal static class PrepareMetaResponsesCallOptions
             requestOptions["store"] = false;
         }
 
-        var prompt = options.Prompt.Select(PrepareMessage).ToList();
-
-        // With stored responses, the OpenAI Responses model refers to earlier assistant text and reasoning by item ID.
-        // Meta accepts item references but does not resolve them, so their content would be lost without notice.
-        if (
-            IsTrue(requestOptions["store"])
-            && requestOptions["previousResponseId"] == null
-            && prompt.Any(HasStoredAssistantItems)
-        )
+        // Request encrypted reasoning when `store: false`, unless continuing from `previousResponseId`, which Meta
+        // rejects in combination.
+        if (IsFalse(requestOptions["store"]) && requestOptions["previousResponseId"] == null)
         {
-            warnings.Add(
-                new CallWarning(
-                    "other",
-                    "store: true sends earlier assistant text and reasoning as item references, which the Meta API does not resolve, so the model does not see them. "
-                        + "Leave store at its default of false, or continue from the stored response with previousResponseId."
-                )
-            );
+            var include = requestOptions["include"] is JsonArray existing
+                ? existing
+                    .Where(item => item is JsonValue value && value.TryGetValue<string>(out _))
+                    .Select(item => item!.GetValue<string>())
+                    .ToList()
+                : [];
+            const string encrypted = "reasoning.encrypted_content";
+            if (!include.Contains(encrypted))
+            {
+                include.Add(encrypted);
+                requestOptions["include"] = new JsonArray(
+                    include.Select(item => (JsonNode?)item).ToArray()
+                );
+            }
         }
+
+        var prompt = options.Prompt.Select(message => PrepareMessage(message, warnings)).ToList();
 
         var prepared = options.Copy();
         prepared.Reasoning = reasoning;
         prepared.Prompt = prompt;
         var merged = Copy(providerOptions);
-        merged[namespaceName] = JsonStrings.SerializeToElement(requestOptions);
+        merged["meta"] = JsonStrings.SerializeToElement(requestOptions);
         prepared.ProviderOptions = merged;
 
         return new PreparedMetaResponsesCallOptions(prepared, warnings);
     }
 
-    private static ModelMessage PrepareMessage(ModelMessage message)
+    private static ModelMessage PrepareMessage(ModelMessage message, List<CallWarning> warnings)
     {
         if (message is not AssistantModelMessage assistant)
         {
@@ -177,25 +186,78 @@ internal static class PrepareMetaResponsesCallOptions
 
         var metaReasoningItemIds = GetMetaReasoningItemIds(parts);
 
+        // Web search history saved before the move to Open Responses has provider-executed `tool-call` /
+        // `tool-result` pairs (under `web_search` or a caller alias) without an `openResponsesExtension` replay
+        // carrier. Attach the carrier so they replay as `web_search_call` items even when `tools` is omitted.
+        var legacyWebSearchResultIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var part in parts)
+        {
+            if (
+                part is AssistantToolResultPart result
+                && !HasReplayCarrier(result)
+                && MetaWebSearchExtension.IsMetaWebSearchToolResult(result)
+            )
+            {
+                legacyWebSearchResultIds.Add(result.ToolCallId);
+            }
+        }
+
         var changed = false;
         var content = new List<AssistantContentPart>(parts.Count);
         for (var index = 0; index < parts.Count; index++)
         {
             var part = parts[index];
+
+            if (
+                part is AssistantToolCallPart call
+                && call.ToolCall.ProviderExecuted == true
+                && !HasReplayCarrier(call)
+                && legacyWebSearchResultIds.Contains(call.ToolCall.ToolCallId)
+            )
+            {
+                changed = true;
+                content.Add(AddReplayCarrier(call, call.ToolCall.ToolCallId, null));
+                continue;
+            }
+
+            if (
+                part is AssistantToolResultPart toolResult
+                && !HasReplayCarrier(toolResult)
+                && legacyWebSearchResultIds.Contains(toolResult.ToolCallId)
+            )
+            {
+                changed = true;
+                content.Add(
+                    AddReplayCarrier(
+                        toolResult,
+                        toolResult.ToolCallId,
+                        MetaWebSearchExtension.EncodeMetaWebSearchCallItem(toolResult)
+                    )
+                );
+                continue;
+            }
+
             if (part is AssistantReasoningPart reasoning)
             {
-                var adopted = AdoptOpenAIReasoningState(
-                    reasoning.ProviderOptions,
-                    metaReasoningItemIds
-                );
-                if (adopted != null)
+                var prepared = PrepareReasoningPart(reasoning, metaReasoningItemIds);
+                if (prepared == null)
                 {
                     changed = true;
-                    content.Add(new AssistantReasoningPart(reasoning.Text, adopted));
+                    warnings.Add(
+                        new CallWarning(
+                            "other",
+                            "Skipping reasoning part without Meta encrypted reasoning content."
+                        )
+                    );
                     continue;
                 }
+
+                changed |= !ReferenceEquals(prepared, part);
+                content.Add(prepared);
+                continue;
             }
-            else if (
+
+            if (
                 part is AssistantTextPart text
                 && Option(text.ProviderOptions, "meta", "phase") == null
             )
@@ -209,22 +271,11 @@ internal static class PrepareMetaResponsesCallOptions
                 if (phase != null)
                 {
                     changed = true;
-                    var providerOptions = Copy(text.ProviderOptions);
-                    var meta = new JsonObject();
-                    if (
-                        providerOptions.TryGetValue("meta", out var existing)
-                        && existing.ValueKind == JsonValueKind.Object
-                    )
-                    {
-                        foreach (var property in existing.EnumerateObject())
-                        {
-                            meta[property.Name] = property.Value.ToNode();
-                        }
-                    }
-
+                    var meta = MetaOptionsOf(text.ProviderOptions);
                     meta["phase"] = phase;
-                    providerOptions["meta"] = JsonStrings.SerializeToElement(meta);
-                    content.Add(new AssistantTextPart(text.Text, providerOptions));
+                    content.Add(
+                        new AssistantTextPart(text.Text, WithMeta(text.ProviderOptions, meta))
+                    );
                     continue;
                 }
             }
@@ -235,12 +286,104 @@ internal static class PrepareMetaResponsesCallOptions
         return changed ? assistant.CopyWithParts(content, true) : message;
     }
 
-    private static bool HasStoredAssistantItems(ModelMessage message) =>
-        message is AssistantModelMessage assistant
-        && assistant.Parts.Any(part =>
-            part is AssistantTextPart or AssistantReasoningPart
-            && Option(part.ProviderOptions, "meta", "itemId") is { ValueKind: JsonValueKind.String }
-        );
+    private static bool HasReplayCarrier(AssistantContentPart part) =>
+        Option(part.ProviderOptions, "meta", "openResponsesExtension") != null;
+
+    private static AssistantContentPart AddReplayCarrier(
+        AssistantContentPart part,
+        string itemId,
+        JsonObject? item
+    )
+    {
+        var carrier = new JsonObject { ["id"] = "meta.web_search", ["itemId"] = itemId };
+        if (item != null)
+        {
+            carrier["item"] = item;
+        }
+
+        var meta = MetaOptionsOf(part.ProviderOptions);
+        meta["openResponsesExtension"] = carrier;
+        return part.CopyWithProviderOptions(WithMeta(part.ProviderOptions, meta));
+    }
+
+    private static JsonObject MetaOptionsOf(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var meta = new JsonObject();
+        if (
+            providerOptions != null
+            && providerOptions.TryGetValue("meta", out var existing)
+            && existing.ValueKind == JsonValueKind.Object
+        )
+        {
+            foreach (var property in existing.EnumerateObject())
+            {
+                meta[property.Name] = property.Value.ToNode();
+            }
+        }
+
+        return meta;
+    }
+
+    private static Dictionary<string, JsonElement> WithMeta(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
+        JsonObject meta
+    )
+    {
+        var copy = Copy(providerOptions);
+        copy["meta"] = JsonStrings.SerializeToElement(meta);
+        return copy;
+    }
+
+    // Returns null when the part carries no Meta reasoning, so it is skipped.
+    private static AssistantReasoningPart? PrepareReasoningPart(
+        AssistantReasoningPart part,
+        HashSet<string> metaReasoningItemIds
+    )
+    {
+        var providerOptions = HasOptions(part.ProviderOptions, "meta")
+            ? part.ProviderOptions
+            : AdoptOpenAIReasoningState(part.ProviderOptions, metaReasoningItemIds);
+
+        if (!HasOptions(providerOptions, "meta"))
+        {
+            return null;
+        }
+
+        var hasEncrypted =
+            Option(providerOptions, "meta", "reasoningEncryptedContent") is
+            { ValueKind: JsonValueKind.String };
+        var itemId = Option(providerOptions, "meta", "itemId")
+            is { ValueKind: JsonValueKind.String } id
+            ? id.GetStringValue()
+            : null;
+        if (!hasEncrypted && (itemId == null || !metaReasoningItemIds.Contains(itemId)))
+        {
+            return null;
+        }
+
+        // Meta reasoning items carry summary text and encrypted content, never raw `reasoning_text` content. Set
+        // `reasoningSummary` and `reasoningContent: null` so the input does not get `reasoning_text`.
+        var meta = MetaOptionsOf(providerOptions);
+        var needsSummary = meta["reasoningSummary"] == null && part.Text.Length > 0;
+        if (meta.ContainsKey("reasoningContent") && !needsSummary)
+        {
+            return ReferenceEquals(providerOptions, part.ProviderOptions)
+                ? part
+                : new AssistantReasoningPart(part.Text, providerOptions);
+        }
+
+        meta["reasoningContent"] = null;
+        if (needsSummary)
+        {
+            meta["reasoningSummary"] = new JsonArray(
+                new JsonObject { ["type"] = "summary_text", ["text"] = part.Text }
+            );
+        }
+
+        return new AssistantReasoningPart(part.Text, WithMeta(providerOptions, meta));
+    }
 
     /// <summary>
     /// Returns the phase that was recorded under <c>providerOptions.openai</c>, which is where it lived while Meta was
@@ -264,9 +407,9 @@ internal static class PrepareMetaResponsesCallOptions
             .StartsWith(MetaEncryptedReasoningPrefix, StringComparison.Ordinal);
 
     /// <summary>
-    /// Returns the IDs of the reasoning items under <c>providerOptions.openai</c> that Meta encrypted. A streamed
-    /// reasoning item with several summary parts has one reasoning part per summary, and only the last one carries the
-    /// encrypted content.
+    /// Returns the IDs of the reasoning items that carry encrypted Meta reasoning, under <c>providerOptions.meta</c> or
+    /// <c>providerOptions.openai</c>. A streamed reasoning item with several summary parts has one reasoning part per
+    /// summary, and only the last one carries the encrypted content.
     /// </summary>
     private static HashSet<string> GetMetaReasoningItemIds(
         IReadOnlyList<AssistantContentPart> parts
@@ -276,10 +419,28 @@ internal static class PrepareMetaResponsesCallOptions
 
         foreach (var part in parts)
         {
+            if (part is not AssistantReasoningPart)
+            {
+                continue;
+            }
+
+            if (HasOptions(part.ProviderOptions, "meta"))
+            {
+                if (
+                    Option(part.ProviderOptions, "meta", "itemId")
+                        is { ValueKind: JsonValueKind.String } metaItemId
+                    && Option(part.ProviderOptions, "meta", "reasoningEncryptedContent")
+                        is { ValueKind: JsonValueKind.String }
+                )
+                {
+                    itemIds.Add(metaItemId.GetStringValue()!);
+                }
+
+                continue;
+            }
+
             if (
-                part is AssistantReasoningPart
-                && !HasOptions(part.ProviderOptions, "meta")
-                && Option(part.ProviderOptions, "openai", "itemId")
+                Option(part.ProviderOptions, "openai", "itemId")
                     is { ValueKind: JsonValueKind.String } itemId
                 && IsMetaEncryptedReasoning(
                     Option(part.ProviderOptions, "openai", "reasoningEncryptedContent")
@@ -295,8 +456,7 @@ internal static class PrepareMetaResponsesCallOptions
 
     /// <summary>
     /// Moves Meta reasoning that was recorded under <c>providerOptions.openai</c> to <c>providerOptions.meta</c>, so
-    /// that existing conversations keep their reasoning. Reasoning from other providers is left as is and is not sent
-    /// to Meta.
+    /// that existing conversations keep their reasoning. Reasoning from other providers is skipped.
     /// </summary>
     private static Dictionary<string, JsonElement>? AdoptOpenAIReasoningState(
         IReadOnlyDictionary<string, JsonElement>? providerOptions,
@@ -384,8 +544,8 @@ internal static class PrepareMetaResponsesCallOptions
             ? inner
             : null;
 
-    private static bool IsTrue(JsonNode? node) =>
-        node is JsonValue value && value.TryGetValue<bool>(out var flag) && flag;
+    private static bool IsFalse(JsonNode? node) =>
+        node is JsonValue value && value.TryGetValue<bool>(out var flag) && !flag;
 
     private static bool IsString(JsonNode? node, string expected) =>
         node is JsonValue value && value.TryGetValue<string>(out var text) && text == expected;

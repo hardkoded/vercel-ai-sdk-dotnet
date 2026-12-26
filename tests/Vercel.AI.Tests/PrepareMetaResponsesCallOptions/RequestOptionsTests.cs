@@ -22,7 +22,7 @@ public sealed class RequestOptionsTests
         var result = Prepare();
 
         AssertJson(
-            "{\"meta\":{\"forceReasoning\":true,\"reasoningSummary\":\"detailed\",\"store\":false}}",
+            "{\"meta\":{\"reasoningSummary\":\"detailed\",\"systemMessageMode\":\"developer\",\"store\":false,\"include\":[\"reasoning.encrypted_content\"]}}",
             result.Options.ProviderOptions
         );
         Assert.Empty(result.Warnings);
@@ -40,24 +40,24 @@ public sealed class RequestOptionsTests
             new LanguageModelCallOptions
             {
                 ProviderOptions = Options(
-                    "{\"meta\":{\"forceReasoning\":true,\"reasoningEffort\":\"high\",\"reasoningSummary\":\"auto\",\"store\":true,\"safetyIdentifier\":\"user-1\"},\"gateway\":{\"only\":[\"meta\"]}}"
+                    "{\"meta\":{\"reasoningEffort\":\"high\",\"reasoningSummary\":\"auto\",\"systemMessageMode\":\"system\",\"store\":true,\"safetyIdentifier\":\"user-1\"},\"gateway\":{\"only\":[\"meta\"]}}"
                 ),
             }
         );
 
         AssertJson(
-            "{\"meta\":{\"forceReasoning\":true,\"reasoningEffort\":\"high\",\"reasoningSummary\":\"auto\",\"store\":true,\"safetyIdentifier\":\"user-1\"},\"gateway\":{\"only\":[\"meta\"]}}",
+            "{\"meta\":{\"reasoningEffort\":\"high\",\"reasoningSummary\":\"auto\",\"systemMessageMode\":\"system\",\"store\":true,\"safetyIdentifier\":\"user-1\"},\"gateway\":{\"only\":[\"meta\"]}}",
             result.Options.ProviderOptions
         );
     }
 
     [Fact]
     [UpstreamTest(
-        Id + "applies the defaults to providerOptions.openai when meta is absent",
+        Id + "adopts options from providerOptions.openai when meta is absent",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
-    public void Applies_the_defaults_to_providerOptions_openai_when_meta_is_absent()
+    public void Adopts_options_from_providerOptions_openai_when_meta_is_absent()
     {
         var result = Prepare(
             new LanguageModelCallOptions
@@ -67,7 +67,7 @@ public sealed class RequestOptionsTests
         );
 
         AssertJson(
-            "{\"openai\":{\"forceReasoning\":true,\"reasoningEffort\":\"low\",\"reasoningSummary\":\"detailed\",\"store\":false}}",
+            "{\"openai\":{\"reasoningEffort\":\"low\"},\"meta\":{\"reasoningEffort\":\"low\",\"reasoningSummary\":\"detailed\",\"systemMessageMode\":\"developer\",\"store\":false,\"include\":[\"reasoning.encrypted_content\"]}}",
             result.Options.ProviderOptions
         );
     }
@@ -90,7 +90,7 @@ public sealed class RequestOptionsTests
         );
 
         AssertJson(
-            "{\"meta\":{\"forceReasoning\":true,\"reasoningEffort\":\"high\",\"reasoningSummary\":\"detailed\",\"store\":false},\"openai\":{\"reasoningEffort\":\"low\"}}",
+            "{\"meta\":{\"reasoningEffort\":\"high\",\"reasoningSummary\":\"detailed\",\"systemMessageMode\":\"developer\",\"store\":false,\"include\":[\"reasoning.encrypted_content\"]},\"openai\":{\"reasoningEffort\":\"low\"}}",
             result.Options.ProviderOptions
         );
     }
@@ -117,35 +117,12 @@ public sealed class RequestOptionsTests
 
     [Fact]
     [UpstreamTest(
-        Id + "does not add reasoning defaults when reasoning is not forced",
+        Id
+            + "keeps the store default of the API with previousResponseId and omits encrypted reasoning include",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
-    public void Does_not_add_reasoning_defaults_when_reasoning_is_not_forced()
-    {
-        var result = Prepare(
-            new LanguageModelCallOptions
-            {
-                Reasoning = "none",
-                ProviderOptions = Options("{\"meta\":{\"forceReasoning\":false}}"),
-            }
-        );
-
-        Assert.Equal("none", result.Options.Reasoning);
-        AssertJson(
-            "{\"meta\":{\"forceReasoning\":false,\"store\":false}}",
-            result.Options.ProviderOptions
-        );
-        Assert.Empty(result.Warnings);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Id + "keeps the store default of the API with previousResponseId",
-        Coverage = UpstreamCoverage.Covered,
-        Commit = Commit
-    )]
-    public void Keeps_the_store_default_of_the_API_with_previousResponseId()
+    public void Keeps_the_store_default_of_the_API_with_previousResponseId_and_omits_encrypted_reasoning_include()
     {
         var result = Prepare(
             new LanguageModelCallOptions
@@ -154,6 +131,54 @@ public sealed class RequestOptionsTests
             }
         );
 
-        Assert.False(result.Options.ProviderOptions!["meta"].TryGetProperty("store", out _));
+        var meta = result.Options.ProviderOptions!["meta"];
+        Assert.False(meta.TryGetProperty("store", out _));
+        Assert.False(meta.TryGetProperty("include", out _));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id
+            + "does not auto-add encrypted reasoning include when store is false with previousResponseId",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public void Does_not_auto_add_encrypted_reasoning_include_when_store_is_false_with_previousResponseId()
+    {
+        var result = Prepare(
+            new LanguageModelCallOptions
+            {
+                ProviderOptions = Options(
+                    "{\"meta\":{\"store\":false,\"previousResponseId\":\"resp_1\"}}"
+                ),
+            }
+        );
+
+        var meta = result.Options.ProviderOptions!["meta"];
+        Assert.False(meta.GetProperty("store").GetBoolean());
+        Assert.False(meta.TryGetProperty("include", out _));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "preserves explicit include entries without duplicating reasoning.encrypted_content",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public void Preserves_explicit_include_entries_without_duplicating_reasoning_encrypted_content()
+    {
+        var result = Prepare(
+            new LanguageModelCallOptions
+            {
+                ProviderOptions = Options(
+                    "{\"meta\":{\"include\":[\"reasoning.encrypted_content\"]}}"
+                ),
+            }
+        );
+
+        var include = Assert.Single(
+            result.Options.ProviderOptions!["meta"].GetProperty("include").EnumerateArray()
+        );
+        Assert.Equal("reasoning.encrypted_content", include.GetString());
     }
 }

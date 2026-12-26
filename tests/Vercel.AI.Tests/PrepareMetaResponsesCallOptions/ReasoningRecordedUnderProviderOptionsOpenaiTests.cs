@@ -2,6 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
+using Vercel.AI.Meta;
 using Vercel.AI.Provider;
 using static Vercel.AI.Tests.PrepareMetaResponsesCallOptions.Support;
 
@@ -11,9 +13,8 @@ public sealed class ReasoningRecordedUnderProviderOptionsOpenaiTests
 {
     private const string Id = Prefix + " > reasoning recorded under providerOptions.openai::";
 
-    private static AssistantContentPart PrepareReasoning(string providerOptions)
-    {
-        var result = Prepare(
+    private static PreparedMetaResponsesCallOptions PrepareReasoning(string providerOptions) =>
+        Prepare(
             new LanguageModelCallOptions
             {
                 Prompt =
@@ -26,7 +27,13 @@ public sealed class ReasoningRecordedUnderProviderOptionsOpenaiTests
             }
         );
 
-        return PartsOf(result.Options.Prompt[0])[0];
+    private static void AssertSkipped(CallWarning warning)
+    {
+        Assert.Equal("other", warning.Type);
+        Assert.Equal(
+            "Skipping reasoning part without Meta encrypted reasoning content.",
+            warning.Message
+        );
     }
 
     [Fact]
@@ -37,17 +44,17 @@ public sealed class ReasoningRecordedUnderProviderOptionsOpenaiTests
     )]
     public void Adopts_reasoning_that_Meta_encrypted()
     {
-        var part = Assert.IsType<AssistantReasoningPart>(
-            PrepareReasoning(
-                "{\"openai\":{\"itemId\":\"rs_1\",\"reasoningEncryptedContent\":\"Q-PaDgabc\"}}"
-            )
+        var result = PrepareReasoning(
+            "{\"openai\":{\"itemId\":\"rs_1\",\"reasoningEncryptedContent\":\"Q-PaDgabc\"}}"
         );
 
+        var part = Assert.IsType<AssistantReasoningPart>(PartsOf(result.Options.Prompt[0])[0]);
         Assert.Equal("", part.Text);
         AssertJson(
-            "{\"openai\":{\"itemId\":\"rs_1\",\"reasoningEncryptedContent\":\"Q-PaDgabc\"},\"meta\":{\"itemId\":\"rs_1\",\"reasoningEncryptedContent\":\"Q-PaDgabc\"}}",
+            "{\"openai\":{\"itemId\":\"rs_1\",\"reasoningEncryptedContent\":\"Q-PaDgabc\"},\"meta\":{\"itemId\":\"rs_1\",\"reasoningContent\":null,\"reasoningEncryptedContent\":\"Q-PaDgabc\"}}",
             part.ProviderOptions
         );
+        Assert.Empty(result.Warnings);
     }
 
     [Fact]
@@ -58,19 +65,22 @@ public sealed class ReasoningRecordedUnderProviderOptionsOpenaiTests
     )]
     public void Adopts_Meta_reasoning_without_an_item_ID()
     {
-        var part = PrepareReasoning("{\"openai\":{\"reasoningEncryptedContent\":\"Q-PaDgabc\"}}");
+        var result = PrepareReasoning("{\"openai\":{\"reasoningEncryptedContent\":\"Q-PaDgabc\"}}");
 
-        var meta = part.ProviderOptions!["meta"];
+        var meta = PartsOf(result.Options.Prompt[0])[0].ProviderOptions!["meta"];
         Assert.Equal("Q-PaDgabc", meta.GetProperty("reasoningEncryptedContent").GetString());
+        Assert.Equal(JsonValueKind.Null, meta.GetProperty("reasoningContent").ValueKind);
+        Assert.Empty(result.Warnings);
     }
 
     [Fact]
     [UpstreamTest(
-        Id + "adopts every part of a reasoning item that Meta encrypted",
+        Id
+            + "adopts every part of a reasoning item that Meta encrypted and skips unrelated reasoning",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
-    public void Adopts_every_part_of_a_reasoning_item_that_Meta_encrypted()
+    public void Adopts_every_part_of_a_reasoning_item_that_Meta_encrypted_and_skips_unrelated_reasoning()
     {
         // A streamed reasoning item with several summary parts carries the encrypted content on its last part only.
         var result = Prepare(
@@ -106,34 +116,38 @@ public sealed class ReasoningRecordedUnderProviderOptionsOpenaiTests
         );
 
         var parts = PartsOf(result.Options.Prompt[0]);
+        Assert.Equal(4, parts.Count);
         AssertJson(
-            "{\"openai\":{\"itemId\":\"rs_1\"},\"meta\":{\"itemId\":\"rs_1\"}}",
+            "{\"openai\":{\"itemId\":\"rs_1\"},\"meta\":{\"itemId\":\"rs_1\",\"reasoningContent\":null,\"reasoningSummary\":[{\"type\":\"summary_text\",\"text\":\"First summary.\"}]}}",
             parts[0].ProviderOptions
         );
         AssertJson(
-            "{\"openai\":{\"itemId\":\"rs_1\",\"reasoningEncryptedContent\":null},\"meta\":{\"itemId\":\"rs_1\"}}",
+            "{\"openai\":{\"itemId\":\"rs_1\",\"reasoningEncryptedContent\":null},\"meta\":{\"itemId\":\"rs_1\",\"reasoningContent\":null,\"reasoningSummary\":[{\"type\":\"summary_text\",\"text\":\"Second summary.\"}]}}",
             parts[1].ProviderOptions
         );
         AssertJson(
-            "{\"openai\":{\"itemId\":\"rs_1\",\"reasoningEncryptedContent\":\"Q-PaDgabc\"},\"meta\":{\"itemId\":\"rs_1\",\"reasoningEncryptedContent\":\"Q-PaDgabc\"}}",
+            "{\"openai\":{\"itemId\":\"rs_1\",\"reasoningEncryptedContent\":\"Q-PaDgabc\"},\"meta\":{\"itemId\":\"rs_1\",\"reasoningContent\":null,\"reasoningEncryptedContent\":\"Q-PaDgabc\",\"reasoningSummary\":[{\"type\":\"summary_text\",\"text\":\"Third summary.\"}]}}",
             parts[2].ProviderOptions
         );
-        AssertJson("{\"openai\":{\"itemId\":\"rs_2\"}}", parts[3].ProviderOptions);
-        Assert.Equal("Done.", Assert.IsType<AssistantTextPart>(parts[4]).Text);
+        Assert.Equal("Done.", Assert.IsType<AssistantTextPart>(parts[3]).Text);
+        AssertSkipped(Assert.Single(result.Warnings));
     }
 
     [Fact]
     [UpstreamTest(
-        Id + "leaves reasoning from other providers alone",
+        Id + "skips reasoning from other providers with a warning",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
-    public void Leaves_reasoning_from_other_providers_alone()
+    public void Skips_reasoning_from_other_providers_with_a_warning()
     {
-        const string options =
-            "{\"openai\":{\"itemId\":\"rs_1\",\"reasoningEncryptedContent\":\"gAAAAabc\"}}";
+        var result = PrepareReasoning(
+            "{\"openai\":{\"itemId\":\"rs_1\",\"reasoningEncryptedContent\":\"gAAAAabc\"}}"
+        );
 
-        AssertJson(options, PrepareReasoning(options).ProviderOptions);
+        var part = Assert.Single(PartsOf(result.Options.Prompt[0]));
+        Assert.Equal("Done.", Assert.IsType<AssistantTextPart>(part).Text);
+        AssertSkipped(Assert.Single(result.Warnings));
     }
 
     [Fact]
@@ -144,9 +158,13 @@ public sealed class ReasoningRecordedUnderProviderOptionsOpenaiTests
     )]
     public void Prefers_reasoning_recorded_under_providerOptions_meta()
     {
-        const string options =
-            "{\"meta\":{\"reasoningEncryptedContent\":\"Q-PaDgnew\"},\"openai\":{\"reasoningEncryptedContent\":\"Q-PaDgold\"}}";
+        var result = PrepareReasoning(
+            "{\"meta\":{\"reasoningEncryptedContent\":\"Q-PaDgnew\"},\"openai\":{\"reasoningEncryptedContent\":\"Q-PaDgold\"}}"
+        );
 
-        AssertJson(options, PrepareReasoning(options).ProviderOptions);
+        AssertJson(
+            "{\"meta\":{\"reasoningContent\":null,\"reasoningEncryptedContent\":\"Q-PaDgnew\"},\"openai\":{\"reasoningEncryptedContent\":\"Q-PaDgold\"}}",
+            PartsOf(result.Options.Prompt[0])[0].ProviderOptions
+        );
     }
 }

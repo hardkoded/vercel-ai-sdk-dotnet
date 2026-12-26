@@ -124,7 +124,7 @@ Creates a provider. Pass a handler from tests.
 
 **Returns:** [MetaProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L123)
 
 <a id="Vercel_AI_Meta_MetaProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_Meta_MetaProvider_EmbeddingModel_System_String_"></a>
@@ -153,7 +153,7 @@ Meta does not provide embedding models.
 | --- | --- |
 | [NoSuchModelError](/api/Vercel.AI.Util/NoSuchModelError/) | Always. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L119)
 
 <a id="Vercel_AI_Meta_MetaProvider_ExperimentalRealtime_"></a>
 <a id="Vercel_AI_Meta_MetaProvider_ExperimentalRealtime_System_String_"></a>
@@ -177,7 +177,7 @@ Creates a Meta speech-to-speech model for realtime voice conversations over a se
 
 **Returns:** [MetaRealtimeModel](/api/Vercel.AI.Meta/MetaRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L102)
 
 <a id="Vercel_AI_Meta_MetaProvider_Image_"></a>
 <a id="Vercel_AI_Meta_MetaProvider_Image_System_String_"></a>
@@ -200,7 +200,7 @@ Creates a Meta model for image generation and editing. Same as [ImageModel(strin
 
 **Returns:** [MetaImageModel](/api/Vercel.AI.Meta/MetaImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L69)
 
 <a id="Vercel_AI_Meta_MetaProvider_ImageModel_"></a>
 <a id="Vercel_AI_Meta_MetaProvider_ImageModel_System_String_"></a>
@@ -223,7 +223,7 @@ Creates a Meta model for image generation and editing. The provider id is `meta.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L66)
 
 <a id="Vercel_AI_Meta_MetaProvider_LanguageModel_"></a>
 <a id="Vercel_AI_Meta_MetaProvider_LanguageModel_System_String_"></a>
@@ -246,7 +246,7 @@ Creates a Meta model for text generation using the Responses API. The provider i
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L60)
 
 <a id="Vercel_AI_Meta_MetaProvider_RealtimeModel_"></a>
 <a id="Vercel_AI_Meta_MetaProvider_RealtimeModel_System_String_"></a>
@@ -269,7 +269,7 @@ Returns a realtime model.
 
 **Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L115)
 
 <a id="Vercel_AI_Meta_MetaProvider_Responses_"></a>
 <a id="Vercel_AI_Meta_MetaProvider_Responses_System_String_"></a>
@@ -292,7 +292,7 @@ Creates a Meta model for text generation using the Responses API. The provider i
 
 **Returns:** [MetaResponsesLanguageModel](/api/Vercel.AI.Meta/MetaResponsesLanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L63)
 
 <a id="Vercel_AI_Meta_MetaProvider_Video_"></a>
 <a id="Vercel_AI_Meta_MetaProvider_Video_System_String_"></a>
@@ -315,7 +315,7 @@ Creates a Meta model for video generation. Same as [VideoModel(string)](#Vercel_
 
 **Returns:** [MetaVideoModel](/api/Vercel.AI.Meta/MetaVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L84)
 
 <a id="Vercel_AI_Meta_MetaProvider_VideoModel_"></a>
 <a id="Vercel_AI_Meta_MetaProvider_VideoModel_System_String_"></a>
@@ -338,4 +338,4 @@ Creates a Meta model for video generation. The provider id is `meta.video`.
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L81)

@@ -3,21 +3,33 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Runtime.CompilerServices;
-using Vercel.AI.OpenAI;
-using Vercel.AI.OpenAICompatible;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Vercel.AI.OpenResponses;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Meta;
 
 /// <summary>
-/// Meta's Responses API follows the OpenAI Responses API. This model adapts the call options to where Meta differs and
-/// leaves the request and response handling to the OpenAI Responses model, which reads and writes the <c>meta</c>
-/// provider options and metadata. Maps to <c>MetaResponsesLanguageModel</c>.
+/// Meta's Responses API follows the Open Responses / OpenAI Responses protocol. This model adapts the call options to
+/// where Meta differs and delegates the request and response handling to the Open Responses model, which reads and
+/// writes the <c>meta</c> provider options and metadata. Maps to <c>MetaResponsesLanguageModel</c>.
 /// </summary>
 public sealed class MetaResponsesLanguageModel : ILanguageModel
 {
-    private readonly OpenAIResponsesLanguageModel _model;
+    // Maps to `META_SUPPORTED_URLS`.
+    private static readonly IReadOnlyDictionary<string, string> MetaSupportedUrls = new Dictionary<
+        string,
+        string
+    >
+    {
+        ["image/*"] = "^https?://.*\\z",
+        ["application/pdf"] = "^https?://.*\\z",
+    };
+
+    private readonly OpenResponsesLanguageModel _model;
     private readonly string _baseUrl;
     private readonly MetaProvider _provider;
 
@@ -26,12 +38,84 @@ public sealed class MetaResponsesLanguageModel : ILanguageModel
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
         _baseUrl = provider.Options.BaseUrl;
         _provider = provider;
-        _model = new OpenAIResponsesLanguageModel(provider, modelId, MetaProvider.ProviderId)
+        // Maps to `failedResponseHandler: metaFailedResponseHandler`. Calls are not retried here: `generateText` and
+        // `streamText` retry them.
+        var http = provider.Http.WithoutRetriesKeepingHooks();
+        http.ParseErrorData = MetaError.ParseErrorData;
+        var openResponses = new OpenResponsesProvider(
+            provider.HttpClient,
+            new OpenResponsesOptions
+            {
+                Name = MetaProvider.ProviderId,
+                BaseUrl = _baseUrl,
+                // The headers carry the key, so the Open Responses model reads none from the environment.
+                ApiKeyEnvironmentVariable = string.Empty,
+                Headers = Resolvable<IReadOnlyDictionary<string, string?>>.From(async ct =>
+                    (IReadOnlyDictionary<string, string?>)
+                        await provider.CreateAuthHeadersAsync(ct).ConfigureAwait(false)
+                ),
+                StrictResponseInput = true,
+                SupportedUrls = MetaSupportedUrls,
+                UserAgentSuffix = provider.Options.UserAgent,
+                Extensions = [MetaWebSearchExtension.Instance],
+                TransformRequestBody = TransformRequestBody,
+            }
+        )
         {
-            // Meta rejects requests that ask for encrypted reasoning and continue from a previous response.
-            SupportsEncryptedReasoningWithPreviousResponseId = false,
+            Http = http,
         };
+        _model = new OpenResponsesLanguageModel(openResponses, modelId);
     }
+
+    // Maps to the `transformRequestBody` hook of `MetaResponsesLanguageModel`.
+    private static JsonObject? TransformRequestBody(
+        JsonObject body,
+        OpenResponsesTransformRequestBodyContext context
+    )
+    {
+        JsonElement meta = default;
+        context.ProviderOptions?.TryGetValue(MetaProvider.ProviderId, out meta);
+        var instructions = StringOption(meta, "instructions");
+        var promptCacheRetention = StringOption(meta, "promptCacheRetention");
+        var hasWebSearchTool =
+            body["tools"] is JsonArray tools
+            && tools.Any(tool =>
+                tool is JsonObject definition && (string?)definition["type"] == "web_search"
+            );
+
+        var include = body["include"] is JsonArray current
+            ? current.Select(item => (string?)item).ToList()
+            : null;
+        const string sources = "web_search_call.action.sources";
+        if (hasWebSearchTool && include?.Contains(sources) != true)
+        {
+            include = [sources, .. include ?? []];
+        }
+
+        if (instructions != null)
+        {
+            body["instructions"] = instructions;
+        }
+
+        if (promptCacheRetention != null)
+        {
+            body["prompt_cache_retention"] = promptCacheRetention;
+        }
+
+        if (include != null)
+        {
+            body["include"] = new JsonArray(include.Select(item => (JsonNode?)item).ToArray());
+        }
+
+        return body;
+    }
+
+    private static string? StringOption(JsonElement options, string name) =>
+        options.ValueKind == JsonValueKind.Object
+        && options.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.String
+            ? value.GetStringValue()
+            : null;
 
     /// <summary>
     /// Serializes the model id and config for a workflow boundary. Maps to <c>[WORKFLOW_SERIALIZE]</c>. The API key and
@@ -48,7 +132,7 @@ public sealed class MetaResponsesLanguageModel : ILanguageModel
                 ["baseURL"] = _baseUrl,
                 ["headers"] = MetaImageModel.ResolvedHeadersOf(async ct =>
                     (IReadOnlyDictionary<string, string?>)
-                        await _provider.CreateHeadersAsync(ct).ConfigureAwait(false)
+                        await _provider.CreateAuthHeadersAsync(ct).ConfigureAwait(false)
                 ),
             }
         );

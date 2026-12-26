@@ -23,7 +23,7 @@ Maps to `MetaResponsesReasoningProviderMetadata`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L25)
 
 ## Properties
 
@@ -34,15 +34,15 @@ Maps to `MetaResponsesReasoningProviderMetadata`.
 
 
 ```csharp
-public ResponsesReasoningProviderMetadata Meta { get; init; }
+public OpenResponsesReasoningProviderMetadata Meta { get; init; }
 ```
 
 
 The `meta` entry.
 
-**Value:** [ResponsesReasoningProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesReasoningProviderMetadata/)
+**Value:** [OpenResponsesReasoningProviderMetadata](/api/Vercel.AI.OpenResponses/OpenResponsesReasoningProviderMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L28)
 
 ## Methods
 
@@ -67,4 +67,4 @@ Reads the entry of a part's provider metadata. Returns null when there is none.
 
 **Returns:** [MetaResponsesReasoningProviderMetadata](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L31)

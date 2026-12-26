@@ -107,20 +107,20 @@ public sealed class CreateMetaTests
     [UpstreamTest(
         Id + "exposes the provider specification version and tools",
         Coverage = UpstreamCoverage.Covered,
-        Commit = Commit,
+        Commit = "2d84511b9fd51c1f54b6041c8b120ad8419d7e3c",
         Note = "The provider has no tools property: MetaTools.WebSearch is the static equivalent of provider.tools.webSearch."
     )]
     public void Exposes_the_provider_specification_version_and_tools()
     {
         Assert.Equal("v4", Create(Handler()).SpecificationVersion);
 
-        var tool = MetaTools.WebSearch(
-            new Vercel.AI.OpenAI.OpenAIWebSearchToolOptions { SearchContextSize = "low" }
-        );
+        var tool = MetaTools.WebSearch(new MetaWebSearchToolOptions { SearchContextSize = "low" });
+        tool.OnInputStart = _ => Task.CompletedTask;
 
         Assert.True(tool.IsProviderDefined);
-        Assert.Equal("openai.web_search", tool.ProviderToolId);
+        Assert.Equal("meta.web_search", tool.ProviderToolId);
         Assert.Equal("low", tool.ProviderToolArgs.GetProperty("searchContextSize").GetString());
+        Assert.NotNull(tool.OnInputStart);
     }
 
     [Fact]

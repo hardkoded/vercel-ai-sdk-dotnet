@@ -4,7 +4,6 @@
 
 using Vercel.AI;
 using Vercel.AI.Meta;
-using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
 
 namespace ProviderDocs;
@@ -73,7 +72,7 @@ internal static class MetaDocs
                 Tools =
                 [
                     MetaTools.WebSearch(
-                        new OpenAIWebSearchToolOptions { SearchContextSize = "medium" }
+                        new MetaWebSearchToolOptions { SearchContextSize = "medium" }
                     ),
                 ],
             }

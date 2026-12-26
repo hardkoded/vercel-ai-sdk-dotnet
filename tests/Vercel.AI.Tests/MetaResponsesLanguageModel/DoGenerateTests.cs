@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json.Nodes;
+using Vercel.AI.Meta;
 using Vercel.AI.Provider;
 using Vercel.AI.Tests.OpenAIResponsesLanguageModelTests;
 using static Vercel.AI.Tests.MetaResponsesLanguageModel.Support;
@@ -37,8 +38,8 @@ public sealed class DoGenerateTests
             {
               "model": "muse-spark-1.3",
               "input": [
-                { "role": "developer", "content": "You are helpful." },
-                { "role": "user", "content": [{ "type": "input_text", "text": "Hello" }] }
+                { "type": "message", "role": "developer", "content": "You are helpful." },
+                { "type": "message", "role": "user", "content": [{ "type": "input_text", "text": "Hello" }] }
               ],
               "reasoning": { "summary": "detailed" },
               "store": false,
@@ -47,6 +48,91 @@ public sealed class DoGenerateTests
             """,
             body
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "passes temperature and topP through without warnings",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public async Task Passes_temperature_and_topP_through_without_warnings()
+    {
+        var (body, result, _) = await GenerateRequestBody(options =>
+        {
+            options.Temperature = 0.7;
+            options.TopP = 0.9;
+        });
+
+        Assert.Equal(0.7, body["temperature"]!.GetValue<double>());
+        Assert.Equal(0.9, body["top_p"]!.GetValue<double>());
+        AssertNoWarnings(result);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "sends promptCacheRetention and instructions via transformRequestBody",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public async Task Sends_promptCacheRetention_and_instructions_via_transformRequestBody()
+    {
+        var (body, result, _) = await GenerateRequestBody(options =>
+            options.ProviderOptions = new MetaLanguageModelResponsesOptions
+            {
+                Instructions = "Reply concisely.",
+                PromptCacheKey = "cache-key",
+                PromptCacheRetention = "24h",
+            }.ToProviderOptions()
+        );
+
+        Assert.Equal("Reply concisely.", body["instructions"]!.GetValue<string>());
+        Assert.Equal("cache-key", body["prompt_cache_key"]!.GetValue<string>());
+        Assert.Equal("24h", body["prompt_cache_retention"]!.GetValue<string>());
+        AssertNoWarnings(result);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "accepts null values for formerly nullable Meta provider options",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public async Task Accepts_null_values_for_formerly_nullable_Meta_provider_options()
+    {
+        var (body, result, _) = await GenerateRequestBody(options =>
+        {
+            options.Prompt = [new SystemModelMessage("Be helpful."), .. TestPrompt];
+            options.ProviderOptions = Options(
+                """
+                {
+                  "meta": {
+                    "previousResponseId": null,
+                    "parallelToolCalls": null,
+                    "promptCacheKey": null,
+                    "promptCacheRetention": null,
+                    "instructions": "Reply concisely.",
+                    "include": null,
+                    "maxToolCalls": null,
+                    "metadata": null,
+                    "safetyIdentifier": null,
+                    "systemMessageMode": null
+                  }
+                }
+                """
+            );
+        });
+
+        Assert.False(body.ContainsKey("previous_response_id"));
+        Assert.False(body.ContainsKey("parallel_tool_calls"));
+        Assert.False(body.ContainsKey("prompt_cache_key"));
+        Assert.False(body.ContainsKey("prompt_cache_retention"));
+        Assert.Equal("Reply concisely.", body["instructions"]!.GetValue<string>());
+        AssertJson(
+            """{"type":"message","role":"developer","content":"Be helpful."}""",
+            body["input"]![0]
+        );
+        AssertNoWarnings(result);
     }
 
     [Fact]
@@ -212,7 +298,12 @@ public sealed class DoGenerateTests
         AssertJson(
             """
             [
-              { "role": "assistant", "content": "Reading the file.", "phase": "commentary" },
+              {
+                "type": "message",
+                "role": "assistant",
+                "content": "Reading the file.",
+                "phase": "commentary"
+              },
               {
                 "type": "function_call",
                 "call_id": "call_1",
@@ -220,7 +311,7 @@ public sealed class DoGenerateTests
                 "arguments": "{\"path\":\"a.ts\"}"
               },
               { "type": "function_call_output", "call_id": "call_1", "output": "contents" },
-              { "role": "assistant", "content": "The file is fine." }
+              { "type": "message", "role": "assistant", "content": "The file is fine." }
             ]
             """,
             Slice(body["input"], 1)
@@ -318,9 +409,19 @@ public sealed class DoGenerateTests
                 "summary": []
               },
               {
+                "id": "msg_1",
+                "type": "message",
+                "status": "completed",
                 "role": "assistant",
-                "content": "Checking the latest release.",
-                "phase": "commentary"
+                "phase": "commentary",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "Checking the latest release.",
+                    "annotations": [],
+                    "logprobs": []
+                  }
+                ]
               },
               {
                 "type": "web_search_call",
@@ -338,8 +439,150 @@ public sealed class DoGenerateTests
                 "encrypted_content": "Q-PaDgsecond",
                 "summary": []
               },
-              { "role": "assistant", "content": "The latest version is 26." },
               {
+                "id": "msg_2",
+                "type": "message",
+                "status": "completed",
+                "role": "assistant",
+                "content": [
+                  { "type": "output_text", "text": "The latest version is 26.", "annotations": [], "logprobs": [] }
+                ]
+              },
+              {
+                "type": "message",
+                "role": "user",
+                "content": [{ "type": "input_text", "text": "Which sources did you use?" }]
+              }
+            ]
+            """,
+            Slice(body["input"], 1)
+        );
+        AssertNoWarnings(result);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "replays legacy web search history even when tools are omitted on the follow-up turn",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public async Task Replays_legacy_web_search_history_even_when_tools_are_omitted_on_the_follow_up_turn()
+    {
+        var (body, result, _) = await GenerateRequestBody(options =>
+            options.Prompt = [
+                .. TestPrompt,
+                Assistant(
+                    new AssistantToolCallPart(
+                        new GeneratedToolCall("ws_call_legacy", "web_search", "{}")
+                        {
+                            ProviderExecuted = true,
+                        }
+                    ),
+                    new AssistantToolResultPart(
+                        "ws_call_legacy",
+                        "web_search",
+                        new ToolModelMessage(
+                            "ws_call_legacy",
+                            "web_search",
+                            """
+                            {
+                              "action": { "type": "search", "query": "latest Node.js version" },
+                              "sources": [{ "type": "url", "url": "https://nodejs.org/en" }]
+                            }
+                            """,
+                            false,
+                            "json"
+                        )
+                    ),
+                    new AssistantTextPart("The latest version is 26.")
+                ),
+                new UserModelMessage("Which sources did you use?"),
+            ]
+        );
+
+        AssertJson(
+            """
+            [
+              {
+                "type": "web_search_call",
+                "id": "ws_call_legacy",
+                "status": "completed",
+                "action": {
+                  "type": "search",
+                  "query": "latest Node.js version",
+                  "sources": [{ "type": "url", "url": "https://nodejs.org/en" }]
+                }
+              },
+              { "type": "message", "role": "assistant", "content": "The latest version is 26." },
+              {
+                "type": "message",
+                "role": "user",
+                "content": [{ "type": "input_text", "text": "Which sources did you use?" }]
+              }
+            ]
+            """,
+            Slice(body["input"], 1)
+        );
+        AssertNoWarnings(result);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id
+            + "replays legacy aliased web search history even when tools are omitted on the follow-up turn",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public async Task Replays_legacy_aliased_web_search_history_even_when_tools_are_omitted_on_the_follow_up_turn()
+    {
+        var (body, result, _) = await GenerateRequestBody(options =>
+            options.Prompt = [
+                .. TestPrompt,
+                Assistant(
+                    new AssistantToolCallPart(
+                        new GeneratedToolCall("ws_call_aliased", "search", "{}")
+                        {
+                            ProviderExecuted = true,
+                        }
+                    ),
+                    new AssistantToolResultPart(
+                        "ws_call_aliased",
+                        "search",
+                        new ToolModelMessage(
+                            "ws_call_aliased",
+                            "search",
+                            """
+                            {
+                              "action": { "type": "search", "query": "latest Node.js version" },
+                              "sources": [{ "type": "url", "url": "https://nodejs.org/en" }]
+                            }
+                            """,
+                            false,
+                            "json"
+                        )
+                    ),
+                    new AssistantTextPart("The latest version is 26.")
+                ),
+                new UserModelMessage("Which sources did you use?"),
+            ]
+        );
+
+        AssertJson(
+            """
+            [
+              {
+                "type": "web_search_call",
+                "id": "ws_call_aliased",
+                "status": "completed",
+                "action": {
+                  "type": "search",
+                  "query": "latest Node.js version",
+                  "sources": [{ "type": "url", "url": "https://nodejs.org/en" }]
+                }
+              },
+              { "type": "message", "role": "assistant", "content": "The latest version is 26." },
+              {
+                "type": "message",
                 "role": "user",
                 "content": [{ "type": "input_text", "text": "Which sources did you use?" }]
               }
@@ -389,6 +632,7 @@ public sealed class DoGenerateTests
             """
             [
               {
+                "type": "message",
                 "role": "user",
                 "content": [
                   { "type": "input_text", "text": "Describe these files." },
@@ -398,8 +642,16 @@ public sealed class DoGenerateTests
                     "filename": "document.pdf",
                     "file_data": "data:application/pdf;base64,AQIDBAU="
                   },
-                  { "type": "input_image", "image_url": "https://example.com/image.png" },
-                  { "type": "input_image", "image_url": "data:image/png;base64,AAECAw==" }
+                  {
+                    "type": "input_image",
+                    "image_url": "https://example.com/image.png",
+                    "detail": "auto"
+                  },
+                  {
+                    "type": "input_image",
+                    "image_url": "data:image/png;base64,AAECAw==",
+                    "detail": "auto"
+                  }
                 ]
               }
             ]
@@ -467,7 +719,7 @@ public sealed class DoGenerateTests
         );
         meta.Remove("reasoningEncryptedContent");
         AssertJson(
-            """{"itemId":"rs_6b19cade681651974c0b48e6:rs_01a25cc071827040bcad53fa9014b4dd"}""",
+            """{"itemId":"rs_6b19cade681651974c0b48e6:rs_01a25cc071827040bcad53fa9014b4dd","reasoningSummary":[],"reasoningContent":null}""",
             meta
         );
         var text = Assert.IsAssignableFrom<GeneratedText>(result.Content[1]);
@@ -544,7 +796,51 @@ public sealed class DoGenerateTests
         Assert.Contains("tool-call", types);
         Assert.Contains("tool-result", types);
         Assert.Contains("source", types);
+        Assert.Equal(25, result.Content.OfType<GeneratedSource>().Count());
+        var cited = result
+            .Content.OfType<GeneratedText>()
+            .First(text => text.Citations is { Count: > 0 });
+        var citation = Assert.Single(cited.Citations!);
+        Assert.Equal(0, citation.StartIndex);
+        Assert.Equal(45, citation.EndIndex);
+        var citedSource = Assert.IsType<GeneratedSource>(citation.Source);
+        Assert.Equal("https://nodejs.org/en/about/releases", citedSource.Url);
         Assert.Equal(FinishReason.Stop, result.FinishReason);
+        Assert.Null(result.RawFinishReason);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "preserves caller tool alias for meta.web_search",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public async Task Preserves_caller_tool_alias_for_meta_web_search()
+    {
+        var capture = JsonFixture("meta-web-search-tool.1");
+
+        var result = await Model(capture, "muse-ember-1.1")
+            .DoGenerateAsync(
+                Call(options =>
+                    options.Tools = [
+                        LanguageModelTool.ProviderDefined(
+                            "meta.web_search",
+                            "search",
+                            Json("""{"searchContextSize":"low"}""")
+                        ),
+                    ]
+                ),
+                CancellationToken.None
+            );
+
+        Assert.Contains(result.Content.OfType<GeneratedToolCall>(), call =>
+            call.ToolName == "search" && call.ProviderExecuted == true
+        );
+        Assert.Contains(result.Content.OfType<GeneratedToolResult>(), toolResult =>
+            toolResult.ToolName == "search"
+        );
+        Assert.Equal(FinishReason.Stop, result.FinishReason);
+        Assert.Null(result.RawFinishReason);
     }
 
     [Fact]
@@ -583,11 +879,72 @@ public sealed class DoGenerateTests
                 "encrypted_content": "Q-PaDgencrypted",
                 "summary": [{ "type": "summary_text", "text": "Recalling the capital." }]
               },
-              { "role": "assistant", "content": "Paris." }
+              {
+                "id": "msg_abc123:456",
+                "type": "message",
+                "status": "completed",
+                "role": "assistant",
+                "content": [
+                  { "type": "output_text", "text": "Paris.", "annotations": [], "logprobs": [] }
+                ]
+              }
             ]
             """,
             Slice(body["input"], 1, 3)
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "replays full assistant items when store is true without warnings",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public async Task Replays_full_assistant_items_when_store_is_true_without_warnings()
+    {
+        var (body, result, _) = await GenerateRequestBody(options =>
+        {
+            options.ProviderOptions = Options("""{"meta":{"store":true}}""");
+            options.Prompt =
+            [
+                .. TestPrompt,
+                Assistant(
+                    new AssistantReasoningPart(
+                        "Thinking.",
+                        Options(
+                            """{"meta":{"itemId":"rs_stored","reasoningEncryptedContent":"Q-PaDgstored"}}"""
+                        )
+                    ),
+                    new AssistantTextPart("Paris.", Options("""{"meta":{"itemId":"msg_stored"}}"""))
+                ),
+                new UserModelMessage("And Spain?"),
+            ];
+        });
+
+        Assert.True(body["store"]!.GetValue<bool>());
+        AssertJson(
+            """
+            [
+              {
+                "type": "reasoning",
+                "id": "rs_stored",
+                "encrypted_content": "Q-PaDgstored",
+                "summary": [{ "type": "summary_text", "text": "Thinking." }]
+              },
+              {
+                "id": "msg_stored",
+                "type": "message",
+                "status": "completed",
+                "role": "assistant",
+                "content": [
+                  { "type": "output_text", "text": "Paris.", "annotations": [], "logprobs": [] }
+                ]
+              }
+            ]
+            """,
+            Slice(body["input"], 1, 3)
+        );
+        AssertNoWarnings(result);
     }
 
     [Fact]
@@ -618,14 +975,14 @@ public sealed class DoGenerateTests
         AssertJson(
             """
             [
-              { "role": "user", "content": [{ "type": "input_text", "text": "Hello" }] },
+              { "type": "message", "role": "user", "content": [{ "type": "input_text", "text": "Hello" }] },
               {
                 "type": "reasoning",
                 "id": "rs_abc123",
                 "encrypted_content": "Q-PaDgencrypted",
                 "summary": []
               },
-              { "role": "user", "content": [{ "type": "input_text", "text": "Continue." }] }
+              { "type": "message", "role": "user", "content": [{ "type": "input_text", "text": "Continue." }] }
             ]
             """,
             body["input"]
@@ -665,7 +1022,7 @@ public sealed class DoGenerateTests
             """
             [
               { "type": "reasoning", "encrypted_content": "Q-PaDglegacy", "summary": [] },
-              { "role": "assistant", "content": "Paris." }
+              { "type": "message", "role": "assistant", "content": "Paris." }
             ]
             """,
             Slice(body["input"], 1, 3)
@@ -716,7 +1073,7 @@ public sealed class DoGenerateTests
                   { "type": "summary_text", "text": "Multiplying the two numbers." }
                 ]
               },
-              { "role": "assistant", "content": "7, 391" }
+              { "type": "message", "role": "assistant", "content": "7, 391" }
             ]
             """,
             Slice(body["input"], 1, 3)
@@ -749,7 +1106,7 @@ public sealed class DoGenerateTests
         );
 
         AssertJson(
-            """{"role":"assistant","content":"The file is fine.","phase":"final_answer"}""",
+            """{"type":"message","role":"assistant","content":"The file is fine.","phase":"final_answer"}""",
             body["input"]![1]
         );
     }

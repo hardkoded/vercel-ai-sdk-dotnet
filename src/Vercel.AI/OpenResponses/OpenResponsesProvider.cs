@@ -123,7 +123,7 @@ public sealed class OpenResponsesProvider : ProviderBase
     public OpenResponsesExtensionRegistry ExtensionRegistry { get; }
 
     /// <summary>HTTP helper.</summary>
-    public ProviderHttp Http { get; }
+    public ProviderHttp Http { get; internal init; }
 
     /// <summary>Creates a provider.</summary>
     public static OpenResponsesProvider Create(

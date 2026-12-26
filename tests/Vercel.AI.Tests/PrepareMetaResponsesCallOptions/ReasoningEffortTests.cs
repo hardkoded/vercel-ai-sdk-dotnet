@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using Vercel.AI.Meta;
 using Vercel.AI.Provider;
 using static Vercel.AI.Tests.PrepareMetaResponsesCallOptions.Support;
 
@@ -10,6 +11,9 @@ namespace Vercel.AI.Tests.PrepareMetaResponsesCallOptions;
 public sealed class ReasoningEffortTests
 {
     private const string Id = Prefix + " > reasoning effort::";
+
+    private static string? Effort(PreparedMetaResponsesCallOptions result) =>
+        result.Options.ProviderOptions!["meta"].GetProperty("reasoningEffort").GetString();
 
     private static void AssertCompatibility(CallWarning warning, string feature, string details)
     {
@@ -54,7 +58,8 @@ public sealed class ReasoningEffortTests
     {
         var result = Prepare(new LanguageModelCallOptions { Reasoning = "none" });
 
-        Assert.Equal("minimal", result.Options.Reasoning);
+        Assert.Equal("minimal", Effort(result));
+        Assert.Null(result.Options.Reasoning);
         AssertCompatibility(
             Assert.Single(result.Warnings),
             "reasoning",
@@ -77,7 +82,7 @@ public sealed class ReasoningEffortTests
     {
         var result = Prepare(new LanguageModelCallOptions { Reasoning = "max" }, modelId);
 
-        Assert.Equal("max", result.Options.Reasoning);
+        Assert.Equal("max", Effort(result));
         Assert.Empty(result.Warnings);
     }
 
@@ -94,7 +99,7 @@ public sealed class ReasoningEffortTests
     {
         var result = Prepare(new LanguageModelCallOptions { Reasoning = "max" }, modelId);
 
-        Assert.Equal("xhigh", result.Options.Reasoning);
+        Assert.Equal("xhigh", Effort(result));
         AssertCompatibility(
             Assert.Single(result.Warnings),
             "reasoning",
@@ -112,7 +117,7 @@ public sealed class ReasoningEffortTests
     {
         var result = Prepare(new LanguageModelCallOptions { Reasoning = "max" }, "muse-next");
 
-        Assert.Equal("max", result.Options.Reasoning);
+        Assert.Equal("max", Effort(result));
         Assert.Empty(result.Warnings);
     }
 

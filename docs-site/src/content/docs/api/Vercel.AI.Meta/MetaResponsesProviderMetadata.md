@@ -1,6 +1,6 @@
 ---
 title: "MetaResponsesProviderMetadata"
-description: "Maps to MetaResponsesProviderMetadata: { meta: ResponsesProviderMetadata }."
+description: "Maps to MetaResponsesProviderMetadata: { meta: OpenResponsesProviderMetadata }."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class MetaResponsesProviderMetadata
 ```
 
 
-Maps to `MetaResponsesProviderMetadata`: `{ meta: ResponsesProviderMetadata }`.
+Maps to `MetaResponsesProviderMetadata`: `{ meta: OpenResponsesProviderMetadata }`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L12)
 
 ## Properties
 
@@ -34,15 +34,15 @@ Maps to `MetaResponsesProviderMetadata`: `{ meta: ResponsesProviderMetadata }`.
 
 
 ```csharp
-public ResponsesProviderMetadata Meta { get; init; }
+public OpenResponsesProviderMetadata Meta { get; init; }
 ```
 
 
 The `meta` entry.
 
-**Value:** [ResponsesProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesProviderMetadata/)
+**Value:** [OpenResponsesProviderMetadata](/api/Vercel.AI.OpenResponses/OpenResponsesProviderMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L15)
 
 ## Methods
 
@@ -67,4 +67,4 @@ Reads the entry of a result's provider metadata. Returns null when there is none
 
 **Returns:** [MetaResponsesProviderMetadata](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L18)

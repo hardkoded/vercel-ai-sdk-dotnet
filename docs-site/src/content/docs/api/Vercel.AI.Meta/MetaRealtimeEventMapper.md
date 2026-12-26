@@ -25,7 +25,7 @@ Every event, in both directions, wraps its fields in `message`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaRealtimeEventMapper.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaRealtimeEventMapper.cs#L17)
 
 ## Methods
 
@@ -50,7 +50,7 @@ Maps one Meta server event. Maps to `parseMetaRealtimeServerEvent`.
 
 **Returns:** [RealtimeModelV4ServerEvent](/api/Vercel.AI.Provider/RealtimeModelV4ServerEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaRealtimeEventMapper.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaRealtimeEventMapper.cs#L20)
 
 <a id="Vercel_AI_Meta_MetaRealtimeEventMapper_SerializeMetaRealtimeClientEvent_"></a>
 <a id="Vercel_AI_Meta_MetaRealtimeEventMapper_SerializeMetaRealtimeClientEvent_Vercel_AI_Provider_RealtimeModelV4ClientEvent_"></a>
@@ -74,4 +74,4 @@ because it becomes the session handshake. Maps to `serializeMetaRealtimeClientEv
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaRealtimeEventMapper.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaRealtimeEventMapper.cs#L173)

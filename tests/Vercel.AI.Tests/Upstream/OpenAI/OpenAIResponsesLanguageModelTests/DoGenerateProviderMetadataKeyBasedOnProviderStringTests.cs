@@ -58,64 +58,6 @@ public sealed class DoGenerateProviderMetadataKeyBasedOnProviderStringTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should use the configured providerOptionsName for provider options and metadata",
-        Coverage = UpstreamCoverage.Covered,
-        Commit = "d3ac4a7ada6e3f30ba7f3305a05507e2b12914c1"
-    )]
-    public async Task Should_use_the_configured_providerOptionsName_for_provider_options_and_metadata()
-    {
-        var capture = new OpenAICapture();
-
-        var result = await Generate(
-            model: _ =>
-                OpenAIResponsesTestSupport.CustomModel(
-                    capture,
-                    "custom-model",
-                    "custom.responses",
-                    "custom"
-                ),
-            id: "resp_provider_metadata_custom",
-            outputItem: Message("msg_custom_text", "Hello from a custom provider!"),
-            call: new LanguageModelCallOptions
-            {
-                Prompt =
-                [
-                    new UserModelMessage("Hello"),
-                    new AssistantModelMessage([
-                        new AssistantTextPart(
-                            "Checking.",
-                            Options("""{"custom":{"phase":"commentary"}}""")
-                        ),
-                    ]),
-                ],
-                ProviderOptions = Options("""{"custom":{"user":"custom-user"}}"""),
-            },
-            capture: capture
-        );
-
-        var requestBody = JsonNode.Parse(capture.Body)!.AsObject();
-        Assert.Equal("custom-user", requestBody["user"]!.GetValue<string>());
-        var assistant = requestBody["input"]![1]!.AsObject();
-        Assert.Equal("assistant", assistant["role"]!.GetValue<string>());
-        Assert.Equal("commentary", assistant["phase"]!.GetValue<string>());
-
-        var metadata = result.ProviderMetadata!.Value;
-        Assert.True(metadata.TryGetProperty("custom", out var custom));
-        Assert.False(metadata.TryGetProperty("openai", out _));
-        Assert.Equal("resp_provider_metadata_custom", custom.GetProperty("responseId").GetString());
-        var text = Assert.IsAssignableFrom<GeneratedText>(result.Content[0]);
-        OpenAITestSupport.Equal(
-            JsonNode.Parse(
-                (
-                    (text as OpenAIText)?.ProviderMetadata ?? text.ProviderMetadata
-                )!.Value.GetRawText()
-            ),
-            """{"custom":{"itemId":"msg_custom_text"}}"""
-        );
-    }
-
-    [Fact]
-    [UpstreamTest(
         Prefix
             + "should use \"azure\" as providerMetadata key in tool call content when provider includes \"azure\"",
         Coverage = UpstreamCoverage.Covered
