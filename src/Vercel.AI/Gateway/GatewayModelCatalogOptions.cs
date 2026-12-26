@@ -1738,6 +1738,16 @@ public static class GatewayModelCatalogOptions
         GatewayModelRowSpec rowSpec
     )
     {
+        // The member model, and with it the accepted options, is chosen per request.
+        if (rowSpec.Router)
+        {
+            return new GatewayModelCatalogEntry(
+                type,
+                [],
+                new Dictionary<string, IReadOnlyDictionary<string, ModelCapability>>()
+            );
+        }
+
         var spec = new GatewayModelSpec
         {
             Type = type,

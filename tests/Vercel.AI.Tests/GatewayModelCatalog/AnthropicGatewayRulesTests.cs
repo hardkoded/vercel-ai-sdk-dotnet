@@ -7,19 +7,19 @@ using static Vercel.AI.Tests.GatewayModelCatalog.GatewayModelCatalogTestSupport;
 
 namespace Vercel.AI.Tests.GatewayModelCatalog;
 
-/// <summary>Port of <c>gateway-model-catalog.test.ts</c> &gt; <c>gatewayModelCatalog</c> &gt; <c>Anthropic Gateway rules</c>.</summary>
+/// <summary>Port of <c>gateway-model-catalog.test.ts</c> &gt; <c>buildGatewayModelEntry</c> &gt; <c>Anthropic Gateway rules</c>.</summary>
 public sealed class AnthropicGatewayRulesTests
 {
-    private const string Id = Prefix + "gatewayModelCatalog > Anthropic Gateway rules::";
+    private const string Id = Prefix + "buildGatewayModelEntry > Anthropic Gateway rules::";
 
     [Fact]
     [UpstreamTest(
         Id
-            + "maps multi-provider namespaces and Gateway restrictions on claude-opus-4.6 and claude-opus-4.8",
+            + "maps multi-provider namespaces and Gateway restrictions on Bedrock, Vertex, and Claude on AWS",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
-    public void Maps_multi_provider_namespaces_and_Gateway_restrictions_on_claude_opus_4_6_and_claude_opus_4_8()
+    public void Maps_multi_provider_namespaces_and_Gateway_restrictions_on_Bedrock_Vertex_and_Claude_on_AWS()
     {
         var entry = Entry("anthropic/claude-opus-4.6");
         foreach (var provider in new[] { "anthropic", "bedrock", "vertex" })
@@ -75,7 +75,7 @@ public sealed class AnthropicGatewayRulesTests
     [UpstreamTest(
         Id + "strips server-side fallbacks on Claude 5 / 5.5 / Fable 5 models",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
     public void Strips_server_side_fallbacks_on_Claude_5_5_5_Fable_5_models()
     {
@@ -99,7 +99,7 @@ public sealed class AnthropicGatewayRulesTests
     [UpstreamTest(
         Id + "propagates per-model Anthropic capability disables across merged namespaces",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
     public void Propagates_per_model_Anthropic_capability_disables_across_merged_namespaces()
     {
@@ -116,7 +116,7 @@ public sealed class AnthropicGatewayRulesTests
         Id
             + "scopes -batch variants to batch-capable providers and disables ZDR, mcpServers, and sync tiers",
         Coverage = UpstreamCoverage.Covered,
-        Commit = CatalogCommit
+        Commit = RouterCommit
     )]
     public void Scopes_batch_variants_to_batch_capable_providers_and_disables_ZDR_mcpServers_and_sync_tiers()
     {

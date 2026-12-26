@@ -23,7 +23,7 @@ Compact per-model catalog spec. Maps to `GatewayModelSpec`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GatewayModelRowSpec](/api/Vercel.AI.Gateway/GatewayModelRowSpec/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L204)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L210)
 
 ## Properties
 
@@ -42,4 +42,4 @@ The model type.
 
 **Value:** [GatewayModelType](/api/Vercel.AI.Gateway/GatewayModelType/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L207)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalogTypes.cs#L213)

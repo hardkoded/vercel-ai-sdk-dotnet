@@ -4,8 +4,10 @@
 
 using System.Diagnostics;
 using System.Globalization;
+using System.Net;
 using System.Text;
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway.Scripts;
 
@@ -17,6 +19,9 @@ public static class GenerateModelSettings
 {
     /// <summary>Upstream <c>API_URL</c>.</summary>
     public const string ApiUrl = "https://ai-gateway.vercel.sh/v1/models";
+
+    /// <summary>Upstream <c>REQUEST_TIMEOUT_MS</c>.</summary>
+    public const int RequestTimeoutMs = 30_000;
 
     /// <summary>Upstream <c>BEGIN_DEFINITIONS_MARKER</c>.</summary>
     public const string BeginDefinitionsMarker = "// BEGIN GENERATED GATEWAY MODEL DEFINITIONS";
@@ -41,7 +46,7 @@ public static class GenerateModelSettings
     {
         host.Log($"Fetching models from {ApiUrl}");
         var response = await FetchModelsAsync(host.Http, cancellationToken).ConfigureAwait(false);
-        var modelsByType = new Dictionary<GatewayModelType, List<string>>();
+        var modelsByType = new Dictionary<GatewayModelType, List<ModelEntry>>();
 
         foreach (var model in response)
         {
@@ -53,12 +58,12 @@ public static class GenerateModelSettings
                 throw new InvalidOperationException($"Unsupported model type '{typeName}'.");
             }
 
-            if (!modelsByType.TryGetValue(type, out var ids))
+            if (!modelsByType.TryGetValue(type, out var models))
             {
-                modelsByType[type] = ids = [];
+                modelsByType[type] = models = [];
             }
 
-            ids.Add(model.Id);
+            models.Add(model);
         }
 
         if (modelsByType.Count > 0)
@@ -69,21 +74,61 @@ public static class GenerateModelSettings
                 IReadOnlyDictionary<string, GatewayModelRowSpec>
             >(existingDefs);
 
-            foreach (var (type, ids) in modelsByType)
+            var derived = new List<(string Id, IReadOnlyList<string> Providers)>();
+            var routerIds = new List<string>();
+            var skippedIds = new List<string>();
+            var removedIds = new List<string>();
+            foreach (var (type, models) in modelsByType)
             {
                 existingDefs.TryGetValue(type, out var prevForType);
                 var nextForType = new Dictionary<string, GatewayModelRowSpec>(
                     StringComparer.Ordinal
                 );
-                foreach (var id in ids)
+                foreach (var model in models)
                 {
-                    nextForType[id] =
-                        prevForType is not null && prevForType.TryGetValue(id, out var prev)
-                            ? prev
-                            : new GatewayModelRowSpec();
+                    if (prevForType is not null && prevForType.TryGetValue(model.Id, out var prev))
+                    {
+                        nextForType[model.Id] = prev;
+                        continue;
+                    }
+
+                    // A router's endpoints are its members' endpoints, so its row
+                    // advertises no providers or options.
+                    if (model.Kind == "router")
+                    {
+                        nextForType[model.Id] = new GatewayModelRowSpec { Router = true };
+                        routerIds.Add(model.Id);
+                        continue;
+                    }
+
+                    var row = await FetchNewModelRowAsync(host.Http, model, type, cancellationToken)
+                        .ConfigureAwait(false);
+                    if (row is not null)
+                    {
+                        nextForType[model.Id] = row;
+                        derived.Add((model.Id, row.Providers));
+                    }
+                    else
+                    {
+                        skippedIds.Add(model.Id);
+                    }
+                }
+
+                if (prevForType is not null)
+                {
+                    removedIds.AddRange(prevForType.Keys.Where(id => !nextForType.ContainsKey(id)));
                 }
 
                 mergedByType[type] = nextForType;
+            }
+
+            if (skippedIds.Count > 0)
+            {
+                // Emitted as a GitHub Actions annotation so the run summary lists the
+                // models that still need a hand-written catalog row.
+                host.Log(
+                    $"::warning::Skipped models without listed endpoints; add their catalog rows by hand: {string.Join(", ", skippedIds)}"
+                );
             }
 
             string? existingContent;
@@ -102,9 +147,141 @@ public static class GenerateModelSettings
             var written = new List<string> { host.OutputPath };
             written.AddRange(WriteModelIdClasses(host, mergedByType));
             host.Format(written);
+
+            if (!string.IsNullOrEmpty(host.SummaryPath))
+            {
+                host.WriteFile(
+                    host.SummaryPath!,
+                    FormatSummary(derived, routerIds, skippedIds, removedIds)
+                );
+            }
         }
 
         host.Log("Model settings updated successfully");
+    }
+
+    /// <summary>
+    /// Builds the catalog row for a model the catalog does not list yet, from the providers its public endpoints
+    /// list. Returns null when the model has no listed endpoints (for example <c>-batch</c> aliases), because its
+    /// serving providers are then unknown and a row without providers is invalid. Upstream <c>fetchNewModelRow</c>,
+    /// including the <c>endpointsResponseSchema</c> check.
+    /// </summary>
+    private static async Task<GatewayModelRowSpec?> FetchNewModelRowAsync(
+        HttpClient http,
+        ModelEntry model,
+        GatewayModelType type,
+        CancellationToken cancellationToken
+    )
+    {
+        var url = $"{ApiUrl}/{model.Id}/endpoints";
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(RequestTimeoutMs);
+        using var response = await http.GetAsync(url, timeout.Token).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(
+                $"Failed to fetch endpoints: HTTP {(int)response.StatusCode} from {url}"
+            );
+        }
+
+        var json = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+        using var document = JsonStrings.ParseDocument(json);
+        if (
+            document.RootElement.ValueKind != JsonValueKind.Object
+            || !document.RootElement.TryGetProperty("data", out var data)
+            || data.ValueKind != JsonValueKind.Object
+            || !data.TryGetProperty("endpoints", out var endpoints)
+            || endpoints.ValueKind != JsonValueKind.Array
+        )
+        {
+            throw new InvalidOperationException($"Invalid endpoints response from {url}");
+        }
+
+        var providers = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var endpoint in endpoints.EnumerateArray())
+        {
+            if (
+                endpoint.ValueKind != JsonValueKind.Object
+                || !endpoint.TryGetProperty("provider_name", out var name)
+                || name.ValueKind != JsonValueKind.String
+            )
+            {
+                throw new InvalidOperationException($"Invalid endpoints response from {url}");
+            }
+
+            providers.Add(name.GetStringValue()!);
+        }
+
+        if (providers.Count == 0)
+        {
+            return null;
+        }
+
+        // Endpoints name Claude on Vertex `vertexAnthropic`; catalog rows key it as
+        // the `vertex` provider with the `vertexAnthropic` flag.
+        var vertexAnthropic = providers.Remove("vertexAnthropic");
+        if (vertexAnthropic)
+        {
+            providers.Add("vertex");
+        }
+
+        return new GatewayModelRowSpec
+        {
+            Providers = [.. providers.OrderBy(p => p, StringComparer.Ordinal)],
+            Reasoning =
+                type == GatewayModelType.Language
+                    ? model.Tags?.Contains("reasoning") == true
+                    : null,
+            // Bedrock serves Anthropic models through its Claude integration.
+            BedrockAnthropic =
+                model.Id.StartsWith("anthropic/", StringComparison.Ordinal)
+                && providers.Contains("bedrock"),
+            VertexAnthropic = vertexAnthropic,
+        };
+    }
+
+    /// <summary>Upstream <c>formatSummary</c>.</summary>
+    private static string FormatSummary(
+        IReadOnlyList<(string Id, IReadOnlyList<string> Providers)> derived,
+        IReadOnlyList<string> routers,
+        IReadOnlyList<string> skipped,
+        IReadOnlyList<string> removed
+    )
+    {
+        static string Code(string id) => $"`{id}`";
+        static IEnumerable<string> Sorted(IEnumerable<string> ids) =>
+            ids.OrderBy(id => id, StringComparer.Ordinal).Select(Code);
+        static string? Section(string heading, IEnumerable<string> items)
+        {
+            var lines = items.Select(item => $"- {item}").ToList();
+            return lines.Count > 0 ? string.Join("\n", [heading, "", .. lines]) : null;
+        }
+
+        var sections = new[]
+        {
+            Section(
+                "**New rows derived from public endpoints.** Check them for fields public data can't supply: `autoCache`, `tiers`, `bedrockMantle`, `variant`/`fast`, `overrides`.",
+                derived
+                    .OrderBy(row => row.Id, StringComparer.InvariantCulture)
+                    .Select(row =>
+                        $"{Code(row.Id)}: {string.Join(", ", row.Providers.Select(Code))}"
+                    )
+            ),
+            Section("**New router rows**, no options advertised:", Sorted(routers)),
+            Section("**Skipped**, no listed endpoints (add these rows by hand):", Sorted(skipped)),
+            Section("**Removed**, no longer listed:", Sorted(removed)),
+        }
+            .OfType<string>()
+            .ToList();
+
+        return sections.Count > 0
+            ? string.Join("\n\n", ["### Catalog changes", .. sections]) + "\n"
+            : string.Empty;
     }
 
     // .NET-only: the settings file of each model type and the const class it holds.
@@ -349,7 +526,9 @@ public static class GenerateModelSettings
         CancellationToken cancellationToken
     )
     {
-        using var response = await http.GetAsync(ApiUrl, cancellationToken).ConfigureAwait(false);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(RequestTimeoutMs);
+        using var response = await http.GetAsync(ApiUrl, timeout.Token).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
             throw new InvalidOperationException(
@@ -357,8 +536,8 @@ public static class GenerateModelSettings
             );
         }
 
-        var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-        using var document = JsonDocument.Parse(json);
+        var json = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+        using var document = JsonStrings.ParseDocument(json);
         if (
             document.RootElement.ValueKind != JsonValueKind.Object
             || !document.RootElement.TryGetProperty("data", out var data)
@@ -382,7 +561,37 @@ public static class GenerateModelSettings
                 throw new InvalidOperationException($"Invalid models response from {ApiUrl}");
             }
 
-            models.Add(new ModelEntry(id.GetString()!, type.GetString()!));
+            string? kind = null;
+            if (item.TryGetProperty("kind", out var kindElement))
+            {
+                kind = kindElement.ValueKind switch
+                {
+                    JsonValueKind.String => kindElement.GetStringValue(),
+                    JsonValueKind.Null => null,
+                    _ => throw new InvalidOperationException(
+                        $"Invalid models response from {ApiUrl}"
+                    ),
+                };
+            }
+
+            List<string>? tags = null;
+            if (
+                item.TryGetProperty("tags", out var tagsElement)
+                && tagsElement.ValueKind != JsonValueKind.Null
+            )
+            {
+                if (
+                    tagsElement.ValueKind != JsonValueKind.Array
+                    || tagsElement.EnumerateArray().Any(t => t.ValueKind != JsonValueKind.String)
+                )
+                {
+                    throw new InvalidOperationException($"Invalid models response from {ApiUrl}");
+                }
+
+                tags = [.. tagsElement.EnumerateArray().Select(t => t.GetStringValue()!)];
+            }
+
+            models.Add(new ModelEntry(id.GetStringValue()!, type.GetStringValue()!, kind, tags));
         }
 
         return models;
@@ -399,6 +608,8 @@ public static class GenerateModelSettings
         {
             parts.Add($"Variant = GatewayModelVariant.{variant}");
         }
+
+        AddFlag(parts, nameof(spec.Router), spec.Router);
 
         if (spec.Reasoning is { } reasoning)
         {
@@ -517,7 +728,12 @@ public static class GenerateModelSettings
     }
 
     /// <summary>Entry of the <c>data</c> array. Upstream <c>modelSchema</c>.</summary>
-    internal sealed record ModelEntry(string Id, string Type);
+    internal sealed record ModelEntry(
+        string Id,
+        string Type,
+        string? Kind,
+        IReadOnlyList<string>? Tags
+    );
 }
 
 /// <summary>The side effects of <see cref="GenerateModelSettings"/>, replaceable in tests.</summary>
@@ -538,6 +754,13 @@ public sealed class GenerateModelSettingsHost
 
     public Action<string, string> WriteFile { get; init; } =
         (path, content) => File.WriteAllText(path, content, new UTF8Encoding(false));
+
+    /// <summary>
+    /// Upstream <c>SUMMARY_PATH</c>. When set, a markdown summary of the new, router, skipped, and removed rows is
+    /// written here for the automated pull request body.
+    /// </summary>
+    public string? SummaryPath { get; init; } =
+        Environment.GetEnvironmentVariable("GATEWAY_CATALOG_SUMMARY_PATH");
 
     /// <summary>Upstream <c>execFileSync('oxfmt', …)</c>. Runs CSharpier here.</summary>
     public Action<IReadOnlyList<string>> Format { get; init; } = FormatWithCSharpier;

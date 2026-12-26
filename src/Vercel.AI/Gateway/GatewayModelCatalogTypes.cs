@@ -151,6 +151,12 @@ public class GatewayModelRowSpec
     /// <summary>Synthesized variant suffix when applicable.</summary>
     public GatewayModelVariant? Variant { get; init; }
 
+    /// <summary>
+    /// True for a router model, which picks a member model per request. The catalog advertises no provider options
+    /// for it.
+    /// </summary>
+    public bool Router { get; init; }
+
     /// <summary>Whether the model supports reasoning in AI Gateway.</summary>
     public bool? Reasoning { get; init; }
 
