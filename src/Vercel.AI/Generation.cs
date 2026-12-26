@@ -1014,7 +1014,6 @@ internal static class Generation
         }
     }
 
-    // Maps to `onStepEnd ?? onStepFinish`.
     internal static Func<StepResult, CancellationToken, Task>? ResolveOnStepEnd(
         GenerateTextOptions options
     )

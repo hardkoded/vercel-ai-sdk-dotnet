@@ -52,7 +52,7 @@ public sealed class OnEndStreamTests
             ToolLoopAgentInstructions.Client()
         );
         await ToolExecutionCallbackSupport.ConsumeAsync(
-            agent.Stream("Hello, world!", onFinish: (_, _) =>
+            agent.Stream("Hello, world!", onEnd: (_, _) =>
             {
                 calls.Add("method");
                 return Task.CompletedTask;
@@ -82,7 +82,7 @@ public sealed class OnEndStreamTests
             ToolLoopAgentInstructions.Client()
         );
         await ToolExecutionCallbackSupport.ConsumeAsync(
-            agent.Stream("Hello, world!", onFinish: (_, _) =>
+            agent.Stream("Hello, world!", onEnd: (_, _) =>
             {
                 calls.Add("method");
                 return Task.CompletedTask;
@@ -103,7 +103,7 @@ public sealed class OnEndStreamTests
             new AgentOptions { Model = SteeringTestModel.Stream(() => HelloWorldStream(true)) },
             ToolLoopAgentInstructions.Client()
         );
-        await ToolExecutionCallbackSupport.ConsumeAsync(agent.Stream("test", onFinish: (r, _) =>
+        await ToolExecutionCallbackSupport.ConsumeAsync(agent.Stream("test", onEnd: (r, _) =>
             {
                 captured = r;
                 return Task.CompletedTask;

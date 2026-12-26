@@ -579,7 +579,7 @@ public sealed class ToUIMessageStreamTests
         Note = "Does not check that the deprecated onFinish is skipped. The port has no onFinish alias (issue #3058).",
         Commit = Commit
     )]
-    public async Task Calls_onEnd_when_stream_finishes()
+    public async Task Partial_Calls_onEnd_when_stream_finishes()
     {
         var onEndEvents = new List<UIMessageStreamOnEndEvent>();
 

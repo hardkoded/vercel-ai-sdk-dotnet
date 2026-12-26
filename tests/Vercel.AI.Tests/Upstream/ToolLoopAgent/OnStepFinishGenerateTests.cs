@@ -82,7 +82,7 @@ public sealed class OnStepFinishGenerateTests
             },
             ToolLoopAgentInstructions.Client()
         );
-        await agent.GenerateAsync("Hello, world!", onStepFinish: (_, _) =>
+        await agent.GenerateAsync("Hello, world!", onStepEnd: (_, _) =>
         {
             calls.Add("method");
             return Task.CompletedTask;
@@ -110,7 +110,7 @@ public sealed class OnStepFinishGenerateTests
             },
             ToolLoopAgentInstructions.Client()
         );
-        await agent.GenerateAsync("Hello, world!", onStepFinish: (_, _) =>
+        await agent.GenerateAsync("Hello, world!", onStepEnd: (_, _) =>
         {
             calls.Add("method");
             return Task.CompletedTask;
@@ -133,7 +133,7 @@ public sealed class OnStepFinishGenerateTests
             },
             ToolLoopAgentInstructions.Client()
         );
-        await agent.GenerateAsync("Hello, world!", onStepFinish: (r, _) =>
+        await agent.GenerateAsync("Hello, world!", onStepEnd: (r, _) =>
         {
             captured = r;
             return Task.CompletedTask;

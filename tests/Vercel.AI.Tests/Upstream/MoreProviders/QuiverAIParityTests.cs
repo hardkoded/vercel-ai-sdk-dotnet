@@ -472,7 +472,6 @@ public sealed class QuiverAIParityTests
         Assert.Equal("arrow-2", provider.LanguageModel("arrow-2").ModelId);
         Assert.Equal("quiverai.responses", provider.LanguageModel("arrow-2-telos").Provider);
         Assert.Throws<NoSuchModelError>(() => provider.EmbeddingModel("embed-model"));
-        Assert.Throws<NoSuchModelError>(() => provider.EmbeddingModel("embed-model"));
     }
 
     [Theory]

@@ -32,7 +32,6 @@ public sealed class CreateTencentTests : IDisposable
         var provider = TencentProviderType.Create();
 
         Assert.Throws<NoSuchModelError>(() => provider.EmbeddingModel("model"));
-        Assert.Throws<NoSuchModelError>(() => provider.EmbeddingModel("model"));
         Assert.Throws<NoSuchModelError>(() => provider.ImageModel("model"));
     }
 }

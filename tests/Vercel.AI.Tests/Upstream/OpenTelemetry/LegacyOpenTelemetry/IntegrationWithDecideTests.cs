@@ -23,7 +23,7 @@ public sealed class IntegrationWithDecideTests
 
     [Fact]
     [UpstreamTest(Test + "honors %s subclass hooks with and without super calls")]
-    public async Task Honors_subclass_hooks_with_and_without_super_calls()
+    public async Task Partial_Honors_subclass_hooks_with_and_without_super_calls()
     {
         foreach (var callSuper in new[] { false, true })
         {
@@ -178,7 +178,7 @@ public sealed class IntegrationWithDecideTests
         Coverage = UpstreamCoverage.Partial,
         Note = "Checks the current API only. The port has no deprecated Evaluate API (issue #3058)."
     )]
-    public async Task Records_decision_inputs_outputs_and_usage_through_the_API()
+    public async Task Partial_Records_decision_inputs_outputs_and_usage_through_the_API()
     {
         using var tracer = new MockTracer();
         var model = new DecideModel

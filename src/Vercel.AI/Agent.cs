@@ -30,13 +30,7 @@ public interface IAgent
         Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
         Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
         Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
-        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
-        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
-        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
-        Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null,
-        Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null
     );
 }
 
@@ -61,13 +55,7 @@ public interface IAgent<TCallOptions>
         Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
         Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
         Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
-        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
-        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
-        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
-        Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null,
-        Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null
     );
 }
 
@@ -110,13 +98,7 @@ public sealed class Agent : IAgent
         Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
         Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
         Func<StepResult, CancellationToken, Task>? onStepEnd = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
-        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
-        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
-        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
-        Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null,
-        Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null
     )
     {
         return GenerateCoreAsync(
@@ -131,13 +113,7 @@ public sealed class Agent : IAgent
                 onToolExecutionEnd,
                 onStart,
                 onStepEnd,
-                onEnd,
-                experimentalOnStart,
-                experimentalOnStepStart,
-                onStepFinish,
-                onFinish,
-                experimentalOnToolCallStart,
-                experimentalOnToolCallFinish
+                onEnd
             )
         );
     }
@@ -157,13 +133,7 @@ public sealed class Agent : IAgent
         Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
         Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
         Func<StepResult, CancellationToken, Task>? onStepEnd = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
-        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
-        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
-        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
-        Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null,
-        Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null
     )
     {
         return GenerateCoreAsync(
@@ -182,13 +152,7 @@ public sealed class Agent : IAgent
                 onToolExecutionEnd,
                 onStart,
                 onStepEnd,
-                onEnd,
-                experimentalOnStart,
-                experimentalOnStepStart,
-                onStepFinish,
-                onFinish,
-                experimentalOnToolCallStart,
-                experimentalOnToolCallFinish
+                onEnd
             )
         );
     }
@@ -284,13 +248,7 @@ public sealed class Agent : IAgent
         Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
         Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
         Func<StepResult, CancellationToken, Task>? onStepEnd = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
-        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
-        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
-        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
-        Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null,
-        Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null
     )
     {
         return StreamCore(
@@ -306,13 +264,7 @@ public sealed class Agent : IAgent
                 onToolExecutionEnd,
                 onStart,
                 onStepEnd,
-                onEnd,
-                experimentalOnStart,
-                experimentalOnStepStart,
-                onStepFinish,
-                onFinish,
-                experimentalOnToolCallStart,
-                experimentalOnToolCallFinish
+                onEnd
             )
         );
     }
@@ -334,13 +286,7 @@ public sealed class Agent : IAgent
         Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
         Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
         Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
-        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
-        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
-        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
-        Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null,
-        Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null
     )
     {
         return StreamCore(
@@ -360,13 +306,7 @@ public sealed class Agent : IAgent
                 onToolExecutionEnd,
                 onStart,
                 onStepEnd,
-                onEnd,
-                experimentalOnStart,
-                experimentalOnStepStart,
-                onStepFinish,
-                onFinish,
-                experimentalOnToolCallStart,
-                experimentalOnToolCallFinish
+                onEnd
             )
         );
     }
@@ -384,13 +324,7 @@ public sealed class Agent : IAgent
         Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart,
         Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd,
         Func<GenerateTextStartEvent, CancellationToken, Task>? onStart,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd,
-        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart,
-        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart,
-        Func<StepResult, CancellationToken, Task>? onStepFinish,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish,
-        Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart,
-        Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd
     )
     {
         return Stream(
@@ -405,13 +339,7 @@ public sealed class Agent : IAgent
             onToolExecutionStart,
             onToolExecutionEnd,
             onStart,
-            onEnd,
-            experimentalOnStart,
-            experimentalOnStepStart,
-            onStepFinish,
-            onFinish,
-            experimentalOnToolCallStart,
-            experimentalOnToolCallFinish
+            onEnd
         );
     }
 
@@ -666,29 +594,22 @@ internal sealed class AgentCallCallbacks
 
     internal Func<GenerateTextResult, CancellationToken, Task>? OnEnd { get; init; }
 
-    // onStart ?? experimental_onStart, onStepStart ?? experimental_onStepStart, onToolExecutionStart ?? experimental_onToolCallStart, onToolExecutionEnd ?? experimental_onToolCallFinish, onStepEnd ?? onStepFinish, onEnd = onFinish
     internal static AgentCallCallbacks Create(
         Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart,
         Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart,
         Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd,
         Func<GenerateTextStartEvent, CancellationToken, Task>? onStart,
         Func<StepResult, CancellationToken, Task>? onStepEnd,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd,
-        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart,
-        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart,
-        Func<StepResult, CancellationToken, Task>? onStepFinish,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish,
-        Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart,
-        Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd
     ) =>
         new()
         {
-            OnStart = onStart ?? experimentalOnStart,
-            OnStepStart = onStepStart ?? experimentalOnStepStart,
-            OnToolExecutionStart = onToolExecutionStart ?? experimentalOnToolCallStart,
-            OnToolExecutionEnd = onToolExecutionEnd ?? experimentalOnToolCallFinish,
-            OnStepEnd = onStepEnd ?? onStepFinish,
-            OnEnd = onEnd ?? onFinish,
+            OnStart = onStart,
+            OnStepStart = onStepStart,
+            OnToolExecutionStart = onToolExecutionStart,
+            OnToolExecutionEnd = onToolExecutionEnd,
+            OnStepEnd = onStepEnd,
+            OnEnd = onEnd,
         };
 }
 
@@ -1005,8 +926,8 @@ public sealed class ProviderRegistry
     }
 
     /// <summary>
-    /// Resolves <c>provider:model</c> to a decision model. The provider must implement <see cref="Operations.IDecisionProvider"/>
-    ///, or <see cref="NoSuchModelError"/> is thrown.
+    /// Resolves <c>provider:model</c> to a decision model. The provider must implement <see cref="Operations.IDecisionProvider"/>,
+    /// or <see cref="NoSuchModelError"/> is thrown.
     /// </summary>
     public Operations.IDecisionCaller DecisionModel(string providerAndModel)
     {
@@ -1630,13 +1551,7 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
         Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
         Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
         Func<StepResult, CancellationToken, Task>? onStepEnd = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
-        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
-        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
-        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
-        Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null,
-        Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null
     )
     {
         var prepare = PrepareFor(options);
@@ -1652,13 +1567,7 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
                 onToolExecutionEnd,
                 onStart,
                 onStepEnd,
-                onEnd,
-                experimentalOnStart,
-                experimentalOnStepStart,
-                onStepFinish,
-                onFinish,
-                experimentalOnToolCallStart,
-                experimentalOnToolCallFinish
+                onEnd
             )
         );
     }
@@ -1676,13 +1585,7 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
         Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
         Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
         Func<StepResult, CancellationToken, Task>? onStepEnd = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
-        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
-        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
-        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
-        Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null,
-        Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null
     )
     {
         var prepare = PrepareFor(options);
@@ -1702,13 +1605,7 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
                 onToolExecutionEnd,
                 onStart,
                 onStepEnd,
-                onEnd,
-                experimentalOnStart,
-                experimentalOnStepStart,
-                onStepFinish,
-                onFinish,
-                experimentalOnToolCallStart,
-                experimentalOnToolCallFinish
+                onEnd
             )
         );
     }
@@ -1727,13 +1624,7 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
         Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
         Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
         Func<StepResult, CancellationToken, Task>? onStepEnd = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
-        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
-        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
-        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
-        Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null,
-        Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null
     )
     {
         var prepare = PrepareFor(options);
@@ -1750,13 +1641,7 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
                 onToolExecutionEnd,
                 onStart,
                 onStepEnd,
-                onEnd,
-                experimentalOnStart,
-                experimentalOnStepStart,
-                onStepFinish,
-                onFinish,
-                experimentalOnToolCallStart,
-                experimentalOnToolCallFinish
+                onEnd
             )
         );
     }
@@ -1775,13 +1660,7 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
         Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
         Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
         Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
-        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
-        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
-        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
-        Func<ToolExecutionStartEvent, CancellationToken, Task>? experimentalOnToolCallStart = null,
-        Func<ToolExecutionEndEvent, CancellationToken, Task>? experimentalOnToolCallFinish = null
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null
     )
     {
         var prepare = PrepareFor(options);
@@ -1802,13 +1681,7 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
                 onToolExecutionEnd,
                 onStart,
                 onStepEnd,
-                onEnd,
-                experimentalOnStart,
-                experimentalOnStepStart,
-                onStepFinish,
-                onFinish,
-                experimentalOnToolCallStart,
-                experimentalOnToolCallFinish
+                onEnd
             )
         );
     }

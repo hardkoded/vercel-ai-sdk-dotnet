@@ -107,7 +107,7 @@ public sealed class OpenTelemetryIntegrationWithDecideTests
         Coverage = UpstreamCoverage.Partial,
         Note = "Checks the current API only. The port has no deprecated Evaluate API (issue #3058)."
     )]
-    public async Task Creates_decision_spans_through_the_API()
+    public async Task Partial_Creates_decision_spans_through_the_API()
     {
         using var tracer = new MockTracer();
         var model = new DecideModel
@@ -184,7 +184,7 @@ public sealed class OpenTelemetryIntegrationWithDecideTests
         Note = "Checks the current hooks only. The port keeps no deprecated evaluate hooks (issue #3058).",
         Commit = UpstreamCommit
     )]
-    public async Task Honors_subclass_hooks_with_and_without_super_calls()
+    public async Task Partial_Honors_subclass_hooks_with_and_without_super_calls()
     {
         foreach (var callSuper in new[] { false, true })
         {

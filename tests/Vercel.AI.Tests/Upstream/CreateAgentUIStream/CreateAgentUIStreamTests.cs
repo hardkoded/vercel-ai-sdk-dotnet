@@ -36,7 +36,9 @@ public sealed class CreateAgentUIStreamTests
         Coverage = UpstreamCoverage.Partial,
         Note = "Does not check that the deprecated onStepFinish is skipped. The port has no onStepFinish alias (issue #3058)."
     )]
-    public async Task Preserves_generation_callbacks_and_UI_continuations(bool isContinuation)
+    public async Task Partial_Preserves_generation_callbacks_and_UI_continuations(
+        bool isContinuation
+    )
     {
         var events = new List<string>();
         var uiCalls = new List<UIMessageStreamOnStepEndEvent>();

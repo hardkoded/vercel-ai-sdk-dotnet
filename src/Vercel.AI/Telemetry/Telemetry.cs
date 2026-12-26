@@ -10,7 +10,7 @@ namespace Vercel.AI;
 /// <summary>
 /// Implement this interface to create custom telemetry integrations. A callback is optional: return <c>null</c> from a property
 /// to skip it. Maps to <c>Telemetry</c> in <c>telemetry/telemetry.ts</c>. Only <c>onStart</c>, <c>onObjectStepStart</c>, <c>onObjectStepEnd</c> and the text generation callbacks ( <c>onStepStart</c>, <c>onLanguageModelCallStart</c>,
-/// <c>onLanguageModelCallEnd</c>, <c>onToolExecutionStart</c>, <c>onToolExecutionEnd</c>, <c>onStepEnd</c>, <c>onStepFinish</c>, <c>onEnd</c>,
+/// <c>onLanguageModelCallEnd</c>, <c>onToolExecutionStart</c>, <c>onToolExecutionEnd</c>, <c>onStepEnd</c>, <c>onEnd</c>,
 /// <c>onAbort</c> and <c>onError</c>) and the extract and decide callbacks are ported so far.
 /// </summary>
 public interface ITelemetry
