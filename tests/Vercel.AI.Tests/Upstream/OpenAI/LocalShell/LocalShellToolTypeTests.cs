@@ -40,9 +40,9 @@ public sealed class LocalShellToolTypeTests
         Assert.Equal(JsonValueKind.Object, tool.InputSchema.ValueKind);
         Assert.NotNull(tool.OutputSchema);
 
-        using var input = JsonDocument.Parse("""{"action":{"type":"exec","command":["ls"]}}""");
+        var input = OpenAITestSupport.Json("""{"action":{"type":"exec","command":["ls"]}}""");
         var output = await tool.ExecuteWithOptions!(
-            input.RootElement,
+            input,
             new ToolExecutionOptions("call_1", [], CancellationToken.None)
         );
         Assert.Equal("""{"output":"ls"}""", output);

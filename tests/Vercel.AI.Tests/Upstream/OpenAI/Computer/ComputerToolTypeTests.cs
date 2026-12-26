@@ -43,11 +43,11 @@ public sealed class ComputerToolTypeTests
         Assert.Equal(JsonValueKind.Object, tool.InputSchema.ValueKind);
         Assert.NotNull(tool.OutputSchema);
 
-        using var input = JsonDocument.Parse(
+        var input = OpenAITestSupport.Json(
             """{"actions":[{"type":"screenshot"}],"pendingSafetyChecks":[],"status":"completed"}"""
         );
         var output = await tool.ExecuteWithOptions!(
-            input.RootElement,
+            input,
             new ToolExecutionOptions("call_1", [], CancellationToken.None)
         );
         Assert.Equal("""{"output":{"type":"computer_screenshot","fileId":"screenshot"}}""", output);
