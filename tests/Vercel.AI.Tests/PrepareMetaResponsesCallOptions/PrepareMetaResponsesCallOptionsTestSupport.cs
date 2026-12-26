@@ -12,7 +12,7 @@ namespace Vercel.AI.Tests.PrepareMetaResponsesCallOptions;
 
 internal static class Support
 {
-    public const string Commit = "d3ac4a7ada6e3f30ba7f3305a05507e2b12914c1";
+    public const string Commit = "2d84511b9fd51c1f54b6041c8b120ad8419d7e3c";
 
     public const string Prefix =
         "packages/meta/src/prepare-meta-responses-call-options.test.ts::prepareMetaResponsesCallOptions";

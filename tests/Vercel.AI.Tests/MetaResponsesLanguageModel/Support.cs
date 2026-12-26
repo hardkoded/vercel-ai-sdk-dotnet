@@ -15,7 +15,7 @@ namespace Vercel.AI.Tests.MetaResponsesLanguageModel;
 /// <summary>Fixtures and helpers shared by the <c>meta-responses-language-model.test.ts</c> ports.</summary>
 internal static class Support
 {
-    public const string Commit = "d3ac4a7ada6e3f30ba7f3305a05507e2b12914c1";
+    public const string Commit = "2d84511b9fd51c1f54b6041c8b120ad8419d7e3c";
 
     public const string Prefix =
         "packages/meta/src/meta-responses-language-model.test.ts::MetaResponsesLanguageModel";
@@ -114,7 +114,7 @@ internal static class Support
         new(name, null, Json(schema));
 
     public static LanguageModelTool WebSearchTool(string args) =>
-        LanguageModelTool.ProviderDefined("openai.web_search", "web_search", Json(args));
+        LanguageModelTool.ProviderDefined("meta.web_search", "web_search", Json(args));
 
     public static void AssertJson(string expected, JsonNode? actual) =>
         Assert.True(

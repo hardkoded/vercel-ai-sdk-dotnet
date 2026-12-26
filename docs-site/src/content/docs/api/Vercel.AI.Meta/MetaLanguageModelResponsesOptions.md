@@ -1,6 +1,6 @@
 ---
 title: "MetaLanguageModelResponsesOptions"
-description: "Options for Meta language models on the Responses API, set under providerOptions.meta. Meta's Responses API follows the OpenAI Responses API, so these are th..."
+description: "Options for Meta language models on the Responses API, set under providerOptions.meta. Maps to MetaLanguageModelResponsesOptions."
 editUrl: false
 prev: false
 next: false
@@ -19,9 +19,8 @@ public sealed class MetaLanguageModelResponsesOptions : SharedProviderOptions, I
 ```
 
 
-Options for Meta language models on the Responses API, set under `providerOptions.meta`. Meta's Responses API
-follows the OpenAI Responses API, so these are the OpenAI Responses options that the Meta Model API documents. Maps
-to `MetaLanguageModelResponsesOptions`.
+Options for Meta language models on the Responses API, set under `providerOptions.meta`. Maps to
+`MetaLanguageModelResponsesOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 

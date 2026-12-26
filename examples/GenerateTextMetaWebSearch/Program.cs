@@ -4,7 +4,6 @@
 
 using Vercel.AI;
 using Vercel.AI.Meta;
-using Vercel.AI.OpenAI;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("META_API_KEY")))
 {
@@ -21,10 +20,10 @@ var result = await Ai.GenerateTextAsync(
         Tools =
         [
             MetaTools.WebSearch(
-                new OpenAIWebSearchToolOptions
+                new MetaWebSearchToolOptions
                 {
                     SearchContextSize = "medium",
-                    UserLocation = new OpenAIApproximateLocation
+                    UserLocation = new MetaWebSearchUserLocation
                     {
                         City = "San Francisco",
                         Region = "California",

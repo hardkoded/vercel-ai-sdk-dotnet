@@ -36,7 +36,7 @@ public sealed class WorkflowSerializationTests
             serialized.Config["headers"]
         );
         Assert.Equal("Bearer test-api-key", headers["Authorization"]);
-        Assert.StartsWith("ai-sdk/meta/", (string)headers["User-Agent"]!);
+        Assert.Equal(["Authorization"], headers.Keys);
 
         var restored = Vercel.AI.Meta.MetaResponsesLanguageModel.Deserialize(
             JsonSerializer.Deserialize<SerializedModelOptions>(

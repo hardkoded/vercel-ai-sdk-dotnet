@@ -1,6 +1,6 @@
 ---
 title: "MetaResponsesSourceDocumentProviderMetadata"
-description: "Maps to MetaResponsesSourceDocumentProviderMetadata."
+description: "Maps to MetaResponsesSourceDocumentProviderMetadata, which upstream deprecates: Meta does not emit document source provider metadata."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,12 @@ public sealed class MetaResponsesSourceDocumentProviderMetadata
 ```
 
 
-Maps to `MetaResponsesSourceDocumentProviderMetadata`.
+Maps to `MetaResponsesSourceDocumentProviderMetadata`, which upstream deprecates: Meta does not emit document
+source provider metadata.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L56)
 
 ## Properties
 
@@ -42,7 +43,7 @@ The `meta` entry.
 
 **Value:** [ResponsesSourceDocumentProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesSourceDocumentProviderMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L59)
 
 ## Methods
 
@@ -67,4 +68,4 @@ Reads the entry of a source's provider metadata. Returns null when there is none
 
 **Returns:** [MetaResponsesSourceDocumentProviderMetadata](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesProviderMetadata.cs#L62)

@@ -35,6 +35,27 @@ public sealed class MetaProvider : OpenAICompatibleProvider
         Http.ErrorToMessage = MetaError.ErrorToMessage;
     }
 
+    // The HTTP client that the Responses model sends through.
+    internal HttpClient HttpClient => _httpClient;
+
+    // Maps to `getAuthHeaders`: the key and the configured headers, without the user-agent suffix.
+    internal async Task<Dictionary<string, string?>> CreateAuthHeadersAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        var headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Authorization"] =
+                "Bearer " + await ResolveApiKeyAsync(cancellationToken).ConfigureAwait(false),
+        };
+        foreach (var pair in Options.Headers)
+        {
+            headers[pair.Key] = pair.Value;
+        }
+
+        return headers;
+    }
+
     /// <summary>Creates a Meta model for text generation using the Responses API. The provider id is <c>meta.responses</c>.</summary>
     public override ILanguageModel LanguageModel(string modelId) => Responses(modelId);
 
