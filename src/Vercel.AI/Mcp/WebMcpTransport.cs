@@ -337,13 +337,15 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
             var failure = new JsonObject
             {
                 ["code"] = error is MCPClientError { Code: { } code } ? code : -32603,
-                ["message"] = GetErrorMessage(error),
+                ["message"] = JsonStrings.Node(GetErrorMessage(error)),
             };
             if (error is not MCPClientError)
             {
                 failure["data"] = new JsonObject
                 {
-                    ["name"] = error is WebMcpException named ? named.Name : error.GetType().Name,
+                    ["name"] = JsonStrings.Node(
+                        error is WebMcpException named ? named.Name : error.GetType().Name
+                    ),
                 };
             }
 
@@ -468,8 +470,9 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
                         new JsonObject
                         {
                             ["type"] = "text",
-                            ["text"] =
-                                operation.Message.Length > 0 ? operation.Message : operation.Name,
+                            ["text"] = JsonStrings.Node(
+                                operation.Message.Length > 0 ? operation.Message : operation.Name
+                            ),
                         },
                     },
                     ["isError"] = true,
@@ -482,8 +485,7 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         JsonElement value;
         try
         {
-            // The reply writes the result again, so a lone surrogate counts as invalid.
-            value = SecureJson.ParseDecodable(text);
+            value = SecureJson.ParseEnvelope(text);
         }
         catch (JsonException)
         {
@@ -499,8 +501,9 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
                 new JsonObject
                 {
                     ["type"] = "text",
-                    ["text"] =
-                        value.ValueKind == JsonValueKind.String ? value.GetStringValue() : text,
+                    ["text"] = JsonStrings.Node(
+                        value.ValueKind == JsonValueKind.String ? value.GetStringValue() : text
+                    ),
                 },
             },
             ["structuredContent"] = value.ToNode(),
@@ -590,10 +593,10 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         var definition = new JsonObject { ["name"] = name };
         if (tool.Title is not null)
         {
-            definition["title"] = tool.Title;
+            definition["title"] = JsonStrings.Node(tool.Title);
         }
 
-        definition["description"] = tool.Description;
+        definition["description"] = JsonStrings.Node(tool.Description);
         definition["inputSchema"] = tool.InputSchema
             is { ValueKind: not JsonValueKind.Undefined } input
             ? input.ToNode()
