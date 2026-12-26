@@ -353,7 +353,7 @@ public sealed class AnthropicStream
         var usage = message?["usage"];
         if (usage != null)
         {
-            _usage = ParseElement(usage.ToJsonString());
+            _usage = ParseElement(usage.StringifyJson());
             _accumulatedUsage["input_tokens"] = usage["input_tokens"]?.DeepClone();
             _accumulatedUsage["cache_read_input_tokens"] = usage["cache_read_input_tokens"]
                 ?.DeepClone() ?? 0;
@@ -391,7 +391,7 @@ public sealed class AnthropicStream
         };
         yield return new CustomStreamPart(
             "anthropic.message_start",
-            ParseElement(metadata.ToJsonString())
+            ParseElement(metadata.StringifyJson())
         );
 
         // Resumed responses may include deferred tool calls and server tool results.
@@ -423,7 +423,7 @@ public sealed class AnthropicStream
                                 new JsonObject
                                 {
                                     ["anthropic"] = new JsonObject { ["caller"] = callerInfo },
-                                }.ToJsonString()
+                                }.StringifyJson()
                             )
                     );
                 }
@@ -468,7 +468,7 @@ public sealed class AnthropicStream
                             ["from"] = block["from"]?.DeepClone(),
                             ["to"] = block["to"]?.DeepClone(),
                         },
-                    }.ToJsonString()
+                    }.StringifyJson()
                 )
             );
             yield break;
@@ -519,7 +519,7 @@ public sealed class AnthropicStream
             _blocks[index] = new Block("text", id);
             yield return new TextStartStreamPart(
                 id,
-                ParseElement(new JsonObject { ["anthropic"] = metadata }.ToJsonString())
+                ParseElement(new JsonObject { ["anthropic"] = metadata }.StringifyJson())
             );
 
             // On-demand compaction blocks arrive complete in content_block_start, without compaction_delta events.
@@ -543,7 +543,7 @@ public sealed class AnthropicStream
                     new JsonObject
                     {
                         ["anthropic"] = new JsonObject { ["redactedData"] = Text(block["data"]) },
-                    }.ToJsonString()
+                    }.StringifyJson()
                 )
             );
         }
@@ -661,7 +661,7 @@ public sealed class AnthropicStream
                         ["type"] = "mcp-tool-use",
                         ["serverName"] = Text(block["server_name"]),
                     },
-                }.ToJsonString()
+                }.StringifyJson()
             );
             _mcpToolCalls[mcpId] = (mcpName, mcpMetadata);
             yield return new ToolCallStreamPart(
@@ -887,7 +887,7 @@ public sealed class AnthropicStream
                             {
                                 ["pageAge"] = item["page_age"]?.DeepClone(),
                             },
-                        }.ToJsonString()
+                        }.StringifyJson()
                     )
                 );
             }
@@ -1059,7 +1059,7 @@ public sealed class AnthropicStream
             }
             else if (Text(delta?["type"]) == "citations_delta" && delta?["citation"] != null)
             {
-                heldBack.Citations.Add(ParseElement(delta["citation"]!.ToJsonString()));
+                heldBack.Citations.Add(ParseElement(delta["citation"]!.StringifyJson()));
                 foreach (var part in Citation(delta["citation"]!))
                 {
                     yield return part;
@@ -1103,7 +1103,7 @@ public sealed class AnthropicStream
                             {
                                 ["estimatedTokens"] = estimatedTokens.DeepClone(),
                             },
-                        }.ToJsonString()
+                        }.StringifyJson()
                     )
                     : null
             );
@@ -1123,7 +1123,7 @@ public sealed class AnthropicStream
                             {
                                 ["signature"] = Text(delta["signature"]),
                             },
-                        }.ToJsonString()
+                        }.StringifyJson()
                     )
                 );
             }
@@ -1132,7 +1132,7 @@ public sealed class AnthropicStream
         {
             if (block.Kind == "text")
             {
-                block.Citations.Add(ParseElement(delta["citation"]!.ToJsonString()));
+                block.Citations.Add(ParseElement(delta["citation"]!.StringifyJson()));
             }
 
             foreach (var part in Citation(delta["citation"]!))
@@ -1191,7 +1191,7 @@ public sealed class AnthropicStream
     // Maps createCitationSource: web search locations are held until the message ends, document locations become sources.
     private IEnumerable<LanguageModelStreamPart> Citation(JsonNode citation)
     {
-        var element = ParseElement(citation.ToJsonString());
+        var element = ParseElement(citation.StringifyJson());
         if (Text(citation["type"]) == "web_search_result_location")
         {
             _fallbackWebCitations.Add(element);
@@ -1256,7 +1256,7 @@ public sealed class AnthropicStream
                         new JsonObject
                         {
                             ["anthropic"] = block.ToolsetMetadata!.DeepClone(),
-                        }.ToJsonString()
+                        }.StringifyJson()
                     )
                 );
             }
@@ -1312,7 +1312,7 @@ public sealed class AnthropicStream
                 new JsonObject
                 {
                     ["anthropic"] = new JsonObject { ["caller"] = block.Caller.DeepClone() },
-                }.ToJsonString()
+                }.StringifyJson()
             );
         }
 
@@ -1490,7 +1490,7 @@ public sealed class AnthropicStream
                 merged[pair.Key] = pair.Value?.DeepClone();
             }
 
-            _usage = ParseElement(merged.ToJsonString());
+            _usage = ParseElement(merged.StringifyJson());
         }
     }
 
@@ -1653,7 +1653,7 @@ public sealed class AnthropicStream
             anthropic["safeguardResults"] = _safeguardResults.DeepClone();
         }
 
-        anthropic["iterations"] = MapIterations(ParseElement(_accumulatedUsage.ToJsonString()));
+        anthropic["iterations"] = MapIterations(ParseElement(_accumulatedUsage.StringifyJson()));
         anthropic["container"] = _container?.DeepClone();
         anthropic["contextManagement"] = _contextManagement?.DeepClone();
 
@@ -1663,13 +1663,13 @@ public sealed class AnthropicStream
             metadata[_providerOptionsName] = anthropic.DeepClone();
         }
 
-        return ParseElement(metadata.ToJsonString());
+        return ParseElement(metadata.StringifyJson());
     }
 
     private FinishStreamPart Finish()
     {
         var usage = AnthropicUsage.Convert(
-            ParseElement(_accumulatedUsage.ToJsonString()),
+            ParseElement(_accumulatedUsage.StringifyJson()),
             _usage is { ValueKind: JsonValueKind.Object } rawUsage ? rawUsage : null
         );
         return new FinishStreamPart(
@@ -1703,7 +1703,7 @@ public sealed class AnthropicStream
                 new JsonObject
                 {
                     ["anthropic"] = new JsonObject { ["caller"] = info },
-                }.ToJsonString()
+                }.StringifyJson()
             )
             : null;
     }
@@ -1723,7 +1723,7 @@ public sealed class AnthropicStream
 
     private static string Stringify(JsonNode? node)
     {
-        return node == null ? "null" : node.ToJsonString(s_compact);
+        return node == null ? "null" : node.StringifyJson(s_compact);
     }
 
     private static JsonElement ParseElement(string json)

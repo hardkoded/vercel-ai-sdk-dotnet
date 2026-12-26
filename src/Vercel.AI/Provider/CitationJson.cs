@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Provider;
 
@@ -78,7 +79,7 @@ internal static class CitationJson
                 : (int?)null;
         var citedText = (string?)json["citedText"];
         JsonElement? metadata = source["providerMetadata"] is { } node
-            ? JsonSerializer.SerializeToElement(node, DeepJson)
+            ? JsonStrings.SerializeToElement(node, DeepJson)
             : null;
         var id = (string?)source["id"] ?? string.Empty;
 

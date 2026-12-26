@@ -74,7 +74,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
     {
         options ??= new LanguageModelCallOptions();
         var (body, warnings) = GetArgs(options);
-        var requestJson = body.ToJsonString(CompactOptions);
+        var requestJson = body.StringifyJson(CompactOptions);
         var response = await _provider
             .PostJsonAsync(
                 ChatCompletionsUri,
@@ -163,7 +163,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
             args["stream_options"] = new JsonObject { ["include_usage"] = true };
         }
 
-        var json = args.ToJsonString(CompactOptions);
+        var json = args.StringifyJson(CompactOptions);
         var sse = await _provider
             .PostSseAsync(
                 ChatCompletionsUri,

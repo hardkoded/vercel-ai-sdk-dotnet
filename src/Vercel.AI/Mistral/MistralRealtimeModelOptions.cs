@@ -316,7 +316,7 @@ public sealed class MistralRealtimeModelOptions : SharedProviderOptions
         var options =
             config.ProviderOptions == null
                 ? null
-                : Parse(JsonSerializer.SerializeToElement(config.ProviderOptions));
+                : Parse(JsonStrings.SerializeToElement(config.ProviderOptions));
         if (update && options != null)
         {
             if (options.Stt != null)

@@ -270,7 +270,9 @@ internal static class ProviderOptionShape
             return null;
         }
 
-        using var document = JsonDocument.Parse(NormalizeObject(value, shape).ToJsonString());
+        using var document = JsonStrings.ParseDocument(
+            NormalizeObject(value, shape).StringifyJson()
+        );
         return document.RootElement.Clone();
     }
 

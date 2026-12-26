@@ -175,7 +175,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
         var response = await _provider
             .PostJsonAsync(
                 ApiKeys.Combine(_provider.Options.BaseUrl, "v1/decisions"),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 (
                     await _provider
                         .CreateHeadersAsync(headers, cancellationToken)
@@ -307,7 +307,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
 
         perplexityMetadata["confidence"] = confidence;
         perplexityMetadata["legend"] = legend;
-        var metadata = JsonSerializer.SerializeToElement(
+        var metadata = JsonStrings.SerializeToElement(
             new JsonObject { [PerplexityProvider.ProviderId] = perplexityMetadata }
         );
         string? requestId = null;

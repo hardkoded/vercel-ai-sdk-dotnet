@@ -156,7 +156,7 @@ internal static class ToolCallExecution
                     && toolToken.IsCancellationRequested
                         ? new TimeoutError("The operation was aborted due to timeout")
                         : thrown;
-                var error = JsonSerializer.Serialize(new { error = exception.Message });
+                var error = JsonStrings.Serialize(new { error = exception.Message });
                 executed = new ExecutedTool(toolCall.ToolCallId, toolCall.ToolName, error, true)
                 {
                     InputJson = toolCall.ArgumentsJson,

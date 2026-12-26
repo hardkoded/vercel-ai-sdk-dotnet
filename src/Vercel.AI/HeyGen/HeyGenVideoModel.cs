@@ -233,7 +233,7 @@ public sealed class HeyGenVideoModel : IVideoModel
         var response = await SendAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "v3/models/videos"),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 call,
                 cancellationToken
             )
@@ -261,9 +261,11 @@ public sealed class HeyGenVideoModel : IVideoModel
             ["resolution"] = operation["resolution"]!.DeepClone(),
         };
         return new VideoStartResult(
-            OperationJson.Parse(ordered.ToJsonString()),
+            OperationJson.Parse(ordered.StringifyJson()),
             warnings,
-            OperationJson.Parse(new JsonObject { ["heygen"] = ordered.DeepClone() }.ToJsonString()),
+            OperationJson.Parse(
+                new JsonObject { ["heygen"] = ordered.DeepClone() }.StringifyJson()
+            ),
             Response(response, timestamp)
         );
     }
@@ -328,7 +330,7 @@ public sealed class HeyGenVideoModel : IVideoModel
 
         var providerResponse = Response(response, timestamp);
         var providerMetadata = OperationJson.Parse(
-            new JsonObject { ["heygen"] = metadata }.ToJsonString()
+            new JsonObject { ["heygen"] = metadata }.StringifyJson()
         );
         if (status is "pending" or "processing")
         {
@@ -370,7 +372,7 @@ public sealed class HeyGenVideoModel : IVideoModel
                     {
                         ["videos"] = new JsonArray(metadata.DeepClone()),
                     },
-                }.ToJsonString()
+                }.StringifyJson()
             ),
             response: providerResponse
         );

@@ -354,7 +354,7 @@ public sealed class RealtimeEventReducer
         }
         catch (JsonException) { }
 
-        var parsedInput = parsed ?? JsonSerializer.SerializeToElement(new JsonObject());
+        var parsedInput = parsed ?? JsonStrings.SerializeToElement(new JsonObject());
         if (_toolCallIdToMessageId.TryGetValue(callId, out var messageId))
         {
             state = MarkToolInputAvailable(state, messageId, callId, name, parsedInput);

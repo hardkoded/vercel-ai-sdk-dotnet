@@ -343,10 +343,12 @@ public static class PrepareToolSearch
             foreach (var match in matches)
             {
                 writer.WriteStartObject();
-                writer.WriteString("name", match.Name);
+                writer.WritePropertyName("name");
+                writer.WriteStringKeepingSurrogates(match.Name);
                 if (match.Description != null)
                 {
-                    writer.WriteString("description", match.Description);
+                    writer.WritePropertyName("description");
+                    writer.WriteStringKeepingSurrogates(match.Description);
                 }
 
                 writer.WriteEndObject();

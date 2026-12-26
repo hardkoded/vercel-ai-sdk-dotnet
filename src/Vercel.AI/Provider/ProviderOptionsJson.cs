@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Provider;
 
@@ -29,11 +30,7 @@ internal static class ProviderOptionsJson
     internal static IReadOnlyDictionary<string, JsonElement> Wrap(
         string provider,
         JsonObject json
-    ) =>
-        new Dictionary<string, JsonElement>
-        {
-            [provider] = JsonSerializer.SerializeToElement(json),
-        };
+    ) => new Dictionary<string, JsonElement> { [provider] = JsonStrings.SerializeToElement(json) };
 
     /// <summary>A JSON array of the items, each mapped with <paramref name="map"/>.</summary>
     internal static JsonArray Array<T>(IEnumerable<T> items, Func<T, JsonNode?> map)

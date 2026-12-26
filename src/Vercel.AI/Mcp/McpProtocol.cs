@@ -222,7 +222,7 @@ public static class CallToolResults
         }
 
         EnsureAcyclic(result, new HashSet<JsonNode>());
-        using (var document = JsonDocument.Parse(result.ToJsonString()))
+        using (var document = JsonStrings.ParseDocument(result.StringifyJson()))
         {
             return Normalize(document.RootElement.Clone());
         }
@@ -375,7 +375,7 @@ public static class CallToolResults
 
     private static string Quote(string rawJson)
     {
-        return System.Text.Json.JsonSerializer.Serialize(rawJson);
+        return JsonStrings.Serialize(rawJson);
     }
 }
 
@@ -829,7 +829,7 @@ public static class McpAppFingerprint
 
     private static JsonElement ParseElement(System.Text.Json.Nodes.JsonObject value)
     {
-        using var document = JsonDocument.Parse(value.ToJsonString());
+        using var document = JsonStrings.ParseDocument(value.StringifyJson());
         return document.RootElement.Clone();
     }
 
@@ -851,7 +851,7 @@ public static class McpAppFingerprint
         return "{\"csp\":"
             + CanonicalValue(csp)
             + ",\"html\":"
-            + System.Text.Json.JsonSerializer.Serialize(html)
+            + JsonStrings.Serialize(html)
             + ",\"permissions\":"
             + CanonicalValue(permissions)
             + "}";
@@ -887,9 +887,7 @@ public static class McpAppFingerprint
                 foreach (var name in names)
                 {
                     fields.Add(
-                        System.Text.Json.JsonSerializer.Serialize(name)
-                            + ":"
-                            + CanonicalNode(value.GetProperty(name))
+                        JsonStrings.Serialize(name) + ":" + CanonicalNode(value.GetProperty(name))
                     );
                 }
 

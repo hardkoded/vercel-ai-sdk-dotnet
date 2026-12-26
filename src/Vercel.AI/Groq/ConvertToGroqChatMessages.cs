@@ -72,7 +72,7 @@ internal static class ConvertToGroqChatMessages
         }
         catch (JsonException)
         {
-            return JsonSerializer.Serialize(input, s_compactOptions);
+            return JsonStrings.Serialize(input, s_compactOptions);
         }
     }
 
@@ -189,11 +189,12 @@ internal static class ConvertToGroqChatMessages
 
         try
         {
-            return JsonNode.Parse(tool.OutputJson)?.ToJsonString(s_compactOptions) ?? "null";
+            return JsonStrings.ParseNode(tool.OutputJson)?.StringifyJson(s_compactOptions)
+                ?? "null";
         }
         catch (JsonException)
         {
-            return JsonSerializer.Serialize(tool.OutputJson, s_compactOptions);
+            return JsonStrings.Serialize(tool.OutputJson, s_compactOptions);
         }
     }
 

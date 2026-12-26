@@ -75,7 +75,7 @@ public sealed class DeepSeekLanguageModelResponsesOptions : SharedProviderOption
             json["userId"] = UserId;
         }
 
-        var element = JsonSerializer.SerializeToElement(json);
+        var element = JsonStrings.SerializeToElement(json);
         var result = new Dictionary<string, JsonElement> { [providerOptionsName] = element };
         Parse(result, providerOptionsName);
         return result;

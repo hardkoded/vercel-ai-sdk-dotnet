@@ -46,9 +46,7 @@ public sealed class GatewayRerankingModel : IRerankingModel, IRerankCaller
             query,
             topN,
             OperationJson.ToDictionary(
-                providerOptions is null
-                    ? null
-                    : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions)
+                providerOptions is null ? null : JsonStrings.SerializeToElement(providerOptions)
             ),
             ProviderExchange.ToRequestHeaders(headers),
             cancellationToken
@@ -76,7 +74,7 @@ public sealed class GatewayRerankingModel : IRerankingModel, IRerankCaller
         var values = new JsonArray();
         foreach (var document in call.Documents.Values)
         {
-            values.Add(JsonSerializer.SerializeToNode(document));
+            values.Add(JsonStrings.SerializeToNode(document));
         }
 
         var body = new JsonObject
@@ -121,7 +119,7 @@ public sealed class GatewayRerankingModel : IRerankingModel, IRerankCaller
                 .Http.SendJsonStringAsync(
                     HttpMethod.Post,
                     _provider.Route("reranking-model"),
-                    body.ToJsonString(),
+                    body.StringifyJson(),
                     requestHeaders,
                     cancellationToken
                 )
@@ -129,15 +127,15 @@ public sealed class GatewayRerankingModel : IRerankingModel, IRerankCaller
         }
         catch (ApiException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiTimeoutException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiConnectionException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
 
         JsonElement root;

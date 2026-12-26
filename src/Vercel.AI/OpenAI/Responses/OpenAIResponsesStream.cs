@@ -391,7 +391,7 @@ internal sealed class OpenAIResponsesStream
                     new ToolResultStreamPart(
                         partialImage.ItemId,
                         ToCustomToolName("image_generation"),
-                        JsonSerializer.SerializeToElement(
+                        JsonStrings.SerializeToElement(
                             new Dictionary<string, string>
                             {
                                 ["result"] = partialImage.PartialImageB64,
@@ -488,7 +488,7 @@ internal sealed class OpenAIResponsesStream
             };
             if (
                 OpenAIStreamError.CreateProviderStreamError(
-                    JsonSerializer.SerializeToElement(frame)
+                    JsonStrings.SerializeToElement(frame)
                 ) is
                 { } streamError
             )
@@ -792,7 +792,7 @@ internal sealed class OpenAIResponsesStream
                         new ToolCallStreamPart(
                             toolCallId,
                             toolSearch.ToolName,
-                            input.ToJsonString(),
+                            input.StringifyJson(),
                             OpenAIJson.ProviderMetadata(
                                 new JsonObject { ["itemId"] = toolSearchCall.Id },
                                 _providerOptionsName
@@ -816,7 +816,7 @@ internal sealed class OpenAIResponsesStream
                     new ToolResultStreamPart(
                         outputCallId,
                         ToCustomToolName("tool_search"),
-                        JsonSerializer.SerializeToElement(
+                        JsonStrings.SerializeToElement(
                             new Dictionary<string, object> { ["tools"] = toolSearchOutput.Tools }
                         )
                     )
@@ -976,7 +976,7 @@ internal sealed class OpenAIResponsesStream
                         new ToolResultStreamPart(
                             computerCall.Id,
                             computerUseName,
-                            JsonSerializer.SerializeToElement(
+                            JsonStrings.SerializeToElement(
                                 new Dictionary<string, string>
                                 {
                                     ["type"] = "computer_use_tool_result",
@@ -1277,7 +1277,7 @@ internal sealed class OpenAIResponsesStream
             new ToolCallStreamPart(
                 item.CallId,
                 item.Name,
-                JsonSerializer.Serialize(item.Input, TextInputOptions),
+                JsonStrings.Serialize(item.Input, TextInputOptions),
                 OpenAIJson.ProviderMetadata(metadata, _providerOptionsName)
             )
         );
@@ -1373,7 +1373,7 @@ internal sealed class OpenAIResponsesStream
     // JSON.stringify(delta).slice(1, -1): the delta escaped for the inside of a JSON string.
     private static string EscapeJsonDelta(string delta)
     {
-        var json = JsonSerializer.Serialize(delta, TextInputOptions);
+        var json = JsonStrings.Serialize(delta, TextInputOptions);
         return json.Substring(1, json.Length - 2);
     }
 

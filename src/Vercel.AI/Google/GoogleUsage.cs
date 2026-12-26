@@ -154,7 +154,7 @@ public static class GoogleUsage
             }
         }
 
-        return JsonSerializer.SerializeToElement(sum);
+        return JsonStrings.SerializeToElement(sum);
     }
 
     // Maps usageSchema: the counts are numbers, the tier fields are strings, and the details are arrays of

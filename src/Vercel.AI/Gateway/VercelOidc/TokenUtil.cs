@@ -202,7 +202,7 @@ internal static class TokenUtil
             FileModes.RestrictDirectory(tokenDir);
         }
 
-        FileModes.WriteRestricted(tokenPath, token.Raw.ToJsonString(), groupAccess: true);
+        FileModes.WriteRestricted(tokenPath, token.Raw.StringifyJson(), groupAccess: true);
     }
 
     /// <summary>Loads the cached OIDC token response for the project, or null when there is none.</summary>

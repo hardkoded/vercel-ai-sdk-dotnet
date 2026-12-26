@@ -243,7 +243,7 @@ public static class GoogleTools
             }
         }
 
-        using var document = JsonDocument.Parse(args.ToJsonString());
+        using var document = JsonStrings.ParseDocument(args.StringifyJson());
         return document.RootElement.Clone();
     }
 }

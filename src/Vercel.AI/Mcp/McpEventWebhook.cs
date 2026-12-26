@@ -290,7 +290,7 @@ public static class McpEventWebhook
                                 new JsonObject
                                 {
                                     ["challenge"] = challenge.GetStringValue(),
-                                }.ToJsonString(),
+                                }.StringifyJson(),
                                 Encoding.UTF8,
                                 "application/json"
                             ),

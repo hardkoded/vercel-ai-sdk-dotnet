@@ -95,7 +95,7 @@ internal static class AuthConfigStore
 
         FileModes.WriteRestricted(
             authPath,
-            json.ToJsonString(new JsonSerializerOptions { WriteIndented = true })
+            json.StringifyJson(new JsonSerializerOptions { WriteIndented = true })
         );
     }
 

@@ -155,7 +155,7 @@ public sealed class MistralSpeechModel : ISpeechModel
                 timestamp: timestamp,
                 modelId: ModelId
             ),
-            request: new ProviderRequest(requestBodyValues.ToJsonString(BodyOptions))
+            request: new ProviderRequest(requestBodyValues.StringifyJson(BodyOptions))
         );
     }
 
@@ -240,7 +240,7 @@ public sealed class MistralSpeechModel : ISpeechModel
 
         if (mistralOptions?.PhonemeHints is { } hints)
         {
-            body["phoneme_hints"] = JsonSerializer.SerializeToNode(hints);
+            body["phoneme_hints"] = JsonStrings.SerializeToNode(hints);
         }
 
         body["response_format"] = responseFormat;
@@ -252,6 +252,6 @@ public sealed class MistralSpeechModel : ISpeechModel
             values["ref_audio"] = "[redacted]";
         }
 
-        return (body.ToJsonString(BodyOptions), values, warnings);
+        return (body.StringifyJson(BodyOptions), values, warnings);
     }
 }

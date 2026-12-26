@@ -348,7 +348,7 @@ internal sealed class AmazonBedrockAnthropicResponseHandler : DelegatingHandler
         }
 
         error["data"] = data;
-        return new JsonObject { ["type"] = "error", ["error"] = error }.ToJsonString(Compact);
+        return new JsonObject { ["type"] = "error", ["error"] = error }.StringifyJson(Compact);
     }
 
     private static byte[] Data(string payload)

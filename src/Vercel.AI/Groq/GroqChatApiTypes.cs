@@ -199,7 +199,7 @@ internal static class GroqChatApiTypes
 
         CopyDetails(usage, result, "prompt_tokens_details", "cached_tokens");
         CopyDetails(usage, result, "completion_tokens_details", "reasoning_tokens");
-        return JsonDocument.Parse(result.ToJsonString()).RootElement.Clone();
+        return JsonStrings.ParseDocument(result.StringifyJson()).RootElement.Clone();
     }
 
     private static void CopyDetails(JsonElement usage, JsonObject result, string name, string field)

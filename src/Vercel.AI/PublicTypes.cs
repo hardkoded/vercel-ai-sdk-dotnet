@@ -858,7 +858,7 @@ public abstract class OutputSpec
         Func<JsonElement, JsonElement>? transform = null
     )
     {
-        using var document = JsonDocument.Parse(jsonSchema);
+        using var document = JsonStrings.ParseDocument(jsonSchema);
         return new ObjectOutput(document.RootElement.Clone(), name, description, transform);
     }
 
@@ -904,7 +904,7 @@ public abstract class OutputSpec
         if (schema.ValueKind == JsonValueKind.True)
         {
             // The schema of any value, which the array wrapper needs as an object.
-            schema = JsonSerializer.SerializeToElement(new JsonObject());
+            schema = JsonStrings.SerializeToElement(new JsonObject());
         }
 
         return new TypedOutput<IReadOnlyList<TElement>>(
@@ -941,7 +941,7 @@ public abstract class OutputSpec
         Func<JsonElement, JsonElement>? transform = null
     )
     {
-        using var document = JsonDocument.Parse(elementJsonSchema);
+        using var document = JsonStrings.ParseDocument(elementJsonSchema);
         return new ArrayOutput(
             document.RootElement.Clone(),
             minItems,
@@ -1042,13 +1042,13 @@ public abstract class OutputSpec
     {
         if (!IsJson)
         {
-            return JsonSerializer.SerializeToElement(text);
+            return JsonStrings.SerializeToElement(text);
         }
 
         var result = Util.PartialJson.Parse(text);
         return result.State is Util.PartialJson.FailedParse or Util.PartialJson.UndefinedInput
             ? null
-            : JsonSerializer.SerializeToElement(result.Value);
+            : JsonStrings.SerializeToElement(result.Value);
     }
 
     /// <summary>Creates a stateful function from a chunk to the elements that are new, or null for an output without elements. Maps to <c>createElementStreamTransform</c>.</summary>
@@ -1074,7 +1074,7 @@ public abstract class OutputSpec
         public override JsonElement ParseCompleteOutput(string? text)
         {
             // An undefined text stays undefined, like the upstream cast test expects.
-            return text is null ? default : JsonSerializer.SerializeToElement(text);
+            return text is null ? default : JsonStrings.SerializeToElement(text);
         }
     }
 
@@ -1215,7 +1215,7 @@ public abstract class OutputSpec
                 validated.Add(result.Value!.Value);
             }
 
-            return JsonSerializer.SerializeToElement(validated);
+            return JsonStrings.SerializeToElement(validated);
         }
 
         // Validates one element, then applies the transform. A throwing transform is a validation failure.
@@ -1266,7 +1266,7 @@ public abstract class OutputSpec
             var parsed = new List<JsonElement>();
             for (var index = 0; index < count; index++)
             {
-                var raw = JsonSerializer.SerializeToElement(elements[index]);
+                var raw = JsonStrings.SerializeToElement(elements[index]);
                 var validation = ValidateElement(raw);
                 if (validation.Success)
                 {
@@ -1274,7 +1274,7 @@ public abstract class OutputSpec
                 }
             }
 
-            return JsonSerializer.SerializeToElement(parsed);
+            return JsonStrings.SerializeToElement(parsed);
         }
 
         internal override Util.ArrayOutputStreamParser? CreateArrayStreamParser()
@@ -1395,7 +1395,7 @@ public abstract class OutputSpec
             _options = options.ToArray();
             Name = name;
             Description = description;
-            SchemaValue = JsonSerializer.SerializeToElement(
+            SchemaValue = JsonStrings.SerializeToElement(
                 new JsonObject
                 {
                     ["$schema"] = "http://json-schema.org/draft-07/schema#",
@@ -1475,13 +1475,13 @@ public abstract class OutputSpec
             {
                 // Successful parse: exact choice value.
                 return potentialMatches.Contains(result)
-                    ? JsonSerializer.SerializeToElement(result)
+                    ? JsonStrings.SerializeToElement(result)
                     : null;
             }
 
             // Repaired parse: only return if not ambiguous.
             return potentialMatches.Length == 1
-                ? JsonSerializer.SerializeToElement(potentialMatches[0])
+                ? JsonStrings.SerializeToElement(potentialMatches[0])
                 : null;
         }
     }

@@ -690,7 +690,7 @@ public sealed class GatewayProvider
             using var document = await Http.SendJsonAsync(
                     HttpMethod.Post,
                     url,
-                    body.ToJsonString(),
+                    body.StringifyJson(),
                     headers,
                     cancellationToken
                 )
@@ -879,7 +879,7 @@ public sealed class GatewayProvider
         try
         {
             // The body was serialized by the Gateway models, so it is read back with a depth limit that cannot reject it.
-            using var document = JsonDocument.Parse(
+            using var document = JsonStrings.ParseDocument(
                 requestBody,
                 new JsonDocumentOptions { MaxDepth = int.MaxValue }
             );
@@ -1074,7 +1074,7 @@ public sealed class GatewayLanguageModel : ILanguageModel
     private static LanguageModelStreamRequest Request(string json)
     {
         // The body was serialized by V4Json.CallOptions, so it is read back with a depth limit that cannot reject it.
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             json,
             new JsonDocumentOptions { MaxDepth = int.MaxValue }
         );
@@ -1295,7 +1295,7 @@ public sealed class GatewayEmbeddingModel : IEmbeddingModel
                 .Http.SendJsonStringAsync(
                     HttpMethod.Post,
                     _provider.Route("embedding-model"),
-                    body.ToJsonString(),
+                    body.StringifyJson(),
                     requestHeaders,
                     cancellationToken
                 )
@@ -1303,15 +1303,15 @@ public sealed class GatewayEmbeddingModel : IEmbeddingModel
         }
         catch (ApiException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiTimeoutException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiConnectionException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
 
         using (var document = JsonStrings.ParseDocument(response.Body))
@@ -1550,7 +1550,7 @@ public sealed class GatewayImageModel : IImageModel
                     .Http.SendJsonResponseAsync(
                         HttpMethod.Post,
                         _provider.Route("image-model"),
-                        body.ToJsonString(),
+                        body.StringifyJson(),
                         requestHeaders,
                         ["images[*]"],
                         cancellationToken
@@ -1566,7 +1566,7 @@ public sealed class GatewayImageModel : IImageModel
                     .Http.SendJsonStringAsync(
                         HttpMethod.Post,
                         _provider.Route("image-model"),
-                        body.ToJsonString(),
+                        body.StringifyJson(),
                         requestHeaders,
                         cancellationToken
                     )
@@ -1580,15 +1580,15 @@ public sealed class GatewayImageModel : IImageModel
         }
         catch (ApiException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiTimeoutException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiConnectionException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (Exception exception)
             when (streamingImageDecoding
@@ -1760,7 +1760,7 @@ public sealed class GatewayImageModel : IImageModel
     {
         if (file.ProviderOptions != null)
         {
-            node["providerOptions"] = JsonSerializer.SerializeToNode(file.ProviderOptions);
+            node["providerOptions"] = JsonStrings.SerializeToNode(file.ProviderOptions);
         }
 
         return node;

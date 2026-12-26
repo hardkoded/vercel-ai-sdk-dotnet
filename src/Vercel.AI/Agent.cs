@@ -1917,7 +1917,7 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
         var validated = options;
         if (Options.CallOptionsSchema is not null && options is not null)
         {
-            var element = System.Text.Json.JsonSerializer.SerializeToElement(options, s_json);
+            var element = JsonStrings.SerializeToElement(options, s_json);
             var projected = Vercel.AI.ProviderUtils.JsonParsing.ValidateTypes(
                 element,
                 Options.CallOptionsSchema,

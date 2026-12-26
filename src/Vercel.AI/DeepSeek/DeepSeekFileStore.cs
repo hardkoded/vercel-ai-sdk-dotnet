@@ -155,7 +155,7 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
             string.IsNullOrEmpty(returnedName)
                 ? (string.IsNullOrEmpty(fileName) ? null : fileName)
                 : returnedName,
-            providerMetadata: JsonSerializer.SerializeToElement(
+            providerMetadata: JsonStrings.SerializeToElement(
                 new JsonObject { ["deepseek"] = metadata }
             )
         );

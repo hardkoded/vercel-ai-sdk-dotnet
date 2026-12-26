@@ -291,7 +291,7 @@ public sealed class DecisionLiquidModel : IDecisionCaller
         liquid["confidence"] = confidence;
         liquid["legend"] = legend;
         liquid["found"] = found;
-        var metadata = JsonSerializer.SerializeToElement(
+        var metadata = JsonStrings.SerializeToElement(
             new JsonObject { [LiquidProvider.ProviderId] = liquid }
         );
 
@@ -445,7 +445,7 @@ public sealed class DecisionLiquidModel : IDecisionCaller
                 values.Select(value =>
                     value is JsonValue text && text.GetValueKind() == JsonValueKind.String
                         ? text.GetValue<string>()
-                        : value?.ToJsonString() ?? "null"
+                        : value?.StringifyJson() ?? "null"
                 )
             );
         }

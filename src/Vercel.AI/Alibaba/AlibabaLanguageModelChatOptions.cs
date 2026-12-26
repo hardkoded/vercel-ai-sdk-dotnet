@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Alibaba;
 
@@ -118,7 +119,7 @@ public sealed class AlibabaLanguageModelChatOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            [AlibabaProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+            [AlibabaProvider.ProviderId] = JsonStrings.SerializeToElement(json),
         };
     }
 }
@@ -163,7 +164,7 @@ public sealed class AlibabaCacheControlOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            [AlibabaProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+            [AlibabaProvider.ProviderId] = JsonStrings.SerializeToElement(json),
         };
     }
 }

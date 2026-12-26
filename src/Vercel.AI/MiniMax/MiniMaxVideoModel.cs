@@ -225,7 +225,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
             return new VideoModelResult(
                 result.Videos,
                 startResult.Warnings.Concat(result.Warnings).ToList(),
-                OperationJson.Parse(metadata.ToJsonString()),
+                OperationJson.Parse(metadata.StringifyJson()),
                 new ProviderResponse(
                     result.Response.Headers,
                     timestamp: startResult.Response.Timestamp,
@@ -257,7 +257,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
                 Config.HttpClient,
                 HttpMethod.Post,
                 createUrl,
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 await RequestHeadersAsync(call.Headers, cancellationToken).ConfigureAwait(false),
                 cancellationToken,
                 (status, body) =>
@@ -276,7 +276,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
 
         var operation = new JsonObject { ["taskId"] = taskId, ["resolvedInputs"] = resolvedInputs };
         return new VideoStartResult(
-            OperationJson.Parse(operation.ToJsonString()),
+            OperationJson.Parse(operation.StringifyJson()),
             warnings,
             response: new ProviderResponse(exchange.Headers, timestamp: timestamp, modelId: ModelId)
         );
@@ -1114,7 +1114,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
                         "completed",
                         new[] { new VideoOutput("url", url, mediaType: "video/mp4") },
                         providerMetadata: OperationJson.Parse(
-                            new JsonObject { ["minimax"] = metadata }.ToJsonString()
+                            new JsonObject { ["minimax"] = metadata }.StringifyJson()
                         ),
                         response: response
                     ),

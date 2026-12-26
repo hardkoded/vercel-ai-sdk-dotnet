@@ -54,7 +54,7 @@ public static class SecureJson
         }
 
         // The text is not JSON or repeats a name.
-        using (var document = JsonDocument.Parse(text))
+        using (var document = JsonStrings.ParseDocument(text))
         {
             if (!HasOverriddenMembers(document.RootElement))
             {
@@ -63,7 +63,7 @@ public static class SecureJson
 
             var builder = new StringBuilder(text.Length);
             AppendWithoutOverriddenMembers(builder, document.RootElement);
-            using (var filtered = JsonDocument.Parse(builder.ToString()))
+            using (var filtered = JsonStrings.ParseDocument(builder.ToString()))
             {
                 return Checked(filtered.RootElement, suspect);
             }
@@ -75,7 +75,7 @@ public static class SecureJson
     {
         try
         {
-            return JsonDocument.Parse(text, UniqueNames);
+            return JsonStrings.ParseDocument(text, UniqueNames);
         }
         catch (JsonException)
         {

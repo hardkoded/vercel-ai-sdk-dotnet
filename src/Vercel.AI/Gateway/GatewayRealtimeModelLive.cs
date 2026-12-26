@@ -230,7 +230,7 @@ public sealed class GatewayRealtimeModelLive
             case RealtimeModelV4ServerEvent typed:
                 if (typed.Type == "error" && typed.Raw is null)
                 {
-                    typed.Raw = JsonSerializer.SerializeToElement(
+                    typed.Raw = JsonStrings.SerializeToElement(
                         new JsonObject
                         {
                             ["type"] = "error",
@@ -254,8 +254,8 @@ public sealed class GatewayRealtimeModelLive
                     Raw = raw switch
                     {
                         JsonElement element => element.Clone(),
-                        null => JsonSerializer.SerializeToElement<object?>(null),
-                        _ => JsonSerializer.SerializeToElement(raw),
+                        null => JsonStrings.SerializeToElement<object?>(null),
+                        _ => JsonStrings.SerializeToElement(raw),
                     },
                 };
         }
@@ -523,7 +523,7 @@ public sealed class GatewayRealtimeModelLive
             {
                 throw new InvalidArgumentException(
                     "providerOptions." + ns,
-                    options?.ToJsonString(),
+                    options?.StringifyJson(),
                     "providerOptions." + ns + " must be an object."
                 );
             }
@@ -558,7 +558,7 @@ public sealed class GatewayRealtimeModelLive
             {
                 throw new InvalidArgumentException(
                     "providerOptions.openai." + key,
-                    value?.ToJsonString(),
+                    value?.StringifyJson(),
                     OpenAILiveOptionMessage(key)
                 );
             }

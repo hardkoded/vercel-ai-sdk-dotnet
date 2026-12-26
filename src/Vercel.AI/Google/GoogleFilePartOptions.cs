@@ -292,7 +292,7 @@ public sealed class GoogleFilePartOptions : SharedProviderOptions
         ProviderOptionsJson.Set(json, "audioMetadata", Node(AudioMetadata));
         ProviderOptionsJson.Set(json, "videoMetadata", Node(VideoMetadata));
         ProviderOptionsJson.Set(json, "imageMetadata", Node(ImageMetadata));
-        var element = JsonSerializer.SerializeToElement(json);
+        var element = JsonStrings.SerializeToElement(json);
         Get(element);
         return new Dictionary<string, JsonElement> { [GoogleProvider.ProviderName] = element };
     }
@@ -392,7 +392,7 @@ public sealed class GoogleFilePartOptions : SharedProviderOptions
     }
 
     private static JsonNode? Node<T>(T? value)
-        where T : class => value is null ? null : JsonSerializer.SerializeToNode(value);
+        where T : class => value is null ? null : JsonStrings.SerializeToNode(value);
 
     private static JsonNode Str(JsonElement value) =>
         value.ValueKind == JsonValueKind.String

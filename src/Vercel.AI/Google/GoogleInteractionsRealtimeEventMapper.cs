@@ -62,7 +62,7 @@ public static class GoogleInteractionsRealtimeEventMapper
         )
         {
             var thinkingLevel = GetString(thinkingConfig, "thinkingLevel")
-                ?? thinkingLevelNode.ToJsonString();
+                ?? thinkingLevelNode.StringifyJson();
             if (!ThinkingLevels.Contains(thinkingLevel))
             {
                 throw new InvalidArgumentException(
@@ -426,8 +426,8 @@ public sealed class GoogleInteractionsRealtimeSerializer
 
                 if (
                     !string.Equals(
-                        entry.Value.ToJsonString(),
-                        currentGoogle?[entry.Key]?.ToJsonString(),
+                        entry.Value.StringifyJson(),
+                        currentGoogle?[entry.Key]?.StringifyJson(),
                         StringComparison.Ordinal
                     )
                 )
@@ -446,8 +446,8 @@ public sealed class GoogleInteractionsRealtimeSerializer
         var googleSearchChanged =
             nextSearch != null
             && !string.Equals(
-                nextSearch.ToJsonString(),
-                currentGoogle?["googleSearch"]?.ToJsonString(),
+                nextSearch.StringifyJson(),
+                currentGoogle?["googleSearch"]?.StringifyJson(),
                 StringComparison.Ordinal
             );
 
@@ -628,12 +628,12 @@ public sealed class GoogleInteractionsRealtimeSerializer
 
     private static string Json(JsonNode node)
     {
-        return node.ToJsonString();
+        return node.StringifyJson();
     }
 
     private static string Json(string value)
     {
-        return JsonValue.Create(value)!.ToJsonString();
+        return JsonValue.Create(value)!.StringifyJson();
     }
 
     private static string Json(IReadOnlyList<string> values)
@@ -644,7 +644,7 @@ public sealed class GoogleInteractionsRealtimeSerializer
             array.Add(JsonValue.Create(value));
         }
 
-        return array.ToJsonString();
+        return array.StringifyJson();
     }
 
     private static JsonObject SerializeFunctionResult(
@@ -1085,7 +1085,7 @@ public sealed class GoogleInteractionsRealtimeParser
                     arguments =
                         argumentsElement.ValueKind == JsonValueKind.String
                             ? argumentsElement.GetStringValue()!
-                            : JsonSerializer.Serialize(argumentsElement);
+                            : JsonStrings.Serialize(argumentsElement);
                 }
                 else
                 {

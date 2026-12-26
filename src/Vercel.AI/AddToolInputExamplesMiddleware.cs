@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI;
 
@@ -77,5 +78,5 @@ public sealed class AddToolInputExamplesMiddleware : LanguageModelMiddleware
     }
 
     private static string DefaultFormatExample(ToolInputExample example, int index) =>
-        JsonSerializer.Serialize(example.Input);
+        JsonStrings.Serialize(example.Input);
 }

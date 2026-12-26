@@ -2338,7 +2338,7 @@ public class ToolModelMessage : ModelMessage
 
         // The text is the string value, so the converters of the options read it too.
         return ProviderUtils.TypedJson.Deserialize<TResult>(
-            JsonSerializer.Serialize(OutputJson),
+            JsonStrings.Serialize(OutputJson),
             serializerOptions
         );
     }
@@ -3058,7 +3058,7 @@ public class ToolModelMessage : ModelMessage
             }
         }
 
-        return array.ToJsonString(ContentJsonOptions);
+        return array.StringifyJson(ContentJsonOptions);
     }
 
     private static bool IsJson(string? value)

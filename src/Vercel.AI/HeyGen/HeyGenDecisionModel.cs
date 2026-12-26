@@ -168,7 +168,7 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
                     _provider._httpClient,
                     HttpMethod.Post,
                     ApiKeys.Combine(_provider.Options.BaseUrl, "v3/models/decisions"),
-                    ProviderExchange.Json(body.ToJsonString()),
+                    ProviderExchange.Json(body.StringifyJson()),
                     ProviderExchange.Merge(
                         await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
                         call.Headers
@@ -284,7 +284,7 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
         heygen["confidence"] = confidence;
         heygen["legend"] = legend;
         heygen["answerWarnings"] = answerWarnings;
-        var metadata = JsonSerializer.SerializeToElement(
+        var metadata = JsonStrings.SerializeToElement(
             new JsonObject { [HeyGenProvider.ProviderId] = heygen }
         );
 

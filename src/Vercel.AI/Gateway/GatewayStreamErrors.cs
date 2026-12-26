@@ -70,7 +70,7 @@ internal static class GatewayStreamErrors
                 },
             };
             return GatewayErrors.Create(
-                JsonSerializer.SerializeToElement(response),
+                JsonStrings.SerializeToElement(response),
                 statusCode,
                 authMethod
             );
@@ -116,7 +116,7 @@ internal static class GatewayStreamErrors
         {
             JsonValueKind.String => payload.GetStringValue()!,
             JsonValueKind.Null or JsonValueKind.Undefined => "unknown error",
-            _ => payload.ToNode()!.ToJsonString(),
+            _ => payload.ToNode()!.StringifyJson(),
         };
     }
 }

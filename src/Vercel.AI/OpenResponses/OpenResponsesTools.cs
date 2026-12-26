@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.GenerateText;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenResponses;
 
@@ -92,7 +93,7 @@ public sealed class OpenResponsesTools
         var tool = Tool.ProviderDefined(
             _customToolId,
             options.Name,
-            JsonSerializer.SerializeToElement(args),
+            JsonStrings.SerializeToElement(args),
             OpenAIClientTools.ParseSchema("{\"type\":\"string\"}")
         );
         return OpenAIClientTools.Build(

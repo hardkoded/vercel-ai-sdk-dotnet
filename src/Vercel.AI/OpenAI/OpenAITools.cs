@@ -581,7 +581,7 @@ public static class OpenAITools
         var tool = Tool.ProviderDefined(
             "openai.apply_patch",
             "apply_patch",
-            JsonSerializer.SerializeToElement(new JsonObject()),
+            JsonStrings.SerializeToElement(new JsonObject()),
             OpenAIClientTools.ParseSchema(OpenAIClientTools.ApplyPatchInputSchema)
         );
         tool.OutputSchema = OpenAIClientTools.ParseSchema(OpenAIToolSchemas.ApplyPatchOutput);
@@ -735,7 +735,7 @@ public static class OpenAITools
         var tool = Tool.ProviderDefined(
             "openai.shell",
             "shell",
-            JsonSerializer.SerializeToElement(args),
+            JsonStrings.SerializeToElement(args),
             OpenAIClientTools.ParseSchema(OpenAIClientTools.ShellInputSchema)
         );
         tool.OutputSchema = OpenAIClientTools.ParseSchema(OpenAIToolSchemas.ShellOutput);
@@ -772,7 +772,7 @@ public static class OpenAITools
         return Tool.ProviderDefined(
             "openai.custom",
             options.Name,
-            JsonSerializer.SerializeToElement(args),
+            JsonStrings.SerializeToElement(args),
             OpenAIClientTools.ParseSchema(OpenAIToolSchemas.CustomInput)
         );
     }
@@ -809,7 +809,7 @@ public static class OpenAITools
         var tool = Tool.ProviderDefined(
             "openai.video_read",
             "video_read",
-            JsonSerializer.SerializeToElement(args),
+            JsonStrings.SerializeToElement(args),
             OpenAIClientTools.ParseSchema(OpenAIVideoRead.InputSchema)
         );
         tool.OutputSchema = OpenAIClientTools.ParseSchema(OpenAIVideoRead.OutputSchema);
@@ -995,7 +995,7 @@ public static class OpenAITools
 
         callers.Add("programmatic");
         SetList(openai, "allowedCallers", callers.Distinct(StringComparer.Ordinal).ToList());
-        return JsonSerializer.SerializeToElement(options);
+        return JsonStrings.SerializeToElement(options);
     }
 
     // Maps to `createProviderDefinedToolFactoryWithOutputSchema`.
@@ -1010,7 +1010,7 @@ public static class OpenAITools
         var tool = Tool.ProviderDefined(
             id,
             name,
-            JsonSerializer.SerializeToElement(args),
+            JsonStrings.SerializeToElement(args),
             OpenAIClientTools.ParseSchema(inputSchema)
         );
         tool.OutputSchema = OpenAIClientTools.ParseSchema(outputSchema);

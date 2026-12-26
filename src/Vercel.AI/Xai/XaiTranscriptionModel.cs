@@ -242,7 +242,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
         JsonElement? providerMetadata = null;
         if (responseWords?.Any(word => word.Speaker is not null) == true)
         {
-            providerMetadata = JsonSerializer.SerializeToElement(
+            providerMetadata = JsonStrings.SerializeToElement(
                 new JsonObject
                 {
                     ["xai"] = new JsonObject
@@ -827,7 +827,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
 
             if (!IsFinishedOrCancelled)
             {
-                socket.Send(new JsonObject { ["type"] = "audio.done" }.ToJsonString());
+                socket.Send(new JsonObject { ["type"] = "audio.done" }.StringifyJson());
             }
         }
 

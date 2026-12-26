@@ -57,7 +57,7 @@ internal static class RedactGatewayRequestCredentials
             }
         }
 
-        return JsonSerializer.SerializeToElement(copy);
+        return JsonStrings.SerializeToElement(copy);
     }
 
     private static void RedactProviderOptions(JsonObject owner)

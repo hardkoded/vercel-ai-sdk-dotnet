@@ -296,9 +296,9 @@ public sealed class TencentVideoModelOptions : SharedProviderOptions
         // The parse path is the one validator of the option shape, so the options that are built here are the ones the model reads.
         var result = new Dictionary<string, JsonElement>
         {
-            ["tencent"] = JsonSerializer.SerializeToElement(json),
+            ["tencent"] = JsonStrings.SerializeToElement(json),
         };
-        Parse(JsonSerializer.SerializeToElement(result));
+        Parse(JsonStrings.SerializeToElement(result));
         return result;
     }
 

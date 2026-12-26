@@ -292,7 +292,7 @@ public sealed class McpListToolsResult
             result["nextCursor"] = NextCursor;
         }
 
-        return result.ToJsonString();
+        return result.StringifyJson();
     }
 }
 

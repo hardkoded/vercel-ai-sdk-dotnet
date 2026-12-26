@@ -457,7 +457,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             .SendJsonStringAsync(
                 HttpMethod.Post,
                 _url(),
-                prepared.Body.ToJsonString(),
+                prepared.Body.StringifyJson(),
                 await _headers(options.Headers, cancellationToken).ConfigureAwait(false),
                 cancellationToken
             )
@@ -478,7 +478,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
         var body = prepared.Body;
         body["stream"] = true;
         body["stream_options"] = new JsonObject { ["include_usage"] = true };
-        var json = body.ToJsonString();
+        var json = body.StringifyJson();
         var sse = await _http
             .OpenSseResponseAsync(
                 _url(),

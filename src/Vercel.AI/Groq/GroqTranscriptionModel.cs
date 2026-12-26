@@ -317,7 +317,7 @@ public sealed class GroqTranscriptionModel
         if (responseFormat == "text")
         {
             text = body;
-            rawBody = JsonSerializer.SerializeToElement(body);
+            rawBody = JsonStrings.SerializeToElement(body);
         }
         else
         {

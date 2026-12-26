@@ -151,7 +151,7 @@ public sealed class AmazonBedrockEmbeddingModel : IEmbeddingModel
                 break;
         }
 
-        var json = body.ToJsonString();
+        var json = body.StringifyJson();
         var uri = new Uri(
             AmazonBedrockEndpoints.Resolve(
                 _provider.Options.BaseUrl,

@@ -459,7 +459,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
         return _http.SendJsonStringAsync(
             HttpMethod.Post,
             MaiUri("/images/generations"),
-            fields.ToJsonString(),
+            fields.StringifyJson(),
             headers,
             cancellationToken
         );
@@ -478,7 +478,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
             var text =
                 field.Value is JsonValue value && value.TryGetValue<string>(out var str)
                     ? str
-                    : field.Value!.ToJsonString();
+                    : field.Value!.StringifyJson();
             form.Add(new StringContent(text), field.Key);
         }
 

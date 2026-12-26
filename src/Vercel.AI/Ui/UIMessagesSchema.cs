@@ -55,7 +55,7 @@ internal sealed class UIMessagesSchemaException : Exception
             );
         }
 
-        return array.ToJsonString(
+        return array.StringifyJson(
             new JsonSerializerOptions
             {
                 WriteIndented = true,

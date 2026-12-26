@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.MiniMax;
 
@@ -235,6 +236,6 @@ internal static class MiniMaxOptionChecks
     internal static IReadOnlyDictionary<string, JsonElement> Wrap(JsonObject json) =>
         new Dictionary<string, JsonElement>
         {
-            [MiniMaxProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+            [MiniMaxProvider.ProviderId] = JsonStrings.SerializeToElement(json),
         };
 }

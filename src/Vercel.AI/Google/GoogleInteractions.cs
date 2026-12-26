@@ -626,7 +626,7 @@ public static class GoogleInteractionsInput
                         result["result"] =
                             value is JsonValue text && text.TryGetValue<string>(out var str)
                                 ? str
-                                : value.ToJsonString();
+                                : value.StringifyJson();
                     }
 
                     break;
@@ -1271,7 +1271,7 @@ public static class GoogleInteractionsInput
     {
         try
         {
-            return JsonNode.Parse(json)?.ToJsonString() ?? "null";
+            return JsonStrings.ParseNode(json)?.StringifyJson() ?? "null";
         }
         catch (JsonException)
         {
@@ -1479,7 +1479,7 @@ public static class GoogleInteractionsOutput
                                     ? GoogleInteractionsStreaming.String(step, "name")
                                         ?? "mcp_server_tool"
                                     : type.Substring(0, type.Length - "_result".Length),
-                                step["result"]?.ToJsonString() ?? "null",
+                                step["result"]?.StringifyJson() ?? "null",
                                 step["is_error"] is JsonValue isErrorNode
                                     && isErrorNode.TryGetValue<bool>(out var isError)
                                     && isError
@@ -1602,7 +1602,7 @@ public static class GoogleInteractionsOutput
     private static string ArgumentsJson(JsonObject step)
     {
         return step["arguments"] is { } arguments && arguments is not null
-            ? arguments.ToJsonString()
+            ? arguments.StringifyJson()
             : "{}";
     }
 
@@ -1632,7 +1632,7 @@ public static class GoogleInteractionsOutput
         GoogleJson.Set(google, "serverName", string.IsNullOrEmpty(serverName) ? null : serverName);
         return google.Count == 0
             ? null
-            : JsonSerializer.SerializeToElement(new JsonObject { ["google"] = google });
+            : JsonStrings.SerializeToElement(new JsonObject { ["google"] = google });
     }
 }
 
@@ -1827,7 +1827,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             google["outputTokensByModality"] = outputTokensByModality;
         }
 
-        return JsonSerializer.SerializeToElement(new JsonObject { ["google"] = google });
+        return JsonStrings.SerializeToElement(new JsonObject { ["google"] = google });
     }
 
     // Maps usage.output_tokens_by_modality (a list of { modality, tokens }) to { modality: tokens }, or null when it has no entry.
@@ -2566,7 +2566,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
         int? outputTotal =
             output == null && thought == null ? null : (output ?? 0) + (thought ?? 0);
         int? noCache = input == null ? null : input - (cached ?? 0);
-        var raw = JsonSerializer.SerializeToElement(usage);
+        var raw = JsonStrings.SerializeToElement(usage);
         return new LanguageModelUsage(
             input,
             outputTotal,

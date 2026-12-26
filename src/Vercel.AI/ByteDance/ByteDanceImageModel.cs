@@ -178,7 +178,7 @@ public sealed class ByteDanceImageModel : IImageModel
                 _provider._httpClient,
                 HttpMethod.Post,
                 url,
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 ProviderExchange.Merge(
                     await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
                     call.Headers

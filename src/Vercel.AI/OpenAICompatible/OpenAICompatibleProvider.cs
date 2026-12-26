@@ -799,7 +799,7 @@ public sealed class OpenAICompatibleEmbeddingModel : IEmbeddingModel
         var response = await _provider
             .PostJsonAsync(
                 Endpoint ?? _provider.EmbeddingsUri(ModelId),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 (
                     await _provider
                         .CreateHeadersAsync(call.Headers, cancellationToken)
@@ -808,7 +808,7 @@ public sealed class OpenAICompatibleEmbeddingModel : IEmbeddingModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var parsed = System.Text.Json.JsonDocument.Parse(
+        using var parsed = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         var vectors = new List<float[]>();
@@ -1045,7 +1045,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
             var body = BuildGenerationBody(options, warnings);
             requestUri = _provider.ImagesUri();
             response = await _provider
-                .PostJsonAsync(requestUri, body.ToJsonString(), headers, cancellationToken)
+                .PostJsonAsync(requestUri, body.StringifyJson(), headers, cancellationToken)
                 .ConfigureAwait(false);
         }
 
@@ -1112,7 +1112,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
         };
         foreach (var pair in args)
         {
-            input[pair.Key] = pair.Value is JsonObject nested ? nested.ToJsonString() : pair.Value;
+            input[pair.Key] = pair.Value is JsonObject nested ? nested.StringifyJson() : pair.Value;
         }
 
         return MultipartForm.ConvertToFormData(input);
@@ -1153,7 +1153,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
         CancellationToken cancellationToken
     )
     {
-        using var document = System.Text.Json.JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(json) ? "{}" : json!
         );
         var root = document.RootElement;

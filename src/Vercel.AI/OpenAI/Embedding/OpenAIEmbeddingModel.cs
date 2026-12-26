@@ -141,7 +141,7 @@ public sealed class OpenAIEmbeddingModel : IEmbeddingModel
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "embeddings"),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 await _provider
                     .CreateOpenAIHeadersAsync(headers, cancellationToken)
                     .ConfigureAwait(false),

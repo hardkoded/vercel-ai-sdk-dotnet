@@ -123,7 +123,7 @@ public sealed class GatewayDecisionModel : IEvaluationDecisionCaller
                 .Http.SendJsonStringAsync(
                     HttpMethod.Post,
                     _provider.Route("decision-model"),
-                    body.ToJsonString(),
+                    body.StringifyJson(),
                     requestHeaders,
                     cancellationToken
                 )
@@ -131,15 +131,15 @@ public sealed class GatewayDecisionModel : IEvaluationDecisionCaller
         }
         catch (ApiException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiTimeoutException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiConnectionException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
 
         using var document = JsonStrings.ParseDocument(

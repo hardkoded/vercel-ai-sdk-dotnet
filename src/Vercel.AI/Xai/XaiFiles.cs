@@ -308,7 +308,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
             result.ByteSize,
             result.CreatedAt?.UtcDateTime,
             result.ExpiresAt?.UtcDateTime,
-            JsonSerializer.SerializeToElement(new JsonObject { ["xai"] = xai })
+            JsonStrings.SerializeToElement(new JsonObject { ["xai"] = xai })
         );
     }
 

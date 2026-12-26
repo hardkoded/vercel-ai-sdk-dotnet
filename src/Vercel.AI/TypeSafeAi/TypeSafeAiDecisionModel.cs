@@ -315,7 +315,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
         }
 
         var uri = ApiKeys.Combine(_config.BaseUrl, "/systemone");
-        var requestBody = body.ToJsonString();
+        var requestBody = body.StringifyJson();
         using var request = new HttpRequestMessage(HttpMethod.Post, uri)
         {
             Content = RequestContent(requestBody, images),
@@ -495,7 +495,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
                             ["confidence"] = confidence,
                             ["legend"] = legend,
                         },
-                    }.ToJsonString()
+                    }.StringifyJson()
                 )
                 .RootElement.Clone();
             return new DecisionModelResult(
@@ -810,7 +810,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
         return string.Join(
             "\n",
             stateParts.Select(part =>
-                part.IsText ? part.Value!.GetValue<string>() : part.Value?.ToJsonString() ?? "null"
+                part.IsText ? part.Value!.GetValue<string>() : part.Value?.StringifyJson() ?? "null"
             )
         );
     }
@@ -897,7 +897,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
                 {
                     throw new InvalidArgumentError(
                         "providerOptions.typesafe.reference",
-                        node?.ToJsonString(),
+                        node?.StringifyJson(),
                         "TypeSafe image reference must be a non-empty string."
                     );
                 }
@@ -915,7 +915,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
                 {
                     throw new InvalidArgumentError(
                         "providerOptions.typesafe.insertReference",
-                        insertNode.ToJsonString(),
+                        insertNode.StringifyJson(),
                         "TypeSafe image insertReference must be a boolean."
                     );
                 }

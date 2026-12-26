@@ -199,7 +199,7 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
                 ?? (segments.Count > 0 ? segments[segments.Count - 1].EndSecond : null),
             warnings,
             metadata.Count > 0
-                ? JsonSerializer.SerializeToElement(new JsonObject { ["mistral"] = metadata })
+                ? JsonStrings.SerializeToElement(new JsonObject { ["mistral"] = metadata })
                 : null,
             new ProviderResponse(
                 response.ResponseHeaders,

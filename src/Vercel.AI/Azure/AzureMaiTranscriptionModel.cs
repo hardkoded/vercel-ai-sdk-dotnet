@@ -171,7 +171,7 @@ internal sealed class AzureMaiTranscriptionModel
         return new TranscriptionStreamStart(
             new ModelPartStream(session.Queue, session.Cancel),
             new ProviderResponse(timestamp: timestamp, modelId: ModelId),
-            new ProviderRequest(sessionUpdate.ToJsonString())
+            new ProviderRequest(sessionUpdate.StringifyJson())
         );
     }
 
@@ -472,7 +472,7 @@ internal sealed class AzureMaiTranscriptionModel
                         {
                             ["type"] = "input_audio_buffer.append",
                             ["audio"] = Convert.ToBase64String(bytes),
-                        }.ToJsonString()
+                        }.StringifyJson()
                     );
                     await WebSocketUtils
                         .WaitForWebSocketBufferDrainAsync(socket)
@@ -504,7 +504,7 @@ internal sealed class AzureMaiTranscriptionModel
                 _committed = true;
             }
 
-            socket.Send(new JsonObject { ["type"] = "input_audio_buffer.commit" }.ToJsonString());
+            socket.Send(new JsonObject { ["type"] = "input_audio_buffer.commit" }.StringifyJson());
         }
 
         private Task OnMessageTextAsync(string text)
@@ -537,7 +537,7 @@ internal sealed class AzureMaiTranscriptionModel
                 case "session.created":
                     if (!IsFinishedOrCancelled)
                     {
-                        socket?.Send(_sessionUpdate.ToJsonString());
+                        socket?.Send(_sessionUpdate.StringifyJson());
                     }
 
                     break;

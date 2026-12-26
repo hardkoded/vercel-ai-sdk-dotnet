@@ -583,7 +583,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 _url("images/generations"),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 await _headers(call.Headers, cancellationToken).ConfigureAwait(false),
                 cancellationToken
             )

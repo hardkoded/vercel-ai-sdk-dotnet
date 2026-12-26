@@ -156,7 +156,7 @@ public sealed class InworldTranscriptionModel : ITranscriptionModel, ITranscript
                     {
                         ["voiceProfile"] = voiceProfile.ToNode(),
                     },
-                }.ToJsonString()
+                }.StringifyJson()
             );
         }
 
@@ -174,7 +174,7 @@ public sealed class InworldTranscriptionModel : ITranscriptionModel, ITranscript
                 modelId: responseModelId ?? ModelId
             ),
             usage: durationInSeconds is { } seconds
-                ? JsonValues.ParseOrEmpty(new JsonObject { ["seconds"] = seconds }.ToJsonString())
+                ? JsonValues.ParseOrEmpty(new JsonObject { ["seconds"] = seconds }.StringifyJson())
                 : null
         );
     }

@@ -32,7 +32,7 @@ internal static class ConvertToOpenAICompatibleChatMessages
         }
         catch (JsonException)
         {
-            return JsonSerializer.Serialize(input, s_compactOptions);
+            return JsonStrings.Serialize(input, s_compactOptions);
         }
     }
 

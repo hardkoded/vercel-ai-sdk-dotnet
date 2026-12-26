@@ -10,6 +10,7 @@ using Vercel.AI.GenerateText;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.GenerateObject;
@@ -1072,7 +1073,7 @@ internal static class StreamObject
                                 {
                                     if (parsed != null)
                                     {
-                                        latestObject = JsonSerializer.SerializeToElement(
+                                        latestObject = JsonStrings.SerializeToElement(
                                             parsed.Partial
                                         );
                                         await EmitAsync(
@@ -1103,7 +1104,7 @@ internal static class StreamObject
                                 break;
                             }
 
-                            var currentObjectJson = JsonSerializer.SerializeToElement(
+                            var currentObjectJson = JsonStrings.SerializeToElement(
                                 parseResult.Value
                             );
                             if (

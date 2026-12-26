@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Provider;
@@ -34,7 +35,7 @@ public static class ErrorMessage
             return exception.ToString();
         }
 
-        return JsonSerializer.Serialize(error);
+        return JsonStrings.Serialize(error);
     }
 
     // What JavaScript's Error.prototype.toString gives: "Name: message", or "Name" for an empty message. It never carries a

@@ -218,7 +218,7 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
         return new TranslationStreamStart(
             new ModelPartStream(session.Queue, session.Cancel),
             new ProviderResponse(timestamp: timestamp, modelId: ModelId),
-            new ProviderRequest(sessionUpdate.ToJsonString())
+            new ProviderRequest(sessionUpdate.StringifyJson())
         );
     }
 
@@ -441,7 +441,7 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
             Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
             if (!IsFinishedOrCancelled)
             {
-                socket.Send(_sessionUpdate.ToJsonString());
+                socket.Send(_sessionUpdate.StringifyJson());
             }
 
             _ = WebSocketUtils.FailOnSendErrorAsync(
@@ -476,7 +476,7 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
                         {
                             ["type"] = "session.input_audio_buffer.append",
                             ["audio"] = Convert.ToBase64String(bytes),
-                        }.ToJsonString()
+                        }.StringifyJson()
                     );
 
                     // Backpressure: pause reads while the socket buffer is full.
@@ -498,7 +498,7 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
 
             if (!IsFinishedOrCancelled)
             {
-                socket.Send(new JsonObject { ["type"] = "session.close" }.ToJsonString());
+                socket.Send(new JsonObject { ["type"] = "session.close" }.StringifyJson());
             }
         }
 

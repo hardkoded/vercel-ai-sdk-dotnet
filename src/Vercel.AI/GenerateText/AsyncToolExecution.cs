@@ -313,7 +313,7 @@ internal sealed class AsyncToolExecution
             hasRunningCalls = _pending > 0 || running.Count > 0;
         }
 
-        var answer = JsonSerializer.Serialize(
+        var answer = JsonStrings.Serialize(
             waitProtocol.GetWaitResult(
                 new AsyncToolWaitResultOptions
                 {

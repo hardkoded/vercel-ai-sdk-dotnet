@@ -242,6 +242,47 @@ public sealed class CreateUiMessageStreamResponseConsumeSseStreamTests
         );
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [UpstreamTest(
+        Prefix + "preserves UTF-8 frame boundaries and split surrogates (tee: %s)",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "298c5ff8968495f7a3b076f0e1b7a326944c8cbc"
+    )]
+    public async Task Preserves_UTF_8_frame_boundaries_and_split_surrogates(bool tee)
+    {
+        string[] deltas = ["\u65e5\ud83c\udf0d", "\ud83d", "\ude00", "\n"];
+        string[] frames =
+        [
+            "data: {\"type\":\"text-delta\",\"id\":\"1\",\"delta\":\"\u65e5\ud83c\udf0d\"}\n\n",
+            "data: {\"type\":\"text-delta\",\"id\":\"1\",\"delta\":\"\\ud83d\"}\n\n",
+            "data: {\"type\":\"text-delta\",\"id\":\"1\",\"delta\":\"\\ude00\"}\n\n",
+            "data: {\"type\":\"text-delta\",\"id\":\"1\",\"delta\":\"\\n\"}\n\n",
+            "data: [DONE]\n\n",
+        ];
+        var copy = new TaskCompletionSource<string[]>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var response = UIMessageStreamResponses.CreateUIMessageStreamResponse(
+            ReadableStream<JsonObject>.FromArray([.. deltas.Select(Delta)]),
+            new UIMessageStreamResponseInit
+            {
+                ConsumeSseStream = tee
+                    ? async stream => copy.SetResult([.. await stream.ToArrayAsync()])
+                    : null,
+            }
+        );
+
+        var bytes = await response.Body.ToArrayAsync();
+        var decoder = new UTF8Encoding(false, throwOnInvalidBytes: true);
+        Assert.Equal(frames, bytes.ConvertAll(chunk => decoder.GetString(chunk)));
+        if (tee)
+        {
+            Assert.Equal(frames, await copy.Task.WaitAsync(Limit));
+        }
+    }
+
     private static async IAsyncEnumerable<TextStreamPart> ToAsync(
         IReadOnlyList<TextStreamPart> parts
     )

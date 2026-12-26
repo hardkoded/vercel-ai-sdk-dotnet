@@ -651,7 +651,7 @@ internal static class ElevenLabsRealtimeTranscription
             }
 
             return metadata.Count > 0
-                ? JsonSerializer.SerializeToElement(new JsonObject { ["elevenlabs"] = metadata })
+                ? JsonStrings.SerializeToElement(new JsonObject { ["elevenlabs"] = metadata })
                 : null;
         }
 
@@ -809,7 +809,7 @@ internal static class ElevenLabsRealtimeTranscription
                         message["previous_text"] = _previousText;
                     }
 
-                    socket.Send(message.ToJsonString());
+                    socket.Send(message.StringifyJson());
                     firstChunk = false;
 
                     // Backpressure: pause reads while the socket buffer is full.
@@ -848,7 +848,7 @@ internal static class ElevenLabsRealtimeTranscription
                         ["audio_base_64"] = string.Empty,
                         ["commit"] = true,
                         ["sample_rate"] = _sampleRate,
-                    }.ToJsonString()
+                    }.StringifyJson()
                 );
             }
         }
@@ -1022,7 +1022,7 @@ internal static class ElevenLabsRealtimeTranscription
         }
 
         private static JsonElement ElevenLabsMetadata(JsonObject elevenlabs) =>
-            JsonSerializer.SerializeToElement(new JsonObject { ["elevenlabs"] = elevenlabs });
+            JsonStrings.SerializeToElement(new JsonObject { ["elevenlabs"] = elevenlabs });
 
         private static JsonElement? SegmentIndexMetadata(JsonElement raw) =>
             ReadValue(raw, "segment_index") is { } segmentIndex

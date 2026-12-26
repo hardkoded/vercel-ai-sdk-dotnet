@@ -1159,7 +1159,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             };
             var keepaliveIntervalMs = (_provider.Options as ElevenLabsOptions)?.KeepaliveIntervalMs
                 ?? ElevenLabsSpeechStream.KeepaliveIntervalMs;
-            var requestElement = JsonSerializer.SerializeToElement(requestBody);
+            var requestElement = JsonStrings.SerializeToElement(requestBody);
             // Either token stops the session: the call's token (also fired when the consumer cancels the result) and
             // the token passed to this method.
             var abort = CancellationTokenSource.CreateLinkedTokenSource(
@@ -1448,7 +1448,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 "outputFormat",
                 format.Type,
                 "ElevenLabs streaming speech does not support the output format "
-                    + JsonSerializer.Serialize(
+                    + JsonStrings.Serialize(
                         new { type = format.Type, rate = format.Rate },
                         new JsonSerializerOptions
                         {
@@ -1525,7 +1525,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 args.Path
                 + (withTimestamps ? "/with-timestamps" : string.Empty)
                 + (args.Query.Count > 0 ? "?" + string.Join("&", args.Query) : string.Empty);
-            var json = body.ToJsonString();
+            var json = body.StringifyJson();
             var uri = ApiKeys.Combine(_provider.Options.BaseUrl, path);
             var response = await _provider
                 .SendAsync(
@@ -1619,7 +1619,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 warnings,
                 json,
                 new ElevenLabsResponse(timestamp, ModelId, response.Headers, rawBody),
-                JsonSerializer.SerializeToElement(new JsonObject { ["elevenlabs"] = metadata })
+                JsonStrings.SerializeToElement(new JsonObject { ["elevenlabs"] = metadata })
             );
         }
 
@@ -2925,7 +2925,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 audioDuration ?? duration,
                 warnings,
                 new ElevenLabsResponse(timestamp, ModelId, response.Headers, root.Clone()),
-                JsonSerializer.SerializeToElement(new JsonObject { ["elevenlabs"] = metadata })
+                JsonStrings.SerializeToElement(new JsonObject { ["elevenlabs"] = metadata })
             )
             {
                 Usage = ReadCreditsUsage(response.Headers),
@@ -2950,9 +2950,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     && !double.IsInfinity(credits)
                 )
                 {
-                    return JsonSerializer.SerializeToElement(
-                        new JsonObject { ["credits"] = credits }
-                    );
+                    return JsonStrings.SerializeToElement(new JsonObject { ["credits"] = credits });
                 }
             }
 

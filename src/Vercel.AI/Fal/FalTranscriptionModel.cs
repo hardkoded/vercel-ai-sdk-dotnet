@@ -81,7 +81,7 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
             .SendAsync(
                 HttpMethod.Post,
                 QueueUri(string.Empty),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 call.Headers,
                 cancellationToken
             )

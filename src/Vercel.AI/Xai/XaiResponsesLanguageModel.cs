@@ -85,7 +85,7 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 RequestUri(),
-                prepared.Body.ToJsonString(),
+                prepared.Body.StringifyJson(),
                 (
                     await _provider
                         .CreateHeadersAsync(options?.Headers, cancellationToken)
@@ -131,7 +131,7 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
     )
     {
         var prepared = Prepare(options, stream: true);
-        var json = prepared.Body.ToJsonString();
+        var json = prepared.Body.StringifyJson();
         var sse = await _provider
             .Http.OpenSseResponseAsync(
                 RequestUri(),
@@ -532,13 +532,13 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
                     new GeneratedToolResult(
                         id,
                         toolName,
-                        XaiResponsesOutput.FileSearchResult(item).ToJsonString()
+                        XaiResponsesOutput.FileSearchResult(item).StringifyJson()
                     )
                 );
                 break;
             case "image_generation_call":
                 var (result, isError) = XaiResponsesOutput.ImageGenerationResult(item);
-                content.Add(new GeneratedToolResult(id, toolName, result.ToJsonString(), isError));
+                content.Add(new GeneratedToolResult(id, toolName, result.StringifyJson(), isError));
                 break;
             case "web_search_call":
                 content.Add(
@@ -547,7 +547,7 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
                         toolName,
                         XaiResponsesOutput
                             .WebSearchResult(OpenAIJson.Child(item, "action"))
-                            .ToJsonString()
+                            .StringifyJson()
                     )
                 );
                 break;

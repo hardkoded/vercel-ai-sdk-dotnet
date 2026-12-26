@@ -4,6 +4,7 @@
 
 using System.Text;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI;
 
@@ -83,7 +84,7 @@ public static class EncodeRealtimeFrame
             }
         }
 
-        return Text(value == null ? "null" : value.ToJsonString());
+        return Text(value == null ? "null" : value.StringifyJson());
     }
 
     /// <summary>Throws when the frame exceeds the frame limit or would overflow the send buffer. Maps to <c>assertRealtimeFrameBudget</c>.</summary>

@@ -9,6 +9,7 @@ using Vercel.AI.GenerateText;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.Util;
+using JsonStrings = Vercel.AI.ProviderUtils.JsonStrings;
 
 namespace Vercel.AI;
 
@@ -686,7 +687,7 @@ internal sealed class StreamTextEventProcessor
                     ?? (
                         _options.Output is { IsJson: true }
                             ? null
-                            : JsonSerializer.SerializeToElement(result.Text)
+                            : JsonStrings.SerializeToElement(result.Text)
                     )
             );
         }

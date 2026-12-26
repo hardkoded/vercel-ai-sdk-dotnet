@@ -2539,7 +2539,7 @@ public static class AnthropicPrompt
             }
         }
 
-        using var document = JsonDocument.Parse(messages.ToJsonString());
+        using var document = JsonStrings.ParseDocument(messages.StringifyJson());
         return document.RootElement.Clone();
     }
 

@@ -176,7 +176,7 @@ public sealed class TogetherAIImageModel : IImageModel, IImageCallOptionsModel
         var response = await _provider
             .PostJsonAsync(
                 _provider.ImagesUri(),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 (
                     await _provider
                         .CreateHeadersAsync(options.Headers, cancellationToken)

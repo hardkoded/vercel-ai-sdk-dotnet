@@ -314,7 +314,7 @@ public sealed class HttpMcpTransport
                 ["method"] = method,
                 ["params"] = parameters.ToNode(),
             };
-            using var document = JsonDocument.Parse(request.ToJsonString());
+            using var document = JsonStrings.ParseDocument(request.StringifyJson());
             var state = new SendState { ToolParameterHeaders = headers };
             await SendCoreAsync(document.RootElement, state, cancellationToken)
                 .ConfigureAwait(false);
@@ -350,7 +350,7 @@ public sealed class HttpMcpTransport
             ["method"] = method,
             ["params"] = parameters.ToNode(),
         };
-        using var document = JsonDocument.Parse(notification.ToJsonString());
+        using var document = JsonStrings.ParseDocument(notification.StringifyJson());
         await SendAsync(document.RootElement, cancellationToken).ConfigureAwait(false);
     }
 
@@ -641,7 +641,7 @@ public sealed class HttpMcpTransport
                     "{\"jsonrpc\":\"2.0\",\"id\":"
                         + id
                         + ",\"error\":{\"code\":-32000,\"message\":"
-                        + JsonSerializer.Serialize(
+                        + JsonStrings.Serialize(
                             "MCP HTTP Transport Error: SSE stream ended before the response for request "
                                 + id
                         )

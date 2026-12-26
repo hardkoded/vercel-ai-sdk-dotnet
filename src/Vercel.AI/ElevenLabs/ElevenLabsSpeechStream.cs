@@ -795,7 +795,7 @@ internal sealed class ElevenLabsSpeechStreamSession
                 return;
             }
 
-            socket.Send(message.ToJsonString());
+            socket.Send(message.StringifyJson());
             lock (_gate)
             {
                 _keepaliveTimer?.Dispose();
@@ -1127,7 +1127,7 @@ internal sealed class ElevenLabsSpeechStreamSession
             };
             if (decoded.ProviderMetadata != null)
             {
-                part.ProviderMetadata = JsonSerializer.SerializeToElement(
+                part.ProviderMetadata = JsonStrings.SerializeToElement(
                     new JsonObject { ["elevenlabs"] = decoded.ProviderMetadata.DeepClone() }
                 );
             }

@@ -94,9 +94,7 @@ public sealed class DecisionJsonPart : DecisionStatePart
             throw new ArgumentNullException(nameof(value));
         }
 
-        return new DecisionJsonPart(
-            JsonSerializer.SerializeToElement(value, options ?? s_webOptions)
-        );
+        return new DecisionJsonPart(JsonStrings.SerializeToElement(value, options ?? s_webOptions));
     }
 }
 
@@ -220,7 +218,7 @@ public sealed class DecisionState
     /// </summary>
     public static DecisionState FromObject<T>(T value, JsonSerializerOptions? options = null)
     {
-        return FromJson(JsonSerializer.SerializeToElement(value, options ?? s_webOptions));
+        return FromJson(JsonStrings.SerializeToElement(value, options ?? s_webOptions));
     }
 
     /// <summary>Creates state from ordered parts.</summary>

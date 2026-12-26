@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -47,7 +48,7 @@ public sealed class GoogleDecisionModelOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            ["google"] = JsonSerializer.SerializeToElement(json),
+            ["google"] = JsonStrings.SerializeToElement(json),
         };
     }
 }
@@ -75,7 +76,7 @@ public sealed class GoogleDecisionFileOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            ["google"] = JsonSerializer.SerializeToElement(json),
+            ["google"] = JsonStrings.SerializeToElement(json),
         };
     }
 }

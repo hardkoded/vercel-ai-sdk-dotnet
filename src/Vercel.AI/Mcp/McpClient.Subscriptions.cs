@@ -82,7 +82,7 @@ public sealed partial class McpClient
                 ["io.modelcontextprotocol/clientInfo"] = CreateClientInfo(),
             },
         };
-        using var document = JsonDocument.Parse(parameters.ToJsonString());
+        using var document = JsonStrings.ParseDocument(parameters.StringifyJson());
         var entry = new SubscriptionEntry(
             this,
             transport,
@@ -462,7 +462,7 @@ public sealed partial class McpClient
             }
 
             var parameters = new JsonObject { ["requestId"] = _id, ["reason"] = reason };
-            using var document = JsonDocument.Parse(parameters.ToJsonString());
+            using var document = JsonStrings.ParseDocument(parameters.StringifyJson());
             try
             {
                 await _transport

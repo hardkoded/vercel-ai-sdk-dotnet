@@ -84,7 +84,7 @@ public sealed class GatewayDeepSeekFetchConfig
             args["url"] = Url;
         }
 
-        return JsonSerializer.SerializeToElement(args);
+        return JsonStrings.SerializeToElement(args);
     }
 }
 

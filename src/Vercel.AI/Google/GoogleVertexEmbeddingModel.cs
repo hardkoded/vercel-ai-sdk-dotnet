@@ -138,7 +138,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
         }
 
         return Task.FromResult<JsonElement?>(
-            changed ? OperationJson.Parse(copy.ToJsonString()) : providerOptions
+            changed ? OperationJson.Parse(copy.StringifyJson()) : providerOptions
         );
     }
 
@@ -160,7 +160,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
                     OperationJson.ToDictionary(
                         providerOptions is null
                             ? null
-                            : JsonSerializer.SerializeToElement(providerOptions)
+                            : JsonStrings.SerializeToElement(providerOptions)
                     ),
                     cancellationToken,
                     dimensions
@@ -397,7 +397,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             metadata[name] = new JsonObject { ["usageMetadata"] = usageMetadata.DeepClone() };
         }
 
-        return OperationJson.Parse(metadata.ToJsonString());
+        return OperationJson.Parse(metadata.StringifyJson());
     }
 
     private static List<JsonArray?>? ReadContent(JsonElement section)

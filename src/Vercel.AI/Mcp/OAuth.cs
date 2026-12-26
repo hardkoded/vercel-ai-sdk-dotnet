@@ -904,7 +904,7 @@ public static class OAuth
         var response = await PostAsync(
                 registrationUrl,
                 headers,
-                body.ToJsonString(),
+                body.StringifyJson(),
                 fetchFn,
                 trustedOrigin,
                 cancellationToken

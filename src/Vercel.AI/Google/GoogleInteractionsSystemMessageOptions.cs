@@ -57,7 +57,7 @@ public sealed class GoogleInteractionsSystemMessageOptions : SharedProviderOptio
 
         return new Dictionary<string, JsonElement>
         {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
+            [providerOptionsName] = JsonStrings.SerializeToElement(json),
         };
     }
 

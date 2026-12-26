@@ -4,6 +4,7 @@
 
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Util;
 
@@ -35,7 +36,7 @@ public sealed class ExtractionRefusalError : AiSdkError
                     + provider
                     + "\" refused "
                     + (fieldIds.Count == 1 ? "field " : "fields ")
-                    + string.Join(", ", fieldIds.Select(id => JsonSerializer.Serialize(id, Quote)))
+                    + string.Join(", ", fieldIds.Select(id => JsonStrings.Serialize(id, Quote)))
                     + "."
                 )
         )

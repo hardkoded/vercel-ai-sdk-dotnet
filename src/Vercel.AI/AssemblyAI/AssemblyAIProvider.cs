@@ -586,7 +586,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             JsonElement? usage = null;
             if (result.Usage?.Characters is { } characters)
             {
-                usage = JsonSerializer.SerializeToElement(new { characters });
+                usage = JsonStrings.SerializeToElement(new { characters });
             }
 
             return new SpeechModelResult(
@@ -641,7 +641,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             var options = _provider.Options as AssemblyAIOptions;
             var timestamp = options?.Clock != null ? options.Clock() : DateTimeOffset.UtcNow;
             var (body, warnings) = Args(request);
-            var json = body.ToJsonString();
+            var json = body.StringifyJson();
             var uri = ApiKeys.Combine(DefaultSpeechBaseUrl, "/v1/speech");
             ProviderExchangeResult response;
             try
@@ -712,8 +712,8 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
 
             JsonElement providerMetadata;
             using (
-                var document = JsonDocument.Parse(
-                    new JsonObject { [ProviderId] = metadata }.ToJsonString()
+                var document = JsonStrings.ParseDocument(
+                    new JsonObject { [ProviderId] = metadata }.StringifyJson()
                 )
             )
             {
@@ -1210,7 +1210,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             var submitted = await SendAsync(
                     HttpMethod.Post,
                     ApiKeys.Combine(_provider.Options.BaseUrl, "/v2/transcript"),
-                    ProviderExchange.Json(body.ToJsonString()),
+                    ProviderExchange.Json(body.StringifyJson()),
                     headers,
                     body,
                     cancellationToken
@@ -1646,8 +1646,8 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             }
 
             using (
-                var document = JsonDocument.Parse(
-                    new JsonObject { ["assemblyai"] = assemblyai }.ToJsonString()
+                var document = JsonStrings.ParseDocument(
+                    new JsonObject { ["assemblyai"] = assemblyai }.StringifyJson()
                 )
             )
             {

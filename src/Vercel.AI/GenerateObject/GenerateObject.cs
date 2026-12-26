@@ -631,8 +631,7 @@ public sealed class GenerateObjectEndEvent<T>
     public JsonElement? ProviderMetadata { get; }
 
     /// <summary>The JSON text of <see cref="Object"/>, or null when there is no object.</summary>
-    string? IObjectEndEvent.ObjectJson =>
-        Object is null ? null : JsonSerializer.Serialize(Object, typeof(T));
+    string? IObjectEndEvent.ObjectJson => Object is null ? null : JsonStrings.Serialize<T>(Object);
 
     /// <summary>Maps to <c>augmentEvent</c>: the settings and version, the content filter and the credential redaction.</summary>
     IOperationEndEvent IAugmentableEndEvent.AugmentEvent(TelemetryOptions? telemetry)

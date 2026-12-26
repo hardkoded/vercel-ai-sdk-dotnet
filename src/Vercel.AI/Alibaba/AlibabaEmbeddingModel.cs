@@ -83,7 +83,7 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                     OperationJson.ToDictionary(
                         providerOptions == null
                             ? null
-                            : JsonSerializer.SerializeToElement(providerOptions)
+                            : JsonStrings.SerializeToElement(providerOptions)
                     ),
                     cancellationToken,
                     dimensions
@@ -182,7 +182,7 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                     Config.BaseUrl,
                     "/services/embeddings/text-embedding/text-embedding"
                 ),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken,
                 AlibabaEmbeddingFailedResponseHandler
@@ -236,7 +236,7 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                         {
                             ["sparseEmbeddings"] = sparseEmbeddings,
                         },
-                    }.ToJsonString()
+                    }.StringifyJson()
                 )
                 : null;
 

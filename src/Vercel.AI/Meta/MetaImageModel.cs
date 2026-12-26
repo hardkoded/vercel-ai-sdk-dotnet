@@ -346,7 +346,7 @@ public sealed class MetaImageModel : IImageModel
                 _config.HttpClient,
                 HttpMethod.Post,
                 ApiKeys.Combine(_config.BaseUrl, isEdit ? "images/edits" : "images/generations"),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken,
                 MetaError.FailedResponseHandler
@@ -411,7 +411,7 @@ public sealed class MetaImageModel : IImageModel
                 new JsonObject
                 {
                     [MetaProvider.ProviderId] = new JsonObject { ["images"] = metadata },
-                }.ToJsonString()
+                }.StringifyJson()
             ),
             new ProviderResponse(response.Headers, timestamp: timestamp, modelId: ModelId)
         );

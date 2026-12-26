@@ -268,8 +268,8 @@ public static class GatewayTakoSearch
 
         var result = Inline(root, resolved);
         return (
-            JsonSerializer.SerializeToElement(result),
-            JsonSerializer.SerializeToElement(resolved["content"])
+            JsonStrings.SerializeToElement(result),
+            JsonStrings.SerializeToElement(resolved["content"])
         );
     }
 
@@ -423,7 +423,7 @@ public sealed class GatewayTakoSearchConfig
             args["extraBody"] = extra;
         }
 
-        return JsonSerializer.SerializeToElement(args);
+        return JsonStrings.SerializeToElement(args);
     }
 }
 
@@ -673,7 +673,7 @@ internal sealed class TakoDatasetCellConverter : JsonConverter<TakoDatasetCell>
         }
         else if (value.String is { } text)
         {
-            writer.WriteStringValue(text);
+            writer.WriteStringKeepingSurrogates(text);
         }
         else
         {

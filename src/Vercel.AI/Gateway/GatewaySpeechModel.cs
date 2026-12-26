@@ -59,7 +59,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                 node[pair.Key] = pair.Value.ToNode();
             }
 
-            providerOptions = JsonDocument.Parse(node.ToJsonString()).RootElement.Clone();
+            providerOptions = JsonStrings.ParseDocument(node.StringifyJson()).RootElement.Clone();
         }
 
         var result = await DoGenerateAsync(
@@ -145,7 +145,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                 .Http.SendJsonStringAsync(
                     HttpMethod.Post,
                     _provider.Route("speech-model"),
-                    body.ToJsonString(),
+                    body.StringifyJson(),
                     requestHeaders,
                     cancellationToken
                 )
@@ -153,15 +153,15 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
         }
         catch (ApiException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiTimeoutException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiConnectionException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
 
         JsonElement root;
@@ -707,7 +707,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                         }
 
                         first = false;
-                        socket.Send(frame.ToJsonString());
+                        socket.Send(frame.StringifyJson());
                         await WebSocketUtils
                             .WaitForWebSocketBufferDrainAsync(socket)
                             .ConfigureAwait(false);
@@ -734,7 +734,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                     new JsonObject
                     {
                         ["type"] = SpeechStreamEnvelope.SpeechStreamTextDoneFrameType,
-                    }.ToJsonString()
+                    }.StringifyJson()
                 );
             }
         }

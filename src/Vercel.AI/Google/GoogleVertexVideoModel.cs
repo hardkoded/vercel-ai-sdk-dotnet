@@ -146,7 +146,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
 
         return new VideoStartResult(
             OperationJson.Parse(
-                new JsonObject { ["operationName"] = operationName }.ToJsonString()
+                new JsonObject { ["operationName"] = operationName }.StringifyJson()
             ),
             warnings,
             response: Response(response, timestamp)
@@ -485,7 +485,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
             "completed",
             videos,
             warnings: warnings,
-            providerMetadata: OperationJson.Parse(metadata.ToJsonString()),
+            providerMetadata: OperationJson.Parse(metadata.StringifyJson()),
             response: Response(response, timestamp)
         );
     }
@@ -507,7 +507,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 new Uri(_provider.Options.BaseUrl + "/models/" + ModelId + method),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 headers,
                 cancellationToken
             )

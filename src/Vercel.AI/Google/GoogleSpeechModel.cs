@@ -247,14 +247,14 @@ public sealed class GoogleSpeechModel : ISpeechModel
         return new SpeechModelResult(
             result.Audio,
             warnings,
-            JsonSerializer.SerializeToElement(metadata),
+            JsonStrings.SerializeToElement(metadata),
             new ProviderResponse(
                 result.Headers,
                 result.ResponseBody,
                 timestamp: result.Timestamp.UtcDateTime,
                 modelId: ModelId
             ),
-            usage: result.Usage is null ? null : JsonSerializer.SerializeToElement(result.Usage)
+            usage: result.Usage is null ? null : JsonStrings.SerializeToElement(result.Usage)
         );
     }
 

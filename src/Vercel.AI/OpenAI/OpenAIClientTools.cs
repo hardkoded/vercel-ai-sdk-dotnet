@@ -130,7 +130,7 @@ internal static class OpenAIClientTools
             {
                 var output = await execute(Deserialize<TInput>(input), options)
                     .ConfigureAwait(false);
-                return JsonSerializer.Serialize(output, Json);
+                return JsonStrings.Serialize(output, Json);
             };
         }
 

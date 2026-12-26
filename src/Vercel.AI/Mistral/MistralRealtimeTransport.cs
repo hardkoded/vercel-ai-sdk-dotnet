@@ -687,7 +687,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
 
     private static string TrimJson(JsonElement element)
     {
-        return element.ToNode()!.ToJsonString();
+        return element.ToNode()!.StringifyJson();
     }
 
     private static bool IsFinalTranscript(JsonElement raw, out string id)
@@ -753,7 +753,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
             }
 
             using var content = new StringContent(
-                body.ToJsonString(),
+                body.StringifyJson(),
                 System.Text.Encoding.UTF8,
                 "application/json"
             );
@@ -921,7 +921,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
                 new RealtimeModelV4ServerEvent("session-created")
                 {
                     SessionId = _session.Id,
-                    Raw = JsonSerializer.SerializeToElement(
+                    Raw = JsonStrings.SerializeToElement(
                         new Dictionary<string, string>
                         {
                             ["type"] = "session.created",
@@ -968,7 +968,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
             .LocalParticipant.PerformRpcAsync(
                 agent.Identity,
                 "mistral.session_update",
-                payload.ToJsonString(),
+                payload.StringifyJson(),
                 TimeSpan.FromMilliseconds(5000)
             )
             .ConfigureAwait(false);
@@ -1065,7 +1065,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
             TaskContinuationOptions.OnlyOnFaulted,
             TaskScheduler.Default
         );
-        var raw = JsonSerializer.SerializeToElement(call);
+        var raw = JsonStrings.SerializeToElement(call);
         await Emit(
                 new RealtimeModelV4ServerEvent("function-call-arguments-delta")
                 {

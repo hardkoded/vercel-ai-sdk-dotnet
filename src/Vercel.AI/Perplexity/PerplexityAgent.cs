@@ -1511,7 +1511,7 @@ internal static class PerplexityAgent
 
     private static JsonElement ToElement(JsonNode node)
     {
-        return JsonDocument.Parse(node.ToJsonString()).RootElement.Clone();
+        return JsonStrings.ParseDocument(node.StringifyJson()).RootElement.Clone();
     }
 }
 

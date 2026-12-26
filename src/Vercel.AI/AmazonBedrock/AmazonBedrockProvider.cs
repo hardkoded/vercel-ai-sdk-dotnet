@@ -425,7 +425,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var requestBody = bodyObject.ToJsonString();
+        var requestBody = bodyObject.StringifyJson();
         var response = await _provider
             .HttpClient.SendAsync(
                 request,
@@ -855,7 +855,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 ["amazonBedrock"] = metadataPayload,
                 ["bedrock"] = metadataPayload.DeepClone(),
             };
-            using var metadataDocument = JsonDocument.Parse(wrapper.ToJsonString());
+            using var metadataDocument = JsonStrings.ParseDocument(wrapper.StringifyJson());
             providerMetadata = metadataDocument.RootElement.Clone();
         }
 
@@ -929,7 +929,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             ["amazonBedrock"] = payload,
             ["bedrock"] = payload.DeepClone(),
         };
-        using var document = JsonDocument.Parse(wrapper.ToJsonString());
+        using var document = JsonStrings.ParseDocument(wrapper.StringifyJson());
         return document.RootElement.Clone();
     }
 
@@ -975,7 +975,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         CancellationToken cancellationToken
     )
     {
-        var body = bodyObject.ToJsonString();
+        var body = bodyObject.StringifyJson();
         var request = new HttpRequestMessage(HttpMethod.Post, uri)
         {
             Content = new StringContent(body, Encoding.UTF8, "application/json"),
@@ -1411,7 +1411,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     .Concat(betas.Select(beta => (JsonNode?)JsonValue.Create(beta)))
             )
             {
-                if (seenBetas.Add(beta?.ToJsonString() ?? "null"))
+                if (seenBetas.Add(beta?.StringifyJson() ?? "null"))
                 {
                     mergedBetas.Add(beta);
                 }
@@ -2452,7 +2452,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             ["amazonBedrock"] = payload,
             ["bedrock"] = payload.DeepClone(),
         };
-        using var document = JsonDocument.Parse(metadata.ToJsonString());
+        using var document = JsonStrings.ParseDocument(metadata.StringifyJson());
         JsonElement? providerMetadata = document.RootElement.Clone();
 
         return new LanguageModelGenerateResult(

@@ -220,7 +220,7 @@ internal static class OpenAIParallelToolCall
                         + "_"
                         + index.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     name,
-                    parameters.ToJsonString(),
+                    parameters.StringifyJson(),
                     metadata
                 )
             );

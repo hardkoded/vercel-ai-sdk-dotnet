@@ -232,7 +232,7 @@ public sealed class GatewayExaSearchConfig
             args["contents"] = Contents.ToJson();
         }
 
-        return JsonSerializer.SerializeToElement(args);
+        return JsonStrings.SerializeToElement(args);
     }
 }
 

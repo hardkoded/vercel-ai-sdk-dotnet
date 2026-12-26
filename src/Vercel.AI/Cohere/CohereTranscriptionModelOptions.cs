@@ -77,7 +77,7 @@ public sealed class CohereTranscriptionModelOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            [CohereProvider.ProviderName] = JsonSerializer.SerializeToElement(json),
+            [CohereProvider.ProviderName] = JsonStrings.SerializeToElement(json),
         };
     }
 

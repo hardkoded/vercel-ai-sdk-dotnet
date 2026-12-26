@@ -172,7 +172,7 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
         }
 
         var binary = await _provider
-            .PostBinaryAsync(RequestUri(), body.ToJsonString(), headers, cancellationToken)
+            .PostBinaryAsync(RequestUri(), body.StringifyJson(), headers, cancellationToken)
             .ConfigureAwait(false);
         if (binary.Body.Length == 0)
         {
@@ -195,7 +195,7 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
     )
     {
         var submitted = await _provider
-            .PostJsonAsync(RequestUri(), body.ToJsonString(), headers, cancellationToken)
+            .PostJsonAsync(RequestUri(), body.StringifyJson(), headers, cancellationToken)
             .ConfigureAwait(false);
         using var submit = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(submitted.Body) ? "{}" : submitted.Body
@@ -217,7 +217,7 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
             }
 
             var poll = await _provider
-                .PostJsonAsync(PollUri(), pollBody.ToJsonString(), headers, cancellationToken)
+                .PostJsonAsync(PollUri(), pollBody.StringifyJson(), headers, cancellationToken)
                 .ConfigureAwait(false);
             using var document = JsonStrings.ParseDocument(
                 string.IsNullOrWhiteSpace(poll.Body) ? "{}" : poll.Body

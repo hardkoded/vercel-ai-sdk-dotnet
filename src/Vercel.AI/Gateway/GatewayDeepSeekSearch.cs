@@ -139,7 +139,7 @@ public sealed class GatewayDeepSeekSearchConfig
             args["localization"] = Localization;
         }
 
-        return JsonSerializer.SerializeToElement(args);
+        return JsonStrings.SerializeToElement(args);
     }
 }
 

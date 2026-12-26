@@ -67,7 +67,7 @@ public sealed class MistralChatLanguageModel : ILanguageModel
         options ??= new LanguageModelCallOptions();
         var (body, warnings) = GetArgs(options);
         body = Transform(body, warnings);
-        var requestJson = body.ToJsonString(CompactOptions);
+        var requestJson = body.StringifyJson(CompactOptions);
         var response = await _provider
             .PostJsonAsync(
                 ChatCompletionsUri,
@@ -179,7 +179,7 @@ public sealed class MistralChatLanguageModel : ILanguageModel
         var (args, warnings) = GetArgs(options);
         args["stream"] = true;
         args = Transform(args, warnings);
-        var json = args.ToJsonString(CompactOptions);
+        var json = args.StringifyJson(CompactOptions);
         var sse = await _provider
             .PostSseAsync(
                 ChatCompletionsUri,

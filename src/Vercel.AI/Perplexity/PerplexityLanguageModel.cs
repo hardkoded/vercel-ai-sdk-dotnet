@@ -50,7 +50,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 _provider.AgentUri(),
-                built.Body.ToJsonString(),
+                built.Body.StringifyJson(),
                 await HeadersAsync(options, cancellationToken).ConfigureAwait(false),
                 cancellationToken
             )
@@ -121,7 +121,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
     )
     {
         var built = Build(options, stream: true);
-        var json = built.Body.ToJsonString();
+        var json = built.Body.StringifyJson();
         var sse = await _provider
             .Http.OpenSseResponseAsync(
                 _provider.AgentUri(),

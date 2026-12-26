@@ -735,7 +735,7 @@ public static class AnthropicResponse
             }
 
             content.Add(
-                new GeneratedToolResult(id, name, results.ToJsonString(), false)
+                new GeneratedToolResult(id, name, results.StringifyJson(), false)
                 {
                     ProviderMetadata = CallerMetadata(part),
                 }
@@ -773,7 +773,7 @@ public static class AnthropicResponse
                 ["errorCode"] = AnthropicJson.String(body, "error_code"),
             };
             content.Add(
-                new GeneratedToolResult(id, name, error.ToJsonString(), true)
+                new GeneratedToolResult(id, name, error.StringifyJson(), true)
                 {
                     ProviderMetadata = CallerMetadata(part),
                 }
@@ -822,7 +822,7 @@ public static class AnthropicResponse
             }
 
             content.Add(
-                new GeneratedToolResult(id, name, fetched.ToJsonString(s_compact), false)
+                new GeneratedToolResult(id, name, fetched.StringifyJson(s_compact), false)
                 {
                     ProviderMetadata = CallerMetadata(part),
                 }
@@ -836,7 +836,7 @@ public static class AnthropicResponse
                 ["errorCode"] = AnthropicJson.String(body, "error_code"),
             };
             content.Add(
-                new GeneratedToolResult(id, name, error.ToJsonString(), true)
+                new GeneratedToolResult(id, name, error.StringifyJson(), true)
                 {
                     ProviderMetadata = CallerMetadata(part),
                 }
@@ -880,7 +880,7 @@ public static class AnthropicResponse
             result["stderr"] = Copy(body, "stderr");
             result["return_code"] = Copy(body, "return_code");
             result["content"] = Copy(body, "content") ?? new JsonArray();
-            content.Add(new GeneratedToolResult(id, name, result.ToJsonString(s_compact), false));
+            content.Add(new GeneratedToolResult(id, name, result.StringifyJson(s_compact), false));
         }
         else if (type == "code_execution_tool_result_error")
         {
@@ -889,7 +889,7 @@ public static class AnthropicResponse
                 ["type"] = "code_execution_tool_result_error",
                 ["errorCode"] = AnthropicJson.String(body, "error_code"),
             };
-            content.Add(new GeneratedToolResult(id, name, error.ToJsonString(s_compact), true));
+            content.Add(new GeneratedToolResult(id, name, error.StringifyJson(s_compact), true));
         }
     }
 
@@ -937,7 +937,7 @@ public static class AnthropicResponse
             }
 
             content.Add(
-                new GeneratedToolResult(id, name, references.ToJsonString(s_compact), false)
+                new GeneratedToolResult(id, name, references.StringifyJson(s_compact), false)
             );
         }
         else
@@ -947,7 +947,7 @@ public static class AnthropicResponse
                 ["type"] = "tool_search_tool_result_error",
                 ["errorCode"] = AnthropicJson.String(body, "error_code"),
             };
-            content.Add(new GeneratedToolResult(id, name, error.ToJsonString(s_compact), true));
+            content.Add(new GeneratedToolResult(id, name, error.StringifyJson(s_compact), true));
         }
     }
 
@@ -994,12 +994,12 @@ public static class AnthropicResponse
             result["stopReason"] = stopReason;
         }
 
-        content.Add(new GeneratedToolResult(id, name, result.ToJsonString(s_compact), isError));
+        content.Add(new GeneratedToolResult(id, name, result.StringifyJson(s_compact), isError));
     }
 
     private static string Stringify(JsonElement element)
     {
-        return JsonSerializer.Serialize(element, s_compact);
+        return JsonStrings.Serialize(element, s_compact);
     }
 
     private static JsonNode? Copy(JsonElement element, string name)
@@ -1261,7 +1261,7 @@ public static class AnthropicResponse
 
     private static JsonElement ObjectElement(JsonNode node)
     {
-        using var document = JsonDocument.Parse(node.ToJsonString());
+        using var document = JsonStrings.ParseDocument(node.StringifyJson());
         return document.RootElement.Clone();
     }
 

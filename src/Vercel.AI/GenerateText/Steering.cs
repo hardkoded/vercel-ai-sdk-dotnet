@@ -555,7 +555,7 @@ public static class Steering
                     parts[i] = message.Content[i];
                 }
 
-                return JsonSerializer.Serialize(parts);
+                return JsonStrings.Serialize(parts);
             }
         }
     }

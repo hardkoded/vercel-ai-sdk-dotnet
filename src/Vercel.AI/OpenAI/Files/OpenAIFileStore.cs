@@ -109,7 +109,7 @@ public sealed class OpenAIFileMetadata
                 inner["expiresAt"] = ExpiresAt.Value.ToUnixTimeSeconds();
             }
 
-            return JsonSerializer.SerializeToElement(
+            return JsonStrings.SerializeToElement(
                 new System.Text.Json.Nodes.JsonObject { ["openai"] = inner }
             );
         }

@@ -225,7 +225,7 @@ public sealed class SubquadraticChatLanguageModel : ILanguageModel
             : new JsonObject();
         subquadratic["encryptedContent"] = encryptedContent;
         metadata[SubquadraticProvider.ProviderId] = subquadratic;
-        return JsonSerializer.SerializeToElement(metadata);
+        return JsonStrings.SerializeToElement(metadata);
     }
 
     // Maps to withEncryptedReasoningAsText.

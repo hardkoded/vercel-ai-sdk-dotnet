@@ -421,7 +421,7 @@ public sealed class GatewayTimeoutError : GatewayError
 /// <summary>Parses Gateway auth headers and error bodies.</summary>
 public static class GatewayErrors
 {
-    private static readonly JsonElement EmptyObject = JsonSerializer.SerializeToElement(
+    private static readonly JsonElement EmptyObject = JsonStrings.SerializeToElement(
         new Dictionary<string, object>()
     );
 
@@ -536,7 +536,7 @@ public static class GatewayErrors
         {
             return error.ErrorData is JsonElement data
                 ? data
-                : JsonSerializer.SerializeToElement(error.ErrorData);
+                : JsonStrings.SerializeToElement(error.ErrorData);
         }
 
         if (error.ResponseBody == null)
@@ -550,7 +550,7 @@ public static class GatewayErrors
         }
         catch (JsonException)
         {
-            return JsonSerializer.SerializeToElement(error.ResponseBody);
+            return JsonStrings.SerializeToElement(error.ResponseBody);
         }
     }
 
@@ -689,7 +689,7 @@ public static class GatewayErrors
             return new GatewayResponseError(
                 "Invalid error response format: Gateway request failed",
                 statusCode,
-                JsonSerializer.SerializeToElement(body),
+                JsonStrings.SerializeToElement(body),
                 exception.Message,
                 cause,
                 null

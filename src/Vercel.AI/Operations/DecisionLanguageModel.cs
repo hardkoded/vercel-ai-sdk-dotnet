@@ -178,7 +178,7 @@ public sealed class DecisionLanguageModel : IEvaluationDecisionCaller
             {
                 throw new InvalidArgumentException(
                     "questions." + pair.Key + ".criteria",
-                    pair.Value.Criteria?.ToNode().ToJsonString() ?? string.Empty,
+                    pair.Value.Criteria?.ToNode().StringifyJson() ?? string.Empty,
                     "Choice requires at least one option; Score requires at least two levels."
                 );
             }
@@ -260,7 +260,7 @@ public sealed class DecisionLanguageModel : IEvaluationDecisionCaller
 
         var content = new List<UserContentPart>
         {
-            new TextContentPart(new JsonObject { ["questions"] = rubrics }.ToJsonString(Text)),
+            new TextContentPart(new JsonObject { ["questions"] = rubrics }.StringifyJson(Text)),
             new TextContentPart("Shared state:"),
         };
         foreach (var part in call.State)
@@ -271,7 +271,7 @@ public sealed class DecisionLanguageModel : IEvaluationDecisionCaller
                     content.Add(new TextContentPart(textPart.Text));
                     break;
                 case DecisionModelJsonPart json:
-                    content.Add(new TextContentPart(JsonSerializer.Serialize(json.Value, Text)));
+                    content.Add(new TextContentPart(JsonStrings.Serialize(json.Value, Text)));
                     break;
                 case DecisionModelFilePart file:
                     if (file.Data.DataType == "url")
@@ -322,7 +322,7 @@ public sealed class DecisionLanguageModel : IEvaluationDecisionCaller
             }
         }
 
-        using var schemaDocument = JsonDocument.Parse(schema.ToJsonString());
+        using var schemaDocument = JsonStrings.ParseDocument(schema.StringifyJson());
         var result = await _model
             .DoGenerateAsync(
                 new LanguageModelCallOptions

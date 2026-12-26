@@ -124,7 +124,7 @@ public sealed class FalSpeechModel : ISpeechModel
             .SendAsync(
                 HttpMethod.Post,
                 new Uri(requestUrl),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 call.Headers,
                 cancellationToken
             )

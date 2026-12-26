@@ -204,7 +204,7 @@ public sealed class GatewayParallelSearchConfig
             args["location"] = Location;
         }
 
-        return JsonSerializer.SerializeToElement(args);
+        return JsonStrings.SerializeToElement(args);
     }
 }
 

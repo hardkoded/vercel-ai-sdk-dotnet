@@ -194,7 +194,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 uri,
-                body.ToJsonString(),
+                body.StringifyJson(),
                 await HeadersAsync(options, cancellationToken).ConfigureAwait(false),
                 cancellationToken
             )
@@ -225,7 +225,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
     {
         var (body, warnings) = Prepare(options);
         body["stream"] = true;
-        var json = body.ToJsonString();
+        var json = body.StringifyJson();
         var sse = await _provider
             .Http.OpenSseResponseAsync(
                 RequestUri(),
@@ -761,7 +761,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
                         new GeneratedToolCall(
                             OpenAIJson.String(part, "call_id") ?? string.Empty,
                             OpenAIJson.String(part, "name") ?? string.Empty,
-                            JsonSerializer.Serialize(
+                            JsonStrings.Serialize(
                                 OpenAIJson.Child(part, "input"),
                                 OpenResponsesStream.RelaxedJson
                             ),

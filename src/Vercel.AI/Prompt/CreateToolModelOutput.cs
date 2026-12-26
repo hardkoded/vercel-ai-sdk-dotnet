@@ -230,7 +230,7 @@ public static class ToolOutputs
             return exception.ToString();
         }
 
-        return JsonSerializer.Serialize(ToNode(error, true), Serializer);
+        return JsonStrings.Serialize(ToNode(error, true), Serializer);
     }
 
     private static JsonElement ToJsonValue(object? value, bool hasOutput)
@@ -241,7 +241,7 @@ public static class ToolOutputs
             return document.RootElement.Clone();
         }
 
-        return JsonSerializer.SerializeToElement(ToNode(value, true), Serializer);
+        return JsonStrings.SerializeToElement(ToNode(value, true), Serializer);
     }
 
     private static JsonNode? ToNode(object? value, bool hasOutput)
@@ -293,7 +293,7 @@ public static class ToolOutputs
             float number => JsonValue.Create(number),
             double number => JsonValue.Create(number),
             decimal number => JsonValue.Create(number),
-            _ => JsonNode.Parse(JsonSerializer.Serialize(value, Serializer)),
+            _ => JsonStrings.ParseNode(JsonStrings.Serialize(value, Serializer)),
         };
     }
 

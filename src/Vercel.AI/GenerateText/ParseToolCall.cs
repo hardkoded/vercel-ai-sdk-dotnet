@@ -422,7 +422,7 @@ public static class ToolCallParser
         if (tool.IsProviderDefined && tool.InputSchema.ValueKind == JsonValueKind.Object)
         {
             input = ParseJson(
-                JsonSchemaProjection.Project(tool.InputSchema, input.ToNode())?.ToJsonString()
+                JsonSchemaProjection.Project(tool.InputSchema, input.ToNode())?.StringifyJson()
                     ?? "null"
             );
         }
@@ -502,5 +502,5 @@ public static class ToolCallParser
         }
     }
 
-    private static JsonElement JsonString(string text) => ParseJson(JsonSerializer.Serialize(text));
+    private static JsonElement JsonString(string text) => ParseJson(JsonStrings.Serialize(text));
 }

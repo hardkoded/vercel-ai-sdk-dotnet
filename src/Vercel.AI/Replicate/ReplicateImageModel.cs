@@ -162,7 +162,7 @@ public sealed class ReplicateImageModel : IImageModel
             .SendAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, path),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken
             )

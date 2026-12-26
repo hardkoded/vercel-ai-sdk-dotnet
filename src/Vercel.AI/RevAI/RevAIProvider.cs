@@ -363,7 +363,9 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 foreach (var pair in request.Config)
                 {
                     config[pair.Key] =
-                        pair.Value == null ? null : JsonNode.Parse(pair.Value.ToJsonString());
+                        pair.Value == null
+                            ? null
+                            : JsonStrings.ParseNode(pair.Value.StringifyJson());
                 }
             }
 
@@ -380,7 +382,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 "Content-Disposition",
                 "form-data; name=\"media\"; filename=\"audio." + Extension(audio.MediaType) + "\""
             );
-            var configContent = new StringContent(config.ToJsonString(), Encoding.UTF8);
+            var configContent = new StringContent(config.StringifyJson(), Encoding.UTF8);
             form.Add(configContent, "config");
             configContent.Headers.Remove("Content-Disposition");
             configContent.Headers.TryAddWithoutValidation(

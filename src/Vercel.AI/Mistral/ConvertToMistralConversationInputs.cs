@@ -45,7 +45,7 @@ internal static class ConvertToMistralConversationInputs
                         ["result"] =
                             result is JsonValue text && text.TryGetValue<string>(out var asString)
                                 ? asString
-                                : result?.ToJsonString(ToolResultOptions) ?? "null",
+                                : result?.StringifyJson(ToolResultOptions) ?? "null",
                     }
                 );
                 return;

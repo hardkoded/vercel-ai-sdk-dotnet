@@ -57,7 +57,7 @@ public static class AnthropicJsonSchema
     /// <summary>Returns a schema Anthropic's constrained decoder accepts.</summary>
     public static JsonNode Sanitize(JsonNode schema)
     {
-        using var document = JsonDocument.Parse(schema.ToJsonString());
+        using var document = JsonStrings.ParseDocument(schema.StringifyJson());
         return SanitizeNode(document.RootElement);
     }
 

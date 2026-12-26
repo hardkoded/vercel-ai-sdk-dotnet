@@ -151,7 +151,7 @@ public sealed class OpenAIRealtimeModelLive
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "live/sessions"),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 await _provider
                     .CreateOpenAIHeadersAsync(null, cancellationToken)
                     .ConfigureAwait(false),

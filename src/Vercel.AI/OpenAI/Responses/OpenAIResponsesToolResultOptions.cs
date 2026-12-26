@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -28,7 +29,7 @@ public sealed class OpenAIResponsesToolResultOptions
             json["additionalTools"] = OpenAIResponsesAdditionalToolList.ToJson(AdditionalTools);
         }
 
-        return JsonSerializer.SerializeToElement(new JsonObject { [providerOptionsName] = json });
+        return JsonStrings.SerializeToElement(new JsonObject { [providerOptionsName] = json });
     }
 }
 

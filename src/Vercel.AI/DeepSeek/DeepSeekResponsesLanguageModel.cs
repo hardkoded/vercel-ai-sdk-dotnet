@@ -64,7 +64,7 @@ public sealed class DeepSeekResponsesLanguageModel : ILanguageModel
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 uri,
-                prepared.Body.ToJsonString(),
+                prepared.Body.StringifyJson(),
                 (
                     await _provider
                         .CreateHeadersAsync(options?.Headers, cancellationToken)
@@ -123,7 +123,7 @@ public sealed class DeepSeekResponsesLanguageModel : ILanguageModel
     )
     {
         var prepared = Prepare(options, stream: true);
-        var json = prepared.Body.ToJsonString();
+        var json = prepared.Body.StringifyJson();
         var sse = await _provider
             .Http.OpenSseResponseAsync(
                 RequestUri(),
@@ -440,7 +440,7 @@ public sealed class DeepSeekResponsesLanguageModel : ILanguageModel
                             new GeneratedToolResult(
                                 id,
                                 toolName,
-                                WebSearchResult(item).ToJsonString()
+                                WebSearchResult(item).StringifyJson()
                             )
                         );
                         break;

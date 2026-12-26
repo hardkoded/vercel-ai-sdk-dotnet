@@ -779,7 +779,7 @@ internal static class DeepgramFluxStreamingTranscription
                 StartSecond = startSecond,
                 EndSecond = endSecond,
                 Words = words,
-                ProviderMetadata = JsonSerializer.SerializeToElement(
+                ProviderMetadata = JsonStrings.SerializeToElement(
                     new Dictionary<string, object> { ["deepgram"] = metadata }
                 ),
             };

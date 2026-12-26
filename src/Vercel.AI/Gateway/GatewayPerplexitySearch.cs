@@ -168,7 +168,7 @@ public sealed class GatewayPerplexitySearchConfig
             args["searchRecencyFilter"] = SearchRecencyFilter;
         }
 
-        return JsonSerializer.SerializeToElement(args);
+        return JsonStrings.SerializeToElement(args);
     }
 
     private static JsonArray ToArray(IReadOnlyList<string> values)

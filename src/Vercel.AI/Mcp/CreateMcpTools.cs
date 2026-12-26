@@ -29,7 +29,7 @@ public static class McpTools
         }
 
         var wrapper = new JsonObject { ["tools"] = definitions.ToNode() };
-        using var document = JsonDocument.Parse(wrapper.ToJsonString());
+        using var document = JsonStrings.ParseDocument(wrapper.StringifyJson());
         return CreateMcpTools(McpListToolsResult.FromJson(document.RootElement).Tools);
     }
 
@@ -108,7 +108,7 @@ public static class McpTools
         tool.IsDynamic = inputSchema is null;
         tool.Title = title;
         tool.ToModelOutput = McpToModelOutput;
-        using var metadataDocument = JsonDocument.Parse(metadata.ToJsonString());
+        using var metadataDocument = JsonStrings.ParseDocument(metadata.StringifyJson());
         tool.Metadata = McpApps.ToDictionary(metadataDocument.RootElement);
         tool.Meta = definition.Meta;
         return tool;
@@ -119,7 +119,7 @@ public static class McpTools
         var schema = inputSchema.ToNode()!.AsObject();
         schema["properties"] ??= new JsonObject();
         schema["additionalProperties"] = false;
-        return schema.ToJsonString();
+        return schema.StringifyJson();
     }
 
     /// <summary>
@@ -189,7 +189,7 @@ public static class McpTools
             null => "null",
             string text => text,
             JsonElement element => element.GetRawText(),
-            var other => JsonSerializer.Serialize(other),
+            var other => JsonStrings.Serialize(other),
         };
         if (string.IsNullOrWhiteSpace(json))
         {

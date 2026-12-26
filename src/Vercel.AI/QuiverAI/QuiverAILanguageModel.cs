@@ -297,7 +297,7 @@ public sealed class QuiverAILanguageModel : ILanguageModel
             }
         }
 
-        options["quiverai"] = JsonSerializer.SerializeToElement(opaque);
+        options["quiverai"] = JsonStrings.SerializeToElement(opaque);
         return options;
     }
 

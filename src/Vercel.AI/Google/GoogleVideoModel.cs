@@ -124,7 +124,7 @@ public sealed class GoogleVideoModel : IVideoModel
                     _provider.Options.BaseUrl,
                     "/models/" + ModelId + ":predictLongRunning"
                 ),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 headers,
                 cancellationToken
             )
@@ -138,7 +138,7 @@ public sealed class GoogleVideoModel : IVideoModel
 
         var operation = new JsonObject { ["operationName"] = operationName };
         return new VideoStartResult(
-            OperationJson.Parse(operation.ToJsonString()),
+            OperationJson.Parse(operation.StringifyJson()),
             warnings,
             response: Response(response, timestamp)
         );
@@ -470,7 +470,7 @@ public sealed class GoogleVideoModel : IVideoModel
             "completed",
             videos,
             warnings: warnings,
-            providerMetadata: OperationJson.Parse(metadata.ToJsonString()),
+            providerMetadata: OperationJson.Parse(metadata.StringifyJson()),
             response: Response(response, currentDate)
         );
     }

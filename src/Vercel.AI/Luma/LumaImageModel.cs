@@ -248,7 +248,7 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
                 _provider.HttpClient,
                 HttpMethod.Post,
                 GenerationsUri("image"),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken
             )

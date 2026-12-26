@@ -347,7 +347,7 @@ public sealed class HumeProvider : OpenAICompatibleProvider
                 Context = options.ProviderOptions is null
                     ? null
                     : HumeSpeechModelOptions.ReadContext(
-                        System.Text.Json.JsonSerializer.SerializeToElement(options.ProviderOptions)
+                        JsonStrings.SerializeToElement(options.ProviderOptions)
                     ),
             };
             var result = await GenerateAsync(request, cancellationToken).ConfigureAwait(false);
@@ -419,7 +419,7 @@ public sealed class HumeProvider : OpenAICompatibleProvider
             };
             if (request.Context is { } context)
             {
-                body["context"] = JsonNode.Parse(context.ToJsonString());
+                body["context"] = JsonStrings.ParseNode(context.StringifyJson());
             }
 
             var options = _provider.Options as HumeOptions;

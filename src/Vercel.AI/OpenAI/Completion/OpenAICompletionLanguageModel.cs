@@ -251,7 +251,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "completions"),
-                prepared.Body.ToJsonString(),
+                prepared.Body.StringifyJson(),
                 await _provider
                     .CreateOpenAIHeadersAsync(options.Headers, cancellationToken)
                     .ConfigureAwait(false),
@@ -294,7 +294,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
             StringOrNull(root, "model"),
             OpenAIJson.UnixSeconds(OpenAIJson.Unix(root, "created")),
             response.Headers,
-            request: LanguageModelStreamRequest.FromJson(prepared.Body.ToJsonString())
+            request: LanguageModelStreamRequest.FromJson(prepared.Body.StringifyJson())
         );
     }
 
@@ -305,7 +305,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
     )
     {
         var prepared = Prepare(ModelId, options, true);
-        var json = prepared.Body.ToJsonString();
+        var json = prepared.Body.StringifyJson();
         var sse = await _provider
             .Http.OpenSseResponseAsync(
                 ApiKeys.Combine(_provider.Options.BaseUrl, "completions"),

@@ -30,7 +30,7 @@ public sealed class DecisionInput
             throw new ArgumentNullException(nameof(text));
         }
 
-        using var document = JsonDocument.Parse(JsonSerializer.Serialize(text));
+        using var document = JsonStrings.ParseDocument(JsonStrings.Serialize(text));
         return new DecisionInput(document.RootElement.Clone());
     }
 

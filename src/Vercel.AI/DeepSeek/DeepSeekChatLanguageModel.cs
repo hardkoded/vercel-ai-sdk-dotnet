@@ -109,7 +109,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
         options ??= new LanguageModelCallOptions();
         var (args, warnings) = GetArgs(options);
         var uri = _config.Url(ModelId, "/chat/completions");
-        var json = args.ToJsonString();
+        var json = args.StringifyJson();
         var http = await _config
             .Transport.Http.SendJsonStringAsync(
                 HttpMethod.Post,
@@ -165,7 +165,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
         var (args, warnings) = GetArgs(options);
         args["stream"] = true;
         args["stream_options"] = new JsonObject { ["include_usage"] = true };
-        var json = args.ToJsonString();
+        var json = args.StringifyJson();
         var sse = await _config
             .Transport.Http.OpenSseResponseAsync(
                 _config.Url(ModelId, "/chat/completions"),
@@ -735,7 +735,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
             rawFinish,
             warnings,
             String(root, "id"),
-            JsonSerializer.SerializeToElement(new JsonObject { [ProviderOptionsName] = inner }),
+            JsonStrings.SerializeToElement(new JsonObject { [ProviderOptionsName] = inner }),
             rawResponse,
             String(root, "model"),
             Created(root),
@@ -929,9 +929,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
                     _finishReason,
                     ConvertToDeepSeekUsage.ConvertDeepSeekUsage(_usage),
                     _rawFinishReason,
-                    JsonSerializer.SerializeToElement(
-                        new JsonObject { [providerOptionsName] = inner }
-                    )
+                    JsonStrings.SerializeToElement(new JsonObject { [providerOptionsName] = inner })
                 )
             );
             return parts;

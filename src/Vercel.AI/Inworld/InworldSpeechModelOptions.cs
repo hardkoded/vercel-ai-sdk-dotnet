@@ -200,7 +200,7 @@ public sealed class InworldSpeechModelOptions : SharedProviderOptions
 
         var options = AudioProviderOptionsJson.Under(InworldProvider.ProviderOptionsKey, json);
         _ = InworldProvider.ParseInworldOptions(
-            JsonSerializer.SerializeToElement(options),
+            JsonStrings.SerializeToElement(options),
             InworldSpeechModelOptionsShape()
         );
         return options;

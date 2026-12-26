@@ -1372,7 +1372,7 @@ public static class GoogleMessages
             node["text"] = part.Text;
         }
 
-        return node.ToJsonString(GoogleJson.Options);
+        return node.StringifyJson(GoogleJson.Options);
     }
 
     // Google reserves { $ref: displayName } in structured function responses for multimodal parts.
@@ -1380,7 +1380,7 @@ public static class GoogleMessages
     private static JsonNode SerializeFunctionResponseContent(JsonNode value)
     {
         return ContainsSchemaReference(value)
-            ? JsonValue.Create(value.ToJsonString(GoogleJson.Options))!
+            ? JsonValue.Create(value.StringifyJson(GoogleJson.Options))!
             : value;
     }
 

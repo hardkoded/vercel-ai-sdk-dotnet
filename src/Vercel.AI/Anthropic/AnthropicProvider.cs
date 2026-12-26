@@ -725,7 +725,7 @@ public class AnthropicLanguageModel : ILanguageModel
     )
     {
         var prepared = Prepare(options, false);
-        var body = prepared.Body.ToJsonString();
+        var body = prepared.Body.StringifyJson();
         var snapshot = Snapshot(body);
         var headers = await CreateHeadersAsync(prepared, options, body, cancellationToken)
             .ConfigureAwait(false);
@@ -789,7 +789,7 @@ public class AnthropicLanguageModel : ILanguageModel
     // mutable object a TransformRequestBody may keep.
     private static JsonElement Snapshot(string json)
     {
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             json,
             new JsonDocumentOptions { MaxDepth = int.MaxValue }
         );
@@ -811,7 +811,7 @@ public class AnthropicLanguageModel : ILanguageModel
     )
     {
         var prepared = Prepare(options, true);
-        var body = prepared.Body.ToJsonString();
+        var body = prepared.Body.StringifyJson();
         var snapshot = Snapshot(body);
         var headers = await CreateHeadersAsync(prepared, options, body, cancellationToken)
             .ConfigureAwait(false);
@@ -924,7 +924,7 @@ public class AnthropicLanguageModel : ILanguageModel
                         {
                             ["type"] = errorType,
                             ["message"] = message,
-                        }.ToJsonString(),
+                        }.StringifyJson(),
                         sse.Headers,
                         url.ToString(),
                         RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(

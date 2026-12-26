@@ -128,6 +128,6 @@ public sealed class GatewayBrowserbaseFetchConfig
             args["schema"] = schema.ToNode();
         }
 
-        return JsonSerializer.SerializeToElement(args);
+        return JsonStrings.SerializeToElement(args);
     }
 }

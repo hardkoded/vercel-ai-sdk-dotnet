@@ -202,7 +202,7 @@ public sealed class AlibabaVideoModel : IVideoModel
                     _config.BaseUrl,
                     "/api/v1/services/aigc/video-generation/video-synthesis"
                 ),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken,
                 AlibabaVideoFailedResponseHandler
@@ -220,7 +220,7 @@ public sealed class AlibabaVideoModel : IVideoModel
         }
 
         return new VideoStartResult(
-            OperationJson.Parse(new JsonObject { ["taskId"] = taskId }.ToJsonString()),
+            OperationJson.Parse(new JsonObject { ["taskId"] = taskId }.StringifyJson()),
             warnings,
             response: new ProviderResponse(
                 response.Headers,
@@ -600,7 +600,7 @@ public sealed class AlibabaVideoModel : IVideoModel
             }
         }
 
-        return known.ToJsonString();
+        return known.StringifyJson();
     }
 
     private static void CopyUsage(JsonElement usage, string source, JsonObject target, string name)
@@ -1032,7 +1032,7 @@ public sealed class AlibabaVideoModel : IVideoModel
             ],
             warnings: warnings,
             providerMetadata: OperationJson.Parse(
-                new JsonObject { ["alibaba"] = alibaba }.ToJsonString()
+                new JsonObject { ["alibaba"] = alibaba }.StringifyJson()
             ),
             response: response
         );

@@ -140,7 +140,7 @@ public static class CallCompletionApi
                     options.Api,
                     new CompletionRequestInit
                     {
-                        Body = requestBody.ToJsonString(),
+                        Body = requestBody.StringifyJson(),
                         Credentials = options.Credentials,
                         Headers = ProviderValues.WithUserAgentSuffix(
                             headers,

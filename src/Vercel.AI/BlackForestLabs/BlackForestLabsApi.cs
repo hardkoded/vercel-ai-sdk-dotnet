@@ -68,7 +68,7 @@ internal static class BlackForestLabsApi
                     message =
                         detail.ValueKind == JsonValueKind.String
                             ? detail.GetStringValue()
-                            : detail.ToNode()!.ToJsonString();
+                            : detail.ToNode()!.StringifyJson();
                 }
                 else
                 {

@@ -127,7 +127,7 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
             result.ByteSize,
             result.CreatedAt?.UtcDateTime,
             result.ExpiresAt?.UtcDateTime,
-            JsonSerializer.SerializeToElement(result.ProviderMetadata)
+            JsonStrings.SerializeToElement(result.ProviderMetadata)
         );
     }
 

@@ -175,7 +175,7 @@ internal static class AssemblyAITranscriptionStream
 
     private static string? ToJsonParameter(IReadOnlyList<string>? value)
     {
-        return value is null ? null : JsonSerializer.Serialize(value);
+        return value is null ? null : JsonStrings.Serialize(value);
     }
 
     private sealed class Session
@@ -667,7 +667,7 @@ internal static class AssemblyAITranscriptionStream
 
             if (ReadString(root, "speaker_label") is { } speakerLabel)
             {
-                part.ProviderMetadata = JsonSerializer.SerializeToElement(
+                part.ProviderMetadata = JsonStrings.SerializeToElement(
                     new Dictionary<string, object>
                     {
                         ["assemblyai"] = new Dictionary<string, object>
@@ -701,7 +701,7 @@ internal static class AssemblyAITranscriptionStream
                 usage["session_duration_seconds"] = session;
             }
 
-            Finish(usage.Count > 0 ? JsonSerializer.SerializeToElement(usage) : null);
+            Finish(usage.Count > 0 ? JsonStrings.SerializeToElement(usage) : null);
         }
 
         private void HandleError(JsonElement root)

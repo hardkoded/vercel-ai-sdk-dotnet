@@ -148,7 +148,7 @@ public sealed class InworldTranscriptionModelOptions : SharedProviderOptions
 
         var options = AudioProviderOptionsJson.Under(InworldProvider.ProviderOptionsKey, json);
         _ = InworldProvider.ParseInworldOptions(
-            JsonSerializer.SerializeToElement(options),
+            JsonStrings.SerializeToElement(options),
             InworldTranscriptionModelOptionsShape()
         );
         return options;

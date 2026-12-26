@@ -336,7 +336,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
             last = JsonStrings.ParseNode(
                 string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
             );
-            using var document = JsonDocument.Parse(last?.ToJsonString() ?? "{}");
+            using var document = JsonStrings.ParseDocument(last?.StringifyJson() ?? "{}");
             var root = document.RootElement;
             var candidate = FirstCandidate(root);
             groundingPerRequest.Add(
@@ -392,7 +392,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
             lastObject["usageMetadata"] = summed.ToNode();
         }
 
-        using var lastDocument = JsonDocument.Parse(last?.ToJsonString() ?? "{}");
+        using var lastDocument = JsonStrings.ParseDocument(last?.StringifyJson() ?? "{}");
         context.ResponseHeaders = response.Headers;
         var result = GoogleResponse.Parse(lastDocument.RootElement, context);
         content.AddRange(result.Content);
@@ -998,7 +998,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                                 yield return new ToolResultStreamPart(
                                     codeResult.ToolCallId,
                                     codeResult.ToolName,
-                                    JsonSerializer.SerializeToElement(resultJson)
+                                    JsonStrings.SerializeToElement(resultJson)
                                 );
                             }
                             else if (generated is GoogleGeneratedFile file)
@@ -1218,7 +1218,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
             root[property.Name] = payload;
         }
 
-        return JsonSerializer.SerializeToElement(root);
+        return JsonStrings.SerializeToElement(root);
     }
 
     private static JsonElement? WithPromptFeedback(
@@ -1249,7 +1249,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
             root["google"] = new JsonObject { ["promptFeedback"] = feedback.ToNode() };
         }
 
-        return JsonSerializer.SerializeToElement(root);
+        return JsonStrings.SerializeToElement(root);
     }
 
     private static ProviderStreamError CreateStreamError(JsonElement error)

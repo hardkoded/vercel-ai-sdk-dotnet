@@ -117,7 +117,7 @@ public sealed class FalImageModel : IImageModel
                 .SendAsync(
                     HttpMethod.Post,
                     ApiKeys.Combine(_provider.Options.BaseUrl, "/" + ModelId),
-                    ProviderExchange.Json(body.ToJsonString()),
+                    ProviderExchange.Json(body.StringifyJson()),
                     call.Headers,
                     cancellationToken
                 )
@@ -161,7 +161,7 @@ public sealed class FalImageModel : IImageModel
             }
         }
 
-        var providerMetadata = JsonSerializer.SerializeToElement(
+        var providerMetadata = JsonStrings.SerializeToElement(
             new JsonObject { [FalProvider.ProviderId] = fal }
         );
         return new ImageModelResult(

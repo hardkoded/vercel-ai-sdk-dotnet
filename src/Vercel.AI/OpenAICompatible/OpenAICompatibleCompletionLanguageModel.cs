@@ -240,7 +240,7 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
 
             if (root["usage"] is JsonObject usageObject)
             {
-                using var usageDocument = JsonDocument.Parse(usageObject.ToJsonString());
+                using var usageDocument = JsonStrings.ParseDocument(usageObject.StringifyJson());
                 usageElement = usageDocument.RootElement.Clone();
             }
 
@@ -409,7 +409,7 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
             }
         }
 
-        return new Prepared(body.ToJsonString(), warnings);
+        return new Prepared(body.StringifyJson(), warnings);
     }
 
     private static CompletionSettings ReadSettings(

@@ -5,6 +5,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.GenerateText;
 
@@ -181,7 +182,7 @@ public static class ToolApprovalSignatures
         string inputDigest
     )
     {
-        var json = JsonSerializer.Serialize(
+        var json = JsonStrings.Serialize(
             new[] { Version, approvalId, toolCallId, toolName, inputDigest }
         );
         return Encoding.UTF8.GetBytes(json);

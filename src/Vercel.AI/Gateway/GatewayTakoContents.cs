@@ -162,7 +162,7 @@ public static class GatewayTakoContents
             }
             """
         );
-        return JsonSerializer.SerializeToElement(
+        return JsonStrings.SerializeToElement(
             new JsonObject { ["anyOf"] = new JsonArray(response, error) }
         );
     }
@@ -245,7 +245,7 @@ public sealed class GatewayTakoContentsConfig
             args["extraBody"] = extra;
         }
 
-        return JsonSerializer.SerializeToElement(args);
+        return JsonStrings.SerializeToElement(args);
     }
 }
 
@@ -331,7 +331,7 @@ internal sealed class TakoContentsCellConverter : JsonConverter<TakoContentsCell
         }
         else if (value.String is { } text)
         {
-            writer.WriteStringValue(text);
+            writer.WriteStringKeepingSurrogates(text);
         }
         else if (value.Array is { } array)
         {

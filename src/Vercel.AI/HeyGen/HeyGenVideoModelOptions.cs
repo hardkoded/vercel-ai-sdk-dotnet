@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.HeyGen;
 
@@ -183,9 +184,9 @@ public sealed class HeyGenVideoModelOptions : SharedProviderOptions
         // The model's own parse is the one validator of the option shape, so the options that are built here are the ones it reads.
         var result = new Dictionary<string, JsonElement>
         {
-            [HeyGenProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+            [HeyGenProvider.ProviderId] = JsonStrings.SerializeToElement(json),
         };
-        HeyGenVideoModel.ValidateOptions(JsonSerializer.SerializeToElement(result));
+        HeyGenVideoModel.ValidateOptions(JsonStrings.SerializeToElement(result));
         return result;
     }
 

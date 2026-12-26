@@ -173,7 +173,7 @@ public static class TencentCloudApi
         CancellationToken cancellationToken
     )
     {
-        var payload = body.ToJsonString();
+        var payload = body.StringifyJson();
         var authorization = CreateTc3Authorization(
             credentials.SecretId,
             credentials.SecretKey,

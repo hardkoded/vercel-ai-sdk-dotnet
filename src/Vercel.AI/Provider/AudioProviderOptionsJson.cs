@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Provider;
 
@@ -15,11 +16,7 @@ internal static class AudioProviderOptionsJson
     internal static IReadOnlyDictionary<string, JsonElement> Under(
         string provider,
         JsonObject json
-    ) =>
-        new Dictionary<string, JsonElement>
-        {
-            [provider] = JsonSerializer.SerializeToElement(json),
-        };
+    ) => new Dictionary<string, JsonElement> { [provider] = JsonStrings.SerializeToElement(json) };
 
     /// <summary>Sets <paramref name="name"/> when <paramref name="value"/> is not null.</summary>
     internal static void Set(this JsonObject json, string name, string? value)

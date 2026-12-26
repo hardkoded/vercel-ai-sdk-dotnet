@@ -104,6 +104,6 @@ public sealed class GatewayBrowserbaseSearchConfig
             args["numResults"] = NumResults.Value;
         }
 
-        return JsonSerializer.SerializeToElement(args);
+        return JsonStrings.SerializeToElement(args);
     }
 }

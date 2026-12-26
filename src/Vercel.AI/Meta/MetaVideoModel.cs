@@ -196,7 +196,7 @@ public sealed class MetaVideoModel : IVideoModel
                 _config.HttpClient,
                 HttpMethod.Post,
                 ApiKeys.Combine(_config.BaseUrl, "/videos"),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 ProviderExchange.Merge(
                     await _config.Headers(cancellationToken).ConfigureAwait(false),
                     call.Headers
@@ -427,7 +427,7 @@ public sealed class MetaVideoModel : IVideoModel
                 ["videoId"] = videoId,
                 ["referenceVideoCount"] = referenceVideoCount,
                 ["hasPreviousVideo"] = hasPreviousVideo,
-            }.ToJsonString()
+            }.StringifyJson()
         );
 
     // Maps to validateTypes with metaVideoOperationSchema.
@@ -456,7 +456,7 @@ public sealed class MetaVideoModel : IVideoModel
     }
 
     private static JsonElement MetaMetadata(MetaVideoJobMetadata metadata) =>
-        OperationJson.Parse(new JsonObject { ["meta"] = metadata.ToJsonObject() }.ToJsonString());
+        OperationJson.Parse(new JsonObject { ["meta"] = metadata.ToJsonObject() }.StringifyJson());
 
     private (
         JsonObject Body,

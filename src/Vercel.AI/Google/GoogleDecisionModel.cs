@@ -248,7 +248,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             .SendJsonStringAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_baseUrl ?? _provider.Options.BaseUrl, "decisions"),
-                body.ToJsonString(Text),
+                body.StringifyJson(Text),
                 headers,
                 cancellationToken
             )
@@ -392,7 +392,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
 
         metadata["confidence"] = confidence;
         metadata["legend"] = legend;
-        var providerMetadata = JsonSerializer.SerializeToElement(
+        var providerMetadata = JsonStrings.SerializeToElement(
             new JsonObject { ["google"] = metadata }
         );
         return new DecisionModelResult(
@@ -449,7 +449,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
     {
         return input.Value.ValueKind == JsonValueKind.String
             ? input.Value.GetStringValue()!
-            : JsonSerializer.Serialize(input.Value, Text);
+            : JsonStrings.Serialize(input.Value, Text);
     }
 
     private static string? ParseResolution(JsonElement google, string name, string argument)
@@ -494,7 +494,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
                     new JsonObject
                     {
                         ["type"] = "text",
-                        ["text"] = JsonSerializer.Serialize(json.Value, Text),
+                        ["text"] = JsonStrings.Serialize(json.Value, Text),
                     }
                 );
                 continue;

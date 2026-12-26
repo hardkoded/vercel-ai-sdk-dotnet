@@ -77,7 +77,7 @@ public static class OutputStrategies
         root["properties"] = new JsonObject { ["elements"] = elements };
         root["required"] = new JsonArray(JsonValue.Create("elements"));
         root["additionalProperties"] = false;
-        return JsonSerializer.SerializeToElement(root);
+        return JsonStrings.SerializeToElement(root);
     }
 
     // The element schema moves to `properties.elements.items`, so a pointer such as `#` or `#/properties/node`
