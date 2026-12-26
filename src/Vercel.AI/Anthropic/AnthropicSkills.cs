@@ -130,7 +130,9 @@ public sealed class AnthropicSkills
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(System.Text.Encoding.UTF8.GetString(created));
+        using var document = JsonStrings.ParseDocument(
+            System.Text.Encoding.UTF8.GetString(created)
+        );
         var root = document.RootElement;
         var id = AnthropicJson.String(root, "id") ?? string.Empty;
         var version = AnthropicJson.String(root, "latest_version") ?? string.Empty;
@@ -145,7 +147,7 @@ public sealed class AnthropicSkills
         var metadata = metadataResponse.Body;
         if (!string.IsNullOrWhiteSpace(metadata))
         {
-            using var versionDocument = JsonDocument.Parse(metadata);
+            using var versionDocument = JsonStrings.ParseDocument(metadata);
             name = AnthropicJson.String(versionDocument.RootElement, "name");
         }
 

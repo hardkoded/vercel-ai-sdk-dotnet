@@ -512,7 +512,7 @@ internal sealed class AzureMaiTranscriptionModel
             JsonElement root;
             try
             {
-                using var document = JsonDocument.Parse(text);
+                using var document = JsonStrings.ParseDocument(text);
                 root = document.RootElement.Clone();
             }
             catch (JsonException)

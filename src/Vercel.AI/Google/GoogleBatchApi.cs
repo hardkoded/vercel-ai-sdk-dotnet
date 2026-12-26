@@ -1171,7 +1171,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
         {
             try
             {
-                using var document = JsonDocument.Parse(
+                using var document = JsonStrings.ParseDocument(
                     result.Output.Length == 0 ? "null" : result.Output
                 );
                 return document.RootElement.Clone();

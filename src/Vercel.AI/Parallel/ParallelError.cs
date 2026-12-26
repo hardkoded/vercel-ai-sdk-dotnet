@@ -25,7 +25,7 @@ internal static class ParallelError
         object? data = null;
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             var root = document.RootElement;
             if (
                 root.ValueKind == JsonValueKind.Object

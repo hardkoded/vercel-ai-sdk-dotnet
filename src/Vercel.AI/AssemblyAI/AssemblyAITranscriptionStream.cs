@@ -508,7 +508,7 @@ internal static class AssemblyAITranscriptionStream
             JsonDocument document;
             try
             {
-                document = JsonDocument.Parse(text);
+                document = JsonStrings.ParseDocument(text);
             }
             catch (JsonException)
             {

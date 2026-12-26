@@ -137,7 +137,7 @@ public sealed class GoogleVertexCloudSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         var audio = Array.Empty<byte>();
@@ -536,7 +536,7 @@ public sealed class GoogleVertexSpeechTranscriptionModel : ITranscriptionModel, 
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         var root = document.RootElement;
@@ -1652,7 +1652,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             JsonElement message;
             try
             {
-                using var document = JsonDocument.Parse(text);
+                using var document = JsonStrings.ParseDocument(text);
                 message = document.RootElement.Clone();
             }
             catch (JsonException)

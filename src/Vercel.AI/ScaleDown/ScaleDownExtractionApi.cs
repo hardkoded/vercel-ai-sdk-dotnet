@@ -111,7 +111,7 @@ internal static class ScaleDownExtractionApi
     {
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {

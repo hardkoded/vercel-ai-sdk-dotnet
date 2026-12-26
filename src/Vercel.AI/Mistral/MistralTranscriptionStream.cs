@@ -396,7 +396,7 @@ internal static class MistralTranscriptionStream
                 return Task.CompletedTask;
             }
 
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             var raw = document.RootElement.Clone();
             if (
                 raw.ValueKind != JsonValueKind.Object

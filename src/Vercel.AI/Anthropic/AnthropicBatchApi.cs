@@ -203,7 +203,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
                 error.ResponseHeaders,
                 error.Url,
                 RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(
-                    JsonSerializer.SerializeToElement(JsonNode.Parse(payload))
+                    JsonSerializer.SerializeToElement(JsonStrings.ParseNode(payload))
                 ),
                 error.IsRetryable
             );

@@ -2302,7 +2302,7 @@ public class ToolModelMessage : ModelMessage
     )
     {
         var json = ProviderUtils.TypedJson.Serialize(result, serializerOptions);
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
 
         // A value that serializes to a JSON string, such as an enum or a Guid, is text too.
         var isText = document.RootElement.ValueKind == JsonValueKind.String;
@@ -3070,7 +3070,7 @@ public class ToolModelMessage : ModelMessage
 
         try
         {
-            using var document = JsonDocument.Parse(value!);
+            using var document = JsonStrings.ParseDocument(value!);
             return true;
         }
         catch (JsonException)
@@ -3337,7 +3337,7 @@ public sealed class LanguageModelGenerateResult
 
         try
         {
-            using var document = JsonDocument.Parse(RawResponse);
+            using var document = JsonStrings.ParseDocument(RawResponse);
             return ProviderUtils.TelemetryRedaction.RedactTelemetryValue(
                 document.RootElement.Clone(),
                 RedactRawResponse
@@ -4040,7 +4040,7 @@ public sealed class LanguageModelStreamRequest
     /// <summary>Creates request info from the JSON text that was sent.</summary>
     public static LanguageModelStreamRequest FromJson(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return new LanguageModelStreamRequest(document.RootElement.Clone());
     }
 

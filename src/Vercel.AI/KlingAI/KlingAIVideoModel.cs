@@ -198,7 +198,7 @@ public sealed class KlingAIVideoModel : IVideoModel
         string? taskId;
         try
         {
-            using var document = JsonDocument.Parse(response.Body);
+            using var document = JsonStrings.ParseDocument(response.Body);
             var data = ReadEnvelope(document.RootElement, response.Body);
             taskId = data.HasValue ? String(data.Value, "task_id") : null;
             if (data.HasValue && taskId == null)
@@ -274,7 +274,7 @@ public sealed class KlingAIVideoModel : IVideoModel
         JsonElement? data;
         try
         {
-            using var document = JsonDocument.Parse(response.Body);
+            using var document = JsonStrings.ParseDocument(response.Body);
             data = ReadEnvelope(document.RootElement, response.Body)?.Clone();
         }
         catch (JsonException)

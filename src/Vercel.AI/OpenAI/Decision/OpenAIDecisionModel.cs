@@ -418,7 +418,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
     {
         try
         {
-            return JsonDocument.Parse(string.IsNullOrWhiteSpace(body) ? "{}" : body);
+            return JsonStrings.ParseDocument(string.IsNullOrWhiteSpace(body) ? "{}" : body);
         }
         catch (JsonException exception)
         {
@@ -453,7 +453,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
                         ? new JsonObject
                         {
                             ["type"] = "input_json",
-                            ["data"] = JsonNode.Parse(serialized),
+                            ["data"] = JsonStrings.ParseNode(serialized),
                         }
                         : new JsonObject { ["type"] = "input_text", ["text"] = serialized }
                 );

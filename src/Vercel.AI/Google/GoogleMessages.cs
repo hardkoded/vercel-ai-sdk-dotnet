@@ -1422,7 +1422,7 @@ public static class GoogleMessages
 
         try
         {
-            return JsonNode.Parse(output) ?? JsonValue.Create(output)!;
+            return JsonStrings.ParseNode(output) ?? JsonValue.Create(output)!;
         }
         catch (JsonException)
         {
@@ -1435,7 +1435,7 @@ public static class GoogleMessages
     {
         try
         {
-            return JsonNode.Parse(input);
+            return JsonStrings.ParseNode(input);
         }
         catch (JsonException)
         {
@@ -1447,7 +1447,7 @@ public static class GoogleMessages
     {
         try
         {
-            return JsonNode.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json)
+            return JsonStrings.ParseNode(string.IsNullOrWhiteSpace(json) ? "{}" : json)
                 ?? new JsonObject();
         }
         catch (JsonException)

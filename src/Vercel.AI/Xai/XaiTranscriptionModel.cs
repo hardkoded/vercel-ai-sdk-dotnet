@@ -175,7 +175,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
         JsonElement root;
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             root = document.RootElement.Clone();
         }
         catch (JsonException)
@@ -836,7 +836,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
             JsonElement raw;
             try
             {
-                using var document = JsonDocument.Parse(text);
+                using var document = JsonStrings.ParseDocument(text);
                 raw = document.RootElement.Clone();
             }
             catch (JsonException)

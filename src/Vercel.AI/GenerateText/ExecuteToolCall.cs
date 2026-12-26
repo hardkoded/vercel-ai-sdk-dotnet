@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.GenerateText;
@@ -84,7 +85,7 @@ internal static class ToolCallExecution
             ExecutedTool executed;
             try
             {
-                using var arguments = JsonDocument.Parse(
+                using var arguments = JsonStrings.ParseDocument(
                     string.IsNullOrWhiteSpace(toolCall.ArgumentsJson)
                         ? "{}"
                         : toolCall.ArgumentsJson

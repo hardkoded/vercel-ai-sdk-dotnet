@@ -577,7 +577,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
     {
         try
         {
-            return JsonDocument.Parse(string.IsNullOrWhiteSpace(body) ? "{}" : body);
+            return JsonStrings.ParseDocument(string.IsNullOrWhiteSpace(body) ? "{}" : body);
         }
         catch (JsonException exception)
         {

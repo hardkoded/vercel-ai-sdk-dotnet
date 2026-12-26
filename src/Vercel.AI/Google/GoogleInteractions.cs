@@ -574,7 +574,7 @@ public static class GoogleInteractionsInput
         {
             try
             {
-                value = JsonNode.Parse(output.OutputJson);
+                value = JsonStrings.ParseNode(output.OutputJson);
             }
             catch (JsonException)
             {
@@ -1733,7 +1733,9 @@ public sealed class GoogleInteractionsModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(post.Body) ? "{}" : post.Body);
+        var document = JsonStrings.ParseDocument(
+            string.IsNullOrWhiteSpace(post.Body) ? "{}" : post.Body
+        );
 
         // A background or agent call (such as Gemini 4 long decode, where the server runs every hop) may return a
         // non-terminal status. Poll GET /interactions/{id} until it is terminal so the result matches a synchronous call.

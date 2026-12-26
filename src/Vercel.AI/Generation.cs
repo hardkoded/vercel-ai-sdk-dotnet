@@ -4041,7 +4041,7 @@ internal static class Generation
         JsonNode? input;
         try
         {
-            input = JsonNode.Parse(
+            input = JsonStrings.ParseNode(
                 string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson
             );
         }
@@ -4324,7 +4324,7 @@ internal static class Generation
                     {
                         if (part is AssistantToolCallPart call)
                         {
-                            using var input = JsonDocument.Parse(
+                            using var input = JsonStrings.ParseDocument(
                                 string.IsNullOrWhiteSpace(call.ToolCall.ArgumentsJson)
                                     ? "{}"
                                     : call.ToolCall.ArgumentsJson
@@ -4423,7 +4423,7 @@ internal static class Generation
             return null;
         }
 
-        using var input = JsonDocument.Parse(
+        using var input = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson
         );
         return options.ExperimentalToolApprovalSecret != null
@@ -4487,7 +4487,7 @@ internal static class Generation
 
         if (tool.OnInputAvailable != null)
         {
-            using var arguments = JsonDocument.Parse(
+            using var arguments = JsonStrings.ParseDocument(
                 string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson
             );
             await tool.OnInputAvailable(
@@ -4809,7 +4809,7 @@ internal static class Generation
 
         try
         {
-            using var document = JsonDocument.Parse(rawResponse);
+            using var document = JsonStrings.ParseDocument(rawResponse);
             return document.RootElement.Clone();
         }
         catch (JsonException)

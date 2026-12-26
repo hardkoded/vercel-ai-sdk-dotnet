@@ -75,7 +75,9 @@ public sealed class MistralSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var format = JsonNode.Parse(result.Request!.Body!)!["response_format"]!.GetValue<string>();
+        var format = JsonStrings.ParseNode(result.Request!.Body!)![
+            "response_format"
+        ]!.GetValue<string>();
         return new SpeechResult(
             result.Audio,
             format switch

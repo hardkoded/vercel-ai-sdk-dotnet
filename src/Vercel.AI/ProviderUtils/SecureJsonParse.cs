@@ -41,8 +41,8 @@ public static class SecureJson
             throw new ArgumentNullException(nameof(text));
         }
 
-        // JSON.parse accepts a raw lone surrogate, but JsonDocument cannot read a text that holds one.
-        text = JsonStrings.EscapeLoneSurrogates(text);
+        // JSON.parse accepts a lone surrogate. System.Text.Json cannot read a raw one, or one in a property name.
+        text = JsonStrings.Readable(text);
 
         var suspect = SuspectProto.IsMatch(text) || SuspectConstructor.IsMatch(text);
         using (var unique = ParseUniqueNames(text))
@@ -53,7 +53,7 @@ public static class SecureJson
             }
         }
 
-        // The text is not JSON, repeats a name, or has a name that System.Text.Json cannot decode.
+        // The text is not JSON or repeats a name.
         using (var document = JsonDocument.Parse(text))
         {
             if (!HasOverriddenMembers(document.RootElement))
@@ -77,7 +77,7 @@ public static class SecureJson
         {
             return JsonDocument.Parse(text, UniqueNames);
         }
-        catch (Exception error) when (error is JsonException or InvalidOperationException)
+        catch (JsonException)
         {
             return null;
         }
@@ -95,7 +95,7 @@ public static class SecureJson
 
     /// <summary>
     /// <see cref="Parse"/> for a caller that decodes the strings or writes them again. Also rejects a lone surrogate
-    /// escape, which upstream keeps but <see cref="System.Text.Json"/> cannot decode or write.
+    /// escape in a string value, which upstream keeps but <see cref="System.Text.Json"/> cannot decode or write.
     /// </summary>
     internal static JsonElement ParseDecodable(string text)
     {
@@ -114,7 +114,6 @@ public static class SecureJson
     /// <summary>
     /// <see cref="Parse"/> for the stream envelopes and WebMCP results. Keeps a lone surrogate in a string value, as <c>JSON.parse</c> does:
     /// read the strings with <see cref="JsonStrings.GetStringValue"/> and write them with <see cref="JsonStrings"/>.
-    /// Rejects one in a property name, which <see cref="System.Text.Json"/> cannot look up.
     /// </summary>
     internal static JsonElement ParseEnvelope(string text)
     {
@@ -167,7 +166,7 @@ public static class SecureJson
             var names = new HashSet<string>(StringComparer.Ordinal);
             foreach (var property in node.EnumerateObject())
             {
-                if (!names.Add(Name(property)) || HasOverriddenMembers(property.Value))
+                if (!names.Add(property.Name) || HasOverriddenMembers(property.Value))
                 {
                     return true;
                 }
@@ -196,7 +195,7 @@ public static class SecureJson
             var members = new List<JsonProperty>();
             foreach (var property in node.EnumerateObject())
             {
-                var name = Name(property);
+                var name = property.Name;
                 if (indexes.TryGetValue(name, out var index))
                 {
                     members[index] = property;
@@ -216,7 +215,7 @@ public static class SecureJson
                     builder.Append(',');
                 }
 
-                JsonStrings.AppendJsonString(builder, Name(members[index]));
+                JsonStrings.AppendJsonString(builder, members[index].Name);
                 builder.Append(':');
                 AppendWithoutOverriddenMembers(builder, members[index].Value);
             }
@@ -246,34 +245,13 @@ public static class SecureJson
         }
     }
 
-    // System.Text.Json cannot decode a name with a lone surrogate escape. Its raw text is read from the member instead:
-    // ToString() is "name":value as written.
-    private static string Name(JsonProperty property)
-    {
-        try
-        {
-            return property.Name;
-        }
-        catch (InvalidOperationException)
-        {
-            var member = property.ToString();
-            var end = 1;
-            while (member[end] != '"')
-            {
-                end += member[end] == '\\' ? 2 : 1;
-            }
-
-            return JsonStrings.Unescape(member.Substring(0, end + 1));
-        }
-    }
-
     private static void RejectForbidden(JsonElement node)
     {
         if (node.ValueKind == JsonValueKind.Object)
         {
             foreach (var property in node.EnumerateObject())
             {
-                var name = Name(property);
+                var name = property.Name;
                 if (name == "__proto__")
                 {
                     throw new JsonException("Object contains forbidden prototype property");
@@ -282,7 +260,7 @@ public static class SecureJson
                 if (
                     name == "constructor"
                     && property.Value.ValueKind == JsonValueKind.Object
-                    && property.Value.EnumerateObject().Any(member => Name(member) == "prototype")
+                    && property.Value.EnumerateObject().Any(member => member.Name == "prototype")
                 )
                 {
                     throw new JsonException("Object contains forbidden prototype property");

@@ -349,7 +349,7 @@ public sealed class ReplicateImageModel : IImageModel
 
     private static JsonElement ParsePrediction(string body)
     {
-        using var document = JsonDocument.Parse(body);
+        using var document = JsonStrings.ParseDocument(body);
         var prediction = document.RootElement.Clone();
         if (
             prediction.ValueKind != JsonValueKind.Object

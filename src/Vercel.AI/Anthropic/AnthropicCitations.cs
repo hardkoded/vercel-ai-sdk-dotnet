@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -168,7 +169,7 @@ internal static class AnthropicCitations
             array.Add(AnthropicJson.Node(citation));
         }
 
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             new JsonObject
             {
                 ["anthropic"] = new JsonObject { ["citations"] = array },

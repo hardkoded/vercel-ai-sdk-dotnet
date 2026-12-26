@@ -420,7 +420,7 @@ public sealed class XaiBatch : BatchResultsApiBase
     {
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             return document.RootElement.Clone();
         }
         catch (JsonException)

@@ -462,7 +462,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         return Parse(document.RootElement, prepared.Warnings, response.Body, response.Headers);
@@ -927,7 +927,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
     {
         try
         {
-            using var document = JsonDocument.Parse(data);
+            using var document = JsonStrings.ParseDocument(data);
             return document.RootElement.ValueKind == JsonValueKind.Object;
         }
         catch (JsonException)
@@ -949,7 +949,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             return false;
         }
 
-        using var document = JsonDocument.Parse(data);
+        using var document = JsonStrings.ParseDocument(data);
         var root = document.RootElement;
         if (root.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.Object)
         {
@@ -1021,7 +1021,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             return null;
         }
 
-        using var document = JsonDocument.Parse(data);
+        using var document = JsonStrings.ParseDocument(data);
         return
             document.RootElement.TryGetProperty("error", out var error)
             && error.ValueKind == JsonValueKind.Object
@@ -1053,7 +1053,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             JsonException? parseError = null;
             try
             {
-                document = JsonDocument.Parse(data);
+                document = JsonStrings.ParseDocument(data);
             }
             catch (JsonException exception)
             {

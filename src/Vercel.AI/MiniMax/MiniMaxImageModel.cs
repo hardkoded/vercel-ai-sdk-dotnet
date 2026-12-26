@@ -207,7 +207,7 @@ public sealed class MiniMaxImageModel : IImageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(exchange.Body);
+        using var document = JsonStrings.ParseDocument(exchange.Body);
         var root = document.RootElement;
         if (!root.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
         {

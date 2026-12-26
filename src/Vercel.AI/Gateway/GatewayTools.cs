@@ -257,7 +257,7 @@ public static class GatewayTakoSearch
     // The validator that checks tool outputs does not follow $ref, so the shared definitions are inlined.
     private static (JsonElement Output, JsonElement Content) ParseWithReferences(string json)
     {
-        var root = JsonNode.Parse(json)!.AsObject();
+        var root = JsonStrings.ParseNode(json)!.AsObject();
         var definitions = root["definitions"]!.AsObject();
         root.Remove("definitions");
         var resolved = new Dictionary<string, JsonNode>(StringComparer.Ordinal);
@@ -307,7 +307,7 @@ public static class GatewayTakoSearch
 
     private static JsonElement Parse(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return document.RootElement.Clone();
     }
 }

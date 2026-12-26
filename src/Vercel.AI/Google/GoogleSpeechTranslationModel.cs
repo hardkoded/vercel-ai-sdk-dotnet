@@ -820,7 +820,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
             JsonElement message;
             try
             {
-                using var document = JsonDocument.Parse(text);
+                using var document = JsonStrings.ParseDocument(text);
                 message = document.RootElement.Clone();
             }
             catch (JsonException)

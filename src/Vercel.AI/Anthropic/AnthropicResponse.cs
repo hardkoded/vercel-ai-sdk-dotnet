@@ -83,7 +83,9 @@ public static class AnthropicResponse
         LanguageModelStreamRequest? request = null
     )
     {
-        using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json);
+        using var document = JsonStrings.ParseDocument(
+            string.IsNullOrWhiteSpace(json) ? "{}" : json
+        );
         return Parse(document.RootElement, context, json, headers, request);
     }
 

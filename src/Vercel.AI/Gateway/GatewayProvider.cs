@@ -1314,7 +1314,7 @@ public sealed class GatewayEmbeddingModel : IEmbeddingModel
             throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
         }
 
-        using (var document = JsonDocument.Parse(response.Body))
+        using (var document = JsonStrings.ParseDocument(response.Body))
         {
             var vectors = new List<float[]>();
             foreach (
@@ -1572,7 +1572,7 @@ public sealed class GatewayImageModel : IImageModel
                     )
                     .ConfigureAwait(false);
                 responseHeaders = response.Headers;
-                document = JsonDocument.Parse(
+                document = JsonStrings.ParseDocument(
                     string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
                 );
                 root = document.RootElement;

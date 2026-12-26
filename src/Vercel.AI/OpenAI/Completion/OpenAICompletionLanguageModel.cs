@@ -258,7 +258,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         var root = document.RootElement;
@@ -364,7 +364,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
     {
         try
         {
-            using var document = JsonDocument.Parse(data);
+            using var document = JsonStrings.ParseDocument(data);
             var root = document.RootElement;
             if (
                 root.ValueKind != JsonValueKind.Object
@@ -437,7 +437,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
             JsonException? parseError = null;
             try
             {
-                document = JsonDocument.Parse(data);
+                document = JsonStrings.ParseDocument(data);
             }
             catch (JsonException exception)
             {

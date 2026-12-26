@@ -159,7 +159,7 @@ internal static class OpenAIParallelToolCall
         JsonNode? parsed;
         try
         {
-            parsed = JsonNode.Parse(input);
+            parsed = JsonStrings.ParseNode(input);
         }
         catch (JsonException)
         {

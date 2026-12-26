@@ -167,7 +167,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
         JsonElement root;
         try
         {
-            using var document = JsonDocument.Parse(response.Body);
+            using var document = JsonStrings.ParseDocument(response.Body);
             root = document.RootElement.Clone();
         }
         catch (JsonException)
@@ -274,7 +274,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
         );
 
         var startFrameJson = startFrame.ToJson();
-        var startFrameBody = JsonDocument.Parse(startFrameJson).RootElement.Clone();
+        var startFrameBody = JsonStrings.ParseDocument(startFrameJson).RootElement.Clone();
         var session = new Session(call, authMethod);
         session.Start(
             new Uri(ToGatewaySpeechUrl(_provider.Options.BaseUrl, ModelId)),

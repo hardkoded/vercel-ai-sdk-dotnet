@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway.VercelOidc;
 
@@ -37,7 +38,7 @@ internal static class AuthConfigStore
                 return null;
             }
 
-            if (JsonNode.Parse(content) is not JsonObject json)
+            if (JsonStrings.ParseNode(content) is not JsonObject json)
             {
                 return null;
             }

@@ -387,7 +387,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
     {
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = ProviderUtils.JsonStrings.ParseDocument(text);
             var root = document.RootElement.Clone();
             if (root.ValueKind != JsonValueKind.Object)
             {
@@ -538,7 +538,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
         object? data = null;
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = ProviderUtils.JsonStrings.ParseDocument(text);
             var root = document.RootElement;
             if (root.ValueKind == JsonValueKind.Object && IsErrorEnvelope(root))
             {

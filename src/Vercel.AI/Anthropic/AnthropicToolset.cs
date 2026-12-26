@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -103,7 +104,7 @@ internal static class AnthropicToolset
 
         try
         {
-            return JsonNode.Parse(input);
+            return JsonStrings.ParseNode(input);
         }
         catch (JsonException)
         {

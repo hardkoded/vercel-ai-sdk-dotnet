@@ -573,7 +573,7 @@ public static class WebFetchTools
 
         public static ToolModelOutput ToModelOutput(string outputJson)
         {
-            var node = JsonNode.Parse(outputJson)!.AsObject();
+            var node = JsonStrings.ParseNode(outputJson)!.AsObject();
             if ((string?)node["type"] == "document")
             {
                 return new TextToolModelOutput(FormatDocument(node));

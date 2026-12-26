@@ -189,7 +189,7 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             )
             .ConfigureAwait(false);
 
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = JsonStrings.ParseDocument(response.Body);
         var root = document.RootElement;
         var items = new List<KeyValuePair<int, JsonElement>>();
         foreach (var item in root.GetProperty("output").GetProperty("embeddings").EnumerateArray())
@@ -259,7 +259,7 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
     {
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             if (
                 document.RootElement.ValueKind == JsonValueKind.Object
                 && document.RootElement.TryGetProperty("message", out var message)

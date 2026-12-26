@@ -466,7 +466,7 @@ public sealed class DecisionParallelModel : IDecisionCaller
         ParallelDecisionResponse value;
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             root = document.RootElement.Clone();
             value = ParallelDecisionApi.Parse(root);
         }

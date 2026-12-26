@@ -504,7 +504,7 @@ public sealed class XaiVideoModel : IVideoModel
     {
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             return String(document.RootElement, "request_id");
         }
         catch (JsonException)
@@ -524,7 +524,7 @@ public sealed class XaiVideoModel : IVideoModel
 
         try
         {
-            using var document = JsonDocument.Parse(response.Body);
+            using var document = JsonStrings.ParseDocument(response.Body);
             if (document.RootElement.ValueKind != JsonValueKind.Object)
             {
                 throw new JsonException("The status response is not an object.");

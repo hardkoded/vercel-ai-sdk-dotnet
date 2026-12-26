@@ -480,7 +480,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
                 replayableBody
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(Encoding.UTF8.GetString(bytes));
+        using var document = JsonStrings.ParseDocument(Encoding.UTF8.GetString(bytes));
         return Read(document.RootElement);
     }
 

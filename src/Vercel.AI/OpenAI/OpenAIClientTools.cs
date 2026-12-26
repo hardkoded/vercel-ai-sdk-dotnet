@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Vercel.AI.GenerateText;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -111,7 +112,7 @@ internal static class OpenAIClientTools
 
     internal static JsonElement ParseSchema(string schema)
     {
-        using var document = JsonDocument.Parse(schema);
+        using var document = JsonStrings.ParseDocument(schema);
         return document.RootElement.Clone();
     }
 

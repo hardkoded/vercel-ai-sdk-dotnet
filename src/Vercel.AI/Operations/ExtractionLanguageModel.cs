@@ -616,7 +616,7 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
         {
             try
             {
-                using var document = JsonDocument.Parse(result.RawResponse);
+                using var document = JsonStrings.ParseDocument(result.RawResponse);
                 body = document.RootElement.Clone();
             }
             catch (JsonException) { }
@@ -673,7 +673,7 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
         JsonElement values;
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             values = document.RootElement.Clone();
         }
         catch (JsonException)

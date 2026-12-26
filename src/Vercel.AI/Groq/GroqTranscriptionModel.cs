@@ -324,7 +324,7 @@ public sealed class GroqTranscriptionModel
             JsonDocument document;
             try
             {
-                document = JsonDocument.Parse(body);
+                document = JsonStrings.ParseDocument(body);
             }
             catch (JsonException)
             {

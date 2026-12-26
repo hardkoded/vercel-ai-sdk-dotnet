@@ -305,7 +305,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            using var body = JsonDocument.Parse(
+            using var body = JsonStrings.ParseDocument(
                 string.IsNullOrWhiteSpace(result.Response.Body) ? "{}" : result.Response.Body
             );
             return new TranscriptionModelResult(
@@ -455,7 +455,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 }
 
                 using (
-                    var transcriptDocument = JsonDocument.Parse(
+                    var transcriptDocument = JsonStrings.ParseDocument(
                         string.IsNullOrWhiteSpace(transcriptBody) ? "{}" : transcriptBody
                     )
                 )

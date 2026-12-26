@@ -84,7 +84,7 @@ internal abstract class ObjectOutputStrategy
     {
         if (schema != null)
         {
-            using var document = JsonDocument.Parse(schema);
+            using var document = JsonStrings.ParseDocument(schema);
             return (document.RootElement.Clone(), serializerOptions);
         }
 

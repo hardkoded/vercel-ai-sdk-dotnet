@@ -459,7 +459,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             return new ParsedResponse(content, ConvertUsage(null), null, null, null, null);
         }
 
-        using var document = JsonDocument.Parse(json!);
+        using var document = JsonStrings.ParseDocument(json!);
         var root = document.RootElement;
         if (
             root.TryGetProperty("output", out var output)
@@ -856,7 +856,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             var parsed = false;
             try
             {
-                using var document = JsonDocument.Parse(data);
+                using var document = JsonStrings.ParseDocument(data);
                 chunk = document.RootElement.Clone();
                 parsed =
                     chunk.ValueKind == JsonValueKind.Object && ReadString(chunk, "type") != null;

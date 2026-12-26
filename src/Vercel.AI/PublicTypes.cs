@@ -323,7 +323,7 @@ public sealed partial class Tool
         bool? strict = null
     )
     {
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(jsonSchema) ? "{}" : jsonSchema
         );
         return new Tool(name, description, document.RootElement.Clone(), execute, strict);

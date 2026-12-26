@@ -168,7 +168,7 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = JsonStrings.ParseDocument(response.Body);
         var root = document.RootElement;
         var embeddings = new List<double[]>();
         foreach (var item in root.GetProperty("data").EnumerateArray())

@@ -87,7 +87,7 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
             )
             .ConfigureAwait(false);
         string requestId;
-        using (var document = JsonDocument.Parse(queued.Body))
+        using (var document = JsonStrings.ParseDocument(queued.Body))
         {
             requestId =
                 document.RootElement.TryGetProperty("request_id", out var id)
@@ -105,7 +105,7 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var result = JsonDocument.Parse(response.Body);
+        using var result = JsonStrings.ParseDocument(response.Body);
         var root = result.RootElement;
         var segments = new List<TranscriptSegment>();
         double? duration = null;

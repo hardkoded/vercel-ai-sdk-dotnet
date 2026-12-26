@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Xai;
 
@@ -135,7 +136,7 @@ internal sealed class XaiResponsesStream
         JsonDocument document;
         try
         {
-            document = JsonDocument.Parse(data);
+            document = JsonStrings.ParseDocument(data);
         }
         catch (JsonException)
         {

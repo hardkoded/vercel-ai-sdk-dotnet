@@ -1646,7 +1646,9 @@ public static class AnthropicPrompt
         {
             try
             {
-                using var parsed = JsonDocument.Parse(element.GetStringValue() ?? string.Empty);
+                using var parsed = JsonStrings.ParseDocument(
+                    element.GetStringValue() ?? string.Empty
+                );
                 return parsed.RootElement.ValueKind == JsonValueKind.Object
                     ? AnthropicJson.String(parsed.RootElement, "errorCode")
                     : null;
@@ -2013,7 +2015,9 @@ public static class AnthropicPrompt
             {
                 try
                 {
-                    using var parsed = JsonDocument.Parse(text.GetStringValue() ?? string.Empty);
+                    using var parsed = JsonStrings.ParseDocument(
+                        text.GetStringValue() ?? string.Empty
+                    );
                     info = parsed.RootElement.Clone();
                 }
                 catch (JsonException)
@@ -2230,7 +2234,7 @@ public static class AnthropicPrompt
             {
                 try
                 {
-                    var parsed = JsonNode.Parse(text);
+                    var parsed = JsonStrings.ParseNode(text);
                     if (parsed is JsonObject)
                     {
                         return parsed;
@@ -2575,7 +2579,7 @@ public static class AnthropicPrompt
         JsonNode value;
         try
         {
-            value = JsonNode.Parse(tool.OutputJson) ?? JsonValue.Create(tool.OutputJson)!;
+            value = JsonStrings.ParseNode(tool.OutputJson) ?? JsonValue.Create(tool.OutputJson)!;
         }
         catch (JsonException)
         {
@@ -2642,7 +2646,7 @@ public static class AnthropicPrompt
     {
         try
         {
-            var parsed = JsonNode.Parse(
+            var parsed = JsonStrings.ParseNode(
                 string.IsNullOrWhiteSpace(argumentsJson) ? "{}" : argumentsJson
             );
             return parsed is JsonObject

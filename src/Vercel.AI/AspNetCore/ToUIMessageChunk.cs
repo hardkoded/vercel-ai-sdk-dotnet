@@ -660,7 +660,7 @@ public static partial class UIMessageStreamConverter
     {
         try
         {
-            using var document = JsonDocument.Parse(outputJson);
+            using var document = JsonStrings.ParseDocument(outputJson);
             return document.RootElement.ValueKind == JsonValueKind.String
                 ? document.RootElement.GetStringValue()!
                 : outputJson;
@@ -680,13 +680,13 @@ public static partial class UIMessageStreamConverter
 
         try
         {
-            var node = JsonNode.Parse(json);
+            var node = JsonStrings.ParseNode(json);
             if (node != null)
             {
                 return node;
             }
 
-            using var document = JsonDocument.Parse(json);
+            using var document = JsonStrings.ParseDocument(json);
             return JsonSerializer.SerializeToNode(document.RootElement)!;
         }
         catch (JsonException)

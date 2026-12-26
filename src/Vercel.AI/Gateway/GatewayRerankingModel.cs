@@ -144,7 +144,7 @@ public sealed class GatewayRerankingModel : IRerankingModel, IRerankCaller
         var ranking = new List<RerankModelRank>();
         try
         {
-            using var document = JsonDocument.Parse(
+            using var document = JsonStrings.ParseDocument(
                 string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
             );
             root = document.RootElement.Clone();

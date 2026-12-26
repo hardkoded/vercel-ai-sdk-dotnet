@@ -133,7 +133,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         var response = await _provider
             .PostJsonAsync(RequestUri(), prepared.Json, headers, cancellationToken)
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         return ConvertGenerateResponse(

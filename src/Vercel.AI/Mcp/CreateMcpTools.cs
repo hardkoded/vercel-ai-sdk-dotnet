@@ -199,7 +199,7 @@ public static class McpTools
         JsonDocument document;
         try
         {
-            document = JsonDocument.Parse(json);
+            document = JsonStrings.ParseDocument(json);
         }
         catch (JsonException) when (call.Output is string plain)
         {

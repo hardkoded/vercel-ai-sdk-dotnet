@@ -283,7 +283,7 @@ public sealed class AnthropicEvaluationModel : IRubricModel
         string json
     )
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         var root = document.RootElement;
         var answers = new Dictionary<string, AnthropicEvaluationAnswer>();
         for (var i = 0; i < questions.Count; i++)

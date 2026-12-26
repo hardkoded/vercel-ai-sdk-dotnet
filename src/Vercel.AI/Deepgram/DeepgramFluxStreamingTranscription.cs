@@ -655,7 +655,7 @@ internal static class DeepgramFluxStreamingTranscription
                 return Task.CompletedTask;
             }
 
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             var root = document.RootElement;
             if (
                 root.ValueKind != JsonValueKind.Object

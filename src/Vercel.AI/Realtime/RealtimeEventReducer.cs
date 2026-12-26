@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Ui;
 
 namespace Vercel.AI;
@@ -348,7 +349,7 @@ public sealed class RealtimeEventReducer
         JsonElement? parsed = null;
         try
         {
-            using var document = JsonDocument.Parse(arguments);
+            using var document = JsonStrings.ParseDocument(arguments);
             parsed = document.RootElement.Clone();
         }
         catch (JsonException) { }

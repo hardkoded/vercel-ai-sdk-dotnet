@@ -228,7 +228,7 @@ public static class AmazonBedrockAnthropicRequests
         {
             try
             {
-                using var document = JsonDocument.Parse(text);
+                using var document = JsonStrings.ParseDocument(text);
                 if (
                     document.RootElement.ValueKind == JsonValueKind.Object
                     && document.RootElement.TryGetProperty("message", out var messageElement)

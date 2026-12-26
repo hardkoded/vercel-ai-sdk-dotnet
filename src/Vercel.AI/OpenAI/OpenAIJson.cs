@@ -69,7 +69,7 @@ internal static class OpenAIJson
 
     public static JsonElement Parse(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return document.RootElement.Clone();
     }
 
@@ -533,7 +533,7 @@ internal static class OpenAIJson
     {
         try
         {
-            return JsonDocument.Parse(body);
+            return JsonStrings.ParseDocument(body);
         }
         catch (JsonException exception)
         {

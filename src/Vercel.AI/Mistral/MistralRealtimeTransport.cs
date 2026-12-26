@@ -981,7 +981,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
     {
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             return document.RootElement.Clone();
         }
         catch (JsonException error)

@@ -264,7 +264,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
                     MiniMaxVideoError.FailedResponseHandler(status, body, createUrl.AbsoluteUri)
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(exchange.Body);
+        using var document = JsonStrings.ParseDocument(exchange.Body);
         var taskId = ReadString(document.RootElement, "task_id");
         if (string.IsNullOrEmpty(taskId))
         {
@@ -1056,7 +1056,7 @@ public sealed class MiniMaxVideoModel : IVideoModel
             timestamp: timestamp,
             modelId: ModelId
         );
-        using var document = JsonDocument.Parse(exchange.Body);
+        using var document = JsonStrings.ParseDocument(exchange.Body);
         var task =
             document.RootElement.ValueKind == JsonValueKind.Object
             && document.RootElement.TryGetProperty("task", out var taskElement)

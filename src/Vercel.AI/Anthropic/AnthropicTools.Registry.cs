@@ -331,7 +331,7 @@ public static partial class AnthropicTools
 
     private static JsonElement Parse(string json)
     {
-        var node = JsonNode.Parse(json)!.AsObject();
+        var node = JsonStrings.ParseNode(json)!.AsObject();
         var schema = new JsonObject { ["$schema"] = DraftSchema };
         foreach (var property in node.ToArray())
         {

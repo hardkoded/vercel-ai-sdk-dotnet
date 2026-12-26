@@ -240,7 +240,7 @@ public sealed class GroqChatLanguageModel : ILanguageModel
     {
         try
         {
-            return JsonDocument.Parse(body);
+            return JsonStrings.ParseDocument(body);
         }
         catch (JsonException exception)
         {

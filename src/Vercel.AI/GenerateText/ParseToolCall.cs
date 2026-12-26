@@ -486,7 +486,7 @@ public static class ToolCallParser
 
     private static JsonElement ParseJson(string text)
     {
-        using var document = JsonDocument.Parse(text);
+        using var document = JsonStrings.ParseDocument(text);
         return document.RootElement.Clone();
     }
 

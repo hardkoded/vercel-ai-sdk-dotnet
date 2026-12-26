@@ -310,7 +310,7 @@ public static class CallToolResults
         }
 
         using (
-            var document = JsonDocument.Parse(
+            var document = JsonStrings.ParseDocument(
                 raw.Substring(0, raw.Length - 1) + ",\"isError\":false}"
             )
         )

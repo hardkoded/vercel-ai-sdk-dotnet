@@ -129,7 +129,7 @@ public sealed class FalSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = JsonStrings.ParseDocument(response.Body);
         var root = document.RootElement;
         var audioUrl =
             root.TryGetProperty("audio", out var audio)

@@ -258,7 +258,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
         JsonDocument document;
         try
         {
-            document = JsonDocument.Parse(body);
+            document = JsonStrings.ParseDocument(body);
         }
         catch (JsonException exception)
         {

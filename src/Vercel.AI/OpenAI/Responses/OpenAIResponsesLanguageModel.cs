@@ -1104,7 +1104,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             throw WithRequestBodyValues(error, prepared.Body);
         }
 
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         var parsedResponse = OpenAIResponsesSchema.ParseResponse(document.RootElement)
@@ -1255,7 +1255,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 {
                     try
                     {
-                        chunkDocument = JsonDocument.Parse(data);
+                        chunkDocument = JsonStrings.ParseDocument(data);
                     }
                     catch (JsonException)
                     {
@@ -1367,7 +1367,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     {
         try
         {
-            return JsonDocument.Parse(data);
+            return JsonStrings.ParseDocument(data);
         }
         catch (JsonException)
         {
@@ -1389,7 +1389,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 + "The default OpenAI provider model uses the Responses API. If your custom baseURL targets a Chat Completions-compatible endpoint, use openai.chat('model-id') or createOpenAI(...).chat('model-id') instead. "
                 + "You can also use @ai-sdk/openai-compatible for OpenAI-compatible providers.",
             url,
-            JsonNode.Parse(requestBodyJson)!,
+            JsonStrings.ParseNode(requestBodyJson)!,
             responseHeaders: responseHeaders,
             responseBody: value.ToJsonString(),
             cause: new ProviderUtils.TypeValidationException(
@@ -3571,7 +3571,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? parsed;
         try
         {
-            parsed = JsonNode.Parse(argumentsJson);
+            parsed = JsonStrings.ParseNode(argumentsJson);
         }
         catch (JsonException exception)
         {
@@ -3604,7 +3604,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? parsed;
         try
         {
-            parsed = JsonNode.Parse(outputJson);
+            parsed = JsonStrings.ParseNode(outputJson);
         }
         catch (JsonException exception)
         {
@@ -3932,7 +3932,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     {
         try
         {
-            return JsonNode.Parse(json) as JsonObject
+            return JsonStrings.ParseNode(json) as JsonObject
                 ?? throw new AiSdkException("The " + what + " must be a JSON object.");
         }
         catch (JsonException exception)
@@ -3957,7 +3957,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? parsed;
         try
         {
-            parsed = JsonNode.Parse(argumentsJson);
+            parsed = JsonStrings.ParseNode(argumentsJson);
         }
         catch (JsonException exception)
         {
@@ -3999,7 +3999,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? parsed;
         try
         {
-            parsed = JsonNode.Parse(outputJson);
+            parsed = JsonStrings.ParseNode(outputJson);
         }
         catch (JsonException exception)
         {
@@ -4028,7 +4028,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? parsed;
         try
         {
-            parsed = JsonNode.Parse(argumentsJson);
+            parsed = JsonStrings.ParseNode(argumentsJson);
         }
         catch (JsonException exception)
         {
@@ -4084,7 +4084,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? parsed;
         try
         {
-            parsed = JsonNode.Parse(outputJson);
+            parsed = JsonStrings.ParseNode(outputJson);
         }
         catch (JsonException exception)
         {
@@ -4175,7 +4175,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonObject? programInput;
         try
         {
-            programInput = JsonNode.Parse(call.ArgumentsJson) as JsonObject;
+            programInput = JsonStrings.ParseNode(call.ArgumentsJson) as JsonObject;
         }
         catch (JsonException exception)
         {
@@ -4250,7 +4250,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonObject? output;
         try
         {
-            output = JsonNode.Parse(part.Output.OutputJson) as JsonObject;
+            output = JsonStrings.ParseNode(part.Output.OutputJson) as JsonObject;
         }
         catch (JsonException exception)
         {
@@ -4792,7 +4792,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     // The input of a custom tool call is text. A string input is sent as is and any other input as JSON.
     private static string CustomToolCallInput(string argumentsJson)
     {
-        using var document = JsonDocument.Parse(argumentsJson);
+        using var document = JsonStrings.ParseDocument(argumentsJson);
         return document.RootElement.ValueKind == JsonValueKind.String
             ? document.RootElement.GetStringValue()!
             : JsonSerializer.Serialize(document.RootElement);
@@ -4893,7 +4893,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             return;
         }
 
-        using var document = JsonDocument.Parse(call.ArgumentsJson);
+        using var document = JsonStrings.ParseDocument(call.ArgumentsJson);
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object)
         {
@@ -5274,7 +5274,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             return false;
         }
 
-        using var document = JsonDocument.Parse(output.OutputJson);
+        using var document = JsonStrings.ParseDocument(output.OutputJson);
         return document.RootElement.ValueKind == JsonValueKind.Object
             && document.RootElement.TryGetProperty("type", out var type)
             && type.ValueKind == JsonValueKind.String
@@ -5284,7 +5284,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     // The tools of a tool search output: an object with a tools array of objects.
     private static JsonArray ToolSearchOutputTools(string outputJson)
     {
-        var root = JsonNode.Parse(outputJson);
+        var root = JsonStrings.ParseNode(outputJson);
         if (
             root is not JsonObject { } obj
             || obj["tools"] is not JsonArray tools
@@ -5400,7 +5400,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? root;
         try
         {
-            root = JsonNode.Parse(output.OutputJson);
+            root = JsonStrings.ParseNode(output.OutputJson);
         }
         catch (JsonException)
         {

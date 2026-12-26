@@ -602,7 +602,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                     var invalidJson = false;
                     try
                     {
-                        document = JsonDocument.Parse(data);
+                        document = JsonStrings.ParseDocument(data);
                     }
                     catch (JsonException)
                     {
@@ -971,7 +971,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                             )
                             {
                                 // The response of a server-side call carries the id of its own call.
-                                using var response = JsonDocument.Parse(serverResult.Output);
+                                using var response = JsonStrings.ParseDocument(serverResult.Output);
                                 yield return new ToolResultStreamPart(
                                     serverResult.ToolCallId,
                                     serverResult.ToolName,

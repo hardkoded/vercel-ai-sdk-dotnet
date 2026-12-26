@@ -124,7 +124,7 @@ internal static class StringifyForTelemetry
                 node["toolName"] = call.ToolName;
                 node["input"] = call.ArgumentsJson is null
                     ? null
-                    : JsonNode.Parse(call.ArgumentsJson);
+                    : JsonStrings.ParseNode(call.ArgumentsJson);
                 break;
             case AssistantFilePart file:
                 if (file.FileName is not null)

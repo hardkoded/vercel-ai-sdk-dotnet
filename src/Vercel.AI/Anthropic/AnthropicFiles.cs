@@ -284,7 +284,7 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
         string? uploadedMediaType
     )
     {
-        using var document = JsonDocument.Parse(System.Text.Encoding.UTF8.GetString(body));
+        using var document = JsonStrings.ParseDocument(System.Text.Encoding.UTF8.GetString(body));
         var root = document.RootElement;
         return new AnthropicUploadedFile(
             AnthropicJson.String(root, "id") ?? string.Empty,

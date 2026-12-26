@@ -142,7 +142,7 @@ public sealed class GatewayDecisionModel : IEvaluationDecisionCaller
             throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
         }
 
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         var root = document.RootElement.Clone();

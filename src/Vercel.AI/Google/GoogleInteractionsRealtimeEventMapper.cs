@@ -655,7 +655,7 @@ public sealed class GoogleInteractionsRealtimeSerializer
         JsonNode? value;
         try
         {
-            value = JsonNode.Parse(item.Output ?? string.Empty);
+            value = JsonStrings.ParseNode(item.Output ?? string.Empty);
         }
         catch (JsonException)
         {

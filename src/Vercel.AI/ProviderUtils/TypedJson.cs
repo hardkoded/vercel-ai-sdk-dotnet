@@ -47,7 +47,7 @@ internal static class TypedJson
     {
         try
         {
-            using var document = JsonDocument.Parse(json);
+            using var document = JsonStrings.ParseDocument(json);
             return document.RootElement.ValueKind is JsonValueKind.String or JsonValueKind.Null;
         }
         catch (JsonException)

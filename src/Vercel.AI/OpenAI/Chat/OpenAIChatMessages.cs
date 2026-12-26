@@ -547,7 +547,7 @@ public static class OpenAIChatMessages
 
         try
         {
-            using var document = JsonDocument.Parse(arguments);
+            using var document = JsonStrings.ParseDocument(arguments);
             if (document.RootElement.ValueKind == JsonValueKind.Object)
             {
                 return arguments;

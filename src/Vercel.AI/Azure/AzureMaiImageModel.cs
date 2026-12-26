@@ -433,7 +433,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
     {
         try
         {
-            var document = JsonDocument.Parse(body);
+            var document = JsonStrings.ParseDocument(body);
             if (
                 document.RootElement.ValueKind == JsonValueKind.Object
                 && document.RootElement.TryGetProperty("data", out var data)

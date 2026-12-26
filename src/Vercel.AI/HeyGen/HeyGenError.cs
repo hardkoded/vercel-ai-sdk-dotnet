@@ -14,7 +14,7 @@ internal static class HeyGenError
     {
         try
         {
-            using var document = JsonDocument.Parse(body ?? string.Empty);
+            using var document = JsonStrings.ParseDocument(body ?? string.Empty);
             if (
                 document.RootElement.ValueKind != JsonValueKind.Object
                 || !document.RootElement.TryGetProperty("error", out var error)

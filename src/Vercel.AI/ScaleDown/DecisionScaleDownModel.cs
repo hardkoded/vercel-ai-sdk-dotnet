@@ -384,7 +384,7 @@ public sealed class DecisionScaleDownModel : IDecisionCaller
         ScaleDownDecisionResponse value;
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             root = document.RootElement.Clone();
             value = ScaleDownDecisionApi.Parse(root);
         }

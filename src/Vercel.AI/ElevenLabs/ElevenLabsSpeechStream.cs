@@ -1087,7 +1087,7 @@ internal sealed class ElevenLabsSpeechStreamSession
         JsonElement raw;
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             raw = document.RootElement.Clone();
         }
         catch (JsonException)

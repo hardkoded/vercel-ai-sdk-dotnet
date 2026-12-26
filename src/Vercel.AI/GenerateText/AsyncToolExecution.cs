@@ -338,7 +338,7 @@ internal sealed class AsyncToolExecution
 
     private static JsonElement ParseInput(GeneratedToolCall call)
     {
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson
         );
         return document.RootElement.Clone();

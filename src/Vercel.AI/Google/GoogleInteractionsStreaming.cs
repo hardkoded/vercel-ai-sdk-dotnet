@@ -448,7 +448,7 @@ internal sealed class GoogleInteractionsStreamTransform
                     yield return new ToolResultStreamPart(
                         result.ToolCallId,
                         result.ToolName,
-                        JsonSerializer.SerializeToElement(JsonNode.Parse(result.ResultJson))
+                        JsonSerializer.SerializeToElement(JsonStrings.ParseNode(result.ResultJson))
                     );
                     break;
                 case GeneratedCustom custom:

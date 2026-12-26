@@ -199,7 +199,7 @@ public static class V4Json
     /// <summary>Parses one SSE JSON object into a stream part.</summary>
     public static LanguageModelStreamPart? ParseStreamPart(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         var root = document.RootElement;
         var part = ParseStreamPart(root);
         if (part != null)

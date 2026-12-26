@@ -521,7 +521,7 @@ public class LegacyOpenTelemetry : ITelemetry
 
         try
         {
-            return JsonNode.Parse(json);
+            return JsonStrings.ParseNode(json);
         }
         catch (JsonException)
         {

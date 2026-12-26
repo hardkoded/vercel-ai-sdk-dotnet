@@ -1728,7 +1728,7 @@ public sealed class AnthropicStream
 
     private static JsonElement ParseElement(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return document.RootElement.Clone();
     }
 

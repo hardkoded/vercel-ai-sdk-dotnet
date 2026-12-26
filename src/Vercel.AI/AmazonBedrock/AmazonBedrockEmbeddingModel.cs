@@ -182,7 +182,7 @@ public sealed class AmazonBedrockEmbeddingModel : IEmbeddingModel
             throw AmazonBedrockErrors.Create((int)response.StatusCode, text);
         }
 
-        using var document = JsonDocument.Parse(text);
+        using var document = JsonStrings.ParseDocument(text);
         var root = document.RootElement;
         var vectors = new List<float[]>();
         int? tokens = null;

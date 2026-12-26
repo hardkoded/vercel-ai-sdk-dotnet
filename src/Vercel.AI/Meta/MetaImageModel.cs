@@ -425,7 +425,7 @@ public sealed class MetaImageModel : IImageModel
         JsonDocument? document = null;
         try
         {
-            document = JsonDocument.Parse(body);
+            document = JsonStrings.ParseDocument(body);
             var root = document.RootElement;
             if (
                 root.ValueKind != JsonValueKind.Object

@@ -30,7 +30,7 @@ internal static class ConvertToMistralConversationInputs
                 JsonNode? result = null;
                 if (part.OutputType == "json")
                 {
-                    var value = JsonNode.Parse(part.OutputJson);
+                    var value = JsonStrings.ParseNode(part.OutputJson);
                     if (value is JsonObject container && container["info"] is JsonObject info)
                     {
                         result = info.ContainsKey("result") ? info["result"] ?? info : info;
@@ -193,7 +193,7 @@ internal static class ConvertToMistralConversationInputs
         string? arguments = null;
         try
         {
-            var input = JsonNode.Parse(call.ArgumentsJson);
+            var input = JsonStrings.ParseNode(call.ArgumentsJson);
             if (
                 input is JsonObject container
                 && container["arguments"] is JsonValue value

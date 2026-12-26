@@ -283,7 +283,7 @@ public sealed class AmazonBedrockImageModel : IImageModel
             responseHeaders[header.Key] = string.Join(",", header.Value);
         }
 
-        using var document = JsonDocument.Parse(text);
+        using var document = JsonStrings.ParseDocument(text);
         var root = document.RootElement;
         var status =
             root.ValueKind == JsonValueKind.Object

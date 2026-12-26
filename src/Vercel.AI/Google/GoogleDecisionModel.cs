@@ -437,7 +437,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
     {
         try
         {
-            return JsonDocument.Parse(string.IsNullOrWhiteSpace(body) ? "{}" : body);
+            return JsonStrings.ParseDocument(string.IsNullOrWhiteSpace(body) ? "{}" : body);
         }
         catch (JsonException exception)
         {

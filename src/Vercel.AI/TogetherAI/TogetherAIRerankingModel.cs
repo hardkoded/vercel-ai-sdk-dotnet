@@ -99,7 +99,7 @@ public sealed class TogetherAIRerankingModel : IRerankingModel, Operations.IRera
         var response = await _provider
             .PostJsonAsync(_provider.RerankUri(), body.ToJsonString(), headers, cancellationToken)
             .ConfigureAwait(false);
-        using var parsed = JsonDocument.Parse(
+        using var parsed = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         var root = parsed.RootElement;

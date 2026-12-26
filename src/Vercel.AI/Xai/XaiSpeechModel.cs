@@ -67,7 +67,7 @@ public sealed class XaiSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var codec = JsonNode.Parse(result.Request!.Body!)!["output_format"]![
+        var codec = JsonStrings.ParseNode(result.Request!.Body!)!["output_format"]![
             "codec"
         ]!.GetValue<string>();
         return new SpeechResult(
@@ -125,7 +125,7 @@ public sealed class XaiSpeechModel : ISpeechModel
         {
             try
             {
-                using var document = JsonDocument.Parse(response.Body);
+                using var document = JsonStrings.ParseDocument(response.Body);
                 envelope = document.RootElement.Clone();
                 raw = envelope;
                 audio = Text(envelope.Value, "audio") is { } encoded
