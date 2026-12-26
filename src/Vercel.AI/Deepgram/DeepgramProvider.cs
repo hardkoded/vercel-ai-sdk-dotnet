@@ -81,7 +81,7 @@ public static class DeepgramError
         {
             try
             {
-                using var document = JsonStrings.ParseDocument(json!);
+                using var document = SecureJson.ParseDocument(json!);
                 var root = document.RootElement;
                 if (
                     root.ValueKind == JsonValueKind.Object

@@ -138,7 +138,7 @@ public sealed class GatewayExtractionModel : IExtractionCaller
         var answers = new Dictionary<string, ExtractionAnswer>();
         try
         {
-            using var document = JsonStrings.ParseDocument(
+            using var document = SecureJson.ParseDocument(
                 string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
             );
             root = document.RootElement.Clone();
@@ -243,7 +243,7 @@ public sealed class GatewayExtractionModel : IExtractionCaller
 
         try
         {
-            using var document = JsonStrings.ParseDocument(exception.ResponseBody);
+            using var document = SecureJson.ParseDocument(exception.ResponseBody);
             if (
                 !document.RootElement.TryGetProperty("error", out var error)
                 || error.ValueKind != JsonValueKind.Object

@@ -433,7 +433,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
     {
         try
         {
-            var document = JsonStrings.ParseDocument(body);
+            var document = SecureJson.ParseDocument(body);
             if (
                 document.RootElement.ValueKind == JsonValueKind.Object
                 && document.RootElement.TryGetProperty("data", out var data)
@@ -515,7 +515,10 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
         return new ProviderTextResponse(
             System.Text.Encoding.UTF8.GetString(response.Body),
             response.Headers
-        );
+        )
+        {
+            Url = MaiUri("/images/edits").ToString(),
+        };
     }
 
     private Uri MaiUri(string path)

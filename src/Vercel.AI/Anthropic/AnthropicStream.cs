@@ -185,7 +185,7 @@ public sealed class AnthropicStream
         JsonException? parseError = null;
         try
         {
-            node = JsonStrings.ParseNode(json) as JsonObject;
+            node = SecureJson.ParseNode(json) as JsonObject;
         }
         catch (JsonException exception)
         {

@@ -335,7 +335,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
         JsonDocument document;
         try
         {
-            document = JsonStrings.ParseDocument(
+            document = SecureJson.ParseDocument(
                 string.IsNullOrWhiteSpace(http.Body) ? "null" : http.Body
             );
         }

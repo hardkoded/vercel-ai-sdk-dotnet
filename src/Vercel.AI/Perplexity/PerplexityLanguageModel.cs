@@ -59,7 +59,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
         JsonDocument document;
         try
         {
-            document = JsonStrings.ParseDocument(string.IsNullOrWhiteSpace(raw) ? "null" : raw);
+            document = SecureJson.ParseDocument(string.IsNullOrWhiteSpace(raw) ? "null" : raw);
         }
         catch (JsonException)
         {
@@ -524,7 +524,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
             JsonDocument document;
             try
             {
-                document = JsonStrings.ParseDocument(data);
+                document = SecureJson.ParseDocument(data);
             }
             catch (JsonException)
             {

@@ -233,7 +233,7 @@ public static class ElevenLabsError
 
         try
         {
-            using var document = JsonStrings.ParseDocument(json!);
+            using var document = SecureJson.ParseDocument(json!);
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {
@@ -2866,7 +2866,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            using var document = JsonStrings.ParseDocument(response.Body);
+            using var document = ResponseHandlers.ParseJsonResponseDocument(response);
             var root = document.RootElement;
             var segments = new List<TranscriptSegment>();
             double? duration = null;

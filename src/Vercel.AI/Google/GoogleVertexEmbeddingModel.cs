@@ -271,7 +271,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(response.Body);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
         var providerResponse = new ProviderResponse(response.Headers, root.Clone());
         if (embedContent)

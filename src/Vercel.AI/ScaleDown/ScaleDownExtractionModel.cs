@@ -405,7 +405,7 @@ public sealed class ScaleDownExtractionModel : IExtractionCaller
         ScaleDownExtractionResponse value;
         try
         {
-            using var document = JsonStrings.ParseDocument(text);
+            using var document = SecureJson.ParseDocument(text);
             root = document.RootElement.Clone();
             value = ScaleDownExtractionApi.ParseResponse(root);
         }

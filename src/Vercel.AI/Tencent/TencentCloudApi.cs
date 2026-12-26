@@ -261,7 +261,7 @@ public static class TencentCloudApi
         JsonElement response;
         try
         {
-            using var document = JsonStrings.ParseDocument(exchange.Body);
+            using var document = SecureJson.ParseDocument(exchange.Body);
             if (
                 document.RootElement.ValueKind != JsonValueKind.Object
                 || !document.RootElement.TryGetProperty("Response", out var inner)
@@ -328,7 +328,7 @@ public static class TencentCloudApi
     {
         try
         {
-            using var document = JsonStrings.ParseDocument(body ?? string.Empty);
+            using var document = SecureJson.ParseDocument(body ?? string.Empty);
             if (
                 document.RootElement.ValueKind == JsonValueKind.Object
                 && document.RootElement.TryGetProperty("Response", out var response)

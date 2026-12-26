@@ -23,7 +23,7 @@ internal static class TopazApi
         var message = exception.Message;
         try
         {
-            using var document = JsonStrings.ParseDocument(
+            using var document = SecureJson.ParseDocument(
                 string.IsNullOrWhiteSpace(body) ? "{}" : body!
             );
             var root = document.RootElement;
@@ -109,7 +109,7 @@ internal static class TopazApi
     {
         try
         {
-            return JsonStrings.ParseDocument(string.IsNullOrWhiteSpace(text) ? "{}" : text);
+            return SecureJson.ParseDocument(string.IsNullOrWhiteSpace(text) ? "{}" : text);
         }
         catch (JsonException exception)
         {

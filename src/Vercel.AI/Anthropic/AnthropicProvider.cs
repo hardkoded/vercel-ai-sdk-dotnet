@@ -748,9 +748,14 @@ public class AnthropicLanguageModel : ILanguageModel
             context.ToolNames[pair.Key] = pair.Value;
         }
 
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            response,
+            emptyIsObject: true
+        );
         return AnthropicResponse.Parse(
-            response.Body,
+            document.RootElement,
             context,
+            response.Body,
             response.Headers,
             RequestWithRedaction(snapshot)
         );
@@ -869,7 +874,7 @@ public class AnthropicLanguageModel : ILanguageModel
                 JsonObject? node;
                 try
                 {
-                    node = JsonStrings.ParseNode(data) as JsonObject;
+                    node = SecureJson.ParseNode(data) as JsonObject;
                 }
                 catch (JsonException)
                 {

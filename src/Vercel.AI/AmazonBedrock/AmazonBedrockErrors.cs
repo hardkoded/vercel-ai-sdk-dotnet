@@ -23,7 +23,7 @@ public static class AmazonBedrockErrors
 
         try
         {
-            using var document = JsonStrings.ParseDocument(body);
+            using var document = SecureJson.ParseDocument(body);
             return FormatMessage(document.RootElement);
         }
         catch (JsonException)

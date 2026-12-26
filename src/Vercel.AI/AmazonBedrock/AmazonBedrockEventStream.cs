@@ -350,7 +350,7 @@ internal static class AmazonBedrockEventStreamResponseHandler
         JsonNode? parsed;
         try
         {
-            parsed = JsonStrings.ParseNode(evt.Data);
+            parsed = SecureJson.ParseNode(evt.Data);
         }
         catch (JsonException exception)
         {

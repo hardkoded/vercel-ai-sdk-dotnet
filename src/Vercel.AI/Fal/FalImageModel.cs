@@ -128,7 +128,7 @@ public sealed class FalImageModel : IImageModel
             throw ProviderHttp.MapStatus(error.StatusCode, message, error.ResponseBody);
         }
 
-        using var document = JsonStrings.ParseDocument(response.Body);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
         var targetImages = ReadImages(root, response.Body);
         var images = new List<object?>();
@@ -500,7 +500,7 @@ public sealed class FalImageModel : IImageModel
 
         try
         {
-            using var document = JsonStrings.ParseDocument(body!);
+            using var document = SecureJson.ParseDocument(body!);
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {

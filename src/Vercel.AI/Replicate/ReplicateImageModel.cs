@@ -168,7 +168,7 @@ public sealed class ReplicateImageModel : IImageModel
             )
             .ConfigureAwait(false);
         var prediction = await PollAsync(
-                ParsePrediction(created.Body),
+                ParsePrediction(created),
                 call.Headers,
                 ReadSetting(replicate, "pollIntervalMillis")?.GetInt32()
                     ?? DefaultPollIntervalMillis,
@@ -290,7 +290,7 @@ public sealed class ReplicateImageModel : IImageModel
                 var response = await _provider
                     .GetResponseUrlAsync(url, headers, cancellationToken)
                     .ConfigureAwait(false);
-                current = ParsePrediction(response.Body);
+                current = ParsePrediction(response);
                 if (attempt < maxPollAttempts - 1)
                 {
                     await Task.Delay(pollIntervalMillis, cancellationToken).ConfigureAwait(false);
@@ -347,9 +347,9 @@ public sealed class ReplicateImageModel : IImageModel
             || status == "succeeded";
     }
 
-    private static JsonElement ParsePrediction(string body)
+    private static JsonElement ParsePrediction(ProviderExchangeResult response)
     {
-        using var document = JsonStrings.ParseDocument(body);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var prediction = document.RootElement.Clone();
         if (
             prediction.ValueKind != JsonValueKind.Object

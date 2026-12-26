@@ -186,7 +186,7 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
         JsonElement root;
         try
         {
-            using var document = JsonStrings.ParseDocument(
+            using var document = SecureJson.ParseDocument(
                 string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
             );
             root = document.RootElement.Clone();

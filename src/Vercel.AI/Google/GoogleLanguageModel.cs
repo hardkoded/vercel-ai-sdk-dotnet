@@ -333,9 +333,16 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         JsonNode? last;
         while (true)
         {
-            last = JsonStrings.ParseNode(
-                string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
-            );
+            using (
+                var parsed = ResponseHandlers.ParseJsonResponseDocument(
+                    response,
+                    emptyIsObject: true
+                )
+            )
+            {
+                last = parsed.RootElement.ToNode();
+            }
+
             using var document = JsonStrings.ParseDocument(last?.StringifyJson() ?? "{}");
             var root = document.RootElement;
             var candidate = FirstCandidate(root);
@@ -602,7 +609,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                     var invalidJson = false;
                     try
                     {
-                        document = JsonStrings.ParseDocument(data);
+                        document = SecureJson.ParseDocument(data);
                     }
                     catch (JsonException)
                     {

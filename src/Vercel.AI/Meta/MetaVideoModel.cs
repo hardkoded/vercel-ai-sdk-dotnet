@@ -206,7 +206,7 @@ public sealed class MetaVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        using var document = JsonStrings.ParseDocument(response.Body);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var job = document.RootElement;
         var videoId = String(job, "id");
         if (string.IsNullOrEmpty(videoId))
@@ -263,7 +263,7 @@ public sealed class MetaVideoModel : IVideoModel
             modelId: ModelId
         );
 
-        using var document = JsonStrings.ParseDocument(status.Body);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(status);
         var job = document.RootElement;
         var jobStatus = String(job, "status");
 

@@ -512,7 +512,7 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
             JsonElement root;
             try
             {
-                using var document = JsonStrings.ParseDocument(text);
+                using var document = SecureJson.ParseDocument(text);
                 root = document.RootElement.Clone();
             }
             catch (JsonException)

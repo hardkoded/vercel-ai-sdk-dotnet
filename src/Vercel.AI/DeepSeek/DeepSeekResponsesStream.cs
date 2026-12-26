@@ -46,7 +46,7 @@ internal sealed class DeepSeekResponsesStream
         JsonDocument document;
         try
         {
-            document = JsonStrings.ParseDocument(data);
+            document = SecureJson.ParseDocument(data);
         }
         catch (JsonException)
         {

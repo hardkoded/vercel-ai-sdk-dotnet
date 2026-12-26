@@ -304,7 +304,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
         JsonDocument document;
         try
         {
-            document = JsonStrings.ParseDocument(body);
+            document = SecureJson.ParseDocument(body);
         }
         catch (JsonException exception)
         {

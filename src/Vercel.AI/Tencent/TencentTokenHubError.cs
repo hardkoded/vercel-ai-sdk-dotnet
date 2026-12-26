@@ -19,7 +19,7 @@ internal static class TencentTokenHubError
     {
         try
         {
-            using var document = JsonStrings.ParseDocument(body ?? string.Empty);
+            using var document = SecureJson.ParseDocument(body ?? string.Empty);
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {
@@ -61,7 +61,7 @@ internal static class TencentTokenHubError
         JsonElement root;
         try
         {
-            using var document = JsonStrings.ParseDocument(response.Body);
+            using var document = SecureJson.ParseDocument(response.Body);
             root = document.RootElement.Clone();
         }
         catch (JsonException)

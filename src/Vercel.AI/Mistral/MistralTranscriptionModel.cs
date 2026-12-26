@@ -236,7 +236,7 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
         JsonDocument? document = null;
         try
         {
-            document = JsonStrings.ParseDocument(body);
+            document = SecureJson.ParseDocument(body);
             var root = document.RootElement;
             if (
                 root.ValueKind != JsonValueKind.Object

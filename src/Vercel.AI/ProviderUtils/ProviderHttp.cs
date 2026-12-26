@@ -165,7 +165,12 @@ public sealed class ProviderHttp
             return JsonDocument.Parse("{}");
         }
 
-        return JsonStrings.ParseDocument(body);
+        return ResponseHandlers.ParseJsonResponseDocument(
+            body,
+            (int)response.StatusCode,
+            RequestUrl(uri),
+            CopyHeaders(response)
+        );
     }
 
     /// <summary>Posts JSON and returns the response body text and headers.</summary>
@@ -205,6 +210,7 @@ public sealed class ProviderHttp
             return new ProviderTextResponse(body ?? string.Empty, CopyHeaders(response))
             {
                 StatusCode = (int)response.StatusCode,
+                Url = RequestUrl(uri),
             };
         }
         finally
@@ -1024,6 +1030,9 @@ public sealed class ProviderTextResponse
 
     /// <summary>HTTP status code of the response.</summary>
     internal int StatusCode { get; init; } = 200;
+
+    /// <summary>URL of the request, for the error of a body that is not JSON.</summary>
+    internal string Url { get; init; } = string.Empty;
 }
 
 /// <summary>An open SSE response: the data payloads, the response headers, and the response to release.</summary>

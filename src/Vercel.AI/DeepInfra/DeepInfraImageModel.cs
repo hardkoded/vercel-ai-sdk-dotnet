@@ -177,7 +177,7 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
         {
             try
             {
-                var root = JsonStrings.ParseNode(body!) as JsonObject;
+                var root = SecureJson.ParseNode(body!) as JsonObject;
                 if (
                     root?["detail"] is JsonObject detail
                     && detail["error"] is JsonValue value

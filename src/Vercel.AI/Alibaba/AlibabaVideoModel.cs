@@ -209,7 +209,7 @@ public sealed class AlibabaVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        using var document = JsonStrings.ParseDocument(response.Body);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
         var taskId = String(Property(root, "output"), "task_id");
         if (string.IsNullOrEmpty(taskId))
@@ -270,7 +270,7 @@ public sealed class AlibabaVideoModel : IVideoModel
             modelId: ModelId
         );
 
-        using var document = JsonStrings.ParseDocument(response.Body);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var statusResponse = document.RootElement;
         var taskStatus = String(Property(statusResponse, "output"), "task_status");
 
@@ -305,7 +305,7 @@ public sealed class AlibabaVideoModel : IVideoModel
         string? message = null;
         try
         {
-            using var document = JsonStrings.ParseDocument(body);
+            using var document = SecureJson.ParseDocument(body);
             message = String(document.RootElement, "message");
         }
         catch (JsonException)

@@ -232,7 +232,14 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             )
             .ConfigureAwait(false);
         JsonElement file;
-        using (var document = JsonDocument.Parse(uploaded.Body))
+        using (
+            var document = ResponseHandlers.ParseJsonResponseDocument(
+                Encoding.UTF8.GetString(uploaded.Body),
+                200,
+                uploadUrl,
+                uploaded.Headers
+            )
+        )
         {
             file = document.RootElement.Clone();
         }

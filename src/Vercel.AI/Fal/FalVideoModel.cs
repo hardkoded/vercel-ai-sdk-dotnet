@@ -291,7 +291,7 @@ public sealed class FalVideoModel : IVideoModel
         JsonDocument document;
         try
         {
-            document = JsonStrings.ParseDocument(response.Body);
+            document = SecureJson.ParseDocument(response.Body);
         }
         catch (JsonException)
         {
@@ -427,7 +427,7 @@ public sealed class FalVideoModel : IVideoModel
         string? responseUrl;
         try
         {
-            using var document = JsonStrings.ParseDocument(response.Body);
+            using var document = SecureJson.ParseDocument(response.Body);
             responseUrl = String(document.RootElement, "response_url");
         }
         catch (JsonException)

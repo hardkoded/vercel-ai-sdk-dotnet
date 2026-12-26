@@ -350,7 +350,7 @@ public sealed class DecisionLanguageModel : IDecisionCaller
         JsonElement values;
         try
         {
-            using var document = JsonStrings.ParseDocument(text);
+            using var document = SecureJson.ParseDocument(text);
             values = document.RootElement.Clone();
         }
         catch (JsonException)

@@ -22,7 +22,7 @@ internal static class QuiverAIError
     {
         try
         {
-            using var document = JsonStrings.ParseDocument(body);
+            using var document = SecureJson.ParseDocument(body);
             var root = document.RootElement;
             if (
                 root.ValueKind == JsonValueKind.Object

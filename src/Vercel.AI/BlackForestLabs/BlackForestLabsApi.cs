@@ -53,7 +53,7 @@ internal static class BlackForestLabsApi
         string? status = null;
         try
         {
-            using var document = JsonStrings.ParseDocument(
+            using var document = SecureJson.ParseDocument(
                 string.IsNullOrWhiteSpace(body) ? "{}" : body
             );
             var root = document.RootElement;
@@ -146,7 +146,7 @@ internal static class BlackForestLabsApi
 
         try
         {
-            using var document = JsonStrings.ParseDocument(
+            using var document = SecureJson.ParseDocument(
                 string.IsNullOrWhiteSpace(exception.ResponseBody) ? "{}" : exception.ResponseBody
             );
             var root = document.RootElement;
@@ -164,7 +164,7 @@ internal static class BlackForestLabsApi
     {
         try
         {
-            return JsonStrings.ParseDocument(string.IsNullOrWhiteSpace(text) ? "{}" : text);
+            return SecureJson.ParseDocument(string.IsNullOrWhiteSpace(text) ? "{}" : text);
         }
         catch (JsonException exception)
         {

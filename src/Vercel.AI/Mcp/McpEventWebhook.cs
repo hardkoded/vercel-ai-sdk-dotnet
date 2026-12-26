@@ -254,7 +254,7 @@ public static class McpEventWebhook
             JsonDocument parsed;
             try
             {
-                parsed = JsonStrings.ParseDocument(new UTF8Encoding(false, true).GetString(body));
+                parsed = SecureJson.ParseDocument(new UTF8Encoding(false, true).GetString(body));
             }
             catch (Exception error) when (error is JsonException or DecoderFallbackException)
             {

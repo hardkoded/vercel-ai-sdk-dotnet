@@ -174,7 +174,7 @@ public static class OpenAICompatibleChat
 
         try
         {
-            using var document = JsonStrings.ParseDocument(body!);
+            using var document = SecureJson.ParseDocument(body!);
             var root = document.RootElement;
             if (
                 root.ValueKind != JsonValueKind.Object
@@ -227,7 +227,7 @@ public static class OpenAICompatibleChat
 
         try
         {
-            using var document = JsonStrings.ParseDocument(body!);
+            using var document = SecureJson.ParseDocument(body!);
             if (document.RootElement.ValueKind == JsonValueKind.Object)
             {
                 exception.SetErrorData(document.RootElement.Clone());

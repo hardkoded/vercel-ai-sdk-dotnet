@@ -241,7 +241,7 @@ public sealed class HeyGenVideoModel : IVideoModel
         string? videoId = null;
         try
         {
-            using var document = JsonStrings.ParseDocument(response.Body);
+            using var document = SecureJson.ParseDocument(response.Body);
             videoId = Object(document.RootElement, "data") is { } data
                 ? String(data, "video_id")
                 : null;
@@ -291,7 +291,7 @@ public sealed class HeyGenVideoModel : IVideoModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(response.Body);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var data = Object(document.RootElement, "data")
             ?? throw new InvalidResponseDataException(
                 response.Body,

@@ -230,7 +230,7 @@ public static class AmazonBedrockAnthropicRequests
         {
             try
             {
-                using var document = JsonStrings.ParseDocument(text);
+                using var document = SecureJson.ParseDocument(text);
                 if (
                     document.RootElement.ValueKind == JsonValueKind.Object
                     && document.RootElement.TryGetProperty("message", out var messageElement)

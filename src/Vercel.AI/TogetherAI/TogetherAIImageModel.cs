@@ -186,7 +186,7 @@ public sealed class TogetherAIImageModel : IImageModel, IImageCallOptionsModel
             )
             .ConfigureAwait(false);
         return ReadImages(
-            response.Body,
+            response,
             warnings,
             new ImageResponseInfo(timestamp, ModelId, response.Headers)
         );
@@ -236,14 +236,12 @@ public sealed class TogetherAIImageModel : IImageModel, IImageCallOptionsModel
     }
 
     private static ImageGenerationResult ReadImages(
-        string? json,
+        ProviderTextResponse body,
         IReadOnlyList<CallWarning> warnings,
         ImageResponseInfo response
     )
     {
-        using var document = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(json) ? "{}" : json!
-        );
+        using var document = ResponseHandlers.ParseJsonResponseDocument(body, emptyIsObject: true);
         var images = new List<GeneratedImage>();
         if (
             document.RootElement.TryGetProperty("data", out var data)

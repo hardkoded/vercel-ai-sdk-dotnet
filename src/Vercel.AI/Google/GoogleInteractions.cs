@@ -1733,9 +1733,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var document = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(post.Body) ? "{}" : post.Body
-        );
+        var document = ResponseHandlers.ParseJsonResponseDocument(post, emptyIsObject: true);
 
         // A background or agent call (such as Gemini 4 long decode, where the server runs every hop) may return a
         // non-terminal status. Poll GET /interactions/{id} until it is terminal so the result matches a synchronous call.
@@ -2668,10 +2666,8 @@ public sealed class GoogleInteractionsModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var response =
-            (string.IsNullOrWhiteSpace(post.Body) ? null : JsonStrings.ParseNode(post.Body))
-                as JsonObject
-            ?? new JsonObject();
+        using var created = ResponseHandlers.ParseJsonResponseDocument(post, emptyIsObject: true);
+        var response = created.RootElement.ToNode() as JsonObject ?? new JsonObject();
         var id = (string?)response["id"];
         if (string.IsNullOrEmpty(id))
         {

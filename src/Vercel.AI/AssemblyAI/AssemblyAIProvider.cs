@@ -91,7 +91,7 @@ public static class AssemblyAIError
 
         try
         {
-            using (var document = JsonStrings.ParseDocument(json))
+            using (var document = SecureJson.ParseDocument(json))
             {
                 if (
                     document.RootElement.ValueKind == JsonValueKind.Object
@@ -1201,7 +1201,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                 )
                 .ConfigureAwait(false);
             string uploadUrl;
-            using (var uploadDocument = JsonStrings.ParseDocument(uploaded.Body))
+            using (var uploadDocument = ResponseHandlers.ParseJsonResponseDocument(uploaded))
             {
                 uploadUrl = RequiredString(uploadDocument.RootElement, "upload_url");
             }
@@ -1217,7 +1217,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                 )
                 .ConfigureAwait(false);
             string transcriptId;
-            using (var submitDocument = JsonStrings.ParseDocument(submitted.Body))
+            using (var submitDocument = ResponseHandlers.ParseJsonResponseDocument(submitted))
             {
                 transcriptId = RequiredString(submitDocument.RootElement, "id");
             }
@@ -1229,7 +1229,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            using (var document = JsonStrings.ParseDocument(completed.Body))
+            using (var document = ResponseHandlers.ParseJsonResponseDocument(completed))
             {
                 var root = document.RootElement;
                 var segments = new List<AssemblyAITranscriptionSegment>();

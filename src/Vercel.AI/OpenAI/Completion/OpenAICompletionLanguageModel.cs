@@ -258,8 +258,9 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            response,
+            emptyIsObject: true
         );
         var root = document.RootElement;
         var choice = root.GetProperty("choices")[0];
@@ -364,7 +365,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
     {
         try
         {
-            using var document = JsonStrings.ParseDocument(data);
+            using var document = SecureJson.ParseDocument(data);
             var root = document.RootElement;
             if (
                 root.ValueKind != JsonValueKind.Object
@@ -437,7 +438,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
             JsonException? parseError = null;
             try
             {
-                document = JsonStrings.ParseDocument(data);
+                document = SecureJson.ParseDocument(data);
             }
             catch (JsonException exception)
             {

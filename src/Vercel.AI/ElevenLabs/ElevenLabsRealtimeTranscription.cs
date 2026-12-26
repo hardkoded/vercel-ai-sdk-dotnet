@@ -864,7 +864,7 @@ internal static class ElevenLabsRealtimeTranscription
             JsonElement raw;
             try
             {
-                using var document = JsonStrings.ParseDocument(text);
+                using var document = SecureJson.ParseDocument(text);
                 raw = document.RootElement.Clone();
             }
             catch (JsonException)

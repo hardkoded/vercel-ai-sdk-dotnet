@@ -166,7 +166,7 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return Parse(response.Body, fileName, mediaType);
+        return Parse(response.Body, ApiKeys.Combine(_baseUrl(), "files"), fileName, mediaType);
     }
 
     /// <summary>Reads file metadata from <c>GET /files/{id}</c>.</summary>
@@ -186,7 +186,12 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return Parse(response.Body, null, null);
+        return Parse(
+            response.Body,
+            ApiKeys.Combine(_baseUrl(), "files/" + PathSegments.Encode(id)),
+            null,
+            null
+        );
     }
 
     /// <summary>Downloads file bytes from <c>GET /files/{id}/content</c>.</summary>
@@ -239,7 +244,12 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            System.Text.Encoding.UTF8.GetString(response.Body),
+            200,
+            ApiKeys.Combine(_baseUrl(), "files/" + PathSegments.Encode(id)).ToString(),
+            response.Headers
+        );
         return new AnthropicFileDeleteResult(
             new Dictionary<string, string>
             {
@@ -280,11 +290,16 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
 
     private static AnthropicUploadedFile Parse(
         byte[] body,
+        Uri uri,
         string? uploadedName,
         string? uploadedMediaType
     )
     {
-        using var document = JsonStrings.ParseDocument(System.Text.Encoding.UTF8.GetString(body));
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            System.Text.Encoding.UTF8.GetString(body),
+            200,
+            uri.ToString()
+        );
         var root = document.RootElement;
         return new AnthropicUploadedFile(
             AnthropicJson.String(root, "id") ?? string.Empty,

@@ -476,7 +476,11 @@ public class OpenAICompatibleProvider : ProviderBase
             throw error;
         }
 
-        return new ProviderTextResponse(body, copied);
+        return new ProviderTextResponse(body, copied)
+        {
+            StatusCode = status,
+            Url = ownedRequest.RequestUri?.ToString() ?? string.Empty,
+        };
     }
 
     /// <summary>
@@ -808,8 +812,9 @@ public sealed class OpenAICompatibleEmbeddingModel : IEmbeddingModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var parsed = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
+        using var parsed = ResponseHandlers.ParseJsonResponseDocument(
+            response,
+            emptyIsObject: true
         );
         var vectors = new List<float[]>();
         if (
@@ -1050,7 +1055,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
         }
 
         return await ReadImagesAsync(
-                response.Body,
+                response,
                 warnings,
                 new ImageResponseInfo(timestamp, ModelId, response.Headers),
                 requestUri,
@@ -1145,7 +1150,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
     }
 
     private async Task<ImageGenerationResult> ReadImagesAsync(
-        string? json,
+        ProviderTextResponse response,
         IReadOnlyList<CallWarning> warnings,
         ImageResponseInfo responseInfo,
         Uri requestUri,
@@ -1153,8 +1158,9 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
         CancellationToken cancellationToken
     )
     {
-        using var document = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(json) ? "{}" : json!
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            response,
+            emptyIsObject: true
         );
         var root = document.RootElement;
         LanguageModelUsage? imageUsage = null;

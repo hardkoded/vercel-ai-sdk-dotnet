@@ -67,7 +67,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var parsed = ReadResponse(response.Body);
+        var parsed = ReadResponse(response);
         return new LanguageModelGenerateResult(
             parsed.Content,
             MapFinishReason(parsed.IncompleteReason ?? "stop"),
@@ -451,15 +451,16 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
         return result;
     }
 
-    private ParsedResponse ReadResponse(string? json)
+    private ParsedResponse ReadResponse(ProviderTextResponse response)
     {
+        var json = response.Body;
         var content = new List<GeneratedContent>();
         if (string.IsNullOrWhiteSpace(json))
         {
             return new ParsedResponse(content, ConvertUsage(null), null, null, null, null);
         }
 
-        using var document = JsonStrings.ParseDocument(json!);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
         if (
             root.TryGetProperty("output", out var output)
@@ -856,7 +857,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             var parsed = false;
             try
             {
-                using var document = JsonStrings.ParseDocument(data);
+                using var document = SecureJson.ParseDocument(data);
                 chunk = document.RootElement.Clone();
                 parsed =
                     chunk.ValueKind == JsonValueKind.Object && ReadString(chunk, "type") != null;

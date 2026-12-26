@@ -113,7 +113,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(response.Body);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
         var text = string.Empty;
         var segments = new List<TranscriptSegment>();

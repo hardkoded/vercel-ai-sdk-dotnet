@@ -194,7 +194,7 @@ public sealed class ByteDanceImageModel : IImageModel
                     )
             )
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(response.Body);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
         var images = root.GetProperty("data")
             .EnumerateArray()

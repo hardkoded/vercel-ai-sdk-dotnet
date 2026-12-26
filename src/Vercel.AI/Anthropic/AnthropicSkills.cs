@@ -121,17 +121,14 @@ public sealed class AnthropicSkills
         }
 
         var headers = WithBeta(await _headers(cancellationToken).ConfigureAwait(false));
+        var createUri = new Uri(ApiKeys.Combine(_baseUrl(), "skills").AbsoluteUri);
         var created = await _http
-            .SendBytesAsync(
-                HttpMethod.Post,
-                new Uri(ApiKeys.Combine(_baseUrl(), "skills").AbsoluteUri),
-                form,
-                headers,
-                cancellationToken
-            )
+            .SendBytesAsync(HttpMethod.Post, createUri, form, headers, cancellationToken)
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(
-            System.Text.Encoding.UTF8.GetString(created)
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            System.Text.Encoding.UTF8.GetString(created),
+            200,
+            createUri.ToString()
         );
         var root = document.RootElement;
         var id = AnthropicJson.String(root, "id") ?? string.Empty;
@@ -147,7 +144,9 @@ public sealed class AnthropicSkills
         var metadata = metadataResponse.Body;
         if (!string.IsNullOrWhiteSpace(metadata))
         {
-            using var versionDocument = JsonStrings.ParseDocument(metadata);
+            using var versionDocument = ResponseHandlers.ParseJsonResponseDocument(
+                metadataResponse
+            );
             name = AnthropicJson.String(versionDocument.RootElement, "name");
         }
 

@@ -308,7 +308,7 @@ public sealed class GoogleVideoModel : IVideoModel
     {
         try
         {
-            using var document = JsonStrings.ParseDocument(text);
+            using var document = SecureJson.ParseDocument(text);
             return GoogleOperation.From(document.RootElement);
         }
         catch (JsonException)

@@ -87,8 +87,9 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
+        using var document = ResponseHandlers.ParseJsonResponseDocument(
+            response,
+            emptyIsObject: true
         );
         var root = document.RootElement;
         if (
@@ -191,7 +192,7 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
             var invalidJson = false;
             try
             {
-                node = JsonStrings.ParseNode(data);
+                node = SecureJson.ParseNode(data);
             }
             catch (JsonException)
             {

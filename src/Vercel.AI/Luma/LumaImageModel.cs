@@ -254,7 +254,7 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
             )
             .ConfigureAwait(false);
         string generationId;
-        using (var document = JsonStrings.ParseDocument(submitted.Body))
+        using (var document = ResponseHandlers.ParseJsonResponseDocument(submitted))
         {
             generationId =
                 document.RootElement.TryGetProperty("id", out var id)
@@ -317,7 +317,7 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            using (var document = JsonStrings.ParseDocument(status.Body))
+            using (var document = ResponseHandlers.ParseJsonResponseDocument(status))
             {
                 var root = document.RootElement;
                 var state =

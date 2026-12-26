@@ -1297,7 +1297,7 @@ public sealed class GatewayEmbeddingModel : IEmbeddingModel
             throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
 
-        using (var document = JsonStrings.ParseDocument(response.Body))
+        using (var document = ResponseHandlers.ParseJsonResponseDocument(response))
         {
             var vectors = new List<float[]>();
             foreach (
@@ -1555,8 +1555,9 @@ public sealed class GatewayImageModel : IImageModel
                     )
                     .ConfigureAwait(false);
                 responseHeaders = response.Headers;
-                document = JsonStrings.ParseDocument(
-                    string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
+                document = ResponseHandlers.ParseJsonResponseDocument(
+                    response,
+                    emptyIsObject: true
                 );
                 root = document.RootElement;
             }

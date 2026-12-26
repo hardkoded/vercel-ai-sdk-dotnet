@@ -294,7 +294,7 @@ public sealed class GoogleSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonStrings.ParseDocument(response.Body);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
 
         // generateSpeech returns a single audio result and Gemini returns one inline audio part per request,

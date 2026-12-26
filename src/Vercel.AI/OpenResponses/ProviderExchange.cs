@@ -37,6 +37,9 @@ internal sealed class ProviderExchangeResult
 
     /// <summary>HTTP status code of the response. A successful exchange is usually 200.</summary>
     public int StatusCode { get; init; } = 200;
+
+    /// <summary>URL of the request, for the error of a body that is not JSON.</summary>
+    public string Url { get; init; } = string.Empty;
 }
 
 /// <summary>Sends one provider request and keeps the response headers.</summary>
@@ -127,6 +130,7 @@ internal static class ProviderExchange
                 return new ProviderExchangeResult(body, bytes, Copy(response))
                 {
                     StatusCode = (int)response.StatusCode,
+                    Url = uri.ToString(),
                 };
             }
             finally
@@ -374,6 +378,7 @@ internal static class ProviderExchange
         return new ProviderExchangeResult(Encoding.UTF8.GetString(bytes), bytes, copied)
         {
             StatusCode = response.Status,
+            Url = url,
         };
     }
 
@@ -460,7 +465,7 @@ internal static class ProviderExchange
         code = 0;
         try
         {
-            using (var document = JsonStrings.ParseDocument(json))
+            using (var document = SecureJson.ParseDocument(json))
             {
                 if (
                     !document.RootElement.TryGetProperty("error", out var error)

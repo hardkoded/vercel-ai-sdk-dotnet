@@ -197,8 +197,9 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
         var submitted = await _provider
             .PostJsonAsync(RequestUri(), body.StringifyJson(), headers, cancellationToken)
             .ConfigureAwait(false);
-        using var submit = JsonStrings.ParseDocument(
-            string.IsNullOrWhiteSpace(submitted.Body) ? "{}" : submitted.Body
+        using var submit = ResponseHandlers.ParseJsonResponseDocument(
+            submitted,
+            emptyIsObject: true
         );
         var requestId = submit.RootElement.TryGetProperty("request_id", out var idElement)
             ? idElement.GetStringValue()
@@ -219,8 +220,9 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
             var poll = await _provider
                 .PostJsonAsync(PollUri(), pollBody.StringifyJson(), headers, cancellationToken)
                 .ConfigureAwait(false);
-            using var document = JsonStrings.ParseDocument(
-                string.IsNullOrWhiteSpace(poll.Body) ? "{}" : poll.Body
+            using var document = ResponseHandlers.ParseJsonResponseDocument(
+                poll,
+                emptyIsObject: true
             );
             var status = document.RootElement.TryGetProperty("status", out var statusElement)
                 ? statusElement.GetStringValue()
