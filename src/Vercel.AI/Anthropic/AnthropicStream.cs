@@ -455,6 +455,13 @@ public sealed class AnthropicStream
             yield break;
         }
 
+        if (type == "mcp_tool_listing")
+        {
+            var listing = AnthropicResponse.CreateMcpToolListing(ParseElement(Stringify(block)));
+            yield return new CustomStreamPart(listing.Kind, listing.ProviderMetadata);
+            yield break;
+        }
+
         if (type == "fallback")
         {
             yield return new CustomStreamPart(

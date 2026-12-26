@@ -1157,6 +1157,7 @@ public sealed class AnthropicBatchTests
                 .Parse(
                     """
                     [
+                      {"type":"mcp_tool_listing","mcp_server_name":"weather","tools":[{"name":"lookup","input_schema":{"type":"object"}}]},
                       {"type":"tool_use","id":"toolu_123","name":"get_weather","input":{"city":"Paris"}},
                       {"type":"server_tool_use","id":"srvtoolu_123","name":"web_search","input":{"query":"weather Paris"}},
                       {"type":"server_tool_use","id":"code_123","name":"code_execution","input":{"code":"print(\"Paris\")"}},
@@ -1184,19 +1185,24 @@ public sealed class AnthropicBatchTests
         var item = Assert.Single(results);
         Assert.Equal("tool-call", item.Id);
         var content = Succeeded(item).Content;
-        Assert.Equal(7, content.Count);
+        Assert.Equal(8, content.Count);
+        Assert.Equal(("custom", "anthropic.mcp_tool_listing"), (content[0].Type, content[0].Kind));
+        AssertJson(
+            """{"anthropic":{"type":"mcp_tool_listing","mcp_server_name":"weather","tools":[{"name":"lookup","input_schema":{"type":"object"}}]}}""",
+            content[0].ProviderMetadata
+        );
 
         Assert.Equal(
             ("tool-call", "toolu_123", "get_weather", """{"city":"Paris"}"""),
-            (content[0].Type, content[0].ToolCallId, content[0].ToolName, content[0].Text)
+            (content[1].Type, content[1].ToolCallId, content[1].ToolName, content[1].Text)
         );
-        Assert.Null(content[0].ProviderExecuted);
+        Assert.Null(content[1].ProviderExecuted);
 
         Assert.Equal(
             ("tool-call", "srvtoolu_123", "web_search", """{"query":"weather Paris"}"""),
-            (content[1].Type, content[1].ToolCallId, content[1].ToolName, content[1].Text)
+            (content[2].Type, content[2].ToolCallId, content[2].ToolName, content[2].Text)
         );
-        Assert.True(content[1].ProviderExecuted);
+        Assert.True(content[2].ProviderExecuted);
 
         Assert.Equal(
             (
@@ -1205,56 +1211,56 @@ public sealed class AnthropicBatchTests
                 "code_execution",
                 """{"type":"programmatic-tool-call","code":"print(\"Paris\")"}"""
             ),
-            (content[2].Type, content[2].ToolCallId, content[2].ToolName, content[2].Text)
+            (content[3].Type, content[3].ToolCallId, content[3].ToolName, content[3].Text)
         );
-        Assert.True(content[2].ProviderExecuted);
-        Assert.True(content[2].Dynamic);
+        Assert.True(content[3].ProviderExecuted);
+        Assert.True(content[3].Dynamic);
 
         Assert.Equal(
             ("tool-result", "srvtoolu_123", "web_search"),
-            (content[3].Type, content[3].ToolCallId, content[3].ToolName)
+            (content[4].Type, content[4].ToolCallId, content[4].ToolName)
         );
         AssertJson(
             """[{"encryptedContent":"encrypted","pageAge":null,"title":"Paris weather","type":"web_search_result","url":"https://example.com/weather"}]""",
-            content[3].Output
+            content[4].Output
         );
 
         Assert.Equal(
             ("source", "url", "source-1", "https://example.com/weather", "Paris weather"),
             (
-                content[4].Type,
-                content[4].SourceType,
-                content[4].SourceId,
-                content[4].Url,
-                content[4].Title
+                content[5].Type,
+                content[5].SourceType,
+                content[5].SourceId,
+                content[5].Url,
+                content[5].Title
             )
         );
-        AssertJson("""{"anthropic":{"pageAge":null}}""", content[4].ProviderMetadata);
+        AssertJson("""{"anthropic":{"pageAge":null}}""", content[5].ProviderMetadata);
 
         Assert.Equal(
             ("tool-call", "mcp_123", "lookup", """{"city":"Paris"}"""),
-            (content[5].Type, content[5].ToolCallId, content[5].ToolName, content[5].Text)
+            (content[6].Type, content[6].ToolCallId, content[6].ToolName, content[6].Text)
         );
-        Assert.True(content[5].ProviderExecuted);
-        Assert.True(content[5].Dynamic);
+        Assert.True(content[6].ProviderExecuted);
+        Assert.True(content[6].Dynamic);
         AssertJson(
             """{"anthropic":{"serverName":"weather","type":"mcp-tool-use"}}""",
-            content[5].ProviderMetadata
+            content[6].ProviderMetadata
         );
 
         Assert.Equal(
             ("tool-result", "mcp_123", "lookup"),
-            (content[6].Type, content[6].ToolCallId, content[6].ToolName)
+            (content[7].Type, content[7].ToolCallId, content[7].ToolName)
         );
-        Assert.False(content[6].IsError);
-        Assert.True(content[6].Dynamic);
+        Assert.False(content[7].IsError);
+        Assert.True(content[7].Dynamic);
         AssertJson(
             """[{"type":"text","text":"sunny","citations":[{"type":"web_search_result_location","cited_text":"sunny","url":"https://example.com/weather","title":"Paris weather","encrypted_index":"encrypted-index"}]}]""",
-            content[6].Output
+            content[7].Output
         );
         AssertJson(
             """{"anthropic":{"serverName":"weather","type":"mcp-tool-use"}}""",
-            content[6].ProviderMetadata
+            content[7].ProviderMetadata
         );
     }
 

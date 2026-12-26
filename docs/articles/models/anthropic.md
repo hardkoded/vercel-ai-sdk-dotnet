@@ -192,6 +192,20 @@ A UI message keeps the history that the model saw, while its tool part shows the
 
 `AnthropicToolOptions` also types `DeferLoading`, `AllowedCallers` and `EagerInputStreaming`.
 
+## MCP connector
+
+Set `AnthropicLanguageModelOptions.McpServers` to let Claude call the tools of remote MCP servers. MCP tools have dynamic input and output schemas. The provider defaults to `mcp-client-2025-04-04` for compatibility. To receive base64 image blocks alongside text from MCP tools on supported models and platforms, add `mcp-client-2026-11-21` to `AnthropicBeta`, or pass the same value in the `anthropic-beta` header.
+
+Select one MCP connector version per request. For `mcp-client-2025-11-20` and later, the provider sends a separate `mcp_toolset` for each server. An explicit `AllowedTools` list enables only the named tools. An empty list or `Enabled = false` disables all tools for that server. `ToolChoice.None` disables all MCP toolsets.
+
+Thread continuations omit tool definitions. If a newer connector needs a restricted toolset, the provider rejects the continuation before sending it. Start a new thread with the full history to apply the restrictions. For Message Batches, select the beta in the Anthropic `anthropicBeta` provider option of `StartBatchAsync`.
+
+### MCP tool listings
+
+With `mcp-client-2026-09-15` or `mcp-client-2026-11-21`, Anthropic can return an [MCP tool listing](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#pin-mcp-tool-list) for each server it queries. Each listing is a `GeneratedCustom` content part of kind `anthropic.mcp_tool_listing`. It contains the server's full tool list, even when `AllowedTools` limits which tools Claude can call. `ProviderMetadata.anthropic` holds `mcp_server_name` and `tools`.
+
+To let Anthropic reuse the recorded tools on the next turn, keep the same connector beta and append `result.Response.Messages` to your conversation history. For `StreamTextAsync`, append the messages of its response. The example `GenerateTextAnthropicMcpToolListing` does this.
+
 ## Typed provider options
 
 `AnthropicLanguageModelOptions` sets the Anthropic options as typed members. Assign it to the `ProviderOptions` of a call, a message or a message part as it is, and it throws `InvalidArgumentException` for a value Anthropic does not accept. It covers `Thread` (`AnthropicThread`: create, or continue from a `PreviousMessageId`), `SendReasoning`, `StructuredOutputMode`, `IncludePings`, `MidConversationSystemMessages`, `Thinking` (`AnthropicAdaptiveThinking`, `AnthropicEnabledThinking`, `AnthropicDisabledThinking`, `AnthropicBetweenToolsThinking` or `AnthropicBlockBindingThinking`), `DisableParallelToolUse`, `CacheControl`, `MetadataUserId`, `McpServers`, `Container`, `ToolStreaming`, `Effort`, `TaskBudget`, `Speed`, `ServiceTier`, `InferenceGeo`, `Fallbacks`, `AnthropicBeta`, `Safeguards`, `Compaction` and `ContextManagement` (`AnthropicClearToolUsesEdit`, `AnthropicClearThinkingEdit` and `AnthropicCompactEdit`).

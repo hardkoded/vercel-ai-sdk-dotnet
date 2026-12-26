@@ -101,7 +101,8 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
                 _provider.ModelProvider,
                 _provider.SupportsNativeStructuredOutput,
                 _provider.SupportsStrictTools,
-                AnthropicProvider.ThreadSettings
+                AnthropicProvider.ThreadSettings,
+                userSuppliedBetas: explicitBetas
             );
             if (result.Body["thread"] != null)
             {
@@ -560,6 +561,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
         "compaction",
         "container_upload",
         "fallback",
+        "mcp_tool_listing",
         "mcp_tool_result",
         "mcp_tool_use",
         "redacted_thinking",
@@ -769,6 +771,16 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
                     break;
                 case "server_tool_use":
                     parts.Add(ConvertServerToolUse(part, serverToolCalls));
+                    break;
+                case "mcp_tool_listing":
+                    var listing = AnthropicResponse.CreateMcpToolListing(part);
+                    parts.Add(
+                        new BatchContentPart("custom")
+                        {
+                            Kind = listing.Kind,
+                            ProviderMetadata = listing.ProviderMetadata,
+                        }
+                    );
                     break;
                 case "mcp_tool_use":
                     var toolCall = new BatchContentPart("tool-call")

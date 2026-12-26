@@ -1406,7 +1406,26 @@ public static class AnthropicPrompt
                 }
                 else if (type == "custom")
                 {
-                    if (AnthropicJson.String(part, "kind") == "anthropic.fallback")
+                    if (AnthropicJson.String(part, "kind") == "anthropic.mcp_tool_listing")
+                    {
+                        if (
+                            Provider(part) is { } listing
+                            && AnthropicResponseSchema.IsMcpToolListing(listing)
+                        )
+                        {
+                            content.Add(AnthropicResponse.McpToolListingBlock(listing));
+                        }
+                        else
+                        {
+                            warnings.Add(
+                                new AnthropicWarning(
+                                    "other",
+                                    message: "Invalid Anthropic MCP tool listing metadata."
+                                )
+                            );
+                        }
+                    }
+                    else if (AnthropicJson.String(part, "kind") == "anthropic.fallback")
                     {
                         AppendFallback(part, content, warnings, betas);
                     }
