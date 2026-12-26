@@ -259,6 +259,12 @@ public sealed class VertexOptions : GoogleOptions
     /// </summary>
     public GoogleAuthOptions? GoogleAuthOptions { get; set; }
 
+    /// <summary>
+    /// The service account that <see cref="GoogleVertexEdge"/> signs in with. When null, it is read from the environment.
+    /// Maps to <c>googleCredentials</c>.
+    /// </summary>
+    public GoogleCredentials? GoogleCredentials { get; set; }
+
     /// <summary>Settings for downloading remote files that a tool result returns. Maps to <c>toolResultDownloads</c>.</summary>
     public ToolResultDownloads? ToolResultDownloads { get; set; }
 
@@ -287,6 +293,7 @@ public sealed class VertexOptions : GoogleOptions
             UpstreamRoutes = UpstreamRoutes,
             GenerateAuthToken = GenerateAuthToken,
             GoogleAuthOptions = GoogleAuthOptions,
+            GoogleCredentials = GoogleCredentials,
             ToolResultDownloads = ToolResultDownloads,
             DownloadFetch = DownloadFetch,
             WebSocket = WebSocket,

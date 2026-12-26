@@ -28,14 +28,7 @@ public static class GoogleVertexNode
     )
     {
         options = options?.Copy() ?? new VertexOptions();
-        // Upstream: a string or unset apiKey is loaded from GOOGLE_VERTEX_API_KEY. A function is always truthy.
-        var hasApiKey =
-            options.ApiKey?.IsDynamic == true
-            || !string.IsNullOrEmpty(options.ApiKey?.StaticValue)
-            || !string.IsNullOrEmpty(
-                Environment.GetEnvironmentVariable(options.ApiKeyEnvironmentVariable)
-            );
-        if (hasApiKey)
+        if (HasApiKey(options))
         {
             return GoogleVertexProvider.Create(options, handler);
         }
@@ -61,6 +54,14 @@ public static class GoogleVertexNode
             );
         return GoogleVertexProvider.Create(options, handler);
     }
+
+    // Upstream: a string or unset apiKey is loaded from GOOGLE_VERTEX_API_KEY. A function is always truthy.
+    internal static bool HasApiKey(VertexOptions options) =>
+        options.ApiKey?.IsDynamic == true
+        || !string.IsNullOrEmpty(options.ApiKey?.StaticValue)
+        || !string.IsNullOrEmpty(
+            Environment.GetEnvironmentVariable(options.ApiKeyEnvironmentVariable)
+        );
 
     /// <summary>
     /// Port of <c>createGoogleVertexAnthropic</c> of <c>google-vertex-anthropic-provider-node.ts</c>.

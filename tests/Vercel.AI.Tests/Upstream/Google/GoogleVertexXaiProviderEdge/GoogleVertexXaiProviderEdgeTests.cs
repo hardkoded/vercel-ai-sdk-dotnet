@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.Google;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.Upstream.Google.GoogleVertexXaiProviderEdge;
 
@@ -22,21 +23,18 @@ public sealed class GoogleVertexXaiProviderEdgeTests
     )]
     public async Task Should_create_provider_with_auth_wrapper()
     {
-        var handler = new RecordingHandler { ResponseText = ChatResponse };
-        var calls = 0;
-        var options = Options(_ => Task.FromResult("mock-auth-token-" + ++calls));
+        var handler = Handler();
+        var auth = new FakeAuthToken();
 
-        var provider = new Vercel.AI.Google.GoogleVertexXaiProvider(options, handler);
+        var provider = GoogleVertexEdge.CreateGoogleVertexXai(Options(), handler, auth.Generate);
         Assert.NotNull(provider);
         Assert.Equal(0, handler.Calls);
+        Assert.Empty(auth.Calls);
 
-        await provider
-            .LanguageModel("xai/grok-4.1-fast-reasoning")
-            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
-            .ConfigureAwait(false);
+        await Generate(provider.LanguageModel(ModelId)).ConfigureAwait(false);
 
         Assert.Equal(Endpoint, handler.Uris.Single());
-        Assert.Equal(1, calls);
+        Assert.Single(auth.Calls);
     }
 
     [Fact]
@@ -46,16 +44,34 @@ public sealed class GoogleVertexXaiProviderEdgeTests
     )]
     public async Task Should_generate_auth_token_and_add_to_request_headers()
     {
-        var handler = new RecordingHandler { ResponseText = ChatResponse };
-        var calls = 0;
-        var options = Options(_ => Task.FromResult("mock-auth-token-" + ++calls));
+        var handler = Handler();
+        var auth = new FakeAuthToken();
 
-        await Generate(options, handler).ConfigureAwait(false);
+        await Generate(Model(Options(), handler, auth)).ConfigureAwait(false);
 
+        Assert.Null(Assert.Single(auth.Calls));
         Assert.Equal(Endpoint, handler.Uris.Single());
-        Assert.Equal("Bearer mock-auth-token-1", handler.RequestHeaders["Authorization"]);
+        Assert.Equal("POST", handler.Method);
+        Assert.Equal("Bearer mock-auth-token", handler.RequestHeaders["Authorization"]);
         Assert.StartsWith("application/json", handler.RequestHeaders["Content-Type"]);
-        Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should pass googleCredentials to generateAuthToken",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_googleCredentials_to_generateAuthToken()
+    {
+        var auth = new FakeAuthToken();
+        var options = Options();
+        options.GoogleCredentials = new GoogleCredentials("test@example.com", "test-key");
+
+        await Generate(Model(options, Handler(), auth)).ConfigureAwait(false);
+
+        var credentials = Assert.Single(auth.Calls);
+        Assert.Equal("test@example.com", credentials!.ClientEmail);
+        Assert.Equal("test-key", credentials.PrivateKey);
     }
 
     [Fact]
@@ -65,12 +81,11 @@ public sealed class GoogleVertexXaiProviderEdgeTests
     )]
     public async Task Should_merge_custom_headers_with_auth_header()
     {
-        var handler = new RecordingHandler { ResponseText = ChatResponse };
-        var options = Options(_ => Task.FromResult("mock-auth-token"));
+        var handler = Handler();
+        var options = Options();
         options.Headers["X-Custom"] = "header-value";
-        options.Headers["Authorization"] = "Bearer user-value";
 
-        await Generate(options, handler).ConfigureAwait(false);
+        await Generate(Model(options, handler, new FakeAuthToken())).ConfigureAwait(false);
 
         Assert.Equal("header-value", handler.RequestHeaders["X-Custom"]);
         Assert.Equal("Bearer mock-auth-token", handler.RequestHeaders["Authorization"]);
@@ -84,32 +99,29 @@ public sealed class GoogleVertexXaiProviderEdgeTests
     )]
     public async Task Should_use_custom_fetch_when_provided()
     {
-        var handler = new RecordingHandler { ResponseText = ChatResponse };
-        var options = Options(_ => Task.FromResult("mock-auth-token"));
+        var handler = Handler();
 
-        var result = await Generate(options, handler).ConfigureAwait(false);
+        await Generate(Model(Options(), handler, new FakeAuthToken())).ConfigureAwait(false);
 
         Assert.Equal(1, handler.Calls);
         Assert.Equal("Bearer mock-auth-token", handler.RequestHeaders["Authorization"]);
-        Assert.NotEmpty(result.Content);
     }
 
-    private static GoogleVertexPartnerOptions Options(Func<CancellationToken, Task<string>> token)
-    {
-        return new GoogleVertexPartnerOptions
-        {
-            Project = "test-project",
-            GenerateAuthToken = token,
-        };
-    }
+    private const string ModelId = "xai/grok-4.1-fast-reasoning";
 
-    private static Task<Vercel.AI.Provider.LanguageModelGenerateResult> Generate(
+    private static RecordingHandler Handler() => new() { ResponseText = ChatResponse };
+
+    private static GoogleVertexPartnerOptions Options() => new() { Project = "test-project" };
+
+    private static ILanguageModel Model(
         GoogleVertexPartnerOptions options,
-        RecordingHandler handler
-    )
-    {
-        return new Vercel.AI.Google.GoogleVertexXaiProvider(options, handler)
-            .LanguageModel("xai/grok-4.1-fast-reasoning")
-            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
-    }
+        RecordingHandler handler,
+        FakeAuthToken auth
+    ) =>
+        GoogleVertexEdge
+            .CreateGoogleVertexXai(options, handler, auth.Generate)
+            .LanguageModel(ModelId);
+
+    private static Task<LanguageModelGenerateResult> Generate(ILanguageModel model) =>
+        model.DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
 }

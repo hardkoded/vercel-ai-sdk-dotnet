@@ -17,16 +17,10 @@ public sealed class GoogleVertexTests
         "packages/google-vertex/src/anthropic/google-vertex-anthropic-provider.test.ts::google-vertex-anthropic-provider::";
     private const string AnthropicNodeTests =
         "packages/google-vertex/src/anthropic/google-vertex-anthropic-provider-node.test.ts::google-vertex-anthropic-provider-node::";
-    private const string AnthropicEdgeTests =
-        "packages/google-vertex/src/anthropic/edge/google-vertex-anthropic-provider-edge.test.ts::google-vertex-anthropic-provider-edge::";
-    private const string VertexEdgeTests =
-        "packages/google-vertex/src/edge/google-vertex-provider-edge.test.ts::google-vertex-provider-edge::";
     private const string MaasTests =
         "packages/google-vertex/src/maas/google-vertex-maas-provider.test.ts::google-vertex-maas-provider::";
     private const string MaasNodeTests =
         "packages/google-vertex/src/maas/google-vertex-maas-provider-node.test.ts::google-vertex-maas-provider-node::";
-    private const string MaasEdgeTests =
-        "packages/google-vertex/src/maas/edge/google-vertex-maas-provider-edge.test.ts::google-vertex-maas-provider-edge::";
     private const string ChatResponse =
         "{\"id\":\"chatcmpl-1\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"ok\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":1}}";
     private const string AnthropicResponse =
@@ -359,108 +353,6 @@ public sealed class GoogleVertexTests
 
     [Fact]
     [UpstreamTest(
-        AnthropicEdgeTests + "uses custom generateAuthToken when provided and skips the default",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Sends_the_generated_Anthropic_bearer_token()
-    {
-        var handler = new RecordingHandler { ResponseText = AnthropicResponse };
-        var calls = 0;
-        await AnthropicWithToken(handler, _ =>
-            {
-                calls++;
-                return Task.FromResult("custom-token");
-            })
-            .ConfigureAwait(false);
-        Assert.Equal("Bearer custom-token", handler.RequestHeaders["Authorization"]);
-        Assert.Equal(1, calls);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        AnthropicEdgeTests + "merges custom generateAuthToken with user-provided headers",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Merges_the_generated_Anthropic_token_with_custom_headers()
-    {
-        var handler = new RecordingHandler { ResponseText = AnthropicResponse };
-        await AnthropicWithToken(
-                handler,
-                _ => Task.FromResult("custom-token"),
-                new Dictionary<string, string?> { ["Custom-Header"] = "custom-value" }
-            )
-            .ConfigureAwait(false);
-        Assert.Equal("Bearer custom-token", handler.RequestHeaders["Authorization"]);
-        Assert.Equal("custom-value", handler.RequestHeaders["Custom-Header"]);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        AnthropicEdgeTests + "invokes custom generateAuthToken on each headers resolution",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Generates_an_Anthropic_token_for_each_request()
-    {
-        var handler = new RecordingHandler { ResponseText = AnthropicResponse };
-        var calls = 0;
-        var options = new GoogleVertexAnthropicOptions
-        {
-            Project = "test-project",
-            Location = "global",
-            GenerateAuthToken = _ => Task.FromResult<string?>("token-" + ++calls),
-        };
-        var model = GoogleVertexAnthropicProvider
-            .Create(options, handler)
-            .LanguageModel("test-model-id");
-        await model
-            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
-            .ConfigureAwait(false);
-        Assert.Equal("Bearer token-1", handler.RequestHeaders["Authorization"]);
-        await model
-            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
-            .ConfigureAwait(false);
-        Assert.Equal("Bearer token-2", handler.RequestHeaders["Authorization"]);
-        Assert.Equal(2, calls);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        AnthropicEdgeTests + "propagates errors thrown from custom generateAuthToken",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Propagates_Anthropic_token_errors()
-    {
-        var handler = new RecordingHandler { ResponseText = AnthropicResponse };
-        var error = await Assert
-            .ThrowsAsync<InvalidOperationException>(() =>
-                AnthropicWithToken(handler, _ =>
-                    throw new InvalidOperationException("token mint failed")
-                )
-            )
-            .ConfigureAwait(false);
-        Assert.Equal("token mint failed", error.Message);
-        Assert.Equal(0, handler.Calls);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        AnthropicEdgeTests + "user-provided Authorization in headers overrides the generated token",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Keeps_a_caller_supplied_Anthropic_authorization_header()
-    {
-        var handler = new RecordingHandler { ResponseText = AnthropicResponse };
-        await AnthropicWithToken(
-                handler,
-                _ => Task.FromResult("custom-token"),
-                new Dictionary<string, string?> { ["Authorization"] = "Bearer user-override" }
-            )
-            .ConfigureAwait(false);
-        Assert.Equal("Bearer user-override", handler.RequestHeaders["Authorization"]);
-    }
-
-    [Fact]
-    [UpstreamTest(
         "packages/google-vertex/src/maas/google-vertex-maas-provider.test.ts::google-vertex-maas-provider::should not call createOpenAICompatible at provider creation time",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -625,130 +517,8 @@ public sealed class GoogleVertexTests
     }
 
     [Fact]
-    public async Task Sends_the_generated_Vertex_bearer_token()
-    {
-        var handler = new RecordingHandler();
-        var calls = 0;
-        var options = new VertexOptions
-        {
-            Project = "test-project",
-            GenerateAuthToken = _ => Task.FromResult("mock-auth-token-" + ++calls),
-        };
-        await GoogleVertexProvider
-            .Create(options, handler)
-            .LanguageModel("gemini-2.5-flash")
-            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
-            .ConfigureAwait(false);
-        Assert.Equal("Bearer mock-auth-token-1", handler.RequestHeaders["Authorization"]);
-        Assert.False(handler.RequestHeaders.ContainsKey("x-goog-api-key"));
-        Assert.Equal(1, calls);
-    }
-
-    [Fact]
-    public async Task Sends_custom_Vertex_headers_with_the_generated_token()
-    {
-        var handler = new RecordingHandler();
-        var options = new VertexOptions
-        {
-            Project = "test-project",
-            GenerateAuthToken = _ => Task.FromResult("mock-auth-token"),
-        };
-        options.Headers["Custom-Header"] = "custom-value";
-        await GoogleVertexProvider
-            .Create(options, handler)
-            .LanguageModel("gemini-2.5-flash")
-            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
-            .ConfigureAwait(false);
-        Assert.Equal("Bearer mock-auth-token", handler.RequestHeaders["Authorization"]);
-        Assert.Equal("custom-value", handler.RequestHeaders["Custom-Header"]);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        VertexEdgeTests + "should pass options through to base provider when apiKey is provided",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Uses_the_Vertex_api_key_instead_of_the_token_generator()
-    {
-        var handler = new RecordingHandler();
-        var calls = 0;
-        var options = new VertexOptions
-        {
-            Project = "test-project",
-            ApiKey = "test-api-key",
-            UpstreamRoutes = true,
-            GenerateAuthToken = _ => Task.FromResult("token-" + ++calls),
-        };
-        await GoogleVertexProvider
-            .Create(options, handler)
-            .LanguageModel("gemini-2.5-flash")
-            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
-            .ConfigureAwait(false);
-        Assert.Equal("test-api-key", handler.RequestHeaders["x-goog-api-key"]);
-        Assert.False(handler.RequestHeaders.ContainsKey("Authorization"));
-        Assert.Equal(0, calls);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        MaasEdgeTests + "should create provider with auth wrapper",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    [UpstreamTest(
-        MaasEdgeTests + "should generate auth token and add to request headers",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Sends_the_generated_token_to_partner_endpoints()
-    {
-        var handler = new RecordingHandler { ResponseText = ChatResponse };
-        var calls = 0;
-        var options = new GoogleVertexPartnerOptions
-        {
-            Project = "test-project",
-            GenerateAuthToken = _ => Task.FromResult("mock-auth-token-" + ++calls),
-        };
-        await Partner(options, handler)
-            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
-            .ConfigureAwait(false);
-        Assert.Equal(
-            "https://aiplatform.googleapis.com/v1/projects/test-project/locations/global/endpoints/openapi/chat/completions",
-            handler.Uris.Single()
-        );
-        Assert.Equal("Bearer mock-auth-token-1", handler.RequestHeaders["Authorization"]);
-        Assert.StartsWith("application/json", handler.RequestHeaders["Content-Type"]);
-        Assert.Equal(1, calls);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        MaasEdgeTests + "should merge custom headers with auth header",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Merges_custom_headers_with_the_partner_token()
-    {
-        var handler = new RecordingHandler { ResponseText = ChatResponse };
-        var options = new GoogleVertexPartnerOptions
-        {
-            Project = "test-project",
-            GenerateAuthToken = _ => Task.FromResult("mock-auth-token"),
-        };
-        options.Headers["X-Custom"] = "header-value";
-        options.Headers["Authorization"] = "Bearer user-value";
-        await Partner(options, handler)
-            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
-            .ConfigureAwait(false);
-        Assert.Equal("header-value", handler.RequestHeaders["X-Custom"]);
-        Assert.Equal("Bearer mock-auth-token", handler.RequestHeaders["Authorization"]);
-        Assert.StartsWith("application/json", handler.RequestHeaders["Content-Type"]);
-    }
-
-    [Fact]
     [UpstreamTest(
         MaasTests + "should pass custom fetch to openai-compatible provider",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    [UpstreamTest(
-        MaasEdgeTests + "should use custom fetch when provided",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Sends_partner_requests_through_the_custom_handler()
@@ -765,33 +535,6 @@ public sealed class GoogleVertexTests
         Assert.Equal(1, handler.Calls);
         Assert.Equal("Bearer mock-auth-token", handler.RequestHeaders["Authorization"]);
         Assert.NotEmpty(result.Content);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        MaasEdgeTests + "should preserve headers from init parameter",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Keeps_call_headers_on_MaaS_requests()
-    {
-        var handler = new RecordingHandler { ResponseText = ChatResponse };
-        var options = new GoogleVertexPartnerOptions
-        {
-            Project = "test-project",
-            GenerateAuthToken = _ => Task.FromResult("mock-auth-token"),
-        };
-        var call = GoogleTestSupport.Hello();
-        call.Headers = new Dictionary<string, string?>
-        {
-            ["User-Agent"] = "test-agent",
-            ["X-Request-ID"] = "test-id",
-        };
-        await Partner(options, handler)
-            .DoGenerateAsync(call, CancellationToken.None)
-            .ConfigureAwait(false);
-        Assert.Equal("test-agent", handler.RequestHeaders["User-Agent"]);
-        Assert.Equal("test-id", handler.RequestHeaders["X-Request-ID"]);
-        Assert.Equal("Bearer mock-auth-token", handler.RequestHeaders["Authorization"]);
     }
 
     [Fact]
@@ -819,30 +562,6 @@ public sealed class GoogleVertexTests
             new GoogleVertexAnthropicOptions { Project = project, Location = location },
             new RecordingHandler()
         );
-    }
-
-    private static Task<LanguageModelGenerateResult> AnthropicWithToken(
-        RecordingHandler handler,
-        Func<CancellationToken, Task<string>> token,
-        IReadOnlyDictionary<string, string?>? headers = null
-    )
-    {
-        var options = new GoogleVertexAnthropicOptions
-        {
-            Project = "test-project",
-            Location = "global",
-            GenerateAuthToken = async cancellationToken =>
-                await token(cancellationToken).ConfigureAwait(false),
-        };
-        foreach (var pair in headers ?? new Dictionary<string, string?>())
-        {
-            options.Headers[pair.Key] = pair.Value;
-        }
-
-        return GoogleVertexAnthropicProvider
-            .Create(options, handler)
-            .LanguageModel("test-model-id")
-            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
     }
 
     private static ILanguageModel Partner(
