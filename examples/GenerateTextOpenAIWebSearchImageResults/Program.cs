@@ -44,22 +44,18 @@ foreach (var toolResult in result.ToolResults)
 {
     if (!toolResult.IsError && toolResult.ToolName == "web_search")
     {
-        PrintImageResults(toolResult.GetOutput<JsonElement>());
+        PrintImageResults(toolResult.GetOutput<OpenAIWebSearchOutput>());
     }
 }
 
-static void PrintImageResults(JsonElement output)
+static void PrintImageResults(OpenAIWebSearchOutput? output)
 {
-    if (!output.TryGetProperty("results", out var results))
+    foreach (var item in output?.Results ?? [])
     {
-        return;
-    }
-
-    foreach (var item in results.EnumerateArray())
-    {
-        if (item.GetProperty("type").GetString() == "imageResult")
+        if (item.Type == "imageResult")
         {
-            Console.WriteLine("Image result: " + item.GetRawText());
+            // Serialized, so line breaks and control characters from the web stay escaped on the console.
+            Console.WriteLine("Image result: " + JsonSerializer.Serialize(item));
         }
     }
 }
