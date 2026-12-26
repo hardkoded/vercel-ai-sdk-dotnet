@@ -112,7 +112,7 @@ public static class SecureJson
     }
 
     /// <summary>
-    /// <see cref="Parse"/> for the stream envelopes. Keeps a lone surrogate in a string value, as <c>JSON.parse</c> does:
+    /// <see cref="Parse"/> for the stream envelopes and WebMCP results. Keeps a lone surrogate in a string value, as <c>JSON.parse</c> does:
     /// read the strings with <see cref="JsonStrings.GetStringValue"/> and write them with <see cref="JsonStrings"/>.
     /// Rejects one in a property name, which <see cref="System.Text.Json"/> cannot look up.
     /// </summary>
