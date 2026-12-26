@@ -382,7 +382,7 @@ internal static class UIMessageStreamProcessing
         return target;
     }
 
-    // Maps to updateToolPart and updateDynamicToolPart. The options carry the defined fields only.
+    // Maps to updateToolPart. The options carry the defined fields only.
     private static void UpdateToolPart(
         StreamingUIMessageState state,
         bool dynamic,
@@ -458,17 +458,14 @@ internal static class UIMessageStreamProcessing
             return;
         }
 
-        var created = new JsonObject
-        {
-            ["type"] = dynamic ? "dynamic-tool" : "tool-" + toolName,
-            ["toolCallId"] = toolCallId,
-            ["state"] = toolState,
-        };
-
+        var created = new JsonObject { ["type"] = dynamic ? "dynamic-tool" : "tool-" + toolName };
         if (dynamic)
         {
             created["toolName"] = toolName;
         }
+
+        created["toolCallId"] = toolCallId;
+        created["state"] = toolState;
 
         foreach (
             var key in new[]
