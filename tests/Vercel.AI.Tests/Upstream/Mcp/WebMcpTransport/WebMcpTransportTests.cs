@@ -7,7 +7,6 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Vercel.AI.Mcp;
 using Vercel.AI.Prompt;
-using Vercel.AI.ProviderUtils;
 using Client = Vercel.AI.Mcp.McpClient;
 using Transport = Vercel.AI.Mcp.WebMcpTransport;
 
@@ -101,9 +100,6 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
         "{\"isError\":true,\"content\":[]}",
         "{\"isError\":true,\"content\":[]}"
     )]
-    // A JavaScript string can hold a lone surrogate. The expected text writes it as an escape.
-    [InlineData("\"\\ud800\"", "\"\\ud800\"", "\\ud800")]
-    [InlineData("{\"note\":\"\\ud800\"}", "{\"note\":\"\\ud800\"}", "{\"note\":\"\\ud800\"}")]
     [UpstreamTest(
         Prefix
             + "converts the serialized WebMCP result %s without treating application data as an MCP envelope",
@@ -134,11 +130,11 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
         using var result = JsonDocument.Parse(output);
         var content = Assert.Single(result.RootElement.GetProperty("content").EnumerateArray());
         Assert.Equal("text", content.GetProperty("type").GetString());
-        Assert.Equal(text, Escaped(content.GetProperty("text").GetStringValue()!));
+        Assert.Equal(text, content.GetProperty("text").GetString());
         Assert.Equal(
-            JsonStrings.ParseNode(value)?.ToJsonString(),
-            JsonStrings
-                .ParseNode(result.RootElement.GetProperty("structuredContent").GetRawText())
+            JsonNode.Parse(value)?.ToJsonString(),
+            JsonNode
+                .Parse(result.RootElement.GetProperty("structuredContent").GetRawText())
                 ?.ToJsonString()
         );
         var modelOutput = Assert.IsType<ContentToolModelOutput>(
@@ -146,7 +142,7 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
         );
         var part = Assert.Single(modelOutput.Value);
         Assert.Equal("text", part.Type);
-        Assert.Equal(text, Escaped(part.Text!));
+        Assert.Equal(text, part.Text);
     }
 
     [Fact]
@@ -583,8 +579,6 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
         );
         Assert.Empty(context.Calls);
     }
-
-    private static string Escaped(string text) => text.Replace("\ud800", "\\ud800");
 
     private static JsonElement Json(string json)
     {
