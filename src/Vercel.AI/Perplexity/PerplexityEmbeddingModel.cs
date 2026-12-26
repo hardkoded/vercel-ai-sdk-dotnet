@@ -75,7 +75,7 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                     OperationJson.ToDictionary(
                         providerOptions == null
                             ? null
-                            : JsonSerializer.SerializeToElement(providerOptions)
+                            : JsonStrings.SerializeToElement(providerOptions)
                     ),
                     cancellationToken,
                     dimensions
@@ -159,7 +159,7 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
         var response = await _provider
             .PostJsonAsync(
                 ApiKeys.Combine(_provider.Options.BaseUrl, "v1/embeddings"),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 (
                     await _provider
                         .CreateHeadersAsync(headers, cancellationToken)
@@ -168,7 +168,7 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = JsonStrings.ParseDocument(response.Body);
         var root = document.RootElement;
         var embeddings = new List<double[]>();
         foreach (var item in root.GetProperty("data").EnumerateArray())
@@ -200,7 +200,7 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                                 ["currency"] = Copy(cost, "currency"),
                             },
                         },
-                    }.ToJsonString()
+                    }.StringifyJson()
                 );
             }
         }

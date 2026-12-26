@@ -114,7 +114,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
                 .Http.SendJsonStringAsync(
                     HttpMethod.Post,
                     _provider.Route("transcription-model"),
-                    body.ToJsonString(),
+                    body.StringifyJson(),
                     requestHeaders,
                     cancellationToken
                 )
@@ -122,21 +122,21 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
         }
         catch (ApiException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiTimeoutException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiConnectionException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
 
         JsonElement root;
         try
         {
-            using var document = JsonDocument.Parse(response.Body);
+            using var document = JsonStrings.ParseDocument(response.Body);
             root = document.RootElement.Clone();
         }
         catch (JsonException)
@@ -736,7 +736,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
                     {
                         ["type"] =
                             TranscriptionStreamEnvelope.TranscriptionStreamAudioDoneFrameType,
-                    }.ToJsonString()
+                    }.StringifyJson()
                 );
             }
         }

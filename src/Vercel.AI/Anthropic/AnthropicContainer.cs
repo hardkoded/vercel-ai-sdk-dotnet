@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -41,7 +42,7 @@ public static class AnthropicContainer
             }
 
             using var options = JsonDocument.Parse(
-                "{\"container\":{\"id\":" + JsonSerializer.Serialize(id) + "}}"
+                "{\"container\":{\"id\":" + JsonStrings.Serialize(id) + "}}"
             );
             return new PrepareStepUpdate
             {

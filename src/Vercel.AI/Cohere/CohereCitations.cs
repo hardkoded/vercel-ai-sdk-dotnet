@@ -147,7 +147,7 @@ internal sealed class CohereCitation
             generateId(),
             "text/plain",
             title,
-            providerMetadata: JsonSerializer.SerializeToElement(metadata)
+            providerMetadata: JsonStrings.SerializeToElement(metadata)
         );
     }
 

@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -90,7 +91,7 @@ public sealed class OpenAIResponsesFilePartOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
+            [providerOptionsName] = JsonStrings.SerializeToElement(json),
         };
     }
 }

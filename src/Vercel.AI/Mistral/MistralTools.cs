@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mistral;
 
@@ -39,7 +40,7 @@ public static class MistralTools
 
     private static JsonElement Parse(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return document.RootElement.Clone();
     }
 }

@@ -528,7 +528,7 @@ public static partial class UIMessageStreamConverter
                     {
                         // the provider reference takes precedence over the url in model messages:
                         uiPart["url"] = string.Empty;
-                        uiPart["providerReference"] = JsonSerializer.SerializeToNode(
+                        uiPart["providerReference"] = JsonStrings.SerializeToNode(
                             file.ProviderReference
                         );
                     }
@@ -579,7 +579,7 @@ public static partial class UIMessageStreamConverter
 
     private static JsonElement? OptionsToElement(
         IReadOnlyDictionary<string, JsonElement>? options
-    ) => options is null ? null : JsonSerializer.SerializeToElement(options);
+    ) => options is null ? null : JsonStrings.SerializeToElement(options);
 
     private static void AddMessageMetadata(JsonObject payload, JsonElement? metadata)
     {
@@ -634,7 +634,7 @@ public static partial class UIMessageStreamConverter
     {
         if (metadata != null)
         {
-            payload["toolMetadata"] = JsonSerializer.SerializeToNode(metadata);
+            payload["toolMetadata"] = JsonStrings.SerializeToNode(metadata);
         }
     }
 
@@ -660,7 +660,7 @@ public static partial class UIMessageStreamConverter
     {
         try
         {
-            using var document = JsonDocument.Parse(outputJson);
+            using var document = JsonStrings.ParseDocument(outputJson);
             return document.RootElement.ValueKind == JsonValueKind.String
                 ? document.RootElement.GetStringValue()!
                 : outputJson;
@@ -680,14 +680,14 @@ public static partial class UIMessageStreamConverter
 
         try
         {
-            var node = JsonNode.Parse(json);
+            var node = JsonStrings.ParseNode(json);
             if (node != null)
             {
                 return node;
             }
 
-            using var document = JsonDocument.Parse(json);
-            return JsonSerializer.SerializeToNode(document.RootElement)!;
+            using var document = JsonStrings.ParseDocument(json);
+            return JsonStrings.SerializeToNode(document.RootElement)!;
         }
         catch (JsonException)
         {

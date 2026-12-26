@@ -748,7 +748,7 @@ public static class GenerateVideo
             videos,
             warnings,
             responses,
-            OperationJson.Parse(metadata.ToJsonString()),
+            OperationJson.Parse(metadata.StringifyJson()),
             uploadedVideos
         );
     }
@@ -1076,7 +1076,7 @@ public static class GenerateVideo
                 return new VideoModelResult(
                     status.Videos,
                     warnings,
-                    metadata == null ? null : OperationJson.Parse(metadata.ToJsonString()),
+                    metadata == null ? null : OperationJson.Parse(metadata.StringifyJson()),
                     status.Response
                 );
             }

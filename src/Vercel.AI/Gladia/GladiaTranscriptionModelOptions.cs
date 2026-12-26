@@ -782,7 +782,7 @@ public sealed class GladiaTranscriptionModelOptions : SharedProviderOptions
         Set(json, "pollTimeoutMs", PollTimeoutMs);
         return new Dictionary<string, JsonElement>
         {
-            [GladiaProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+            [GladiaProvider.ProviderId] = JsonStrings.SerializeToElement(json),
         };
     }
 

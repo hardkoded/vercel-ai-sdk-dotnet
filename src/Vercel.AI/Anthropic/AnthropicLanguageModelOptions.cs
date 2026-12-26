@@ -672,7 +672,7 @@ public sealed class AnthropicToolResultProviderOptions : SharedProviderOptions
 
             return new Dictionary<string, JsonElement>(StringComparer.Ordinal)
             {
-                ["anthropic"] = JsonSerializer.SerializeToElement(json),
+                ["anthropic"] = JsonStrings.SerializeToElement(json),
             };
         }
     }

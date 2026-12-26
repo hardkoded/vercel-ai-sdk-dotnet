@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Util;
 
@@ -48,7 +49,7 @@ internal sealed class ArrayOutputSnapshot
     public IReadOnlyList<JsonElement> Partial => Elements.Prefix(Length);
 
     /// <summary>The <see cref="Partial"/> elements as a JSON array.</summary>
-    public JsonElement PartialElement => JsonSerializer.SerializeToElement(Partial);
+    public JsonElement PartialElement => JsonStrings.SerializeToElement(Partial);
 
     // Only streamObject needs a JSON delta. streamText already has the raw text.
     public string TextDelta
@@ -73,7 +74,7 @@ internal sealed class ArrayOutputSnapshot
                     delta.Append(',');
                 }
 
-                delta.Append(JsonSerializer.Serialize(Elements[index]));
+                delta.Append(JsonStrings.Serialize(Elements[index]));
             }
 
             if (_done)

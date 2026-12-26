@@ -138,7 +138,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
         }
 
         return Task.FromResult<JsonElement?>(
-            changed ? OperationJson.Parse(copy.ToJsonString()) : providerOptions
+            changed ? OperationJson.Parse(copy.StringifyJson()) : providerOptions
         );
     }
 
@@ -160,7 +160,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
                     OperationJson.ToDictionary(
                         providerOptions is null
                             ? null
-                            : JsonSerializer.SerializeToElement(providerOptions)
+                            : JsonStrings.SerializeToElement(providerOptions)
                     ),
                     cancellationToken,
                     dimensions
@@ -271,7 +271,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = JsonStrings.ParseDocument(response.Body);
         var root = document.RootElement;
         var providerResponse = new ProviderResponse(response.Headers, root.Clone());
         if (embedContent)
@@ -397,7 +397,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             metadata[name] = new JsonObject { ["usageMetadata"] = usageMetadata.DeepClone() };
         }
 
-        return OperationJson.Parse(metadata.ToJsonString());
+        return OperationJson.Parse(metadata.StringifyJson());
     }
 
     private static List<JsonArray?>? ReadContent(JsonElement section)

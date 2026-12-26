@@ -216,7 +216,8 @@ internal static class XaiResponsesTools
             tool.Args.ValueKind == JsonValueKind.Undefined
                 ? OpenAI.OpenAIJson.Parse("{}")
                 : tool.Args;
-        return (JsonObject)JsonNode.Parse(JsonParsing.ValidateTypes(args, schema).GetRawText())!;
+        return (JsonObject)
+            JsonStrings.ParseNode(JsonParsing.ValidateTypes(args, schema).GetRawText())!;
     }
 
     /// <summary>A wire tool of <paramref name="type"/>. Fields whose value is missing are left out.</summary>

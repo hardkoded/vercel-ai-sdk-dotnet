@@ -138,7 +138,7 @@ public sealed class XaiVideoModel : IVideoModel
                     _provider.SharedHttpClient,
                     HttpMethod.Post,
                     endpoint,
-                    ProviderExchange.Json(body.ToJsonString()),
+                    ProviderExchange.Json(body.StringifyJson()),
                     ProviderExchange.Merge(
                         await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
                         call.Headers
@@ -156,7 +156,7 @@ public sealed class XaiVideoModel : IVideoModel
             throw new ApiException("xAI video upload request failed.", exception.StatusCode, null)
             {
                 Url = endpoint.AbsoluteUri,
-                RequestBodyValues = OperationJson.Parse(redacted.ToJsonString()),
+                RequestBodyValues = OperationJson.Parse(redacted.StringifyJson()),
                 IsRetryable = exception.IsRetryable,
             };
         }
@@ -174,7 +174,7 @@ public sealed class XaiVideoModel : IVideoModel
         }
 
         return new VideoStartResult(
-            OperationJson.Parse(operation.ToJsonString()),
+            OperationJson.Parse(operation.StringifyJson()),
             warnings,
             response: Response(response, timestamp)
         );
@@ -356,7 +356,7 @@ public sealed class XaiVideoModel : IVideoModel
                 videos,
                 warnings: [],
                 providerMetadata: OperationJson.Parse(
-                    new JsonObject { ["xai"] = metadata }.ToJsonString()
+                    new JsonObject { ["xai"] = metadata }.StringifyJson()
                 ),
                 response: Response(response, timestamp)
             );
@@ -504,7 +504,7 @@ public sealed class XaiVideoModel : IVideoModel
     {
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             return String(document.RootElement, "request_id");
         }
         catch (JsonException)
@@ -524,7 +524,7 @@ public sealed class XaiVideoModel : IVideoModel
 
         try
         {
-            using var document = JsonDocument.Parse(response.Body);
+            using var document = JsonStrings.ParseDocument(response.Body);
             if (document.RootElement.ValueKind != JsonValueKind.Object)
             {
                 throw new JsonException("The status response is not an object.");

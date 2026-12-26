@@ -63,7 +63,7 @@ public sealed class TranscriptionStreamStartFrame
             frame["includeRawChunks"] = include;
         }
 
-        return frame.ToJsonString();
+        return frame.StringifyJson();
     }
 }
 
@@ -340,7 +340,7 @@ public static class TranscriptionStreamEnvelope
                 return null;
         }
 
-        return frame.ToJsonString();
+        return frame.StringifyJson();
     }
 
     /// <summary>

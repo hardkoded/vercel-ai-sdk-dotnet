@@ -4,6 +4,7 @@
 
 using System.Collections;
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Provider;
 
@@ -58,7 +59,7 @@ public class SharedProviderOptions : IReadOnlyDictionary<string, JsonElement>
             throw new ArgumentNullException(nameof(options));
         }
 
-        var element = JsonSerializer.SerializeToElement(options);
+        var element = JsonStrings.SerializeToElement(options);
         if (element.ValueKind != JsonValueKind.Object)
         {
             throw new ArgumentException(

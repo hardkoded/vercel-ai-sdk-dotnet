@@ -547,7 +547,7 @@ public static class OpenAIChatMessages
 
         try
         {
-            using var document = JsonDocument.Parse(arguments);
+            using var document = JsonStrings.ParseDocument(arguments);
             if (document.RootElement.ValueKind == JsonValueKind.Object)
             {
                 return arguments;
@@ -593,7 +593,7 @@ public static class OpenAIChatMessages
             json[option.Key] = option.Value.ToNode();
         }
 
-        return JsonSerializer.SerializeToElement(json);
+        return JsonStrings.SerializeToElement(json);
     }
 
     /// <summary>Reads <c>openai.name</c> from message options. Only the <c>openai</c> namespace counts; a name that is not a string is invalid.</summary>

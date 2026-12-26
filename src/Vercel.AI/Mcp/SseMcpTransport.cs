@@ -335,7 +335,7 @@ public sealed class SseMcpTransport
                 ["method"] = method,
                 ["params"] = parameters.ToNode(),
             };
-            using var document = JsonDocument.Parse(request.ToJsonString());
+            using var document = JsonStrings.ParseDocument(request.StringifyJson());
             await SendAsync(document.RootElement, cancellationToken).ConfigureAwait(false);
             using (cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken)))
             {
@@ -374,7 +374,7 @@ public sealed class SseMcpTransport
             ["method"] = method,
             ["params"] = parameters.ToNode(),
         };
-        using var document = JsonDocument.Parse(notification.ToJsonString());
+        using var document = JsonStrings.ParseDocument(notification.StringifyJson());
         await SendAsync(document.RootElement, cancellationToken).ConfigureAwait(false);
     }
 

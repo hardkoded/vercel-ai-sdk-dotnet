@@ -106,7 +106,9 @@ public static class AmazonBedrockAnthropicRequests
     /// </summary>
     public static JsonObject Transform(JsonObject source, IReadOnlyList<string>? betas = null)
     {
-        var result = (JsonObject)(JsonNode.Parse(source.ToJsonString()) ?? new JsonObject());
+        var result = (JsonObject)(
+            JsonStrings.ParseNode(source.StringifyJson()) ?? new JsonObject()
+        );
         result.Remove("model");
         result.Remove("stream");
         var requiredBetas = new List<string>();
@@ -228,7 +230,7 @@ public static class AmazonBedrockAnthropicRequests
         {
             try
             {
-                using var document = JsonDocument.Parse(text);
+                using var document = JsonStrings.ParseDocument(text);
                 if (
                     document.RootElement.ValueKind == JsonValueKind.Object
                     && document.RootElement.TryGetProperty("message", out var messageElement)
@@ -246,7 +248,7 @@ public static class AmazonBedrockAnthropicRequests
         {
             ["type"] = "error",
             ["error"] = new JsonObject { ["type"] = "error", ["message"] = message },
-        }.ToJsonString();
+        }.StringifyJson();
     }
 }
 

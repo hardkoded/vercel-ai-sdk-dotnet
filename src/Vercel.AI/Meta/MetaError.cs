@@ -20,7 +20,7 @@ internal static class MetaError
         var exception = ProviderHttp.MapStatus(statusCode, ErrorToMessage(statusCode, body), body);
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             exception.SetErrorData(document.RootElement.Clone());
         }
         catch (JsonException)
@@ -36,7 +36,7 @@ internal static class MetaError
     {
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             if (
                 document.RootElement.ValueKind == JsonValueKind.Object
                 && document.RootElement.TryGetProperty("error", out var error)

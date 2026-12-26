@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.ScaleDown;
 
@@ -49,7 +50,7 @@ internal static class ConvertScaleDownExtractionSource
 
             var text = part is DecisionModelTextPart textPart
                 ? textPart.Text
-                : JsonSerializer.Serialize(((DecisionModelJsonPart)part).Value, Compact);
+                : JsonStrings.Serialize(((DecisionModelJsonPart)part).Value, Compact);
             var bytes = encoding.GetBytes(text);
             if (entityStart >= offset && entityEnd <= offset + bytes.Length)
             {

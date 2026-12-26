@@ -388,7 +388,7 @@ internal sealed class GoogleInteractionsStreamTransform
         );
         if (_includeRawChunks)
         {
-            yield return new RawStreamPart(response.ToJsonString());
+            yield return new RawStreamPart(response.StringifyJson());
         }
 
         var (content, hasFunctionCall) = GoogleInteractionsOutput.Parse(
@@ -448,7 +448,7 @@ internal sealed class GoogleInteractionsStreamTransform
                     yield return new ToolResultStreamPart(
                         result.ToolCallId,
                         result.ToolName,
-                        JsonSerializer.SerializeToElement(JsonNode.Parse(result.ResultJson))
+                        JsonStrings.SerializeToElement(JsonStrings.ParseNode(result.ResultJson))
                     );
                     break;
                 case GeneratedCustom custom:
@@ -606,7 +606,7 @@ internal sealed class GoogleInteractionsStreamTransform
 
         return google.Count == 0
             ? null
-            : JsonSerializer.SerializeToElement(new JsonObject { ["google"] = google });
+            : JsonStrings.SerializeToElement(new JsonObject { ["google"] = google });
     }
 
     // `providerMetadata.google` of a built-in tool call or result: signature, interaction id, search type, server name.
@@ -635,7 +635,7 @@ internal sealed class GoogleInteractionsStreamTransform
 
         return google.Count == 0
             ? null
-            : JsonSerializer.SerializeToElement(new JsonObject { ["google"] = google });
+            : JsonStrings.SerializeToElement(new JsonObject { ["google"] = google });
     }
 
     private void Created(JsonObject value, List<LanguageModelStreamPart> parts)
@@ -1056,7 +1056,7 @@ internal sealed class GoogleInteractionsStreamTransform
                 parts.Add(
                     new CustomStreamPart(
                         open.CustomKind!,
-                        JsonSerializer.SerializeToElement(
+                        JsonStrings.SerializeToElement(
                             new JsonObject { ["google"] = open.Google!.DeepClone() }
                         )
                     )
@@ -1067,7 +1067,7 @@ internal sealed class GoogleInteractionsStreamTransform
                     new ToolCallStreamPart(
                         open.ToolCallId!,
                         open.ToolName!,
-                        (open.Arguments ?? new JsonObject()).ToJsonString(),
+                        (open.Arguments ?? new JsonObject()).StringifyJson(),
                         BuiltinMetadata(open.Signature, open.SearchType, open.ServerName)
                     )
                     {
@@ -1080,7 +1080,7 @@ internal sealed class GoogleInteractionsStreamTransform
                     new ToolResultStreamPart(
                         open.ToolCallId!,
                         open.ToolName!,
-                        JsonSerializer.SerializeToElement(open.Result)
+                        JsonStrings.SerializeToElement(open.Result)
                     )
                     {
                         IsError = open.IsError == true,

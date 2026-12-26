@@ -5,6 +5,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.GenerateText;
 
@@ -132,14 +133,14 @@ public static class ToolFingerprints
         var description =
             tool.DescriptionIsFunction ? "{\"type\":\"function\"}"
             : tool.Description is null ? "{\"type\":\"none\"}"
-            : "{\"type\":\"string\",\"value\":" + JsonSerializer.Serialize(tool.Description) + "}";
+            : "{\"type\":\"string\",\"value\":" + JsonStrings.Serialize(tool.Description) + "}";
         var canonical =
             "{\"description\":"
             + description
             + ",\"inputSchema\":"
             + CanonicalHash.CanonicalJson(tool.InputSchema)
             + ",\"title\":"
-            + (tool.Title is null ? "null" : JsonSerializer.Serialize(tool.Title))
+            + (tool.Title is null ? "null" : JsonStrings.Serialize(tool.Title))
             + "}";
         using var sha = SHA256.Create();
         return CanonicalHash.ToBase64Url(sha.ComputeHash(Encoding.UTF8.GetBytes(canonical)));

@@ -460,7 +460,7 @@ internal static class ProviderExchange
         code = 0;
         try
         {
-            using (var document = System.Text.Json.JsonDocument.Parse(json))
+            using (var document = JsonStrings.ParseDocument(json))
             {
                 if (
                     !document.RootElement.TryGetProperty("error", out var error)

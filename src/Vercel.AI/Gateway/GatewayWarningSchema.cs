@@ -28,7 +28,7 @@ internal static class GatewayWarningSchema
 
         return new OperationWarning(
             "other",
-            message: "Unknown warning: " + JsonSerializer.Serialize(warning)
+            message: "Unknown warning: " + JsonStrings.Serialize(warning)
         );
     }
 

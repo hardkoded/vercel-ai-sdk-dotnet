@@ -10,6 +10,7 @@ using System.Text.RegularExpressions;
 using Vercel.AI.Anthropic;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Google;
@@ -280,7 +281,7 @@ public sealed class GoogleVertexAnthropicProvider : AnthropicProvider
             )
         )
         {
-            labels.WriteTo(writer);
+            labels.WriteKeepingSurrogates(writer);
         }
 
         return Encoding.UTF8.GetString(stream.ToArray());

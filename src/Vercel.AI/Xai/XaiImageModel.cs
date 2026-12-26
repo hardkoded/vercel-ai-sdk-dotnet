@@ -227,7 +227,7 @@ public sealed class XaiImageModel : IImageModel
                 _config.HttpClient,
                 HttpMethod.Post,
                 ApiKeys.Combine(_config.BaseUrl, endpoint),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken,
                 XaiError.FailedResponseHandler
@@ -270,7 +270,7 @@ public sealed class XaiImageModel : IImageModel
             images,
             warnings,
             providerMetadata: OperationJson.Parse(
-                new JsonObject { [XaiProvider.ProviderId] = metadata }.ToJsonString()
+                new JsonObject { [XaiProvider.ProviderId] = metadata }.StringifyJson()
             ),
             response: new ProviderResponse(response.Headers, timestamp: timestamp, modelId: ModelId)
         );
@@ -341,7 +341,7 @@ public sealed class XaiImageModel : IImageModel
     {
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             var items = new List<XaiImageData>();
             foreach (var item in document.RootElement.GetProperty("data").EnumerateArray())
             {
@@ -383,7 +383,7 @@ public sealed class XaiImageModel : IImageModel
 
     private static double? ReadCost(string body)
     {
-        using var document = JsonDocument.Parse(body);
+        using var document = JsonStrings.ParseDocument(body);
         return
             document.RootElement.TryGetProperty("usage", out var usage)
             && usage.ValueKind == JsonValueKind.Object

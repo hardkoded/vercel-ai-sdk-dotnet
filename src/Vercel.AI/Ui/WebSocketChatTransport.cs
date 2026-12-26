@@ -954,7 +954,7 @@ public class WebSocketChatTransport : IChatTransport
         ?? new OperationCanceledException("The WebSocket chat request was aborted.");
 
     private static JsonNode? ToMetadataNode(object? metadata) =>
-        metadata is null ? null : metadata as JsonNode ?? JsonSerializer.SerializeToNode(metadata);
+        metadata is null ? null : metadata as JsonNode ?? JsonStrings.SerializeToNode(metadata);
 
     private static async Task<T?> ResolveAsync<T>(
         Resolvable<T>? resolvable,
@@ -1545,7 +1545,7 @@ public class WebSocketChatTransport : IChatTransport
         JsonElement frame;
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             frame = document.RootElement.Clone();
         }
         catch (JsonException)
@@ -1815,7 +1815,7 @@ public class WebSocketChatTransport : IChatTransport
             throw new System.IO.IOException("WebSocket chat network connection is not open.");
         }
 
-        socket.Send(frame.ToJson().ToJsonString());
+        socket.Send(frame.ToJson().StringifyJson());
     }
 
     // Disposing the enumerator before its first MoveNextAsync never runs the finally of Read:

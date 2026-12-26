@@ -176,7 +176,7 @@ public sealed class TogetherAIImageModel : IImageModel, IImageCallOptionsModel
         var response = await _provider
             .PostJsonAsync(
                 _provider.ImagesUri(),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 (
                     await _provider
                         .CreateHeadersAsync(options.Headers, cancellationToken)
@@ -241,7 +241,9 @@ public sealed class TogetherAIImageModel : IImageModel, IImageCallOptionsModel
         ImageResponseInfo response
     )
     {
-        using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json!);
+        using var document = JsonStrings.ParseDocument(
+            string.IsNullOrWhiteSpace(json) ? "{}" : json!
+        );
         var images = new List<GeneratedImage>();
         if (
             document.RootElement.TryGetProperty("data", out var data)

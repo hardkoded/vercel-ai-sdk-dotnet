@@ -147,7 +147,7 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
         var response = await _provider
             .PostJsonAsync(
                 uri,
-                body.ToJsonString(),
+                body.StringifyJson(),
                 (
                     await _provider
                         .CreateHeadersAsync(options.Headers, cancellationToken)
@@ -237,7 +237,7 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
         };
         foreach (var pair in args)
         {
-            input[pair.Key] = pair.Value is JsonObject nested ? nested.ToJsonString() : pair.Value;
+            input[pair.Key] = pair.Value is JsonObject nested ? nested.StringifyJson() : pair.Value;
         }
 
         return MultipartForm.ConvertToFormData(input, useArrayBrackets: false);

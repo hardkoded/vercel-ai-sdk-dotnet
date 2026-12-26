@@ -30,7 +30,7 @@ public static class GoogleJson
     /// <summary>Writes a node with <see cref="Options"/>.</summary>
     public static string Write(JsonNode node)
     {
-        return node.ToJsonString(Options);
+        return node.StringifyJson(Options);
     }
 
     /// <summary>Parses a JSON object, or returns an empty object.</summary>

@@ -353,7 +353,7 @@ public static class WebFetchTools
 
     private static JsonElement ParseSchema()
     {
-        using var document = JsonDocument.Parse(InputSchema);
+        using var document = JsonStrings.ParseDocument(InputSchema);
         return document.RootElement.Clone();
     }
 
@@ -568,12 +568,12 @@ public static class WebFetchTools
 
         public string ToJson()
         {
-            return Node.ToJsonString(OutputJsonOptions);
+            return Node.StringifyJson(OutputJsonOptions);
         }
 
         public static ToolModelOutput ToModelOutput(string outputJson)
         {
-            var node = JsonNode.Parse(outputJson)!.AsObject();
+            var node = JsonStrings.ParseNode(outputJson)!.AsObject();
             if ((string?)node["type"] == "document")
             {
                 return new TextToolModelOutput(FormatDocument(node));

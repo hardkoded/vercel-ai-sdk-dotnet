@@ -243,7 +243,7 @@ public sealed class GatewayProviderOptions : SharedProviderOptions
             }
         }
 
-        var element = JsonSerializer.SerializeToElement(json);
+        var element = JsonStrings.SerializeToElement(json);
         var problem = GatewayDecisionProviderOptions.SafeValidateTypes(element).Error;
         if (problem != null)
         {
@@ -447,7 +447,7 @@ internal static class GatewayDecisionProviderOptions
             );
         }
 
-        return SafeValidateTypes(JsonSerializer.SerializeToElement(NonFiniteToString(value)));
+        return SafeValidateTypes(JsonStrings.SerializeToElement(NonFiniteToString(value)));
     }
 
     public static void Validate(JsonElement providerOptions)

@@ -269,7 +269,7 @@ internal static class OpenAIPromptCacheBreakpoints
         }
 
         rewriter.Removed = true;
-        return JsonSerializer.SerializeToElement(copy);
+        return JsonStrings.SerializeToElement(copy);
     }
 
     private static bool TryRemoveBreakpoint(JsonElement options, out JsonElement rest)
@@ -286,7 +286,7 @@ internal static class OpenAIPromptCacheBreakpoints
 
         var node = (JsonObject)options.ToNode()!;
         node.Remove(BreakpointKey);
-        rest = JsonSerializer.SerializeToElement(node);
+        rest = JsonStrings.SerializeToElement(node);
         return true;
     }
 

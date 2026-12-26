@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 using ImageModelFile = Vercel.AI.Operations.ImageModelFile;
 
 namespace Vercel.AI.Provider;
@@ -306,7 +307,7 @@ public sealed class ImageCallOptions
     public IReadOnlyDictionary<string, string?>? Headers { get; set; }
 
     internal JsonElement? ProviderOptionsElement =>
-        ProviderOptions == null ? null : JsonSerializer.SerializeToElement(ProviderOptions);
+        ProviderOptions == null ? null : JsonStrings.SerializeToElement(ProviderOptions);
 
     internal Dictionary<string, string> NonNullHeaders =>
         Headers == null

@@ -222,7 +222,7 @@ internal sealed class OpenResponsesStream
         JsonDocument document;
         try
         {
-            document = JsonDocument.Parse(data);
+            document = JsonStrings.ParseDocument(data);
         }
         catch (JsonException)
         {
@@ -328,7 +328,7 @@ internal sealed class OpenResponsesStream
                     new ToolCallStreamPart(
                         customDoneCallId,
                         customCall?.ToolName ?? OpenAIJson.String(item, "name") ?? string.Empty,
-                        JsonSerializer.Serialize(completeInput, RelaxedJson),
+                        JsonStrings.Serialize(completeInput, RelaxedJson),
                         OpenResponsesResults.ItemMetadata(_providerOptionsName, itemId)
                     )
                 );

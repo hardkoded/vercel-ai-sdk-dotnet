@@ -908,7 +908,7 @@ public static class OperationJson
     /// <summary>Parses a JSON string.</summary>
     public static JsonElement Parse(string json)
     {
-        using (var document = JsonDocument.Parse(json))
+        using (var document = JsonStrings.ParseDocument(json))
         {
             return document.RootElement.Clone();
         }
@@ -934,7 +934,7 @@ public static class OperationJson
             node[pair.Key] = pair.Value.ToNode();
         }
 
-        return Parse(node.ToJsonString());
+        return Parse(node.StringifyJson());
     }
 
     private static bool HoldsSurrogateEscape(JsonElement value) =>
@@ -974,12 +974,12 @@ public static class OperationJson
 
     /// <summary>Converts a provider options dictionary to a JSON node, or null when there are none.</summary>
     internal static JsonObject? ToNode(IReadOnlyDictionary<string, JsonElement>? options) =>
-        options is null ? null : JsonSerializer.SerializeToNode(options)!.AsObject();
+        options is null ? null : JsonStrings.SerializeToNode(options)!.AsObject();
 
     /// <summary>Serializes a value.</summary>
     public static JsonElement Serialize<T>(T value)
     {
-        return Parse(JsonSerializer.Serialize(value));
+        return Parse(JsonStrings.Serialize(value));
     }
 
     /// <summary>Reads a property or returns null.</summary>

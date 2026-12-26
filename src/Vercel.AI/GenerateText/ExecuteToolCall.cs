@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.GenerateText;
@@ -84,7 +85,7 @@ internal static class ToolCallExecution
             ExecutedTool executed;
             try
             {
-                using var arguments = JsonDocument.Parse(
+                using var arguments = JsonStrings.ParseDocument(
                     string.IsNullOrWhiteSpace(toolCall.ArgumentsJson)
                         ? "{}"
                         : toolCall.ArgumentsJson
@@ -155,7 +156,7 @@ internal static class ToolCallExecution
                     && toolToken.IsCancellationRequested
                         ? new TimeoutError("The operation was aborted due to timeout")
                         : thrown;
-                var error = JsonSerializer.Serialize(new { error = exception.Message });
+                var error = JsonStrings.Serialize(new { error = exception.Message });
                 executed = new ExecutedTool(toolCall.ToolCallId, toolCall.ToolName, error, true)
                 {
                     InputJson = toolCall.ArgumentsJson,

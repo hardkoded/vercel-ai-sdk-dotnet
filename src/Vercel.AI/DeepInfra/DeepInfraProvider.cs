@@ -78,7 +78,7 @@ public sealed class DeepInfraProvider : OpenAICompatibleProvider
             fixedUsage["total_tokens"] = total.GetInt32() + reasoning;
         }
 
-        using var document = JsonDocument.Parse(fixedUsage.ToJsonString());
+        using var document = JsonStrings.ParseDocument(fixedUsage.StringifyJson());
         return document.RootElement.Clone();
     }
 

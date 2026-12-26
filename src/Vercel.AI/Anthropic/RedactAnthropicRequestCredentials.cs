@@ -40,7 +40,7 @@ internal static class RedactAnthropicRequestCredentials
     /// <summary>The same annotation for a body kept as a <see cref="JsonObject"/>.</summary>
     internal static TelemetryRedactedValue WithAnthropicRequestTelemetryRedaction(
         JsonObject body
-    ) => WithAnthropicRequestTelemetryRedaction(JsonSerializer.SerializeToElement(body));
+    ) => WithAnthropicRequestTelemetryRedaction(JsonStrings.SerializeToElement(body));
 
     /// <summary>The telemetry view of an Anthropic request body. Maps to the redactor of <c>withAnthropicRequestTelemetryRedaction</c>.</summary>
     internal static JsonElement RedactBody(JsonElement body)
@@ -63,7 +63,7 @@ internal static class RedactAnthropicRequestCredentials
             }
         }
 
-        return JsonSerializer.SerializeToElement(copy);
+        return JsonStrings.SerializeToElement(copy);
     }
 
     private static void RedactMcpServers(JsonNode? mcpServers)

@@ -97,7 +97,7 @@ public sealed class GroqChatLanguageModel : ILanguageModel
     {
         options ??= new LanguageModelCallOptions();
         var (args, warnings, jsonResponseToolName) = GetArgs(options);
-        var body = args.ToJsonString(CompactOptions);
+        var body = args.StringifyJson(CompactOptions);
         var response = await _provider
             .PostJsonAsync(
                 _provider.ChatUri(ModelId),
@@ -189,7 +189,7 @@ public sealed class GroqChatLanguageModel : ILanguageModel
         options ??= new LanguageModelCallOptions();
         var (args, warnings, jsonResponseToolName) = GetArgs(options);
         args["stream"] = true;
-        var json = args.ToJsonString(CompactOptions);
+        var json = args.StringifyJson(CompactOptions);
         var sse = await _provider
             .PostSseAsync(
                 _provider.ChatUri(ModelId),
@@ -240,7 +240,7 @@ public sealed class GroqChatLanguageModel : ILanguageModel
     {
         try
         {
-            return JsonDocument.Parse(body);
+            return JsonStrings.ParseDocument(body);
         }
         catch (JsonException exception)
         {

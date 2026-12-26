@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.ScaleDown;
 
@@ -43,7 +44,7 @@ public sealed class ScaleDownExtractionModelOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            ["scaledown"] = JsonSerializer.SerializeToElement(json),
+            ["scaledown"] = JsonStrings.SerializeToElement(json),
         };
     }
 }

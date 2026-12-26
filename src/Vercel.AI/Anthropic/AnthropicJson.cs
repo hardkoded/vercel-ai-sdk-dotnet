@@ -71,7 +71,7 @@ internal static class AnthropicJson
 
     public static JsonElement Parse(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return document.RootElement.Clone();
     }
 
@@ -188,7 +188,7 @@ internal static class AnthropicJson
     public static string Compact(JsonNode node)
     {
         return UnescapeSurrogatePairs(
-            node.ToJsonString(
+            node.StringifyJson(
                 new JsonSerializerOptions
                 {
                     Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
@@ -211,7 +211,7 @@ internal static class AnthropicJson
             )
         )
         {
-            element.WriteTo(writer);
+            element.WriteKeepingSurrogates(writer);
         }
 
         return UnescapeSurrogatePairs(System.Text.Encoding.UTF8.GetString(stream.ToArray()));

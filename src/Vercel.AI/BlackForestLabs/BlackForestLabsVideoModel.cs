@@ -372,7 +372,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
                     _provider.HttpClient,
                     HttpMethod.Post,
                     new Uri(submitUrl),
-                    ProviderExchange.Json(body.ToJsonString()),
+                    ProviderExchange.Json(body.StringifyJson()),
                     headers,
                     cancellationToken
                 )
@@ -394,7 +394,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
         AddNumber(operation, "inputMegapixels", Number(root, "input_mp"));
         AddNumber(operation, "outputMegapixels", Number(root, "output_mp"));
         return new VideoStartResult(
-            OperationJson.Parse(operation.ToJsonString()),
+            OperationJson.Parse(operation.StringifyJson()),
             warnings,
             response: new ProviderResponse(
                 submitted.Headers,
@@ -488,7 +488,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
             return new VideoStatusResult(
                 "completed",
                 new[] { new VideoOutput("url", sample, mediaType: "video/mp4") },
-                providerMetadata: OperationJson.Parse(providerMetadata.ToJsonString()),
+                providerMetadata: OperationJson.Parse(providerMetadata.StringifyJson()),
                 response: providerResponse
             );
         }
@@ -608,7 +608,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
         {
             JsonValueKind.Null or JsonValueKind.Undefined => null,
             JsonValueKind.String => details.GetStringValue(),
-            _ => details.ToNode()!.ToJsonString(),
+            _ => details.ToNode()!.StringifyJson(),
         };
     }
 

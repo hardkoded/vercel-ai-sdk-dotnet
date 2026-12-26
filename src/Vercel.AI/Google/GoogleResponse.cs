@@ -143,7 +143,7 @@ public static class GoogleResponse
             sources.Add(source);
         }
 
-        static string Key(params string?[] parts) => JsonSerializer.Serialize(parts);
+        static string Key(params string?[] parts) => JsonStrings.Serialize(parts);
 
         foreach (var chunk in chunks.EnumerateArray())
         {
@@ -501,7 +501,7 @@ public static class GoogleResponse
             wrapped[name] = payload;
         }
 
-        return JsonSerializer.SerializeToElement(wrapped, GoogleJson.Metadata);
+        return JsonStrings.SerializeToElement(wrapped, GoogleJson.Metadata);
     }
 
     /// <summary>
@@ -562,7 +562,7 @@ public static class GoogleResponse
             root[property.Name] = payload;
         }
 
-        return JsonSerializer.SerializeToElement(root);
+        return JsonStrings.SerializeToElement(root);
     }
 
     private static JsonElement? feedbackOrNull(JsonElement root)
@@ -605,7 +605,7 @@ public static class GoogleResponse
             wrapped[name] = payload;
         }
 
-        return JsonSerializer.SerializeToElement(wrapped, GoogleJson.Metadata);
+        return JsonStrings.SerializeToElement(wrapped, GoogleJson.Metadata);
     }
 
     /// <summary>

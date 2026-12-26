@@ -688,7 +688,7 @@ public class GoogleLanguageModelOptions : SharedProviderOptions
             }
         }
 
-        return JsonSerializer.SerializeToElement(result);
+        return JsonStrings.SerializeToElement(result);
     }
 
     private static InvalidArgumentException Invalid(string provider, string reason) =>

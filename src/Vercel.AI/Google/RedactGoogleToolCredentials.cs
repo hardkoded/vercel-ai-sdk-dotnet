@@ -51,12 +51,12 @@ internal static class RedactGoogleToolCredentials
         {
             if (tools[index] is JsonObject tool && IsMcpServer(tool))
             {
-                using var document = JsonDocument.Parse(tool.ToJsonString());
+                using var document = JsonStrings.ParseDocument(tool.StringifyJson());
                 tools[index] = RedactHeaderValues(document.RootElement).ToNode();
             }
         }
 
-        return JsonSerializer.SerializeToElement(copy);
+        return JsonStrings.SerializeToElement(copy);
     }
 
     private static bool IsMcpServer(JsonObject tool) =>
@@ -91,6 +91,6 @@ internal static class RedactGoogleToolCredentials
         }
 
         copy["headers"] = redacted;
-        return JsonSerializer.SerializeToElement(copy);
+        return JsonStrings.SerializeToElement(copy);
     }
 }

@@ -239,7 +239,7 @@ public sealed class ElevenLabsTranscriptionModelOptions : SharedProviderOptions
         }
 
         var options = AudioProviderOptionsJson.Under("elevenlabs", json);
-        Validate(JsonSerializer.SerializeToElement(options));
+        Validate(JsonStrings.SerializeToElement(options));
         return options;
     }
 

@@ -23,7 +23,9 @@ internal static class TopazApi
         var message = exception.Message;
         try
         {
-            using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(body) ? "{}" : body!);
+            using var document = JsonStrings.ParseDocument(
+                string.IsNullOrWhiteSpace(body) ? "{}" : body!
+            );
             var root = document.RootElement;
             if (root.ValueKind == JsonValueKind.Object)
             {
@@ -107,7 +109,7 @@ internal static class TopazApi
     {
         try
         {
-            return JsonDocument.Parse(string.IsNullOrWhiteSpace(text) ? "{}" : text);
+            return JsonStrings.ParseDocument(string.IsNullOrWhiteSpace(text) ? "{}" : text);
         }
         catch (JsonException exception)
         {

@@ -135,7 +135,7 @@ public sealed class DeepSeekLanguageModelChatOptions : SharedProviderOptions
 
         var result = new Dictionary<string, JsonElement>
         {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
+            [providerOptionsName] = JsonStrings.SerializeToElement(json),
         };
         Parse(result, providerOptionsName);
         return result;
@@ -352,7 +352,7 @@ public class DeepSeekMessageProviderOptions : SharedProviderOptions
         AddTo(json);
         return new Dictionary<string, JsonElement>
         {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
+            [providerOptionsName] = JsonStrings.SerializeToElement(json),
         };
     }
 
@@ -494,7 +494,7 @@ public sealed class DeepSeekFilePartProviderOptions : SharedProviderOptions
 
         var result = new Dictionary<string, JsonElement>
         {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
+            [providerOptionsName] = JsonStrings.SerializeToElement(json),
         };
         Parse(result, providerOptionsName);
         return result;

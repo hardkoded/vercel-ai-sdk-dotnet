@@ -210,7 +210,7 @@ internal static class ToResponseMessages
             return null;
         }
 
-        using var input = JsonDocument.Parse(
+        using var input = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(toolCall.ArgumentsJson) ? "{}" : toolCall.ArgumentsJson
         );
         return DeepEqual.IsDeepEqualData(schemaInput, input.RootElement) ? null : schemaInput;
@@ -226,7 +226,7 @@ internal static class ToResponseMessages
 
         try
         {
-            using var document = JsonDocument.Parse(call.ArgumentsJson);
+            using var document = JsonStrings.ParseDocument(call.ArgumentsJson);
             if (
                 document.RootElement.ValueKind
                 is JsonValueKind.Object
@@ -256,7 +256,7 @@ internal static class ToResponseMessages
     {
         try
         {
-            using var document = JsonDocument.Parse(result.ResultJson);
+            using var document = JsonStrings.ParseDocument(result.ResultJson);
             if (document.RootElement.ValueKind == JsonValueKind.String)
             {
                 return document.RootElement.GetStringValue() ?? string.Empty;
@@ -297,7 +297,7 @@ internal static class ToResponseMessages
             );
         }
 
-        using var input = JsonDocument.Parse(
+        using var input = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(result.InputJson) ? "{}" : result.InputJson
         );
         var output = tool.ToModelOutput(

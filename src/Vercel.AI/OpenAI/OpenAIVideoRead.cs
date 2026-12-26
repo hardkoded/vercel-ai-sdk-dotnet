@@ -229,7 +229,7 @@ internal sealed class OpenAIVideoReadOutputValueConverter
     {
         if (value.Text != null)
         {
-            writer.WriteStringValue(value.Text);
+            writer.WriteStringKeepingSurrogates(value.Text);
         }
         else if (value.Metadata != null)
         {
@@ -292,7 +292,7 @@ internal static class OpenAIVideoRead
     /// <exception cref="Vercel.AI.ProviderUtils.TypeValidationException">The input is not a valid video read input.</exception>
     public static JsonObject ParseInput(string json) =>
         (JsonObject)
-            JsonNode.Parse(
+            JsonStrings.ParseNode(
                 JsonParsing.ValidateTypes(ParseElement(json), InputSchemaNode).GetRawText()
             )!;
 
@@ -300,11 +300,11 @@ internal static class OpenAIVideoRead
     /// <exception cref="Vercel.AI.ProviderUtils.TypeValidationException">The value is not a valid video read output.</exception>
     public static JsonObject ParseOutput(JsonElement value) =>
         (JsonObject)
-            JsonNode.Parse(JsonParsing.ValidateTypes(value, OutputSchemaNode).GetRawText())!;
+            JsonStrings.ParseNode(JsonParsing.ValidateTypes(value, OutputSchemaNode).GetRawText())!;
 
     private static JsonElement ParseElement(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return document.RootElement.Clone();
     }
 }

@@ -27,13 +27,14 @@ internal static class OpenAIJson
         switch (outputType)
         {
             case "error-text":
-                return new JsonObject { ["error"] = output ?? string.Empty }.ToJsonString(
+                return new JsonObject { ["error"] = output ?? string.Empty }.StringifyJson(
                     ToolOutputOptions
                 );
             case "error-json":
-                return new JsonObject { ["error"] = JsonNode.Parse(output ?? "null") }.ToJsonString(
-                    ToolOutputOptions
-                );
+                return new JsonObject
+                {
+                    ["error"] = JsonStrings.ParseNode(output ?? "null"),
+                }.StringifyJson(ToolOutputOptions);
             case "execution-denied":
                 return output ?? "Tool call execution denied.";
             default:
@@ -50,7 +51,7 @@ internal static class OpenAIJson
         var text = ToolOutputText(outputType, output);
         if (hasOutputSchema && (outputType == "text" || outputType == "execution-denied"))
         {
-            return JsonSerializer.Serialize(text, ToolOutputOptions);
+            return JsonStrings.Serialize(text, ToolOutputOptions);
         }
 
         return text;
@@ -63,13 +64,13 @@ internal static class OpenAIJson
 
     public static JsonElement Element(JsonNode node)
     {
-        using var document = JsonDocument.Parse(node.ToJsonString());
+        using var document = JsonStrings.ParseDocument(node.StringifyJson());
         return document.RootElement.Clone();
     }
 
     public static JsonElement Parse(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return document.RootElement.Clone();
     }
 
@@ -378,7 +379,7 @@ internal static class OpenAIJson
             }
         }
 
-        using var document = JsonDocument.Parse(projected.ToJsonString());
+        using var document = JsonStrings.ParseDocument(projected.StringifyJson());
         return document.RootElement.Clone();
     }
 
@@ -533,7 +534,7 @@ internal static class OpenAIJson
     {
         try
         {
-            return JsonDocument.Parse(body);
+            return JsonStrings.ParseDocument(body);
         }
         catch (JsonException exception)
         {

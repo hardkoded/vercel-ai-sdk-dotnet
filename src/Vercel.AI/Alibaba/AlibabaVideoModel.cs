@@ -202,14 +202,14 @@ public sealed class AlibabaVideoModel : IVideoModel
                     _config.BaseUrl,
                     "/api/v1/services/aigc/video-generation/video-synthesis"
                 ),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken,
                 AlibabaVideoFailedResponseHandler
             )
             .ConfigureAwait(false);
 
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = JsonStrings.ParseDocument(response.Body);
         var root = document.RootElement;
         var taskId = String(Property(root, "output"), "task_id");
         if (string.IsNullOrEmpty(taskId))
@@ -220,7 +220,7 @@ public sealed class AlibabaVideoModel : IVideoModel
         }
 
         return new VideoStartResult(
-            OperationJson.Parse(new JsonObject { ["taskId"] = taskId }.ToJsonString()),
+            OperationJson.Parse(new JsonObject { ["taskId"] = taskId }.StringifyJson()),
             warnings,
             response: new ProviderResponse(
                 response.Headers,
@@ -270,7 +270,7 @@ public sealed class AlibabaVideoModel : IVideoModel
             modelId: ModelId
         );
 
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = JsonStrings.ParseDocument(response.Body);
         var statusResponse = document.RootElement;
         var taskStatus = String(Property(statusResponse, "output"), "task_status");
 
@@ -305,7 +305,7 @@ public sealed class AlibabaVideoModel : IVideoModel
         string? message = null;
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             message = String(document.RootElement, "message");
         }
         catch (JsonException)
@@ -600,7 +600,7 @@ public sealed class AlibabaVideoModel : IVideoModel
             }
         }
 
-        return known.ToJsonString();
+        return known.StringifyJson();
     }
 
     private static void CopyUsage(JsonElement usage, string source, JsonObject target, string name)
@@ -1032,7 +1032,7 @@ public sealed class AlibabaVideoModel : IVideoModel
             ],
             warnings: warnings,
             providerMetadata: OperationJson.Parse(
-                new JsonObject { ["alibaba"] = alibaba }.ToJsonString()
+                new JsonObject { ["alibaba"] = alibaba }.StringifyJson()
             ),
             response: response
         );

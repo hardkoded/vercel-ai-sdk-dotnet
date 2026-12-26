@@ -172,9 +172,9 @@ public sealed class MetaImageModelOptions : SharedProviderOptions
         // The parse path is the one validator of the option shape, so the options that are built here are the ones the model reads.
         var result = new Dictionary<string, JsonElement>
         {
-            [MetaProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+            [MetaProvider.ProviderId] = JsonStrings.SerializeToElement(json),
         };
-        Parse(JsonSerializer.SerializeToElement(result));
+        Parse(JsonStrings.SerializeToElement(result));
         return result;
     }
 

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Xai;
 
@@ -279,7 +280,7 @@ public static class XaiTools
             }
         }
 
-        using var document = JsonDocument.Parse(args.ToJsonString());
+        using var document = JsonStrings.ParseDocument(args.StringifyJson());
         return document.RootElement.Clone();
     }
 }

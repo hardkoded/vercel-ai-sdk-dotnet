@@ -139,7 +139,7 @@ public sealed class TencentVideoModel : IVideoModel
             var exchange = await SendTokenHubAsync(
                     HttpMethod.Post,
                     url,
-                    ProviderExchange.Json(request.Body.ToJsonString()),
+                    ProviderExchange.Json(request.Body.StringifyJson()),
                     call,
                     cancellationToken
                 )
@@ -210,7 +210,7 @@ public sealed class TencentVideoModel : IVideoModel
 
         var operation = new JsonObject { ["taskId"] = taskId };
         return new VideoStartResult(
-            OperationJson.Parse(operation.ToJsonString()),
+            OperationJson.Parse(operation.StringifyJson()),
             warnings,
             response: new ProviderResponse(
                 responseHeaders,

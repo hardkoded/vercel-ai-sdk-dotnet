@@ -330,7 +330,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
                 }
             }
 
-            var requestBody = body.ToJsonString();
+            var requestBody = body.StringifyJson();
             var modelHeader = new Dictionary<string, string> { ["model"] = ModelId };
             var response = await PostToApi
                 .PostJsonToApiAsync(
@@ -543,7 +543,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
                         {
                             ["language"] = displayLanguage.GetStringValue(),
                         },
-                    }.ToJsonString()
+                    }.StringifyJson()
                 );
             }
 

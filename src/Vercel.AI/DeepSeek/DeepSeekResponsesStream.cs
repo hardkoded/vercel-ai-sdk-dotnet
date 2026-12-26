@@ -6,6 +6,7 @@ using System.Text.Json;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using static Vercel.AI.DeepSeek.DeepSeekResponsesLanguageModel;
 
 namespace Vercel.AI.DeepSeek;
@@ -45,7 +46,7 @@ internal sealed class DeepSeekResponsesStream
         JsonDocument document;
         try
         {
-            document = JsonDocument.Parse(data);
+            document = JsonStrings.ParseDocument(data);
         }
         catch (JsonException)
         {

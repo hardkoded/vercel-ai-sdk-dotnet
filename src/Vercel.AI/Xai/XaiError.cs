@@ -55,7 +55,7 @@ internal static class XaiError
     {
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             var root = document.RootElement;
             if (
                 root.ValueKind == JsonValueKind.Object

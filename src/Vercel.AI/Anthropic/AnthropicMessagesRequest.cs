@@ -1281,7 +1281,7 @@ public static class AnthropicMessagesRequest
                     ? AnthropicJson.Node(tool.Args)
                     : new JsonObject(),
         };
-        using var document = JsonDocument.Parse(node.ToJsonString());
+        using var document = JsonStrings.ParseDocument(node.StringifyJson());
         return document.RootElement.Clone();
     }
 
@@ -1745,7 +1745,7 @@ public static class AnthropicMessagesRequest
                         InputSchema = tool.InputSchema,
                         Strict = tool.Strict,
                         InputExamples = tool.InputExamples is { Count: > 0 } examples
-                            ? JsonSerializer.SerializeToElement(
+                            ? JsonStrings.SerializeToElement(
                                 examples.Select(example => new { input = example.Input })
                             )
                             : null,
@@ -2050,7 +2050,7 @@ public static class AnthropicMessagesRequest
             }
         }
 
-        using var document = JsonDocument.Parse(merged.ToJsonString());
+        using var document = JsonStrings.ParseDocument(merged.StringifyJson());
         return document.RootElement.Clone();
     }
 

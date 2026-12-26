@@ -397,7 +397,7 @@ internal static class GenAiFormatMessages
     {
         try
         {
-            return JsonDocument.Parse(json).RootElement.Clone();
+            return JsonStrings.ParseDocument(json).RootElement.Clone();
         }
         catch (JsonException)
         {

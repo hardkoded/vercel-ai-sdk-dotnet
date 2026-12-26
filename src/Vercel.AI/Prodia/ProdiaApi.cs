@@ -94,7 +94,7 @@ internal static class ProdiaApi
     /// <summary>Serializes the job body the way the JSON and multipart requests send it.</summary>
     public static string Job(string modelId, JsonObject config)
     {
-        return new JsonObject { ["type"] = modelId, ["config"] = config }.ToJsonString();
+        return new JsonObject { ["type"] = modelId, ["config"] = config }.StringifyJson();
     }
 
     /// <summary>Reads the <c>job</c> part. Throws when it is missing.</summary>

@@ -40,7 +40,7 @@ public static class PostToApi
         FetchFunction? fetch = null
     )
     {
-        var json = body is JsonNode node ? node.ToJsonString() : JsonSerializer.Serialize(body);
+        var json = body is JsonNode node ? node.StringifyJson() : JsonStrings.Serialize(body);
         var merged = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
         {
             ["Content-Type"] = "application/json",

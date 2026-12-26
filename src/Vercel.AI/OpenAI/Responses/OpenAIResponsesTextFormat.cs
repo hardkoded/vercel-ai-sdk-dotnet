@@ -30,7 +30,7 @@ public abstract class OpenAIResponsesTextFormat
     private protected OpenAIResponsesTextFormat() { }
 
     /// <summary>Returns the format as the JSON value of <c>textFormat</c> or <c>textFormatUpdate</c>.</summary>
-    public JsonElement ToJsonElement() => JsonSerializer.SerializeToElement(ToJson());
+    public JsonElement ToJsonElement() => JsonStrings.SerializeToElement(ToJson());
 
     internal abstract JsonObject ToJson();
 

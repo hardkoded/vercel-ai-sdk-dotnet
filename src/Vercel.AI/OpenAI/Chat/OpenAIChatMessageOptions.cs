@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenAI;
 
@@ -30,7 +31,7 @@ public sealed class OpenAIChatMessageOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            [OpenAIProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+            [OpenAIProvider.ProviderId] = JsonStrings.SerializeToElement(json),
         };
     }
 }
