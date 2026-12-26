@@ -1,6 +1,6 @@
 ---
 title: "AnthropicErrorData"
-description: "Parsed Anthropic error body. Unknown fields are dropped. details keeps errorcode and unsupported."
+description: "Parsed Anthropic error body. Unknown fields are dropped. details keeps error_code and unsupported."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ Parsed Anthropic error body. Unknown fields are dropped. `details` keeps `error_
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L12)
 
 ## Constructors
 
@@ -52,7 +52,7 @@ Creates a parsed error.
 | `details` | [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject) |  |
 | `hasDetails` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L15)
 
 ## Properties
 
@@ -72,7 +72,7 @@ The `error.details` object with only `error_code` and `unsupported`, for example
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L50)
 
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_ErrorCode_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_ErrorCode"></a>
@@ -89,7 +89,7 @@ The `error.details.error_code` value, such as `thread_not_found`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L56)
 
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_ErrorType_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_ErrorType"></a>
@@ -106,7 +106,7 @@ Error type, such as `overloaded_error`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L41)
 
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_HasDetails_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_HasDetails"></a>
@@ -123,7 +123,7 @@ True when `error.details` is present as an object or as `null`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L53)
 
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_Message_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_Message"></a>
@@ -140,7 +140,7 @@ Error message.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L44)
 
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_RawValue_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_RawValue"></a>
@@ -157,7 +157,7 @@ Original JSON.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L70)
 
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_Success_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_Success"></a>
@@ -174,7 +174,7 @@ True when the body matches `{ type: error, error: { type, message } }`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L35)
 
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_Type_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_Type"></a>
@@ -191,7 +191,7 @@ Top-level type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L38)
 
 ## Methods
 
@@ -216,7 +216,7 @@ Parses an error payload. A matching object succeeds even when extra properties a
 
 **Returns:** [AnthropicErrorData](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L73)
 
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_Value_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicErrorData_Value"></a>
@@ -233,4 +233,4 @@ The validated value with `type`, `error.type`, `error.message`, and `error.detai
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L156)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicErrorData.cs#L157)

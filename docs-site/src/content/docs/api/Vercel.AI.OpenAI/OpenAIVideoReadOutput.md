@@ -1,6 +1,6 @@
 ---
 title: "OpenAIVideoReadOutput"
-description: "The result of a videoread call. Maps to OpenAIVideoReadOutput."
+description: "The result of a video_read call. Maps to OpenAIVideoReadOutput."
 editUrl: false
 prev: false
 next: false

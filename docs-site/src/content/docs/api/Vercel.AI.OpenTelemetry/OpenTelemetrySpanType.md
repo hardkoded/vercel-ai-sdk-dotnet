@@ -21,7 +21,7 @@ public enum OpenTelemetrySpanType
 
 The kind of span an [EnrichSpan](/api/Vercel.AI.OpenTelemetry/EnrichSpan/) callback is asked about. Maps to `OpenTelemetrySpanType`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L11)
 
 ## Fields
 
@@ -39,7 +39,7 @@ An embedding model call span. Maps to `'embedding'`.
 
 **Value:** [OpenTelemetrySpanType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L32)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetrySpanType_ExperimentalDecision"></a>
 
@@ -55,7 +55,7 @@ A decision model call span. Maps to `'experimental_decision'`.
 
 **Value:** [OpenTelemetrySpanType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L26)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetrySpanType_ExperimentalExtraction"></a>
 
@@ -71,7 +71,7 @@ An extraction model call span. Maps to `'experimental_extraction'`.
 
 **Value:** [OpenTelemetrySpanType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L29)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetrySpanType_LanguageModel"></a>
 
@@ -87,7 +87,7 @@ A model call span. Maps to `'languageModel'`.
 
 **Value:** [OpenTelemetrySpanType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L20)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetrySpanType_Operation"></a>
 
@@ -103,7 +103,7 @@ The root span of an operation. Maps to `'operation'`.
 
 **Value:** [OpenTelemetrySpanType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L14)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetrySpanType_Reranking"></a>
 
@@ -119,7 +119,7 @@ A reranking model call span. Maps to `'reranking'`.
 
 **Value:** [OpenTelemetrySpanType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L35)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetrySpanType_Step"></a>
 
@@ -135,7 +135,7 @@ A step span. Maps to `'step'`.
 
 **Value:** [OpenTelemetrySpanType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L17)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetrySpanType_Tool"></a>
 
@@ -151,4 +151,4 @@ A tool execution span. Maps to `'tool'`.
 
 **Value:** [OpenTelemetrySpanType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L23)

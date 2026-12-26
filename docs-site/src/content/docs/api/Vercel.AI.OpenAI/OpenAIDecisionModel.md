@@ -170,7 +170,7 @@ Sends every question in one Decisions request.
 
 **Returns:** [Task&lt;DecisionModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Decision/OpenAIDecisionModel.cs#L167)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Decision/OpenAIDecisionModel.cs#L171)
 
 <a id="Vercel_AI_OpenAI_OpenAIDecisionModel_DoEvaluateAsync_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIDecisionModel_DoEvaluateAsync_Vercel_AI_Operations_EvaluationModelCall_System_Threading_CancellationToken_"></a>
@@ -184,7 +184,7 @@ public Task<EvaluationModelResult> DoEvaluateAsync(EvaluationModelCall call, Can
 ```
 
 
-Deprecated. Use `CancellationToken)`.
+Deprecated. Use [DoDecideAsync(DecisionModelCall, CancellationToken)](#Vercel_AI_OpenAI_OpenAIDecisionModel_DoDecideAsync_Vercel_AI_Operations_DecisionModelCall_System_Threading_CancellationToken_).
 
 **Parameters**
 
@@ -199,7 +199,7 @@ Deprecated. Use `CancellationToken)`.
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Decision/OpenAIDecisionModel.cs#L155)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Decision/OpenAIDecisionModel.cs#L159)
 
 <a id="Vercel_AI_OpenAI_OpenAIDecisionModel_Serialize_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIDecisionModel_Serialize"></a>

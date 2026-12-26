@@ -219,7 +219,7 @@ public static bool IsJsonObject(object? value)
 True when `value` is a JSON object whose values are JSON values.
 Maps to `isJSONObject`. Like the JavaScript guard, under which `typeof []` is `object`,
 an empty array or an array whose items are all JSON values is accepted ([JsonArray](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonarray) and
-`IEnumerable%601` of [object](https://learn.microsoft.com/dotnet/api/system.object)). A [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) is checked by kind, so
+[IEnumerable&lt;T&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1) of [object](https://learn.microsoft.com/dotnet/api/system.object)). A [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) is checked by kind, so
 an array element is not an object.
 
 **Parameters**

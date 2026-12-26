@@ -24,7 +24,7 @@ any model, separate from native model web search. Maps to `gatewayTools.deepseek
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L16)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Input schema the model fills: `query`, `count`, `need_content` and `ori_question
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L63)
 
 <a id="Vercel_AI_Gateway_GatewayDeepSeekSearch_OutputSchema_"></a>
 <a id="Vercel_AI_Gateway_GatewayDeepSeekSearch_OutputSchema"></a>
@@ -60,7 +60,7 @@ Output schema: a search response or a [GatewayToolError](/api/Vercel.AI.Gateway/
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L66)
 
 ## Methods
 
@@ -86,4 +86,4 @@ Maps to `gatewayTools.deepseekSearch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L72)

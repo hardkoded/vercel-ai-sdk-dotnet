@@ -25,4 +25,4 @@ A chunk of a chunked composition plan. It is either an [ElevenLabsGenerationChun
 
 **Derived:** [ElevenLabsAudioRefChunk](/api/Vercel.AI.ElevenLabs/ElevenLabsAudioRefChunk/), [ElevenLabsGenerationChunk](/api/Vercel.AI.ElevenLabs/ElevenLabsGenerationChunk/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L114)

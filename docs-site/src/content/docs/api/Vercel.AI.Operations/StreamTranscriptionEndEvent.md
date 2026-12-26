@@ -1,6 +1,6 @@
 ---
 title: "StreamTranscriptionEndEvent"
-description: "Event passed to telemetry when CancellationToken) completes. Maps to StreamTranscriptionEndEvent."
+description: "Event passed to telemetry when Start(StreamTranscriptionRequest, CancellationToken) completes. Maps to StreamTranscriptionEndEvent."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class StreamTranscriptionEndEvent
 ```
 
 
-Event passed to telemetry when `CancellationToken)` completes. Maps to `StreamTranscriptionEndEvent`.
+Event passed to telemetry when [Start(StreamTranscriptionRequest, CancellationToken)](/api/Vercel.AI.Operations/StreamTranscription/#Vercel_AI_Operations_StreamTranscription_Start_Vercel_AI_Operations_StreamTranscriptionRequest_System_Threading_CancellationToken_) completes. Maps to `StreamTranscriptionEndEvent`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

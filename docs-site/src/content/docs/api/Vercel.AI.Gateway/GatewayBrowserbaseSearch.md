@@ -24,7 +24,7 @@ model. Maps to `gatewayTools.browserbaseSearch`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseSearch.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseSearch.cs#L15)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Input schema the model fills: `query` and `num_results`.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseSearch.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseSearch.cs#L67)
 
 <a id="Vercel_AI_Gateway_GatewayBrowserbaseSearch_OutputSchema_"></a>
 <a id="Vercel_AI_Gateway_GatewayBrowserbaseSearch_OutputSchema"></a>
@@ -60,7 +60,7 @@ Output schema: a search response or an error.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseSearch.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseSearch.cs#L70)
 
 ## Methods
 
@@ -86,4 +86,4 @@ Maps to `gatewayTools.browserbaseSearch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseSearch.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseSearch.cs#L76)

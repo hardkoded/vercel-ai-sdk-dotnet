@@ -1,6 +1,6 @@
 ---
 title: "ChatTransportSendMessagesOptions"
-description: "Options of CancellationToken)."
+description: "Options of SendMessagesAsync(ChatTransportSendMessagesOptions, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class ChatTransportSendMessagesOptions : ChatRequestOptions
 ```
 
 
-Options of `CancellationToken)`.
+Options of [SendMessagesAsync(ChatTransportSendMessagesOptions, CancellationToken)](/api/Vercel.AI.Ui/IChatTransport/#Vercel_AI_Ui_IChatTransport_SendMessagesAsync_Vercel_AI_Ui_ChatTransportSendMessagesOptions_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ChatRequestOptions](/api/Vercel.AI.Ui/ChatRequestOptions/)
 

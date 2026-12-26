@@ -23,7 +23,7 @@ The options a tool's [NeedsApprovalFunction](/api/Vercel.AI/Tool/#Vercel_AI_Tool
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L12)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates the options.
 | `messages` | [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `context` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L15)
 
 ## Properties
 
@@ -67,7 +67,7 @@ The context of the tool, validated with its [ContextSchema](/api/Vercel.AI/Tool/
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L27)
 
 <a id="Vercel_AI_GenerateText_ToolNeedsApprovalOptions_Messages_"></a>
 <a id="Vercel_AI_GenerateText_ToolNeedsApprovalOptions_Messages"></a>
@@ -85,7 +85,7 @@ They do not include the instructions nor the assistant response that contained t
 
 **Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L36)
 
 <a id="Vercel_AI_GenerateText_ToolNeedsApprovalOptions_ToolCallId_"></a>
 <a id="Vercel_AI_GenerateText_ToolNeedsApprovalOptions_ToolCallId"></a>
@@ -102,4 +102,4 @@ Id of the tool call.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ResolveToolApproval.cs#L30)

@@ -67,7 +67,7 @@ public bool CanStream { get; }
 ```
 
 
-True when `CancellationToken)` is implemented.
+True when [DoStreamAsync(TranscriptionStreamCall, CancellationToken)](/api/Vercel.AI.Operations/ITranscriptionCaller/#Vercel_AI_Operations_ITranscriptionCaller_DoStreamAsync_Vercel_AI_Operations_TranscriptionStreamCall_System_Threading_CancellationToken_) is implemented.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -199,7 +199,7 @@ Starts a stream, or null when streaming is unsupported.
 
 **Returns:** [Task&lt;TranscriptionStreamStart&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereTranscriptionModel.cs#L223)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereTranscriptionModel.cs#L227)
 
 <a id="Vercel_AI_Cohere_CohereTranscriptionModel_DoTranscribeAsync_"></a>
 <a id="Vercel_AI_Cohere_CohereTranscriptionModel_DoTranscribeAsync_Vercel_AI_Provider_AudioInput_System_Threading_CancellationToken_"></a>
@@ -237,7 +237,7 @@ public SerializedModelOptions Serialize()
 
 
 Serializes the model id and config for a workflow boundary. Maps to `[WORKFLOW_SERIALIZE]`. The API key and
-headers are not part of the serialized config. Pass the key to `HttpMessageHandler)`.
+headers are not part of the serialized config. Pass the key to [Deserialize(SerializedModelOptions, string, HttpMessageHandler)](#Vercel_AI_Cohere_CohereTranscriptionModel_Deserialize_Vercel_AI_ProviderUtils_SerializedModelOptions_System_String_System_Net_Http_HttpMessageHandler_).
 
 **Returns:** [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/)
 

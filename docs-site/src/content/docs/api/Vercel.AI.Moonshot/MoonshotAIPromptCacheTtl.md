@@ -21,7 +21,7 @@ public enum MoonshotAIPromptCacheTtl
 
 Cache write tier of Moonshot context caching.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L142)
 
 ## Fields
 
@@ -39,7 +39,7 @@ FiveMinutes = 0
 
 **Value:** [MoonshotAIPromptCacheTtl](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L145)
 
 <a id="Vercel_AI_Moonshot_MoonshotAIPromptCacheTtl_OneHour"></a>
 
@@ -55,4 +55,4 @@ OneHour = 1
 
 **Value:** [MoonshotAIPromptCacheTtl](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L148)

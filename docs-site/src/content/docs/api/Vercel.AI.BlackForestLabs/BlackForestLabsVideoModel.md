@@ -1,6 +1,6 @@
 ---
 title: "BlackForestLabsVideoModel"
-description: "Black Forest Labs FLUX 3 and FLUX 3.1 video model. CancellationToken) submits a job and CancellationToken) reads it. The video is returned as a signed URL an..."
+description: "Black Forest Labs FLUX 3 and FLUX 3.1 video model. DoStartAsync(VideoModelCall, CancellationToken) submits a job and DoStatusAsync(VideoModelCall, Cancellati..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
 ```
 
 
-Black Forest Labs FLUX 3 and FLUX 3.1 video model. `CancellationToken)` submits a job and `CancellationToken)` reads it.
+Black Forest Labs FLUX 3 and FLUX 3.1 video model. [DoStartAsync(VideoModelCall, CancellationToken)](#Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) submits a job and [DoStatusAsync(VideoModelCall, CancellationToken)](#Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) reads it.
 The video is returned as a signed URL and is never downloaded. The operation is a JSON object with the
 `requestId`, the `pollingUrl`, and the estimates of the submit response.
 

@@ -1,6 +1,6 @@
 ---
 title: "OpenAIVideoReadOutputValue"
-description: "The output of a videoread result: a text, the metadata of a video, or the frames and audio of a read. Set Text, Metadata, or Frames and Audio."
+description: "The output of a video_read result: a text, the metadata of a video, or the frames and audio of a read. Set Text, Metadata, or Frames and Audio."
 editUrl: false
 prev: false
 next: false

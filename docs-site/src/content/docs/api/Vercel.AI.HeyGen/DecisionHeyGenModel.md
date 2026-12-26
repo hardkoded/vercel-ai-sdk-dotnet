@@ -171,7 +171,7 @@ Sends every question in one Decision request.
 
 **Returns:** [Task&lt;DecisionModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenDecisionModel.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenDecisionModel.cs#L124)
 
 <a id="Vercel_AI_HeyGen_DecisionHeyGenModel_Serialize_"></a>
 <a id="Vercel_AI_HeyGen_DecisionHeyGenModel_Serialize"></a>

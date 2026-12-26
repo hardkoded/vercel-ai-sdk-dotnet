@@ -21,7 +21,7 @@ public enum AnthropicToolResultStatus
 
 State of a client tool call. Maps to the `status` enum of a tool result.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L643)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L644)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Completed = 1
 
 **Value:** [AnthropicToolResultStatus](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L649)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L650)
 
 <a id="Vercel_AI_Anthropic_AnthropicToolResultStatus_Failed"></a>
 
@@ -55,7 +55,7 @@ Failed = 2
 
 **Value:** [AnthropicToolResultStatus](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L652)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L653)
 
 <a id="Vercel_AI_Anthropic_AnthropicToolResultStatus_Running"></a>
 
@@ -71,4 +71,4 @@ Running = 0
 
 **Value:** [AnthropicToolResultStatus](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L646)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L647)

@@ -23,7 +23,7 @@ Settings for mapping an Anthropic Messages response onto SDK content.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L14)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates parse settings.
 | `usedCustomProviderKey` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `warnings` | [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L17)
 
 ## Properties
 
@@ -68,7 +68,7 @@ The caller's name for the declared computer toolset. Defaults to `computer`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L59)
 
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_GenerateId_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_GenerateId"></a>
@@ -85,7 +85,7 @@ Id factory for citation sources. Defaults to `source-n`.
 
 **Value:** [Func&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L62)
 
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_MarkCodeExecutionDynamic_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_MarkCodeExecutionDynamic"></a>
@@ -103,7 +103,7 @@ is sent without the code execution tool, which the API then allows implicitly.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L50)
 
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_PreparedTools_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_PreparedTools"></a>
@@ -121,7 +121,7 @@ Without them, a toolset member call is rejected as undeclared.
 
 **Value:** [JsonArray](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonarray)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L56)
 
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_ProviderOptionsName_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_ProviderOptionsName"></a>
@@ -138,7 +138,7 @@ Provider-options key.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L35)
 
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_ToolNames_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_ToolNames"></a>
@@ -155,7 +155,7 @@ Maps an API tool name back to the caller's tool name.
 
 **Value:** [Dictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L44)
 
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_UsedCustomProviderKey_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_UsedCustomProviderKey"></a>
@@ -172,7 +172,7 @@ True when a custom provider-options key was present.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L38)
 
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_UsesJsonResponseTool_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_UsesJsonResponseTool"></a>
@@ -189,7 +189,7 @@ True when structured output was requested through the json tool.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L32)
 
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_Warnings_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicParseContext_Warnings"></a>
@@ -206,4 +206,4 @@ Warnings from request preparation.
 
 **Value:** [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicResponse.cs#L41)

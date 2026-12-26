@@ -23,7 +23,7 @@ A single validation issue discovered in a message history. Maps to `MessageValid
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L55)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Approval id of the issue, when there is one.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L90)
 
 <a id="Vercel_AI_Compaction_MessageValidationIssue_Code_"></a>
 <a id="Vercel_AI_Compaction_MessageValidationIssue_Code"></a>
@@ -59,7 +59,7 @@ The issue code.
 
 **Value:** [MessageValidationIssueCode](/api/Vercel.AI.Compaction/MessageValidationIssueCode/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L75)
 
 <a id="Vercel_AI_Compaction_MessageValidationIssue_Message_"></a>
 <a id="Vercel_AI_Compaction_MessageValidationIssue_Message"></a>
@@ -76,7 +76,7 @@ A description of the issue.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L78)
 
 <a id="Vercel_AI_Compaction_MessageValidationIssue_MessageIndex_"></a>
 <a id="Vercel_AI_Compaction_MessageValidationIssue_MessageIndex"></a>
@@ -93,7 +93,7 @@ Index of the message with the issue, when there is one.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L81)
 
 <a id="Vercel_AI_Compaction_MessageValidationIssue_PartIndex_"></a>
 <a id="Vercel_AI_Compaction_MessageValidationIssue_PartIndex"></a>
@@ -110,7 +110,7 @@ Index of the part with the issue, when there is one.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L84)
 
 <a id="Vercel_AI_Compaction_MessageValidationIssue_ToolCallId_"></a>
 <a id="Vercel_AI_Compaction_MessageValidationIssue_ToolCallId"></a>
@@ -127,4 +127,4 @@ Tool call id of the issue, when there is one.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L87)

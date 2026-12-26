@@ -39,7 +39,7 @@ public static Task<TResult> GetFromApiAsync<TResult>(string url, ResponseHandler
 
 
 Sends a GET request. A failed response throws the error of `failedResponseHandler`. A transport failure goes
-through `Object)`.
+through [HandleFetchError(Exception, string, object)](/api/Vercel.AI.ProviderUtils/FetchErrors/#Vercel_AI_ProviderUtils_FetchErrors_HandleFetchError_System_Exception_System_String_System_Object_).
 
 **Type parameters**
 
@@ -57,7 +57,7 @@ through `Object)`.
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) | Request headers. A header whose value is `null` is left out. |
 | `abortSignal` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancellation token. Maps to `abortSignal`. |
 | `fetch` | [FetchFunction](/api/Vercel.AI.ProviderUtils/FetchFunction/) | Fetch to send with. Defaults to [GetOriginalFetch()](/api/Vercel.AI.ProviderUtils/FetchFunctions/#Vercel_AI_ProviderUtils_FetchFunctions_GetOriginalFetch). |
-| `validateUrl` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) | `true` when `url` is untrusted (for example taken from a provider response body): it is routed through `String)`, which rejects private, loopback, and link-local targets and re-validates redirect hops. A blocked URL throws [DownloadError](/api/Vercel.AI.Util/DownloadError/). `false` only for a URL built from a developer-configured endpoint. `null` behaves like `false`. |
+| `validateUrl` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) | `true` when `url` is untrusted (for example taken from a provider response body): it is routed through [FetchWithValidatedRedirectsAsync(string, HeaderCollection, CancellationToken, int, DownloadFetch, string)](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_FetchWithValidatedRedirectsAsync_System_String_Vercel_AI_Util_HeaderCollection_System_Threading_CancellationToken_System_Int32_Vercel_AI_Util_DownloadFetch_System_String_), which rejects private, loopback, and link-local targets and re-validates redirect hops. A blocked URL throws [DownloadError](/api/Vercel.AI.Util/DownloadError/). `false` only for a URL built from a developer-configured endpoint. `null` behaves like `false`. |
 | `credentialedOrigin` | [string](https://learn.microsoft.com/dotnet/api/system.string) | When set, `headers` are sent only if `url` is same-origin with it. The user-agent suffix is always kept. |
 | `trustedOrigin` | [string](https://learn.microsoft.com/dotnet/api/system.string) | A developer-configured origin, such as the provider's base URL, that is exempt from URL validation when `validateUrl` is `true`. Never derive it from response data. |
 

@@ -21,7 +21,7 @@ public enum GoogleInteractionsResponseModality
 
 Output modality of an interaction. Maps to the `responseModalities` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L50)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Audio = 2
 
 **Value:** [GoogleInteractionsResponseModality](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L59)
 
 <a id="Vercel_AI_Google_GoogleInteractionsResponseModality_Document"></a>
 
@@ -55,7 +55,7 @@ Document = 4
 
 **Value:** [GoogleInteractionsResponseModality](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L65)
 
 <a id="Vercel_AI_Google_GoogleInteractionsResponseModality_Image"></a>
 
@@ -71,7 +71,7 @@ Image = 1
 
 **Value:** [GoogleInteractionsResponseModality](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L56)
 
 <a id="Vercel_AI_Google_GoogleInteractionsResponseModality_Text"></a>
 
@@ -87,7 +87,7 @@ Text = 0
 
 **Value:** [GoogleInteractionsResponseModality](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L53)
 
 <a id="Vercel_AI_Google_GoogleInteractionsResponseModality_Video"></a>
 
@@ -103,4 +103,4 @@ Video = 3
 
 **Value:** [GoogleInteractionsResponseModality](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L62)

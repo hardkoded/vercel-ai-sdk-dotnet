@@ -21,7 +21,7 @@ public enum GoogleDocumentContentLayer
 
 Content layer of a document. Maps to `documentMetadata.contentLayers`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L28)
 
 ## Fields
 
@@ -39,7 +39,7 @@ PageImage = 0
 
 **Value:** [GoogleDocumentContentLayer](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L31)
 
 <a id="Vercel_AI_Google_GoogleDocumentContentLayer_PageText"></a>
 
@@ -55,4 +55,4 @@ PageText = 1
 
 **Value:** [GoogleDocumentContentLayer](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L34)

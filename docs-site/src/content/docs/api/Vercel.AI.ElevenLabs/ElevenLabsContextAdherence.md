@@ -1,6 +1,6 @@
 ---
 title: "ElevenLabsContextAdherence"
-description: "How closely a chunk follows its context. Maps to the contextadherence enum."
+description: "How closely a chunk follows its context. Maps to the context_adherence enum."
 editUrl: false
 prev: false
 next: false
@@ -21,7 +21,7 @@ public enum ElevenLabsContextAdherence
 
 How closely a chunk follows its context. Maps to the `context_adherence` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L134)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L135)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 2
 
 **Value:** [ElevenLabsContextAdherence](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L144)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsContextAdherence_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 0
 
 **Value:** [ElevenLabsContextAdherence](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L137)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L138)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsContextAdherence_Medium"></a>
 
@@ -71,4 +71,4 @@ Medium = 1
 
 **Value:** [ElevenLabsContextAdherence](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L141)

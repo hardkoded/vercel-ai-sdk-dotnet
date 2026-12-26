@@ -23,7 +23,7 @@ Output of the Tako search tool. Deserialize the tool output into it. Maps to `Ta
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1149)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1150)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Fields the schema does not declare.
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1173)
 
 <a id="Vercel_AI_Gateway_TakoSearchResponse_Cards_"></a>
 <a id="Vercel_AI_Gateway_TakoSearchResponse_Cards"></a>
@@ -61,7 +61,7 @@ Cards.
 
 **Value:** [IList&lt;TakoCard&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1156)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1157)
 
 <a id="Vercel_AI_Gateway_TakoSearchResponse_Related_"></a>
 <a id="Vercel_AI_Gateway_TakoSearchResponse_Related"></a>
@@ -79,7 +79,7 @@ Related search suggestions.
 
 **Value:** [IList&lt;IDictionary&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1169)
 
 <a id="Vercel_AI_Gateway_TakoSearchResponse_RequestId_"></a>
 <a id="Vercel_AI_Gateway_TakoSearchResponse_RequestId"></a>
@@ -97,7 +97,7 @@ Request id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1152)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1153)
 
 <a id="Vercel_AI_Gateway_TakoSearchResponse_Usage_"></a>
 <a id="Vercel_AI_Gateway_TakoSearchResponse_Usage"></a>
@@ -115,7 +115,7 @@ Usage.
 
 **Value:** [TakoUsage](/api/Vercel.AI.Gateway/TakoUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1164)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1165)
 
 <a id="Vercel_AI_Gateway_TakoSearchResponse_WebResults_"></a>
 <a id="Vercel_AI_Gateway_TakoSearchResponse_WebResults"></a>
@@ -133,4 +133,4 @@ Web results.
 
 **Value:** [IList&lt;TakoWebResult&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1160)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1161)

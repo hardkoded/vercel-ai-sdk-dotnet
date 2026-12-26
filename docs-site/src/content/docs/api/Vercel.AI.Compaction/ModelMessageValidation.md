@@ -23,7 +23,7 @@ Validates a message history. Maps to `validate-model-messages.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L139)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L140)
 
 ## Methods
 
@@ -49,4 +49,4 @@ Returns a result with structured issues instead of throwing. Maps to `validateMo
 
 **Returns:** [ValidateModelMessagesResult](/api/Vercel.AI.Compaction/ValidateModelMessagesResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L159)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L160)

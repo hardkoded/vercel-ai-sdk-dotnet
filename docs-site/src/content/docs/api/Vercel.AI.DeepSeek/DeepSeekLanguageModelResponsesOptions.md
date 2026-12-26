@@ -25,7 +25,7 @@ The `deepseek` provider options of a Responses call. Maps to `DeepSeekLanguageMo
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L14)
 
 ## Properties
 
@@ -44,7 +44,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L17)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelResponsesOptions_ReasoningEffort_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelResponsesOptions_ReasoningEffort"></a>
@@ -61,7 +61,7 @@ Controls the thinking strength when thinking is enabled: `low`, `high` or `max`.
 
 **Value:** `DeepSeekReasoningEffort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L31)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelResponsesOptions_Thinking_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelResponsesOptions_Thinking"></a>
@@ -78,7 +78,7 @@ Controls whether thinking mode is enabled. Thinking is enabled by default.
 
 **Value:** [DeepSeekThinkingOptions](/api/Vercel.AI.DeepSeek/DeepSeekThinkingOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L28)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelResponsesOptions_TopLogprobs_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelResponsesOptions_TopLogprobs"></a>
@@ -96,7 +96,7 @@ Log probabilities are returned in `providerMetadata.deepseek.logprobs`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L37)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelResponsesOptions_UserId_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelResponsesOptions_UserId"></a>
@@ -114,7 +114,7 @@ It must contain only ASCII letters, numbers, underscores, and hyphens, and be at
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L43)
 
 ## Methods
 
@@ -146,4 +146,4 @@ Validates the options and returns them as call provider options under `providerO
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | An option has the wrong value. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L50)

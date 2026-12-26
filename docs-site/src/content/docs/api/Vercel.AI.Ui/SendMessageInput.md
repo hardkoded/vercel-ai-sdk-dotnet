@@ -1,6 +1,6 @@
 ---
 title: "SendMessageInput"
-description: "The message that CancellationToken) sends. C# has no union types, so the three upstream shapes (a message with parts, text with files and files) share one cl..."
+description: "The message that SendMessageAsync(SendMessageInput, ChatRequestOptions, CancellationToken) sends. C# has no union types, so the three upstream shapes (a mess..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class SendMessageInput
 ```
 
 
-The message that `CancellationToken)` sends.
+The message that [SendMessageAsync(SendMessageInput, ChatRequestOptions, CancellationToken)](/api/Vercel.AI.Ui/AbstractChat/#Vercel_AI_Ui_AbstractChat_SendMessageAsync_Vercel_AI_Ui_SendMessageInput_Vercel_AI_Ui_ChatRequestOptions_System_Threading_CancellationToken_) sends.
 C# has no union types, so the three upstream shapes (a message with parts, `text` with files and `files`) share one class.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)

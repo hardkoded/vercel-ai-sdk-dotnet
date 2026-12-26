@@ -49,7 +49,7 @@ Reads a property or returns null.
 
 **Returns:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L965)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L986)
 
 <a id="Vercel_AI_Operations_OperationJson_Parse_"></a>
 <a id="Vercel_AI_Operations_OperationJson_Parse_System_String_"></a>
@@ -101,7 +101,7 @@ Serializes a value.
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L959)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L980)
 
 <a id="Vercel_AI_Operations_OperationJson_Utf8Length_"></a>
 <a id="Vercel_AI_Operations_OperationJson_Utf8Length_System_String_"></a>
@@ -124,4 +124,4 @@ UTF-8 size of a string.
 
 **Returns:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L980)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L1001)

@@ -1,6 +1,6 @@
 ---
 title: "PreparedTool"
-description: "A tool after ISandboxSession)."
+description: "A tool after PrepareTools(IReadOnlyDictionary<string, PromptTool>, IReadOnlyList<string>, IReadOnlyDictionary<string, object>, ISandboxSession)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class PreparedTool
 ```
 
 
-A tool after `ISandboxSession)`.
+A tool after [PrepareTools(IReadOnlyDictionary&lt;string, PromptTool&gt;, IReadOnlyList&lt;string&gt;, IReadOnlyDictionary&lt;string, object&gt;, ISandboxSession)](/api/Vercel.AI.Prompt/PromptTools/#Vercel_AI_Prompt_PromptTools_PrepareTools_System_Collections_Generic_IReadOnlyDictionary_System_String_Vercel_AI_Prompt_PromptTool__System_Collections_Generic_IReadOnlyList_System_String__System_Collections_Generic_IReadOnlyDictionary_System_String_System_Object__Vercel_AI_ProviderUtils_ISandboxSession_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

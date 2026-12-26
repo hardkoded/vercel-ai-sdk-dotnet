@@ -21,7 +21,7 @@ public enum GoogleImageTask
 
 Image task of a request. Maps to the `imageConfig.task` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L205)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L206)
 
 ## Fields
 
@@ -39,7 +39,7 @@ SvgLayering = 1
 
 **Value:** [GoogleImageTask](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L211)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L212)
 
 <a id="Vercel_AI_Google_GoogleImageTask_Upscale"></a>
 
@@ -55,4 +55,4 @@ Upscale = 0
 
 **Value:** [GoogleImageTask](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L208)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L209)

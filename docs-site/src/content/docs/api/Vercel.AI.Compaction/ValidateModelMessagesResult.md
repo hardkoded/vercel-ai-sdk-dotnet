@@ -23,7 +23,7 @@ Structured validation result returned by [ValidateModelMessages(ValidateModelMes
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L116)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The issues found. Empty when [Valid](#Vercel_AI_Compaction_ValidateModelMessages
 
 **Value:** [IReadOnlyList&lt;MessageValidationIssue&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L136)
 
 <a id="Vercel_AI_Compaction_ValidateModelMessagesResult_Messages_"></a>
 <a id="Vercel_AI_Compaction_ValidateModelMessagesResult_Messages"></a>
@@ -59,7 +59,7 @@ A copy of the validated messages when [Valid](#Vercel_AI_Compaction_ValidateMode
 
 **Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L133)
 
 <a id="Vercel_AI_Compaction_ValidateModelMessagesResult_Valid_"></a>
 <a id="Vercel_AI_Compaction_ValidateModelMessagesResult_Valid"></a>
@@ -76,4 +76,4 @@ Whether the history is valid.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L130)

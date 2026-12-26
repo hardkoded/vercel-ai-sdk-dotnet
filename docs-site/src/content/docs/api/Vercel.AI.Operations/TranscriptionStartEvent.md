@@ -1,6 +1,6 @@
 ---
 title: "TranscriptionStartEvent"
-description: "Event passed to telemetry when CancellationToken) begins. Maps to TranscriptionStartEvent."
+description: "Event passed to telemetry when TranscribeAsync(TranscribeRequest, CancellationToken) begins. Maps to TranscriptionStartEvent."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class TranscriptionStartEvent : IOperationStartEvent
 ```
 
 
-Event passed to telemetry when `CancellationToken)` begins. Maps to `TranscriptionStartEvent`.
+Event passed to telemetry when [TranscribeAsync(TranscribeRequest, CancellationToken)](/api/Vercel.AI.Operations/Transcribe/#Vercel_AI_Operations_Transcribe_TranscribeAsync_Vercel_AI_Operations_TranscribeRequest_System_Threading_CancellationToken_) begins. Maps to `TranscriptionStartEvent`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

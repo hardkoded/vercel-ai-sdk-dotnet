@@ -186,7 +186,7 @@ public static object? ReplaceBinaryFieldPlaceholders(JsonElement value, IReadOnl
 
 Replaces the placeholders in a parsed value with the bytes they stand for. Objects and arrays are copied, the parsed value is not modified.
 The result holds `null`, [bool](https://learn.microsoft.com/dotnet/api/system.boolean), [double](https://learn.microsoft.com/dotnet/api/system.double), [string](https://learn.microsoft.com/dotnet/api/system.string), [byte](https://learn.microsoft.com/dotnet/api/system.byte) arrays,
-`List%601` of objects, and `Dictionary%602` of objects. A placeholder holds a random number,
+[List&lt;T&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1) of objects, and [Dictionary&lt;TKey, TValue&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2) of objects. A placeholder holds a random number,
 so a string that equals one is ours. Maps to `replaceBinaryFieldPlaceholders`.
 
 **Parameters**

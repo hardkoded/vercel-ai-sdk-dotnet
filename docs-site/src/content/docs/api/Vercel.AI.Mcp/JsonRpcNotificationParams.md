@@ -1,6 +1,6 @@
 ---
 title: "JsonRpcNotificationParams"
-description: "The params of a JSON-RPC notification. Maps to upstream's NotificationParams: an extensible object with an optional object-valued meta."
+description: "The params of a JSON-RPC notification. Maps to upstream's NotificationParams: an extensible object with an optional object-valued _meta."
 editUrl: false
 prev: false
 next: false

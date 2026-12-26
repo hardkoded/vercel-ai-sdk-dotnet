@@ -23,7 +23,7 @@ Sources to search. Maps to `TakoSearchConfig['sources']`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L471)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L472)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Curated data source options. Maps to `data`.
 
 **Value:** [TakoDataSourceConfig](/api/Vercel.AI.Gateway/TakoDataSourceConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L474)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L475)
 
 <a id="Vercel_AI_Gateway_TakoSearchSourcesConfig_Web_"></a>
 <a id="Vercel_AI_Gateway_TakoSearchSourcesConfig_Web"></a>
@@ -59,4 +59,4 @@ Web source options. Maps to `web`.
 
 **Value:** [TakoWebSourceConfig](/api/Vercel.AI.Gateway/TakoWebSourceConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L477)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L478)

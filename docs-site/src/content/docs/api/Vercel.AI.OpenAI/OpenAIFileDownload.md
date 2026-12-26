@@ -1,6 +1,6 @@
 ---
 title: "OpenAIFileDownload"
-description: "Result of CancellationToken)."
+description: "Result of DownloadAsync(OpenAIFileReference, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class OpenAIFileDownload
 ```
 
 
-Result of `CancellationToken)`.
+Result of [DownloadAsync(OpenAIFileReference, CancellationToken)](/api/Vercel.AI.OpenAI/OpenAIFileStore/#Vercel_AI_OpenAI_OpenAIFileStore_DownloadAsync_Vercel_AI_OpenAI_OpenAIFileReference_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

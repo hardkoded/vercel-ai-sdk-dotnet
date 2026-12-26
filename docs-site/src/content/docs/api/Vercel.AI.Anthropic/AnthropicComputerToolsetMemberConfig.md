@@ -1,6 +1,6 @@
 ---
 title: "AnthropicComputerToolsetMemberConfig"
-description: "Configuration of one member of the computer toolset. Maps to a configs entry of computerToolset20260801."
+description: "Configuration of one member of the computer toolset. Maps to a configs entry of computerToolset_20260801."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ Configuration of one member of the computer toolset. Maps to a `configs` entry o
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L12)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Whether this member tool is only loaded once discovered through tool search. Def
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L18)
 
 <a id="Vercel_AI_Anthropic_AnthropicComputerToolsetMemberConfig_Enabled_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicComputerToolsetMemberConfig_Enabled"></a>
@@ -59,4 +59,4 @@ Whether Claude can use this member tool. Default: true.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L15)

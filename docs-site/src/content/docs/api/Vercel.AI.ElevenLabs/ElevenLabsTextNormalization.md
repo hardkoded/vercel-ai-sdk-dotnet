@@ -21,7 +21,7 @@ public enum ElevenLabsTextNormalization
 
 Whether the text is normalized before it is spoken. Maps to the `applyTextNormalization` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Auto = 0
 
 **Value:** [ElevenLabsTextNormalization](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L17)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTextNormalization_Off"></a>
 
@@ -55,7 +55,7 @@ Off = 2
 
 **Value:** [ElevenLabsTextNormalization](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L23)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsTextNormalization_On"></a>
 
@@ -71,4 +71,4 @@ On = 1
 
 **Value:** [ElevenLabsTextNormalization](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L20)

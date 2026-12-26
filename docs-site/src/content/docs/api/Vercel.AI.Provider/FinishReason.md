@@ -21,7 +21,7 @@ public enum FinishReason
 
 Why a language-model call stopped.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L15)
 
 ## Fields
 
@@ -39,7 +39,7 @@ The provider filtered the content.
 
 **Value:** [FinishReason](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L24)
 
 <a id="Vercel_AI_Provider_FinishReason_Error"></a>
 
@@ -55,7 +55,7 @@ The call failed.
 
 **Value:** [FinishReason](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L30)
 
 <a id="Vercel_AI_Provider_FinishReason_Interrupted"></a>
 
@@ -71,7 +71,7 @@ The provider stream ended without a completion signal. Output may be incomplete.
 
 **Value:** [FinishReason](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L36)
 
 <a id="Vercel_AI_Provider_FinishReason_Length"></a>
 
@@ -87,7 +87,7 @@ The output token limit was reached.
 
 **Value:** [FinishReason](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L21)
 
 <a id="Vercel_AI_Provider_FinishReason_Other"></a>
 
@@ -103,7 +103,7 @@ A provider-specific reason.
 
 **Value:** [FinishReason](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L33)
 
 <a id="Vercel_AI_Provider_FinishReason_Stop"></a>
 
@@ -119,7 +119,7 @@ The model finished naturally.
 
 **Value:** [FinishReason](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L18)
 
 <a id="Vercel_AI_Provider_FinishReason_ToolCalls"></a>
 
@@ -135,4 +135,4 @@ The model called one or more tools.
 
 **Value:** [FinishReason](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L27)

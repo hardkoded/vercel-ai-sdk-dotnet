@@ -24,7 +24,7 @@ Maps to upstream's `SubscriptionFilter`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L15)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Asks for `notifications/prompts/list_changed`. Maps to `promptsListChanged`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L21)
 
 <a id="Vercel_AI_Mcp_McpSubscriptionFilter_ResourceSubscriptions_"></a>
 <a id="Vercel_AI_Mcp_McpSubscriptionFilter_ResourceSubscriptions"></a>
@@ -60,7 +60,7 @@ The URIs to receive `notifications/resources/updated` for. Maps to `resourceSubs
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L27)
 
 <a id="Vercel_AI_Mcp_McpSubscriptionFilter_ResourcesListChanged_"></a>
 <a id="Vercel_AI_Mcp_McpSubscriptionFilter_ResourcesListChanged"></a>
@@ -77,7 +77,7 @@ Asks for `notifications/resources/list_changed`. Maps to `resourcesListChanged`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L24)
 
 <a id="Vercel_AI_Mcp_McpSubscriptionFilter_ToolsListChanged_"></a>
 <a id="Vercel_AI_Mcp_McpSubscriptionFilter_ToolsListChanged"></a>
@@ -94,4 +94,4 @@ Asks for `notifications/tools/list_changed`. Maps to `toolsListChanged`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L18)

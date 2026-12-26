@@ -21,7 +21,7 @@ public enum AnthropicStructuredOutputMode
 
 How structured outputs are generated. Maps to the `structuredOutputMode` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L24)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Auto = 2
 
 **Value:** [AnthropicStructuredOutputMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L33)
 
 <a id="Vercel_AI_Anthropic_AnthropicStructuredOutputMode_JsonTool"></a>
 
@@ -55,7 +55,7 @@ JsonTool = 1
 
 **Value:** [AnthropicStructuredOutputMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L30)
 
 <a id="Vercel_AI_Anthropic_AnthropicStructuredOutputMode_OutputFormat"></a>
 
@@ -71,4 +71,4 @@ OutputFormat = 0
 
 **Value:** [AnthropicStructuredOutputMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L27)

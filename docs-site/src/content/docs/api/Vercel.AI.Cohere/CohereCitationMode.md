@@ -21,7 +21,7 @@ public enum CohereCitationMode
 
 Citation mode. Maps to the `citationOptions.mode` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L27)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Accurate = 3
 
 **Value:** [CohereCitationMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L39)
 
 <a id="Vercel_AI_Cohere_CohereCitationMode_Disabled"></a>
 
@@ -55,7 +55,7 @@ Disabled = 1
 
 **Value:** [CohereCitationMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L33)
 
 <a id="Vercel_AI_Cohere_CohereCitationMode_Enabled"></a>
 
@@ -71,7 +71,7 @@ Enabled = 0
 
 **Value:** [CohereCitationMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L30)
 
 <a id="Vercel_AI_Cohere_CohereCitationMode_Fast"></a>
 
@@ -87,7 +87,7 @@ Fast = 2
 
 **Value:** [CohereCitationMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L36)
 
 <a id="Vercel_AI_Cohere_CohereCitationMode_Off"></a>
 
@@ -103,4 +103,4 @@ Off = 4
 
 **Value:** [CohereCitationMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereLanguageModelChatOptions.cs#L42)

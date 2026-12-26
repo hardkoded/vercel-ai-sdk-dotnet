@@ -21,7 +21,7 @@ public enum XaiImageQuality
 
 The quality of an xAI image. Maps to the `quality` enum of `xaiImageModelOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L28)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Auto = 3
 
 **Value:** [XaiImageQuality](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L40)
 
 <a id="Vercel_AI_Xai_XaiImageQuality_High"></a>
 
@@ -55,7 +55,7 @@ High = 2
 
 **Value:** [XaiImageQuality](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L37)
 
 <a id="Vercel_AI_Xai_XaiImageQuality_Low"></a>
 
@@ -71,7 +71,7 @@ Low = 0
 
 **Value:** [XaiImageQuality](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L31)
 
 <a id="Vercel_AI_Xai_XaiImageQuality_Medium"></a>
 
@@ -87,4 +87,4 @@ Medium = 1
 
 **Value:** [XaiImageQuality](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L34)

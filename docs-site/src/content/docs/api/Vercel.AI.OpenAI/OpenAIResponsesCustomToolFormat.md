@@ -23,7 +23,7 @@ The input format of a custom tool: free text, or a `regex` / `lark` grammar.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L91)
 
 ## Methods
 
@@ -49,7 +49,7 @@ A grammar (`type: 'grammar'`). `syntax` is `regex` or `lark`.
 
 **Returns:** [OpenAIResponsesCustomToolFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L97)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesCustomToolFormat_Text_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesCustomToolFormat_Text"></a>
@@ -66,4 +66,4 @@ Free-text input (`type: 'text'`).
 
 **Returns:** [OpenAIResponsesCustomToolFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesAdditionalTool.cs#L94)

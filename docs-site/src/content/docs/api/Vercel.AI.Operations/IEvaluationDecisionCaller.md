@@ -1,6 +1,6 @@
 ---
 title: "IEvaluationDecisionCaller"
-description: "A decision model that also has the deprecated CancellationToken). Returned by the deprecated EvaluationModel accessors of ProviderRegistry and CustomProvider..."
+description: "A decision model that also has the deprecated DoEvaluateAsync(EvaluationModelCall, CancellationToken). Returned by the deprecated EvaluationModel accessors o..."
 editUrl: false
 prev: false
 next: false
@@ -20,7 +20,7 @@ public interface IEvaluationDecisionCaller : IDecisionCaller, IEvaluationCaller
 ```
 
 
-A decision model that also has the deprecated `CancellationToken)`. Returned by the deprecated
+A decision model that also has the deprecated [DoEvaluateAsync(EvaluationModelCall, CancellationToken)](/api/Vercel.AI.Operations/IEvaluationCaller/#Vercel_AI_Operations_IEvaluationCaller_DoEvaluateAsync_Vercel_AI_Operations_EvaluationModelCall_System_Threading_CancellationToken_). Returned by the deprecated
 `EvaluationModel` accessors of [ProviderRegistry](/api/Vercel.AI/ProviderRegistry/) and [CustomProvider](/api/Vercel.AI/CustomProvider/). Both methods decide
 the same way.
 

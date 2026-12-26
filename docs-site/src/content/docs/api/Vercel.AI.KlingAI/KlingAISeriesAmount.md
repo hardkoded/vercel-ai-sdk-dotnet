@@ -23,7 +23,7 @@ The size of an image series. Maps to `seriesAmount`: an integer from 2 to 10, or
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L69)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Lets the model choose the number of images.
 
 **Value:** [KlingAISeriesAmount](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L77)
 
 <a id="Vercel_AI_KlingAI_KlingAISeriesAmount_Count_"></a>
 <a id="Vercel_AI_KlingAI_KlingAISeriesAmount_Count"></a>
@@ -59,7 +59,7 @@ The number of images, from 2 to 10. Null for [Auto](#Vercel_AI_KlingAI_KlingAISe
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L80)
 
 ## Methods
 
@@ -84,7 +84,7 @@ A series of `count` images, from 2 to 10.
 
 **Returns:** [KlingAISeriesAmount](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L83)
 
 ## Operators
 
@@ -109,4 +109,4 @@ A series of `count` images.
 
 **Returns:** [KlingAISeriesAmount](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModelOptions.cs#L86)

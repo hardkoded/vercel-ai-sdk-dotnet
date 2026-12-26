@@ -25,7 +25,7 @@ Default [IAiClient](/api/Vercel.AI/IAiClient/). String model ids are resolved by
 
 **Implements:** [IAiClient](/api/Vercel.AI/IAiClient/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L133)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L134)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a client.
 | `gateway` | [GatewayProvider](/api/Vercel.AI.Gateway/GatewayProvider/) |  |
 | `telemetry` | [IAiTelemetry](/api/Vercel.AI/IAiTelemetry/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L139)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L140)
 
 ## Methods
 
@@ -177,7 +177,7 @@ Generates a typed object. Maps to the deprecated `generateObject`.
 
 **Returns:** [Task&lt;GenerateObjectResult&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L193)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L183)
 
 <a id="Vercel_AI_AiClient_GenerateSpeechAsync_"></a>
 <a id="Vercel_AI_AiClient_GenerateSpeechAsync_Vercel_AI_GenerateSpeechOptions_System_Threading_CancellationToken_"></a>
@@ -226,7 +226,7 @@ Generates text and runs tools. Without [Output](/api/Vercel.AI/GenerateTextOptio
 
 **Returns:** [Task&lt;GenerateTextResult&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L146)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L147)
 
 <a id="Vercel_AI_AiClient_GenerateTextAsync__1_Vercel_AI_GenerateTextOptions_Vercel_AI_OutputSpec___0__System_Threading_CancellationToken_"></a>
 
@@ -404,7 +404,7 @@ public StreamTextSingleConsumerResult StreamTextLowMemoryAsync(StreamTextOptions
 
 
 Streams text with a single consumer, without replay or final content members. It accepts the same options as
-`CancellationToken)`. Maps to `streamTextLowMemory`.
+[StreamTextAsync(StreamTextOptions, CancellationToken)](#Vercel_AI_AiClient_StreamTextAsync_Vercel_AI_StreamTextOptions_System_Threading_CancellationToken_). Maps to `streamTextLowMemory`.
 
 **Parameters**
 

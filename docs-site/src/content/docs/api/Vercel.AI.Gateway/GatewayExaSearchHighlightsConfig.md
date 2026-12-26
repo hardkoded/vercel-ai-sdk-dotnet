@@ -23,7 +23,7 @@ Highlights options of the Gateway Exa Search tool. Maps to `ExaSearchHighlightsC
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L420)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L421)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Maximum characters of highlights per result. Maps to `maxCharacters`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L426)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L427)
 
 <a id="Vercel_AI_Gateway_GatewayExaSearchHighlightsConfig_Query_"></a>
 <a id="Vercel_AI_Gateway_GatewayExaSearchHighlightsConfig_Query"></a>
@@ -59,4 +59,4 @@ The query the highlights should answer. Maps to `query`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L423)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayExaSearch.cs#L424)

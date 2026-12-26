@@ -1,6 +1,6 @@
 ---
 title: "McpEventSubscriptionPatch"
-description: "The fields CancellationToken) merges into a subscription. A field that is not set is left alone. Maps to Partial<MCPEventSubscription>."
+description: "The fields UpdateAsync(string, McpEventSubscriptionPatch, CancellationToken) merges into a subscription. A field that is not set is left alone. Maps to Parti..."
 editUrl: false
 prev: false
 next: false
@@ -19,12 +19,12 @@ public sealed class McpEventSubscriptionPatch
 ```
 
 
-The fields `CancellationToken)` merges into a subscription. A field that is not set is left alone.
+The fields [UpdateAsync(string, McpEventSubscriptionPatch, CancellationToken)](/api/Vercel.AI.Mcp/IMcpEventStore/#Vercel_AI_Mcp_IMcpEventStore_UpdateAsync_System_String_Vercel_AI_Mcp_McpEventSubscriptionPatch_System_Threading_CancellationToken_) merges into a subscription. A field that is not set is left alone.
 Maps to `Partial<MCPEventSubscription>`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L333)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L334)
 
 ## Properties
 
@@ -43,7 +43,7 @@ The new cursor.
 
 **Value:** `McpOptional&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L342)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L343)
 
 <a id="Vercel_AI_Mcp_McpEventSubscriptionPatch_Id_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscriptionPatch_Id"></a>
@@ -60,7 +60,7 @@ The new ID.
 
 **Value:** `McpOptional&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L336)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L337)
 
 <a id="Vercel_AI_Mcp_McpEventSubscriptionPatch_RefreshBefore_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscriptionPatch_RefreshBefore"></a>
@@ -77,7 +77,7 @@ The new refresh deadline.
 
 **Value:** `McpOptional&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L339)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L340)
 
 <a id="Vercel_AI_Mcp_McpEventSubscriptionPatch_Status_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscriptionPatch_Status"></a>
@@ -94,7 +94,7 @@ The new status.
 
 **Value:** `McpOptional&lt;McpEventSubscriptionStatus&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L348)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L349)
 
 <a id="Vercel_AI_Mcp_McpEventSubscriptionPatch_Truncated_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscriptionPatch_Truncated"></a>
@@ -111,7 +111,7 @@ The new truncated flag.
 
 **Value:** `McpOptional&lt;bool&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L345)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L346)
 
 ## Methods
 
@@ -134,4 +134,4 @@ Merges the fields that are set into `subscription`.
 | --- | --- | --- |
 | `subscription` | [McpEventSubscription](/api/Vercel.AI.Mcp/McpEventSubscription/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L351)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L352)

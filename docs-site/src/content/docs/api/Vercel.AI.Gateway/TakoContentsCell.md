@@ -22,7 +22,7 @@ public readonly struct TakoContentsCell
 
 A card data cell: a boolean, number, string, null, or an array of objects. Maps to `TakoContentsCell`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L252)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L253)
 
 ## Properties
 
@@ -41,7 +41,7 @@ The value when the cell is an array of objects (a column of type `array`).
 
 **Value:** [IList&lt;IDictionary&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L278)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L279)
 
 <a id="Vercel_AI_Gateway_TakoContentsCell_Boolean_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsCell_Boolean"></a>
@@ -58,7 +58,7 @@ The value when the cell is a boolean.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L269)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L270)
 
 <a id="Vercel_AI_Gateway_TakoContentsCell_IsNull_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsCell_IsNull"></a>
@@ -75,7 +75,7 @@ True when the cell is null.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L281)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L282)
 
 <a id="Vercel_AI_Gateway_TakoContentsCell_Number_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsCell_Number"></a>
@@ -92,7 +92,7 @@ The value when the cell is a number.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L273)
 
 <a id="Vercel_AI_Gateway_TakoContentsCell_String_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsCell_String"></a>
@@ -109,4 +109,4 @@ The value when the cell is a string.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L275)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L276)

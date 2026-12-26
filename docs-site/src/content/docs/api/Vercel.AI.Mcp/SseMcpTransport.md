@@ -1,6 +1,6 @@
 ---
 title: "SseMcpTransport"
-description: "MCP over the legacy HTTP+SSE transport. StartAsync(CancellationToken) opens a GET event stream, waits for the endpoint event, then CancellationToken) posts J..."
+description: "MCP over the legacy HTTP+SSE transport. StartAsync(CancellationToken) opens a GET event stream, waits for the endpoint event, then SendAsync(JsonElement, Can..."
 editUrl: false
 prev: false
 next: false
@@ -20,7 +20,7 @@ public sealed class SseMcpTransport : IMcpRequestIdTransport, IMcpCancellationTr
 
 
 MCP over the legacy HTTP+SSE transport. [StartAsync(CancellationToken)](#Vercel_AI_Mcp_SseMcpTransport_StartAsync_System_Threading_CancellationToken_) opens a `GET` event stream, waits for the
-`endpoint` event, then `CancellationToken)` posts JSON-RPC messages to that endpoint. Responses arrive on the stream.
+`endpoint` event, then [SendAsync(JsonElement, CancellationToken)](#Vercel_AI_Mcp_SseMcpTransport_SendAsync_System_Text_Json_JsonElement_System_Threading_CancellationToken_) posts JSON-RPC messages to that endpoint. Responses arrive on the stream.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
@@ -355,7 +355,7 @@ public int ReserveRequestId()
 ```
 
 
-Reserves the id of the next request. The client passes it back to `CancellationToken)`.
+Reserves the id of the next request. The client passes it back to [CallAsync(string, JsonElement, IReadOnlyDictionary&lt;string, string&gt;, int, CancellationToken)](/api/Vercel.AI.Mcp/IMcpRequestIdTransport/#Vercel_AI_Mcp_IMcpRequestIdTransport_CallAsync_System_String_System_Text_Json_JsonElement_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Int32_System_Threading_CancellationToken_).
 
 **Returns:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 

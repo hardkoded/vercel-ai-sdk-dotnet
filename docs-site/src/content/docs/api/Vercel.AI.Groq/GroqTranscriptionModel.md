@@ -65,7 +65,7 @@ public bool CanStream { get; }
 ```
 
 
-True when `CancellationToken)` is implemented.
+True when [DoStreamAsync(TranscriptionStreamCall, CancellationToken)](/api/Vercel.AI.Operations/ITranscriptionCaller/#Vercel_AI_Operations_ITranscriptionCaller_DoStreamAsync_Vercel_AI_Operations_TranscriptionStreamCall_System_Threading_CancellationToken_) is implemented.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -160,7 +160,7 @@ public Task<TranscriptionModelResult?> DoGenerateFromUrlAsync(TranscriptionModel
 
 
 Transcribes audio the provider fetches from [Audio](/api/Vercel.AI.Operations/TranscriptionModelUrlCall/#Vercel_AI_Operations_TranscriptionModelUrlCall_Audio). Returns &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt;
-when the provider cannot fetch this URL and the SDK should download it locally and call `CancellationToken)`.
+when the provider cannot fetch this URL and the SDK should download it locally and call [DoGenerateAsync(TranscriptionModelCall, CancellationToken)](/api/Vercel.AI.Operations/ITranscriptionCaller/#Vercel_AI_Operations_ITranscriptionCaller_DoGenerateAsync_Vercel_AI_Operations_TranscriptionModelCall_System_Threading_CancellationToken_).
 Throws for other errors, such as authentication or invalid audio.
 
 **Parameters**

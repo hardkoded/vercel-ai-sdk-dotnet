@@ -23,7 +23,7 @@ Fetch policy of the Gateway Parallel Search tool. Maps to `ParallelSearchFetchPo
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L281)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L282)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Return an error instead of falling back to older cached content when a live fetc
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L290)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L291)
 
 <a id="Vercel_AI_Gateway_GatewayParallelSearchFetchPolicy_MaxAgeSeconds_"></a>
 <a id="Vercel_AI_Gateway_GatewayParallelSearchFetchPolicy_MaxAgeSeconds"></a>
@@ -59,7 +59,7 @@ Maximum age in seconds of cached content before a live fetch is attempted. Minim
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L284)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L285)
 
 <a id="Vercel_AI_Gateway_GatewayParallelSearchFetchPolicy_TimeoutSeconds_"></a>
 <a id="Vercel_AI_Gateway_GatewayParallelSearchFetchPolicy_TimeoutSeconds"></a>
@@ -76,4 +76,4 @@ Timeout in seconds for a live fetch when content is not cached. The Gateway caps
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L287)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L288)

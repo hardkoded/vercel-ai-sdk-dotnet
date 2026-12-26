@@ -23,7 +23,7 @@ Collects tool approvals from the last tool message. Maps to `collectToolApproval
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L255)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L256)
 
 ## Methods
 
@@ -49,4 +49,4 @@ Returns empty lists for every other ending.
 
 **Returns:** [CollectedToolApprovalSet](/api/Vercel.AI.GenerateText/CollectedToolApprovalSet/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L261)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L262)

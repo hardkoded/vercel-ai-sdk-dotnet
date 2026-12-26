@@ -23,7 +23,7 @@ A column of the manifest of a result content.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L781)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L782)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Data type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L784)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L785)
 
 <a id="Vercel_AI_Gateway_TakoManifestColumn_Entity_"></a>
 <a id="Vercel_AI_Gateway_TakoManifestColumn_Entity"></a>
@@ -61,7 +61,7 @@ Entity.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L788)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L789)
 
 <a id="Vercel_AI_Gateway_TakoManifestColumn_Metric_"></a>
 <a id="Vercel_AI_Gateway_TakoManifestColumn_Metric"></a>
@@ -79,7 +79,7 @@ Metric.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L792)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L793)
 
 <a id="Vercel_AI_Gateway_TakoManifestColumn_Name_"></a>
 <a id="Vercel_AI_Gateway_TakoManifestColumn_Name"></a>
@@ -97,7 +97,7 @@ Name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L796)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L797)
 
 <a id="Vercel_AI_Gateway_TakoManifestColumn_Unit_"></a>
 <a id="Vercel_AI_Gateway_TakoManifestColumn_Unit"></a>
@@ -115,4 +115,4 @@ Unit.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L800)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L801)

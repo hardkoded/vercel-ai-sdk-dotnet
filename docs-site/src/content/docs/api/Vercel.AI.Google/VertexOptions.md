@@ -93,7 +93,7 @@ public GoogleAuthOptions? GoogleAuthOptions { get; set; }
 
 
 Authentication options for Application Default Credentials. Used only by
-`HttpMessageHandler)`. Maps to `googleAuthOptions`.
+[CreateGoogleVertex(VertexOptions, HttpMessageHandler)](/api/Vercel.AI.Google/GoogleVertexNode/#Vercel_AI_Google_GoogleVertexNode_CreateGoogleVertex_Vercel_AI_Google_VertexOptions_System_Net_Http_HttpMessageHandler_). Maps to `googleAuthOptions`.
 
 **Value:** [GoogleAuthOptions](/api/Vercel.AI.Google/GoogleAuthOptions/)
 

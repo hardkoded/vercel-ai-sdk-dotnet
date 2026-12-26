@@ -25,7 +25,7 @@ OpenAI-compatible image options, sent under the camel-case provider name. Assign
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L16)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates the options of the provider named `providerName`.
 | --- | --- | --- |
 | `providerName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L21)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Other options, passed to the API as they are.
 
 **Value:** [Dictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L45)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModelOptions_Background_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModelOptions_Background"></a>
@@ -84,7 +84,7 @@ Background behavior of the image.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L42)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModelOptions_Entries_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModelOptions_Entries"></a>
@@ -101,7 +101,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L27)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModelOptions_OutputCompression_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModelOptions_OutputCompression"></a>
@@ -118,7 +118,7 @@ Compression level for JPEG and WebP, from 0 to 100. Sent as `output_compression`
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L39)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModelOptions_OutputFormat_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModelOptions_OutputFormat"></a>
@@ -135,7 +135,7 @@ File format of the image. Sent as `output_format`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L36)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModelOptions_Quality_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModelOptions_Quality"></a>
@@ -152,7 +152,7 @@ Quality of the generated image.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L33)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModelOptions_Size_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModelOptions_Size"></a>
@@ -169,7 +169,7 @@ Dimensions of the generated image.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L30)
 
 ## Methods
 
@@ -188,4 +188,4 @@ Builds the provider options entry. Options that are not set are omitted.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleImageModelOptions.cs#L49)

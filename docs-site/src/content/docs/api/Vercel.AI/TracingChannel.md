@@ -1,6 +1,6 @@
 ---
 title: "TracingChannel"
-description: "The telemetry tracing channel. Maps to telemetry/tracing-channel.ts. Upstream publishes on a Node diagnosticschannel tracing channel. The port publishes on a..."
+description: "The telemetry tracing channel. Maps to telemetry/tracing-channel.ts. Upstream publishes on a Node diagnostics_channel tracing channel. The port publishes on..."
 editUrl: false
 prev: false
 next: false

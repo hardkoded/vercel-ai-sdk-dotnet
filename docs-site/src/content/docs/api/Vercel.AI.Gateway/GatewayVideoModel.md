@@ -1,6 +1,6 @@
 ---
 title: "GatewayVideoModel"
-description: "Gateway video model. CancellationToken) reads the first data event of an SSE response from /video-model. CancellationToken) and CancellationToken) use /video..."
+description: "Gateway video model. DoGenerateAsync(VideoModelCall, CancellationToken) reads the first data event of an SSE response from /video-model. DoStartAsync(VideoMo..."
 editUrl: false
 prev: false
 next: false
@@ -19,8 +19,8 @@ public sealed class GatewayVideoModel : IVideoModel
 ```
 
 
-Gateway video model. `CancellationToken)` reads the first data event of an
-SSE response from `/video-model`. `CancellationToken)` and `CancellationToken)` use
+Gateway video model. [DoGenerateAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Gateway_GatewayVideoModel_DoGenerateAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) reads the first data event of an
+SSE response from `/video-model`. [DoStartAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Gateway_GatewayVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) and [DoStatusAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Gateway_GatewayVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) use
 `/video-model/start` and `/video-model/status`. Maps to `GatewayVideoModel` in `gateway-video-model.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)

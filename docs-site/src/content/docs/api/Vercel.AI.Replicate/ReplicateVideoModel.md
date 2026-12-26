@@ -1,6 +1,6 @@
 ---
 title: "ReplicateVideoModel"
-description: "Replicate video model. CancellationToken) creates a prediction and CancellationToken) reads it. A model:version id posts to /predictions; other ids post to /..."
+description: "Replicate video model. DoStartAsync(VideoModelCall, CancellationToken) creates a prediction and DoStatusAsync(VideoModelCall, CancellationToken) reads it. A..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class ReplicateVideoModel : IVideoModel
 ```
 
 
-Replicate video model. `CancellationToken)` creates a prediction and `CancellationToken)` reads it.
+Replicate video model. [DoStartAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Replicate_ReplicateVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) creates a prediction and [DoStatusAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Replicate_ReplicateVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) reads it.
 A `model:version` id posts to `/predictions`; other ids post to `/models/{model}/predictions`.
 The operation is a JSON object with the `getUrl` of the prediction.
 

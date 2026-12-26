@@ -23,7 +23,7 @@ The shell action of a [OpenAIShellInput](/api/Vercel.AI.OpenAI/OpenAIShellInput/
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L13)
 
 ## Properties
 
@@ -42,7 +42,7 @@ A list of shell commands to execute.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L16)
 
 <a id="Vercel_AI_OpenAI_OpenAIShellAction_MaxOutputLength_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIShellAction_MaxOutputLength"></a>
@@ -59,7 +59,7 @@ Optional maximum number of characters to return from each command.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L22)
 
 <a id="Vercel_AI_OpenAI_OpenAIShellAction_TimeoutMs_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIShellAction_TimeoutMs"></a>
@@ -76,4 +76,4 @@ Optional timeout in milliseconds for the commands.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L19)

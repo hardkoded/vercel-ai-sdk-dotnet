@@ -1,6 +1,6 @@
 ---
 title: "ToUIMessageChunkOptions"
-description: "Options of ToUIMessageChunkOptions). Maps to ToUIMessageChunkOptions."
+description: "Options of ToUIMessageChunk(TextStreamPart, ToUIMessageChunkOptions). Maps to ToUIMessageChunkOptions."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class ToUIMessageChunkOptions
 ```
 
 
-Options of `ToUIMessageChunkOptions)`. Maps to `ToUIMessageChunkOptions`.
+Options of [ToUIMessageChunk(TextStreamPart, ToUIMessageChunkOptions)](/api/Vercel.AI.AspNetCore/UIMessageStreamConverter/#Vercel_AI_AspNetCore_UIMessageStreamConverter_ToUIMessageChunk_Vercel_AI_TextStreamPart_Vercel_AI_AspNetCore_ToUIMessageChunkOptions_). Maps to `ToUIMessageChunkOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L17)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Metadata of the response message, sent with the `start` and `finish` chunks. A v
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L48)
 
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_OnError_"></a>
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_OnError"></a>
@@ -61,7 +61,7 @@ Null writes `An error occurred.`. The argument is the error. Maps to `onError`.
 
 **Value:** [Func&lt;Exception, string&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L39)
 
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_RedactToolErrors_"></a>
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_RedactToolErrors"></a>
@@ -79,7 +79,7 @@ Defaults to `true` when [OnError](#Vercel_AI_AspNetCore_ToUIMessageChunkOptions_
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L45)
 
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_ResponseMessageId_"></a>
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_ResponseMessageId"></a>
@@ -96,7 +96,7 @@ Id of the response message sent with the `start` chunk. Maps to `responseMessage
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L51)
 
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_SendFinish_"></a>
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_SendFinish"></a>
@@ -113,7 +113,7 @@ Whether the `finish` chunk is sent. Defaults to `true`. Maps to `sendFinish`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L32)
 
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_SendReasoning_"></a>
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_SendReasoning"></a>
@@ -130,7 +130,7 @@ Whether reasoning parts are sent. Defaults to `true`. Maps to `sendReasoning`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L23)
 
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_SendSources_"></a>
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_SendSources"></a>
@@ -147,7 +147,7 @@ Whether source parts are sent. Defaults to `false`. Maps to `sendSources`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L26)
 
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_SendStart_"></a>
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_SendStart"></a>
@@ -164,7 +164,7 @@ Whether the `start` chunk is sent. Defaults to `true`. Maps to `sendStart`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L29)
 
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_Tools_"></a>
 <a id="Vercel_AI_AspNetCore_ToUIMessageChunkOptions_Tools"></a>
@@ -181,4 +181,4 @@ The tools of the call. A call, input, result or error of a dynamic tool is marke
 
 **Value:** [IReadOnlyList&lt;Tool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageChunk.cs#L20)

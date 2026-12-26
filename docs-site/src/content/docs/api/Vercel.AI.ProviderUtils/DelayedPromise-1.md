@@ -44,7 +44,7 @@ public Task<T> Promise { get; }
 ```
 
 
-The task that completes on `Resolve(%600)` or faults on `Exception)`.
+The task that completes on [Resolve(T)](#Vercel_AI_ProviderUtils_DelayedPromise_1_Resolve__0_) or faults on [Reject(Exception)](#Vercel_AI_ProviderUtils_DelayedPromise_1_Reject_System_Exception_).
 
 **Value:** [Task&lt;T&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
@@ -80,7 +80,7 @@ public bool IsRejected()
 ```
 
 
-True after `Exception)`.
+True after [Reject(Exception)](#Vercel_AI_ProviderUtils_DelayedPromise_1_Reject_System_Exception_).
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -97,7 +97,7 @@ public bool IsResolved()
 ```
 
 
-True after `Resolve(%600)`.
+True after [Resolve(T)](#Vercel_AI_ProviderUtils_DelayedPromise_1_Resolve__0_).
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -114,7 +114,7 @@ public void Reject(Exception error)
 ```
 
 
-Faults `Promise` with `error`.
+Faults [Promise](#Vercel_AI_ProviderUtils_DelayedPromise_1_Promise) with `error`.
 
 **Parameters**
 
@@ -135,7 +135,7 @@ public void Resolve(T value)
 ```
 
 
-Completes `Promise` with `value`.
+Completes [Promise](#Vercel_AI_ProviderUtils_DelayedPromise_1_Promise) with `value`.
 
 **Parameters**
 

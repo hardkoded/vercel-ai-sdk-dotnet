@@ -1,6 +1,6 @@
 ---
 title: "DeepgramStreamingTranscriptionProviderMetadata"
-description: "The providerMetadata.deepgram of a live Nova transcript-partial or transcript-final part. SpeechFinal is Deepgram's speechfinal flag (an utterance boundary)...."
+description: "The providerMetadata.deepgram of a live Nova transcript-partial or transcript-final part. SpeechFinal is Deepgram's speech_final flag (an utterance boundary)..."
 editUrl: false
 prev: false
 next: false
@@ -26,7 +26,7 @@ them. Maps to `DeepgramStreamingTranscriptionProviderMetadata['deepgram']`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L289)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L290)
 
 ## Properties
 
@@ -45,7 +45,7 @@ The entities of the message.
 
 **Value:** [List&lt;DeepgramEntity&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L295)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L296)
 
 <a id="Vercel_AI_Deepgram_DeepgramStreamingTranscriptionProviderMetadata_SpeakerLabels_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramStreamingTranscriptionProviderMetadata_SpeakerLabels"></a>
@@ -62,7 +62,7 @@ The speaker labels of the message.
 
 **Value:** [List&lt;DeepgramSpeakerLabel&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L298)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L299)
 
 <a id="Vercel_AI_Deepgram_DeepgramStreamingTranscriptionProviderMetadata_SpeechFinal_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramStreamingTranscriptionProviderMetadata_SpeechFinal"></a>
@@ -79,4 +79,4 @@ Deepgram's `speech_final` flag.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L292)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L293)

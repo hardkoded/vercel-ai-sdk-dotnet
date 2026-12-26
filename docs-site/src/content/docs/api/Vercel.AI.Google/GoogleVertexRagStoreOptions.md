@@ -1,6 +1,6 @@
 ---
 title: "GoogleVertexRagStoreOptions"
-description: "Arguments of String)."
+description: "Arguments of VertexRagStore(GoogleVertexRagStoreOptions, string)."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class GoogleVertexRagStoreOptions
 ```
 
 
-Arguments of `String)`.
+Arguments of [VertexRagStore(GoogleVertexRagStoreOptions, string)](/api/Vercel.AI.Google/GoogleTools/#Vercel_AI_Google_GoogleTools_VertexRagStore_Vercel_AI_Google_GoogleVertexRagStoreOptions_System_String_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L42)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates the arguments.
 | --- | --- | --- |
 | `ragCorpus` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L45)
 
 ## Properties
 
@@ -65,7 +65,7 @@ The RAG corpus resource name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L51)
 
 <a id="Vercel_AI_Google_GoogleVertexRagStoreOptions_TopK_"></a>
 <a id="Vercel_AI_Google_GoogleVertexRagStoreOptions_TopK"></a>
@@ -82,4 +82,4 @@ Number of results to retrieve.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L54)

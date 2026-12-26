@@ -1,6 +1,6 @@
 ---
 title: "GenerateObjectOptions<T>"
-description: "Options for CancellationToken). Maps to generateObject."
+description: "Options for GenerateObjectAsync<T>(GenerateObjectOptions<T>, CancellationToken). Maps to generateObject."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class GenerateObjectOptions<T>
 ```
 
 
-Options for `CancellationToken)`. Maps to `generateObject`.
+Options for [GenerateObjectAsync&lt;T&gt;(GenerateObjectOptions&lt;T&gt;, CancellationToken)](/api/Vercel.AI/IAiClient/#Vercel_AI_IAiClient_GenerateObjectAsync__1_Vercel_AI_GenerateObject_GenerateObjectOptions___0__System_Threading_CancellationToken_). Maps to `generateObject`.
 
 **Type parameters**
 
@@ -61,7 +61,7 @@ public Func<GenerateObjectRepairContext, CancellationToken, Task<string?>>? Expe
 ```
 
 
-Deprecated alias of `RepairText`. Maps to `experimental_repairText`.
+Deprecated alias of [RepairText](#Vercel_AI_GenerateObject_GenerateObjectOptions_1_RepairText). Maps to `experimental_repairText`.
 
 **Value:** [Func&lt;GenerateObjectRepairContext, CancellationToken, Task&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
@@ -78,7 +78,7 @@ public TelemetryOptions? ExperimentalTelemetry { get; set; }
 ```
 
 
-Deprecated alias of `Telemetry`. Maps to `experimental_telemetry`.
+Deprecated alias of [Telemetry](#Vercel_AI_GenerateObject_GenerateObjectOptions_1_Telemetry). Maps to `experimental_telemetry`.
 
 **Value:** [TelemetryOptions](/api/Vercel.AI/TelemetryOptions/)
 
@@ -197,7 +197,7 @@ public ILanguageModel? Model { get; set; }
 ```
 
 
-Explicit language model. Wins over `ModelId`.
+Explicit language model. Wins over [ModelId](#Vercel_AI_GenerateObject_GenerateObjectOptions_1_ModelId).
 
 **Value:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
@@ -404,7 +404,7 @@ public string? Schema { get; set; }
 JSON Schema for the generated object. For [Array](/api/Vercel.AI.GenerateObject/StreamObjectOutput/#Vercel_AI_GenerateObject_StreamObjectOutput_Array) it is the schema of one element.
 Not supported for the enum and no-schema outputs. When null, the schema comes from `T`
 (for an array, from its element type) with `JsonSchemas.FromType<T>`, and
-`SerializerOptions` default to [TypeOptions](/api/Vercel.AI.ProviderUtils/JsonSchemas/#Vercel_AI_ProviderUtils_JsonSchemas_TypeOptions).
+[SerializerOptions](#Vercel_AI_GenerateObject_GenerateObjectOptions_1_SerializerOptions) default to [TypeOptions](/api/Vercel.AI.ProviderUtils/JsonSchemas/#Vercel_AI_ProviderUtils_JsonSchemas_TypeOptions).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
@@ -472,7 +472,7 @@ public JsonSerializerOptions? SerializerOptions { get; set; }
 ```
 
 
-Serializer settings used to shape the schema, when `Schema` is null, and to materialize `T`.
+Serializer settings used to shape the schema, when [Schema](#Vercel_AI_GenerateObject_GenerateObjectOptions_1_Schema) is null, and to materialize `T`.
 
 **Value:** [JsonSerializerOptions](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions)
 
@@ -489,7 +489,7 @@ public string? System { get; set; }
 ```
 
 
-System prompt. `Instructions` wins when both are set.
+System prompt. [Instructions](#Vercel_AI_GenerateObject_GenerateObjectOptions_1_Instructions) wins when both are set.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 

@@ -30,7 +30,7 @@ where `undefined` and `null` differ, such as `ttlMs`.
 
 **Implements:** [IEquatable&lt;McpOptional&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.iequatable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L17)
 
 ## Constructors
 
@@ -53,7 +53,7 @@ Creates a set value.
 | --- | --- | --- |
 | `value` | `T` |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L22)
 
 ## Properties
 
@@ -72,7 +72,7 @@ Whether a value was set.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L29)
 
 <a id="Vercel_AI_Mcp_McpOptional_1_Value_"></a>
 <a id="Vercel_AI_Mcp_McpOptional_1_Value"></a>
@@ -89,7 +89,7 @@ The value. Default of `T` when it is not set.
 
 **Value:** `T`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L32)
 
 ## Methods
 
@@ -114,7 +114,7 @@ Indicates whether this instance and a specified object are equal.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean) — &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool"&gt;true&lt;/a&gt; if `obj` and this instance are the same type and represent the same value; otherwise, &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool"&gt;false&lt;/a&gt;.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L49)
 
 <a id="Vercel_AI_Mcp_McpOptional_1_Equals_Vercel_AI_Mcp_McpOptional__0__"></a>
 
@@ -136,7 +136,7 @@ Indicates whether the current object is equal to another object of the same type
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean) — &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool"&gt;true&lt;/a&gt; if the current object is equal to the `other` parameter; otherwise, &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool"&gt;false&lt;/a&gt;.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L45)
 
 <a id="Vercel_AI_Mcp_McpOptional_1_GetHashCode_"></a>
 <a id="Vercel_AI_Mcp_McpOptional_1_GetHashCode"></a>
@@ -153,7 +153,7 @@ Returns the hash code for this instance.
 
 **Returns:** [int](https://learn.microsoft.com/dotnet/api/system.int32) — A 32-bit signed integer that is the hash code for this instance.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L52)
 
 ## Operators
 
@@ -179,7 +179,7 @@ Compares two optional values.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L38)
 
 <a id="Vercel_AI_Mcp_McpOptional_1_op_Implicit_"></a>
 <a id="Vercel_AI_Mcp_McpOptional_1_op_Implicit__0__Vercel_AI_Mcp_McpOptional__0_"></a>
@@ -202,7 +202,7 @@ Sets a value.
 
 **Returns:** [McpOptional&lt;T&gt;](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L35)
 
 <a id="Vercel_AI_Mcp_McpOptional_1_op_Inequality_"></a>
 <a id="Vercel_AI_Mcp_McpOptional_1_op_Inequality_Vercel_AI_Mcp_McpOptional__0__Vercel_AI_Mcp_McpOptional__0__"></a>
@@ -226,4 +226,4 @@ Compares two optional values.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L41)

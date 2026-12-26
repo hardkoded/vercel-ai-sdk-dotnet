@@ -23,7 +23,7 @@ The provider-defined tools Vertex AI supports. Maps to `googleVertexTools` in `g
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L251)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L252)
 
 ## Methods
 
@@ -48,7 +48,7 @@ Maps to `codeExecution`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L287)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L288)
 
 <a id="Vercel_AI_Google_GoogleVertexTools_EnterpriseWebSearch_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTools_EnterpriseWebSearch_System_String_"></a>
@@ -71,7 +71,7 @@ Maps to `enterpriseWebSearch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L263)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L264)
 
 <a id="Vercel_AI_Google_GoogleVertexTools_FileSearch_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTools_FileSearch_Vercel_AI_Google_GoogleFileSearchOptions_System_String_"></a>
@@ -95,7 +95,7 @@ Maps to `fileSearch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L281)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L282)
 
 <a id="Vercel_AI_Google_GoogleVertexTools_GoogleMaps_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTools_GoogleMaps_System_String_"></a>
@@ -118,7 +118,7 @@ Maps to `googleMaps`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L269)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L270)
 
 <a id="Vercel_AI_Google_GoogleVertexTools_GoogleSearch_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTools_GoogleSearch_Vercel_AI_Google_GoogleSearchOptions_System_String_"></a>
@@ -142,7 +142,7 @@ Maps to `googleSearch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L254)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L255)
 
 <a id="Vercel_AI_Google_GoogleVertexTools_McpServer_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTools_McpServer_Vercel_AI_Google_GoogleMcpServerOptions_System_String_"></a>
@@ -166,7 +166,7 @@ Maps to `mcpServer`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L302)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L303)
 
 <a id="Vercel_AI_Google_GoogleVertexTools_UrlContext_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTools_UrlContext_System_String_"></a>
@@ -189,7 +189,7 @@ Maps to `urlContext`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L275)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L276)
 
 <a id="Vercel_AI_Google_GoogleVertexTools_VertexRagStore_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTools_VertexRagStore_Vercel_AI_Google_GoogleVertexRagStoreOptions_System_String_"></a>
@@ -213,4 +213,4 @@ Maps to `vertexRagStore`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L293)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L294)

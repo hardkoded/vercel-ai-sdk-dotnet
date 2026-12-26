@@ -27,7 +27,7 @@ Moonshot AI language model options. Assign it to `ProviderOptions` as it is. Map
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L207)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L208)
 
 ## Properties
 
@@ -46,7 +46,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L210)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L211)
 
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_Logprobs_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_Logprobs"></a>
@@ -63,7 +63,7 @@ Whether to return log probabilities for generated tokens.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L217)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L218)
 
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_Prediction_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_Prediction"></a>
@@ -80,7 +80,7 @@ Static predicted content.
 
 **Value:** [MoonshotAIPredictionOptions](/api/Vercel.AI.Moonshot/MoonshotAIPredictionOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L226)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L227)
 
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_PromptCacheKey_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_PromptCacheKey"></a>
@@ -97,7 +97,7 @@ Key used to cache responses for similar requests.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L235)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L236)
 
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_PromptCacheOptions_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_PromptCacheOptions"></a>
@@ -114,7 +114,7 @@ Context caching options for Kimi K3 models.
 
 **Value:** [MoonshotAIPromptCacheOptions](/api/Vercel.AI.Moonshot/MoonshotAIPromptCacheOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L238)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L239)
 
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_ReasoningEffort_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_ReasoningEffort"></a>
@@ -131,7 +131,7 @@ Reasoning effort for Kimi K3.
 
 **Value:** `MoonshotAIReasoningEffort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L223)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L224)
 
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_ReasoningHistory_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_ReasoningHistory"></a>
@@ -148,7 +148,7 @@ Preserved reasoning behavior.
 
 **Value:** `MoonshotAIReasoningHistory?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L232)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L233)
 
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_SafetyIdentifier_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_SafetyIdentifier"></a>
@@ -165,7 +165,7 @@ A stable identifier used to detect users violating usage policies.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L241)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L242)
 
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_StrictJsonSchema_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_StrictJsonSchema"></a>
@@ -182,7 +182,7 @@ Whether to use strict JSON schema validation for structured outputs.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L214)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L215)
 
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_Thinking_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_Thinking"></a>
@@ -199,7 +199,7 @@ Thinking configuration for Kimi K2.x models.
 
 **Value:** [MoonshotAIThinkingOptions](/api/Vercel.AI.Moonshot/MoonshotAIThinkingOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L229)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L230)
 
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_TopLogprobs_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAILanguageModelOptions_TopLogprobs"></a>
@@ -216,4 +216,4 @@ Number of most likely tokens to return at each position, 0 to 20.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L220)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L221)

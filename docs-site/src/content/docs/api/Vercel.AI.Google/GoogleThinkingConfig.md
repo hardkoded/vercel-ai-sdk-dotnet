@@ -23,7 +23,7 @@ Thinking configuration. Maps to the `thinkingConfig` object of `GoogleLanguageMo
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L294)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L295)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Whether the response includes the thoughts.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L300)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L301)
 
 <a id="Vercel_AI_Google_GoogleThinkingConfig_ThinkingBudget_"></a>
 <a id="Vercel_AI_Google_GoogleThinkingConfig_ThinkingBudget"></a>
@@ -59,7 +59,7 @@ The thinking token budget.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L298)
 
 <a id="Vercel_AI_Google_GoogleThinkingConfig_ThinkingLevel_"></a>
 <a id="Vercel_AI_Google_GoogleThinkingConfig_ThinkingLevel"></a>
@@ -76,4 +76,4 @@ The thinking depth of Gemini 3 models.
 
 **Value:** `GoogleThinkingLevel?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L303)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelOptions.cs#L304)

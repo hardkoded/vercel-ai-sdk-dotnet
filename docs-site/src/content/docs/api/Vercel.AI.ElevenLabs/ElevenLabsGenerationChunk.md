@@ -23,7 +23,7 @@ A chunk of generated music. Maps to `generationChunk`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ElevenLabsCompositionChunk](/api/Vercel.AI.ElevenLabs/ElevenLabsCompositionChunk/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L164)
 
 ## Properties
 
@@ -42,7 +42,7 @@ How strongly the chunk follows [ConditioningRef](#Vercel_AI_ElevenLabs_ElevenLab
 
 **Value:** `ElevenLabsConditionStrength?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L184)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L185)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsGenerationChunk_ConditioningRef_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsGenerationChunk_ConditioningRef"></a>
@@ -59,7 +59,7 @@ A range of a song that conditions the chunk. Maps to `conditioning_ref`.
 
 **Value:** [ElevenLabsAudioRefChunk](/api/Vercel.AI.ElevenLabs/ElevenLabsAudioRefChunk/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L181)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L182)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsGenerationChunk_ContextAdherence_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsGenerationChunk_ContextAdherence"></a>
@@ -76,7 +76,7 @@ How closely the chunk follows its context. Maps to `context_adherence`.
 
 **Value:** `ElevenLabsContextAdherence?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L178)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L179)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsGenerationChunk_DurationMs_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsGenerationChunk_DurationMs"></a>
@@ -93,7 +93,7 @@ The duration in milliseconds, between 3000 and 120000. Maps to `duration_ms`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L169)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L170)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsGenerationChunk_NegativeStyles_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsGenerationChunk_NegativeStyles"></a>
@@ -110,7 +110,7 @@ Styles to avoid. Maps to `negative_styles`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L175)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L176)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsGenerationChunk_PositiveStyles_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsGenerationChunk_PositiveStyles"></a>
@@ -127,7 +127,7 @@ Styles to include. Maps to `positive_styles`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L173)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsGenerationChunk_Text_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsGenerationChunk_Text"></a>
@@ -144,4 +144,4 @@ The prompt of the chunk.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L167)

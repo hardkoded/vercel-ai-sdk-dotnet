@@ -25,4 +25,4 @@ An output-format entry of an interaction. Maps to an entry of `responseFormat` o
 
 **Derived:** [GoogleInteractionsAudioResponseFormat](/api/Vercel.AI.Google/GoogleInteractionsAudioResponseFormat/), [GoogleInteractionsImageResponseFormat](/api/Vercel.AI.Google/GoogleInteractionsImageResponseFormat/), [GoogleInteractionsTextResponseFormat](/api/Vercel.AI.Google/GoogleInteractionsTextResponseFormat/), [GoogleInteractionsVideoResponseFormat](/api/Vercel.AI.Google/GoogleInteractionsVideoResponseFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L118)

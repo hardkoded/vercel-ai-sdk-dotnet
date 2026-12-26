@@ -1,6 +1,6 @@
 ---
 title: "PipeAgentUIStreamToResponseOptions<TCallOptions>"
-description: "Options of CancellationToken). Maps to the options of pipeAgentUIStreamToResponse with a CALLOPTIONS type."
+description: "Options of PipeAgentUIStreamToResponse<TCallOptions>(PipeAgentUIStreamToResponseOptions<TCallOptions>, CancellationToken). Maps to the options of pipeAgentUI..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class PipeAgentUIStreamToResponseOptions<TCallOptions> : CreateAge
 ```
 
 
-Options of `CancellationToken)`. Maps to the options of `pipeAgentUIStreamToResponse` with a `CALL_OPTIONS` type.
+Options of [PipeAgentUIStreamToResponse&lt;TCallOptions&gt;(PipeAgentUIStreamToResponseOptions&lt;TCallOptions&gt;, CancellationToken)](/api/Vercel.AI.AspNetCore/UIMessageStreamConverter/#Vercel_AI_AspNetCore_UIMessageStreamConverter_PipeAgentUIStreamToResponse__1_Vercel_AI_AspNetCore_PipeAgentUIStreamToResponseOptions___0__System_Threading_CancellationToken_). Maps to the options of `pipeAgentUIStreamToResponse` with a `CALL_OPTIONS` type.
 
 **Type parameters**
 

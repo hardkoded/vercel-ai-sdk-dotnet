@@ -186,7 +186,7 @@ public Task<EvaluationModelResult> DoEvaluateAsync(EvaluationModelCall call, Can
 ```
 
 
-Deprecated. Use `CancellationToken)`.
+Deprecated. Use [DoDecideAsync(DecisionModelCall, CancellationToken)](#Vercel_AI_TypeSafeAi_TypeSafeAiDecisionModel_DoDecideAsync_Vercel_AI_Operations_DecisionModelCall_System_Threading_CancellationToken_).
 
 **Parameters**
 

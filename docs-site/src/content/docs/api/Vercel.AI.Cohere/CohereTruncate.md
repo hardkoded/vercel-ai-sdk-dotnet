@@ -21,7 +21,7 @@ public enum CohereTruncate
 
 How inputs that exceed the token limit are truncated. Maps to the `truncate` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L32)
 
 ## Fields
 
@@ -39,7 +39,7 @@ End = 2
 
 **Value:** [CohereTruncate](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L41)
 
 <a id="Vercel_AI_Cohere_CohereTruncate_None"></a>
 
@@ -55,7 +55,7 @@ None = 0
 
 **Value:** [CohereTruncate](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L35)
 
 <a id="Vercel_AI_Cohere_CohereTruncate_Start"></a>
 
@@ -71,4 +71,4 @@ Start = 1
 
 **Value:** [CohereTruncate](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L38)

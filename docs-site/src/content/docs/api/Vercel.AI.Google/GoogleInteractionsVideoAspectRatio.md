@@ -21,7 +21,7 @@ public enum GoogleInteractionsVideoAspectRatio
 
 Aspect ratio of a generated video. Maps to the video `responseFormat.aspectRatio` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L69)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Ratio16x9 = 0
 
 **Value:** [GoogleInteractionsVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L72)
 
 <a id="Vercel_AI_Google_GoogleInteractionsVideoAspectRatio_Ratio9x16"></a>
 
@@ -55,4 +55,4 @@ Ratio9x16 = 1
 
 **Value:** [GoogleInteractionsVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L75)

@@ -1,6 +1,6 @@
 ---
 title: "StreamTextOptions"
-description: "Options for CancellationToken)."
+description: "Options for StreamTextAsync(StreamTextOptions, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class StreamTextOptions : GenerateTextOptions
 ```
 
 
-Options for `CancellationToken)`.
+Options for [StreamTextAsync(StreamTextOptions, CancellationToken)](/api/Vercel.AI/IAiClient/#Vercel_AI_IAiClient_StreamTextAsync_Vercel_AI_StreamTextOptions_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GenerateTextOptions](/api/Vercel.AI/GenerateTextOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2467)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2597)
 
 ## Properties
 
@@ -43,7 +43,7 @@ A reason that is an [Exception](https://learn.microsoft.com/dotnet/api/system.ex
 
 **Value:** [AbortSignal](/api/Vercel.AI.Util/AbortSignal/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2486)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2616)
 
 <a id="Vercel_AI_StreamTextOptions_ExperimentalInclude_"></a>
 <a id="Vercel_AI_StreamTextOptions_ExperimentalInclude"></a>
@@ -65,7 +65,7 @@ Deprecated alias of [Include](#Vercel_AI_StreamTextOptions_Include). Hides [Expe
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2479)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2609)
 
 <a id="Vercel_AI_StreamTextOptions_ExperimentalTransform_"></a>
 <a id="Vercel_AI_StreamTextOptions_ExperimentalTransform"></a>
@@ -83,7 +83,7 @@ Use [Create(SmoothStreamOptions)](/api/Vercel.AI.GenerateText/SmoothStream/#Verc
 
 **Value:** [IReadOnlyList&lt;StreamTextTransform&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2473)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2603)
 
 <a id="Vercel_AI_StreamTextOptions_Include_"></a>
 <a id="Vercel_AI_StreamTextOptions_Include"></a>
@@ -100,7 +100,7 @@ What to retain of the request in the [StartStepPart](/api/Vercel.AI/StartStepPar
 
 **Value:** [StreamTextInclude](/api/Vercel.AI/StreamTextInclude/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2476)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2606)
 
 <a id="Vercel_AI_StreamTextOptions_OnAbort_"></a>
 <a id="Vercel_AI_StreamTextOptions_OnAbort"></a>
@@ -119,7 +119,7 @@ results. The stream ends with an [AbortPart](/api/Vercel.AI/AbortPart/) after it
 
 **Value:** [Func&lt;StreamAbortContext, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2493)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2623)
 
 <a id="Vercel_AI_StreamTextOptions_OnChunk_"></a>
 <a id="Vercel_AI_StreamTextOptions_OnChunk"></a>
@@ -137,7 +137,7 @@ the callback returns. Maps to `onChunk`.
 
 **Value:** [Func&lt;StreamTextChunkEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2499)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2629)
 
 <a id="Vercel_AI_StreamTextOptions_OnErrorRetry_"></a>
 <a id="Vercel_AI_StreamTextOptions_OnErrorRetry"></a>
@@ -156,7 +156,7 @@ error that was received from the response stream, when [StreamRetries](#Vercel_A
 
 **Value:** [Func&lt;Exception, CancellationToken, Task&lt;StreamTextOnErrorResult&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2517)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2647)
 
 <a id="Vercel_AI_StreamTextOptions_StreamRetries_"></a>
 <a id="Vercel_AI_StreamTextOptions_StreamRetries"></a>
@@ -179,4 +179,4 @@ Set it to `0` to disable automatic retries while allowing [OnErrorRetry](#Vercel
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2510)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2640)

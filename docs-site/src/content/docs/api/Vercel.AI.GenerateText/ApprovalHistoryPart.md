@@ -25,7 +25,7 @@ One part of an approval history message.
 
 **Derived:** [ApprovalRequestPart](/api/Vercel.AI.GenerateText/ApprovalRequestPart/), [ApprovalResponsePart](/api/Vercel.AI.GenerateText/ApprovalResponsePart/), [ApprovalToolCallPart](/api/Vercel.AI.GenerateText/ApprovalToolCallPart/), [ApprovalToolResultPart](/api/Vercel.AI.GenerateText/ApprovalToolResultPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L12)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a part.
 | --- | --- | --- |
 | `type` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L15)
 
 ## Properties
 
@@ -67,4 +67,4 @@ Part type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L21)

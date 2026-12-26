@@ -1,6 +1,6 @@
 ---
 title: "CreateAgentUIStreamOptionsBase"
-description: "The options of createAgentUIStream that do not depend on the agent. The .NET split of the generic CALLOPTIONS parameter."
+description: "The options of createAgentUIStream that do not depend on the agent. The .NET split of the generic CALL_OPTIONS parameter."
 editUrl: false
 prev: false
 next: false

@@ -21,7 +21,7 @@ public enum GatewaySpendReportDatePart
 
 The time granularity of a spend report grouped by day.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L35)
 
 ## Fields
 
@@ -39,7 +39,7 @@ One row per day (`day`).
 
 **Value:** [GatewaySpendReportDatePart](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L38)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportDatePart_Hour"></a>
 
@@ -55,4 +55,4 @@ One row per hour (`hour`).
 
 **Value:** [GatewaySpendReportDatePart](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L41)

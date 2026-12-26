@@ -23,7 +23,7 @@ An opt-in download transport that validates every resolved address and pins the 
 Maps to `createGuardedFetch` of the `guarded-fetch` package. On net10.0 the check runs inside the connect
 callback, so a DNS answer cannot change between validation and connection. On netstandard2.0 the addresses are resolved
 and validated before the request, and the runtime resolves again when it connects, so rebinding is not prevented there.
-Pass it as the `fetch` of `DownloadFetch)`. Dispose it to release pooled connections.
+Pass it as the `fetch` of [CreateDownload(long?, DownloadFetch)](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_CreateDownload_System_Nullable_System_Int64__Vercel_AI_Util_DownloadFetch_). Dispose it to release pooled connections.
 It does not use a proxy, because a proxy would resolve the target itself. Restrict egress at the platform level to use one.
 Both targets throw [DownloadError](/api/Vercel.AI.Util/DownloadError/) for an unsafe address.
 

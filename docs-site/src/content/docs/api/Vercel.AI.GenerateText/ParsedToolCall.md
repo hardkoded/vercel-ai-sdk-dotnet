@@ -23,7 +23,7 @@ A tool call after its input was parsed and validated. Maps to a `TypedToolCall`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L14)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a parsed tool call.
 | `toolName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `input` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L17)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Maps to `dynamic`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L40)
 
 <a id="Vercel_AI_GenerateText_ParsedToolCall_Error_"></a>
 <a id="Vercel_AI_GenerateText_ParsedToolCall_Error"></a>
@@ -86,7 +86,7 @@ or a [ToolCallRepairError](/api/Vercel.AI.Util/ToolCallRepairError/).
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L52)
 
 <a id="Vercel_AI_GenerateText_ParsedToolCall_Input_"></a>
 <a id="Vercel_AI_GenerateText_ParsedToolCall_Input"></a>
@@ -104,7 +104,7 @@ and a JSON string otherwise.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L34)
 
 <a id="Vercel_AI_GenerateText_ParsedToolCall_InputSchemaInput_"></a>
 <a id="Vercel_AI_GenerateText_ParsedToolCall_InputSchemaInput"></a>
@@ -122,7 +122,7 @@ Maps to `setToolCallInputSchemaInput`.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L58)
 
 <a id="Vercel_AI_GenerateText_ParsedToolCall_Invalid_"></a>
 <a id="Vercel_AI_GenerateText_ParsedToolCall_Invalid"></a>
@@ -140,7 +140,7 @@ input schema. Such a call is dynamic.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L46)
 
 <a id="Vercel_AI_GenerateText_ParsedToolCall_ProviderExecuted_"></a>
 <a id="Vercel_AI_GenerateText_ParsedToolCall_ProviderExecuted"></a>
@@ -157,7 +157,7 @@ True when the provider executed the tool.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L64)
 
 <a id="Vercel_AI_GenerateText_ParsedToolCall_ProviderMetadata_"></a>
 <a id="Vercel_AI_GenerateText_ParsedToolCall_ProviderMetadata"></a>
@@ -174,7 +174,7 @@ Provider-specific metadata of the call, as the model returned it.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L67)
 
 <a id="Vercel_AI_GenerateText_ParsedToolCall_Title_"></a>
 <a id="Vercel_AI_GenerateText_ParsedToolCall_Title"></a>
@@ -191,7 +191,7 @@ Display title of the tool.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L61)
 
 <a id="Vercel_AI_GenerateText_ParsedToolCall_ToolCallId_"></a>
 <a id="Vercel_AI_GenerateText_ParsedToolCall_ToolCallId"></a>
@@ -208,7 +208,7 @@ Provider id for this call.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L25)
 
 <a id="Vercel_AI_GenerateText_ParsedToolCall_ToolMetadata_"></a>
 <a id="Vercel_AI_GenerateText_ParsedToolCall_ToolMetadata"></a>
@@ -225,7 +225,7 @@ Metadata of the tool. It stays apart from [ProviderMetadata](#Vercel_AI_Generate
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L70)
 
 <a id="Vercel_AI_GenerateText_ParsedToolCall_ToolName_"></a>
 <a id="Vercel_AI_GenerateText_ParsedToolCall_ToolName"></a>
@@ -242,4 +242,4 @@ Tool name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L28)

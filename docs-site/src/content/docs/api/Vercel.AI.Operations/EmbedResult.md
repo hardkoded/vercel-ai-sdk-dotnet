@@ -1,6 +1,6 @@
 ---
 title: "EmbedResult"
-description: "Result of CancellationToken)."
+description: "Result of EmbedAsync(EmbedRequest, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class EmbedResult
 ```
 
 
-Result of `CancellationToken)`.
+Result of [EmbedAsync(EmbedRequest, CancellationToken)](/api/Vercel.AI.Operations/Embed/#Vercel_AI_Operations_Embed_EmbedAsync_Vercel_AI_Operations_EmbedRequest_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

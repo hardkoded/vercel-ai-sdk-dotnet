@@ -26,7 +26,7 @@ a thin identity codec over the normalized protocol; only the connection and auth
 
 **Implements:** [IServerWebSocketRealtimeModel](/api/Vercel.AI.Provider/IServerWebSocketRealtimeModel/), [IClientRealtimeModel](/api/Vercel.AI.Provider/IClientRealtimeModel/), [IWebSocketConfigRealtimeModel](/api/Vercel.AI.Provider/IWebSocketConfigRealtimeModel/), [ICapableRealtimeModel](/api/Vercel.AI.Provider/ICapableRealtimeModel/), [IClientSecretRealtimeModel](/api/Vercel.AI.Provider/IClientSecretRealtimeModel/), [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L105)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ Creates a realtime model.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `config` | [GatewayRealtimeModelConfig](/api/Vercel.AI.Gateway/GatewayRealtimeModelConfig/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L115)
 
 ## Properties
 
@@ -69,7 +69,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L128)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_Provider_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_Provider"></a>
@@ -86,7 +86,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L125)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_SpecificationVersion"></a>
@@ -103,7 +103,7 @@ Specification version. Always `v4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L122)
 
 ## Methods
 
@@ -129,7 +129,7 @@ The session config is already normalized; the Gateway maps it to the upstream pa
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L278)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L279)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_BuildUri_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_BuildUri"></a>
@@ -146,7 +146,7 @@ The Gateway realtime WebSocket URL for this model.
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L131)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_ConnectAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_ConnectAsync_System_Threading_CancellationToken_"></a>
@@ -169,7 +169,7 @@ The Gateway connects through the client-secret or server WebSocket config, not t
 
 **Returns:** [Task&lt;IRealtimeSession&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L136)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L137)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_CreateServerEventParser_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_CreateServerEventParser"></a>
@@ -187,7 +187,7 @@ Maps to `createServerEventParser`.
 
 **Returns:** [Func&lt;JsonElement, IReadOnlyList&lt;RealtimeModelV4ServerEvent&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L217)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L218)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_DoCreateClientSecretAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_DoCreateClientSecretAsync_System_Nullable_System_Int32__System_Threading_CancellationToken_"></a>
@@ -212,7 +212,7 @@ holding the long-lived Gateway credential. `expiresAfterSeconds` is forwarded to
 
 **Returns:** [Task&lt;GatewayRealtimeClientSecret&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L148)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_GetHealthCheckResponse_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_GetHealthCheckResponse_System_Text_Json_JsonElement_"></a>
@@ -235,7 +235,7 @@ The model has no health check, so no response is sent. Maps to the absent `getHe
 
 **Returns:** [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L241)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L242)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_GetServerWebSocketConfigAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_GetServerWebSocketConfigAsync_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__System_Threading_CancellationToken_"></a>
@@ -260,7 +260,7 @@ credential the model was constructed with. Unsupported intents throw before any 
 
 **Returns:** [Task&lt;RealtimeModelV4ServerConnection&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L173)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_GetWebRTCConfig_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_GetWebRTCConfig"></a>
@@ -277,7 +277,7 @@ The model has no WebRTC event channel. Maps to the absent `getWebRTCConfig`.
 
 **Returns:** [RealtimeModelV4WebRTCConfig](/api/Vercel.AI.Provider/RealtimeModelV4WebRTCConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L247)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L248)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_GetWebSocketConfig_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_GetWebSocketConfig_System_String_System_String_"></a>
@@ -301,7 +301,7 @@ Returns the URL and the subprotocols that carry the token (a browser has no head
 
 **Returns:** [GatewayRealtimeWebSocketConfig](/api/Vercel.AI.Gateway/GatewayRealtimeWebSocketConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L164)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_ParseServerEvent_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_ParseServerEvent_System_Object_"></a>
@@ -324,7 +324,7 @@ The Gateway emits normalized events, so no provider-specific mapping is needed.
 
 **Returns:** [RealtimeModelV4ServerEvent](/api/Vercel.AI.Provider/RealtimeModelV4ServerEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L196)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L197)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_SerializeClientEvent_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_SerializeClientEvent_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__"></a>
@@ -348,7 +348,7 @@ The Gateway accepts normalized client events directly.
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L202)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L203)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_SerializeClientEventAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModel_SerializeClientEventAsync_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__"></a>
@@ -373,4 +373,4 @@ Writes the normalized client event as it goes on the wire: the Gateway accepts i
 
 **Returns:** [Task&lt;JsonNode&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L226)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModel.cs#L227)

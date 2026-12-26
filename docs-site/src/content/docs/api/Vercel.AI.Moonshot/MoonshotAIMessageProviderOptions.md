@@ -28,7 +28,7 @@ Moonshot AI options of a user message. Assign it to `ProviderOptions` as it is. 
 
 **Derived:** [MoonshotAIAssistantMessageProviderOptions](/api/Vercel.AI.Moonshot/MoonshotAIAssistantMessageProviderOptions/), [MoonshotAISystemMessageProviderOptions](/api/Vercel.AI.Moonshot/MoonshotAISystemMessageProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L17)
 
 ## Properties
 
@@ -47,7 +47,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L20)
 
 <a id="Vercel_AI_Moonshot_MoonshotAIMessageProviderOptions_Name_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAIMessageProviderOptions_Name"></a>
@@ -64,4 +64,4 @@ The name of the participant represented by the message.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L24)

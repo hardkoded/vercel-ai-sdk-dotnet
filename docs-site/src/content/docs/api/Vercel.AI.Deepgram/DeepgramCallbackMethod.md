@@ -21,7 +21,7 @@ public enum DeepgramCallbackMethod
 
 HTTP method of the Deepgram speech callback. Maps to the `callbackMethod` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Post = 0
 
 **Value:** [DeepgramCallbackMethod](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L17)
 
 <a id="Vercel_AI_Deepgram_DeepgramCallbackMethod_Put"></a>
 
@@ -55,4 +55,4 @@ Put = 1
 
 **Value:** [DeepgramCallbackMethod](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L20)

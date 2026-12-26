@@ -1,6 +1,6 @@
 ---
 title: "GoogleRealtimeOptions"
-description: "Second argument of google.experimentalrealtime(modelId, options). Maps to GoogleRealtimeOptions of google-realtime-model-options.ts."
+description: "Second argument of google.experimental_realtime(modelId, options). Maps to GoogleRealtimeOptions of google-realtime-model-options.ts."
 editUrl: false
 prev: false
 next: false

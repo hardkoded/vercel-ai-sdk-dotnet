@@ -1,6 +1,6 @@
 ---
 title: "IAgent<TCallOptions>"
-description: "An agent that streams a reply to model messages and takes call options. Maps to the Agent interface with a CALLOPTIONS type."
+description: "An agent that streams a reply to model messages and takes call options. Maps to the Agent interface with a CALL_OPTIONS type."
 editUrl: false
 prev: false
 next: false

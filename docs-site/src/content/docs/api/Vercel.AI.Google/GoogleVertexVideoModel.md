@@ -1,6 +1,6 @@
 ---
 title: "GoogleVertexVideoModel"
-description: "Google Vertex video model (Veo). CancellationToken) starts a long-running prediction and CancellationToken) fetches it. The operation is a JSON object with t..."
+description: "Google Vertex video model (Veo). DoStartAsync(VideoModelCall, CancellationToken) starts a long-running prediction and DoStatusAsync(VideoModelCall, Cancellat..."
 editUrl: false
 prev: false
 next: false
@@ -19,8 +19,8 @@ public sealed class GoogleVertexVideoModel : IVideoModel
 ```
 
 
-Google Vertex video model (Veo). `CancellationToken)` starts a long-running prediction and
-`CancellationToken)` fetches it. The operation is a JSON object with the `operationName`.
+Google Vertex video model (Veo). [DoStartAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Google_GoogleVertexVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) starts a long-running prediction and
+[DoStatusAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Google_GoogleVertexVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) fetches it. The operation is a JSON object with the `operationName`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

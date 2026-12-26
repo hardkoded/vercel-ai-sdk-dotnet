@@ -21,7 +21,7 @@ public enum KlingAIPromptMode
 
 How a Kling 4.x prompt is read. Maps to the `promptMode` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L131)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L132)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Director = 0
 
 **Value:** [KlingAIPromptMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L134)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L135)
 
 <a id="Vercel_AI_KlingAI_KlingAIPromptMode_Precision"></a>
 
@@ -55,4 +55,4 @@ Precision = 1
 
 **Value:** [KlingAIPromptMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L137)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L138)

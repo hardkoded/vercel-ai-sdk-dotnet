@@ -23,4 +23,4 @@ The plain text format (`type: 'text'`).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OpenAIResponsesTextFormat](/api/Vercel.AI.OpenAI/OpenAIResponsesTextFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesTextFormat.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesTextFormat.cs#L89)

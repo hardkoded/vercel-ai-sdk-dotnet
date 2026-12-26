@@ -23,7 +23,7 @@ Wire budgets and frame encoding of the live continuous transports. Maps to `enco
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L44)
 
 ## Fields
 
@@ -41,7 +41,7 @@ The largest backlog of unsent bytes. Maps to `REALTIME_MAX_BUFFERED_BYTES`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L50)
 
 <a id="Vercel_AI_EncodeRealtimeFrame_MaxFrameBytes"></a>
 
@@ -57,7 +57,7 @@ The largest frame in bytes. Maps to `REALTIME_MAX_FRAME_BYTES`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L47)
 
 ## Methods
 
@@ -81,7 +81,7 @@ Throws when the frame exceeds the frame limit or would overflow the send buffer.
 | `frame` | [EncodedRealtimeFrame](/api/Vercel.AI/EncodedRealtimeFrame/) |  |
 | `bufferedAmount` | [long](https://learn.microsoft.com/dotnet/api/system.int64) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L91)
 
 <a id="Vercel_AI_EncodeRealtimeFrame_Encode_"></a>
 <a id="Vercel_AI_EncodeRealtimeFrame_Encode_System_Text_Json_Nodes_JsonNode_"></a>
@@ -106,4 +106,4 @@ a string is sent as it is. Anything else is sent as its JSON. Maps to `encodeRea
 
 **Returns:** [EncodedRealtimeFrame](/api/Vercel.AI/EncodedRealtimeFrame/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L57)

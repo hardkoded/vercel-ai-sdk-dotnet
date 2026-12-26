@@ -23,7 +23,7 @@ A transcribed phrase. Maps to `phrases` items of `AzureTranscriptionProviderMeta
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L24)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Recognition confidence.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L42)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionPhrase_DurationMilliseconds_"></a>
 <a id="Vercel_AI_Azure_AzureTranscriptionPhrase_DurationMilliseconds"></a>
@@ -59,7 +59,7 @@ Length of the phrase in milliseconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L33)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionPhrase_Locale_"></a>
 <a id="Vercel_AI_Azure_AzureTranscriptionPhrase_Locale"></a>
@@ -76,7 +76,7 @@ Locale of the phrase, for example `en-US`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L36)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionPhrase_OffsetMilliseconds_"></a>
 <a id="Vercel_AI_Azure_AzureTranscriptionPhrase_OffsetMilliseconds"></a>
@@ -93,7 +93,7 @@ Start of the phrase in milliseconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L30)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionPhrase_Speaker_"></a>
 <a id="Vercel_AI_Azure_AzureTranscriptionPhrase_Speaker"></a>
@@ -110,7 +110,7 @@ Speaker ID, when diarization is enabled.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L39)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionPhrase_Text_"></a>
 <a id="Vercel_AI_Azure_AzureTranscriptionPhrase_Text"></a>
@@ -127,7 +127,7 @@ The phrase text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L27)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionPhrase_Words_"></a>
 <a id="Vercel_AI_Azure_AzureTranscriptionPhrase_Words"></a>
@@ -144,4 +144,4 @@ Word timing, when requested with `timestamps: word`.
 
 **Value:** [IReadOnlyList&lt;AzureTranscriptionWord&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L45)

@@ -24,7 +24,7 @@ or to a delegate to replace the default emitter.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L133)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L134)
 
 ## Fields
 
@@ -42,7 +42,7 @@ Note emitted once before the first default warning.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L136)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L137)
 
 ## Properties
 
@@ -61,7 +61,7 @@ public static Action<string>? ConsoleWarn { get; set; }
 
 **Value:** [Action&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L207)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L208)
 
 <a id="Vercel_AI_Util_LogWarnings_Logger_"></a>
 <a id="Vercel_AI_Util_LogWarnings_Logger"></a>
@@ -74,12 +74,12 @@ public static object? Logger { get; set; }
 ```
 
 
-`false` suppresses warnings. A `Action%601` receives them.
+`false` suppresses warnings. A [Action&lt;T&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) receives them.
 `null` uses the default emitter.
 
 **Value:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L167)
 
 <a id="Vercel_AI_Util_LogWarnings_Observer_"></a>
 <a id="Vercel_AI_Util_LogWarnings_Observer"></a>
@@ -97,7 +97,7 @@ Stand-in for spying on `logWarnings` in upstream tests. It receives every call t
 
 **Value:** [Action&lt;LogWarningsOptions&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L229)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L230)
 
 <a id="Vercel_AI_Util_LogWarnings_ProcessEmitWarning_"></a>
 <a id="Vercel_AI_Util_LogWarnings_ProcessEmitWarning"></a>
@@ -115,7 +115,7 @@ deprecation code (`null` for ordinary warnings). `null` falls back to [ConsoleWa
 
 **Value:** [Action&lt;string, string, string&gt;](https://learn.microsoft.com/dotnet/api/system.action-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L188)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L189)
 
 ## Methods
 
@@ -138,7 +138,7 @@ Logs `options` using the current logger settings.
 | --- | --- | --- |
 | `options` | [LogWarningsOptions](/api/Vercel.AI.Util/LogWarningsOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L259)
 
 <a id="Vercel_AI_Util_LogWarnings_ResetState_"></a>
 <a id="Vercel_AI_Util_LogWarnings_ResetState"></a>
@@ -153,4 +153,4 @@ public static void ResetState()
 
 Clears the first-call note and the emitted deprecation codes so the next log emits them again.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L248)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L249)

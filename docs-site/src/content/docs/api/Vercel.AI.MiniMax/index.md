@@ -27,7 +27,7 @@ Public types in the `Vercel.AI.MiniMax` namespace.
 | [MiniMaxProviderOptions](/api/Vercel.AI.MiniMax/MiniMaxProviderOptions/) | Known options accepted under providerOptions.minimax. Upstream miniMaxProviderOptions. |
 | [MiniMaxServiceCollectionExtensions](/api/Vercel.AI.MiniMax/MiniMaxServiceCollectionExtensions/) | Registers MiniMaxProvider. |
 | [MiniMaxThinkingOptions](/api/Vercel.AI.MiniMax/MiniMaxThinkingOptions/) | Thinking mode of Thinking. Maps to the thinking object of MiniMaxLanguageModelOptions. |
-| [MiniMaxVideoModel](/api/Vercel.AI.MiniMax/MiniMaxVideoModel/) | MiniMax video model. DoStartAsync posts to /v2/videogeneration and DoStatusAsync reads the task. The operation is a JSON object with the taskId and the resolvedInputs that were sent. |
+| [MiniMaxVideoModel](/api/Vercel.AI.MiniMax/MiniMaxVideoModel/) | MiniMax video model. DoStartAsync posts to /v2/video_generation and DoStatusAsync reads the task. The operation is a JSON object with the taskId and the resolvedInputs that were sent. |
 | [MiniMaxVideoModelConfig](/api/Vercel.AI.MiniMax/MiniMaxVideoModelConfig/) | Configuration of a MiniMaxVideoModel. |
 | [MiniMaxVideoModelOptions](/api/Vercel.AI.MiniMax/MiniMaxVideoModelOptions/) | Provider options for MiniMax video generation. Pass them under minimax. |
 | [MiniMaxVideoPartOptions](/api/Vercel.AI.MiniMax/MiniMaxVideoPartOptions/) | Provider options of a video file part for M3.1 and later models. Maps to MiniMaxVideoPartOptions. |

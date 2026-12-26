@@ -26,7 +26,7 @@ its catalog declares, and its lookup returns that instance, so a caller reads th
 
 **Derived:** [CohereRerankingCapabilities](/api/Vercel.AI.Cohere/CohereRerankingCapabilities/), [VoyageRerankingCapabilities](/api/Vercel.AI.Voyage/VoyageRerankingCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L269)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L272)
 
 ## Properties
 
@@ -45,7 +45,7 @@ Input support exposed by the provider, including compatibility conversions.
 
 **Value:** [RerankingDocumentCapabilities](/api/Vercel.AI/RerankingDocumentCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L275)
 
 <a id="Vercel_AI_RerankingCapabilities_TopN_"></a>
 <a id="Vercel_AI_RerankingCapabilities_TopN"></a>
@@ -62,4 +62,4 @@ Upstream `topN`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L275)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L278)

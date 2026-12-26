@@ -58,7 +58,7 @@ public PartQueue(int capacity)
 ```
 
 
-Creates a queue. A `capacity` above zero bounds `CancellationToken)`; zero is unbounded.
+Creates a queue. A `capacity` above zero bounds [EnqueueAsync(T, CancellationToken)](#Vercel_AI_Operations_PartQueue_1_EnqueueAsync__0_System_Threading_CancellationToken_); zero is unbounded.
 
 **Parameters**
 
@@ -102,7 +102,7 @@ public T Dequeue()
 ```
 
 
-Removes the next part. Call after `CancellationToken)` returns true.
+Removes the next part. Call after [WaitAsync(CancellationToken)](#Vercel_AI_Operations_PartQueue_1_WaitAsync_System_Threading_CancellationToken_) returns true.
 
 **Returns:** `T`
 

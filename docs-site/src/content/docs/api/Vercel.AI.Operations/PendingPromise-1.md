@@ -44,7 +44,7 @@ public bool IsPending { get; }
 ```
 
 
-True until `Resolve(%600)` or `Exception)`.
+True until [Resolve(T)](#Vercel_AI_Operations_PendingPromise_1_Resolve__0_) or [Reject(Exception)](#Vercel_AI_Operations_PendingPromise_1_Reject_System_Exception_).
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -61,7 +61,7 @@ public bool IsResolved { get; }
 ```
 
 
-True after `Resolve(%600)`.
+True after [Resolve(T)](#Vercel_AI_Operations_PendingPromise_1_Resolve__0_).
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 

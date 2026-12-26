@@ -1,6 +1,6 @@
 ---
 title: "DirectChatTransportOptions<TCallOptions>"
-description: "Options of DirectChatTransport%601. Maps to DirectChatTransportOptions with a CALLOPTIONS type."
+description: "Options of DirectChatTransport<TCallOptions>. Maps to DirectChatTransportOptions with a CALL_OPTIONS type."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public class DirectChatTransportOptions<TCallOptions>
 ```
 
 
-Options of `DirectChatTransport%601`. Maps to `DirectChatTransportOptions` with a `CALL_OPTIONS` type.
+Options of [DirectChatTransport&lt;TCallOptions&gt;](/api/Vercel.AI.Ui/DirectChatTransport-1/). Maps to `DirectChatTransportOptions` with a `CALL_OPTIONS` type.
 
 **Type parameters**
 
@@ -29,7 +29,7 @@ Options of `DirectChatTransport%601`. Maps to `DirectChatTransportOptions` with 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L32)
 
 ## Properties
 
@@ -48,7 +48,7 @@ The agent to use for generating responses. Maps to `agent`.
 
 **Value:** `IAgent&lt;TCallOptions&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L35)
 
 <a id="Vercel_AI_Ui_DirectChatTransportOptions_1_Options_"></a>
 <a id="Vercel_AI_Ui_DirectChatTransportOptions_1_Options"></a>
@@ -65,7 +65,7 @@ Options to pass to the agent when calling it. Maps to `options`.
 
 **Value:** `TCallOptions`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L38)
 
 <a id="Vercel_AI_Ui_DirectChatTransportOptions_1_UIMessageStreamOptions_"></a>
 <a id="Vercel_AI_Ui_DirectChatTransportOptions_1_UIMessageStreamOptions"></a>
@@ -84,4 +84,4 @@ Its [OnFinish](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/#Vercel_AI_AspNe
 
 **Value:** [UIMessageStreamOptions](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L45)

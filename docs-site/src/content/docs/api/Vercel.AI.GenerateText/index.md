@@ -28,7 +28,7 @@ Public types in the `Vercel.AI.GenerateText` namespace.
 | [DeliveredSteeringOutcome](/api/Vercel.AI.GenerateText/DeliveredSteeringOutcome/) | The message was added to the run. |
 | [DownloadException](/api/Vercel.AI.GenerateText/DownloadException/) | A download failed or the URL is not safe to fetch. Maps to DownloadError. |
 | [DownloadUrls](/api/Vercel.AI.GenerateText/DownloadUrls/) | Rejects unsafe file URLs before a download starts. Maps to validateDownloadUrl. |
-| [FingerprintTool](/api/Vercel.AI.GenerateText/FingerprintTool/) | A tool definition pinned by FingerprintTool%7d). |
+| [FingerprintTool](/api/Vercel.AI.GenerateText/FingerprintTool/) | A tool definition pinned by FingerprintTools(IReadOnlyDictionary&lt;string, FingerprintTool&gt;). |
 | [GeneratedFileUrl](/api/Vercel.AI.GenerateText/GeneratedFileUrl/) | A generated file that still points at a URL. |
 | [GenericToolApprovalOptions](/api/Vercel.AI.GenerateText/GenericToolApprovalOptions/) | The options a GenericToolApprovalFunction receives. Maps to the options of GenericToolApprovalFunction. |
 | [InvalidToolApproval](/api/Vercel.AI.GenerateText/InvalidToolApproval/) | An approved tool call whose input failed validation. Maps to a collected approval with an error. |
@@ -40,7 +40,7 @@ Public types in the `Vercel.AI.GenerateText` namespace.
 | [NotDeliveredSteeringOutcome](/api/Vercel.AI.GenerateText/NotDeliveredSteeringOutcome/) | The message was not added to the run. |
 | [OutputStrategies](/api/Vercel.AI.GenerateText/OutputStrategies/) | Array output schema wrapping. Maps to the array branch of getOutputStrategy. |
 | [ParsedToolCall](/api/Vercel.AI.GenerateText/ParsedToolCall/) | A tool call after its input was parsed and validated. Maps to a TypedToolCall. |
-| [ParseToolCallOptions](/api/Vercel.AI.GenerateText/ParseToolCallOptions/) | Options of CancellationToken). Maps to the options of parseToolCall. |
+| [ParseToolCallOptions](/api/Vercel.AI.GenerateText/ParseToolCallOptions/) | Options of ParseToolCallAsync(ParseToolCallOptions, CancellationToken). Maps to the options of parseToolCall. |
 | [PreparedToolCallerTools](/api/Vercel.AI.GenerateText/PreparedToolCallerTools/) | The tools of one step, split by who sees them. Maps to the result of prepareToolsForToolCallers. |
 | [PruneMessagesOptions](/api/Vercel.AI.GenerateText/PruneMessagesOptions/) | Options of PruneMessages(PruneMessagesOptions). |
 | [PruneToolCallsRule](/api/Vercel.AI.GenerateText/PruneToolCallsRule/) | One rule for pruning tool calls, results, errors, and approvals. Maps to an entry of the toolCalls array, { type: 'all' \| 'before-last-message' \| 'before-last-N-messages', tools }. |
@@ -58,7 +58,7 @@ Public types in the `Vercel.AI.GenerateText` namespace.
 | [ToolApprovalEntry](/api/Vercel.AI.GenerateText/ToolApprovalEntry/) | The approval setting of one tool: a status or a function that produces a status at runtime. |
 | [ToolApprovalResolution](/api/Vercel.AI.GenerateText/ToolApprovalResolution/) | Resolves the approval state of a tool call. Maps to resolveToolApproval. |
 | [ToolApprovalSignatures](/api/Vercel.AI.GenerateText/ToolApprovalSignatures/) | HMAC approval signatures. Maps to signToolApproval and verifyToolApprovalSignature. |
-| [ToolApprovalStatus](/api/Vercel.AI.GenerateText/ToolApprovalStatus/) | The approval status of a tool call: not-applicable (no approval needed), approved (approved automatically), denied (denied automatically), or user-approval (the user must approve). Maps to ToolApprovalStatus. For approved and denied, the reason is emitted on the approval response. For user-approval, it is emitted on the approval request so it can be shown to the approver. A function that returns <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> has the effect of not-applicable. |
+| [ToolApprovalStatus](/api/Vercel.AI.GenerateText/ToolApprovalStatus/) | The approval status of a tool call: not-applicable (no approval needed), approved (approved automatically), denied (denied automatically), or user-approval (the user must approve). Maps to ToolApprovalStatus. For approved and denied, the reason is emitted on the approval response. For user-approval, it is emitted on the approval request so it can be shown to the approver. A function that returns &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt; has the effect of not-applicable. |
 | [ToolApprovalValidation](/api/Vercel.AI.GenerateText/ToolApprovalValidation/) | Validates approvals that come from message history. Maps to validateApprovedToolApprovals. |
 | [ToolCallConcurrencyScheduler](/api/Vercel.AI.GenerateText/ToolCallConcurrencyScheduler/) | Tool call concurrency helpers. Maps to tool-call-concurrency.ts. |
 | [ToolCallerConfiguration](/api/Vercel.AI.GenerateText/ToolCallerConfiguration/) | Routes tools through tool callers. Maps to tool-caller-configuration.ts. |
@@ -73,8 +73,8 @@ Public types in the `Vercel.AI.GenerateText` namespace.
 | [ToolNeedsApprovalOptions](/api/Vercel.AI.GenerateText/ToolNeedsApprovalOptions/) | The options a tool's NeedsApprovalFunction receives. Maps to the second argument of the needsApproval function. |
 | [ToolValidationContext](/api/Vercel.AI.GenerateText/ToolValidationContext/) | Where tool-context validation failed. |
 | [TypeValidationException](/api/Vercel.AI.GenerateText/TypeValidationException/) | Tool context failed schema validation. Maps to TypeValidationError. |
-| [ValidateApprovedToolApprovalsOptions](/api/Vercel.AI.GenerateText/ValidateApprovedToolApprovalsOptions/) | The options of CancellationToken). |
-| [ValidatedToolApprovals](/api/Vercel.AI.GenerateText/ValidatedToolApprovals/) | The outcome of CancellationToken). |
+| [ValidateApprovedToolApprovalsOptions](/api/Vercel.AI.GenerateText/ValidateApprovedToolApprovalsOptions/) | The options of ValidateApprovedToolApprovalsAsync(ValidateApprovedToolApprovalsOptions, CancellationToken). |
+| [ValidatedToolApprovals](/api/Vercel.AI.GenerateText/ValidatedToolApprovals/) | The outcome of ValidateApprovedToolApprovalsAsync(ValidateApprovedToolApprovalsOptions, CancellationToken). |
 
 ## Structs
 
@@ -104,6 +104,6 @@ Public types in the `Vercel.AI.GenerateText` namespace.
 | Type | Summary |
 | --- | --- |
 | [ChunkDetector](/api/Vercel.AI.GenerateText/ChunkDetector/) | Detects the first chunk in a buffer. Maps to ChunkDetector. Returns the first detected chunk, or null when no chunk was detected. |
-| [GenericToolApprovalFunction](/api/Vercel.AI.GenerateText/GenericToolApprovalFunction/) | Determines the approval status of any tool call. Returning <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> has the effect of not-applicable. Maps to GenericToolApprovalFunction. |
-| [SingleToolApprovalFunction](/api/Vercel.AI.GenerateText/SingleToolApprovalFunction/) | Determines the approval status of a call to one tool, from the input of the call. Returning <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> has the effect of not-applicable. Maps to SingleToolApprovalFunction. |
+| [GenericToolApprovalFunction](/api/Vercel.AI.GenerateText/GenericToolApprovalFunction/) | Determines the approval status of any tool call. Returning &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt; has the effect of not-applicable. Maps to GenericToolApprovalFunction. |
+| [SingleToolApprovalFunction](/api/Vercel.AI.GenerateText/SingleToolApprovalFunction/) | Determines the approval status of a call to one tool, from the input of the call. Returning &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt; has the effect of not-applicable. Maps to SingleToolApprovalFunction. |
 | [ToolCallRepairFunction](/api/Vercel.AI.GenerateText/ToolCallRepairFunction/) | Attempts to repair a tool call that failed to parse. Returns the repaired call, or null to keep the error. Maps to ToolCallRepairFunction. |

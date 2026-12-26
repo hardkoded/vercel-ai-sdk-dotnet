@@ -23,7 +23,7 @@ Request-level prompt cache settings. Maps to the `promptCacheOptions` object of 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L14)
 
 ## Properties
 
@@ -43,7 +43,7 @@ public AlibabaPromptCacheMode? Mode { get; set; }
 
 **Value:** `AlibabaPromptCacheMode?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L20)
 
 <a id="Vercel_AI_Alibaba_AlibabaPromptCacheOptions_Ttl_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaPromptCacheOptions_Ttl"></a>
@@ -60,4 +60,4 @@ The cache lifetime of every breakpoint in the request. Defaults to five minutes.
 
 **Value:** `AlibabaPromptCacheTtl?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L23)

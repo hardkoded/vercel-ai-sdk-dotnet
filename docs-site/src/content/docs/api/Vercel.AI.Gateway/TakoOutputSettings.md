@@ -23,7 +23,7 @@ Settings that control card rendering. Maps to `TakoSearchConfig['outputSettings'
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L599)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L600)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Instant-effort only. Request a refreshed instant result. Maps to `forceRefresh`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L605)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L606)
 
 <a id="Vercel_AI_Gateway_TakoOutputSettings_ImageDarkMode_"></a>
 <a id="Vercel_AI_Gateway_TakoOutputSettings_ImageDarkMode"></a>
@@ -59,4 +59,4 @@ Render card preview images in dark mode. Maps to `imageDarkMode`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L602)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L603)

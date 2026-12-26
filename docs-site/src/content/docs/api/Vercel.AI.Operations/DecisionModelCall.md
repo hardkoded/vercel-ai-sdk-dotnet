@@ -172,7 +172,7 @@ public IReadOnlyList<DecisionModelStatePart> State { get; }
 ```
 
 
-Shared state as an ordered list of text, JSON, and file parts. See `DownloadResult%7d%7d%7d)`.
+Shared state as an ordered list of text, JSON, and file parts. See [PrepareDecisionStateAsync(DecisionState, CancellationToken, Func&lt;IReadOnlyList&lt;DownloadRequestItem&gt;, Task&lt;IReadOnlyList&lt;DownloadResult&gt;&gt;&gt;)](/api/Vercel.AI.Operations/DecisionState/#Vercel_AI_Operations_DecisionState_PrepareDecisionStateAsync_Vercel_AI_Operations_DecisionState_System_Threading_CancellationToken_System_Func_System_Collections_Generic_IReadOnlyList_Vercel_AI_Util_DownloadRequestItem__System_Threading_Tasks_Task_System_Collections_Generic_IReadOnlyList_Vercel_AI_Util_DownloadResult____).
 
 **Value:** [IReadOnlyList&lt;DecisionModelStatePart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 

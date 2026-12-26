@@ -1,6 +1,6 @@
 ---
 title: "SubscribeEventOptions"
-description: "The options of CancellationToken). Maps to SubscribeEventOptions."
+description: "The options of SubscribeAsync(SubscribeEventOptions, CancellationToken). Maps to SubscribeEventOptions."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class SubscribeEventOptions
 ```
 
 
-The options of `CancellationToken)`. Maps to `SubscribeEventOptions`.
+The options of [SubscribeAsync(SubscribeEventOptions, CancellationToken)](/api/Vercel.AI.Mcp/IMcpEvents/#Vercel_AI_Mcp_IMcpEvents_SubscribeAsync_Vercel_AI_Mcp_SubscribeEventOptions_System_Threading_CancellationToken_). Maps to `SubscribeEventOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L491)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L492)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The subscription arguments. Default empty.
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L497)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L498)
 
 <a id="Vercel_AI_Mcp_SubscribeEventOptions_Cursor_"></a>
 <a id="Vercel_AI_Mcp_SubscribeEventOptions_Cursor"></a>
@@ -59,7 +59,7 @@ The cursor to resume from. Default null.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L503)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L504)
 
 <a id="Vercel_AI_Mcp_SubscribeEventOptions_Delivery_"></a>
 <a id="Vercel_AI_Mcp_SubscribeEventOptions_Delivery"></a>
@@ -76,7 +76,7 @@ The webhook delivery.
 
 **Value:** [SubscribeEventDelivery](/api/Vercel.AI.Mcp/SubscribeEventDelivery/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L500)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L501)
 
 <a id="Vercel_AI_Mcp_SubscribeEventOptions_MaxAgeMs_"></a>
 <a id="Vercel_AI_Mcp_SubscribeEventOptions_MaxAgeMs"></a>
@@ -93,7 +93,7 @@ The maximum age of replayed events in milliseconds.
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L509)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L510)
 
 <a id="Vercel_AI_Mcp_SubscribeEventOptions_Name_"></a>
 <a id="Vercel_AI_Mcp_SubscribeEventOptions_Name"></a>
@@ -110,7 +110,7 @@ The event name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L494)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L495)
 
 <a id="Vercel_AI_Mcp_SubscribeEventOptions_TtlMs_"></a>
 <a id="Vercel_AI_Mcp_SubscribeEventOptions_TtlMs"></a>
@@ -127,4 +127,4 @@ The subscription lifetime in milliseconds. Set to null for no expiration. Omitte
 
 **Value:** `McpOptional&lt;long?&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L506)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L507)

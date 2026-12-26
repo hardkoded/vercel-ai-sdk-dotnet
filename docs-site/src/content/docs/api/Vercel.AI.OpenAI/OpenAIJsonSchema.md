@@ -25,7 +25,7 @@ a direct `$ref`, and at the schema root the referenced definition is expanded.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIJsonSchema.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIJsonSchema.cs#L33)
 
 ## Fields
 
@@ -43,7 +43,7 @@ The warning OpenAI emits when a lookaround pattern is removed.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIJsonSchema.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIJsonSchema.cs#L40)
 
 <a id="Vercel_AI_OpenAI_OpenAIJsonSchema_PropertyNamesDetails"></a>
 
@@ -59,7 +59,7 @@ The warning OpenAI emits when `propertyNames` is removed.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIJsonSchema.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIJsonSchema.cs#L36)
 
 ## Methods
 
@@ -84,7 +84,7 @@ True when `pattern` contains an unescaped regex lookaround.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIJsonSchema.cs#L307)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIJsonSchema.cs#L311)
 
 <a id="Vercel_AI_OpenAI_OpenAIJsonSchema_Normalize_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIJsonSchema_Normalize_System_Text_Json_JsonElement_"></a>
@@ -107,7 +107,7 @@ Returns a copy of `schema` safe to send to OpenAI.
 
 **Returns:** [OpenAIJsonSchemaResult](/api/Vercel.AI.OpenAI/OpenAIJsonSchemaResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIJsonSchema.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIJsonSchema.cs#L44)
 
 <a id="Vercel_AI_OpenAI_OpenAIJsonSchema_Normalize_System_Text_Json_Nodes_JsonNode_"></a>
 
@@ -129,4 +129,4 @@ Returns a copy of `schema` safe to send to OpenAI.
 
 **Returns:** [OpenAIJsonSchemaResult](/api/Vercel.AI.OpenAI/OpenAIJsonSchemaResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIJsonSchema.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIJsonSchema.cs#L51)

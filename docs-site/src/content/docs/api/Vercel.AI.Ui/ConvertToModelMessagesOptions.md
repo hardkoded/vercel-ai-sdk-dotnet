@@ -1,6 +1,6 @@
 ---
 title: "ConvertToModelMessagesOptions"
-description: "Options of ConvertToModelMessagesOptions)."
+description: "Options of ConvertToModelMessages(IReadOnlyList<UIMessage>, ConvertToModelMessagesOptions)."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class ConvertToModelMessagesOptions
 ```
 
 
-Options of `ConvertToModelMessagesOptions)`.
+Options of [ConvertToModelMessages(IReadOnlyList&lt;UIMessage&gt;, ConvertToModelMessagesOptions)](/api/Vercel.AI.Ui/UIMessageConversion/#Vercel_AI_Ui_UIMessageConversion_ConvertToModelMessages_System_Collections_Generic_IReadOnlyList_Vercel_AI_Ui_UIMessage__Vercel_AI_Ui_ConvertToModelMessagesOptions_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ConvertToModelMessages.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ConvertToModelMessages.cs#L13)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Converts a data part to a text or file part. Returns null if the part should be 
 
 **Value:** [Func&lt;DataUIPart, UserContentPart&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ConvertToModelMessages.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ConvertToModelMessages.cs#L22)
 
 <a id="Vercel_AI_Ui_ConvertToModelMessagesOptions_IgnoreIncompleteToolCalls_"></a>
 <a id="Vercel_AI_Ui_ConvertToModelMessagesOptions_IgnoreIncompleteToolCalls"></a>
@@ -59,7 +59,7 @@ Whether to ignore incomplete tool calls. Default is `false`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ConvertToModelMessages.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ConvertToModelMessages.cs#L19)
 
 <a id="Vercel_AI_Ui_ConvertToModelMessagesOptions_Tools_"></a>
 <a id="Vercel_AI_Ui_ConvertToModelMessagesOptions_Tools"></a>
@@ -76,4 +76,4 @@ The tools to use, by name.
 
 **Value:** [IReadOnlyDictionary&lt;string, Tool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ConvertToModelMessages.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ConvertToModelMessages.cs#L16)

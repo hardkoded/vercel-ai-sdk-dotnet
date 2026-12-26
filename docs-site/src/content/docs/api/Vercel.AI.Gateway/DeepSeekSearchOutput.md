@@ -25,7 +25,7 @@ Output of the DeepSeek Search tool: a [DeepSeekSearchResponse](/api/Vercel.AI.Ga
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L209)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L210)
 
 ## Properties
 
@@ -44,7 +44,7 @@ The error. Null when the tool returned a response.
 
 **Value:** [GatewayToolError](/api/Vercel.AI.Gateway/GatewayToolError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L216)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L217)
 
 <a id="Vercel_AI_Gateway_DeepSeekSearchOutput_Response_"></a>
 <a id="Vercel_AI_Gateway_DeepSeekSearchOutput_Response"></a>
@@ -61,4 +61,4 @@ The search response. Null when the tool returned an error.
 
 **Value:** [DeepSeekSearchResponse](/api/Vercel.AI.Gateway/DeepSeekSearchResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L213)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDeepSeekSearch.cs#L214)

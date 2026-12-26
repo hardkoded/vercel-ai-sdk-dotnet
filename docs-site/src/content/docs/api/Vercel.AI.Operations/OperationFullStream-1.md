@@ -1,6 +1,6 @@
 ---
 title: "OperationFullStream<T>"
-description: "A single-consumer stream with an explicit Cancel."
+description: "A single-consumer stream with an explicit Cancel()."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class OperationFullStream<T> : IAsyncEnumerable<T>
 ```
 
 
-A single-consumer stream with an explicit `Cancel`.
+A single-consumer stream with an explicit [Cancel()](#Vercel_AI_Operations_OperationFullStream_1_Cancel).
 
 **Type parameters**
 
@@ -67,7 +67,7 @@ public OperationFullStream(Func<CancellationToken, IAsyncEnumerator<T>> open, Ac
 ```
 
 
-Creates a stream whose enumerator observes the token passed to `CancellationToken)`.
+Creates a stream whose enumerator observes the token passed to [GetAsyncEnumerator(CancellationToken)](#Vercel_AI_Operations_OperationFullStream_1_GetAsyncEnumerator_System_Threading_CancellationToken_).
 
 **Parameters**
 

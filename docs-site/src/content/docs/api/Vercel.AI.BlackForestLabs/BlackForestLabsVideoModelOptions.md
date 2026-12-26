@@ -26,7 +26,7 @@ Maps to `BlackForestLabsVideoModelOptions` of `black-forest-labs-video-model-opt
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L100)
 
 ## Properties
 
@@ -46,7 +46,7 @@ Aspect ratio of the generated video. Takes precedence over the top-level aspect 
 
 **Value:** `BlackForestLabsVideoAspectRatio?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L133)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L134)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_Draft_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_Draft"></a>
@@ -63,7 +63,7 @@ Renders a fast, lower-quality preview instead of the finished video. Defaults to
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L151)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_DraftCache_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_DraftCache"></a>
@@ -82,7 +82,7 @@ the base64-encoded `.bin` from the draft's `draftCache` URL, or that URL itself 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L158)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_Entries_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_Entries"></a>
@@ -99,7 +99,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L122)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_Keyframes_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_Keyframes"></a>
@@ -119,7 +119,7 @@ need an explicit duration. `flux-3-video` only.
 
 **Value:** [IReadOnlyList&lt;BlackForestLabsVideoKeyframe&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L142)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_Mode_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_Mode"></a>
@@ -136,7 +136,7 @@ Speed and quality trade-off of FLUX 3.1 video. Not supported by `flux-3-video`.
 
 **Value:** `BlackForestLabsVideoMode?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L164)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_Resolution_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_Resolution"></a>
@@ -154,7 +154,7 @@ over the top-level resolution.
 
 **Value:** `BlackForestLabsVideoResolution?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L128)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_SafetyTolerance_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_SafetyTolerance"></a>
@@ -172,7 +172,7 @@ to 6 with an approved organization moderation policy, and up to 4 otherwise.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L148)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_Version_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModelOptions_Version"></a>
@@ -189,7 +189,7 @@ The model version to pin. Only [Latest](/api/Vercel.AI.BlackForestLabs/BlackFore
 
 **Value:** `BlackForestLabsVideoVersion?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L160)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L161)
 
 ## Methods
 
@@ -215,4 +215,4 @@ omitted. A value that only the older `flux-3-video` model rejects is checked whe
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value that Black Forest Labs does not accept. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L170)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L171)

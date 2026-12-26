@@ -21,7 +21,7 @@ public enum CohereInputType
 
 Intended use of the embeddings. Maps to the `inputType` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L13)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Classification = 2
 
 **Value:** [CohereInputType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L22)
 
 <a id="Vercel_AI_Cohere_CohereInputType_Clustering"></a>
 
@@ -55,7 +55,7 @@ Clustering = 3
 
 **Value:** [CohereInputType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L25)
 
 <a id="Vercel_AI_Cohere_CohereInputType_Image"></a>
 
@@ -71,7 +71,7 @@ Image = 4
 
 **Value:** [CohereInputType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L28)
 
 <a id="Vercel_AI_Cohere_CohereInputType_SearchDocument"></a>
 
@@ -87,7 +87,7 @@ SearchDocument = 0
 
 **Value:** [CohereInputType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L16)
 
 <a id="Vercel_AI_Cohere_CohereInputType_SearchQuery"></a>
 
@@ -103,4 +103,4 @@ SearchQuery = 1
 
 **Value:** [CohereInputType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L19)

@@ -21,7 +21,7 @@ public enum KlingAIVideoAudio
 
 Where the audio of a Kling 4.x video comes from. Maps to the `audio` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L106)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Native = 0
 
 **Value:** [KlingAIVideoAudio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L109)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoAudio_Original"></a>
 
@@ -55,4 +55,4 @@ Original = 1
 
 **Value:** [KlingAIVideoAudio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L112)

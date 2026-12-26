@@ -26,7 +26,7 @@ Cohere embedding options. Assign it to `ProviderOptions` as it is. Maps to `Cohe
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L89)
 
 ## Properties
 
@@ -46,7 +46,7 @@ text-only value.
 
 **Value:** [IReadOnlyList&lt;IReadOnlyList&lt;CohereEmbeddingContentPart&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L110)
 
 <a id="Vercel_AI_Cohere_CohereEmbeddingModelOptions_EmbeddingType_"></a>
 <a id="Vercel_AI_Cohere_CohereEmbeddingModelOptions_EmbeddingType"></a>
@@ -63,7 +63,7 @@ The format of the returned embeddings.
 
 **Value:** `CohereEmbeddingType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L101)
 
 <a id="Vercel_AI_Cohere_CohereEmbeddingModelOptions_Entries_"></a>
 <a id="Vercel_AI_Cohere_CohereEmbeddingModelOptions_Entries"></a>
@@ -80,7 +80,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L92)
 
 <a id="Vercel_AI_Cohere_CohereEmbeddingModelOptions_InputType_"></a>
 <a id="Vercel_AI_Cohere_CohereEmbeddingModelOptions_InputType"></a>
@@ -97,7 +97,7 @@ Intended use of the embeddings.
 
 **Value:** `CohereInputType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L95)
 
 <a id="Vercel_AI_Cohere_CohereEmbeddingModelOptions_OutputDimension_"></a>
 <a id="Vercel_AI_Cohere_CohereEmbeddingModelOptions_OutputDimension"></a>
@@ -114,7 +114,7 @@ The output dimension: 256, 512, 768, 1024, 1536 or 2048.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L104)
 
 <a id="Vercel_AI_Cohere_CohereEmbeddingModelOptions_Truncate_"></a>
 <a id="Vercel_AI_Cohere_CohereEmbeddingModelOptions_Truncate"></a>
@@ -131,7 +131,7 @@ How inputs that exceed the token limit are truncated.
 
 **Value:** `CohereTruncate?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L98)
 
 ## Methods
 
@@ -150,4 +150,4 @@ Returns the options under `cohere`. Options that are not set are omitted.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereEmbeddingModelOptions.cs#L113)

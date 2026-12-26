@@ -23,9 +23,9 @@ Public types in the `Vercel.AI.Fal` namespace.
 | [FalSpeechModelOptions](/api/Vercel.AI.Fal/FalSpeechModelOptions/) | fal speech options. Assign it to ProviderOptions as it is. Maps to FalSpeechModelOptions. |
 | [FalTranscriptionModel](/api/Vercel.AI.Fal/FalTranscriptionModel/) | Fal transcription model. Submits the audio to the Fal queue and polls until the transcript is ready. |
 | [FalTranscriptionModelOptions](/api/Vercel.AI.Fal/FalTranscriptionModelOptions/) | fal transcription options. Assign it to ProviderOptions as it is. Maps to FalTranscriptionModelOptions. |
-| [FalVideoModel](/api/Vercel.AI.Fal/FalVideoModel/) | Fal video model. CancellationToken) submits a job to the Fal queue and CancellationToken) reads it. The operation is a JSON object with the responseUrl and the submitUrl. |
+| [FalVideoModel](/api/Vercel.AI.Fal/FalVideoModel/) | Fal video model. DoStartAsync(VideoModelCall, CancellationToken) submits a job to the Fal queue and DoStatusAsync(VideoModelCall, CancellationToken) reads it. The operation is a JSON object with the responseUrl and the submitUrl. |
 | [FalVideoModelOptions](/api/Vercel.AI.Fal/FalVideoModelOptions/) | Provider options for Fal video generation, read from providerOptions.fal. Upstream FalVideoModelOptions. Assign it to ProviderOptions as it is. |
-| [FalVoiceSettingOptions](/api/Vercel.AI.Fal/FalVoiceSettingOptions/) | Voice settings of a fal speech request. Maps to voicesetting. |
+| [FalVoiceSettingOptions](/api/Vercel.AI.Fal/FalVoiceSettingOptions/) | Voice settings of a fal speech request. Maps to voice_setting. |
 
 ## Enums
 

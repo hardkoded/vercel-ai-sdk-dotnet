@@ -21,7 +21,7 @@ public enum MoonshotAIThinkingType
 
 Whether thinking is enabled.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L112)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Disabled = 1
 
 **Value:** [MoonshotAIThinkingType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L118)
 
 <a id="Vercel_AI_Moonshot_MoonshotAIThinkingType_Enabled"></a>
 
@@ -55,4 +55,4 @@ Enabled = 0
 
 **Value:** [MoonshotAIThinkingType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L115)

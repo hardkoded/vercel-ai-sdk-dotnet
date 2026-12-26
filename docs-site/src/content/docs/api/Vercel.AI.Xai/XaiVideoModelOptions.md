@@ -31,7 +31,7 @@ Use [Mode](#Vercel_AI_Xai_XaiVideoModelOptions_Mode) to select the operation:
 
 Omitting the mode while providing [VideoUrl](#Vercel_AI_Xai_XaiVideoModelOptions_VideoUrl) behaves like `edit-video`. Omitting it while providing [ReferenceImageUrls](#Vercel_AI_Xai_XaiVideoModelOptions_ReferenceImageUrls) behaves like `reference-to-video`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L79)
 
 ## Properties
 
@@ -50,7 +50,7 @@ Options this class does not model. They are sent to the API as they are. Upstrea
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L122)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_Entries_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_Entries"></a>
@@ -67,7 +67,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L82)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_Keyframes_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_Keyframes"></a>
@@ -84,7 +84,7 @@ Mid-video image anchors (up to 4).
 
 **Value:** [IReadOnlyList&lt;XaiVideoKeyframe&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L101)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_Mode_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_Mode"></a>
@@ -101,7 +101,7 @@ The operation. Null selects it from the other options.
 
 **Value:** `XaiVideoMode?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L89)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_OutputUploadUrl_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_OutputUploadUrl"></a>
@@ -118,7 +118,7 @@ Deliver directly to caller-managed storage using an HTTPS signed PUT URL. Upstre
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L110)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_PollIntervalMs_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_PollIntervalMs"></a>
@@ -135,7 +135,7 @@ Poll interval in milliseconds. Must be positive.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L113)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_PollTimeoutMs_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_PollTimeoutMs"></a>
@@ -152,7 +152,7 @@ Poll timeout in milliseconds. Must be positive.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L116)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_ReferenceImageUrls_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_ReferenceImageUrls"></a>
@@ -169,7 +169,7 @@ Reference image URLs (1-7) for R2V generation.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L95)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_ReferenceVoiceIds_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_ReferenceVoiceIds"></a>
@@ -186,7 +186,7 @@ Preset voice ids (up to 3) that give the subject a voice.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L98)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_Resolution_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_Resolution"></a>
@@ -203,7 +203,7 @@ The output resolution.
 
 **Value:** `XaiVideoResolution?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L119)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_StorageOptions_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_StorageOptions"></a>
@@ -220,7 +220,7 @@ Store the generated video in the xAI Files API.
 
 **Value:** [XaiVideoStorageOptions](/api/Vercel.AI.Xai/XaiVideoStorageOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L104)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_User_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_User"></a>
@@ -237,7 +237,7 @@ A unique identifier representing the end user, for abuse monitoring.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L107)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_VideoUrl_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_VideoUrl"></a>
@@ -254,7 +254,7 @@ Source video URL to edit or extend.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L92)
 
 ## Methods
 
@@ -280,7 +280,7 @@ When `output` is present the error carries no details, so a signed upload URL ne
 
 **Returns:** [XaiVideoModelOptions](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L247)
 
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_ToProviderOptions_"></a>
 <a id="Vercel_AI_Xai_XaiVideoModelOptions_ToProviderOptions"></a>
@@ -303,4 +303,4 @@ Validates the options and builds the `xai` provider options entry. Options that 
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value that xAI does not accept. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L134)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L135)

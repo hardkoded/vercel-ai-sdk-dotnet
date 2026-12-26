@@ -1,6 +1,6 @@
 ---
 title: "ReadUIMessageStreamOptions"
-description: "Options of CancellationToken)."
+description: "Options of ReadUIMessageStream(ReadUIMessageStreamOptions, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class ReadUIMessageStreamOptions
 ```
 
 
-Options of `CancellationToken)`.
+Options of [ReadUIMessageStream(ReadUIMessageStreamOptions, CancellationToken)](/api/Vercel.AI.AspNetCore/UIMessageStreamConverter/#Vercel_AI_AspNetCore_UIMessageStreamConverter_ReadUIMessageStream_Vercel_AI_AspNetCore_ReadUIMessageStreamOptions_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

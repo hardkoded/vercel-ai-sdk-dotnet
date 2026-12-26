@@ -1,6 +1,6 @@
 ---
 title: "GenerateSpeechResult"
-description: "Result of CancellationToken)."
+description: "Result of GenerateSpeechAsync(GenerateSpeechRequest, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class GenerateSpeechResult
 ```
 
 
-Result of `CancellationToken)`.
+Result of [GenerateSpeechAsync(GenerateSpeechRequest, CancellationToken)](/api/Vercel.AI.Operations/GenerateSpeech/#Vercel_AI_Operations_GenerateSpeech_GenerateSpeechAsync_Vercel_AI_Operations_GenerateSpeechRequest_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

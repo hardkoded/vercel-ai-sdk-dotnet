@@ -21,7 +21,7 @@ public enum MiniMaxImageDetail
 
 Image processing detail of [Detail](/api/Vercel.AI.MiniMax/MiniMaxImagePartOptions/#Vercel_AI_MiniMax_MiniMaxImagePartOptions_Detail).
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L53)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Default = 1
 
 **Value:** [MiniMaxImageDetail](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L59)
 
 <a id="Vercel_AI_MiniMax_MiniMaxImageDetail_High"></a>
 
@@ -55,7 +55,7 @@ High = 2
 
 **Value:** [MiniMaxImageDetail](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L62)
 
 <a id="Vercel_AI_MiniMax_MiniMaxImageDetail_Low"></a>
 
@@ -71,4 +71,4 @@ Low = 0
 
 **Value:** [MiniMaxImageDetail](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L56)

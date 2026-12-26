@@ -1,6 +1,6 @@
 ---
 title: "ElevenLabsConditionStrength"
-description: "How strongly a chunk follows its conditioning reference. Maps to the conditionstrength enum."
+description: "How strongly a chunk follows its conditioning reference. Maps to the condition_strength enum."
 editUrl: false
 prev: false
 next: false
@@ -21,7 +21,7 @@ public enum ElevenLabsConditionStrength
 
 How strongly a chunk follows its conditioning reference. Maps to the `condition_strength` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L148)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 2
 
 **Value:** [ElevenLabsConditionStrength](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L156)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L157)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsConditionStrength_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 0
 
 **Value:** [ElevenLabsConditionStrength](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L151)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsConditionStrength_Medium"></a>
 
@@ -71,7 +71,7 @@ Medium = 1
 
 **Value:** [ElevenLabsConditionStrength](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L153)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L154)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsConditionStrength_Xhigh"></a>
 
@@ -87,4 +87,4 @@ Xhigh = 3
 
 **Value:** [ElevenLabsConditionStrength](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L159)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L160)

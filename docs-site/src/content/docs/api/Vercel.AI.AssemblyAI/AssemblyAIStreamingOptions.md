@@ -24,7 +24,7 @@ Maps to `streaming` of `AssemblyAITranscriptionModelOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L64)
 
 ## Properties
 
@@ -43,7 +43,7 @@ The voice agent's spoken reply, used as context for the next user turn. Maximum 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L67)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_Domain_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_Domain"></a>
@@ -60,7 +60,7 @@ Domain-specific model: `medical-v1` (Medical Mode) or `veterinary-v1` (Veterinar
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L70)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_FilterProfanity_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_FilterProfanity"></a>
@@ -77,7 +77,7 @@ Whether to filter profanity from the transcript. Maps to `filterProfanity`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L73)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_InactivityTimeout_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_InactivityTimeout"></a>
@@ -94,7 +94,7 @@ Seconds without audio or messages before AssemblyAI ends the session (5-3600). M
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L76)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_IncludePartialTurns_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_IncludePartialTurns"></a>
@@ -111,7 +111,7 @@ Whether to emit partial transcripts while a turn is in progress. Maps to `includ
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L79)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_InterruptionDelay_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_InterruptionDelay"></a>
@@ -128,7 +128,7 @@ Milliseconds (0-1000) before the first partial is emitted. Maps to `interruption
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L82)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_KeytermsPrompt_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_KeytermsPrompt"></a>
@@ -145,7 +145,7 @@ Words and phrases to improve recognition for. Maximum 100 terms. Maps to `keyter
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L85)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_LanguageCodes_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_LanguageCodes"></a>
@@ -162,7 +162,7 @@ Language codes to steer transcription toward, for example `en` and `es`. Maps to
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L88)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_LanguageDetection_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_LanguageDetection"></a>
@@ -179,7 +179,7 @@ Whether to report the detected language on each turn. Maps to `languageDetection
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L91)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_MaxSpeakers_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_MaxSpeakers"></a>
@@ -196,7 +196,7 @@ Maximum number of speaker labels (1-10). Requires [SpeakerLabels](#Vercel_AI_Ass
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L94)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_MaxTurnSilence_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_MaxTurnSilence"></a>
@@ -213,7 +213,7 @@ Maximum silence in milliseconds before a turn is forced to end. Maps to `maxTurn
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L97)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_MinTurnSilence_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_MinTurnSilence"></a>
@@ -230,7 +230,7 @@ Silence in milliseconds before a speculative end-of-turn check. Maps to `minTurn
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L100)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_Mode_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_Mode"></a>
@@ -247,7 +247,7 @@ Latency and accuracy preset: `balanced`, `manual`, `max_accuracy`, or `min_laten
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L103)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_PreviousContextNTurns_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_PreviousContextNTurns"></a>
@@ -264,7 +264,7 @@ Maximum number of prior turns carried forward as context (0-100). Maps to `previ
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L106)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_Prompt_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_Prompt"></a>
@@ -281,7 +281,7 @@ Context describing what the audio is about. Maximum 1750 characters. Maps to `pr
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L109)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_RedactPii_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_RedactPii"></a>
@@ -298,7 +298,7 @@ Whether to redact PII from final turns. Maps to `redactPii`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L112)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_RedactPiiPolicies_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_RedactPiiPolicies"></a>
@@ -315,7 +315,7 @@ PII policies to redact. Requires [RedactPii](#Vercel_AI_AssemblyAI_AssemblyAIStr
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L115)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_RedactPiiSub_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_RedactPiiSub"></a>
@@ -332,7 +332,7 @@ Replacement for redacted PII: `entity_name` or `hash`. Requires [RedactPii](#Ver
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L118)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_SpeakerLabels_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_SpeakerLabels"></a>
@@ -349,7 +349,7 @@ Whether to label speakers on each turn. Maps to `speakerLabels`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L121)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_VadThreshold_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_VadThreshold"></a>
@@ -366,7 +366,7 @@ Confidence threshold (0-1) for classifying audio frames as silence. Maps to `vad
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L124)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_VoiceFocus_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_VoiceFocus"></a>
@@ -383,7 +383,7 @@ Isolate the primary voice: `near-field` for close microphones, `far-field` for d
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L127)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_VoiceFocusThreshold_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIStreamingOptions_VoiceFocusThreshold"></a>
@@ -400,4 +400,4 @@ How aggressively Voice Focus suppresses background audio (0-1). Requires [VoiceF
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L130)

@@ -23,7 +23,7 @@ The result of `events/subscribe`. Maps to `SubscribeEventResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L107)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The replay cursor. Null when the server sent none.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L116)
 
 <a id="Vercel_AI_Mcp_SubscribeEventResult_Id_"></a>
 <a id="Vercel_AI_Mcp_SubscribeEventResult_Id"></a>
@@ -59,7 +59,7 @@ The subscription ID the server derived. Not empty.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L110)
 
 <a id="Vercel_AI_Mcp_SubscribeEventResult_RefreshBefore_"></a>
 <a id="Vercel_AI_Mcp_SubscribeEventResult_RefreshBefore"></a>
@@ -76,7 +76,7 @@ When the subscription must be refreshed, as an ISO 8601 date time with offset. N
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L113)
 
 <a id="Vercel_AI_Mcp_SubscribeEventResult_Truncated_"></a>
 <a id="Vercel_AI_Mcp_SubscribeEventResult_Truncated"></a>
@@ -93,4 +93,4 @@ Whether events were dropped before the cursor.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L119)

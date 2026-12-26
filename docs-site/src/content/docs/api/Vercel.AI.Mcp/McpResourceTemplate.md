@@ -23,7 +23,7 @@ A resource template. Maps to `ResourceTemplate`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L82)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a resource template.
 | `uriTemplate` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L85)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The description of the template.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L101)
 
 <a id="Vercel_AI_Mcp_McpResourceTemplate_MimeType_"></a>
 <a id="Vercel_AI_Mcp_McpResourceTemplate_MimeType"></a>
@@ -83,7 +83,7 @@ The MIME type of the matching resources.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L104)
 
 <a id="Vercel_AI_Mcp_McpResourceTemplate_Name_"></a>
 <a id="Vercel_AI_Mcp_McpResourceTemplate_Name"></a>
@@ -100,7 +100,7 @@ The name of the template.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L95)
 
 <a id="Vercel_AI_Mcp_McpResourceTemplate_Title_"></a>
 <a id="Vercel_AI_Mcp_McpResourceTemplate_Title"></a>
@@ -117,7 +117,7 @@ The title of the template.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L98)
 
 <a id="Vercel_AI_Mcp_McpResourceTemplate_UriTemplate_"></a>
 <a id="Vercel_AI_Mcp_McpResourceTemplate_UriTemplate"></a>
@@ -134,4 +134,4 @@ The RFC 6570 URI template.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L92)

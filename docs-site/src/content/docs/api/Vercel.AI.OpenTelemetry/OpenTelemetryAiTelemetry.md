@@ -39,7 +39,7 @@ public static readonly ActivitySource ActivitySource
 ```
 
 
-Source used by `String)`.
+Source used by [Begin(string, string)](#Vercel_AI_OpenTelemetry_OpenTelemetryAiTelemetry_Begin_System_String_System_String_).
 
 **Value:** [ActivitySource](https://learn.microsoft.com/dotnet/api/system.diagnostics.activitysource)
 
@@ -98,7 +98,7 @@ public void OnFinish(IDisposable span, FinishReason finishReason)
 ```
 
 
-Records the final finish reason on the span opened by `String)`.
+Records the final finish reason on the span opened by [Begin(string, string)](/api/Vercel.AI/IAiTelemetry/#Vercel_AI_IAiTelemetry_Begin_System_String_System_String_).
 
 **Parameters**
 
@@ -120,7 +120,7 @@ public void OnUsage(IDisposable span, AudioUsage? usage)
 ```
 
 
-Records speech or transcription usage on the span opened by `String)`.
+Records speech or transcription usage on the span opened by [Begin(string, string)](/api/Vercel.AI/IAiTelemetry/#Vercel_AI_IAiTelemetry_Begin_System_String_System_String_).
 
 **Parameters**
 
@@ -141,7 +141,7 @@ public void OnUsage(IDisposable span, LanguageModelUsage usage)
 ```
 
 
-Records token usage on the span opened by `String)`.
+Records token usage on the span opened by [Begin(string, string)](/api/Vercel.AI/IAiTelemetry/#Vercel_AI_IAiTelemetry_Begin_System_String_System_String_).
 
 **Parameters**
 

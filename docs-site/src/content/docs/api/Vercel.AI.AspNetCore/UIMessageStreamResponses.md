@@ -49,7 +49,7 @@ Creates a response from a UI message stream. The stream is transformed to Server
 
 **Returns:** [UIMessageStreamResponse](/api/Vercel.AI.AspNetCore/UIMessageStreamResponse/) — A response with the UI message stream as the body.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L77)
 
 <a id="Vercel_AI_AspNetCore_UIMessageStreamResponses_PipeUIMessageStreamToResponse_"></a>
 <a id="Vercel_AI_AspNetCore_UIMessageStreamResponses_PipeUIMessageStreamToResponse_Vercel_AI_Util_ServerResponse_Vercel_AI_Util_ReadableStream_System_Text_Json_Nodes_JsonObject__Vercel_AI_AspNetCore_UIMessageStreamResponseInit_System_Threading_CancellationToken_"></a>

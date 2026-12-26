@@ -28,13 +28,13 @@ Builds an Anthropic Messages request from SDK call options.
 ## Methods
 
 <a id="Vercel_AI_Anthropic_AnthropicMessagesRequest_Prepare_"></a>
-<a id="Vercel_AI_Anthropic_AnthropicMessagesRequest_Prepare_System_String_Vercel_AI_Provider_LanguageModelCallOptions_System_Boolean_System_String_System_Boolean_System_Boolean_Vercel_AI_Anthropic_AnthropicModelSettings_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
+<a id="Vercel_AI_Anthropic_AnthropicMessagesRequest_Prepare_System_String_Vercel_AI_Provider_LanguageModelCallOptions_System_Boolean_System_String_System_Boolean_System_Boolean_Vercel_AI_Anthropic_AnthropicModelSettings_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Collections_Generic_IReadOnlyList_System_String__"></a>
 
-### `Prepare(string, LanguageModelCallOptions, bool, string, bool, bool, AnthropicModelSettings?, IReadOnlyDictionary<string, string?>?)`
+### `Prepare(string, LanguageModelCallOptions, bool, string, bool, bool, AnthropicModelSettings?, IReadOnlyDictionary<string, string?>?, IReadOnlyList<string>?)`
 
 
 ```csharp
-public static AnthropicPreparedRequest Prepare(string modelId, LanguageModelCallOptions options, bool stream, string providerName, bool supportsNativeStructuredOutput = true, bool supportsStrictTools = true, AnthropicModelSettings? settings = null, IReadOnlyDictionary<string, string?>? configHeaders = null)
+public static AnthropicPreparedRequest Prepare(string modelId, LanguageModelCallOptions options, bool stream, string providerName, bool supportsNativeStructuredOutput = true, bool supportsStrictTools = true, AnthropicModelSettings? settings = null, IReadOnlyDictionary<string, string?>? configHeaders = null, IReadOnlyList<string>? userSuppliedBetas = null)
 ```
 
 
@@ -53,6 +53,7 @@ Hosts without the output format or strict tools turn them off with the last two 
 | `supportsStrictTools` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `settings` | [AnthropicModelSettings](/api/Vercel.AI.Anthropic/AnthropicModelSettings/) |  |
 | `configHeaders` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
+| `userSuppliedBetas` | [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
 **Returns:** [AnthropicPreparedRequest](/api/Vercel.AI.Anthropic/AnthropicPreparedRequest/)
 

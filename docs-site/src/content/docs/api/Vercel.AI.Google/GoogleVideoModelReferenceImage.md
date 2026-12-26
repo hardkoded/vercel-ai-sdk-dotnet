@@ -23,7 +23,7 @@ A reference image for Veo style or asset guidance. Upstream inline type of `refe
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVideoModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVideoModelOptions.cs#L14)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Base64 image bytes.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVideoModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVideoModelOptions.cs#L17)
 
 <a id="Vercel_AI_Google_GoogleVideoModelReferenceImage_GcsUri_"></a>
 <a id="Vercel_AI_Google_GoogleVideoModelReferenceImage_GcsUri"></a>
@@ -59,4 +59,4 @@ Google Cloud Storage URI.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVideoModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVideoModelOptions.cs#L20)

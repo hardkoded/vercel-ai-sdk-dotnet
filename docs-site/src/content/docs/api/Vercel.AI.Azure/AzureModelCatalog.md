@@ -23,7 +23,7 @@ Azure-owned models. Maps to `azureModelCatalog` in `azure-model-catalog.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L49)
 
 ## Methods
 
@@ -48,4 +48,4 @@ Returns the entry for `modelId`, case-insensitively, or null. Maps to `getAzureM
 
 **Returns:** [AzureModelRequestConfig](/api/Vercel.AI.Azure/AzureModelRequestConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L162)

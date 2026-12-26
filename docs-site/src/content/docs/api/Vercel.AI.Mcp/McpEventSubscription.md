@@ -23,7 +23,7 @@ Persisted privately by the application, including the signing secret. Maps to `M
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L259)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The subscription arguments.
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L270)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L271)
 
 <a id="Vercel_AI_Mcp_McpEventSubscription_Cursor_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscription_Cursor"></a>
@@ -59,7 +59,7 @@ The replay cursor.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L282)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L283)
 
 <a id="Vercel_AI_Mcp_McpEventSubscription_Definition_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscription_Definition"></a>
@@ -76,7 +76,7 @@ The definition the server listed for the event.
 
 **Value:** [McpEventDefinition](/api/Vercel.AI.Mcp/McpEventDefinition/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L273)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L274)
 
 <a id="Vercel_AI_Mcp_McpEventSubscription_Delivery_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscription_Delivery"></a>
@@ -93,7 +93,7 @@ The webhook delivery, including the secret.
 
 **Value:** [McpEventDelivery](/api/Vercel.AI.Mcp/McpEventDelivery/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L276)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L277)
 
 <a id="Vercel_AI_Mcp_McpEventSubscription_Id_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscription_Id"></a>
@@ -110,7 +110,7 @@ The server-derived subscription ID. Null while the subscription is pending.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L264)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L265)
 
 <a id="Vercel_AI_Mcp_McpEventSubscription_Key_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscription_Key"></a>
@@ -127,7 +127,7 @@ The routing key, available before the server-derived ID.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L261)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L262)
 
 <a id="Vercel_AI_Mcp_McpEventSubscription_MaxAgeMs_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscription_MaxAgeMs"></a>
@@ -144,7 +144,7 @@ The maximum age of replayed events in milliseconds.
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L291)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L292)
 
 <a id="Vercel_AI_Mcp_McpEventSubscription_Name_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscription_Name"></a>
@@ -161,7 +161,7 @@ The event name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L267)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L268)
 
 <a id="Vercel_AI_Mcp_McpEventSubscription_RefreshBefore_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscription_RefreshBefore"></a>
@@ -178,7 +178,7 @@ When the subscription must be refreshed. Null when it never expires; unset befor
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L279)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L280)
 
 <a id="Vercel_AI_Mcp_McpEventSubscription_Status_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscription_Status"></a>
@@ -195,7 +195,7 @@ The status.
 
 **Value:** [McpEventSubscriptionStatus](/api/Vercel.AI.Mcp/McpEventSubscriptionStatus/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L294)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L295)
 
 <a id="Vercel_AI_Mcp_McpEventSubscription_Truncated_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscription_Truncated"></a>
@@ -212,7 +212,7 @@ Whether the replay was truncated.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L285)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L286)
 
 <a id="Vercel_AI_Mcp_McpEventSubscription_TtlMs_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscription_TtlMs"></a>
@@ -229,7 +229,7 @@ The requested lifetime in milliseconds. Set to null for no expiration.
 
 **Value:** `McpOptional&lt;long?&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L288)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L289)
 
 ## Methods
 
@@ -248,4 +248,4 @@ Returns a deep copy.
 
 **Returns:** [McpEventSubscription](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L298)

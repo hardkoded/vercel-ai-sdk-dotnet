@@ -23,7 +23,7 @@ The server ended the subscription. Maps to the `terminated` control.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [McpEventControl](/api/Vercel.AI.Mcp/McpEventControl/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L175)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L176)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a terminated control.
 | --- | --- | --- |
 | `error` | [McpEventTerminationError](/api/Vercel.AI.Mcp/McpEventTerminationError/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L178)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L179)
 
 ## Properties
 
@@ -65,7 +65,7 @@ Why the subscription ended.
 
 **Value:** [McpEventTerminationError](/api/Vercel.AI.Mcp/McpEventTerminationError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L187)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L188)
 
 <a id="Vercel_AI_Mcp_McpEventTerminated_Type_"></a>
 <a id="Vercel_AI_Mcp_McpEventTerminated_Type"></a>
@@ -82,4 +82,4 @@ The control type: `gap` or `terminated`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L184)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L185)

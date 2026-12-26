@@ -21,7 +21,7 @@ public enum QuiverAIReasoningEffort
 
 Reasoning effort. Maps to the `reasoningEffort` union of `QuiverAILanguageModelOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L13)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 2
 
 **Value:** [QuiverAIReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L22)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIReasoningEffort_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 0
 
 **Value:** [QuiverAIReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L16)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIReasoningEffort_Medium"></a>
 
@@ -71,7 +71,7 @@ Medium = 1
 
 **Value:** [QuiverAIReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L19)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIReasoningEffort_Xhigh"></a>
 
@@ -87,4 +87,4 @@ Xhigh = 3
 
 **Value:** [QuiverAIReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L25)

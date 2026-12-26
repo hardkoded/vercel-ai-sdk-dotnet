@@ -26,7 +26,7 @@ Deepgram speech options. Assign it to `ProviderOptions` as it is. Maps to `Deepg
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L27)
 
 ## Properties
 
@@ -45,7 +45,7 @@ Bit rate of the audio in bits per second, as a number or a predefined value such
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L33)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_Callback_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_Callback"></a>
@@ -62,7 +62,7 @@ URL to which Deepgram would deliver the audio asynchronously. Not supported by s
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L47)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_CallbackMethod_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_CallbackMethod"></a>
@@ -79,7 +79,7 @@ HTTP method of the callback request. Ignored with a warning.
 
 **Value:** `DeepgramCallbackMethod?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L50)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_Container_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_Container"></a>
@@ -96,7 +96,7 @@ Container format for the output audio, such as `wav`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L36)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_Encoding_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_Encoding"></a>
@@ -113,7 +113,7 @@ Encoding of the audio output, such as `linear16`, `mulaw` or `alaw`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L39)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_Entries_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_Entries"></a>
@@ -130,7 +130,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L30)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_Expressivity_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_Expressivity"></a>
@@ -147,7 +147,7 @@ Flux TTS only (beta): delivery register from -2 (calm) to 2 (animated). Defaults
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L53)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_MipOptOut_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_MipOptOut"></a>
@@ -164,7 +164,7 @@ Opts out requests from the Deepgram Model Improvement Program.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L56)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_SampleRate_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_SampleRate"></a>
@@ -181,7 +181,7 @@ Sample rate of the output audio in Hz.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L42)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_Tag_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechModelOptions_Tag"></a>
@@ -198,7 +198,7 @@ Labels the requests for identification during usage reporting.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L59)
 
 ## Methods
 
@@ -223,4 +223,4 @@ Validates the options and returns them under `deepgram`. Options that are not se
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value Deepgram does not accept. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramSpeechModelOptions.cs#L63)

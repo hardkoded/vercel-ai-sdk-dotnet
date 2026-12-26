@@ -1,6 +1,6 @@
 ---
 title: "ResponsesFilePathAnnotation"
-description: "filepath."
+description: "file_path."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ public sealed class ResponsesFilePathAnnotation : ResponsesOutputTextAnnotationP
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ResponsesOutputTextAnnotationProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesOutputTextAnnotationProviderMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L374)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L375)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The file id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L377)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L378)
 
 <a id="Vercel_AI_OpenAI_ResponsesFilePathAnnotation_Index_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesFilePathAnnotation_Index"></a>
@@ -59,4 +59,4 @@ The index in the text.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L380)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L381)

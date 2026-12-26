@@ -1,6 +1,6 @@
 ---
 title: "MiniMaxVideoModel"
-description: "MiniMax video model. DoStartAsync posts to /v2/videogeneration and DoStatusAsync reads the task. The operation is a JSON object with the taskId and the resol..."
+description: "MiniMax video model. DoStartAsync posts to /v2/video_generation and DoStatusAsync reads the task. The operation is a JSON object with the taskId and the reso..."
 editUrl: false
 prev: false
 next: false

@@ -1,6 +1,6 @@
 ---
 title: "StreamSpeechRequest"
-description: "Options for CancellationToken)."
+description: "Options for Start(StreamSpeechRequest, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class StreamSpeechRequest : OperationRequest
 ```
 
 
-Options for `CancellationToken)`.
+Options for [Start(StreamSpeechRequest, CancellationToken)](/api/Vercel.AI.Operations/StreamSpeech/#Vercel_AI_Operations_StreamSpeech_Start_Vercel_AI_Operations_StreamSpeechRequest_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/)
 

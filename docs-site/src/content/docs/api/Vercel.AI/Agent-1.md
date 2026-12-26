@@ -1,6 +1,6 @@
 ---
 title: "Agent<TCallOptions>"
-description: "An agent that takes options on each call. Maps to ToolLoopAgent with a CALLOPTIONS type."
+description: "An agent that takes options on each call. Maps to ToolLoopAgent with a CALL_OPTIONS type."
 editUrl: false
 prev: false
 next: false
@@ -146,7 +146,7 @@ public Task<GenerateTextResult> GenerateAsync(string prompt, TCallOptions option
 
 
 Generates a reply to `prompt` with `options`, which are validated against
-`CallOptionsSchema` first. Maps to `generate`.
+[CallOptionsSchema](/api/Vercel.AI/AgentOptions-1/#Vercel_AI_AgentOptions_1_CallOptionsSchema) first. Maps to `generate`.
 
 **Parameters**
 

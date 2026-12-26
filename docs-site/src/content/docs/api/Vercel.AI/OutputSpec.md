@@ -25,7 +25,7 @@ Structured output selector. Maps to `Output`.
 
 **Derived:** [OutputSpec&lt;TOutput&gt;](/api/Vercel.AI/OutputSpec-1/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L807)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L831)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Whether the model is asked for JSON. Text output is not. An output that derives 
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1008)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1032)
 
 ## Methods
 
@@ -80,7 +80,7 @@ Array output with the element schema as a string. Maps to `Output.array`.
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | `minItems` or `maxItems` is negative, or `minItems` is greater than `maxItems`. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L911)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L935)
 
 <a id="Vercel_AI_OutputSpec_Array_System_Text_Json_JsonElement_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_System_Func_System_Text_Json_JsonElement_System_Text_Json_JsonElement__"></a>
 
@@ -114,7 +114,7 @@ Array output. Each element is validated against `elementSchema`. The model answe
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | `minItems` or `maxItems` is negative, or `minItems` is greater than `maxItems`. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L897)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L921)
 
 <a id="Vercel_AI_OutputSpec_Array__1_System_String_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_"></a>
 
@@ -146,7 +146,7 @@ Array output with the element schema as a string, deserialized to `TElement`.
 
 **Returns:** `OutputSpec&lt;IReadOnlyList&lt;TElement&gt;&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L988)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1012)
 
 <a id="Vercel_AI_OutputSpec_Array__1_System_Text_Json_JsonElement_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_"></a>
 
@@ -179,7 +179,7 @@ with an inferred element type.
 
 **Returns:** `OutputSpec&lt;IReadOnlyList&lt;TElement&gt;&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L974)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L998)
 
 <a id="Vercel_AI_OutputSpec_Array__1_System_Text_Json_JsonSerializerOptions_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_"></a>
 
@@ -191,7 +191,7 @@ public static OutputSpec<IReadOnlyList<TElement>> Array<TElement>(JsonSerializer
 ```
 
 
-Array output whose element schema comes from `TElement`, with `JsonSerializerOptions)`,
+Array output whose element schema comes from `TElement`, with [FromType&lt;T&gt;(JsonSerializerOptions)](/api/Vercel.AI.ProviderUtils/JsonSchemas/#Vercel_AI_ProviderUtils_JsonSchemas_FromType__1_System_Text_Json_JsonSerializerOptions_),
 deserialized to `TElement`. Maps to `Output.array`.
 
 **Type parameters**
@@ -218,7 +218,7 @@ deserialized to `TElement`. Maps to `Output.array`.
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | `minItems` or `maxItems` is negative, or `minItems` is greater than `maxItems`. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L871)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L895)
 
 <a id="Vercel_AI_OutputSpec_Choice_"></a>
 <a id="Vercel_AI_OutputSpec_Choice_System_Collections_Generic_IReadOnlyList_System_String__System_String_System_String_"></a>
@@ -243,7 +243,7 @@ Choice output. The model answers with `{ "result": option }` and the output is t
 
 **Returns:** `OutputSpec&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L932)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L956)
 
 <a id="Vercel_AI_OutputSpec_CreateElementStreamTransform_"></a>
 <a id="Vercel_AI_OutputSpec_CreateElementStreamTransform"></a>
@@ -260,7 +260,7 @@ Creates a stateful function from a chunk to the elements that are new, or null f
 
 **Returns:** [Func&lt;EnrichedStreamPart, IEnumerable&lt;JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1034)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1055)
 
 <a id="Vercel_AI_OutputSpec_Json_"></a>
 <a id="Vercel_AI_OutputSpec_Json_System_String_System_String_"></a>
@@ -284,7 +284,7 @@ Unstructured JSON output. The output is the parsed JSON value. Maps to `Output.j
 
 **Returns:** `OutputSpec&lt;JsonElement&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L942)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L966)
 
 <a id="Vercel_AI_OutputSpec_Object_"></a>
 <a id="Vercel_AI_OutputSpec_Object_System_String_System_String_System_String_System_Func_System_Text_Json_JsonElement_System_Text_Json_JsonElement__"></a>
@@ -310,7 +310,7 @@ JSON object output validated against a schema string.
 
 **Returns:** [OutputSpec](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L830)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L854)
 
 <a id="Vercel_AI_OutputSpec_Object_System_Text_Json_JsonElement_System_String_System_String_System_Func_System_Text_Json_JsonElement_System_Text_Json_JsonElement__"></a>
 
@@ -336,7 +336,7 @@ validated value and its result is the output, like a schema that transforms its 
 
 **Returns:** [OutputSpec](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L819)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L843)
 
 <a id="Vercel_AI_OutputSpec_Object__1_System_String_System_String_System_String_"></a>
 
@@ -366,7 +366,7 @@ JSON object output from a schema string, deserialized to `TOutput`.
 
 **Returns:** `OutputSpec&lt;TOutput&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L961)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L985)
 
 <a id="Vercel_AI_OutputSpec_Object__1_System_Text_Json_JsonElement_System_String_System_String_"></a>
 
@@ -397,7 +397,7 @@ inferred output type.
 
 **Returns:** `OutputSpec&lt;TOutput&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L951)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L975)
 
 <a id="Vercel_AI_OutputSpec_Object__1_System_Text_Json_JsonSerializerOptions_System_String_System_String_"></a>
 
@@ -409,7 +409,7 @@ public static OutputSpec<TOutput> Object<TOutput>(JsonSerializerOptions? seriali
 ```
 
 
-JSON object output whose schema comes from `TOutput`, with `JsonSerializerOptions)`,
+JSON object output whose schema comes from `TOutput`, with [FromType&lt;T&gt;(JsonSerializerOptions)](/api/Vercel.AI.ProviderUtils/JsonSchemas/#Vercel_AI_ProviderUtils_JsonSchemas_FromType__1_System_Text_Json_JsonSerializerOptions_),
 deserialized to `TOutput`. Maps to `Output.object`.
 
 **Type parameters**
@@ -428,7 +428,7 @@ deserialized to `TOutput`. Maps to `Output.object`.
 
 **Returns:** `OutputSpec&lt;TOutput&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L848)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L872)
 
 <a id="Vercel_AI_OutputSpec_ParseCompleteOutput_"></a>
 <a id="Vercel_AI_OutputSpec_ParseCompleteOutput_System_String_"></a>
@@ -451,7 +451,7 @@ Parses the complete text into the output. Invalid JSON throws [JsonParseExceptio
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1011)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1035)
 
 <a id="Vercel_AI_OutputSpec_ParsePartialOutput_"></a>
 <a id="Vercel_AI_OutputSpec_ParsePartialOutput_System_String_"></a>
@@ -474,7 +474,7 @@ Parses the text so far into a partial output. Null means undefined: there is no 
 
 **Returns:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1020)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1041)
 
 <a id="Vercel_AI_OutputSpec_Text_"></a>
 <a id="Vercel_AI_OutputSpec_Text"></a>
@@ -491,4 +491,4 @@ Plain text output. The output type is [string](https://learn.microsoft.com/dotne
 
 **Returns:** `OutputSpec&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L810)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L834)

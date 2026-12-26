@@ -161,7 +161,7 @@ public Task<LanguageModelStreamResult> DoStreamAsync(LanguageModelCallOptions op
 ```
 
 
-Runs `CancellationToken)` and replays the result as stream parts. Generated images are not streamed.
+Runs [DoGenerateAsync(LanguageModelCallOptions, CancellationToken)](#Vercel_AI_Prodia_ProdiaLanguageModel_DoGenerateAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_) and replays the result as stream parts. Generated images are not streamed.
 
 **Parameters**
 

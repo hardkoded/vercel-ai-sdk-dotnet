@@ -14,11 +14,11 @@ Public types in the `Vercel.AI.Deepgram` namespace.
 
 | Type | Summary |
 | --- | --- |
-| [DeepgramEntity](/api/Vercel.AI.Deepgram/DeepgramEntity/) | One entity Deepgram detected (detectentities). StartWord and EndWord index the channel's words. RawValue is the entity as spoken, before formatting, when Deepgram returns it. Maps to DeepgramEntity. |
+| [DeepgramEntity](/api/Vercel.AI.Deepgram/DeepgramEntity/) | One entity Deepgram detected (detect_entities). StartWord and EndWord index the channel's words. RawValue is the entity as spoken, before formatting, when Deepgram returns it. Maps to DeepgramEntity. |
 | [DeepgramError](/api/Vercel.AI.Deepgram/DeepgramError/) | Parses Deepgram error JSON. |
 | [DeepgramErrorData](/api/Vercel.AI.Deepgram/DeepgramErrorData/) | Parsed Deepgram error body. |
 | [DeepgramErrorParseResult](/api/Vercel.AI.Deepgram/DeepgramErrorParseResult/) | Result of parsing a Deepgram error body. |
-| [DeepgramFeatureUsage](/api/Vercel.AI.Deepgram/DeepgramFeatureUsage/) | Usage that Deepgram reports for one audio intelligence feature (metadata.summaryinfo, topicsinfo, intentsinfo, sentimentinfo). Counts are copied as Deepgram reports them; a count Deepgram does not report as a non-negative integer is left out. Maps to DeepgramFeatureUsage. |
+| [DeepgramFeatureUsage](/api/Vercel.AI.Deepgram/DeepgramFeatureUsage/) | Usage that Deepgram reports for one audio intelligence feature (metadata.summary_info, topics_info, intents_info, sentiment_info). Counts are copied as Deepgram reports them; a count Deepgram does not report as a non-negative integer is left out. Maps to DeepgramFeatureUsage. |
 | [DeepgramIntent](/api/Vercel.AI.Deepgram/DeepgramIntent/) | An intent of a segment. |
 | [DeepgramIntents](/api/Vercel.AI.Deepgram/DeepgramIntents/) | Intents of a transcription (intents: true). |
 | [DeepgramIntentSegment](/api/Vercel.AI.Deepgram/DeepgramIntentSegment/) | A segment with its intents. |
@@ -40,7 +40,7 @@ Public types in the `Vercel.AI.Deepgram` namespace.
 | [DeepgramSpeechRequest](/api/Vercel.AI.Deepgram/DeepgramSpeechRequest/) | One Deepgram text-to-speech call. |
 | [DeepgramSpeechResult](/api/Vercel.AI.Deepgram/DeepgramSpeechResult/) | Synthesized Deepgram audio. |
 | [DeepgramStreamingOptions](/api/Vercel.AI.Deepgram/DeepgramStreamingOptions/) | Options for live transcription. Nova models use the /v1/listen WebSocket and Flux models the turn-based /v2/listen WebSocket; each option applies to one of the two and is ignored with a warning on the other. Maps to streaming of DeepgramTranscriptionModelOptions. |
-| [DeepgramStreamingTranscriptionProviderMetadata](/api/Vercel.AI.Deepgram/DeepgramStreamingTranscriptionProviderMetadata/) | The providerMetadata.deepgram of a live Nova transcript-partial or transcript-final part. SpeechFinal is Deepgram's speechfinal flag (an utterance boundary). Final parts also carry the SpeakerLabels and Entities of their Results message, when Deepgram returned them. Maps to DeepgramStreamingTranscriptionProviderMetadata['deepgram']. |
+| [DeepgramStreamingTranscriptionProviderMetadata](/api/Vercel.AI.Deepgram/DeepgramStreamingTranscriptionProviderMetadata/) | The providerMetadata.deepgram of a live Nova transcript-partial or transcript-final part. SpeechFinal is Deepgram's speech_final flag (an utterance boundary). Final parts also carry the SpeakerLabels and Entities of their Results message, when Deepgram returned them. Maps to DeepgramStreamingTranscriptionProviderMetadata['deepgram']. |
 | [DeepgramSummary](/api/Vercel.AI.Deepgram/DeepgramSummary/) | The summary of a transcription (summarize: 'v2'). |
 | [DeepgramTopic](/api/Vercel.AI.Deepgram/DeepgramTopic/) | A topic of a segment. |
 | [DeepgramTopics](/api/Vercel.AI.Deepgram/DeepgramTopics/) | Topics of a transcription (topics: true). |

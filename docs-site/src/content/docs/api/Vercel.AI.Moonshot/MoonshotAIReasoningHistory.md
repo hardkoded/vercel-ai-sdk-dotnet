@@ -21,7 +21,7 @@ public enum MoonshotAIReasoningHistory
 
 Preserved reasoning behavior in multi-turn conversations.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L122)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Disabled = 0
 
 **Value:** [MoonshotAIReasoningHistory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L125)
 
 <a id="Vercel_AI_Moonshot_MoonshotAIReasoningHistory_Interleaved"></a>
 
@@ -55,7 +55,7 @@ Interleaved = 1
 
 **Value:** [MoonshotAIReasoningHistory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L128)
 
 <a id="Vercel_AI_Moonshot_MoonshotAIReasoningHistory_Preserved"></a>
 
@@ -71,4 +71,4 @@ Preserved = 2
 
 **Value:** [MoonshotAIReasoningHistory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L131)

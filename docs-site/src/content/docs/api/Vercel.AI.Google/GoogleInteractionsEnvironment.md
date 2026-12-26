@@ -25,7 +25,7 @@ The sandbox environment of an agent call. Either reuse an existing sandbox with 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L395)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L396)
 
 ## Properties
 
@@ -44,7 +44,7 @@ An existing `environment_id` to reuse, or `remote` to provision a fresh sandbox.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L398)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L399)
 
 <a id="Vercel_AI_Google_GoogleInteractionsEnvironment_Network_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsEnvironment_Network"></a>
@@ -61,7 +61,7 @@ The outbound network policy of a fresh sandbox.
 
 **Value:** [GoogleInteractionsEnvironmentNetwork](/api/Vercel.AI.Google/GoogleInteractionsEnvironmentNetwork/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L404)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L405)
 
 <a id="Vercel_AI_Google_GoogleInteractionsEnvironment_Sources_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsEnvironment_Sources"></a>
@@ -78,4 +78,4 @@ Sources to preload into a fresh sandbox.
 
 **Value:** [IReadOnlyList&lt;GoogleInteractionsEnvironmentSource&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L401)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L402)

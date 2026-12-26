@@ -25,7 +25,7 @@ A signed control message of a webhook. Maps to `MCPEventControl`.
 
 **Derived:** [McpEventGap](/api/Vercel.AI.Mcp/McpEventGap/), [McpEventTerminated](/api/Vercel.AI.Mcp/McpEventTerminated/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L148)
 
 ## Properties
 
@@ -44,4 +44,4 @@ The control type: `gap` or `terminated`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L152)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L153)

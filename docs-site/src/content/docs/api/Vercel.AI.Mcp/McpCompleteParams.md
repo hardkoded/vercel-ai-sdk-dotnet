@@ -23,7 +23,7 @@ The parameters of `completion/complete`. Maps to `CompleteRequestParams`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L386)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L387)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates the parameters.
 | `argumentName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `argumentValue` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L389)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L390)
 
 ## Properties
 
@@ -67,7 +67,7 @@ The name of the argument. Maps to `argument.name`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L404)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L405)
 
 <a id="Vercel_AI_Mcp_McpCompleteParams_ArgumentValue_"></a>
 <a id="Vercel_AI_Mcp_McpCompleteParams_ArgumentValue"></a>
@@ -84,7 +84,7 @@ The value typed so far. Maps to `argument.value`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L407)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L408)
 
 <a id="Vercel_AI_Mcp_McpCompleteParams_ContextArguments_"></a>
 <a id="Vercel_AI_Mcp_McpCompleteParams_ContextArguments"></a>
@@ -101,7 +101,7 @@ Already resolved arguments. Maps to `context.arguments`.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L410)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L411)
 
 <a id="Vercel_AI_Mcp_McpCompleteParams_Reference_"></a>
 <a id="Vercel_AI_Mcp_McpCompleteParams_Reference"></a>
@@ -118,4 +118,4 @@ The prompt or resource template. Maps to `ref`.
 
 **Value:** [McpCompletionReference](/api/Vercel.AI.Mcp/McpCompletionReference/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L401)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L402)

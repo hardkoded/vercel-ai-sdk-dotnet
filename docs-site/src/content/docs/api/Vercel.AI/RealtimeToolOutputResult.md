@@ -1,6 +1,6 @@
 ---
 title: "RealtimeToolOutputResult"
-description: "The result of JsonElement)."
+description: "The result of AddToolOutput(RealtimeState, string, JsonElement)."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class RealtimeToolOutputResult
 ```
 
 
-The result of `JsonElement)`.
+The result of [AddToolOutput(RealtimeState, string, JsonElement)](/api/Vercel.AI/RealtimeEventReducer/#Vercel_AI_RealtimeEventReducer_AddToolOutput_Vercel_AI_RealtimeState_System_String_System_Text_Json_JsonElement_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L127)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a result.
 | `state` | [RealtimeState](/api/Vercel.AI/RealtimeState/) |  |
 | `output` | [RealtimeToolOutput](/api/Vercel.AI/RealtimeToolOutput/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L130)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The output to send to the model.
 
 **Value:** [RealtimeToolOutput](/api/Vercel.AI/RealtimeToolOutput/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L139)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L140)
 
 <a id="Vercel_AI_RealtimeToolOutputResult_State_"></a>
 <a id="Vercel_AI_RealtimeToolOutputResult_State"></a>
@@ -83,4 +83,4 @@ The next state.
 
 **Value:** [RealtimeState](/api/Vercel.AI/RealtimeState/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L136)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L137)

@@ -1,6 +1,6 @@
 ---
 title: "ManagedListSubscriptionsInput"
-description: "The input of CancellationToken)."
+description: "The input of ListSubscriptionsAsync(ManagedListSubscriptionsInput, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class ManagedListSubscriptionsInput
 ```
 
 
-The input of `CancellationToken)`.
+The input of [ListSubscriptionsAsync(ManagedListSubscriptionsInput, CancellationToken)](/api/Vercel.AI.Mcp/IMcpEventOperations/#Vercel_AI_Mcp_IMcpEventOperations_ListSubscriptionsAsync_Vercel_AI_Mcp_ManagedListSubscriptionsInput_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

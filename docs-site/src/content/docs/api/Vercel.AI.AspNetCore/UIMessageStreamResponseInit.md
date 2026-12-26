@@ -23,7 +23,7 @@ Options for a UI message stream response. Maps to `UIMessageStreamResponseInit`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L13)
 
 ## Properties
 
@@ -44,7 +44,7 @@ The callback receives a tee'd copy of the stream and does not block the response
 
 **Value:** [Func&lt;ReadableStream&lt;string&gt;, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L35)
 
 <a id="Vercel_AI_AspNetCore_UIMessageStreamResponseInit_Headers_"></a>
 <a id="Vercel_AI_AspNetCore_UIMessageStreamResponseInit_Headers"></a>
@@ -61,7 +61,7 @@ Additional HTTP headers. They take precedence over the protocol headers.
 
 **Value:** [HeaderCollection](/api/Vercel.AI.Util/HeaderCollection/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L22)
 
 <a id="Vercel_AI_AspNetCore_UIMessageStreamResponseInit_KeepAliveMs_"></a>
 <a id="Vercel_AI_AspNetCore_UIMessageStreamResponseInit_KeepAliveMs"></a>
@@ -79,7 +79,7 @@ When set, an opening comment is sent immediately and additional comments are sen
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L28)
 
 <a id="Vercel_AI_AspNetCore_UIMessageStreamResponseInit_Status_"></a>
 <a id="Vercel_AI_AspNetCore_UIMessageStreamResponseInit_Status"></a>
@@ -96,7 +96,7 @@ The HTTP status code. Defaults to 200.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L16)
 
 <a id="Vercel_AI_AspNetCore_UIMessageStreamResponseInit_StatusText_"></a>
 <a id="Vercel_AI_AspNetCore_UIMessageStreamResponseInit_StatusText"></a>
@@ -113,4 +113,4 @@ The HTTP status text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStreamResponse.cs#L19)

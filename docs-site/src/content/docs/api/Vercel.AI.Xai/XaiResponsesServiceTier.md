@@ -21,7 +21,7 @@ public enum XaiResponsesServiceTier
 
 Service tier of an xAI request.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L47)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Default = 0
 
 **Value:** [XaiResponsesServiceTier](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L50)
 
 <a id="Vercel_AI_Xai_XaiResponsesServiceTier_Priority"></a>
 
@@ -55,4 +55,4 @@ Priority = 1
 
 **Value:** [XaiResponsesServiceTier](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L53)

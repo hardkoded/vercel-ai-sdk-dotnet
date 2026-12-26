@@ -1,6 +1,6 @@
 ---
 title: "PrepareResponsesToolsOptions"
-description: "Options of PrepareResponsesToolsOptions) besides the tools and the tool choice."
+description: "Options of PrepareResponsesTools(IReadOnlyList<LanguageModelTool>, ToolChoice, PrepareResponsesToolsOptions) besides the tools and the tool choice."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class PrepareResponsesToolsOptions
 ```
 
 
-Options of `PrepareResponsesToolsOptions)` besides the tools and the tool choice.
+Options of [PrepareResponsesTools(IReadOnlyList&lt;LanguageModelTool&gt;, ToolChoice, PrepareResponsesToolsOptions)](/api/Vercel.AI.OpenAI/OpenAIResponsesLanguageModel/#Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_PrepareResponsesTools_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_LanguageModelTool__Vercel_AI_Provider_ToolChoice_Vercel_AI_OpenAI_PrepareResponsesToolsOptions_) besides the tools and the tool choice.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

@@ -24,7 +24,7 @@ Exactly one of [Text](#Vercel_AI_EncodedRealtimeFrame_Text), [Bytes](#Vercel_AI_
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L15)
 
 ## Properties
 
@@ -43,7 +43,7 @@ The blob payload.
 
 **Value:** [RealtimeBlob](/api/Vercel.AI/RealtimeBlob/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L37)
 
 <a id="Vercel_AI_EncodedRealtimeFrame_ByteLength_"></a>
 <a id="Vercel_AI_EncodedRealtimeFrame_ByteLength"></a>
@@ -60,7 +60,7 @@ The size in bytes of the payload handed to the socket. Maps to `byteLength`.
 
 **Value:** [long](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L40)
 
 <a id="Vercel_AI_EncodedRealtimeFrame_Bytes_"></a>
 <a id="Vercel_AI_EncodedRealtimeFrame_Bytes"></a>
@@ -77,7 +77,7 @@ The binary payload, a view over the array that may start past its first byte.
 
 **Value:** [ArraySegment&lt;byte&gt;?](https://learn.microsoft.com/dotnet/api/system.arraysegment-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L34)
 
 <a id="Vercel_AI_EncodedRealtimeFrame_Text_"></a>
 <a id="Vercel_AI_EncodedRealtimeFrame_Text"></a>
@@ -94,4 +94,4 @@ The text payload.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/EncodeRealtimeFrame.cs#L31)

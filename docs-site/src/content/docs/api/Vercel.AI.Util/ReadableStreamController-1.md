@@ -1,6 +1,6 @@
 ---
 title: "ReadableStreamController<T>"
-description: "Enqueues chunks into a ReadableStream%601."
+description: "Enqueues chunks into a ReadableStream<T>."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class ReadableStreamController<T>
 ```
 
 
-Enqueues chunks into a `ReadableStream%601`.
+Enqueues chunks into a [ReadableStream&lt;T&gt;](/api/Vercel.AI.Util/ReadableStream-1/).
 
 **Type parameters**
 

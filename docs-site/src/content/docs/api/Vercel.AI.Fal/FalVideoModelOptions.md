@@ -26,7 +26,7 @@ Provider options for Fal video generation, read from `providerOptions.fal`. Upst
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L15)
 
 ## Properties
 
@@ -45,7 +45,7 @@ Every other key, sent to the API as is. Upstream's index signature.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L68)
 
 <a id="Vercel_AI_Fal_FalVideoModelOptions_Entries_"></a>
 <a id="Vercel_AI_Fal_FalVideoModelOptions_Entries"></a>
@@ -62,7 +62,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L18)
 
 <a id="Vercel_AI_Fal_FalVideoModelOptions_Loop_"></a>
 <a id="Vercel_AI_Fal_FalVideoModelOptions_Loop"></a>
@@ -79,7 +79,7 @@ Video loop. Only for Luma models. Sent as `loop`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L53)
 
 <a id="Vercel_AI_Fal_FalVideoModelOptions_MotionStrength_"></a>
 <a id="Vercel_AI_Fal_FalVideoModelOptions_MotionStrength"></a>
@@ -96,7 +96,7 @@ Motion strength between 0 and 1. Sent as `motion_strength`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L56)
 
 <a id="Vercel_AI_Fal_FalVideoModelOptions_NegativePrompt_"></a>
 <a id="Vercel_AI_Fal_FalVideoModelOptions_NegativePrompt"></a>
@@ -113,7 +113,7 @@ Sent as `negative_prompt`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L62)
 
 <a id="Vercel_AI_Fal_FalVideoModelOptions_PromptOptimizer_"></a>
 <a id="Vercel_AI_Fal_FalVideoModelOptions_PromptOptimizer"></a>
@@ -130,7 +130,7 @@ Sent as `prompt_optimizer`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L65)
 
 <a id="Vercel_AI_Fal_FalVideoModelOptions_Resolution_"></a>
 <a id="Vercel_AI_Fal_FalVideoModelOptions_Resolution"></a>
@@ -147,7 +147,7 @@ Resolution, such as `480p`, `720p` or `1080p`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L59)
 
 ## Methods
 
@@ -166,4 +166,4 @@ Returns the options under `fal`. Options that are not set are omitted.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalVideoModelOptions.cs#L21)

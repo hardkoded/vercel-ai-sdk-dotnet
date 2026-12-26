@@ -1,6 +1,6 @@
 ---
 title: "ResolvedProviderOptions<T>"
-description: "Result of Func%7b%60%600%2c%60%600%2c%60%600%7d)."
+description: "Result of Resolve<T>(IReadOnlyDictionary<string, JsonElement>, IEnumerable<string>, ProviderOptionsResolution, Func<JsonElement, T>, Func<T, T, T>)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed record ResolvedProviderOptions<T> : IEquatable<ResolvedProviderOpt
 ```
 
 
-Result of `Func%7b%60%600%2c%60%600%2c%60%600%7d)`.
+Result of [Resolve&lt;T&gt;(IReadOnlyDictionary&lt;string, JsonElement&gt;, IEnumerable&lt;string&gt;, ProviderOptionsResolution, Func&lt;JsonElement, T&gt;, Func&lt;T, T, T&gt;)](/api/Vercel.AI.ProviderUtils/ProviderOptionsResolver/#Vercel_AI_ProviderUtils_ProviderOptionsResolver_Resolve__1_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__System_Collections_Generic_IEnumerable_System_String__Vercel_AI_ProviderUtils_ProviderOptionsResolution_System_Func_System_Text_Json_JsonElement___0__System_Func___0___0___0__).
 
 **Type parameters**
 
@@ -46,7 +46,7 @@ public ResolvedProviderOptions(T? Options, IReadOnlyList<string> Namespaces)
 ```
 
 
-Result of `Func%7b%60%600%2c%60%600%2c%60%600%7d)`.
+Result of [Resolve&lt;T&gt;(IReadOnlyDictionary&lt;string, JsonElement&gt;, IEnumerable&lt;string&gt;, ProviderOptionsResolution, Func&lt;JsonElement, T&gt;, Func&lt;T, T, T&gt;)](/api/Vercel.AI.ProviderUtils/ProviderOptionsResolver/#Vercel_AI_ProviderUtils_ProviderOptionsResolver_Resolve__1_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__System_Collections_Generic_IEnumerable_System_String__Vercel_AI_ProviderUtils_ProviderOptionsResolution_System_Func_System_Text_Json_JsonElement___0__System_Func___0___0___0__).
 
 **Parameters**
 

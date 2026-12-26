@@ -38,7 +38,7 @@ public static JsonSerializerOptions TypeOptions { get; }
 ```
 
 
-The options `JsonSerializerOptions)` uses by default, to deserialize what the model sends: web naming,
+The options [FromType&lt;T&gt;(JsonSerializerOptions)](#Vercel_AI_ProviderUtils_JsonSchemas_FromType__1_System_Text_Json_JsonSerializerOptions_) uses by default, to deserialize what the model sends: web naming,
 enums as names, numbers only as numbers, and required non-optional constructor parameters. Read-only.
 
 **Value:** [JsonSerializerOptions](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions)
@@ -69,7 +69,7 @@ combinators, items, and definitions. A schema-valued `additionalProperties` is k
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L499)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L521)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_AnyOf_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_AnyOf_System_Text_Json_Nodes_JsonNode___"></a>
@@ -92,7 +92,7 @@ public static JsonObject AnyOf(params JsonNode[] schemas)
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L319)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L334)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Anything_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Anything"></a>
@@ -109,7 +109,7 @@ Schema that accepts any value.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L158)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Array_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Array_System_Text_Json_Nodes_JsonNode_System_Nullable_System_Int32__System_Nullable_System_Int32__System_Text_Json_Nodes_JsonNode_"></a>
@@ -135,7 +135,7 @@ Array schema. `items` may be a schema or a tuple of schemas.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L229)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L244)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Boolean_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Boolean"></a>
@@ -152,7 +152,7 @@ Boolean schema.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L217)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L232)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_DateTimeString_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_DateTimeString"></a>
@@ -169,7 +169,7 @@ Date-time string.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L359)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L374)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_EmptyObject_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_EmptyObject"></a>
@@ -186,7 +186,7 @@ Empty object schema used when a caller does not supply one.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L147)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_EndsWithPattern_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_EndsWithPattern_System_String_"></a>
@@ -209,7 +209,7 @@ Pattern that anchors `literal` at the end.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L396)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L411)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Enum_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Enum_System_Text_Json_Nodes_JsonNode_System_Text_Json_Nodes_JsonArray_"></a>
@@ -233,7 +233,7 @@ Enum schema. `type` may be a string or an array of type names.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L305)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L320)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_EscapePattern_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_EscapePattern_System_String_"></a>
@@ -256,7 +256,7 @@ Escapes a literal for a JSON Schema pattern.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L373)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L388)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_FromType_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_FromType__1_System_Text_Json_JsonSerializerOptions_"></a>
@@ -309,7 +309,7 @@ Pattern that contains `literal`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L402)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L417)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Integer_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Integer_System_Nullable_System_Double__System_Nullable_System_Double__System_String_"></a>
@@ -334,7 +334,7 @@ Integer schema.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L203)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L218)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Literal_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Literal_System_String_System_Text_Json_Nodes_JsonNode_System_String_"></a>
@@ -359,7 +359,7 @@ A single literal.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L311)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L326)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_NotEmpty_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_NotEmpty"></a>
@@ -376,7 +376,7 @@ JSON Schema `not` of an empty schema, used for an explicit undefined alternative
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L149)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L164)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Null_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Null"></a>
@@ -393,7 +393,7 @@ Null schema.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L223)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L238)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Number_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Number_System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__"></a>
@@ -420,7 +420,7 @@ Number schema.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L185)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L200)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Object_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Object_System_Collections_Generic_IReadOnlyList_System_Collections_Generic_KeyValuePair_System_String_System_Text_Json_Nodes_JsonNode___System_Collections_Generic_IReadOnlyList_System_String__System_Text_Json_Nodes_JsonNode_System_Nullable_System_Boolean__System_Text_Json_Nodes_JsonNode_"></a>
@@ -448,7 +448,7 @@ Object schema. Pass `additionalProperties` for a schema, or
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L256)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L271)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_PrimitiveUnion_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_PrimitiveUnion_System_String___"></a>
@@ -471,7 +471,7 @@ Union of primitive type names.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L331)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L346)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Record_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Record_System_Text_Json_Nodes_JsonNode_System_Text_Json_Nodes_JsonNode_"></a>
@@ -495,7 +495,7 @@ Object whose values match `additionalProperties`.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L343)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L358)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_StartsWithPattern_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_StartsWithPattern_System_String_"></a>
@@ -518,7 +518,7 @@ Pattern that anchors `literal` at the start.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L390)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L405)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_String_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_String_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_System_String_System_Text_Json_Nodes_JsonArray_System_Text_Json_Nodes_JsonArray_"></a>
@@ -547,7 +547,7 @@ String schema.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L155)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L170)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Stringify_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_Stringify_System_Text_Json_Nodes_JsonNode_"></a>
@@ -570,7 +570,7 @@ Serializes a schema the way `JSON.stringify` does: no extra whitespace, insertio
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L408)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L423)
 
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_WithDefault_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonSchemas_WithDefault_System_Text_Json_Nodes_JsonObject_System_Text_Json_Nodes_JsonNode_"></a>
@@ -594,4 +594,4 @@ Copies `schema` and sets `default`.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L365)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L380)

@@ -23,7 +23,7 @@ Options of [DirectChatTransport](/api/Vercel.AI.Ui/DirectChatTransport/). Maps t
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L17)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The agent to use for generating responses. Maps to `agent`.
 
 **Value:** [IAgent](/api/Vercel.AI/IAgent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L20)
 
 <a id="Vercel_AI_Ui_DirectChatTransportOptions_UIMessageStreamOptions_"></a>
 <a id="Vercel_AI_Ui_DirectChatTransportOptions_UIMessageStreamOptions"></a>
@@ -61,4 +61,4 @@ Its [OnFinish](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/#Vercel_AI_AspNe
 
 **Value:** [UIMessageStreamOptions](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/DirectChatTransport.cs#L27)

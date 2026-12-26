@@ -1,6 +1,6 @@
 ---
 title: "GatewayConditions"
-description: "Shared Gateway condition constants. Maps to GATEWAYCONDITIONS."
+description: "Shared Gateway condition constants. Maps to GATEWAY_CONDITIONS."
 editUrl: false
 prev: false
 next: false

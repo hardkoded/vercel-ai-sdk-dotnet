@@ -91,7 +91,7 @@ public SerializedModelOptions Serialize()
 
 
 Serializes the model id and config for a workflow boundary. Maps to `[WORKFLOW_SERIALIZE]`.
-The API key is not part of the serialized config. Pass it to `HttpMessageHandler)`.
+The API key is not part of the serialized config. Pass it to [Deserialize(SerializedModelOptions, string, HttpMessageHandler)](#Vercel_AI_Tencent_TencentChatLanguageModel_Deserialize_Vercel_AI_ProviderUtils_SerializedModelOptions_System_String_System_Net_Http_HttpMessageHandler_).
 
 **Returns:** [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/)
 

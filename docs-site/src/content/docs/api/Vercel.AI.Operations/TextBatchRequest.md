@@ -23,7 +23,7 @@ One text generation request within a batch. Maps to `TextBatchRequest`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [BatchRequest](/api/Vercel.AI.Operations/BatchRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L130)
 
 ## Constructors
 
@@ -47,4 +47,4 @@ Creates a text request.
 | `id` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `model` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L133)

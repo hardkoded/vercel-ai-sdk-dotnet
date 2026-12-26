@@ -23,7 +23,7 @@ Upstream `ModelCapabilities.language.reasoning`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [AnthropicReasoningCapabilities](/api/Vercel.AI.Anthropic/AnthropicReasoningCapabilities/), [CohereReasoningCapabilities](/api/Vercel.AI.Cohere/CohereReasoningCapabilities/), [DeepSeekReasoningCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekReasoningCapabilities/), [GoogleReasoningCapabilities](/api/Vercel.AI.Google/GoogleReasoningCapabilities/), [GroqReasoningCapabilities](/api/Vercel.AI.Groq/GroqReasoningCapabilities/), [XaiLanguageReasoningCapabilities](/api/Vercel.AI.Xai/XaiLanguageReasoningCapabilities/)
+**Derived:** [AlibabaReasoningCapabilities](/api/Vercel.AI.Alibaba/AlibabaReasoningCapabilities/), [AnthropicReasoningCapabilities](/api/Vercel.AI.Anthropic/AnthropicReasoningCapabilities/), [CohereReasoningCapabilities](/api/Vercel.AI.Cohere/CohereReasoningCapabilities/), [DeepSeekReasoningCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekReasoningCapabilities/), [GoogleReasoningCapabilities](/api/Vercel.AI.Google/GoogleReasoningCapabilities/), [GroqReasoningCapabilities](/api/Vercel.AI.Groq/GroqReasoningCapabilities/), [XaiLanguageReasoningCapabilities](/api/Vercel.AI.Xai/XaiLanguageReasoningCapabilities/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L140)
 

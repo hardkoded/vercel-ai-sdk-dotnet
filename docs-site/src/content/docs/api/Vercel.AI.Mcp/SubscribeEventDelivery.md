@@ -23,7 +23,7 @@ The webhook delivery of [SubscribeEventOptions](/api/Vercel.AI.Mcp/SubscribeEven
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L475)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L476)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Development only: allow HTTP callbacks to literal loopback addresses.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L484)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L485)
 
 <a id="Vercel_AI_Mcp_SubscribeEventDelivery_Mode_"></a>
 <a id="Vercel_AI_Mcp_SubscribeEventDelivery_Mode"></a>
@@ -59,7 +59,7 @@ The delivery mode. Only `webhook` is supported.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L478)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L479)
 
 <a id="Vercel_AI_Mcp_SubscribeEventDelivery_Secret_"></a>
 <a id="Vercel_AI_Mcp_SubscribeEventDelivery_Secret"></a>
@@ -76,7 +76,7 @@ Generated securely when omitted; persisted before the subscribe request.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L487)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L488)
 
 <a id="Vercel_AI_Mcp_SubscribeEventDelivery_Url_"></a>
 <a id="Vercel_AI_Mcp_SubscribeEventDelivery_Url"></a>
@@ -93,4 +93,4 @@ HTTPS callback served by [Create(McpEventWebhookOptions)](/api/Vercel.AI.Mcp/Mcp
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L481)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L482)

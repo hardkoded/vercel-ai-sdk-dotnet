@@ -22,7 +22,7 @@ public enum BlackForestLabsVideoAspectRatio
 Aspect ratio of a Black Forest Labs video. Maps to `blackForestLabsLatestVideoAspectRatios`.
 [Ratio9x21](#Vercel_AI_BlackForestLabs_BlackForestLabsVideoAspectRatio_Ratio9x21) needs FLUX 3.1 video.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L36)
 
 ## Fields
 
@@ -40,7 +40,7 @@ Auto = 7
 
 **Value:** [BlackForestLabsVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L60)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoAspectRatio_Ratio16x9"></a>
 
@@ -56,7 +56,7 @@ Ratio16x9 = 2
 
 **Value:** [BlackForestLabsVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L45)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoAspectRatio_Ratio1x1"></a>
 
@@ -72,7 +72,7 @@ Ratio1x1 = 4
 
 **Value:** [BlackForestLabsVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L51)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoAspectRatio_Ratio21x9"></a>
 
@@ -88,7 +88,7 @@ Ratio21x9 = 0
 
 **Value:** [BlackForestLabsVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L39)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoAspectRatio_Ratio2x1"></a>
 
@@ -104,7 +104,7 @@ Ratio2x1 = 1
 
 **Value:** [BlackForestLabsVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L42)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoAspectRatio_Ratio3x4"></a>
 
@@ -120,7 +120,7 @@ Ratio3x4 = 5
 
 **Value:** [BlackForestLabsVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L54)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoAspectRatio_Ratio4x3"></a>
 
@@ -136,7 +136,7 @@ Ratio4x3 = 3
 
 **Value:** [BlackForestLabsVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L48)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoAspectRatio_Ratio9x16"></a>
 
@@ -152,7 +152,7 @@ Ratio9x16 = 6
 
 **Value:** [BlackForestLabsVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L57)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoAspectRatio_Ratio9x21"></a>
 
@@ -168,4 +168,4 @@ Ratio9x21 = 8
 
 **Value:** [BlackForestLabsVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L63)

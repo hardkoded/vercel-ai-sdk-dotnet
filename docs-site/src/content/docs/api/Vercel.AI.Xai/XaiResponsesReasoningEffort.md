@@ -21,7 +21,7 @@ public enum XaiResponsesReasoningEffort
 
 How hard a reasoning model thinks before it responds.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L15)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 3
 
 **Value:** [XaiResponsesReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L27)
 
 <a id="Vercel_AI_Xai_XaiResponsesReasoningEffort_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 1
 
 **Value:** [XaiResponsesReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L21)
 
 <a id="Vercel_AI_Xai_XaiResponsesReasoningEffort_Medium"></a>
 
@@ -71,7 +71,7 @@ Medium = 2
 
 **Value:** [XaiResponsesReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L24)
 
 <a id="Vercel_AI_Xai_XaiResponsesReasoningEffort_None"></a>
 
@@ -87,7 +87,7 @@ None = 0
 
 **Value:** [XaiResponsesReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L18)
 
 <a id="Vercel_AI_Xai_XaiResponsesReasoningEffort_Xhigh"></a>
 
@@ -103,4 +103,4 @@ Xhigh = 4
 
 **Value:** [XaiResponsesReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L30)

@@ -21,7 +21,7 @@ public enum KlingAIVideoEndpoint
 
 The endpoint of a Kling 4.x video call. Maps to the `endpoint` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L116)
 
 ## Fields
 
@@ -39,7 +39,7 @@ DraftToVideo = 3
 
 **Value:** [KlingAIVideoEndpoint](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L128)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoEndpoint_ImageToVideo"></a>
 
@@ -55,7 +55,7 @@ ImageToVideo = 1
 
 **Value:** [KlingAIVideoEndpoint](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L122)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoEndpoint_OmniVideo"></a>
 
@@ -71,7 +71,7 @@ OmniVideo = 2
 
 **Value:** [KlingAIVideoEndpoint](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L125)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoEndpoint_TextToVideo"></a>
 
@@ -87,4 +87,4 @@ TextToVideo = 0
 
 **Value:** [KlingAIVideoEndpoint](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L119)

@@ -1,6 +1,6 @@
 ---
 title: "EmbedRequest"
-description: "Options for CancellationToken)."
+description: "Options for EmbedAsync(EmbedRequest, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class EmbedRequest : OperationRequest
 ```
 
 
-Options for `CancellationToken)`.
+Options for [EmbedAsync(EmbedRequest, CancellationToken)](/api/Vercel.AI.Operations/Embed/#Vercel_AI_Operations_Embed_EmbedAsync_Vercel_AI_Operations_EmbedRequest_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/)
 

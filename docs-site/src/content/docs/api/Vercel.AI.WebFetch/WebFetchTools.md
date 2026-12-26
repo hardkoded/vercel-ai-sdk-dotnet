@@ -23,7 +23,7 @@ A provider-independent web fetch tool. Maps to `@ai-sdk/tool-web-fetch`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L50)
 
 ## Fields
 
@@ -41,7 +41,7 @@ Name of the tool the model sees.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L53)
 
 ## Methods
 
@@ -76,7 +76,7 @@ filter and private addresses are blocked.
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | An option is invalid. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L94)
 
 <a id="Vercel_AI_WebFetch_WebFetchTools_ExperimentalCreateWebFetchTool_"></a>
 <a id="Vercel_AI_WebFetch_WebFetchTools_ExperimentalCreateWebFetchTool_Vercel_AI_WebFetch_WebFetchToolOptions_"></a>
@@ -104,4 +104,4 @@ Deprecated alias of [Create(WebFetchToolOptions)](#Vercel_AI_WebFetch_WebFetchTo
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L82)

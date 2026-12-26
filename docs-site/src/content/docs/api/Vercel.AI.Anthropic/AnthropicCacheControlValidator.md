@@ -1,6 +1,6 @@
 ---
 title: "AnthropicCacheControlValidator"
-description: "Reads cachecontrol and enforces Anthropic's four-breakpoint limit."
+description: "Reads cache_control and enforces Anthropic's four-breakpoint limit."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ Reads `cache_control` and enforces Anthropic's four-breakpoint limit.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCacheControl.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCacheControl.cs#L12)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a validator. `providerOptionsName` is read before `anthropic`. `initialB
 | `providerOptionsName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `initialBreakpointCount` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCacheControl.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCacheControl.cs#L20)
 
 ## Properties
 
@@ -66,7 +66,7 @@ Warnings collected while reading cache controls.
 
 **Value:** [IReadOnlyList&lt;AnthropicWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCacheControl.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCacheControl.cs#L30)
 
 ## Methods
 
@@ -93,7 +93,7 @@ Returns the cache control object when this context may cache it.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCacheControl.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCacheControl.cs#L36)
 
 <a id="Vercel_AI_Anthropic_AnthropicCacheControlValidator_Read_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicCacheControlValidator_Read_System_Nullable_System_Text_Json_JsonElement__"></a>
@@ -116,7 +116,7 @@ Reads `cacheControl` or `cache_control` from Anthropic provider metadata.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCacheControl.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCacheControl.cs#L77)
 
 <a id="Vercel_AI_Anthropic_AnthropicCacheControlValidator_Read_System_Nullable_System_Text_Json_JsonElement__System_String_"></a>
 
@@ -139,4 +139,4 @@ Reads the cache control from `providerOptionsName`, falling back to the `anthrop
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCacheControl.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCacheControl.cs#L83)

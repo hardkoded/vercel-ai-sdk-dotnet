@@ -21,7 +21,7 @@ public enum GatewaySpendReportGroupBy
 
 The primary aggregation dimension of a spend report.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L13)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Group by credential type (`credential_type`).
 
 **Value:** [GatewaySpendReportGroupBy](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L31)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportGroupBy_Day"></a>
 
@@ -55,7 +55,7 @@ Group by day (`day`).
 
 **Value:** [GatewaySpendReportGroupBy](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L16)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportGroupBy_Model"></a>
 
@@ -71,7 +71,7 @@ Group by model (`model`).
 
 **Value:** [GatewaySpendReportGroupBy](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L22)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportGroupBy_Provider"></a>
 
@@ -87,7 +87,7 @@ Group by provider (`provider`).
 
 **Value:** [GatewaySpendReportGroupBy](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L28)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportGroupBy_Tag"></a>
 
@@ -103,7 +103,7 @@ Group by tag (`tag`).
 
 **Value:** [GatewaySpendReportGroupBy](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L25)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportGroupBy_User"></a>
 
@@ -119,4 +119,4 @@ Group by user (`user`).
 
 **Value:** [GatewaySpendReportGroupBy](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L19)
