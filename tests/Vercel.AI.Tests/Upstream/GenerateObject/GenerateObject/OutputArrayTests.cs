@@ -40,11 +40,18 @@ public sealed class OutputArrayTests
                 ),
         };
 
+        GenerateObjectStartEvent? startEvent = null;
+
         var result = await Client()
             .GenerateObjectAsync(
                 new GenerateObjectOptions<List<ContentResult>>
                 {
                     Model = model,
+                    OnStart = (e, _) =>
+                    {
+                        startEvent = e;
+                        return Task.CompletedTask;
+                    },
                     Output = StreamObjectOutput.Array,
                     Prompt = "prompt",
                 }
@@ -63,6 +70,11 @@ public sealed class OutputArrayTests
                 ),
                 System.Text.Json.Nodes.JsonNode.Parse(model.Calls[0].JsonSchema!.Value.GetRawText())
             )
+        );
+        // .NET-only: upstream passes the schema it sends to the model to onStart.
+        Assert.Equal(
+            model.Calls[0].JsonSchema!.Value.GetRawText(),
+            startEvent!.Schema!.Value.GetRawText()
         );
     }
 
