@@ -37,7 +37,7 @@ if (model is not null)
 
 `Capabilities` holds `Providers`, `Variant`, `Reasoning`, `Fast`, and `Tiers`. `ProviderOptions` maps each top-level `providerOptions` namespace (`gateway`, plus every upstream provider namespace the model accepts) to its option keys. Each option is a `ModelCapability`: supported, unsupported, unknown, or supported under a condition. The result is a copy, so changing it does not change the catalog.
 
-Router models such as `vercel/auto` choose the model that serves each request, so their entry lists no providers and no per-model options. You can still pass `gateway` provider options to them.
+Router models such as `vercel/auto` choose the model that serves each request, so their entry lists no providers and no per-model options. You can still pass `gateway` provider options to them. The bundled catalog does not list `vercel/auto` yet, so the lookup returns `null` for it until the catalog is regenerated.
 
 ## Example
 
