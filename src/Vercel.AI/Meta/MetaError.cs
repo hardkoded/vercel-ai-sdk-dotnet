@@ -18,17 +18,23 @@ internal static class MetaError
     public static ApiException FailedResponseHandler(int statusCode, string body)
     {
         var exception = ProviderHttp.MapStatus(statusCode, ErrorToMessage(statusCode, body), body);
+        exception.SetErrorData(ParseErrorData(body));
+        return exception;
+    }
+
+    /// <summary>The parsed body of a failed response, or null when it is not JSON.</summary>
+    internal static object? ParseErrorData(string body)
+    {
         try
         {
             using var document = JsonStrings.ParseDocument(body);
-            exception.SetErrorData(document.RootElement.Clone());
+            return document.RootElement.Clone();
         }
         catch (JsonException)
         {
             // Not JSON: the exception carries no parsed data.
+            return null;
         }
-
-        return exception;
     }
 
     /// <summary>Maps to <c>errorToMessage</c>: the message of the error envelope.</summary>

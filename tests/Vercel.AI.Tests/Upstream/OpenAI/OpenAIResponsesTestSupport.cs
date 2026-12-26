@@ -24,25 +24,4 @@ internal static class OpenAIResponsesTestSupport
             .DoGenerateAsync(OpenAITestSupport.Hello(), CancellationToken.None)
             .ConfigureAwait(false);
     }
-
-    // The `createModel` and `new OpenAIResponsesLanguageModel(modelId, { provider, providerOptionsName, ... })` of the upstream test file.
-    internal static OpenAIResponsesLanguageModel CustomModel(
-        OpenAICapture capture,
-        string modelId,
-        string providerName = "openai",
-        string providerOptionsName = "openai",
-        bool supportsEncryptedReasoningWithPreviousResponseId = true
-    ) =>
-        new(
-            OpenAICompatibleProvider.Create(
-                new OpenAICompatibleOptions { ApiKey = "APIKEY", ProviderName = providerName },
-                capture
-            ),
-            modelId,
-            providerOptionsName
-        )
-        {
-            SupportsEncryptedReasoningWithPreviousResponseId =
-                supportsEncryptedReasoningWithPreviousResponseId,
-        };
 }

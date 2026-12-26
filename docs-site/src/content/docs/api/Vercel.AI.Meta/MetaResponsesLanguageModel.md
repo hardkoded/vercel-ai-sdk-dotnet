@@ -46,7 +46,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L161)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L163)
 
 <a id="Vercel_AI_Meta_MetaResponsesLanguageModel_Provider_"></a>
 <a id="Vercel_AI_Meta_MetaResponsesLanguageModel_Provider"></a>
@@ -63,7 +63,7 @@ Provider id, such as `openai`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L158)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L160)
 
 <a id="Vercel_AI_Meta_MetaResponsesLanguageModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Meta_MetaResponsesLanguageModel_SpecificationVersion"></a>
@@ -80,7 +80,7 @@ Always `V4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L155)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L157)
 
 <a id="Vercel_AI_Meta_MetaResponsesLanguageModel_SupportedUrls_"></a>
 <a id="Vercel_AI_Meta_MetaResponsesLanguageModel_SupportedUrls"></a>
@@ -98,7 +98,7 @@ must match. Prompt file URLs that match are passed through. All others are downl
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L164)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L166)
 
 ## Methods
 
@@ -125,7 +125,7 @@ Restores a model from [Serialize()](#Vercel_AI_Meta_MetaResponsesLanguageModel_S
 
 **Returns:** [MetaResponsesLanguageModel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L142)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L144)
 
 <a id="Vercel_AI_Meta_MetaResponsesLanguageModel_DoGenerateAsync_"></a>
 <a id="Vercel_AI_Meta_MetaResponsesLanguageModel_DoGenerateAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
@@ -149,7 +149,7 @@ Generates a complete result.
 
 **Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L167)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L169)
 
 <a id="Vercel_AI_Meta_MetaResponsesLanguageModel_DoStreamAsync_"></a>
 <a id="Vercel_AI_Meta_MetaResponsesLanguageModel_DoStreamAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
@@ -173,7 +173,7 @@ Streams partial results. The result carries the stream with the request and resp
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L184)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L186)
 
 <a id="Vercel_AI_Meta_MetaResponsesLanguageModel_Serialize_"></a>
 <a id="Vercel_AI_Meta_MetaResponsesLanguageModel_Serialize"></a>
@@ -193,4 +193,4 @@ boundary, so this throws.
 
 **Returns:** [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaResponsesLanguageModel.cs#L126)
