@@ -394,31 +394,6 @@ public sealed class AmazonBedrockMessageConversionTests
 
     [Fact]
     [UpstreamTest(
-        "packages/amazon-bedrock/src/convert-to-amazon-bedrock-chat-messages.test.ts::top-level-only mediaType resolution::should throw UnsupportedFunctionalityError for URL data (File URL)",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "HTTP file URLs are rejected. The exception text names File URL data and is not the upstream AI_UnsupportedFunctionalityError snapshot."
-    )]
-    public void Rejects_http_file_urls()
-    {
-        var user = new UserModelMessage(
-            new UserContentPart[]
-            {
-                new FileContentPart("image", "https://example.com/image.png", null, null),
-            }
-        );
-        var exception = Assert.Throws<AiSdkException>(() =>
-            AmazonBedrockMessages.Convert(
-                "meta.llama3-70b-instruct-v1:0",
-                new ModelMessage[] { user },
-                out _,
-                out _
-            )
-        );
-        Assert.Contains("File URL data", exception.Message);
-    }
-
-    [Fact]
-    [UpstreamTest(
         "packages/amazon-bedrock/src/convert-to-amazon-bedrock-chat-messages.test.ts::Mistral tool call ID normalization::should not normalize tool call IDs when isMistral is false",
         Coverage = UpstreamCoverage.Covered,
         Note = "The port derives isMistral from the model id, so a non-Mistral model id stands for isMistral false."

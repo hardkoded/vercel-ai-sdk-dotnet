@@ -141,13 +141,26 @@ public sealed class TopLevelOnlyMediaTypeResolutionTests
 
     [Fact]
     [UpstreamTest(
+        Suite + "should throw UnsupportedFunctionalityError for URL data (File URL)",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_throw_UnsupportedFunctionalityError_for_URL_data_File_URL()
+    {
+        var exception = Assert.Throws<UnsupportedFunctionalityException>(() =>
+            ConvertUser(new FileContentPart("image", "https://example.com/image.png", null, null))
+        );
+
+        Assert.Equal("'File URL data' functionality not supported.", exception.Message);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Suite + "should throw UnsupportedFunctionalityError for unsupported full image mediaType",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "The exception is an AiSdkException with the upstream message, not the AI_UnsupportedFunctionalityError type."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void Should_throw_UnsupportedFunctionalityError_for_unsupported_full_image_mediaType()
     {
-        var exception = Assert.ThrowsAny<AiSdkException>(() =>
+        var exception = Assert.Throws<UnsupportedFunctionalityException>(() =>
             ConvertUser(Data("image/avif", System.Text.Encoding.UTF8.GetBytes("base64data")))
         );
 

@@ -66,6 +66,8 @@ Call Amazon Ergo with an inference profile id such as `us.amazon.ergo-1.0` or `g
 
 Set `citations.enabled` to `true` under the `amazonBedrock` (or `bedrock`) provider options of a document file part to turn on citations for that document. The document block then carries `citations: { enabled: true }`. A `text/plain` document with citations enabled is sent as `source.text`, because Bedrock reads its bytes as a PDF. Every other inline document is sent as `source.bytes`. A top-level-only media type such as `image`, `video` or `application` takes its subtype from the file bytes. When the bytes do not identify it, the call throws `UnsupportedFunctionalityException`.
 
+Inline text (`FileContentPart.FromText`) is always sent as a document. A media type that is not full, such as `text`, counts as `text/plain`, and a media type that is not a document type, such as `image/png`, throws. A URL works only for an image or a video in an `s3://` bucket. A document URL, any other URL and a provider reference throw `UnsupportedFunctionalityException`.
+
 ## Model Capabilities
 
 ### Language models

@@ -4,6 +4,7 @@
 
 using System.Text.Json.Nodes;
 using Vercel.AI.AmazonBedrock;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using static Vercel.AI.Tests.Upstream.AmazonBedrock.BedrockStreamSupport;
 
@@ -686,6 +687,29 @@ public sealed class UserMessagesTests
         );
 
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""[{"text":"Hello"}]"""), system));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Suite + "should throw for file parts with provider references",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_throw_for_file_parts_with_provider_references()
+    {
+        var exception = Assert.Throws<UnsupportedFunctionalityException>(() =>
+            AssertUserContent(
+                FileContentPart.FromProviderReference(
+                    "image/png",
+                    new Dictionary<string, string> { ["bedrock"] = "file-ref-123" }
+                ),
+                "{}"
+            )
+        );
+
+        Assert.Equal(
+            "'file parts with provider references' functionality not supported.",
+            exception.Message
+        );
     }
 
     private static void AssertText(string text, string? providerOptions, string expectedBlock)
