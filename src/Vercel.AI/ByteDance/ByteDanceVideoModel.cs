@@ -87,19 +87,47 @@ public sealed class ByteDanceVideoModel : IVideoModel
         ["4398x1886"] = "4k",
     };
 
-    private static readonly string[] StatusFields =
-    {
-        "id",
-        "model",
-        "status",
-        "output_format",
-        "resolution",
-        "ratio",
-        "duration",
-        "content",
-        "usage",
-        "error",
-    };
+    // Upstream's byteDanceTaskResponseSchema.
+    private static readonly JsonNode TaskResponseSchema = JsonNode.Parse(
+        """{"type":"object","properties":{"id":{"type":["string","null"]}}}"""
+    )!;
+
+    // Upstream's byteDanceStatusResponseSchema.
+    private static readonly JsonNode StatusResponseSchema = JsonNode.Parse(
+        """
+        {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "id": { "type": ["string", "null"] },
+            "model": { "type": ["string", "null"] },
+            "status": { "type": "string" },
+            "output_format": { "type": ["string", "null"] },
+            "resolution": { "type": ["string", "null"] },
+            "ratio": { "type": ["string", "null"] },
+            "duration": { "type": ["number", "null"] },
+            "content": {
+              "type": ["object", "null"],
+              "properties": {
+                "video_url": { "type": ["string", "null"] },
+                "last_frame_url": { "type": ["string", "null"] }
+              }
+            },
+            "usage": {
+              "type": ["object", "null"],
+              "properties": { "completion_tokens": { "type": ["number", "null"] } }
+            },
+            "error": {
+              "type": ["object", "null"],
+              "properties": {
+                "code": { "type": ["string", "null"] },
+                "message": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+        """
+    )!;
 
     private readonly ByteDanceProvider _provider;
     private readonly Func<DateTimeOffset> _clock;
@@ -191,11 +219,12 @@ public sealed class ByteDanceVideoModel : IVideoModel
             body["callback_url"] = call.WebhookUrl;
         }
 
+        var url = ApiKeys.Combine(_provider.Options.BaseUrl, "contents/generations/tasks");
         var response = await ProviderExchange
             .SendAsync(
                 _provider._httpClient,
                 HttpMethod.Post,
-                ApiKeys.Combine(_provider.Options.BaseUrl, "contents/generations/tasks"),
+                url,
                 ProviderExchange.Json(body.ToJsonString()),
                 ProviderExchange.Merge(
                     await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
@@ -204,8 +233,8 @@ public sealed class ByteDanceVideoModel : IVideoModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
-        var taskId = String(document.RootElement, "id");
+        var created = ParseResponse(response, url.AbsoluteUri, TaskResponseSchema, body);
+        var taskId = String(created, "id");
         if (string.IsNullOrEmpty(taskId))
         {
             throw new AiSdkException("No task ID returned from API");
@@ -246,15 +275,16 @@ public sealed class ByteDanceVideoModel : IVideoModel
             await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
             call.Headers
         );
+        var url = ApiKeys
+            .Combine(
+                _provider.Options.BaseUrl,
+                "contents/generations/tasks/" + PathSegments.Encode(taskId)
+            )
+            .AbsoluteUri;
         var response = await ProviderExchange
             .GetResponseUrlAsync(
                 _provider._httpClient,
-                ApiKeys
-                    .Combine(
-                        _provider.Options.BaseUrl,
-                        "contents/generations/tasks/" + PathSegments.Encode(taskId)
-                    )
-                    .AbsoluteUri,
+                url,
                 _provider.Options.BaseUrl,
                 Download.ValidateDownloadUrl,
                 headers,
@@ -263,8 +293,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
                 ProviderExchange.UserAgentOnly(headers)
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
-        var root = document.RootElement;
+        var root = ParseResponse(response, url, StatusResponseSchema);
         var status = String(root, "status");
         if (status == "succeeded")
         {
@@ -278,10 +307,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
             }
 
             var metadata = new JsonObject { ["taskId"] = taskId };
-            if (
-                root.TryGetProperty("usage", out var usage)
-                && usage.ValueKind != JsonValueKind.Null
-            )
+            if (root.TryGetProperty("usage", out var usage))
             {
                 metadata["usage"] = usage.ToNode();
             }
@@ -341,9 +367,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
         if (status is "failed" or "expired" or "cancelled" or "canceled")
         {
             var error = root.TryGetProperty("error", out var errorElement) ? errorElement : default;
-            var details = String(error, "message")
-                ?? String(error, "code")
-                ?? KnownStatusFields(root);
+            var details = String(error, "message") ?? String(error, "code") ?? root.GetRawText();
             return new VideoStatusResult(
                 "error",
                 error: "Video generation " + status + ". Task ID: " + taskId + ". " + details,
@@ -608,21 +632,6 @@ public sealed class ByteDanceVideoModel : IVideoModel
                 + Convert.ToBase64String(file.Data ?? Array.Empty<byte>());
     }
 
-    // The status body as the documented fields only, for failures that carry no reason.
-    private static string KnownStatusFields(JsonElement root)
-    {
-        var known = new JsonObject();
-        foreach (var name in StatusFields)
-        {
-            if (root.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null)
-            {
-                known[name] = value.ToNode();
-            }
-        }
-
-        return known.ToJsonString();
-    }
-
     private ProviderResponse Response(ProviderExchangeResult response, DateTimeOffset timestamp)
     {
         return new ProviderResponse(
@@ -658,6 +667,27 @@ public sealed class ByteDanceVideoModel : IVideoModel
                 .Select(value => value.GetStringValue() ?? string.Empty)
                 .ToList()
             : Enumerable.Empty<string>();
+    }
+
+    // Returns the documented fields only, as upstream's zod objects do.
+    private static JsonElement ParseResponse(
+        ProviderExchangeResult response,
+        string url,
+        JsonNode schema,
+        JsonObject? requestBodyValues = null
+    )
+    {
+        return ResponseHandlers.ParseJsonResponse(
+            response.Body,
+            response.StatusCode,
+            url,
+            response.Headers,
+            value =>
+                JsonSchemaValidator.TryApply(value, schema, out var projected, out var error)
+                    ? projected
+                    : throw new InvalidDataException(error),
+            requestBodyValues
+        );
     }
 
     private static string? String(JsonElement element, string name)

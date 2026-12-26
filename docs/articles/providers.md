@@ -1983,6 +1983,8 @@ FLUX 3.1 video and later (the latest format) send a different request, because t
 
 The configured ByteDance base URL is trusted for the video status request. Every redirect to another origin is validated before it is followed (private addresses and non-http(s) schemes throw `DownloadError`). `ByteDanceProvider.Create` and `AddByteDance` turn off automatic redirects for that reason. A client you pass to the `ByteDanceProvider` constructor is used as is, so it must not follow redirects on its own.
 
+The ByteDance video model checks the types of the task and status responses. A field with the wrong type (for example a string `duration`), or a status response without `status`, throws an `ApiException` with the message `Invalid JSON response`. Fields that are not documented are dropped, so the `usage` metadata holds only `completion_tokens`.
+
 ## fal image models
 
 `FalImageModel.SupportsFileInputs` and `SupportsMaskInputs` report what the model id accepts. `SupportsFileInputs` is `true` for the known image-to-image and edit models (for example `fal-ai/flux-2/edit` and `fal-ai/flux-pro/kontext`), `false` for known text-to-image models (for example `fal-ai/recraft/v3/text-to-image`), and `null` for any other id. `SupportsMaskInputs` is `true` for `fal-ai/flux-general/inpainting` and `fal-ai/flux-lora/inpainting`, `false` for the other known ids, and `null` when `SupportsFileInputs` is `null`.
