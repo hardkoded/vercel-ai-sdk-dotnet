@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.Anthropic;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using static Vercel.AI.Tests.AnthropicLanguageModelTests.AnthropicLanguageModelTestSupport;
 
 namespace Vercel.AI.Tests.AnthropicLanguageModelTests;
