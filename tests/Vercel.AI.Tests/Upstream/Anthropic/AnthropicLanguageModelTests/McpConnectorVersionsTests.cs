@@ -43,7 +43,8 @@ public sealed class McpConnectorVersionsTests
     [Fact]
     [UpstreamTest(
         Describe + "preserves an MCP tool listing before the tool call and result",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5c5b6c36ce27dcc1ef5fbe9b3120d04bbdd6abfa"
     )]
     public async Task Preserves_an_MCP_tool_listing_before_the_tool_call_and_result()
     {
@@ -67,7 +68,8 @@ public sealed class McpConnectorVersionsTests
     [Fact]
     [UpstreamTest(
         Describe + "streams each MCP tool listing in server order",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5c5b6c36ce27dcc1ef5fbe9b3120d04bbdd6abfa"
     )]
     public async Task Streams_each_MCP_tool_listing_in_server_order()
     {
@@ -96,7 +98,8 @@ public sealed class McpConnectorVersionsTests
     [Fact]
     [UpstreamTest(
         Describe + "replays the complete MCP tool listing on the next turn",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5c5b6c36ce27dcc1ef5fbe9b3120d04bbdd6abfa"
     )]
     public async Task Replays_the_complete_MCP_tool_listing_on_the_next_turn()
     {
@@ -113,7 +116,8 @@ public sealed class McpConnectorVersionsTests
     [Fact]
     [UpstreamTest(
         Describe + "warns and skips malformed MCP tool listing metadata",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5c5b6c36ce27dcc1ef5fbe9b3120d04bbdd6abfa"
     )]
     public async Task Warns_and_skips_malformed_MCP_tool_listing_metadata()
     {
@@ -134,7 +138,8 @@ public sealed class McpConnectorVersionsTests
     [Fact]
     [UpstreamTest(
         Describe + "preserves image results and replays them with a single connector beta",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "7e6a8732ee567309bb1b5812a64b272a71f8502c"
     )]
     public async Task Preserves_image_results_and_replays_them_with_a_single_connector_beta()
     {
@@ -186,7 +191,8 @@ public sealed class McpConnectorVersionsTests
     [Fact]
     [UpstreamTest(
         Describe + "streams mixed text and image results with the provider beta option",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "7e6a8732ee567309bb1b5812a64b272a71f8502c"
     )]
     public async Task Streams_mixed_text_and_image_results_with_the_provider_beta_option()
     {
@@ -204,7 +210,8 @@ public sealed class McpConnectorVersionsTests
     [Fact]
     [UpstreamTest(
         Describe + "preserves local tools and does not enable disabled or empty allowlists",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "7e6a8732ee567309bb1b5812a64b272a71f8502c"
     )]
     public async Task Preserves_local_tools_and_does_not_enable_disabled_or_empty_allowlists()
     {
@@ -238,7 +245,8 @@ public sealed class McpConnectorVersionsTests
     [Fact]
     [UpstreamTest(
         Describe + "keeps the JSON fallback from re-enabling allowlisted MCP tools",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "7e6a8732ee567309bb1b5812a64b272a71f8502c"
     )]
     public async Task Keeps_the_JSON_fallback_from_re_enabling_allowlisted_MCP_tools()
     {
@@ -268,7 +276,8 @@ public sealed class McpConnectorVersionsTests
     [InlineData("none")]
     [UpstreamTest(
         Describe + "rejects a restricted MCP toolset on thread continuation (%s)",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "7e6a8732ee567309bb1b5812a64b272a71f8502c"
     )]
     public async Task Rejects_a_restricted_MCP_toolset_on_thread_continuation(string restriction)
     {
@@ -295,7 +304,8 @@ public sealed class McpConnectorVersionsTests
     [Fact]
     [UpstreamTest(
         Describe + "keeps the legacy shape for an explicit legacy beta",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "7e6a8732ee567309bb1b5812a64b272a71f8502c"
     )]
     public async Task Keeps_the_legacy_shape_for_an_explicit_legacy_beta()
     {
@@ -319,7 +329,8 @@ public sealed class McpConnectorVersionsTests
     [Fact]
     [UpstreamTest(
         Describe + "disables modern MCP tools for toolChoice none without a JSON fallback",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "7e6a8732ee567309bb1b5812a64b272a71f8502c"
     )]
     public async Task Disables_modern_MCP_tools_for_toolChoice_none_without_a_JSON_fallback()
     {
@@ -338,7 +349,8 @@ public sealed class McpConnectorVersionsTests
     [Fact]
     [UpstreamTest(
         Describe + "rejects conflicting connector versions before sending a request",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "7e6a8732ee567309bb1b5812a64b272a71f8502c"
     )]
     public async Task Rejects_conflicting_connector_versions_before_sending_a_request()
     {
