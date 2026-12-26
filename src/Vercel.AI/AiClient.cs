@@ -220,6 +220,8 @@ public sealed class AiClient : IAiClient
                 options.Schema,
                 options.SerializerOptions
             );
+            // Read once: an OnStart callback must not change what the model receives after the event reported it.
+            var enumValues = options.EnumValues?.ToArray();
             if (options.OnStart != null || telemetryDispatcher.OnStart != null)
             {
                 var startEvent = new GenerateObjectStartEvent(
@@ -258,7 +260,7 @@ public sealed class AiClient : IAiClient
                     },
                     // The schema sent to the model: array and enum output wrap it in an object.
                     Schema = ObjectOutputStrategy
-                        .Create(options.Output, schema, options.EnumValues)
+                        .Create(options.Output, schema, enumValues)
                         .JsonSchema,
                     SchemaName = options.SchemaName,
                     SchemaDescription = options.SchemaDescription,
@@ -294,7 +296,7 @@ public sealed class AiClient : IAiClient
                         description: options.SchemaDescription,
                         transform: options.Transform
                     ),
-                    StreamObjectOutput.Enum => OutputSpec.Choice(options.EnumValues!),
+                    StreamObjectOutput.Enum => OutputSpec.Choice(enumValues!),
                     StreamObjectOutput.NoSchema => OutputSpec.Json(),
                     _ => OutputSpec.Object(
                         schema!.Value,
