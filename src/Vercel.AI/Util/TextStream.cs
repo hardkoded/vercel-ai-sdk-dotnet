@@ -89,7 +89,7 @@ public static class TextStreams
                     }
                 }
             },
-            cancel: reason => reader.CancelAsync(reason)
+            cancel: reason => reader.CancelFromPipeAsync(reason)
         );
     }
 
@@ -172,7 +172,7 @@ public static class TextStreams
                     Encoding.UTF8.GetBytes(read.HasValue ? read.Value : string.Empty)
                 );
             },
-            cancel: reason => reader.CancelAsync(reason)
+            cancel: reason => reader.CancelFromPipeAsync(reason)
         );
     }
 }

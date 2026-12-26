@@ -156,7 +156,7 @@ public static partial class UIMessageStreamResponses
 
                 controller.Enqueue("data: " + JsonSchemas.Stringify(read.Value) + "\n\n");
             },
-            cancel: reason => reader.CancelAsync(reason)
+            cancel: reason => reader.CancelFromPipeAsync(reason)
         );
     }
 
@@ -183,7 +183,7 @@ public static partial class UIMessageStreamResponses
 
                 controller.Enqueue(utf8.GetBytes(read.Value));
             },
-            cancel: reason => reader.CancelAsync(reason)
+            cancel: reason => reader.CancelFromPipeAsync(reason)
         );
     }
 }

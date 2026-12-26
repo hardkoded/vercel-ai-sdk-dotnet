@@ -61,7 +61,7 @@ public sealed class StitchableStream<T>
             }
         }
 
-        ObserveCancel(inner.CancelAsync());
+        inner.CancelAsync().Observe();
     }
 
     /// <summary>Lets current inner streams finish, then closes the outer stream.</summary>
@@ -108,19 +108,10 @@ public sealed class StitchableStream<T>
                 onCancel();
             }
 
-            ObserveCancel(inners[i].Reader.CancelAsync());
+            inners[i].Reader.CancelAsync().Observe();
         }
 
         _stream.Close();
-    }
-
-    // A cancel nobody awaits must not leave a faulted task unobserved. Upstream also drops the error.
-    private static void ObserveCancel(Task cancel)
-    {
-        _ = cancel.ContinueWith(
-            static task => _ = task.Exception,
-            TaskContinuationOptions.OnlyOnFaulted
-        );
     }
 
     private async Task PullAsync(ReadableStreamController<T> controller)
@@ -224,7 +215,7 @@ public sealed class StitchableStream<T>
         }
     }
 
-    private Task CancelAsync(object? reason)
+    private async Task CancelAsync(object? reason)
     {
         List<Inner> inners;
         lock (_gate)
@@ -244,10 +235,8 @@ public sealed class StitchableStream<T>
                 onCancel();
             }
 
-            inners[i].Reader.CancelAsync(reason);
+            await inners[i].Reader.CancelAsync(reason).ConfigureAwait(false);
         }
-
-        return Task.CompletedTask;
     }
 
     private void Fail(ReadableStreamController<T> controller, Inner current, Exception error)

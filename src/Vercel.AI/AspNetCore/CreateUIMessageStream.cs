@@ -67,6 +67,7 @@ public static class UIMessageStreams
         var ongoingStreamPromises = new Queue<Task>();
         var activeReaders = new List<ReadableStreamReader<JsonObject>>();
         var isCancelled = false;
+        object? cancelReason = null;
         List<Action>? deferredErrors = [];
         var executeReturned = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously
@@ -82,6 +83,7 @@ public static class UIMessageStreams
                 lock (gate)
                 {
                     isCancelled = true;
+                    cancelReason = reason;
                     readers = [.. activeReaders];
                 }
 
@@ -245,14 +247,17 @@ public static class UIMessageStreams
             streamArg =>
             {
                 bool cancelled;
+                object? reason;
                 lock (gate)
                 {
                     cancelled = isCancelled;
+                    reason = cancelReason;
                 }
 
                 if (cancelled)
                 {
-                    _ = streamArg.CancelAsync().ContinueWith(_ => { }, TaskScheduler.Default);
+                    // a locked stream is left to its reader, as upstream ignores the rejection of its cancel
+                    streamArg.CancelUnlessLockedAsync(reason).Observe();
                     return;
                 }
 
@@ -350,7 +355,12 @@ public static class UIMessageStreams
                     }
                 }
             ),
-            reason => source.CancelFromWrapper(reason)
+            reason =>
+            {
+                // upstream pipes this stream, so a failing cancel of the source is dropped
+                source.CancelFromWrapper(reason).Observe();
+                return Task.CompletedTask;
+            }
         );
     }
 
