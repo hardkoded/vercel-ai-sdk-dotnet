@@ -256,7 +256,10 @@ public sealed class AiClient : IAiClient
                         StreamObjectOutput.NoSchema => "no-schema",
                         _ => "object",
                     },
-                    Schema = schema,
+                    // The schema sent to the model: array and enum output wrap it in an object.
+                    Schema = ObjectOutputStrategy
+                        .Create(options.Output, schema, options.EnumValues)
+                        .JsonSchema,
                     SchemaName = options.SchemaName,
                     SchemaDescription = options.SchemaDescription,
                 };

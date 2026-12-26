@@ -28,11 +28,18 @@ public sealed class OutputEnumTests
             Generate = _ => Result("{\"result\":\"sunny\"}"),
         };
 
+        GenerateObjectStartEvent? startEvent = null;
+
         var result = await Client()
             .GenerateObjectAsync(
                 new GenerateObjectOptions<string>
                 {
                     Model = model,
+                    OnStart = (e, _) =>
+                    {
+                        startEvent = e;
+                        return Task.CompletedTask;
+                    },
                     Output = StreamObjectOutput.Enum,
                     EnumValues = ["sunny", "rainy", "snowy"],
                     Prompt = "prompt",
@@ -49,6 +56,11 @@ public sealed class OutputEnumTests
                 ),
                 System.Text.Json.Nodes.JsonNode.Parse(model.Calls[0].JsonSchema!.Value.GetRawText())
             )
+        );
+        // .NET-only: upstream passes the schema it sends to the model to onStart.
+        Assert.Equal(
+            model.Calls[0].JsonSchema!.Value.GetRawText(),
+            startEvent!.Schema!.Value.GetRawText()
         );
     }
 }
