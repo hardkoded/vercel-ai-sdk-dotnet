@@ -101,7 +101,8 @@ public static class AnthropicMessagesRequest
         bool supportsNativeStructuredOutput = true,
         bool supportsStrictTools = true,
         AnthropicModelSettings? settings = null,
-        IReadOnlyDictionary<string, string?>? configHeaders = null
+        IReadOnlyDictionary<string, string?>? configHeaders = null,
+        IReadOnlyList<string>? userSuppliedBetas = null
     )
     {
         var warnings = new List<AnthropicWarning>();
@@ -377,14 +378,14 @@ public static class AnthropicMessagesRequest
         warnings.AddRange(converted.Warnings);
         betas.AddRange(converted.Betas);
 
-        var explicitBetas = new HashSet<string>(
-            HeaderBetas(configHeaders).Concat(HeaderBetas(options.Headers)),
+        var headerBetas = new HashSet<string>(
+            userSuppliedBetas ?? HeaderBetas(configHeaders).Concat(HeaderBetas(options.Headers)),
             StringComparer.Ordinal
         );
         var tools = ToTools(options);
         if (hasThread)
         {
-            var pinned = new HashSet<string>(explicitBetas, StringComparer.Ordinal);
+            var pinned = new HashSet<string>(headerBetas, StringComparer.Ordinal);
             if (
                 anthropic != null
                 && anthropic.Value.TryGetProperty("anthropicBeta", out var pinnedBetas)
@@ -749,10 +750,11 @@ public static class AnthropicMessagesRequest
         betas.AddRange(preparedTools.Betas);
         EnsureWaitToolSupport(modelId, preparedTools.Tools, converted.Messages, continuesThread);
         EnsureAsyncToolsHaveWait(tools, preparedTools.Tools);
+        var fallsBack = RestrictsDeclaredTools(options.ToolChoice, usesJsonTool, preparedTools);
         EnsureInlineToolsRespectChoice(
             options.ToolChoice,
             usesJsonTool,
-            preparedTools,
+            fallsBack,
             declaredTools,
             toolNames,
             inlineToolDefinitions,
@@ -784,12 +786,33 @@ public static class AnthropicMessagesRequest
 
         AddContextBetas(anthropic, betas, warnings);
         AddContainerBetas(anthropic, tools, betas, warnings);
-        if (
+        var explicitBetas = ExplicitBetas(headerBetas, anthropic);
+        var mcpBetas = explicitBetas
+            .Where(beta => beta.StartsWith("mcp-client-", StringComparison.Ordinal))
+            .ToList();
+        if (mcpBetas.Count > 1)
+        {
+            throw new InvalidArgumentException(
+                "anthropic-beta",
+                null,
+                "Select only one MCP connector beta across headers and anthropicBeta."
+            );
+        }
+
+        var mcpServers =
             anthropic != null
             && anthropic.Value.TryGetProperty("mcpServers", out var servers)
             && servers.ValueKind == JsonValueKind.Array
             && servers.GetArrayLength() > 0
-        )
+                ? MapMcp(servers)
+                : null;
+        // MCP connectors must not restore tools that a forced-choice or JSON-tool fallback removed.
+        if (fallsBack && mcpServers != null)
+        {
+            DisableMcpServers(mcpServers);
+        }
+
+        if (mcpServers != null && mcpBetas.Count == 0)
         {
             betas.Add("mcp-client-2025-04-04");
         }
@@ -855,22 +878,6 @@ public static class AnthropicMessagesRequest
             if (!betas.Contains(beta))
             {
                 betas.Add(beta);
-            }
-        }
-
-        if (
-            anthropic != null
-            && anthropic.Value.TryGetProperty("anthropicBeta", out var extra)
-            && extra.ValueKind == JsonValueKind.Array
-        )
-        {
-            foreach (var beta in extra.EnumerateArray())
-            {
-                var name = beta.GetStringValue();
-                if (!string.IsNullOrEmpty(name) && !betas.Contains(name))
-                {
-                    betas.Add(name);
-                }
             }
         }
 
@@ -982,14 +989,9 @@ public static class AnthropicMessagesRequest
             body["metadata"] = new JsonObject { ["user_id"] = userId };
         }
 
-        if (
-            anthropic != null
-            && anthropic.Value.TryGetProperty("mcpServers", out var mcp)
-            && mcp.ValueKind == JsonValueKind.Array
-            && mcp.GetArrayLength() > 0
-        )
+        if (mcpServers != null)
         {
-            body["mcp_servers"] = MapMcp(mcp);
+            body["mcp_servers"] = mcpServers;
         }
 
         if (
@@ -1054,7 +1056,25 @@ public static class AnthropicMessagesRequest
             body["context_management"] = MapContext(context, warnings);
         }
 
-        if (preparedTools.Tools != null && !continuesThread)
+        // Translate only after forced-choice and JSON fallbacks have restricted MCP.
+        // New connectors separate server credentials from tool permissions.
+        var mcpToolsets =
+            mcpServers != null
+            && mcpBetas.Count == 1
+            && string.CompareOrdinal(mcpBetas[0], "mcp-client-2025-11-20") >= 0
+                ? McpToolsets(mcpServers, options.ToolChoice, continuesThread)
+                : null;
+        if (!continuesThread && mcpToolsets != null)
+        {
+            var allTools = preparedTools.Tools?.DeepClone().AsArray() ?? new JsonArray();
+            foreach (var toolset in mcpToolsets)
+            {
+                allTools.Add(toolset);
+            }
+
+            body["tools"] = allTools;
+        }
+        else if (preparedTools.Tools != null && !continuesThread)
         {
             body["tools"] = preparedTools.Tools;
         }
@@ -1177,28 +1197,19 @@ public static class AnthropicMessagesRequest
     private static void EnsureInlineToolsRespectChoice(
         ToolChoice? toolChoice,
         bool usesJsonTool,
-        AnthropicPreparedTools preparedTools,
+        bool fallsBack,
         IReadOnlyList<AnthropicToolDefinition> declaredTools,
         IReadOnlyDictionary<string, string> toolNames,
         IReadOnlyList<KeyValuePair<string, JsonObject>> inlineToolDefinitions,
         IReadOnlyList<JsonObject> emittedDefinitions
     )
     {
-        if (toolChoice == null || inlineToolDefinitions.Count == 0)
+        if (toolChoice == null || !fallsBack || inlineToolDefinitions.Count == 0)
         {
             return;
         }
 
         var named = toolChoice as ToolChoice.NamedChoice;
-        var fallsBack =
-            (
-                named != null
-                && (preparedTools.ToolChoice?["type"]?.GetValue<string>() == "auto" || usesJsonTool)
-            ) || (toolChoice.Type == "none" && usesJsonTool);
-        if (!fallsBack)
-        {
-            return;
-        }
 
         // Initial system tool changes are ignored by the prompt converter.
         // Validate only definitions that remain in the outgoing messages.
@@ -1246,6 +1257,117 @@ public static class AnthropicMessagesRequest
                     + ". Inline definitions must respect the tool choice when forced tool use falls back or the JSON response tool is used."
             );
         }
+    }
+
+    // Whether a forced-choice or JSON-tool fallback limits the tools the model may call.
+    private static bool RestrictsDeclaredTools(
+        ToolChoice? toolChoice,
+        bool usesJsonTool,
+        AnthropicPreparedTools preparedTools
+    ) =>
+        (
+            toolChoice is ToolChoice.NamedChoice
+            && (preparedTools.ToolChoice?["type"]?.GetValue<string>() == "auto" || usesJsonTool)
+        ) || (toolChoice?.Type == "none" && usesJsonTool);
+
+    private static void DisableMcpServers(JsonArray servers)
+    {
+        foreach (var server in servers.OfType<JsonObject>())
+        {
+            var configuration = new JsonObject();
+            if (server["tool_configuration"]?["allowed_tools"] is { } allowed)
+            {
+                configuration["allowed_tools"] = allowed.DeepClone();
+            }
+
+            configuration["enabled"] = false;
+            server["tool_configuration"] = configuration;
+        }
+    }
+
+    // Moves the tool restrictions of each server into the mcp_toolset that newer connectors require.
+    private static List<JsonObject> McpToolsets(
+        JsonArray servers,
+        ToolChoice? toolChoice,
+        bool continuesThread
+    )
+    {
+        var toolsets = new List<JsonObject>();
+        foreach (var server in servers.OfType<JsonObject>())
+        {
+            var configuration = server["tool_configuration"] as JsonObject;
+            server.Remove("tool_configuration");
+            var disabled =
+                (
+                    configuration?["enabled"] is JsonValue enabled
+                    && enabled.TryGetValue<bool>(out var flag)
+                    && !flag
+                )
+                || toolChoice?.Type == "none";
+            var allowed = configuration?["allowed_tools"] as JsonArray;
+
+            // A continuation reuses stored tool definitions and omits tools.
+            // Never silently drop restrictions that only a toolset can carry.
+            if (continuesThread && (disabled || allowed != null))
+            {
+                throw new InvalidArgumentException(
+                    "providerOptions.anthropic.mcpServers",
+                    null,
+                    "Cannot send MCP tool restrictions on a thread continuation. Start a new thread with the full history."
+                );
+            }
+
+            var toolset = new JsonObject
+            {
+                ["type"] = "mcp_toolset",
+                ["mcp_server_name"] = server["name"]?.DeepClone(),
+            };
+            if (disabled || allowed != null)
+            {
+                toolset["default_config"] = new JsonObject { ["enabled"] = false };
+            }
+
+            if (!disabled && allowed is { Count: > 0 })
+            {
+                var configs = new JsonObject();
+                foreach (var name in allowed)
+                {
+                    configs[name!.GetValue<string>()] = new JsonObject { ["enabled"] = true };
+                }
+
+                toolset["configs"] = configs;
+            }
+
+            toolsets.Add(toolset);
+        }
+
+        return toolsets;
+    }
+
+    // The betas the caller selected, from the headers and from anthropicBeta.
+    private static List<string> ExplicitBetas(
+        IEnumerable<string> headerBetas,
+        JsonElement? anthropic
+    )
+    {
+        var values = headerBetas.ToList();
+        if (
+            anthropic != null
+            && anthropic.Value.TryGetProperty("anthropicBeta", out var extra)
+            && extra.ValueKind == JsonValueKind.Array
+        )
+        {
+            values.AddRange(
+                extra.EnumerateArray().Select(beta => beta.GetStringValue() ?? string.Empty)
+            );
+        }
+
+        return values
+            .SelectMany(value => value.Split(','))
+            .Select(beta => beta.Trim())
+            .Where(beta => beta.Length > 0)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
     }
 
     // Maps API names of provider tools back to the caller's tool names. Declared tools go last so that an
@@ -1571,6 +1693,29 @@ public static class AnthropicMessagesRequest
         return result;
     }
 
+    // The toolConfiguration checks of upstream's options schema. A value of another type must not read as "no restriction".
+    private static void ValidateToolConfiguration(JsonElement configuration)
+    {
+        var validEnabled =
+            !configuration.TryGetProperty("enabled", out var enabled)
+            || enabled.ValueKind is JsonValueKind.True or JsonValueKind.False or JsonValueKind.Null;
+        var validAllowed =
+            !configuration.TryGetProperty("allowedTools", out var allowed)
+            || allowed.ValueKind == JsonValueKind.Null
+            || (
+                allowed.ValueKind == JsonValueKind.Array
+                && allowed.EnumerateArray().All(name => name.ValueKind == JsonValueKind.String)
+            );
+        if (!validEnabled || !validAllowed)
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                null,
+                "invalid anthropic provider options"
+            );
+        }
+    }
+
     private static JsonArray MapMcp(JsonElement servers)
     {
         var result = new JsonArray();
@@ -1592,10 +1737,11 @@ public static class AnthropicMessagesRequest
                 && configuration.ValueKind == JsonValueKind.Object
             )
             {
+                ValidateToolConfiguration(configuration);
                 var mapped = new JsonObject();
                 if (configuration.TryGetProperty("allowedTools", out var allowed))
                 {
-                    mapped["allowed_tools"] = AnthropicJson.Node(allowed);
+                    mapped["allowed_tools"] = allowed.ToNode();
                 }
 
                 var enabled = AnthropicJson.Bool(configuration, "enabled");
@@ -1881,39 +2027,16 @@ public static class AnthropicMessagesRequest
         return null;
     }
 
-    private static IEnumerable<string> HeaderBetas(IReadOnlyDictionary<string, string?>? headers)
-    {
-        if (headers == null)
-        {
-            yield break;
-        }
-
-        string? header = null;
-        foreach (var pair in headers)
-        {
-            if (
-                pair.Key.Equals("anthropic-beta", StringComparison.OrdinalIgnoreCase)
-                && pair.Value != null
-            )
-            {
-                header = pair.Value;
-            }
-        }
-
-        if (header == null)
-        {
-            yield break;
-        }
-
-        foreach (var part in header.Split(','))
-        {
-            var beta = part.Trim().ToLowerInvariant();
-            if (beta.Length > 0)
-            {
-                yield return beta;
-            }
-        }
-    }
+    private static IEnumerable<string> HeaderBetas(IReadOnlyDictionary<string, string?>? headers) =>
+        headers == null
+            ? []
+            : headers
+                .Where(pair =>
+                    pair.Key.Equals("anthropic-beta", StringComparison.OrdinalIgnoreCase)
+                )
+                .SelectMany(pair => pair.Value?.ToLowerInvariant().Split(',') ?? [])
+                .Select(beta => beta.Trim())
+                .Where(beta => beta.Length > 0);
 
     private static string ProviderOptionsName(string provider)
     {

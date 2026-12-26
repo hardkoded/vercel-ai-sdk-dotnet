@@ -103,9 +103,27 @@ internal static class AnthropicResponseSchema
                     ("type", Literal("text")),
                     ("text", String),
                     ("citations", Nullish(Array(Any)))
+                ),
+                Object(
+                    ("type", Literal("image")),
+                    (
+                        "source",
+                        Object(
+                            ("type", Literal("base64")),
+                            ("media_type", String),
+                            ("data", String)
+                        )
+                    )
                 )
             )
         )
+    );
+
+    // Anthropic reuses the original tool definitions on subsequent turns. Maps to anthropicMcpToolListingSchema().
+    private static readonly Rule McpToolListing = Object(
+        ("type", Literal("mcp_tool_listing")),
+        ("mcp_server_name", String),
+        ("tools", Array(Record(Any)))
     );
 
     private static readonly Rule CodeExecutionOutputs = Optional(
@@ -223,6 +241,9 @@ internal static class AnthropicResponseSchema
         )
     );
 
+    /// <summary>Maps to anthropicMcpToolListingValidator.</summary>
+    public static bool IsMcpToolListing(JsonElement value) => McpToolListing(value);
+
     private static readonly Rule ContentPart = Union(
         ("text", Object(("text", String), ("citations", Nullish(Array(Citation))))),
         ("thinking", Object(("thinking", String), ("signature", String))),
@@ -246,6 +267,7 @@ internal static class AnthropicResponseSchema
                 ("caller", Optional(ToolCallCaller))
             )
         ),
+        ("mcp_tool_listing", McpToolListing),
         ("mcp_tool_use", Object(("id", String), ("name", String), ("server_name", String))),
         (
             "mcp_tool_result",
@@ -525,6 +547,7 @@ internal static class AnthropicResponseSchema
         && type.GetStringValue() switch
         {
             "tool_use" => MessageStartToolUse(value),
+            "mcp_tool_listing" => McpToolListing(value),
             "mcp_tool_result"
             or "web_fetch_tool_result"
             or "web_search_tool_result"

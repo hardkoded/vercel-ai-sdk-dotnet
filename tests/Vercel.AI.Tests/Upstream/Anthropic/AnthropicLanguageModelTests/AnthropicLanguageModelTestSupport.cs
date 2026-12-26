@@ -567,6 +567,14 @@ internal static class AnthropicLanguageModelTestSupport
                 }
 
                 break;
+            case GeneratedCustom custom:
+                node["kind"] = custom.Kind;
+                if (custom.ProviderMetadata != null)
+                {
+                    node["providerMetadata"] = Parse(custom.ProviderMetadata);
+                }
+
+                break;
             default:
                 throw new InvalidOperationException("Unexpected content " + part.Type);
         }

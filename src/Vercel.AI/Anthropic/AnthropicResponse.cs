@@ -326,6 +326,9 @@ public static class AnthropicResponse
             case "server_tool_use":
                 MapServerTool(part, content, context, serverToolCalls);
                 break;
+            case "mcp_tool_listing":
+                content.Add(CreateMcpToolListing(part));
+                break;
             case "mcp_tool_use":
                 MapMcpUse(part, content, mcpNames);
                 break;
@@ -354,6 +357,22 @@ public static class AnthropicResponse
                 break;
         }
     }
+
+    /// <summary>The custom content of an <c>mcp_tool_listing</c> block. Maps to <c>createMcpToolListing</c>.</summary>
+    internal static GeneratedCustom CreateMcpToolListing(JsonElement listing) =>
+        new(
+            "anthropic.mcp_tool_listing",
+            ObjectElement(new JsonObject { ["anthropic"] = McpToolListingBlock(listing) })
+        );
+
+    // The keys anthropicMcpToolListingSchema keeps.
+    internal static JsonObject McpToolListingBlock(JsonElement listing) =>
+        new()
+        {
+            ["type"] = "mcp_tool_listing",
+            ["mcp_server_name"] = AnthropicJson.Node(listing.GetProperty("mcp_server_name")),
+            ["tools"] = AnthropicJson.Node(listing.GetProperty("tools")),
+        };
 
     private static void MapFallback(JsonElement part, List<GeneratedContent> content)
     {

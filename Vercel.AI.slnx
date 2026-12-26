@@ -11,6 +11,7 @@
         <Project Path="examples/AgentAnthropicCompactionValidateMessages/AgentAnthropicCompactionValidateMessages.csproj" />
         <Project Path="examples/GenerateImageGoogleGeminiNanoBanana3/GenerateImageGoogleGeminiNanoBanana3.csproj" />
         <Project Path="examples/GenerateTextAnthropicAsyncToolCalling/GenerateTextAnthropicAsyncToolCalling.csproj" />
+        <Project Path="examples/GenerateTextAnthropicMcpToolListing/GenerateTextAnthropicMcpToolListing.csproj" />
         <Project Path="examples/GenerateTextAnthropicClaudeOpus56/GenerateTextAnthropicClaudeOpus56.csproj" />
         <Project Path="examples/GenerateTextCohereCitationOptions/GenerateTextCohereCitationOptions.csproj" />
         <Project Path="examples/GenerateTextCohereCommandAPlus052026/GenerateTextCohereCommandAPlus052026.csproj" />
