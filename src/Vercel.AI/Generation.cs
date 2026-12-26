@@ -735,6 +735,22 @@ internal static class Generation
                         cancellationToken
                     )
                     .ConfigureAwait(false);
+                // Maps to the `tool-result` case of `convertLanguageModelContent`: a result answers a call of the same response,
+                // unless its provider tool returns results in a later step. `streamText` does not check this.
+                foreach (var toolResult in generated.Content.OfType<GeneratedToolResult>())
+                {
+                    if (
+                        !generated
+                            .Content.OfType<GeneratedToolCall>()
+                            .Any(call => call.ToolCallId == toolResult.ToolCallId)
+                        && options.Tools?.FirstOrDefault(tool => tool.Name == toolResult.ToolName)
+                            is not { IsProviderDefined: true, SupportsDeferredResults: true }
+                    )
+                    {
+                        throw new AiSdkException($"Tool call {toolResult.ToolCallId} not found.");
+                    }
+                }
+
                 if (
                     options.OnLanguageModelCallEnd != null
                     || telemetryDispatcher.OnLanguageModelCallEnd != null
