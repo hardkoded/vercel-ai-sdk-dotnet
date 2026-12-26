@@ -38,7 +38,7 @@ internal static class AuthConfigStore
                 return null;
             }
 
-            if (JsonNode.Parse(content) is not JsonObject json)
+            if (JsonStrings.ParseNode(content) is not JsonObject json)
             {
                 return null;
             }

@@ -139,7 +139,7 @@ The port does these as upstream does, although they look wrong. Change one only 
 Upstream keeps a lone UTF-16 surrogate escape (`"\ud800"`) in a JSON string, and `SecureJson.Parse` accepts it too. `System.Text.Json` cannot decode or write such a string, so the port has its own read and write for it. Response readers, request bodies, tool call inputs, provider metadata, UI message streams, speech and transcription stream envelopes, the Gateway streaming speech and transcription models, and `WebMcpTransport` tool results keep it, so a delta split inside an emoji arrives as two halves that join again. It is written as a `\udXXX` escape, as `JSON.stringify` writes it. It is not kept in these places:
 
 - A `JsonElement` returned to your code (tool input, metadata, raw values) holds the escape, but `GetString()`, `Deserialize` and `WriteTo` from `System.Text.Json` throw on it. This is how `System.Text.Json` behaves.
-- A property name that holds one is rejected ([#3047](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/3047)).
+- `System.Text.Json` cannot look up or list the members of an object with one in a property name, so parsing (`SecureJson.Parse`, the stream envelopes and the response readers) replaces it there with U+FFFD. Two names that differ only in that surrogate then collide, and the later one wins. Upstream keeps the name ([#3094](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/3094)).
 
 ## Provider notes
 

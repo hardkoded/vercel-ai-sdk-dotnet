@@ -136,7 +136,7 @@ internal static class TokenUtil
 #else
         var text = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 #endif
-        return AssertVercelOidcTokenResponse(JsonNode.Parse(text));
+        return AssertVercelOidcTokenResponse(JsonStrings.ParseNode(text));
     }
 
     /// <summary>Checks the shape of an OIDC token response.</summary>
@@ -174,7 +174,7 @@ internal static class TokenUtil
             );
         }
 
-        var prj = JsonNode.Parse(File.ReadAllText(prjPath)) as JsonObject;
+        var prj = JsonStrings.ParseNode(File.ReadAllText(prjPath)) as JsonObject;
         var projectId = StringProperty(prj, "projectId");
         var orgId = StringProperty(prj, "orgId");
         if (projectId is null && orgId is null)
@@ -218,7 +218,7 @@ internal static class TokenUtil
             return null;
         }
 
-        return AssertVercelOidcTokenResponse(JsonNode.Parse(File.ReadAllText(tokenPath)));
+        return AssertVercelOidcTokenResponse(JsonStrings.ParseNode(File.ReadAllText(tokenPath)));
     }
 
     /// <summary>Decodes the payload segment of a JWT.</summary>
@@ -232,7 +232,7 @@ internal static class TokenUtil
 
         var base64 = tokenParts[1].Replace('-', '+').Replace('_', '/');
         var padded = base64.PadRight(base64.Length + ((4 - (base64.Length % 4)) % 4), '=');
-        var json = JsonNode.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(padded)));
+        var json = JsonStrings.ParseNode(Encoding.UTF8.GetString(Convert.FromBase64String(padded)));
         if (json is not JsonObject obj)
         {
             throw new InvalidDataException("Invalid token payload.");
