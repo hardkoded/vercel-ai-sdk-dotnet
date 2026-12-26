@@ -41,7 +41,7 @@ Message thrown when the default provider has no extraction models.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionModels.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionModels.cs#L79)
 
 <a id="Vercel_AI_Operations_DecisionModels_MissingProviderMessage"></a>
 
@@ -73,7 +73,7 @@ public static ProviderBase? DefaultProvider { get; set; }
 
 
 The global default provider (`AI_SDK_DEFAULT_PROVIDER`). A string model id is resolved through it. It must
-implement [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/) or the deprecated [IEvaluationProvider](/api/Vercel.AI.Operations/IEvaluationProvider/). When null, string ids go through Gateway.
+implement [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/). When null, string ids go through Gateway.
 
 **Value:** [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
@@ -146,4 +146,4 @@ Maps to `resolveExtractionModel`. `model` wins when set. Otherwise `modelId` goe
 
 **Returns:** [IExtractionCaller](/api/Vercel.AI.Operations/IExtractionCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionModels.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionModels.cs#L86)

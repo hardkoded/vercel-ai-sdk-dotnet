@@ -23,8 +23,6 @@ One model answer. Numbers are returned unchanged.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [EvaluationAnswer](/api/Vercel.AI.Operations/EvaluationAnswer/)
-
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L63)
 
 ## Constructors

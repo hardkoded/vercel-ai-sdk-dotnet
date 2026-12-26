@@ -12,9 +12,7 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.Gateway;
 
 /// <summary>Answers questions through the Gateway <c>/decision-model</c> route.</summary>
-#pragma warning disable CS0618
-public sealed class GatewayDecisionModel : IEvaluationDecisionCaller
-#pragma warning restore CS0618
+public sealed class GatewayDecisionModel : IDecisionCaller
 {
     private readonly GatewayProvider _provider;
 
@@ -37,18 +35,6 @@ public sealed class GatewayDecisionModel : IEvaluationDecisionCaller
     /// <inheritdoc />
     public IReadOnlyList<string> SupportedQuestionTypes { get; } =
         new[] { "choice", "score", "boolean" };
-
-    /// <summary>Deprecated. Use <see cref="DoDecideAsync(DecisionModelCall, CancellationToken)"/>.</summary>
-    [Obsolete("Use DoDecideAsync instead.")]
-    public async Task<EvaluationModelResult> DoEvaluateAsync(
-        EvaluationModelCall call,
-        CancellationToken cancellationToken
-    )
-    {
-        return EvaluationModelResult.From(
-            await DoDecideAsync(call, cancellationToken).ConfigureAwait(false)
-        );
-    }
 
     /// <summary>Sends the state and every question in one request.</summary>
     public async Task<DecisionModelResult> DoDecideAsync(

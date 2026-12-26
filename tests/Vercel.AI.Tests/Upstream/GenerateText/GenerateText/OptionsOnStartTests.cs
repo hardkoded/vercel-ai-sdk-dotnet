@@ -127,13 +127,11 @@ public sealed class OptionsOnStartTests
                         OnGenerate = _ => TestLanguageModel.Text("Hello!"),
                     },
                     Prompt = "test-input",
-#pragma warning disable CS0618 // the deprecated alias is what this test covers
                     ExperimentalTelemetry = new TelemetryOptions
                     {
                         IsEnabled = true,
                         FunctionId = "deprecated-fn",
                     },
-#pragma warning restore CS0618
                     OnStart = (@event, _) =>
                     {
                         startEvent = @event;

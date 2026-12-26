@@ -27,7 +27,7 @@ Telemetry integration that records the `ai.*` attribute spans of the previous AI
 
 **Implements:** [ITelemetry](/api/Vercel.AI/ITelemetry/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L30)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ Creates the integration.
 | --- | --- | --- |
 | `options` | [LegacyOpenTelemetryOptions](/api/Vercel.AI.OpenTelemetry/LegacyOpenTelemetryOptions/) | Options. Null uses the defaults. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L58)
 
 ## Properties
 
@@ -70,7 +70,7 @@ associated with the model work. Maps to `executeLanguageModelCall`.
 
 **Value:** [IExecuteLanguageModelCall](/api/Vercel.AI/IExecuteLanguageModelCall/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L397)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L367)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_ExecuteTool_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_ExecuteTool"></a>
@@ -88,7 +88,7 @@ span. Maps to `executeTool`.
 
 **Value:** [IExecuteTool](/api/Vercel.AI/IExecuteTool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L400)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L370)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_ExperimentalDurable_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_ExperimentalDurable"></a>
@@ -107,7 +107,7 @@ lifecycle after completion. Maps to `experimental_durable`.
 
 **Value:** [IDurableTelemetry](/api/Vercel.AI/IDurableTelemetry/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L64)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnAbort_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnAbort"></a>
@@ -124,7 +124,7 @@ Called when a streamed generation is aborted before it completes. Maps to `onAbo
 
 **Value:** [Func&lt;StreamAbortContext, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L299)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L295)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnDecideEnd_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnDecideEnd"></a>
@@ -141,7 +141,7 @@ Called when an experimental decision completes. Maps to `experimental_onDecideEn
 
 **Value:** [Func&lt;DecideEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L339)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L342)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnDecideStart_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnDecideStart"></a>
@@ -158,7 +158,7 @@ Called when an experimental decision begins. Maps to `experimental_onDecideStart
 
 **Value:** [Func&lt;DecideEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L324)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L318)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnDecisionModelCallEnd_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnDecisionModelCallEnd"></a>
@@ -192,7 +192,7 @@ Called before the decision model call begins. Maps to `experimental_onDecisionMo
 
 **Value:** [Func&lt;DecisionModelEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L328)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L326)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEmbedEnd_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEmbedEnd"></a>
@@ -209,7 +209,7 @@ Called after each `doEmbed` call of `embed` and `embedMany`. Maps to `onEmbedEnd
 
 **Value:** [Func&lt;EmbeddingModelCallEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L275)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L271)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEmbedStart_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEmbedStart"></a>
@@ -226,7 +226,7 @@ Called before each `doEmbed` call of `embed` and `embedMany`. Maps to `onEmbedSt
 
 **Value:** [Func&lt;EmbeddingModelCallStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L267)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L263)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEnd_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEnd"></a>
@@ -244,7 +244,7 @@ an [EmbedEndEvent](/api/Vercel.AI.Operations/EmbedEndEvent/), a [RerankEndEvent]
 
 **Value:** [Func&lt;IOperationEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L217)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L213)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnError_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnError"></a>
@@ -261,95 +261,7 @@ Called when an unrecoverable error occurs during the generation. Maps to `onErro
 
 **Value:** [Func&lt;TelemetryErrorEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L307)
-
-<a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEvaluateEnd_"></a>
-<a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEvaluateEnd"></a>
-
-### OnEvaluateEnd
-
-
-```csharp
-[Obsolete("Use OnDecideEnd instead.")]
-public virtual Func<EvaluateEvent, CancellationToken, Task>? OnEvaluateEnd { get; }
-```
-
-
-Deprecated alias of [OnDecideEnd](/api/Vercel.AI/ITelemetry/#Vercel_AI_ITelemetry_OnDecideEnd). Maps to `experimental_onEvaluateEnd`.
-
-**Value:** [Func&lt;EvaluateEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L370)
-
-<a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEvaluateStart_"></a>
-<a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEvaluateStart"></a>
-
-### OnEvaluateStart
-
-
-```csharp
-[Obsolete("Use OnDecideStart instead.")]
-public virtual Func<EvaluateEvent, CancellationToken, Task>? OnEvaluateStart { get; }
-```
-
-
-Deprecated alias of [OnDecideStart](/api/Vercel.AI/ITelemetry/#Vercel_AI_ITelemetry_OnDecideStart). Maps to `experimental_onEvaluateStart`.
-
-**Value:** [Func&lt;EvaluateEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L343)
-
-<a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEvaluationModelCallEnd_"></a>
-<a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEvaluationModelCallEnd"></a>
-
-### OnEvaluationModelCallEnd
-
-
-```csharp
-[Obsolete("Use OnDecisionModelCallEnd instead.")]
-public virtual Func<EvaluateModelEvent, CancellationToken, Task>? OnEvaluationModelCallEnd { get; }
-```
-
-
-Deprecated alias of [OnDecisionModelCallEnd](/api/Vercel.AI/ITelemetry/#Vercel_AI_ITelemetry_OnDecisionModelCallEnd). Maps to `experimental_onEvaluationModelCallEnd`.
-
-**Value:** [Func&lt;EvaluateModelEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L361)
-
-<a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEvaluationModelCallStart_"></a>
-<a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnEvaluationModelCallStart"></a>
-
-### OnEvaluationModelCallStart
-
-
-```csharp
-[Obsolete("Use OnDecisionModelCallStart instead.")]
-public virtual Func<EvaluateModelEvent, CancellationToken, Task>? OnEvaluationModelCallStart { get; }
-```
-
-
-Deprecated alias of [OnDecisionModelCallStart](/api/Vercel.AI/ITelemetry/#Vercel_AI_ITelemetry_OnDecisionModelCallStart). Maps to `experimental_onEvaluationModelCallStart`.
-
-**Value:** [Func&lt;EvaluateModelEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L352)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L303)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnExtractEnd_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnExtractEnd"></a>
@@ -366,7 +278,7 @@ Called when an experimental extraction completes. Maps to `experimental_onExtrac
 
 **Value:** [Func&lt;ExtractEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L394)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L364)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnExtractStart_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnExtractStart"></a>
@@ -383,7 +295,7 @@ Called when an experimental extraction begins. Maps to `experimental_onExtractSt
 
 **Value:** [Func&lt;ExtractStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L380)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L350)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnExtractionModelCallEnd_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnExtractionModelCallEnd"></a>
@@ -400,7 +312,7 @@ Called after the extraction model response has been validated. Maps to `experime
 
 **Value:** [Func&lt;ExtractionModelCallEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L390)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L360)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnExtractionModelCallStart_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnExtractionModelCallStart"></a>
@@ -417,7 +329,7 @@ Called before the extraction model call begins. Maps to `experimental_onExtracti
 
 **Value:** [Func&lt;ExtractionModelCallStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L383)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L353)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnLanguageModelCallEnd_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnLanguageModelCallEnd"></a>
@@ -434,7 +346,7 @@ Called after each provider model call returns, before tools run. Maps to `onLang
 
 **Value:** [Func&lt;LanguageModelCallEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L319)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L315)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnLanguageModelCallStart_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnLanguageModelCallStart"></a>
@@ -451,7 +363,7 @@ Called before each provider model call. Maps to `onLanguageModelCallStart`.
 
 **Value:** [Func&lt;LanguageModelCallStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L315)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L311)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnObjectStepEnd_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnObjectStepEnd"></a>
@@ -477,7 +389,6 @@ Called after the model call of `generateObject` and `streamObject`. Maps to `onO
 
 
 ```csharp
-[Obsolete("Maps to the deprecated onObjectStepStart of upstream.")]
 public Func<GenerateObjectStepStartEvent, CancellationToken, Task>? OnObjectStepStart { get; }
 ```
 
@@ -486,11 +397,7 @@ Called before the model call of `generateObject` and `streamObject`. Maps to `on
 
 **Value:** [Func&lt;GenerateObjectStepStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L156)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L157)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnRerankEnd_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnRerankEnd"></a>
@@ -507,7 +414,7 @@ Called after the `doRerank` call of `rerank`. Maps to `onRerankEnd`.
 
 **Value:** [Func&lt;RerankingModelCallEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L291)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L287)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnRerankStart_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnRerankStart"></a>
@@ -524,7 +431,7 @@ Called before the `doRerank` call of `rerank`. Maps to `onRerankStart`.
 
 **Value:** [Func&lt;RerankingModelCallStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L283)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L279)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnStart_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnStart"></a>
@@ -541,7 +448,7 @@ Called when an operation begins, before any model call. Maps to `onStart`. Recei
 
 **Value:** [Func&lt;IOperationStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L67)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnStepEnd_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnStepEnd"></a>
@@ -574,28 +481,6 @@ public Func<GenerateTextStepErrorEvent, CancellationToken, Task>? OnStepError { 
 Called when a step ends with an error before it produces a step result. Maps to `onStepError`.
 
 **Value:** [Func&lt;GenerateTextStepErrorEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L209)
-
-<a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnStepFinish_"></a>
-<a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnStepFinish"></a>
-
-### OnStepFinish
-
-
-```csharp
-[Obsolete("Use OnStepEnd instead.")]
-public Func<StepResult, CancellationToken, Task>? OnStepFinish { get; }
-```
-
-
-Deprecated alias of [OnStepEnd](/api/Vercel.AI/ITelemetry/#Vercel_AI_ITelemetry_OnStepEnd). An integration with both gets both calls. Maps to `onStepFinish`.
-
-**Value:** [Func&lt;StepResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L205)
 
@@ -631,7 +516,7 @@ Called when a stream transcription completes. Maps to `experimental_onStreamTran
 
 **Value:** [Func&lt;StreamTranscriptionEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L141)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnStreamTranscriptionStart_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnStreamTranscriptionStart"></a>
@@ -648,7 +533,7 @@ Called when a stream transcription begins. Maps to `experimental_onStreamTranscr
 
 **Value:** [Func&lt;StreamTranscriptionStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L118)
 
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnToolExecutionEnd_"></a>
 <a id="Vercel_AI_OpenTelemetry_LegacyOpenTelemetry_OnToolExecutionEnd"></a>

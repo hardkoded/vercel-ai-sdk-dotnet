@@ -23,8 +23,6 @@ Settings for a [TypeSafeAiDecisionModel](/api/Vercel.AI.TypeSafeAi/TypeSafeAiDec
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [TypeSafeAiEvaluationModelConfig](/api/Vercel.AI.TypeSafeAi/TypeSafeAiEvaluationModelConfig/)
-
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiDecisionModel.cs#L16)
 
 ## Properties

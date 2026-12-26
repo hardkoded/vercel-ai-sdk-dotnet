@@ -10,8 +10,6 @@ using static Vercel.AI.Tests.Upstream.OpenTelemetry.LegacyOpenTelemetry.LegacyOp
 
 namespace Vercel.AI.Tests.Upstream.OpenTelemetry.LegacyOpenTelemetry;
 
-#pragma warning disable CS0618 // OnStepFinish is the deprecated hook the legacy integration uses.
-
 /// <summary>Port of <c>legacy-open-telemetry.test.ts</c> &gt; <c>LegacyOpenTelemetry</c> &gt; <c>onStepFinish</c>.</summary>
 public sealed class OnStepFinishTests
 {
@@ -28,7 +26,7 @@ public sealed class OnStepFinishTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId), default);
 
         var stepSpan = tracer.Spans[1];
         Assert.True(stepSpan.Ended);
@@ -47,7 +45,7 @@ public sealed class OnStepFinishTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId), default);
 
         var stepSpan = tracer.Spans[1];
         Assert.NotEmpty(stepSpan.RuntimeAttributes);
@@ -70,7 +68,7 @@ public sealed class OnStepFinishTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId), default);
 
         var stepSpan = tracer.Spans[1];
         var setAttrsCall = SetAttributesArg(stepSpan);
@@ -95,7 +93,7 @@ public sealed class OnStepFinishTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(
+        await integration.OnStepEnd!(
             MakeStepFinishEvent(callId, finishReason: (FinishReason)(-1)),
             default
         );
@@ -115,10 +113,7 @@ public sealed class OnStepFinishTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(
-            MakeStepFinishEvent(callId, text: "Generated text"),
-            default
-        );
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId, text: "Generated text"), default);
 
         var stepSpan = tracer.Spans[1];
         var setAttrsCall = SetAttributesArg(stepSpan);
@@ -135,7 +130,7 @@ public sealed class OnStepFinishTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(
+        await integration.OnStepEnd!(
             MakeStepFinishEvent(
                 callId,
                 content: [new GeneratedReasoning("Step 1"), new GeneratedReasoning("Step 2")]
@@ -158,7 +153,7 @@ public sealed class OnStepFinishTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(
+        await integration.OnStepEnd!(
             MakeStepFinishEvent(
                 callId,
                 toolCalls: [new GeneratedToolCall("tc-1", "myTool", """{"q":"test"}""")]
@@ -183,7 +178,7 @@ public sealed class OnStepFinishTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(
+        await integration.OnStepEnd!(
             MakeStepFinishEvent(
                 callId,
                 files: [new GeneratedFile(Convert.FromBase64String("iVBORw0KGgo="), "image/png")]
@@ -215,7 +210,7 @@ public sealed class OnStepFinishTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId, files: []), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId, files: []), default);
 
         var stepSpan = tracer.Spans[1];
         var setAttrsCall = SetAttributesArg(stepSpan);
@@ -234,7 +229,7 @@ public sealed class OnStepFinishTests
         var callId = NextCallId();
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId), default);
 
         Assert.Single(tracer.Spans);
     }
@@ -253,10 +248,10 @@ public sealed class OnStepFinishTests
         await integration.OnStart!(MakeOnStartEvent(callId), default);
 
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId, stepNumber: 0), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId, stepNumber: 0), default);
 
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId, stepNumber: 1), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId, stepNumber: 1), default);
 
         Assert.Equal(3, tracer.Spans.Count);
         Assert.True(tracer.Spans[1].Ended);

@@ -852,15 +852,6 @@ public sealed class LanguageModelTool
     public IReadOnlyList<ToolInputExample>? InputExamples { get; init; }
 
     /// <summary>
-    /// Not read by any provider. To send an output schema to OpenAI Responses, set <c>outputSchema</c> in the tool's
-    /// <c>openai</c> provider options, for example with <c>OpenAIToolOptions.OutputSchema</c>.
-    /// </summary>
-    [Obsolete(
-        "No provider reads it. Set outputSchema in the tool's openai provider options, for example with OpenAIToolOptions.OutputSchema."
-    )]
-    public JsonElement? OutputSchema { get; init; }
-
-    /// <summary>
     /// Provider options of the tool, keyed by provider name, such as <c>{ "openai": { "omitFromRequestTools": true } }</c>.
     /// Maps to the tool's <c>providerOptions</c>.
     /// </summary>

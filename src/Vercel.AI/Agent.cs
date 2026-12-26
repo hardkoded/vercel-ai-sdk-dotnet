@@ -206,24 +206,18 @@ public sealed class Agent : IAgent
         prepared.Headers = AgentHeaders(prepared.Headers);
         prepared.Timeout = timeout ?? prepared.Timeout;
         prepared.ExperimentalSteering = experimentalSteering ?? prepared.ExperimentalSteering;
-#pragma warning disable CS0618 // OnStepFinish is the deprecated alias of OnStepEnd
         prepared.OnStepEnd = MergeCallbacks(
-            Options.OnStepEnd ?? Options.OnStepFinish,
+            Options.OnStepEnd,
             callbacks.OnStepEnd ?? prepared.OnStepEnd
         );
-#pragma warning restore CS0618
         prepared.OnStepError = Options.OnStepError;
         prepared.OnError = null;
-#pragma warning disable CS0618 // ExperimentalOnStart is the deprecated alias of OnStart
         prepared.OnStart = MergeCallbacks(
-            Options.OnStart ?? Options.ExperimentalOnStart,
+            Options.OnStart,
             MergeCallbacks(prepared.OnStart, callbacks.OnStart)
         );
-#pragma warning restore CS0618
         prepared.OnStepStart = MergeCallbacks(
-#pragma warning disable CS0618 // ExperimentalOnStepStart is the deprecated alias of OnStepStart
-            Options.OnStepStart ?? Options.ExperimentalOnStepStart,
-#pragma warning restore CS0618
+            Options.OnStepStart,
             MergeCallbacks(prepared.OnStepStart, callbacks.OnStepStart)
         );
         prepared.OnToolExecutionStart = MergeCallbacks(
@@ -244,12 +238,7 @@ public sealed class Agent : IAgent
             Options.OnLanguageModelCallEnd,
             prepared.OnLanguageModelCallEnd
         );
-#pragma warning disable CS0618 // OnFinish is the deprecated alias of OnEnd
-        prepared.OnEnd = MergeCallbacks(
-            Options.OnEnd ?? Options.OnFinish,
-            callbacks.OnEnd ?? prepared.OnEnd ?? prepared.OnFinish
-        );
-#pragma warning restore CS0618
+        prepared.OnEnd = MergeCallbacks(Options.OnEnd, callbacks.OnEnd ?? prepared.OnEnd);
 
         try
         {
@@ -471,23 +460,17 @@ public sealed class Agent : IAgent
                 PrepareStep = prepared.PrepareStep,
                 ExperimentalSteering = experimentalSteering ?? prepared.ExperimentalSteering,
                 ExperimentalSandbox = prepared.ExperimentalSandbox,
-#pragma warning disable CS0618 // OnStepFinish is the deprecated alias of OnStepEnd
                 OnStepEnd = MergeCallbacks(
-                    Options.OnStepEnd ?? Options.OnStepFinish,
+                    Options.OnStepEnd,
                     callbacks.OnStepEnd ?? prepared.OnStepEnd
                 ),
-#pragma warning restore CS0618
                 OnStepError = Options.OnStepError,
-#pragma warning disable CS0618 // ExperimentalOnStart is the deprecated alias of OnStart
                 OnStart = MergeCallbacks(
-                    Options.OnStart ?? Options.ExperimentalOnStart,
+                    Options.OnStart,
                     MergeCallbacks(prepared.OnStart, callbacks.OnStart)
                 ),
-#pragma warning restore CS0618
                 OnStepStart = MergeCallbacks(
-#pragma warning disable CS0618 // ExperimentalOnStepStart is the deprecated alias of OnStepStart
-                    Options.OnStepStart ?? Options.ExperimentalOnStepStart,
-#pragma warning restore CS0618
+                    Options.OnStepStart,
                     MergeCallbacks(prepared.OnStepStart, callbacks.OnStepStart)
                 ),
                 OnToolExecutionStart = MergeCallbacks(
@@ -508,16 +491,10 @@ public sealed class Agent : IAgent
                     Options.OnLanguageModelCallEnd,
                     prepared.OnLanguageModelCallEnd
                 ),
-#pragma warning disable CS0618 // OnFinish is the deprecated alias of OnEnd
-                OnEnd = MergeCallbacks(
-                    Options.OnEnd ?? Options.OnFinish,
-                    callbacks.OnEnd ?? prepared.OnEnd ?? prepared.OnFinish
-                ),
-#pragma warning restore CS0618
+                OnEnd = MergeCallbacks(Options.OnEnd, callbacks.OnEnd ?? prepared.OnEnd),
                 Telemetry = prepared.Telemetry,
                 ExperimentalTelemetry = prepared.ExperimentalTelemetry,
-#pragma warning disable CS0618 // ExperimentalInclude is the deprecated alias of Include
-                Include = (prepared.Include ?? prepared.ExperimentalInclude) is { } include
+                Include = prepared.Include is { } include
                     ? new StreamTextInclude
                     {
                         RequestBody = include.RequestBody,
@@ -525,19 +502,13 @@ public sealed class Agent : IAgent
                         RawChunks = (include as AgentInclude)?.RawChunks ?? false,
                     }
                     : null,
-#pragma warning restore CS0618
-#pragma warning disable CS0618 // OnFinish is the deprecated alias of OnEnd
-                OnFinish = prepared.OnFinish,
-#pragma warning restore CS0618
                 OnError = Options.OnError,
                 ToolApproval = prepared.ToolApproval,
                 ToolsContext = prepared.ToolsContext,
                 RuntimeContext = prepared.RuntimeContext,
                 ExperimentalToolApprovalSecret = prepared.ExperimentalToolApprovalSecret,
                 ExperimentalToolApprovalSecretBytes = prepared.ExperimentalToolApprovalSecretBytes,
-#pragma warning disable CS0618
-                RepairToolCall = prepared.RepairToolCall ?? prepared.ExperimentalRepairToolCall,
-#pragma warning restore CS0618
+                RepairToolCall = prepared.RepairToolCall,
                 RefineToolInput = prepared.RefineToolInput,
                 ExperimentalDownload = prepared.ExperimentalDownload,
                 AbortSignal = abortSignal,
@@ -652,10 +623,7 @@ public sealed class Agent : IAgent
             ToolOrder = Options.ToolOrder,
             ToolCallConcurrency = Options.ToolCallConcurrency,
             ExperimentalToolCallers = Options.ExperimentalToolCallers,
-#pragma warning disable CS0618 // ExperimentalRepairToolCall is the deprecated alias of RepairToolCall
             RepairToolCall = Options.RepairToolCall,
-            ExperimentalRepairToolCall = Options.ExperimentalRepairToolCall,
-#pragma warning restore CS0618
             RefineToolInput = Options.RefineToolInput,
             Timeout = Options.Timeout,
             ToolApproval = Options.ToolApproval,
@@ -679,7 +647,7 @@ public sealed class AgentInclude : GenerateTextInclude
     public bool RawChunks { get; init; }
 }
 
-/// <summary>The per-call callbacks of <c>generate</c> and <c>stream</c> of <c>ToolLoopAgent</c>, with the deprecated aliases already resolved.</summary>
+/// <summary>The per-call callbacks of <c>generate</c> and <c>stream</c> of <c>ToolLoopAgent</c>.</summary>
 internal sealed class AgentCallCallbacks
 {
     internal Func<GenerateTextStartEvent, CancellationToken, Task>? OnStart { get; init; }
@@ -750,10 +718,6 @@ public class AgentOptions
     /// <summary>Called before each step. <see cref="PrepareCall"/> can replace it. Maps to <c>prepareStep</c> of the <c>ToolLoopAgent</c> settings.</summary>
     public Func<PrepareStepContext, PrepareStepUpdate?>? PrepareStep { get; set; }
 
-    /// <summary>Deprecated alias for <see cref="OnStepEnd"/>; <see cref="OnStepEnd"/> wins when both are set. Maps to <c>onStepFinish</c> of the <c>ToolLoopAgent</c> settings.</summary>
-    [Obsolete("Use OnStepEnd instead.")]
-    public Func<StepResult, CancellationToken, Task>? OnStepFinish { get; set; }
-
     /// <summary>
     /// Called when each generation step ends. It runs together with the callback of the call, and a failure of one does not stop the other.
     /// Maps to <c>onStepEnd</c> of the <c>ToolLoopAgent</c> settings.
@@ -787,22 +751,6 @@ public class AgentOptions
 
     /// <summary>Called when each step begins. It runs together with the callback of the call. Maps to <c>onStepStart</c> of the <c>ToolLoopAgent</c> settings.</summary>
     public Func<GenerateTextStepStartEvent, CancellationToken, Task>? OnStepStart { get; set; }
-
-    /// <summary>Deprecated alias for <see cref="OnStepStart"/>; <see cref="OnStepStart"/> wins when both are set. Maps to <c>experimental_onStepStart</c> of the <c>ToolLoopAgent</c> settings.</summary>
-    [Obsolete("Use OnStepStart instead.")]
-    public Func<
-        GenerateTextStepStartEvent,
-        CancellationToken,
-        Task
-    >? ExperimentalOnStepStart { get; set; }
-
-    /// <summary>Deprecated alias for <see cref="OnStart"/>; <see cref="OnStart"/> wins when both are set. Maps to <c>experimental_onStart</c> of the <c>ToolLoopAgent</c> settings.</summary>
-    [Obsolete("Use OnStart instead.")]
-    public Func<GenerateTextStartEvent, CancellationToken, Task>? ExperimentalOnStart { get; set; }
-
-    /// <summary>Deprecated alias for <see cref="OnEnd"/>; <see cref="OnEnd"/> wins when both are set. Maps to <c>onFinish</c> of the <c>ToolLoopAgent</c> settings.</summary>
-    [Obsolete("Use OnEnd instead.")]
-    public Func<GenerateTextResult, CancellationToken, Task>? OnFinish { get; set; }
 
     /// <summary>Called before a tool runs. It runs together with the callback of the call. Maps to <c>onToolExecutionStart</c> of the <c>ToolLoopAgent</c> settings.</summary>
     public Func<
@@ -923,10 +871,6 @@ public class AgentOptions
 
     /// <summary>Repairs a tool call that failed to parse. See <see cref="GenerateTextOptions.RepairToolCall"/>. <see cref="PrepareCall"/> can replace it.</summary>
     public ToolCallRepairFunction? RepairToolCall { get; set; }
-
-    /// <summary>Deprecated alias for <see cref="RepairToolCall"/>; <see cref="RepairToolCall"/> wins when both are set. Maps to <c>experimental_repairToolCall</c> of the <c>ToolLoopAgent</c> settings.</summary>
-    [Obsolete("Use RepairToolCall instead.")]
-    public ToolCallRepairFunction? ExperimentalRepairToolCall { get; set; }
 
     /// <summary>Refines the parsed input of tool calls. See <see cref="GenerateTextOptions.RefineToolInput"/>. <see cref="PrepareCall"/> can replace it.</summary>
     public IReadOnlyDictionary<
@@ -1062,23 +1006,13 @@ public sealed class ProviderRegistry
 
     /// <summary>
     /// Resolves <c>provider:model</c> to a decision model. The provider must implement <see cref="Operations.IDecisionProvider"/>
-    /// or the deprecated <see cref="Operations.IEvaluationProvider"/>, or <see cref="NoSuchModelError"/> is thrown.
+    ///, or <see cref="NoSuchModelError"/> is thrown.
     /// </summary>
     public Operations.IDecisionCaller DecisionModel(string providerAndModel)
     {
         return Operations.DecisionModels.Validate(
             Model(providerAndModel, "decisionModel", Operations.DecisionModels.FromProvider)
         );
-    }
-
-    /// <summary>
-    /// Deprecated alias of <see cref="DecisionModel"/>. Returns the same model, which also has the deprecated
-    /// <see cref="Operations.IEvaluationCaller.DoEvaluateAsync"/>. Maps to <c>evaluationModel</c>.
-    /// </summary>
-    [Obsolete("Use DecisionModel instead.")]
-    public Operations.IEvaluationDecisionCaller EvaluationModel(string providerAndModel)
-    {
-        return Operations.DecisionModels.AsEvaluationModel(DecisionModel(providerAndModel));
     }
 
     /// <summary>
@@ -1184,9 +1118,6 @@ public sealed class CustomProvider
     private readonly Dictionary<string, Func<IVideoModel>> _video = new(StringComparer.Ordinal);
     private readonly Dictionary<string, IRubricModel> _rubric = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Func<Operations.IDecisionCaller>> _decision = new(
-        StringComparer.Ordinal
-    );
-    private readonly Dictionary<string, Func<Operations.IDecisionCaller>> _legacyDecision = new(
         StringComparer.Ordinal
     );
     private readonly Dictionary<string, Func<Operations.IExtractionCaller>> _extraction = new(
@@ -1417,13 +1348,6 @@ public sealed class CustomProvider
         return Add(_rubric, modelId, model);
     }
 
-    /// <summary>Deprecated name of <see cref="AddRubricModel"/>. Registers a rubric model, not a decision model.</summary>
-    [Obsolete("Use AddRubricModel instead.")]
-    public CustomProvider AddEvaluationModel(string modelId, IEvaluationModel model)
-    {
-        return AddRubricModel(modelId, RubricModels.FromLegacy(model));
-    }
-
     /// <summary>Registers a decision model under <paramref name="modelId"/>. Maps to <c>decisionModels</c>.</summary>
     public CustomProvider AddDecisionModel(string modelId, Operations.IDecisionCaller model)
     {
@@ -1449,17 +1373,6 @@ public sealed class CustomProvider
         return Add(_decision, modelId, () =>
             Operations.DecisionModels.Resolve(null, providerModelId)
         );
-    }
-
-    /// <summary>
-    /// Registers a deprecated decision model under <paramref name="modelId"/>. Maps to <c>evaluationModels</c>.
-    /// These models are ignored once any model is added with <c>AddDecisionModel</c>.
-    /// </summary>
-    [Obsolete("Use AddDecisionModel instead.")]
-    public CustomProvider AddEvaluationModel(string modelId, Operations.IEvaluationCaller model)
-    {
-        var legacy = Operations.DecisionCaller.FromLegacy(model);
-        return Add(_legacyDecision, modelId, () => legacy);
     }
 
     /// <summary>Registers an extraction model under <paramref name="modelId"/>. Maps to <c>extractionModels</c>.</summary>
@@ -1574,27 +1487,16 @@ public sealed class CustomProvider
 
     /// <summary>
     /// Returns the decision model registered under <paramref name="modelId"/>, or asks <see cref="FallbackProvider"/>
-    /// when it implements <see cref="Operations.IDecisionProvider"/> or the deprecated <see cref="Operations.IEvaluationProvider"/>.
+    /// when it implements <see cref="Operations.IDecisionProvider"/>.
     /// </summary>
     public Operations.IDecisionCaller DecisionModel(string modelId)
     {
-        var models = _decision.Count > 0 ? _decision : _legacyDecision;
-        var factory = Find(models, modelId, "decisionModel", fallback =>
+        var factory = Find(_decision, modelId, "decisionModel", fallback =>
             Operations.DecisionModels.FromProvider(fallback, modelId) is { } found
                 ? () => found
                 : null
         );
         return Operations.DecisionModels.Validate(factory());
-    }
-
-    /// <summary>
-    /// Deprecated alias of <see cref="DecisionModel"/>. Returns the same model, which also has the deprecated
-    /// <see cref="Operations.IEvaluationCaller.DoEvaluateAsync"/>. Maps to <c>evaluationModel</c>.
-    /// </summary>
-    [Obsolete("Use DecisionModel instead.")]
-    public Operations.IEvaluationDecisionCaller EvaluationModel(string modelId)
-    {
-        return Operations.DecisionModels.AsEvaluationModel(DecisionModel(modelId));
     }
 
     /// <summary>

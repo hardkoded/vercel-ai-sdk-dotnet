@@ -23,8 +23,6 @@ Lifecycle event for decide.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [EvaluateEvent](/api/Vercel.AI.Operations/EvaluateEvent/)
-
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L268)
 
 ## Constructors

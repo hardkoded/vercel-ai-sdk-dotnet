@@ -2,8 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-#pragma warning disable CS0618
-
 using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
@@ -88,29 +86,8 @@ internal sealed class DecisionFactoryProvider : ProviderBase, IDecisionProvider
     public IDecisionCaller? DecisionModel(string modelId) => _factory(modelId);
 }
 
-/// <summary>A provider that has only the deprecated <c>evaluationModel</c> factory.</summary>
-internal sealed class EvaluationFactoryProvider : ProviderBase, IEvaluationProvider
-{
-    private readonly Func<string, IEvaluationCaller?> _factory;
-
-    public EvaluationFactoryProvider(Func<string, IEvaluationCaller?> factory)
-        : base("evaluation-factory")
-    {
-        _factory = factory;
-    }
-
-    public IVideoModel? Video { get; set; }
-
-    public override ILanguageModel LanguageModel(string modelId) =>
-        throw new NotSupportedException();
-
-    public override IVideoModel VideoModel(string modelId) => Video ?? base.VideoModel(modelId);
-
-    IEvaluationCaller? IEvaluationProvider.EvaluationModel(string modelId) => _factory(modelId);
-}
-
 /// <summary>Maps to <c>DecisionMockModelV4</c>, which either factory may return.</summary>
-internal sealed class DecisionMockModel : IEvaluationDecisionCaller
+internal sealed class DecisionMockModel : IDecisionCaller
 {
     public string Provider => "mock-provider";
 
@@ -132,16 +109,6 @@ internal sealed class DecisionMockModel : IEvaluationDecisionCaller
     {
         Calls.Add(call);
         return Task.FromResult(OnDecide?.Invoke(call) ?? throw new NotImplementedException());
-    }
-
-    public async Task<EvaluationModelResult> DoEvaluateAsync(
-        EvaluationModelCall call,
-        CancellationToken cancellationToken
-    )
-    {
-        return EvaluationModelResult.From(
-            await DoDecideAsync(call, cancellationToken).ConfigureAwait(false)
-        );
     }
 }
 

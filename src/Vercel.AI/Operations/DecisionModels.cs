@@ -21,7 +21,7 @@ public static class DecisionModels
 
     /// <summary>
     /// The global default provider (<c>AI_SDK_DEFAULT_PROVIDER</c>). A string model id is resolved through it. It must
-    /// implement <see cref="IDecisionProvider"/> or the deprecated <see cref="IEvaluationProvider"/>. When null, string ids go through Gateway.
+    /// implement <see cref="IDecisionProvider"/>. When null, string ids go through Gateway.
     /// </summary>
     public static ProviderBase? DefaultProvider { get; set; }
 
@@ -46,9 +46,7 @@ public static class DecisionModels
 
         var provider = DefaultProvider
             ?? (GatewayFactory != null ? GatewayFactory() : SharedGateway.Value);
-#pragma warning disable CS0618 // IEvaluationProvider is the deprecated factory that string ids still resolve through.
-        if (provider is not (IDecisionProvider or IEvaluationProvider))
-#pragma warning restore CS0618
+        if (provider is not IDecisionProvider)
         {
             throw new InvalidOperationException(MissingProviderMessage);
         }
@@ -59,30 +57,11 @@ public static class DecisionModels
         );
     }
 
-#pragma warning disable CS0618
-    // Asks the decision factory, then the deprecated evaluation factory. Null when the provider has neither or returns no model.
+    // Null when the provider has no decision factory or returns no model.
     internal static IDecisionCaller? FromProvider(ProviderBase provider, string modelId)
     {
-        if (provider is IDecisionProvider decision)
-        {
-            return decision.DecisionModel(modelId);
-        }
-
-        return
-            provider is IEvaluationProvider evaluation
-            && evaluation.EvaluationModel(modelId) is { } legacy
-            ? DecisionCaller.FromLegacy(legacy)
-            : null;
+        return (provider as IDecisionProvider)?.DecisionModel(modelId);
     }
-#pragma warning restore CS0618
-
-#pragma warning disable CS0618
-    // Maps to asEvaluationModel: a model that already has DoEvaluateAsync is returned unchanged.
-    internal static IEvaluationDecisionCaller AsEvaluationModel(IDecisionCaller model)
-    {
-        return model as IEvaluationDecisionCaller ?? new EvaluationDecisionCaller(model);
-    }
-#pragma warning restore CS0618
 
     // Maps to resolveDecisionModel for a model instance.
     internal static IDecisionCaller Validate(IDecisionCaller model)

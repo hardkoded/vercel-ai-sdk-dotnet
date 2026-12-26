@@ -47,7 +47,7 @@ Creates a provider.
 | `options` | [TypeSafeAiOptions](/api/Vercel.AI.TypeSafeAi/TypeSafeAiOptions/) |  |
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L47)
 
 ## Fields
 
@@ -65,7 +65,7 @@ Environment variable for the API key.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L35)
 
 <a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_BaseUrlEnvironmentVariable"></a>
 
@@ -81,7 +81,7 @@ Environment variable for the API base URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L38)
 
 <a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_DecisionProviderId"></a>
 
@@ -113,28 +113,7 @@ Default API origin.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L36)
-
-<a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_EvaluationProviderId"></a>
-
-### EvaluationProviderId
-
-
-```csharp
-[Obsolete("Use DecisionProviderId instead.")]
-public const string EvaluationProviderId = "typesafe.decision"
-```
-
-
-Deprecated alias of [DecisionProviderId](#Vercel_AI_TypeSafeAi_TypeSafeAiProvider_DecisionProviderId).
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L32)
 
 ## Properties
 
@@ -154,7 +133,7 @@ It reads `TYPESAFE_AI_BASE_URL` when it is first created.
 
 **Value:** [TypeSafeAiProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L61)
 
 <a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_SpecificationVersion_"></a>
 <a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_SpecificationVersion"></a>
@@ -171,7 +150,7 @@ Specification version.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L71)
 
 ## Methods
 
@@ -197,7 +176,7 @@ Creates a provider. Pass a handler from tests.
 
 **Returns:** [TypeSafeAiProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L74)
 
 <a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_DecisionModel_"></a>
 <a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_DecisionModel_System_String_"></a>
@@ -220,7 +199,7 @@ Returns a decision model. The id may be one this library does not know yet.
 
 **Returns:** [TypeSafeAiDecisionModel](/api/Vercel.AI.TypeSafeAi/TypeSafeAiDecisionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L86)
 
 <a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_EmbeddingModel_System_String_"></a>
@@ -243,35 +222,7 @@ TypeSafe has no embedding models.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L120)
-
-<a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_EvaluationModel_"></a>
-<a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_EvaluationModel_System_String_"></a>
-
-### EvaluationModel(string)
-
-
-```csharp
-[Obsolete("Use DecisionModel instead.")]
-public TypeSafeAiEvaluationModel EvaluationModel(string modelId)
-```
-
-
-Deprecated alias of [DecisionModel(string)](#Vercel_AI_TypeSafeAi_TypeSafeAiProvider_DecisionModel_System_String_).
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-
-**Returns:** [TypeSafeAiEvaluationModel](/api/Vercel.AI.TypeSafeAi/TypeSafeAiEvaluationModel/)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L109)
 
 <a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_ImageModel_"></a>
 <a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_ImageModel_System_String_"></a>
@@ -294,7 +245,7 @@ TypeSafe has no image models.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L115)
 
 <a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_LanguageModel_"></a>
 <a id="Vercel_AI_TypeSafeAi_TypeSafeAiProvider_LanguageModel_System_String_"></a>
@@ -317,4 +268,4 @@ TypeSafe has no language models.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiProvider.cs#L103)

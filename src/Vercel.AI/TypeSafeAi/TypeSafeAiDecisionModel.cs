@@ -35,9 +35,7 @@ public class TypeSafeAiDecisionModelConfig
 }
 
 /// <summary>Answers questions through the TypeSafe <c>/systemone</c> route.</summary>
-#pragma warning disable CS0618
-public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
-#pragma warning restore CS0618
+public class TypeSafeAiDecisionModel : IDecisionCaller
 {
     private static readonly HttpClient SharedClient = new HttpClient();
 
@@ -151,18 +149,6 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
         }
 
         return config;
-    }
-
-    /// <summary>Deprecated. Use <see cref="DoDecideAsync(DecisionModelCall, CancellationToken)"/>.</summary>
-    [Obsolete("Use DoDecideAsync instead.")]
-    public async Task<EvaluationModelResult> DoEvaluateAsync(
-        EvaluationModelCall call,
-        CancellationToken cancellationToken
-    )
-    {
-        return EvaluationModelResult.From(
-            await DoDecideAsync(call, cancellationToken).ConfigureAwait(false)
-        );
     }
 
     /// <inheritdoc />
@@ -960,35 +946,5 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
             : "image-" + index + "." + extension;
         assets[reference] = new JsonObject { ["type"] = "image", ["part"] = "image-" + index };
         return new StateImage(index, reference, insertReference, mediaType, fileName, bytes);
-    }
-}
-
-/// <summary>Deprecated alias of <see cref="TypeSafeAiDecisionModelConfig"/>.</summary>
-[Obsolete("Use TypeSafeAiDecisionModelConfig instead.")]
-public sealed class TypeSafeAiEvaluationModelConfig : TypeSafeAiDecisionModelConfig { }
-
-/// <summary>Deprecated alias of <see cref="TypeSafeAiDecisionModel"/>.</summary>
-[Obsolete("Use TypeSafeAiDecisionModel instead.")]
-public sealed class TypeSafeAiEvaluationModel : TypeSafeAiDecisionModel
-{
-    /// <summary>Creates a decision model. <paramref name="modelId"/> may be a model id this library does not know yet.</summary>
-    public TypeSafeAiEvaluationModel(string modelId, TypeSafeAiDecisionModelConfig? config = null)
-        : base(modelId, config) { }
-
-    /// <summary>Deprecated alias of <see cref="TypeSafeAiDecisionModel.Deserialize"/>.</summary>
-    public static new TypeSafeAiEvaluationModel Deserialize(
-        SerializedModelOptions options,
-        HttpClient? httpClient = null
-    )
-    {
-        if (options == null)
-        {
-            throw new ArgumentNullException(nameof(options));
-        }
-
-        return new TypeSafeAiEvaluationModel(
-            options.ModelId,
-            DeserializeConfig(options, httpClient)
-        );
     }
 }

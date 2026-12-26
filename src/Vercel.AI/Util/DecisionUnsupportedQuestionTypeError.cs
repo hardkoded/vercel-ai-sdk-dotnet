@@ -59,21 +59,3 @@ public class DecisionUnsupportedQuestionTypeError : AiSdkError
         return HasMarker(error, ErrorMarker);
     }
 }
-
-/// <summary>Deprecated alias of <see cref="DecisionUnsupportedQuestionTypeError"/>. It carries the decision error marker.</summary>
-[Obsolete("Use DecisionUnsupportedQuestionTypeError instead.")]
-public sealed class EvaluationUnsupportedQuestionTypeError : DecisionUnsupportedQuestionTypeError
-{
-    /// <summary>Marker. It equals <see cref="DecisionUnsupportedQuestionTypeError.ErrorMarker"/>.</summary>
-    public new const string ErrorMarker = DecisionUnsupportedQuestionTypeError.ErrorMarker;
-
-    /// <summary>Creates the error for the unsupported question.</summary>
-    public EvaluationUnsupportedQuestionTypeError(
-        string questionId,
-        string questionType,
-        string provider,
-        string modelId,
-        string? message = null
-    )
-        : base(questionId, questionType, provider, modelId, message) { }
-}

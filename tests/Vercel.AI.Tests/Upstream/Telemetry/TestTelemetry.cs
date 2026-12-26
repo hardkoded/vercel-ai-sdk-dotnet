@@ -24,8 +24,6 @@ internal class TestTelemetry : ITelemetry
 
     public Func<StepResult, CancellationToken, Task>? OnStepEnd { get; init; }
 
-    public Func<StepResult, CancellationToken, Task>? OnStepFinish { get; init; }
-
     public Func<StreamAbortContext, CancellationToken, Task>? OnAbort { get; init; }
 
     public Func<
@@ -91,26 +89,6 @@ internal class TestTelemetry : ITelemetry
     public Func<DecisionModelEvent, CancellationToken, Task>? OnDecisionModelCallEnd { get; init; }
 
     public Func<DecideEvent, CancellationToken, Task>? OnDecideEnd { get; init; }
-
-    [Obsolete("Use OnDecideStart instead.")]
-    public Func<EvaluateEvent, CancellationToken, Task>? OnEvaluateStart { get; init; }
-
-    [Obsolete("Use OnDecisionModelCallStart instead.")]
-    public Func<
-        EvaluateModelEvent,
-        CancellationToken,
-        Task
-    >? OnEvaluationModelCallStart { get; init; }
-
-    [Obsolete("Use OnDecisionModelCallEnd instead.")]
-    public Func<
-        EvaluateModelEvent,
-        CancellationToken,
-        Task
-    >? OnEvaluationModelCallEnd { get; init; }
-
-    [Obsolete("Use OnDecideEnd instead.")]
-    public Func<EvaluateEvent, CancellationToken, Task>? OnEvaluateEnd { get; init; }
 
     public Func<ExtractStartEvent, CancellationToken, Task>? OnExtractStart { get; init; }
 

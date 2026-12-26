@@ -7,6 +7,7 @@ using Vercel.AI.OpenAICompatible;
 using Vercel.AI.OpenResponses;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Xai;
 
@@ -56,16 +57,12 @@ public sealed class XaiProvider : OpenAICompatibleProvider, Operations.IBatchPro
         return new XaiResponsesLanguageModel(this, modelId);
     }
 
-#pragma warning disable CS0809 // The base member stays current for the other OpenAI-compatible providers.
-    /// <summary>Creates a Chat Completions model. Upstream xAI has no chat model; use <see cref="LanguageModel(string)"/> or <see cref="ResponsesModel(string)"/>.</summary>
-    [Obsolete(
-        "xAI language models use the Responses API, as upstream does. Use LanguageModel or ResponsesModel. The Chat Completions model will be removed."
-    )]
+    /// <summary>Always throws: xAI has no Chat Completions model, as upstream. Use <see cref="LanguageModel(string)"/>.</summary>
+    /// <exception cref="NoSuchModelError">Always.</exception>
     public override OpenAICompatibleLanguageModel CreateChatModel(string modelId)
     {
-        return base.CreateChatModel(modelId);
+        throw new NoSuchModelError(modelId, "chatModel");
     }
-#pragma warning restore CS0809
 
     /// <summary>Batch API for processing text and image requests with xAI. Maps to <c>experimental_batch</c>.</summary>
     public Operations.IBatchApi? ExperimentalBatch()

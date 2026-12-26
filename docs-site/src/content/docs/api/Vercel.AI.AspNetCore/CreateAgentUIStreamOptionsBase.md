@@ -115,28 +115,6 @@ Called when each generation step ends. Maps to `onStepEnd`.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L47)
 
-<a id="Vercel_AI_AspNetCore_CreateAgentUIStreamOptionsBase_OnStepFinish_"></a>
-<a id="Vercel_AI_AspNetCore_CreateAgentUIStreamOptionsBase_OnStepFinish"></a>
-
-### OnStepFinish
-
-
-```csharp
-[Obsolete("Use OnStepEnd instead.")]
-public Func<StepResult, CancellationToken, Task>? OnStepFinish { get; set; }
-```
-
-
-Deprecated alias for [OnStepEnd](#Vercel_AI_AspNetCore_CreateAgentUIStreamOptionsBase_OnStepEnd). Maps to `onStepFinish`.
-
-**Value:** [Func&lt;StepResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L50)
-
 <a id="Vercel_AI_AspNetCore_CreateAgentUIStreamOptionsBase_OnUIMessageStepEnd_"></a>
 <a id="Vercel_AI_AspNetCore_CreateAgentUIStreamOptionsBase_OnUIMessageStepEnd"></a>
 
@@ -152,7 +130,7 @@ Called with the accumulated UI message after each step. Maps to `onUIMessageStep
 
 **Value:** [Func&lt;UIMessageStreamOnStepEndEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L50)
 
 <a id="Vercel_AI_AspNetCore_CreateAgentUIStreamOptionsBase_Timeout_"></a>
 <a id="Vercel_AI_AspNetCore_CreateAgentUIStreamOptionsBase_Timeout"></a>
@@ -188,7 +166,7 @@ Its [OriginalMessages](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/#Vercel_
 
 **Value:** [UIMessageStreamOptions](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L57)
 
 <a id="Vercel_AI_AspNetCore_CreateAgentUIStreamOptionsBase_UIMessages_"></a>
 <a id="Vercel_AI_AspNetCore_CreateAgentUIStreamOptionsBase_UIMessages"></a>

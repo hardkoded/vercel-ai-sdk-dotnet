@@ -10,8 +10,6 @@ using static Vercel.AI.Tests.Upstream.OpenTelemetry.LegacyOpenTelemetry.LegacyOp
 
 namespace Vercel.AI.Tests.Upstream.OpenTelemetry.LegacyOpenTelemetry;
 
-#pragma warning disable CS0618 // OnStepFinish is the deprecated hook the legacy integration uses.
-
 /// <summary>Port of <c>legacy-open-telemetry.test.ts</c> &gt; <c>LegacyOpenTelemetry</c> &gt; <c>telemetry disabled / recordInputs / recordOutputs</c>.</summary>
 public sealed class TelemetryDisabledRecordInputsRecordOutputsTests
 {
@@ -48,10 +46,7 @@ public sealed class TelemetryDisabledRecordInputsRecordOutputsTests
 
         await integration.OnStart!(MakeOnStartEvent(callId, recordOutputs: false), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(
-            MakeStepFinishEvent(callId, text: "secret output"),
-            default
-        );
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId, text: "secret output"), default);
 
         var stepSpan = tracer.Spans[1];
         var setAttrsCall = SetAttributesArg(stepSpan);

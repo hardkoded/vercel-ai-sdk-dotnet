@@ -416,46 +416,6 @@ public sealed class ToUIMessageStreamTests
         Assert.Same(metadataError, onEnd.Outcome.Error);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    [UpstreamTest(
-        Prefix + "resolves the deprecated step callback alias (onStepEnd provided: %s)",
-        Coverage = UpstreamCoverage.Covered,
-        Commit = Commit
-    )]
-    public async Task Resolves_the_deprecated_step_callback_alias(bool hasOnStepEnd)
-    {
-        var onStepEndCalls = 0;
-        var onStepFinishCalls = 0;
-
-        Func<UIMessageStreamOnStepEndEvent, Task>? onStepEnd = hasOnStepEnd
-            ? _ =>
-            {
-                onStepEndCalls++;
-                return Task.CompletedTask;
-            }
-            : null;
-
-#pragma warning disable CS0618 // the test calls the deprecated alias
-        await Convert(
-            [new StartPart(), TestStep],
-            new UIMessageStreamOptions
-            {
-                OnStepEnd = onStepEnd,
-                OnStepFinish = _ =>
-                {
-                    onStepFinishCalls++;
-                    return Task.CompletedTask;
-                },
-            }
-        );
-#pragma warning restore CS0618
-
-        Assert.Equal(hasOnStepEnd ? 1 : 0, onStepEndCalls);
-        Assert.Equal(hasOnStepEnd ? 0 : 1, onStepFinishCalls);
-    }
-
     [Fact]
     [UpstreamTest(
         Prefix + "attaches the generated message id to the start chunk when provided",
@@ -503,7 +463,6 @@ public sealed class ToUIMessageStreamTests
         var generateMessageIdCalls = 0;
         var onFinishEvents = new List<UIMessageStreamOnEndEvent>();
 
-#pragma warning disable CS0618 // the test calls the deprecated alias
         var chunks = await Convert(
             [
                 new StartPart(),
@@ -520,14 +479,13 @@ public sealed class ToUIMessageStreamTests
                     generateMessageIdCalls++;
                     return "msg-123";
                 },
-                OnFinish = onFinishEvent =>
+                OnEnd = onFinishEvent =>
                 {
                     onFinishEvents.Add(onFinishEvent);
                     return Task.CompletedTask;
                 },
             }
         );
-#pragma warning restore CS0618
 
         Assert.True(
             JsonNode.DeepEquals(
@@ -617,15 +575,14 @@ public sealed class ToUIMessageStreamTests
     [Fact]
     [UpstreamTest(
         Prefix + "calls onEnd when stream finishes",
-        Coverage = UpstreamCoverage.Covered,
+        Coverage = UpstreamCoverage.Partial,
+        Note = "Does not check that the deprecated onFinish is skipped. The port has no onFinish alias (issue #3058).",
         Commit = Commit
     )]
     public async Task Calls_onEnd_when_stream_finishes()
     {
         var onEndEvents = new List<UIMessageStreamOnEndEvent>();
-        var onFinishCalls = 0;
 
-#pragma warning disable CS0618 // the test calls the deprecated alias
         await Convert(
             [
                 new StartPart(),
@@ -642,14 +599,8 @@ public sealed class ToUIMessageStreamTests
                     onEndEvents.Add(onEndEvent);
                     return Task.CompletedTask;
                 },
-                OnFinish = _ =>
-                {
-                    onFinishCalls++;
-                    return Task.CompletedTask;
-                },
             }
         );
-#pragma warning restore CS0618
 
         var onEnd = Assert.Single(onEndEvents);
         Assert.False(onEnd.IsAborted);
@@ -661,7 +612,6 @@ public sealed class ToUIMessageStreamTests
             "Hello",
             Assert.IsType<TextUIPart>(Assert.Single(onEnd.ResponseMessage.Parts)).Text
         );
-        Assert.Equal(0, onFinishCalls);
     }
 
     [Fact]

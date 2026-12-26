@@ -10,8 +10,6 @@ using static Vercel.AI.Tests.Upstream.OpenTelemetry.LegacyOpenTelemetry.LegacyOp
 
 namespace Vercel.AI.Tests.Upstream.OpenTelemetry.LegacyOpenTelemetry;
 
-#pragma warning disable CS0618 // OnStepFinish is the deprecated hook the legacy integration uses.
-
 /// <summary>Port of <c>legacy-open-telemetry.test.ts</c> &gt; <c>LegacyOpenTelemetry</c> &gt; <c>onEnd</c>.</summary>
 public sealed class OnEndTests
 {
@@ -28,7 +26,7 @@ public sealed class OnEndTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId), default);
         await integration.OnEnd!(MakeFinishEvent(callId), default);
 
         var rootSpan = tracer.Spans[0];
@@ -48,7 +46,7 @@ public sealed class OnEndTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId), default);
         await integration.OnEnd!(
             MakeFinishEvent(callId, usage: new LanguageModelUsage(50, 100, 150)),
             default
@@ -71,7 +69,7 @@ public sealed class OnEndTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId), default);
         await integration.OnEnd!(MakeFinishEvent(callId), default);
 
         var rootSpan = tracer.Spans[0];
@@ -92,7 +90,7 @@ public sealed class OnEndTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId), default);
         await integration.OnEnd!(
             MakeFinishEvent(
                 callId,
@@ -128,7 +126,7 @@ public sealed class OnEndTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId), default);
         await integration.OnEnd!(MakeFinishEvent(callId), default);
 
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);

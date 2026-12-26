@@ -23,8 +23,6 @@ Model-call telemetry event.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [EvaluateModelEvent](/api/Vercel.AI.Operations/EvaluateModelEvent/)
-
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L374)
 
 ## Constructors

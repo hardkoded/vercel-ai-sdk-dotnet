@@ -32,21 +32,6 @@ public sealed class TypeSafeProviderTests
         Assert.Equal(new[] { "choice", "score", "boolean", "box" }, model.SupportedQuestionTypes);
     }
 
-    [Fact]
-    [UpstreamTest(
-        Prefix + "retains the deprecated factory alias",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "C# cannot make two methods the same object, so the test checks that EvaluationModel returns a model with the decision provider id instead of checking function identity."
-    )]
-    public void Retains_the_deprecated_factory_alias()
-    {
-#pragma warning disable CS0618
-        var model = TypeSafeAiProvider.Default.EvaluationModel("jev-latest");
-#pragma warning restore CS0618
-        Assert.Equal("typesafe.decision", model.Provider);
-        Assert.Equal("jev-latest", model.ModelId);
-    }
-
     [Theory]
     [InlineData("languageModel")]
     [InlineData("embeddingModel")]

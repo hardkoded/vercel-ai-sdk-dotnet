@@ -42,29 +42,7 @@ Candidate text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1058)
-
-<a id="Vercel_AI_EvaluateOptions_EvaluationModel_"></a>
-<a id="Vercel_AI_EvaluateOptions_EvaluationModel"></a>
-
-### EvaluationModel
-
-
-```csharp
-[Obsolete("Use RubricModel instead.")]
-public IEvaluationModel? EvaluationModel { get; set; }
-```
-
-
-Deprecated name of [RubricModel](#Vercel_AI_EvaluateOptions_RubricModel). Setting it sets [RubricModel](#Vercel_AI_EvaluateOptions_RubricModel).
-
-**Value:** [IEvaluationModel](/api/Vercel.AI.Provider/IEvaluationModel/)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1038)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1047)
 
 <a id="Vercel_AI_EvaluateOptions_Model_"></a>
 <a id="Vercel_AI_EvaluateOptions_Model"></a>
@@ -81,7 +59,7 @@ Language model used when [RubricModel](#Vercel_AI_EvaluateOptions_RubricModel) i
 
 **Value:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1049)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1038)
 
 <a id="Vercel_AI_EvaluateOptions_ModelId_"></a>
 <a id="Vercel_AI_EvaluateOptions_ModelId"></a>
@@ -98,7 +76,7 @@ Gateway model id used when no model instance is set.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1052)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1041)
 
 <a id="Vercel_AI_EvaluateOptions_Rubric_"></a>
 <a id="Vercel_AI_EvaluateOptions_Rubric"></a>
@@ -115,7 +93,7 @@ Rubric.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1055)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1044)
 
 <a id="Vercel_AI_EvaluateOptions_RubricModel_"></a>
 <a id="Vercel_AI_EvaluateOptions_RubricModel"></a>

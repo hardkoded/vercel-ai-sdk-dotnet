@@ -171,9 +171,7 @@ internal static class Generation
     // Maps to `include = experimental_include` of streamText.
     private static StreamTextInclude ResolveStreamInclude(StreamTextOptions options)
     {
-#pragma warning disable CS0618 // ExperimentalInclude is the deprecated alias of Include
-        return options.Include ?? options.ExperimentalInclude ?? new StreamTextInclude();
-#pragma warning restore CS0618
+        return options.Include ?? new StreamTextInclude();
     }
 
     /// <summary>
@@ -349,13 +347,10 @@ internal static class Generation
     )
     {
         options = options.ShallowCopy();
-        options.ResolveDeprecatedCallbackAliases();
         options.Headers = WithUserAgentHeader(options.Headers);
         options.TelemetrySnapshot = TelemetryDispatcher.Create(options);
         // Maps to `include = experimental_include` and the defaults of `include`: nothing is retained unless it is asked for.
-#pragma warning disable CS0618 // ExperimentalInclude is the deprecated alias of Include
-        var include = options.Include ?? options.ExperimentalInclude ?? new GenerateTextInclude();
-#pragma warning restore CS0618
+        var include = options.Include ?? new GenerateTextInclude();
         // With a timeout, the model and the tools get a token that also cancels when the timeout expires.
         using var timeouts = CallTimeouts.Create(options.Timeout, null, false, callerToken);
         var cancellationToken = timeouts?.Token ?? callerToken;
@@ -893,9 +888,7 @@ internal static class Generation
                 }
             }
 
-#pragma warning disable CS0618 // OnFinish is the deprecated alias of OnEnd
-            var onEnd = options.OnEnd ?? options.OnFinish;
-#pragma warning restore CS0618
+            var onEnd = options.OnEnd;
             if (onEnd != null)
             {
                 try
@@ -1026,9 +1019,7 @@ internal static class Generation
         GenerateTextOptions options
     )
     {
-#pragma warning disable CS0618 // OnStepFinish is the deprecated alias of OnStepEnd
-        return options.OnStepEnd ?? options.OnStepFinish;
-#pragma warning restore CS0618
+        return options.OnStepEnd;
     }
 
     internal static ModelWarning ToModelWarning(CallWarning warning) =>
@@ -1116,7 +1107,6 @@ internal static class Generation
     )
     {
         options = (StreamTextOptions)options.ShallowCopy();
-        options.ResolveDeprecatedCallbackAliases();
         options.TelemetrySnapshot = TelemetryDispatcher.Create(options);
         Vercel.AI.Operations.OperationRetry.ResolveMaxRetries(options.MaxRetries);
         var streamRetries = Vercel.AI.Operations.OperationRetry.ResolveMaxRetries(
@@ -1331,21 +1321,18 @@ internal static class Generation
     // Enabled telemetry with at least one per-call or global integration also needs the content.
     private static bool NeedsContentCollection(StreamTextOptions options)
     {
-#pragma warning disable CS0618 // the deprecated aliases collect content like their replacements
         return options.Tools is { Count: > 0 }
             || options.ToolChoice != null
             || options.Output != null
             || options.PrepareStep != null
             || options.StopWhen != null
             || options.OnEnd != null
-            || options.OnFinish != null
             || options.OnStepEnd != null
             || options.OnAbort != null
             || options.OnLanguageModelCallEnd != null
             || GenerateTextRestrictedTelemetryDispatcher
                 .CreateRestrictedTelemetryDispatcher(options)
                 .HasIntegrations;
-#pragma warning restore CS0618
     }
 
     // Maps to applyStreamTextTransforms.
@@ -3573,9 +3560,7 @@ internal static class Generation
 
         var tools = StepToolPreparation.ActiveTools(options);
 
-#pragma warning disable CS0618
-        var repairToolCall = options.RepairToolCall ?? options.ExperimentalRepairToolCall;
-#pragma warning restore CS0618
+        var repairToolCall = options.RepairToolCall;
         // Tool calls are rejected with tool choice none, so user callbacks must not process them.
         if (toolChoiceNone)
         {
@@ -5980,15 +5965,6 @@ public class StreamTextResult
 
         _buffer.Claim();
         return StopsWhenCancelledUnread(ReadPartialOutputStream(cancellationToken));
-    }
-
-    /// <summary>The deprecated alias of <see cref="PartialOutputStream"/>. Maps to <c>experimental_partialOutputStream</c>.</summary>
-    [Obsolete("Use PartialOutputStream instead.")]
-    public IAsyncEnumerable<JsonElement> ExperimentalPartialOutputStream(
-        CancellationToken cancellationToken = default
-    )
-    {
-        return PartialOutputStream(cancellationToken);
     }
 
     private async IAsyncEnumerable<JsonElement> ReadPartialOutputStream(

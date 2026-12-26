@@ -23,8 +23,6 @@ Decision result.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [EvaluateResult](/api/Vercel.AI.Operations/EvaluateResult/)
-
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L462)
 
 ## Constructors

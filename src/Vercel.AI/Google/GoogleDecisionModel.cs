@@ -13,9 +13,7 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.Google;
 
 /// <summary>Answers questions through the Gemini Decisions API (<c>POST /decisions</c>). Maps to <c>DecisionGoogleModel</c>.</summary>
-#pragma warning disable CS0618
-public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
-#pragma warning restore CS0618
+public sealed class GoogleDecisionModel : IDecisionCaller
 {
     private static readonly JsonSerializerOptions Text = new JsonSerializerOptions
     {
@@ -161,18 +159,6 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
                 ? text
                 : "google.decision";
         return new GoogleDecisionModel(provider, options.ModelId, providerId);
-    }
-
-    /// <summary>Deprecated. Use <see cref="DoDecideAsync(DecisionModelCall, CancellationToken)"/>.</summary>
-    [Obsolete("Use DoDecideAsync instead.")]
-    public async Task<EvaluationModelResult> DoEvaluateAsync(
-        EvaluationModelCall call,
-        CancellationToken cancellationToken
-    )
-    {
-        return EvaluationModelResult.From(
-            await DoDecideAsync(call, cancellationToken).ConfigureAwait(false)
-        );
     }
 
     /// <summary>Sends every question in one Decisions request.</summary>
@@ -598,14 +584,12 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
     {
         if (question.Type == "box")
         {
-#pragma warning disable CS0618
-            throw new EvaluationUnsupportedQuestionTypeException(
+            throw new DecisionUnsupportedQuestionTypeException(
                 id,
                 question.Type,
                 provider,
                 modelId
             );
-#pragma warning restore CS0618
         }
 
         if (question.Instructions == null)

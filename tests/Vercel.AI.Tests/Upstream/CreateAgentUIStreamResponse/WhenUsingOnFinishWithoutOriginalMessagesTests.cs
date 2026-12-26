@@ -96,14 +96,12 @@ public sealed class WhenUsingOnFinishWithoutOriginalMessagesTests
                 // Note: originalMessages is NOT provided, relying on auto-population
                 UIMessageStreamOptions = new UIMessageStreamOptions
                 {
-#pragma warning disable CS0618
-                    OnFinish = e =>
+                    OnEnd = e =>
                     {
                         onFinishCalled = true;
                         finishMessages = e.Messages;
                         return Task.CompletedTask;
                     },
-#pragma warning restore CS0618
                 },
                 OnUIMessageStepEnd = e =>
                 {

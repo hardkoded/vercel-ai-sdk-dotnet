@@ -212,31 +212,3 @@ The web search tool (`openai.web_search`).
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L44)
-
-<a id="Vercel_AI_Azure_AzureOpenAITools_WebSearchPreview_"></a>
-<a id="Vercel_AI_Azure_AzureOpenAITools_WebSearchPreview_Vercel_AI_OpenAI_OpenAIWebSearchPreviewToolOptions_"></a>
-
-### WebSearchPreview(OpenAIWebSearchPreviewToolOptions?)
-
-
-```csharp
-[Obsolete("Use WebSearch instead.")]
-public static Tool WebSearchPreview(OpenAIWebSearchPreviewToolOptions? options = null)
-```
-
-
-The web search preview tool (`openai.web_search_preview`).
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `options` | [OpenAIWebSearchPreviewToolOptions](/api/Vercel.AI.OpenAI/OpenAIWebSearchPreviewToolOptions/) |  |
-
-**Returns:** [Tool](/api/Vercel.AI/Tool/)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAITools.cs#L48)

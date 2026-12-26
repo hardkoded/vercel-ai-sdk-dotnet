@@ -667,9 +667,50 @@ TESTS_NOT_PORTED_V4_ONLY = {
 
 
 # Upstream cases for a deprecated alias of a renamed export. The port is v0, so a rename keeps no
-# alias (COMPATIBILITY.md, issue #3004).
+# alias (COMPATIBILITY.md, issues #3004 and #3058).
 TESTS_NOT_PORTED_NO_DEPRECATED_ALIAS = {
     "packages/ai/src/transcribe/stream-transcribe.test.ts::experimental_streamTranscribe::should log a deprecation warning and delegate to streamTranscription",
+    "packages/anthropic/src/anthropic-decision.test.ts::preserves the deprecated factory and direct model method",
+    "packages/gateway/src/gateway-decision-model.test.ts::GatewayDecisionModel::routes the deprecated factory and model method through the decision protocol",
+    "packages/google/src/google-decision.test.ts::preserves the deprecated factory and direct model method",
+    "packages/openai/src/openai-decision.test.ts::keeps the deprecated evaluation factory and method backed by Decisions",
+    "packages/typesafe-ai/src/typesafe-ai-provider.test.ts::TypeSafe provider::retains the deprecated factory alias",
+    "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onEnd::should support onFinish as a deprecated alias",
+    "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onEnd::should prefer onEnd over onFinish",
+    "packages/ai/src/generate-text/stream-text.test.ts::streamText > result.responseMessages::should support onFinish as a deprecated alias",
+    "packages/ai/src/generate-text/stream-text.test.ts::streamText > result.responseMessages::should prefer onEnd over onFinish",
+    "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onToolExecutionEnd::should use experimental_onToolCallFinish as a fallback",
+    "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onToolExecutionEnd::should prefer onToolExecutionEnd over experimental_onToolCallFinish",
+    "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onToolExecutionStart::should use experimental_onToolCallStart as a fallback",
+    "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onToolExecutionStart::should prefer onToolExecutionStart over experimental_onToolCallStart",
+    "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onToolExecutionEnd::should use experimental_onToolCallFinish as a fallback",
+    "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onToolExecutionEnd::should prefer onToolExecutionEnd over experimental_onToolCallFinish",
+    "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onToolExecutionStart::should use experimental_onToolCallStart as a fallback",
+    "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onToolExecutionStart::should prefer onToolExecutionStart over experimental_onToolCallStart",
+    "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.repairToolCall::should support the deprecated experimental_repairToolCall option",
+    "packages/ai/src/generate-text/generate-text.test.ts::generateText > result.request::should accept deprecated experimental_include as an alias for include",
+    "packages/ai/src/generate-text/generate-text.test.ts::generateText > result.request::should prefer include over deprecated experimental_include",
+    "packages/ai/src/generate-text/stream-text.test.ts::streamText > result.request::should accept deprecated experimental_include as an alias for include",
+    "packages/ai/src/generate-text/stream-text.test.ts::streamText > result.request::should prefer include over deprecated experimental_include",
+    "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should support deprecated client name for MCP tool metadata",
+    "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should prefer clientName over deprecated name for client info",
+    "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.transform > with transformation that aborts stream::options.onStepEnd should be preferred over deprecated onStepFinish",
+    "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.transform > with transformation that aborts stream::options.onStepFinish should be called",
+    "packages/ai/src/ui-message-stream/to-ui-message-stream.test.ts::toUIMessageStream::resolves the deprecated step callback alias (onStepEnd provided: %s)",
+    "packages/ai/src/agent/tool-loop-agent.test.ts::ToolLoopAgent > onStepFinish > generate::should prefer onStepEnd over deprecated onStepFinish",
+    "packages/google/src/google-provider.test.ts::google-provider::should support deprecated methods",
+    "packages/minimax/src/minimax-provider.test.ts::MiniMaxProvider > unsupported model types::should throw NoSuchModelError for textEmbeddingModel",
+    "packages/tool-web-fetch/src/index.test.ts::exports::keeps experimental_createWebFetchTool as a deprecated alias of createWebFetchTool",
+    "packages/ai/src/ui-message-stream/handle-ui-message-stream-finish.test.ts::handleUIMessageStreamFinish > stream processing with onFinish callback::should prefer onEnd over deprecated onFinish",
+    "packages/ai/src/ui-message-stream/handle-ui-message-stream-finish.test.ts::handleUIMessageStreamFinish > onStepFinish callback::should prefer onStepEnd over deprecated onStepFinish",
+    "packages/ai/src/decide/deprecated-aliases.test.ts::keeps the function alias and accepts existing model implementations",
+    "packages/ai/src/decide/deprecated-aliases.test.ts::resolves deprecated provider factories through default, custom, and registry access",
+    "packages/ai/src/decide/deprecated-aliases.test.ts::prefers new model maps and factories and supports direct deprecated model calls",
+    "packages/ai/src/decide/deprecated-aliases.test.ts::dispatches deprecated telemetry callbacks once with decision operation names",
+    "packages/ai/src/decide/deprecated-aliases.test.ts::prefers each decision telemetry callback over its deprecated alias",
+    "packages/ai/src/registry/decision-model.test.ts::decision registry::preserves deprecated factories when adapting a v3 provider",
+    "packages/ai/src/registry/decision-model.test.ts::decision registry::preserves deprecated factory receivers when adapting video models",
+    "packages/ai/src/telemetry/create-telemetry-dispatcher.test.ts::createTelemetryDispatcher::fans out step-end events to deprecated onStepFinish integrations",
 }
 
 

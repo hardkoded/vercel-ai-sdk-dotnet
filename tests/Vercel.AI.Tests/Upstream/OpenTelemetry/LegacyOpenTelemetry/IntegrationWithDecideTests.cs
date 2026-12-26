@@ -21,24 +21,16 @@ public sealed class IntegrationWithDecideTests
     private static Dictionary<string, DecisionQuestion> RefundQuestions() =>
         new() { ["refund"] = Q("boolean", "Refund?") };
 
-    [Theory]
-    [InlineData("deprecated")]
-    [InlineData("current")]
-    [UpstreamTest(
-        Test + "honors %s subclass hooks with and without super calls",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Honors_subclass_hooks_with_and_without_super_calls(string hooks)
+    [Fact]
+    [UpstreamTest(Test + "honors %s subclass hooks with and without super calls")]
+    public async Task Honors_subclass_hooks_with_and_without_super_calls()
     {
         foreach (var callSuper in new[] { false, true })
         {
             var calls = new List<(string, string)>();
             using var tracer = new MockTracer();
             var options = new LegacyOptions { Tracer = tracer.Source };
-            LegacyIntegration integration =
-                hooks == "deprecated"
-                    ? new DeprecatedHooksIntegration(options, calls, callSuper)
-                    : new CurrentHooksIntegration(options, calls, callSuper);
+            LegacyIntegration integration = new CurrentHooksIntegration(options, calls, callSuper);
 
             await DecideOperation.DecideAsync(
                 new DecideRequest
@@ -70,45 +62,6 @@ public sealed class IntegrationWithDecideTests
             );
             Assert.Equal(callSuper ? 2 : 0, tracer.Spans.Count);
             Assert.All(tracer.Spans, span => Assert.True(span.Ended));
-        }
-    }
-
-#pragma warning disable CS0618, CS0672
-    private sealed class DeprecatedHooksIntegration(
-        LegacyOptions options,
-        List<(string, string)> calls,
-        bool callSuper
-    ) : LegacyIntegration(options)
-    {
-        public override Func<EvaluateEvent, CancellationToken, Task>? OnEvaluateStart =>
-            Hook("start", base.OnEvaluateStart);
-
-        public override Func<
-            EvaluateModelEvent,
-            CancellationToken,
-            Task
-        >? OnEvaluationModelCallStart => Hook("model-start", base.OnEvaluationModelCallStart);
-
-        public override Func<
-            EvaluateModelEvent,
-            CancellationToken,
-            Task
-        >? OnEvaluationModelCallEnd => Hook("model-end", base.OnEvaluationModelCallEnd);
-
-        public override Func<EvaluateEvent, CancellationToken, Task>? OnEvaluateEnd =>
-            Hook("end", base.OnEvaluateEnd);
-
-        private Func<TEvent, CancellationToken, Task> Hook<TEvent>(
-            string name,
-            Func<TEvent, CancellationToken, Task>? inner
-        )
-            where TEvent : class
-        {
-            return (e, ct) =>
-            {
-                calls.Add((name, OperationIdOf(e)));
-                return callSuper ? inner!(e, ct) : Task.CompletedTask;
-            };
         }
     }
 
@@ -146,7 +99,6 @@ public sealed class IntegrationWithDecideTests
             };
         }
     }
-#pragma warning restore CS0618, CS0672
 
     private static string OperationIdOf(object e) =>
         e switch
@@ -220,14 +172,13 @@ public sealed class IntegrationWithDecideTests
         }
     }
 
-    [Theory]
-    [InlineData("current")]
-    [InlineData("deprecated")]
+    [Fact]
     [UpstreamTest(
         Test + "records decision inputs, outputs, and usage through the %s API",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Partial,
+        Note = "Checks the current API only. The port has no deprecated Evaluate API (issue #3058)."
     )]
-    public async Task Records_decision_inputs_outputs_and_usage_through_the_API(string api)
+    public async Task Records_decision_inputs_outputs_and_usage_through_the_API()
     {
         using var tracer = new MockTracer();
         var model = new DecideModel
@@ -246,36 +197,15 @@ public sealed class IntegrationWithDecideTests
             Integrations = [LegacyOpenTelemetrySupport.Create(tracer)],
         };
 
-        if (api == "current")
-        {
-            await DecideOperation.DecideAsync(
-                new DecideRequest
-                {
-                    Model = model,
-                    State = state,
-                    Questions = RefundQuestions(),
-                    Telemetry = telemetry,
-                }
-            );
-        }
-        else
-        {
-#pragma warning disable CS0618, CS0672
-            await Evaluate.EvaluateAsync(
-                new EvaluateRequest
-                {
-                    Model = model,
-                    State = state,
-                    Questions = RefundQuestions()
-                        .ToDictionary(
-                            pair => pair.Key,
-                            pair => new EvaluationQuestion(pair.Value.Type, pair.Value.Instructions)
-                        ),
-                    Telemetry = telemetry,
-                }
-            );
-#pragma warning restore CS0618, CS0672
-        }
+        await DecideOperation.DecideAsync(
+            new DecideRequest
+            {
+                Model = model,
+                State = state,
+                Questions = RefundQuestions(),
+                Telemetry = telemetry,
+            }
+        );
 
         OtelJson.Equal(
             """

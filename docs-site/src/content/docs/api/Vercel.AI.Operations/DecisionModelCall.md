@@ -23,8 +23,6 @@ Arguments for `doDecide`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [EvaluationModelCall](/api/Vercel.AI.Operations/EvaluationModelCall/)
-
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L185)
 
 ## Constructors

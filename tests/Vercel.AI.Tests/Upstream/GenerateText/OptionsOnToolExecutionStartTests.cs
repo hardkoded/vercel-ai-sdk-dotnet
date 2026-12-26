@@ -13,65 +13,6 @@ public sealed class OptionsOnToolExecutionStartTests
 {
     [Fact]
     [UpstreamTest(
-        "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onToolExecutionStart::should use experimental_onToolCallStart as a fallback"
-    )]
-    public async Task Should_use_experimental_onToolCallStart_as_a_fallback()
-    {
-        var callOrder = new List<string>();
-#pragma warning disable CS0618 // the Experimental* callbacks are the deprecated aliases
-        await Client()
-            .GenerateTextAsync(
-                new GenerateTextOptions
-                {
-                    Model = GenerateModel(("call-1", "{ \"value\": \"test\" }")),
-                    Prompt = "test-input",
-                    Tools = new[] { Tool1() },
-                    ExperimentalOnToolCallStart = (_, _) =>
-                    {
-                        callOrder.Add("experimental_onToolCallStart");
-                        return Task.CompletedTask;
-                    },
-                }
-            );
-#pragma warning restore CS0618
-
-        Assert.Equal(new[] { "experimental_onToolCallStart" }, callOrder);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onToolExecutionStart::should prefer onToolExecutionStart over experimental_onToolCallStart"
-    )]
-    public async Task Should_prefer_onToolExecutionStart_over_experimental_onToolCallStart()
-    {
-        var callOrder = new List<string>();
-#pragma warning disable CS0618 // the Experimental* callbacks are the deprecated aliases
-        await Client()
-            .GenerateTextAsync(
-                new GenerateTextOptions
-                {
-                    Model = GenerateModel(("call-1", "{ \"value\": \"test\" }")),
-                    Prompt = "test-input",
-                    Tools = new[] { Tool1() },
-                    ExperimentalOnToolCallStart = (_, _) =>
-                    {
-                        callOrder.Add("experimental_onToolCallStart");
-                        return Task.CompletedTask;
-                    },
-                    OnToolExecutionStart = (_, _) =>
-                    {
-                        callOrder.Add("onToolExecutionStart");
-                        return Task.CompletedTask;
-                    },
-                }
-            );
-#pragma warning restore CS0618
-
-        Assert.Equal(new[] { "onToolExecutionStart" }, callOrder);
-    }
-
-    [Fact]
-    [UpstreamTest(
         "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onToolExecutionStart::should be called with correct tool name, id, and input",
         Coverage = UpstreamCoverage.Covered
     )]

@@ -41,7 +41,6 @@ Errors, downloads, warnings, and helpers.
 | [DownloadResult](/api/Vercel.AI.Util/DownloadResult/) | Bytes and media type returned by Download.GetAsync. |
 | [EmptyResponseBodyError](/api/Vercel.AI.Util/EmptyResponseBodyError/) | A response had no body. Maps to EmptyResponseBodyError. |
 | [ErrorMarkerBag](/api/Vercel.AI.Util/ErrorMarkerBag/) | Plain marker bag used to recognize an error shape copied across packages. |
-| [EvaluationUnsupportedQuestionTypeError](/api/Vercel.AI.Util/EvaluationUnsupportedQuestionTypeError/) | Deprecated alias of DecisionUnsupportedQuestionTypeError. It carries the decision error marker. |
 | [ExtractionRefusalError](/api/Vercel.AI.Util/ExtractionRefusalError/) | An extraction model declined to extract one or more fields. |
 | [ExtractionUnsupportedFieldTypeError](/api/Vercel.AI.Util/ExtractionUnsupportedFieldTypeError/) | An extraction model does not support the type of a requested field. |
 | [FixJson](/api/Vercel.AI.Util/FixJson/) | Repairs truncated JSON by scanning once and closing open strings, literals, arrays, and objects. |

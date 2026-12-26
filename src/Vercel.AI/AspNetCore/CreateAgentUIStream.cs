@@ -46,10 +46,6 @@ public abstract class CreateAgentUIStreamOptionsBase
     /// <summary>Called when each generation step ends. Maps to <c>onStepEnd</c>.</summary>
     public Func<StepResult, CancellationToken, Task>? OnStepEnd { get; set; }
 
-    /// <summary>Deprecated alias for <see cref="OnStepEnd"/>. Maps to <c>onStepFinish</c>.</summary>
-    [Obsolete("Use OnStepEnd instead.")]
-    public Func<StepResult, CancellationToken, Task>? OnStepFinish { get; set; }
-
     /// <summary>Called with the accumulated UI message after each step. Maps to <c>onUIMessageStepEnd</c>.</summary>
     public Func<UIMessageStreamOnStepEndEvent, Task>? OnUIMessageStepEnd { get; set; }
 
@@ -194,12 +190,9 @@ public static partial class UIMessageStreamConverter
             }
         );
 
-#pragma warning disable CS0618
-        var result = stream(modelMessages, options.OnStepEnd ?? options.OnStepFinish);
-#pragma warning restore CS0618
+        var result = stream(modelMessages, options.OnStepEnd);
 
         var streamOptions = options.UIMessageStreamOptions;
-#pragma warning disable CS0618
         var chunkOptions = new UIMessageStreamOptions
         {
             Tools = agentTools,
@@ -214,9 +207,7 @@ public static partial class UIMessageStreamConverter
             OriginalMessages = streamOptions?.OriginalMessages ?? validatedMessages,
             OnStepEnd = options.OnUIMessageStepEnd,
             OnEnd = streamOptions?.OnEnd,
-            OnFinish = streamOptions?.OnFinish,
         };
-#pragma warning restore CS0618
 
         return ToUIMessageStream(result.Stream(cancellationToken), chunkOptions, cancellationToken);
     }

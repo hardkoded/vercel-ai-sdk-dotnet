@@ -101,11 +101,13 @@ public sealed class OpenTelemetryIntegrationWithDecideTests
         }
     }
 
-    [Theory]
-    [InlineData("current")]
-    [InlineData("deprecated")]
-    [UpstreamTest(Test + "creates decision spans through the %s API", Commit = UpstreamCommit)]
-    public async Task Creates_decision_spans_through_the_API(string api)
+    [Fact]
+    [UpstreamTest(
+        Test + "creates decision spans through the %s API",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "Checks the current API only. The port has no deprecated Evaluate API (issue #3058)."
+    )]
+    public async Task Creates_decision_spans_through_the_API()
     {
         using var tracer = new MockTracer();
         var model = new DecideModel
@@ -125,36 +127,15 @@ public sealed class OpenTelemetryIntegrationWithDecideTests
         var state = S(new Dictionary<string, object?> { ["message"] = "Please refund me" });
         var telemetry = Integration(tracer, experimentalDecision: true);
 
-        if (api == "current")
-        {
-            await DecideOperation.DecideAsync(
-                new DecideRequest
-                {
-                    Model = model,
-                    State = state,
-                    Questions = RefundQuestions(),
-                    Telemetry = telemetry,
-                }
-            );
-        }
-        else
-        {
-#pragma warning disable CS0618, CS0672
-            await Evaluate.EvaluateAsync(
-                new EvaluateRequest
-                {
-                    Model = model,
-                    State = state,
-                    Questions = RefundQuestions()
-                        .ToDictionary(
-                            pair => pair.Key,
-                            pair => new EvaluationQuestion(pair.Value.Type, pair.Value.Instructions)
-                        ),
-                    Telemetry = telemetry,
-                }
-            );
-#pragma warning restore CS0618, CS0672
-        }
+        await DecideOperation.DecideAsync(
+            new DecideRequest
+            {
+                Model = model,
+                State = state,
+                Questions = RefundQuestions(),
+                Telemetry = telemetry,
+            }
+        );
 
         var spans = tracer.Spans;
         Assert.Equal(2, spans.Count);
@@ -196,24 +177,21 @@ public sealed class OpenTelemetryIntegrationWithDecideTests
         );
     }
 
-    [Theory]
-    [InlineData("deprecated")]
-    [InlineData("current")]
+    [Fact]
     [UpstreamTest(
         Test + "honors %s subclass hooks with and without super calls",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "Checks the current hooks only. The port keeps no deprecated evaluate hooks (issue #3058).",
         Commit = UpstreamCommit
     )]
-    public async Task Honors_subclass_hooks_with_and_without_super_calls(string hooks)
+    public async Task Honors_subclass_hooks_with_and_without_super_calls()
     {
         foreach (var callSuper in new[] { false, true })
         {
             var calls = new List<(string, string)>();
             using var tracer = new MockTracer();
             var options = new OtelOptions { Tracer = tracer.Source };
-            OtelIntegration integration =
-                hooks == "deprecated"
-                    ? new DeprecatedHooksIntegration(options, calls, callSuper)
-                    : new CurrentHooksIntegration(options, calls, callSuper);
+            OtelIntegration integration = new CurrentHooksIntegration(options, calls, callSuper);
 
             await DecideOperation.DecideAsync(
                 new DecideRequest
@@ -245,45 +223,6 @@ public sealed class OpenTelemetryIntegrationWithDecideTests
             );
             Assert.Equal(callSuper ? 2 : 0, tracer.Spans.Count);
             Assert.All(tracer.Spans, span => Assert.True(span.Ended));
-        }
-    }
-
-#pragma warning disable CS0618, CS0672
-    private sealed class DeprecatedHooksIntegration(
-        OtelOptions options,
-        List<(string, string)> calls,
-        bool callSuper
-    ) : OtelIntegration(options)
-    {
-        public override Func<EvaluateEvent, CancellationToken, Task>? OnEvaluateStart =>
-            Hook("start", base.OnEvaluateStart);
-
-        public override Func<
-            EvaluateModelEvent,
-            CancellationToken,
-            Task
-        >? OnEvaluationModelCallStart => Hook("model-start", base.OnEvaluationModelCallStart);
-
-        public override Func<
-            EvaluateModelEvent,
-            CancellationToken,
-            Task
-        >? OnEvaluationModelCallEnd => Hook("model-end", base.OnEvaluationModelCallEnd);
-
-        public override Func<EvaluateEvent, CancellationToken, Task>? OnEvaluateEnd =>
-            Hook("end", base.OnEvaluateEnd);
-
-        private Func<TEvent, CancellationToken, Task> Hook<TEvent>(
-            string name,
-            Func<TEvent, CancellationToken, Task>? inner
-        )
-            where TEvent : class
-        {
-            return (e, ct) =>
-            {
-                calls.Add((name, OperationIdOf(e)));
-                return callSuper ? inner!(e, ct) : Task.CompletedTask;
-            };
         }
     }
 
@@ -321,7 +260,6 @@ public sealed class OpenTelemetryIntegrationWithDecideTests
             };
         }
     }
-#pragma warning restore CS0618, CS0672
 
     private static string OperationIdOf(object e) =>
         e switch

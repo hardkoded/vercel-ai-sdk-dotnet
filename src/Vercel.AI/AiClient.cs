@@ -1034,17 +1034,6 @@ public sealed class EvaluateOptions
     /// <summary>Dedicated rubric model.</summary>
     public IRubricModel? RubricModel { get; set; }
 
-    /// <summary>Deprecated name of <see cref="RubricModel"/>. Setting it sets <see cref="RubricModel"/>.</summary>
-    [Obsolete("Use RubricModel instead.")]
-    public IEvaluationModel? EvaluationModel
-    {
-        get =>
-            RubricModel is LegacyRubricModel legacy
-                ? legacy.Inner
-                : RubricModel as IEvaluationModel;
-        set => RubricModel = value == null ? null : RubricModels.FromLegacy(value);
-    }
-
     /// <summary>Language model used when <see cref="RubricModel"/> is null.</summary>
     public ILanguageModel? Model { get; set; }
 

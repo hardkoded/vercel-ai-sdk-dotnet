@@ -7,8 +7,6 @@ using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream.GenerateText;
 using Vercel.AI.Tests.Upstream.GenerateTextSteering;
 
-#pragma warning disable CS0618 // OnStepFinish and OnFinish are the deprecated aliases the upstream tests exercise
-
 namespace Vercel.AI.Tests.Upstream.ToolLoopAgent;
 
 /// <summary>Port of <c>tool-loop-agent.test.ts</c> &gt; <c>ToolLoopAgent</c> &gt; <c>onEnd > generate</c>.</summary>
@@ -29,7 +27,7 @@ public sealed class OnEndGenerateTests
             new AgentOptions
             {
                 Model = SteeringTestModel.Generate(_ => SteeringTestSupport.TextResponse("reply")),
-                OnFinish = (_, _) =>
+                OnEnd = (_, _) =>
                 {
                     calls.Add("constructor");
                     return Task.CompletedTask;
@@ -76,7 +74,7 @@ public sealed class OnEndGenerateTests
             new AgentOptions
             {
                 Model = SteeringTestModel.Generate(_ => SteeringTestSupport.TextResponse("reply")),
-                OnFinish = (_, _) =>
+                OnEnd = (_, _) =>
                 {
                     calls.Add("constructor");
                     return Task.CompletedTask;

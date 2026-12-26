@@ -45,7 +45,7 @@ public sealed class StreamProcessingWithOnFinishCallbackTests
             HandleUIMessageStreamFinishHarness.CreateUIMessageStream(inputChunks),
             messageId: "msg-456",
             originalMessages: originalMessages,
-            onFinish: e =>
+            onEnd: e =>
             {
                 onFinishCalls.Add(e);
                 return Task.CompletedTask;
@@ -62,44 +62,6 @@ public sealed class StreamProcessingWithOnFinishCallbackTests
         Assert.Equal(2, callArgs.Messages.Count);
         Assert.Same(originalMessages[0], callArgs.Messages[0]);
         Assert.Same(callArgs.ResponseMessage, callArgs.Messages[1]);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Prefix + "should prefer onEnd over deprecated onFinish",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Should_prefer_onEnd_over_deprecated_onFinish()
-    {
-        var harness = new HandleUIMessageStreamFinishHarness();
-        var onEndCalls = 0;
-        var onFinishCalls = 0;
-
-        var resultStream = harness.Handle(
-            HandleUIMessageStreamFinishHarness.CreateUIMessageStream(
-                """{"type":"start","messageId":"msg-456"}""",
-                """{"type":"text-start","id":"text-1"}""",
-                """{"type":"text-delta","id":"text-1","delta":"Hello"}""",
-                """{"type":"text-end","id":"text-1"}""",
-                """{"type":"finish"}"""
-            ),
-            messageId: "msg-456",
-            onEnd: _ =>
-            {
-                onEndCalls++;
-                return Task.CompletedTask;
-            },
-            onFinish: _ =>
-            {
-                onFinishCalls++;
-                return Task.CompletedTask;
-            }
-        );
-
-        await HandleUIMessageStreamFinishHarness.ToArray(resultStream);
-
-        Assert.Equal(1, onEndCalls);
-        Assert.Equal(0, onFinishCalls);
     }
 
     [Fact]
@@ -232,7 +194,7 @@ public sealed class StreamProcessingWithOnFinishCallbackTests
             ),
             messageId: "msg-789",
             originalMessages: [],
-            onFinish: e =>
+            onEnd: e =>
             {
                 onFinishCalls.Add(e);
                 return Task.CompletedTask;

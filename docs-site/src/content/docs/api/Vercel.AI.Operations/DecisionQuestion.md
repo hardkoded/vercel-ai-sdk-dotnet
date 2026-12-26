@@ -23,8 +23,6 @@ One decision question. Maps to `DecisionModelV4Question`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [EvaluationQuestion](/api/Vercel.AI.Operations/EvaluationQuestion/)
-
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L13)
 
 ## Constructors
