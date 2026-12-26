@@ -23,7 +23,7 @@ OAuth client metadata for dynamic registration (RFC 7591). Maps to `OAuthClientM
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L546)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L547)
 
 ## Properties
 
@@ -42,7 +42,7 @@ public string? ApplicationType { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L552)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L553)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_ClientName_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_ClientName"></a>
@@ -59,7 +59,7 @@ Client name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L564)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L565)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_ClientUri_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_ClientUri"></a>
@@ -76,7 +76,7 @@ Client home page URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L567)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L568)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_Contacts_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_Contacts"></a>
@@ -93,7 +93,7 @@ Contact addresses.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L576)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L577)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_GrantTypes_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_GrantTypes"></a>
@@ -110,7 +110,7 @@ Grant types the client uses.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L558)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L559)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_Jwks_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_Jwks"></a>
@@ -127,7 +127,7 @@ Inline JSON Web Key Set.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L588)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L589)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_JwksUri_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_JwksUri"></a>
@@ -144,7 +144,7 @@ JSON Web Key Set URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L585)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L586)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_LogoUri_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_LogoUri"></a>
@@ -161,7 +161,7 @@ Client logo URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L570)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L571)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_PolicyUri_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_PolicyUri"></a>
@@ -178,7 +178,7 @@ Privacy policy URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L582)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L583)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_RedirectUris_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_RedirectUris"></a>
@@ -195,7 +195,7 @@ Redirect URIs.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L549)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L550)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_ResponseTypes_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_ResponseTypes"></a>
@@ -212,7 +212,7 @@ Response types the client uses.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L561)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L562)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_Scope_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_Scope"></a>
@@ -229,7 +229,7 @@ Space-separated scopes.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L573)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L574)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_SoftwareId_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_SoftwareId"></a>
@@ -246,7 +246,7 @@ Software identifier.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L591)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L592)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_SoftwareStatement_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_SoftwareStatement"></a>
@@ -263,7 +263,7 @@ Software statement.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L597)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L598)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_SoftwareVersion_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_SoftwareVersion"></a>
@@ -280,7 +280,7 @@ Software version.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L594)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L595)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_TokenEndpointAuthMethod_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_TokenEndpointAuthMethod"></a>
@@ -297,7 +297,7 @@ Client authentication method of the token endpoint.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L555)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L556)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_TosUri_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_TosUri"></a>
@@ -314,7 +314,7 @@ Terms of service URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L579)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L580)
 
 ## Methods
 
@@ -333,7 +333,7 @@ Returns a shallow copy, like `{ ...clientMetadata }`.
 
 **Returns:** [OAuthClientMetadata](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L600)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L601)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_FromJson_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_FromJson_System_Text_Json_JsonElement_"></a>
@@ -356,7 +356,7 @@ Reads client metadata. Unknown properties are dropped.
 
 **Returns:** [OAuthClientMetadata](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L603)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L604)
 
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_ToJson_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientMetadata_ToJson"></a>
@@ -373,4 +373,4 @@ Writes the client metadata as JSON.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L611)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L612)

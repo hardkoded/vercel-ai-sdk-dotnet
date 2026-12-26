@@ -21,7 +21,7 @@ public enum KlingAIV4VideoContentType
 
 The type of a [KlingAIV4VideoContent](/api/Vercel.AI.KlingAI/KlingAIV4VideoContent/). Maps to the `type` of `KlingAIV4VideoContent`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L259)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L260)
 
 ## Fields
 
@@ -39,7 +39,7 @@ BaseVideo = 6
 
 **Value:** [KlingAIV4VideoContentType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L280)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L281)
 
 <a id="Vercel_AI_KlingAI_KlingAIV4VideoContentType_Element"></a>
 
@@ -55,7 +55,7 @@ Element = 7
 
 **Value:** [KlingAIV4VideoContentType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L283)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L284)
 
 <a id="Vercel_AI_KlingAI_KlingAIV4VideoContentType_FeatureVideo"></a>
 
@@ -71,7 +71,7 @@ FeatureVideo = 5
 
 **Value:** [KlingAIV4VideoContentType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L277)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L278)
 
 <a id="Vercel_AI_KlingAI_KlingAIV4VideoContentType_FirstFrame"></a>
 
@@ -87,7 +87,7 @@ FirstFrame = 1
 
 **Value:** [KlingAIV4VideoContentType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L265)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L266)
 
 <a id="Vercel_AI_KlingAI_KlingAIV4VideoContentType_LastFrame"></a>
 
@@ -103,7 +103,7 @@ LastFrame = 3
 
 **Value:** [KlingAIV4VideoContentType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L271)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L272)
 
 <a id="Vercel_AI_KlingAI_KlingAIV4VideoContentType_MiddleFrame"></a>
 
@@ -119,7 +119,7 @@ MiddleFrame = 2
 
 **Value:** [KlingAIV4VideoContentType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L268)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L269)
 
 <a id="Vercel_AI_KlingAI_KlingAIV4VideoContentType_Prompt"></a>
 
@@ -135,7 +135,7 @@ Prompt = 0
 
 **Value:** [KlingAIV4VideoContentType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L262)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L263)
 
 <a id="Vercel_AI_KlingAI_KlingAIV4VideoContentType_ReferImage"></a>
 
@@ -151,4 +151,4 @@ ReferImage = 4
 
 **Value:** [KlingAIV4VideoContentType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L274)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L275)

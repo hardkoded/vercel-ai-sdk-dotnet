@@ -26,7 +26,7 @@ to `AlibabaLanguageModelChatOptions` of `alibaba-chat-language-model-options.ts`
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L30)
 
 ## Properties
 
@@ -46,7 +46,7 @@ the response. Defaults to false.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L39)
 
 <a id="Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_Entries_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_Entries"></a>
@@ -63,7 +63,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L33)
 
 <a id="Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_ParallelToolCalls_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_ParallelToolCalls"></a>
@@ -80,7 +80,7 @@ Whether to enable parallel function calling during tool use. Defaults to true.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L63)
 
 <a id="Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_PreserveThinking_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_PreserveThinking"></a>
@@ -99,7 +99,7 @@ models that support preserved thinking; set to false to opt out.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L60)
 
 <a id="Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_PromptCacheOptions_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_PromptCacheOptions"></a>
@@ -116,7 +116,7 @@ Request-level prompt cache settings, sent as `prompt_cache_options`.
 
 **Value:** [AlibabaPromptCacheOptions](/api/Vercel.AI.Alibaba/AlibabaPromptCacheOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L53)
 
 <a id="Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_ReasoningEffort_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_ReasoningEffort"></a>
@@ -136,7 +136,7 @@ turn it off.
 
 **Value:** `AlibabaReasoningEffort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L50)
 
 <a id="Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_ThinkingBudget_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_ThinkingBudget"></a>
@@ -153,7 +153,7 @@ Maximum number of reasoning tokens to generate. Must be positive.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L42)
 
 ## Methods
 
@@ -178,4 +178,4 @@ Validates the options and returns them under `alibaba`. Options that are not set
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | [ThinkingBudget](#Vercel_AI_Alibaba_AlibabaLanguageModelChatOptions_ThinkingBudget) is not positive. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaLanguageModelChatOptions.cs#L67)

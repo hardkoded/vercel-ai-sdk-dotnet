@@ -1,6 +1,6 @@
 ---
 title: "LanguageModelGenerateResult"
-description: "Result of CancellationToken)."
+description: "Result of DoGenerateAsync(LanguageModelCallOptions, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class LanguageModelGenerateResult
 ```
 
 
-Result of `CancellationToken)`.
+Result of [DoGenerateAsync(LanguageModelCallOptions, CancellationToken)](/api/Vercel.AI.Provider/ILanguageModel/#Vercel_AI_Provider_ILanguageModel_DoGenerateAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3019)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3159)
 
 ## Constructors
 
@@ -58,7 +58,7 @@ Creates a generate result.
 | `structuredOutputText` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `request` | [LanguageModelStreamRequest](/api/Vercel.AI.Provider/LanguageModelStreamRequest/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3022)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3162)
 
 ## Properties
 
@@ -77,7 +77,7 @@ Generated content parts.
 
 **Value:** [IReadOnlyList&lt;GeneratedContent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3054)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3194)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_FinishReason_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_FinishReason"></a>
@@ -94,7 +94,7 @@ Normalized finish reason.
 
 **Value:** [FinishReason](/api/Vercel.AI.Provider/FinishReason/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3164)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3304)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_ProviderMetadata"></a>
@@ -111,7 +111,7 @@ Provider metadata for this call, keyed by provider name.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3179)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3319)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_RawFinishReason_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_RawFinishReason"></a>
@@ -128,7 +128,7 @@ Provider finish reason, when it differs from [FinishReason](#Vercel_AI_Provider_
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3167)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3307)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_RawResponse_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_RawResponse"></a>
@@ -145,7 +145,7 @@ Raw provider response body, when the model captured it.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3182)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3322)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_RedactRawResponse_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_RedactRawResponse"></a>
@@ -162,7 +162,7 @@ Provider-owned telemetry view of [RawResponse](#Vercel_AI_Provider_LanguageModel
 
 **Value:** [Func&lt;JsonElement, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3185)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3325)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_Request_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_Request"></a>
@@ -179,7 +179,7 @@ Request info, when the model reports it. Maps to the `request` field of `doGener
 
 **Value:** [LanguageModelStreamRequest](/api/Vercel.AI.Provider/LanguageModelStreamRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3161)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3301)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_ResponseHeaders_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_ResponseHeaders"></a>
@@ -196,7 +196,7 @@ HTTP response headers.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3219)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3359)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_ResponseId_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_ResponseId"></a>
@@ -213,7 +213,7 @@ Provider response id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3176)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3316)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_ResponseModelId_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_ResponseModelId"></a>
@@ -230,7 +230,7 @@ Model id reported by the provider.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3213)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3353)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_ResponseTimestamp_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_ResponseTimestamp"></a>
@@ -247,7 +247,7 @@ Provider timestamp for the response.
 
 **Value:** [DateTimeOffset?](https://learn.microsoft.com/dotnet/api/system.datetimeoffset)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3216)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3356)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_StructuredOutputText_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_StructuredOutputText"></a>
@@ -267,7 +267,7 @@ back to the text parts. Maps to `structuredOutputText`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3062)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3202)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_Text_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_Text"></a>
@@ -284,7 +284,7 @@ Concatenated text parts.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3222)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3362)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_Usage_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_Usage"></a>
@@ -301,7 +301,7 @@ Token usage.
 
 **Value:** [LanguageModelUsage](/api/Vercel.AI.Provider/LanguageModelUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3170)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3310)
 
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_Warnings_"></a>
 <a id="Vercel_AI_Provider_LanguageModelGenerateResult_Warnings"></a>
@@ -318,7 +318,7 @@ Call warnings.
 
 **Value:** [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3173)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3313)
 
 ## Methods
 
@@ -338,4 +338,4 @@ body or the redactor throws. Maps to `redactTelemetryValue`.
 
 **Returns:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3191)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3331)

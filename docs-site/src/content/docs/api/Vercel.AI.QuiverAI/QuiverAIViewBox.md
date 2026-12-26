@@ -23,7 +23,7 @@ The SVG `viewBox` of `QuiverAIImageModelOptions.attributes`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L29)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Maps to `height`. Must be positive.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L41)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIViewBox_MinX_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIViewBox_MinX"></a>
@@ -59,7 +59,7 @@ Maps to `minX`.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L32)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIViewBox_MinY_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIViewBox_MinY"></a>
@@ -76,7 +76,7 @@ Maps to `minY`.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L35)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIViewBox_Width_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIViewBox_Width"></a>
@@ -93,4 +93,4 @@ Maps to `width`. Must be positive.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L38)

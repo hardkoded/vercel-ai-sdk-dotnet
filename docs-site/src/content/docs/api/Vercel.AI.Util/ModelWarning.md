@@ -25,7 +25,7 @@ A warning returned by a model provider.
 
 **Derived:** [CompatibilityWarning](/api/Vercel.AI.Util/CompatibilityWarning/), [DeprecatedWarning](/api/Vercel.AI.Util/DeprecatedWarning/), [OtherWarning](/api/Vercel.AI.Util/OtherWarning/), [UnsupportedWarning](/api/Vercel.AI.Util/UnsupportedWarning/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L11)
 
 ## Properties
 
@@ -44,4 +44,4 @@ Warning kind: `unsupported`, `compatibility`, `deprecated`, or `other`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/LogWarnings.cs#L14)

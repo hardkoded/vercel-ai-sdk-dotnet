@@ -25,7 +25,7 @@ A document of the prompt that citations point to. Maps to `CitationDocument`.
 
 **Implements:** [IEquatable&lt;CitationDocument&gt;](https://learn.microsoft.com/dotnet/api/system.iequatable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCitations.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCitations.cs#L14)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ A document of the prompt that citations point to. Maps to `CitationDocument`.
 | `Filename` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `MediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCitations.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCitations.cs#L14)
 
 ## Properties
 
@@ -67,7 +67,7 @@ public string? Filename { get; init; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCitations.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCitations.cs#L14)
 
 <a id="Vercel_AI_Anthropic_CitationDocument_MediaType_"></a>
 <a id="Vercel_AI_Anthropic_CitationDocument_MediaType"></a>
@@ -82,7 +82,7 @@ public string MediaType { get; init; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCitations.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCitations.cs#L14)
 
 <a id="Vercel_AI_Anthropic_CitationDocument_Title_"></a>
 <a id="Vercel_AI_Anthropic_CitationDocument_Title"></a>
@@ -97,4 +97,4 @@ public string Title { get; init; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCitations.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicCitations.cs#L14)

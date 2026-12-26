@@ -23,7 +23,7 @@ Outcome of [Parse(string)](/api/Vercel.AI.Util/PartialJson/#Vercel_AI_Util_Parti
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L11)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a parse outcome.
 | `value` | [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode) |  |
 | `state` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L14)
 
 ## Properties
 
@@ -66,7 +66,7 @@ public string State { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L26)
 
 <a id="Vercel_AI_Util_PartialJsonResult_Value_"></a>
 <a id="Vercel_AI_Util_PartialJsonResult_Value"></a>
@@ -83,4 +83,4 @@ Parsed value, or `null` when parsing failed or the input was undefined.
 
 **Value:** [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L21)

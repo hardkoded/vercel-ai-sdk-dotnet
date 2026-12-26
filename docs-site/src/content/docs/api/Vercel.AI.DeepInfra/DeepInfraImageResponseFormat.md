@@ -21,7 +21,7 @@ public enum DeepInfraImageResponseFormat
 
 Response format of an image.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModelOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModelOptions.cs#L14)
 
 ## Fields
 
@@ -39,4 +39,4 @@ B64Json = 0
 
 **Value:** [DeepInfraImageResponseFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModelOptions.cs#L17)

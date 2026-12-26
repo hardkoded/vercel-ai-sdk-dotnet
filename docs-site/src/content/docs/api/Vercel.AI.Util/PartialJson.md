@@ -23,7 +23,7 @@ Parses complete JSON, or JSON repaired by [FixJson](/api/Vercel.AI.Util/FixJson/
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L30)
 
 ## Fields
 
@@ -41,7 +41,7 @@ Neither the original nor the repaired text parsed.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L42)
 
 <a id="Vercel_AI_Util_PartialJson_RepairedParse"></a>
 
@@ -57,7 +57,7 @@ The original text failed and the repaired text parsed.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L39)
 
 <a id="Vercel_AI_Util_PartialJson_SuccessfulParse"></a>
 
@@ -73,7 +73,7 @@ The original text parsed.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L36)
 
 <a id="Vercel_AI_Util_PartialJson_UndefinedInput"></a>
 
@@ -89,7 +89,7 @@ Input was null, the JavaScript `undefined` case.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L33)
 
 ## Methods
 
@@ -114,7 +114,7 @@ Parses `jsonText`. A null argument is undefined input and is not parsed.
 
 **Returns:** [PartialJsonResult](/api/Vercel.AI.Util/PartialJsonResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L55)
 
 <a id="Vercel_AI_Util_PartialJson_ParseAsync_"></a>
 <a id="Vercel_AI_Util_PartialJson_ParseAsync_System_String_"></a>
@@ -137,4 +137,4 @@ Parses `jsonText`. A null argument is undefined input and is not parsed.
 
 **Returns:** [Task&lt;PartialJsonResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/PartialJson.cs#L47)

@@ -1,6 +1,6 @@
 ---
 title: "OpenAIVideoReadToolOptions"
-description: "Options of VideoRead(OpenAIVideoReadToolOptions). Maps to OpenAIVideoReadArgs and the factory options of videoRead; named like the other ToolOptions of this..."
+description: "Options of VideoRead(OpenAIVideoReadToolOptions). Maps to OpenAIVideoReadArgs and the factory options of videoRead; named like the other *ToolOptions of this..."
 editUrl: false
 prev: false
 next: false

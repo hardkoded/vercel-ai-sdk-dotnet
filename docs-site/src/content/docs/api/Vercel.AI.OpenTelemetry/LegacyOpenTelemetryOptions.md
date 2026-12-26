@@ -23,7 +23,7 @@ Options of [LegacyOpenTelemetry](/api/Vercel.AI.OpenTelemetry/LegacyOpenTelemetr
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L19)
 
 ## Properties
 
@@ -42,4 +42,4 @@ The tracer to use for the telemetry data. Null uses the `ai` activity source.
 
 **Value:** [ActivitySource](https://learn.microsoft.com/dotnet/api/system.diagnostics.activitysource)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/LegacyOpenTelemetry.cs#L22)

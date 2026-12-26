@@ -1,6 +1,6 @@
 ---
 title: "OpenAIApplyPatchOperation"
-description: "A patch operation of the applypatch tool: createfile, deletefile, or updatefile."
+description: "A patch operation of the apply_patch tool: create_file, delete_file, or update_file."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ A patch operation of the apply_patch tool: `create_file`, `delete_file`, or `upd
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L66)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Unified diff content of a `create_file` or `update_file` operation.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L75)
 
 <a id="Vercel_AI_OpenAI_OpenAIApplyPatchOperation_Path_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIApplyPatchOperation_Path"></a>
@@ -59,7 +59,7 @@ Path of the file relative to the workspace root.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L72)
 
 <a id="Vercel_AI_OpenAI_OpenAIApplyPatchOperation_Type_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIApplyPatchOperation_Type"></a>
@@ -76,4 +76,4 @@ public string Type { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L69)

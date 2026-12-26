@@ -23,7 +23,7 @@ Port of `google-vertex-auth-google-auth-library.ts` (`createAuthTokenGenerator`)
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexAuthGoogleAuthLibrary.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexAuthGoogleAuthLibrary.cs#L42)
 
 ## Methods
 
@@ -49,4 +49,4 @@ The generator returns null when no token is received.
 
 **Returns:** [Func&lt;CancellationToken, Task&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexAuthGoogleAuthLibrary.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexAuthGoogleAuthLibrary.cs#L50)

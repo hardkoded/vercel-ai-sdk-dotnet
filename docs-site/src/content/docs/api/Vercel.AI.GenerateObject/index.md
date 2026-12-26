@@ -16,7 +16,7 @@ Public types in the `Vercel.AI.GenerateObject` namespace.
 | --- | --- |
 | [GenerateObjectEndEvent&lt;T&gt;](/api/Vercel.AI.GenerateObject/GenerateObjectEndEvent-1/) | Event sent after the generated object has been parsed and validated. |
 | [GenerateObjectEvent](/api/Vercel.AI.GenerateObject/GenerateObjectEvent/) | Base information shared by generate-object callback events. |
-| [GenerateObjectOptions&lt;T&gt;](/api/Vercel.AI.GenerateObject/GenerateObjectOptions-1/) | Options for CancellationToken). Maps to generateObject. |
+| [GenerateObjectOptions&lt;T&gt;](/api/Vercel.AI.GenerateObject/GenerateObjectOptions-1/) | Options for GenerateObjectAsync&lt;T&gt;(GenerateObjectOptions&lt;T&gt;, CancellationToken). Maps to generateObject. |
 | [GenerateObjectRepairContext](/api/Vercel.AI.GenerateObject/GenerateObjectRepairContext/) | Input passed to RepairText. |
 | [GenerateObjectResult&lt;T&gt;](/api/Vercel.AI.GenerateObject/GenerateObjectResult-1/) | Result of a generateObject call. |
 | [GenerateObjectStartEvent](/api/Vercel.AI.GenerateObject/GenerateObjectStartEvent/) | Event sent before object generation begins. |
@@ -28,7 +28,7 @@ Public types in the `Vercel.AI.GenerateObject` namespace.
 | [ObjectStreamObjectPart](/api/Vercel.AI.GenerateObject/ObjectStreamObjectPart/) | A new partial object. Maps to { type: 'object' }. |
 | [ObjectStreamPart](/api/Vercel.AI.GenerateObject/ObjectStreamPart/) | A part of the full stream of a streamObject call. Maps to ObjectStreamPart. |
 | [ObjectStreamTextDeltaPart](/api/Vercel.AI.GenerateObject/ObjectStreamTextDeltaPart/) | A text delta of the JSON representation of the object. Maps to { type: 'text-delta' }. |
-| [StreamObjectOptions&lt;T&gt;](/api/Vercel.AI.GenerateObject/StreamObjectOptions-1/) | Options for CancellationToken). Maps to streamObject. |
+| [StreamObjectOptions&lt;T&gt;](/api/Vercel.AI.GenerateObject/StreamObjectOptions-1/) | Options for StreamObjectAsync&lt;T&gt;(StreamObjectOptions&lt;T&gt;, CancellationToken). Maps to streamObject. |
 | [StreamObjectResult&lt;T&gt;](/api/Vercel.AI.GenerateObject/StreamObjectResult-1/) | The result of a streamObject call. Maps to StreamObjectResult. |
 
 ## Enums

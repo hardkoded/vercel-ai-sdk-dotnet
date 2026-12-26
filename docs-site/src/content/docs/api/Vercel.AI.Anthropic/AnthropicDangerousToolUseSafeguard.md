@@ -1,6 +1,6 @@
 ---
 title: "AnthropicDangerousToolUseSafeguard"
-description: "A server-side safeguard that classifies every tooluse block for dangerous actions. Maps to an entry of safeguards with the type dangeroustooluse."
+description: "A server-side safeguard that classifies every tool_use block for dangerous actions. Maps to an entry of safeguards with the type dangerous_tool_use."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ A server-side safeguard that classifies every `tool_use` block for dangerous act
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L463)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L464)
 
 ## Properties
 
@@ -42,4 +42,4 @@ Context that the API passes through as `classifier_context`.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L466)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L467)

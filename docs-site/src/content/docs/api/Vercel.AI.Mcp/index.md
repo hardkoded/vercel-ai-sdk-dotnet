@@ -17,29 +17,29 @@ Model Context Protocol client and transports.
 | [AuthorizationServerMetadata](/api/Vercel.AI.Mcp/AuthorizationServerMetadata/) | Authorization server metadata, either OAuthMetadata or OpenIdProviderDiscoveryMetadata. Maps to AuthorizationServerMetadata. |
 | [AuthorizationServerMismatchError](/api/Vercel.AI.Mcp/AuthorizationServerMismatchError/) | The authorization server does not match the one that issued the stored credentials. |
 | [CallToolResults](/api/Vercel.AI.Mcp/CallToolResults/) | Normalizes MCP tools/call results, including structured-only results. |
-| [HttpMcpTransport](/api/Vercel.AI.Mcp/HttpMcpTransport/) | MCP over Streamable HTTP. CancellationToken) posts JSON-RPC messages and accepts a JSON body or an SSE stream. Unless the negotiated protocol is the stateless one, the transport also keeps the mcp-session-id of the server and opens an inbound GET event stream for server messages. Maps to upstream's HttpMCPTransport. |
-| [InvalidClientError](/api/Vercel.AI.Mcp/InvalidClientError/) | OAuth invalidclient. |
-| [InvalidGrantError](/api/Vercel.AI.Mcp/InvalidGrantError/) | OAuth invalidgrant. |
+| [HttpMcpTransport](/api/Vercel.AI.Mcp/HttpMcpTransport/) | MCP over Streamable HTTP. SendAsync(JsonElement, CancellationToken) posts JSON-RPC messages and accepts a JSON body or an SSE stream. Unless the negotiated protocol is the stateless one, the transport also keeps the mcp-session-id of the server and opens an inbound GET event stream for server messages. Maps to upstream's HttpMCPTransport. |
+| [InvalidClientError](/api/Vercel.AI.Mcp/InvalidClientError/) | OAuth invalid_client. |
+| [InvalidGrantError](/api/Vercel.AI.Mcp/InvalidGrantError/) | OAuth invalid_grant. |
 | [JsonRpcMessages](/api/Vercel.AI.Mcp/JsonRpcMessages/) | Checks JSON-RPC 2.0 requests, notifications, results, and errors. |
 | [JsonRpcNotification](/api/Vercel.AI.Mcp/JsonRpcNotification/) | A JSON-RPC notification the server sent. Maps to upstream's JSONRPCNotification. |
-| [JsonRpcNotificationParams](/api/Vercel.AI.Mcp/JsonRpcNotificationParams/) | The params of a JSON-RPC notification. Maps to upstream's NotificationParams: an extensible object with an optional object-valued meta. |
+| [JsonRpcNotificationParams](/api/Vercel.AI.Mcp/JsonRpcNotificationParams/) | The params of a JSON-RPC notification. Maps to upstream's NotificationParams: an extensible object with an optional object-valued \_meta. |
 | [ListEventsResult](/api/Vercel.AI.Mcp/ListEventsResult/) | The result of events/list. Maps to ListEventsResult. |
-| [ManagedListSubscriptionsInput](/api/Vercel.AI.Mcp/ManagedListSubscriptionsInput/) | The input of CancellationToken). |
+| [ManagedListSubscriptionsInput](/api/Vercel.AI.Mcp/ManagedListSubscriptionsInput/) | The input of ListSubscriptionsAsync(ManagedListSubscriptionsInput, CancellationToken). |
 | [ManagedMcpEvents](/api/Vercel.AI.Mcp/ManagedMcpEvents/) | Catalog discovery uses MCP; all subscription operations use the adapter. Maps to ManagedMCPEvents. |
-| [ManagedSubscribeInput](/api/Vercel.AI.Mcp/ManagedSubscribeInput/) | The input of CancellationToken). Maps to ManagedSubscribeInput. |
+| [ManagedSubscribeInput](/api/Vercel.AI.Mcp/ManagedSubscribeInput/) | The input of SubscribeAsync(ManagedSubscribeInput, CancellationToken). Maps to ManagedSubscribeInput. |
 | [ManagedSubscription](/api/Vercel.AI.Mcp/ManagedSubscription/) | A durable watch owned by the adapter's backend, not an upstream MCP lease. Maps to ManagedSubscription. |
-| [ManagedSubscriptionsPage](/api/Vercel.AI.Mcp/ManagedSubscriptionsPage/) | A page of CancellationToken). |
+| [ManagedSubscriptionsPage](/api/Vercel.AI.Mcp/ManagedSubscriptionsPage/) | A page of ListSubscriptionsAsync(ManagedListSubscriptionsInput, CancellationToken). |
 | [McpAppFingerprint](/api/Vercel.AI.Mcp/McpAppFingerprint/) | SHA-256 fingerprint of an MCP app resource. |
 | [McpAppResource](/api/Vercel.AI.Mcp/McpAppResource/) | HTML and metadata needed by a host to render an MCP App. Maps to MCPAppResource. |
 | [McpAppResourceCsp](/api/Vercel.AI.Mcp/McpAppResourceCsp/) | Content security policy metadata requested by an MCP App resource. Maps to MCPAppResourceCSP. |
 | [McpAppResourceMeta](/api/Vercel.AI.Mcp/McpAppResourceMeta/) | Host rendering metadata from an MCP App resource. Maps to MCPAppResourceMeta. |
 | [McpApps](/api/Vercel.AI.Mcp/McpApps/) | Helpers for MCP Apps. Maps to mcp-apps.ts. |
-| [McpAppToolMeta](/api/Vercel.AI.Mcp/McpAppToolMeta/) | Normalized meta.ui metadata from an MCP tool definition. Maps to MCPAppToolMeta. |
+| [McpAppToolMeta](/api/Vercel.AI.Mcp/McpAppToolMeta/) | Normalized \_meta.ui metadata from an MCP tool definition. Maps to MCPAppToolMeta. |
 | [McpClient](/api/Vercel.AI.Mcp/McpClient/) | An MCP client. It connects to a server, keeps what the server announced, and adapts MCP tools to Tool. |
 | [McpClientCapabilities](/api/Vercel.AI.Mcp/McpClientCapabilities/) | Client capabilities to advertise to the server. Maps to ClientCapabilities. |
 | [MCPClientError](/api/Vercel.AI.Mcp/MCPClientError/) | An MCP call failed. Carries the JSON-RPC and HTTP details when the transport has them. |
 | [MCPClientOAuthError](/api/Vercel.AI.Mcp/MCPClientOAuthError/) | An error occurred with the MCP client within the OAuth flow. Maps to MCPClientOAuthError. |
-| [McpClientOptions](/api/Vercel.AI.Mcp/McpClientOptions/) | Options of CancellationToken). Maps to MCPClientConfig. |
+| [McpClientOptions](/api/Vercel.AI.Mcp/McpClientOptions/) | Options of ConnectAsync(IMcpTransport, McpClientOptions, CancellationToken). Maps to MCPClientConfig. |
 | [McpCompleteParams](/api/Vercel.AI.Mcp/McpCompleteParams/) | The parameters of completion/complete. Maps to CompleteRequestParams. |
 | [McpCompleteResult](/api/Vercel.AI.Mcp/McpCompleteResult/) | The result of completion/complete. Maps to CompleteResult. |
 | [McpCompletionReference](/api/Vercel.AI.Mcp/McpCompletionReference/) | A reference to a prompt or a resource template to complete. Maps to ref of CompleteRequestParams. |
@@ -66,7 +66,7 @@ Model Context Protocol client and transports.
 | [McpEventSubscription](/api/Vercel.AI.Mcp/McpEventSubscription/) | Persisted privately by the application, including the signing secret. Maps to MCPEventSubscription. |
 | [McpEventSubscriptionInfo](/api/Vercel.AI.Mcp/McpEventSubscriptionInfo/) | Subscription metadata safe to pass to event handlers; excludes the secret. Maps to MCPEventSubscriptionInfo. |
 | [McpEventSubscriptionOptions](/api/Vercel.AI.Mcp/McpEventSubscriptionOptions/) | Identifies a stored subscription by server Id or routing Key, not both. |
-| [McpEventSubscriptionPatch](/api/Vercel.AI.Mcp/McpEventSubscriptionPatch/) | The fields CancellationToken) merges into a subscription. A field that is not set is left alone. Maps to Partial<MCPEventSubscription>. |
+| [McpEventSubscriptionPatch](/api/Vercel.AI.Mcp/McpEventSubscriptionPatch/) | The fields UpdateAsync(string, McpEventSubscriptionPatch, CancellationToken) merges into a subscription. A field that is not set is left alone. Maps to Partial&lt;MCPEventSubscription&gt;. |
 | [McpEventTerminated](/api/Vercel.AI.Mcp/McpEventTerminated/) | The server ended the subscription. Maps to the terminated control. |
 | [McpEventTerminatedDelivered](/api/Vercel.AI.Mcp/McpEventTerminatedDelivered/) | The arguments of OnTerminated. |
 | [McpEventTerminationError](/api/Vercel.AI.Mcp/McpEventTerminationError/) | The error of a McpEventTerminated control. |
@@ -93,10 +93,10 @@ Model Context Protocol client and transports.
 | [McpSubscription](/api/Vercel.AI.Mcp/McpSubscription/) | An acknowledged subscriptions/listen subscription. Maps to upstream's MCPSubscription. |
 | [McpSubscriptionCloseResult](/api/Vercel.AI.Mcp/McpSubscriptionCloseResult/) | How a subscription ended. Maps to upstream's MCPSubscriptionCloseResult. |
 | [McpSubscriptionFilter](/api/Vercel.AI.Mcp/McpSubscriptionFilter/) | The change notifications a subscriptions/listen request asks for, or the subset the server agreed to honor. Maps to upstream's SubscriptionFilter. |
-| [McpSubscriptionNotification](/api/Vercel.AI.Mcp/McpSubscriptionNotification/) | A change notification routed to a subscription: notifications/tools/listchanged, notifications/prompts/listchanged, notifications/resources/listchanged or notifications/resources/updated (which carries uri in its parameters). Maps to upstream's MCPSubscriptionNotification. |
+| [McpSubscriptionNotification](/api/Vercel.AI.Mcp/McpSubscriptionNotification/) | A change notification routed to a subscription: notifications/tools/list_changed, notifications/prompts/list_changed, notifications/resources/list_changed or notifications/resources/updated (which carries uri in its parameters). Maps to upstream's MCPSubscriptionNotification. |
 | [McpTool](/api/Vercel.AI.Mcp/McpTool/) | A tool definition from tools/list. Maps to MCPTool. |
 | [McpToolAnnotations](/api/Vercel.AI.Mcp/McpToolAnnotations/) | Behavior hints of an MCP tool. Maps to the annotations of MCPTool. |
-| [McpToolHeaders](/api/Vercel.AI.Mcp/McpToolHeaders/) | Reads x-mcp-header annotations and encodes Mcp-Param- headers. |
+| [McpToolHeaders](/api/Vercel.AI.Mcp/McpToolHeaders/) | Reads x-mcp-header annotations and encodes Mcp-Param-\* headers. |
 | [McpToolHeaders.Binding](/api/Vercel.AI.Mcp/McpToolHeaders.Binding/) | One header bound to a tool argument path. |
 | [McpToolHeaders.BindingResult](/api/Vercel.AI.Mcp/McpToolHeaders.BindingResult/) | Result of reading header bindings. |
 | [McpTools](/api/Vercel.AI.Mcp/McpTools/) | Creates tools from MCP tool definitions. Maps to create-mcp-tools.ts. |
@@ -106,25 +106,25 @@ Model Context Protocol client and transports.
 | [OAuthClientInformation](/api/Vercel.AI.Mcp/OAuthClientInformation/) | OAuth client credentials. Maps to OAuthClientInformationSchema. |
 | [OAuthClientInformationFull](/api/Vercel.AI.Mcp/OAuthClientInformationFull/) | Client credentials together with the client metadata they were registered with. Maps to OAuthClientInformationFullSchema. |
 | [OAuthClientMetadata](/api/Vercel.AI.Mcp/OAuthClientMetadata/) | OAuth client metadata for dynamic registration (RFC 7591). Maps to OAuthClientMetadataSchema. |
-| [OAuthErrors](/api/Vercel.AI.Mcp/OAuthErrors/) | Maps an OAuth error code to its error type. Maps to OAUTHERRORS. |
+| [OAuthErrors](/api/Vercel.AI.Mcp/OAuthErrors/) | Maps an OAuth error code to its error type. Maps to OAUTH_ERRORS. |
 | [OAuthInvalidationContext](/api/Vercel.AI.Mcp/OAuthInvalidationContext/) | The token generation a credential invalidation targets. Maps to the context argument of invalidateCredentials. |
 | [OAuthMetadata](/api/Vercel.AI.Mcp/OAuthMetadata/) | OAuth 2.0 authorization server metadata (RFC 8414). Maps to OAuthMetadataSchema. |
 | [OAuthProtectedResourceMetadata](/api/Vercel.AI.Mcp/OAuthProtectedResourceMetadata/) | OAuth 2.0 Protected Resource Metadata (RFC 9728). Maps to OAuthProtectedResourceMetadataSchema. |
 | [OAuthResources](/api/Vercel.AI.Mcp/OAuthResources/) | OAuth resource URL checks from the MCP authorization helper. |
 | [OAuthTokens](/api/Vercel.AI.Mcp/OAuthTokens/) | OAuth 2.1 token response. Maps to OAuthTokensSchema. |
-| [OpenIdProviderDiscoveryMetadata](/api/Vercel.AI.Mcp/OpenIdProviderDiscoveryMetadata/) | OpenID Connect Discovery 1.0 provider metadata, which may include the OAuth 2.0 codechallengemethodssupported field. Maps to OpenIdProviderDiscoveryMetadataSchema. |
+| [OpenIdProviderDiscoveryMetadata](/api/Vercel.AI.Mcp/OpenIdProviderDiscoveryMetadata/) | OpenID Connect Discovery 1.0 provider metadata, which may include the OAuth 2.0 code_challenge_methods_supported field. Maps to OpenIdProviderDiscoveryMetadataSchema. |
 | [ProgressNotification](/api/Vercel.AI.Mcp/ProgressNotification/) | A notifications/progress notification. Maps to ProgressNotification. |
 | [ProgressNotificationParams](/api/Vercel.AI.Mcp/ProgressNotificationParams/) | The params of a notifications/progress notification. Maps to ProgressNotificationParams. |
 | [ProgressToken](/api/Vercel.AI.Mcp/ProgressToken/) | A token that ties notifications/progress notifications to a request. A string or an integer. Maps to ProgressToken. |
-| [ServerError](/api/Vercel.AI.Mcp/ServerError/) | OAuth servererror. |
-| [SseMcpTransport](/api/Vercel.AI.Mcp/SseMcpTransport/) | MCP over the legacy HTTP+SSE transport. StartAsync(CancellationToken) opens a GET event stream, waits for the endpoint event, then CancellationToken) posts JSON-RPC messages to that endpoint. Responses arrive on the stream. |
+| [ServerError](/api/Vercel.AI.Mcp/ServerError/) | OAuth server_error. |
+| [SseMcpTransport](/api/Vercel.AI.Mcp/SseMcpTransport/) | MCP over the legacy HTTP+SSE transport. StartAsync(CancellationToken) opens a GET event stream, waits for the endpoint event, then SendAsync(JsonElement, CancellationToken) posts JSON-RPC messages to that endpoint. Responses arrive on the stream. |
 | [StdioEnvironment](/api/Vercel.AI.Mcp/StdioEnvironment/) | Environment passed to an MCP stdio child. The caller's dictionary is not modified. |
 | [StdioMcpOptions](/api/Vercel.AI.Mcp/StdioMcpOptions/) | How to start an MCP stdio server. Mirrors the upstream StdioConfig. |
 | [StdioMcpTransport](/api/Vercel.AI.Mcp/StdioMcpTransport/) | MCP over a child process using newline-delimited JSON-RPC messages. |
 | [SubscribeEventDelivery](/api/Vercel.AI.Mcp/SubscribeEventDelivery/) | The webhook delivery of SubscribeEventOptions. |
-| [SubscribeEventOptions](/api/Vercel.AI.Mcp/SubscribeEventOptions/) | The options of CancellationToken). Maps to SubscribeEventOptions. |
+| [SubscribeEventOptions](/api/Vercel.AI.Mcp/SubscribeEventOptions/) | The options of SubscribeAsync(SubscribeEventOptions, CancellationToken). Maps to SubscribeEventOptions. |
 | [SubscribeEventResult](/api/Vercel.AI.Mcp/SubscribeEventResult/) | The result of events/subscribe. Maps to SubscribeEventResult. |
-| [UnauthorizedClientError](/api/Vercel.AI.Mcp/UnauthorizedClientError/) | OAuth unauthorizedclient. |
+| [UnauthorizedClientError](/api/Vercel.AI.Mcp/UnauthorizedClientError/) | OAuth unauthorized_client. |
 | [UnauthorizedError](/api/Vercel.AI.Mcp/UnauthorizedError/) | The server demands authorization that the provider could not complete. Maps to UnauthorizedError. |
 | [UrlSearchParams](/api/Vercel.AI.Mcp/UrlSearchParams/) | An ordered list of form parameters. Maps to the JavaScript URLSearchParams that upstream uses to build token requests and authorization URLs. |
 | [WebMcpException](/api/Vercel.AI.Mcp/WebMcpException/) | An error with a DOM-style Name, as a browser bridge reports it. The transport turns an OperationError into a tool result with isError. It covers upstream's error.name check, which has no equivalent on a .NET exception. |
@@ -137,7 +137,7 @@ Model Context Protocol client and transports.
 
 | Type | Summary |
 | --- | --- |
-| [McpOptional&lt;T&gt;](/api/Vercel.AI.Mcp/McpOptional-1/) | A value that is either set (possibly to <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>) or not set. Maps to a TypeScript optional property where undefined and null differ, such as ttlMs. |
+| [McpOptional&lt;T&gt;](/api/Vercel.AI.Mcp/McpOptional-1/) | A value that is either set (possibly to &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt;) or not set. Maps to a TypeScript optional property where undefined and null differ, such as ttlMs. |
 
 ## Interfaces
 
@@ -147,11 +147,11 @@ Model Context Protocol client and transports.
 | [IMcpEventAdapter](/api/Vercel.AI.Mcp/IMcpEventAdapter/) | Creates bound subscription operations once per client, before the transport starts. Receives transport metadata, not credentials or a live transport instance. HTTP/SSE URLs are the configured endpoints, not resolved redirect targets. Maps to MCPEventAdapter. |
 | [IMcpEventOperations](/api/Vercel.AI.Mcp/IMcpEventOperations/) | Bound to an authorized account and destination by the application. The backend owns callback provisioning, verification, persistence, renewal and cleanup. Implementations must honor the cancellation token and preserve actionable errors. Cancelling a request does not cancel an already accepted remote subscription. Maps to MCPEventOperations. |
 | [IMcpEvents](/api/Vercel.AI.Mcp/IMcpEvents/) | Direct event operations of a client. Maps to MCPEvents. |
-| [IMcpEventStore](/api/Vercel.AI.Mcp/IMcpEventStore/) | Use durable, private storage scoped to one MCP server and authenticated principal. CancellationToken) must atomically merge only the supplied fields. Never expose these records to a browser: Delivery.Secret authenticates webhooks. Maps to MCPEventStore. |
+| [IMcpEventStore](/api/Vercel.AI.Mcp/IMcpEventStore/) | Use durable, private storage scoped to one MCP server and authenticated principal. UpdateAsync(string, McpEventSubscriptionPatch, CancellationToken) must atomically merge only the supplied fields. Never expose these records to a browser: Delivery.Secret authenticates webhooks. Maps to MCPEventStore. |
 | [IMcpLifecycleTransport](/api/Vercel.AI.Mcp/IMcpLifecycleTransport/) | A transport the client starts and closes. McpClient calls StartAsync(CancellationToken) when it initializes and CloseAsync(CancellationToken) when it closes or when initialization fails. Maps to the start and close members of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpNotificationTransport](/api/Vercel.AI.Mcp/IMcpNotificationTransport/) | A transport that can send a JSON-RPC notification, which has no id and gets no response. The client sends notifications/initialized through it after initialize. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpProtocolVersionDiscoveryTransport](/api/Vercel.AI.Mcp/IMcpProtocolVersionDiscoveryTransport/) | A transport that can probe the server with server/discover before legacy initialization. Maps to the supportsProtocolVersionDiscovery and waitsForProtocolVersionDiscovery members of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
-| [IMcpRequestIdTransport](/api/Vercel.AI.Mcp/IMcpRequestIdTransport/) | A transport that sends a request under a JSON-RPC id the client picked, so the client can use the id as the meta.progressToken of the request. Maps to upstream's client, which owns the request ids and sets progressToken: messageId. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. A transport that does not implement it keeps its own ids, and the client falls back to its own progress tokens. |
+| [IMcpRequestIdTransport](/api/Vercel.AI.Mcp/IMcpRequestIdTransport/) | A transport that sends a request under a JSON-RPC id the client picked, so the client can use the id as the \_meta.progressToken of the request. Maps to upstream's client, which owns the request ids and sets progressToken: messageId. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. A transport that does not implement it keeps its own ids, and the client falls back to its own progress tokens. |
 | [IMcpServerRequestTransport](/api/Vercel.AI.Mcp/IMcpServerRequestTransport/) | A transport that delivers the messages the server sends and accepts the client's replies, so the client can answer server requests such as ping and elicitation/create. Maps to the onmessage, onerror and send members of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpToolParameterHeadersTransport](/api/Vercel.AI.Mcp/IMcpToolParameterHeadersTransport/) | A transport that mirrors x-mcp-header tool parameters into request headers on tools/call, for the modern protocol. Maps to the supportsMcpToolParameterHeaders member of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpTransport](/api/Vercel.AI.Mcp/IMcpTransport/) | Sends one JSON-RPC call and returns the result object. |
@@ -162,7 +162,7 @@ Model Context Protocol client and transports.
 
 | Type | Summary |
 | --- | --- |
-| [AuthResult](/api/Vercel.AI.Mcp/AuthResult/) | Outcome of CancellationToken). Maps to AuthResult. |
+| [AuthResult](/api/Vercel.AI.Mcp/AuthResult/) | Outcome of AuthAsync(IOAuthClientProvider, string, string, string, string, string, Uri, DownloadFetch, CancellationToken). Maps to AuthResult. |
 | [ManagedSubscriptionCleanupStatus](/api/Vercel.AI.Mcp/ManagedSubscriptionCleanupStatus/) | The cleanup state of a stopped ManagedSubscription. |
 | [ManagedSubscriptionStatus](/api/Vercel.AI.Mcp/ManagedSubscriptionStatus/) | The state of a ManagedSubscription. |
 | [McpAppToolVisibility](/api/Vercel.AI.Mcp/McpAppToolVisibility/) | Where an MCP App tool is visible. Maps to MCPAppToolVisibility. |

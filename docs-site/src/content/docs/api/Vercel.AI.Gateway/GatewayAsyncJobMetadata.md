@@ -23,7 +23,7 @@ Metadata for an asynchronous AI Gateway job. Maps to `GatewayAsyncJobMetadata`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L11)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Gets the other fields of the job metadata (the index signature of the upstream t
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L26)
 
 <a id="Vercel_AI_Gateway_GatewayAsyncJobMetadata_JobId_"></a>
 <a id="Vercel_AI_Gateway_GatewayAsyncJobMetadata_JobId"></a>
@@ -59,7 +59,7 @@ Gets or sets the job id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L14)
 
 <a id="Vercel_AI_Gateway_GatewayAsyncJobMetadata_Status_"></a>
 <a id="Vercel_AI_Gateway_GatewayAsyncJobMetadata_Status"></a>
@@ -76,7 +76,7 @@ Gets or sets the job status.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L17)
 
 <a id="Vercel_AI_Gateway_GatewayAsyncJobMetadata_WebhookSigningSecret_"></a>
 <a id="Vercel_AI_Gateway_GatewayAsyncJobMetadata_WebhookSigningSecret"></a>
@@ -94,4 +94,4 @@ metadata and must not be logged or forwarded.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L23)

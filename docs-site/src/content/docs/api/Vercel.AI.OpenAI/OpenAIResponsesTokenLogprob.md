@@ -23,7 +23,7 @@ A token of a log probability entry. Maps to the items of `OpenAIResponsesLogprob
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L11)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The log probability of the token.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L17)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesTokenLogprob_Token_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesTokenLogprob_Token"></a>
@@ -59,7 +59,7 @@ The token.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L14)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesTokenLogprob_TopLogprobs_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesTokenLogprob_TopLogprobs"></a>
@@ -76,4 +76,4 @@ The most likely alternatives of the token (`top_logprobs`).
 
 **Value:** [IReadOnlyList&lt;OpenAIResponsesTopLogprob&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L20)

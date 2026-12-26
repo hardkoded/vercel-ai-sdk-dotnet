@@ -23,7 +23,7 @@ The definition of one MCP event as listed by `events/list`. Maps to `MCPEventDef
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L57)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The members the server sent that this type does not model.
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L75)
 
 <a id="Vercel_AI_Mcp_McpEventDefinition_Delivery_"></a>
 <a id="Vercel_AI_Mcp_McpEventDefinition_Delivery"></a>
@@ -59,7 +59,7 @@ The delivery modes: `webhook`, `poll` or `push`. At least one.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L66)
 
 <a id="Vercel_AI_Mcp_McpEventDefinition_Description_"></a>
 <a id="Vercel_AI_Mcp_McpEventDefinition_Description"></a>
@@ -76,7 +76,7 @@ The description, if the server sent one.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L63)
 
 <a id="Vercel_AI_Mcp_McpEventDefinition_InputSchema_"></a>
 <a id="Vercel_AI_Mcp_McpEventDefinition_InputSchema"></a>
@@ -93,7 +93,7 @@ JSON Schema (an object or a boolean) of the subscription arguments.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L69)
 
 <a id="Vercel_AI_Mcp_McpEventDefinition_Name_"></a>
 <a id="Vercel_AI_Mcp_McpEventDefinition_Name"></a>
@@ -110,7 +110,7 @@ The event name. Not empty.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L60)
 
 <a id="Vercel_AI_Mcp_McpEventDefinition_PayloadSchema_"></a>
 <a id="Vercel_AI_Mcp_McpEventDefinition_PayloadSchema"></a>
@@ -127,7 +127,7 @@ JSON Schema (an object or a boolean) of the event data.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L72)
 
 ## Methods
 
@@ -146,4 +146,4 @@ Converts the definition to the JSON the server sent.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L78)

@@ -23,7 +23,7 @@ The `storageOptions` of `xaiImageModelOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L316)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L317)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Seconds until the file expires, from 3600 to 2592000.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L322)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L323)
 
 <a id="Vercel_AI_Xai_XaiImageStorageOptions_Filename_"></a>
 <a id="Vercel_AI_Xai_XaiImageStorageOptions_Filename"></a>
@@ -59,7 +59,7 @@ The name of the stored file.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L319)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L320)
 
 <a id="Vercel_AI_Xai_XaiImageStorageOptions_PublicUrl_"></a>
 <a id="Vercel_AI_Xai_XaiImageStorageOptions_PublicUrl"></a>
@@ -76,7 +76,7 @@ Whether the file gets a public URL.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L325)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L326)
 
 <a id="Vercel_AI_Xai_XaiImageStorageOptions_PublicUrlExpiresAfter_"></a>
 <a id="Vercel_AI_Xai_XaiImageStorageOptions_PublicUrlExpiresAfter"></a>
@@ -93,4 +93,4 @@ Seconds until the public URL expires, from 3600 to 2592000. Setting it turns the
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L328)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L329)

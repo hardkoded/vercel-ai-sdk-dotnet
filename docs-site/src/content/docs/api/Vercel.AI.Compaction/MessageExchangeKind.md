@@ -1,6 +1,6 @@
 ---
 title: "MessageExchangeKind"
-description: "Classification of an atomic exchange group returned by ModelMessage%7d). Maps to MessageExchangeKind."
+description: "Classification of an atomic exchange group returned by GroupMessageExchanges(IReadOnlyList<ModelMessage>). Maps to MessageExchangeKind."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public enum MessageExchangeKind
 ```
 
 
-Classification of an atomic exchange group returned by `ModelMessage%7d)`. Maps to `MessageExchangeKind`.
+Classification of an atomic exchange group returned by [GroupMessageExchanges(IReadOnlyList&lt;ModelMessage&gt;)](/api/Vercel.AI.Compaction/MessageExchanges/#Vercel_AI_Compaction_MessageExchanges_GroupMessageExchanges_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_ModelMessage__). Maps to `MessageExchangeKind`.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/GroupMessageExchanges.cs#L10)
 

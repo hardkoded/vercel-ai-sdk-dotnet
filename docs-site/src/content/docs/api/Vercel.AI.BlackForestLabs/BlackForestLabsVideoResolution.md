@@ -22,7 +22,7 @@ public enum BlackForestLabsVideoResolution
 Output resolution tier of a Black Forest Labs video. Maps to `blackForestLabsLatestVideoResolutions`.
 [Qhd](#Vercel_AI_BlackForestLabs_BlackForestLabsVideoResolution_Qhd) and [Uhd](#Vercel_AI_BlackForestLabs_BlackForestLabsVideoResolution_Uhd) need FLUX 3.1 video.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L17)
 
 ## Fields
 
@@ -40,7 +40,7 @@ Fhd = 1
 
 **Value:** [BlackForestLabsVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L23)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoResolution_Hd"></a>
 
@@ -56,7 +56,7 @@ Hd = 0
 
 **Value:** [BlackForestLabsVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L20)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoResolution_Qhd"></a>
 
@@ -72,7 +72,7 @@ Qhd = 2
 
 **Value:** [BlackForestLabsVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L26)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoResolution_Uhd"></a>
 
@@ -88,4 +88,4 @@ Uhd = 3
 
 **Value:** [BlackForestLabsVideoResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModelOptions.cs#L29)

@@ -1,6 +1,6 @@
 ---
 title: "ReadableStreamReader<T>"
-description: "Default reader for a ReadableStream%601."
+description: "Default reader for a ReadableStream<T>."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class ReadableStreamReader<T>
 ```
 
 
-Default reader for a `ReadableStream%601`.
+Default reader for a [ReadableStream&lt;T&gt;](/api/Vercel.AI.Util/ReadableStream-1/).
 
 **Type parameters**
 
@@ -86,4 +86,4 @@ public void ReleaseLock()
 
 Releases the lock without cancelling.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L145)

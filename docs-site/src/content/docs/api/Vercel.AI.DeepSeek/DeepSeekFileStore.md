@@ -1,6 +1,6 @@
 ---
 title: "DeepSeekFileStore"
-description: "Uploads images to POST /files with purpose userdata."
+description: "Uploads images to POST /files with purpose user_data."
 editUrl: false
 prev: false
 next: false

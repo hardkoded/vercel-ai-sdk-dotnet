@@ -21,7 +21,7 @@ public enum TencentVideoInputRegion
 
 Where VOD input files are stored. Maps to the `inputRegion` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L47)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Mainland = 2
 
 **Value:** [TencentVideoInputRegion](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L56)
 
 <a id="Vercel_AI_Tencent_TencentVideoInputRegion_Oversea"></a>
 
@@ -55,7 +55,7 @@ Oversea = 0
 
 **Value:** [TencentVideoInputRegion](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L50)
 
 <a id="Vercel_AI_Tencent_TencentVideoInputRegion_OverseaUSWest"></a>
 
@@ -71,4 +71,4 @@ OverseaUSWest = 1
 
 **Value:** [TencentVideoInputRegion](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L53)

@@ -1,6 +1,6 @@
 ---
 title: "ImageFileReferenceContentPart"
-description: "A deprecated image-file-reference part inside a tool result. Use JsonElement%7d) with the image media type instead. Maps to { type: 'image-file-reference', p..."
+description: "A deprecated image-file-reference part inside a tool result. Use FromProviderReference(string, IReadOnlyDictionary<string, string>, string, IReadOnlyDictiona..."
 editUrl: false
 prev: false
 next: false
@@ -19,12 +19,12 @@ public sealed class ImageFileReferenceContentPart : UserContentPart
 ```
 
 
-A deprecated `image-file-reference` part inside a tool result. Use `JsonElement%7d)` with the `image` media type instead.
+A deprecated `image-file-reference` part inside a tool result. Use [FromProviderReference(string, IReadOnlyDictionary&lt;string, string&gt;, string, IReadOnlyDictionary&lt;string, JsonElement&gt;)](/api/Vercel.AI.Provider/FileContentPart/#Vercel_AI_Provider_FileContentPart_FromProviderReference_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__) with the `image` media type instead.
 Maps to `{ type: 'image-file-reference', providerReference, providerOptions }` in the tool result content.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [UserContentPart](/api/Vercel.AI.Provider/UserContentPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1360)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1439)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates an image-file-reference part.
 | --- | --- | --- |
 | `providerReference` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1363)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1442)
 
 ## Properties
 
@@ -66,7 +66,7 @@ Provider-specific options for this part.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1374)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1453)
 
 <a id="Vercel_AI_Provider_ImageFileReferenceContentPart_ProviderReference_"></a>
 <a id="Vercel_AI_Provider_ImageFileReferenceContentPart_ProviderReference"></a>
@@ -83,4 +83,4 @@ Map from provider name to the provider's file id.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1371)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1450)

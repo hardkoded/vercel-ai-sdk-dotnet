@@ -23,7 +23,7 @@ The content of a prompt message: text, image, audio, resource link or embedded r
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L247)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates prompt content.
 | --- | --- | --- |
 | `type` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L249)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L250)
 
 ## Properties
 
@@ -65,7 +65,7 @@ The base64 data of `image` or `audio` content.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L261)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L262)
 
 <a id="Vercel_AI_Mcp_McpPromptContent_MimeType_"></a>
 <a id="Vercel_AI_Mcp_McpPromptContent_MimeType"></a>
@@ -82,7 +82,7 @@ The MIME type of the content.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L264)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L265)
 
 <a id="Vercel_AI_Mcp_McpPromptContent_Name_"></a>
 <a id="Vercel_AI_Mcp_McpPromptContent_Name"></a>
@@ -99,7 +99,7 @@ The name of `resource_link` content.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L270)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L271)
 
 <a id="Vercel_AI_Mcp_McpPromptContent_Resource_"></a>
 <a id="Vercel_AI_Mcp_McpPromptContent_Resource"></a>
@@ -116,7 +116,7 @@ The embedded resource of `resource` content.
 
 **Value:** [McpResourceContents](/api/Vercel.AI.Mcp/McpResourceContents/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L273)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L274)
 
 <a id="Vercel_AI_Mcp_McpPromptContent_Text_"></a>
 <a id="Vercel_AI_Mcp_McpPromptContent_Text"></a>
@@ -133,7 +133,7 @@ The text of `text` content.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L259)
 
 <a id="Vercel_AI_Mcp_McpPromptContent_Type_"></a>
 <a id="Vercel_AI_Mcp_McpPromptContent_Type"></a>
@@ -150,7 +150,7 @@ The content type: `text`, `image`, `audio`, `resource_link` or `resource`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L255)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L256)
 
 <a id="Vercel_AI_Mcp_McpPromptContent_Uri_"></a>
 <a id="Vercel_AI_Mcp_McpPromptContent_Uri"></a>
@@ -167,4 +167,4 @@ The URI of `resource_link` content.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L267)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L268)

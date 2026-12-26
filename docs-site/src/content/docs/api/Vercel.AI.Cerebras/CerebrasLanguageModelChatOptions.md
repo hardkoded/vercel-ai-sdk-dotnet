@@ -25,7 +25,7 @@ The `cerebras` provider options of a chat call. Maps to `CerebrasLanguageModelCh
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L76)
 
 ## Properties
 
@@ -44,7 +44,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L79)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_LogitBias_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_LogitBias"></a>
@@ -61,7 +61,7 @@ Bias token selection by token ID (each bias from -100 to 100).
 
 **Value:** [IReadOnlyDictionary&lt;string, double&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L97)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_Logprobs_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_Logprobs"></a>
@@ -78,7 +78,7 @@ Return token log probabilities.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L91)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_ParallelToolCalls_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_ParallelToolCalls"></a>
@@ -95,7 +95,7 @@ Allow parallel function calls.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L88)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_Prediction_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_Prediction"></a>
@@ -112,7 +112,7 @@ Predicted output content.
 
 **Value:** [CerebrasPrediction](/api/Vercel.AI.Cerebras/CerebrasPrediction/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L112)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_PromptCacheKey_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_PromptCacheKey"></a>
@@ -129,7 +129,7 @@ Cache affinity key for shared prompts (at most 1024 characters).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L115)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_QueueThreshold_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_QueueThreshold"></a>
@@ -146,7 +146,7 @@ Maximum queue time in milliseconds for flex/auto requests (50 to 20000).
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L103)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_ReasoningEffort_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_ReasoningEffort"></a>
@@ -163,7 +163,7 @@ Reasoning effort for configurable models.
 
 **Value:** `CerebrasReasoningEffort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L106)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_ReasoningFormat_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_ReasoningFormat"></a>
@@ -180,7 +180,7 @@ Format of the returned reasoning.
 
 **Value:** `CerebrasReasoningFormat?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L109)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_ServiceTier_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_ServiceTier"></a>
@@ -197,7 +197,7 @@ Request processing tier.
 
 **Value:** `CerebrasServiceTier?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L100)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_StrictJsonSchema_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_StrictJsonSchema"></a>
@@ -214,7 +214,7 @@ Use strict JSON schema validation.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L85)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_TopLogprobs_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_TopLogprobs"></a>
@@ -231,7 +231,7 @@ Number of token log probabilities to return (0 to 20).
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L94)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_User_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelChatOptions_User"></a>
@@ -248,7 +248,7 @@ End-user identifier for abuse monitoring.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L82)
 
 ## Methods
 
@@ -280,4 +280,4 @@ Validates the options and returns them as call provider options under `providerO
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has the wrong value. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L122)

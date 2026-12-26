@@ -23,7 +23,7 @@ An approved tool call whose input failed validation. Maps to a collected approva
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L14)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates the entry.
 | `approval` | [CollectedToolApproval](/api/Vercel.AI.GenerateText/CollectedToolApproval/) |  |
 | `error` | [InvalidToolInputError](/api/Vercel.AI.Util/InvalidToolInputError/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L17)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The approval that was collected from the message history.
 
 **Value:** [CollectedToolApproval](/api/Vercel.AI.GenerateText/CollectedToolApproval/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L24)
 
 <a id="Vercel_AI_GenerateText_InvalidToolApproval_Error_"></a>
 <a id="Vercel_AI_GenerateText_InvalidToolApproval_Error"></a>
@@ -83,4 +83,4 @@ Why the input is invalid.
 
 **Value:** [InvalidToolInputError](/api/Vercel.AI.Util/InvalidToolInputError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L27)

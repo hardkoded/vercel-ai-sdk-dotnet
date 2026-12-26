@@ -21,7 +21,7 @@ public enum OpenResponsesReasoningSummary
 
 Reasoning summary output of the model.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesLanguageModelOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesLanguageModelOptions.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Auto = 2
 
 **Value:** [OpenResponsesReasoningSummary](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesLanguageModelOptions.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesLanguageModelOptions.cs#L23)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesReasoningSummary_Concise"></a>
 
@@ -55,7 +55,7 @@ Concise = 0
 
 **Value:** [OpenResponsesReasoningSummary](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesLanguageModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesLanguageModelOptions.cs#L17)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesReasoningSummary_Detailed"></a>
 
@@ -71,4 +71,4 @@ Detailed = 1
 
 **Value:** [OpenResponsesReasoningSummary](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesLanguageModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesLanguageModelOptions.cs#L20)

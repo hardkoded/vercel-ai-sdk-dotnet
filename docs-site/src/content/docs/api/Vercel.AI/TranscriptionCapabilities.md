@@ -26,7 +26,7 @@ fields its catalog declares, and its lookup returns that instance, so a caller r
 
 **Derived:** [CohereTranscriptionCapabilities](/api/Vercel.AI.Cohere/CohereTranscriptionCapabilities/), [MistralTranscriptionCapabilities](/api/Vercel.AI.Mistral/MistralTranscriptionCapabilities/), [OpenAITranscriptionCapabilities](/api/Vercel.AI.OpenAI/OpenAITranscriptionCapabilities/), [XaiTranscriptionCapabilities](/api/Vercel.AI.Xai/XaiTranscriptionCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L334)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L337)
 
 ## Properties
 
@@ -45,7 +45,7 @@ Upstream `duration`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L343)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L346)
 
 <a id="Vercel_AI_TranscriptionCapabilities_Language_"></a>
 <a id="Vercel_AI_TranscriptionCapabilities_Language"></a>
@@ -62,7 +62,7 @@ Upstream `language`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L349)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L352)
 
 <a id="Vercel_AI_TranscriptionCapabilities_Segments_"></a>
 <a id="Vercel_AI_TranscriptionCapabilities_Segments"></a>
@@ -79,7 +79,7 @@ Upstream `segments`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L346)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L349)
 
 <a id="Vercel_AI_TranscriptionCapabilities_Streaming_"></a>
 <a id="Vercel_AI_TranscriptionCapabilities_Streaming"></a>
@@ -96,7 +96,7 @@ Upstream `streaming`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L340)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L343)
 
 <a id="Vercel_AI_TranscriptionCapabilities_StreamingDelay_"></a>
 <a id="Vercel_AI_TranscriptionCapabilities_StreamingDelay"></a>
@@ -113,7 +113,7 @@ Upstream `streamingDelay`. Null when omitted.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L352)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L355)
 
 <a id="Vercel_AI_TranscriptionCapabilities_Transcription_"></a>
 <a id="Vercel_AI_TranscriptionCapabilities_Transcription"></a>
@@ -130,4 +130,4 @@ Upstream `transcription`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L337)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L340)

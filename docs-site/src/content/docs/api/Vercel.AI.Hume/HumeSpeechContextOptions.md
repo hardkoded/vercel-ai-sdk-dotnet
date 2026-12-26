@@ -23,7 +23,7 @@ Context of a Hume speech request: a previous generation ([GenerationId](#Vercel_
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L109)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Id of a previously generated speech. Wins over [Utterances](#Vercel_AI_Hume_Hume
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L112)
 
 <a id="Vercel_AI_Hume_HumeSpeechContextOptions_Utterances_"></a>
 <a id="Vercel_AI_Hume_HumeSpeechContextOptions_Utterances"></a>
@@ -59,4 +59,4 @@ Utterances that give the context.
 
 **Value:** [IReadOnlyList&lt;HumeUtteranceOptions&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeSpeechModelOptions.cs#L115)

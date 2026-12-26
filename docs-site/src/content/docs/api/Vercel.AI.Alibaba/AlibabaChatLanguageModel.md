@@ -1,6 +1,6 @@
 ---
 title: "AlibabaChatLanguageModel"
-description: "Alibaba language model for Qwen models on the OpenAI-compatible Chat Completions API, with Alibaba reasoning (enablethinking, reasoningcontent), thinking bud..."
+description: "Alibaba language model for Qwen models on the OpenAI-compatible Chat Completions API, with Alibaba reasoning (enable_thinking, reasoning_content), thinking b..."
 editUrl: false
 prev: false
 next: false

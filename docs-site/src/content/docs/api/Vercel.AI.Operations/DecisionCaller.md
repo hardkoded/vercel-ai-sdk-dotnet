@@ -40,7 +40,7 @@ public static IDecisionCaller FromLegacy(IEvaluationCaller model)
 
 
 Wraps a model that implements only the deprecated [IEvaluationCaller](/api/Vercel.AI.Operations/IEvaluationCaller/) so
-`CancellationToken)` can run it. A model that already implements
+[DecideAsync(DecideRequest, CancellationToken)](/api/Vercel.AI.Operations/Decide/#Vercel_AI_Operations_Decide_DecideAsync_Vercel_AI_Operations_DecideRequest_System_Threading_CancellationToken_) can run it. A model that already implements
 [IDecisionCaller](/api/Vercel.AI.Operations/IDecisionCaller/) is returned unchanged.
 
 **Parameters**

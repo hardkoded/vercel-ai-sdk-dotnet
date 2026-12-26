@@ -23,7 +23,7 @@ Known SubQ model ids, the adapter limits, the request defaults and the capabilit
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L49)
 
 ## Fields
 
@@ -41,7 +41,7 @@ Most options of a choice question. Upstream `subquadraticDecisionModelLimits.max
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L100)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_DecisionMaxQuestions"></a>
 
@@ -57,7 +57,7 @@ Most questions per request. Upstream `subquadraticDecisionModelLimits.maxQuestio
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L94)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_DecisionMaxScoreLevels"></a>
 
@@ -73,7 +73,7 @@ Most levels of a score question. Upstream `subquadraticDecisionModelLimits.maxSc
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L106)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_DecisionMinChoiceOptions"></a>
 
@@ -89,7 +89,7 @@ Fewest options of a choice question. Upstream `subquadraticDecisionModelLimits.m
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L97)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_DecisionMinScoreLevels"></a>
 
@@ -105,7 +105,7 @@ Fewest levels of a score question. Upstream `subquadraticDecisionModelLimits.min
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L103)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_DecisionModelIds"></a>
 
@@ -121,7 +121,7 @@ Known decision model ids. Other ids are passed through unchanged. Upstream `deci
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L59)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_DecisionSupportedQuestionTypes"></a>
 
@@ -137,7 +137,7 @@ Question types SubQ Decisions supports. Upstream `subquadraticDecisionModelLimit
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L86)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_Entries"></a>
 
@@ -153,7 +153,7 @@ Entries of every known model id. Upstream `subquadraticModelCatalog`; renamed be
 
 **Value:** [IReadOnlyDictionary&lt;string, ModelEntry&lt;object&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L131)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_LanguageModelIds"></a>
 
@@ -169,7 +169,7 @@ Known language model ids. Other ids are passed through unchanged. Upstream `lang
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L52)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_ProviderOptions"></a>
 
@@ -185,7 +185,7 @@ Known options accepted under providerOptions. Upstream `subquadraticProviderOpti
 
 **Value:** [ProviderOptionDefinitions](/api/Vercel.AI/ProviderOptionDefinitions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L109)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_ReasoningEffortMap"></a>
 
@@ -202,7 +202,7 @@ because reasoning cannot be disabled. Upstream `subquadraticRequestDefaults.lang
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L72)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_SupportsStructuredOutputs"></a>
 
@@ -218,7 +218,7 @@ Whether SubQ chat completions accept structured outputs. Upstream `subquadraticR
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L66)
 
 ## Methods
 
@@ -243,7 +243,7 @@ Returns the catalog entry of a decision model. Upstream `getSubquadraticDecision
 
 **Returns:** `ModelEntry&lt;object&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L181)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_GetSubquadraticLanguageModelEntry_"></a>
 <a id="Vercel_AI_Subquadratic_SubquadraticModelCatalog_GetSubquadraticLanguageModelEntry_System_String_"></a>
@@ -266,4 +266,4 @@ Returns the catalog entry of a language model. Upstream `getSubquadraticLanguage
 
 **Returns:** `ModelEntry&lt;object&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticModelCatalog.cs#L134)

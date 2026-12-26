@@ -20,7 +20,7 @@ Public types in the `Vercel.AI.DeepSeek` namespace.
 | [DeepSeekEndpointOptions](/api/Vercel.AI.DeepSeek/DeepSeekEndpointOptions/) | What the serving endpoint supports. Upstream DeepSeekEndpointOptions. |
 | [DeepSeekFilePartProviderOptions](/api/Vercel.AI.DeepSeek/DeepSeekFilePartProviderOptions/) | The deepseek provider options of an image part. Maps to DeepSeekFilePartProviderOptions. |
 | [DeepSeekFilesOptions](/api/Vercel.AI.DeepSeek/DeepSeekFilesOptions/) | DeepSeek file upload options. Assign it to ProviderOptions of an upload as it is. Maps to DeepSeekFilesOptions. |
-| [DeepSeekFileStore](/api/Vercel.AI.DeepSeek/DeepSeekFileStore/) | Uploads images to POST /files with purpose userdata. |
+| [DeepSeekFileStore](/api/Vercel.AI.DeepSeek/DeepSeekFileStore/) | Uploads images to POST /files with purpose user_data. |
 | [DeepSeekLanguageCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekLanguageCapabilities/) | The language capabilities of a DeepSeek model. Upstream LanguageCapabilities of deepseek-model-catalog.ts. |
 | [DeepSeekLanguageModelChatOptions](/api/Vercel.AI.DeepSeek/DeepSeekLanguageModelChatOptions/) |  |
 | [DeepSeekLanguageModelEntry](/api/Vercel.AI.DeepSeek/DeepSeekLanguageModelEntry/) | A catalog entry of a DeepSeek language model. Upstream DeepSeekLanguageModelEntry. |

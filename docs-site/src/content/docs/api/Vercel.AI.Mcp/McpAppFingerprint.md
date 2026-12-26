@@ -63,7 +63,7 @@ public static string FingerprintMcpAppResource(McpAppResource resource)
 
 
 Stable base64url SHA-256 digest over the `html`, `csp`, and `permissions` of an MCP App resource.
-Capture a baseline on first load and compare later reads with `String)`.
+Capture a baseline on first load and compare later reads with [DetectMcpAppResourceDrift(string, string)](#Vercel_AI_Mcp_McpAppFingerprint_DetectMcpAppResourceDrift_System_String_System_String_).
 Maps to `fingerprintMCPAppResource`.
 
 **Parameters**

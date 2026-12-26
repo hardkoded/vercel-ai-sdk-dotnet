@@ -1,6 +1,6 @@
 ---
 title: "UIMessageCompletion"
-description: "Checks on the last assistant message of a chat. Maps to last-assistant-message-is-complete-with-.ts."
+description: "Checks on the last assistant message of a chat. Maps to last-assistant-message-is-complete-with-*.ts."
 editUrl: false
 prev: false
 next: false

@@ -21,7 +21,7 @@ public enum DeepSeekReasoningEffort
 
 Reasoning effort of the DeepSeek chat and responses options. The responses API accepts `Low`, `High` and `Max`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L29)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 2
 
 **Value:** [DeepSeekReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L38)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekReasoningEffort_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 0
 
 **Value:** [DeepSeekReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L32)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekReasoningEffort_Max"></a>
 
@@ -71,7 +71,7 @@ Max = 4
 
 **Value:** [DeepSeekReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L44)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekReasoningEffort_Medium"></a>
 
@@ -87,7 +87,7 @@ Medium = 1
 
 **Value:** [DeepSeekReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L35)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekReasoningEffort_XHigh"></a>
 
@@ -103,4 +103,4 @@ XHigh = 3
 
 **Value:** [DeepSeekReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L41)

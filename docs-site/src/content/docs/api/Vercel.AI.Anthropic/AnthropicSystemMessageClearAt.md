@@ -21,7 +21,7 @@ public enum AnthropicSystemMessageClearAt
 
 When an ephemeral system message is cleared. Maps to the `clearAt` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L732)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L733)
 
 ## Fields
 
@@ -39,4 +39,4 @@ NextUserMessage = 0
 
 **Value:** [AnthropicSystemMessageClearAt](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L735)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L736)

@@ -1,6 +1,6 @@
 ---
 title: "ResponsesContainerFileCitationAnnotation"
-description: "containerfilecitation."
+description: "container_file_citation."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ public sealed class ResponsesContainerFileCitationAnnotation : ResponsesOutputTe
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ResponsesOutputTextAnnotationProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesOutputTextAnnotationProviderMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L354)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L355)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The container id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L358)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L359)
 
 <a id="Vercel_AI_OpenAI_ResponsesContainerFileCitationAnnotation_EndIndex_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesContainerFileCitationAnnotation_EndIndex"></a>
@@ -59,7 +59,7 @@ End of the cited range.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L370)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L371)
 
 <a id="Vercel_AI_OpenAI_ResponsesContainerFileCitationAnnotation_FileId_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesContainerFileCitationAnnotation_FileId"></a>
@@ -76,7 +76,7 @@ The file id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L361)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L362)
 
 <a id="Vercel_AI_OpenAI_ResponsesContainerFileCitationAnnotation_Filename_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesContainerFileCitationAnnotation_Filename"></a>
@@ -93,7 +93,7 @@ The file name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L364)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L365)
 
 <a id="Vercel_AI_OpenAI_ResponsesContainerFileCitationAnnotation_StartIndex_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesContainerFileCitationAnnotation_StartIndex"></a>
@@ -110,4 +110,4 @@ Start of the cited range.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L367)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L368)

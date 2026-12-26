@@ -23,7 +23,7 @@ Client credentials together with the client metadata they were registered with. 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OAuthClientInformation](/api/Vercel.AI.Mcp/OAuthClientInformation/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L671)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L672)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The registered client metadata.
 
 **Value:** [OAuthClientMetadata](/api/Vercel.AI.Mcp/OAuthClientMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L674)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L675)
 
 ## Methods
 
@@ -67,7 +67,7 @@ Reads a registration response. Unknown properties are dropped.
 
 **Returns:** [OAuthClientInformationFull](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L677)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L678)
 
 <a id="Vercel_AI_Mcp_OAuthClientInformationFull_ToJson_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientInformationFull_ToJson"></a>
@@ -84,4 +84,4 @@ Writes the credentials and the client metadata as one JSON object.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L687)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L688)

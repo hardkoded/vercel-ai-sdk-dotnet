@@ -21,7 +21,7 @@ public enum ElevenLabsFileFormat
 
 The format of the audio file. Maps to the `fileFormat` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L27)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Other = 1
 
 **Value:** [ElevenLabsFileFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L33)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsFileFormat_PcmS16le16"></a>
 
@@ -55,4 +55,4 @@ PcmS16le16 = 0
 
 **Value:** [ElevenLabsFileFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsTranscriptionModelOptions.cs#L30)

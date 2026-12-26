@@ -1,6 +1,6 @@
 ---
 title: "AlibabaVideoModel"
-description: "Alibaba (DashScope) Wan video model. CancellationToken) creates a task and CancellationToken) reads it. The operation is a JSON object with the taskId. Maps..."
+description: "Alibaba (DashScope) Wan video model. DoStartAsync(VideoModelCall, CancellationToken) creates a task and DoStatusAsync(VideoModelCall, CancellationToken) read..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class AlibabaVideoModel : IVideoModel
 ```
 
 
-Alibaba (DashScope) Wan video model. `CancellationToken)` creates a task and `CancellationToken)` reads it.
+Alibaba (DashScope) Wan video model. [DoStartAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Alibaba_AlibabaVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) creates a task and [DoStatusAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Alibaba_AlibabaVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) reads it.
 The operation is a JSON object with the `taskId`. Maps to `AlibabaVideoModel`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)

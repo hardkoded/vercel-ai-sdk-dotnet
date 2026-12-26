@@ -1,6 +1,6 @@
 ---
 title: "KlingAIVideoModel"
-description: "KlingAI video model. CancellationToken) creates a task and CancellationToken) reads it. The mode comes from the model id suffix: -t2v, -i2v or -motion-contro..."
+description: "KlingAI video model. DoStartAsync(VideoModelCall, CancellationToken) creates a task and DoStatusAsync(VideoModelCall, CancellationToken) reads it. The mode c..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class KlingAIVideoModel : IVideoModel
 ```
 
 
-KlingAI video model. `CancellationToken)` creates a task and `CancellationToken)` reads it.
+KlingAI video model. [DoStartAsync(VideoModelCall, CancellationToken)](#Vercel_AI_KlingAI_KlingAIVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) creates a task and [DoStatusAsync(VideoModelCall, CancellationToken)](#Vercel_AI_KlingAI_KlingAIVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) reads it.
 The mode comes from the model id suffix: `-t2v`, `-i2v` or `-motion-control`.
 The operation is a JSON object with the `taskId` and the `endpointPath`.
 

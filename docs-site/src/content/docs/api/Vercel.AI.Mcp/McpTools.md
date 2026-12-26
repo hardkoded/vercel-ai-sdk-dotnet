@@ -23,7 +23,7 @@ Creates tools from MCP tool definitions. Maps to `create-mcp-tools.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/CreateMcpTools.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/CreateMcpTools.cs#L13)
 
 ## Methods
 
@@ -49,7 +49,7 @@ name is duplicated or a definition is invalid. Maps to `createMCPTools`.
 
 **Returns:** [IReadOnlyList&lt;Tool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/CreateMcpTools.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/CreateMcpTools.cs#L40)
 
 <a id="Vercel_AI_Mcp_McpTools_CreateMcpTools_System_Text_Json_JsonElement_"></a>
 
@@ -73,4 +73,4 @@ name is duplicated. Maps to `createMCPTools`.
 
 **Returns:** [IReadOnlyList&lt;Tool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/CreateMcpTools.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/CreateMcpTools.cs#L21)

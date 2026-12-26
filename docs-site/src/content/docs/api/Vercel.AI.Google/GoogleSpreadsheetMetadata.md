@@ -23,7 +23,7 @@ Sheet selection for spreadsheet file parts. Maps to `spreadsheetMetadata`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L106)
 
 ## Properties
 
@@ -45,7 +45,7 @@ The layers to include.
 
 **Value:** [IReadOnlyList&lt;GoogleSpreadsheetContentLayer&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L119)
 
 <a id="Vercel_AI_Google_GoogleSpreadsheetMetadata_SheetIndex_"></a>
 <a id="Vercel_AI_Google_GoogleSpreadsheetMetadata_SheetIndex"></a>
@@ -64,7 +64,7 @@ public int? SheetIndex { get; set; }
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L109)
 
 <a id="Vercel_AI_Google_GoogleSpreadsheetMetadata_VisibleCells_"></a>
 <a id="Vercel_AI_Google_GoogleSpreadsheetMetadata_VisibleCells"></a>
@@ -83,4 +83,4 @@ An A1 cell or range, such as `B5` or `A1:C5`, including `VISUAL` cropping.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L114)

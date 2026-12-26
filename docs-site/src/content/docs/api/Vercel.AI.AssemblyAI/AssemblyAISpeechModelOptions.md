@@ -26,7 +26,7 @@ Maps to `AssemblyAISpeechModelOptions` of `assemblyai-speech-model-options.ts`.
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L17)
 
 ## Properties
 
@@ -45,7 +45,7 @@ MP3 bit rate in bits per second (32000, 48000, 64000, 96000, 128000). MP3 output
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L40)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_Container_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_Container"></a>
@@ -62,7 +62,7 @@ public string? Container { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L34)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_Encoding_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_Encoding"></a>
@@ -79,7 +79,7 @@ Audio encoding of the output (`pcm_s16le`, `pcm_mulaw`, `pcm_alaw`, or `mp3`). O
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L31)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_Entries_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_Entries"></a>
@@ -96,7 +96,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L20)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_SampleRate_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_SampleRate"></a>
@@ -113,7 +113,7 @@ Sample rate of the output audio in Hz (8000, 16000, 22050, 24000, 44100, 48000).
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L37)
 
 ## Methods
 
@@ -144,7 +144,7 @@ Reads `providerOptions.assemblyai`. Maps to `parseProviderOptions` with `assembl
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has the wrong shape or an unsupported value. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L58)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_ToProviderOptions_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_ToProviderOptions"></a>
@@ -167,4 +167,4 @@ Validates the options and returns them under `assemblyai`. Options that are not 
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has an unsupported value. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L44)

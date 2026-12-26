@@ -1,6 +1,6 @@
 ---
 title: "XaiXSearchOptions"
-description: "Arguments of String). Maps to xSearchArgsSchema."
+description: "Arguments of XSearch(XaiXSearchOptions, string). Maps to xSearchArgsSchema."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class XaiXSearchOptions
 ```
 
 
-Arguments of `String)`. Maps to `xSearchArgsSchema`.
+Arguments of [XSearch(XaiXSearchOptions, string)](/api/Vercel.AI.Xai/XaiTools/#Vercel_AI_Xai_XaiTools_XSearch_Vercel_AI_Xai_XaiXSearchOptions_System_String_). Maps to `xSearchArgsSchema`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L41)
 
 ## Properties
 
@@ -42,7 +42,7 @@ X handles to search. At most 20.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L44)
 
 <a id="Vercel_AI_Xai_XaiXSearchOptions_EnableImageUnderstanding_"></a>
 <a id="Vercel_AI_Xai_XaiXSearchOptions_EnableImageUnderstanding"></a>
@@ -59,7 +59,7 @@ Whether the tool understands images in posts.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L56)
 
 <a id="Vercel_AI_Xai_XaiXSearchOptions_EnableVideoUnderstanding_"></a>
 <a id="Vercel_AI_Xai_XaiXSearchOptions_EnableVideoUnderstanding"></a>
@@ -76,7 +76,7 @@ Whether the tool understands videos in posts.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L59)
 
 <a id="Vercel_AI_Xai_XaiXSearchOptions_ExcludedXHandles_"></a>
 <a id="Vercel_AI_Xai_XaiXSearchOptions_ExcludedXHandles"></a>
@@ -93,7 +93,7 @@ X handles to leave out. At most 20.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L47)
 
 <a id="Vercel_AI_Xai_XaiXSearchOptions_FromDate_"></a>
 <a id="Vercel_AI_Xai_XaiXSearchOptions_FromDate"></a>
@@ -110,7 +110,7 @@ Start of the date range.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L50)
 
 <a id="Vercel_AI_Xai_XaiXSearchOptions_ToDate_"></a>
 <a id="Vercel_AI_Xai_XaiXSearchOptions_ToDate"></a>
@@ -127,4 +127,4 @@ End of the date range.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L53)

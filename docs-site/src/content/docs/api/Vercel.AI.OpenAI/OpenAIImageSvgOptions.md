@@ -23,7 +23,7 @@ Selects the model and reasoning effort that author SVG output. Requires `outputF
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L21)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Model used to author the SVG. Required when SVG model selection is enabled.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L24)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageSvgOptions_Reasoning_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageSvgOptions_Reasoning"></a>
@@ -59,4 +59,4 @@ Reasoning settings for the SVG author, independent of [Complexity](/api/Vercel.A
 
 **Value:** [OpenAIImageSvgReasoningOptions](/api/Vercel.AI.OpenAI/OpenAIImageSvgReasoningOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L27)

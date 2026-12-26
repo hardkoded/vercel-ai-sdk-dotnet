@@ -23,7 +23,7 @@ JSON schemas for the Gateway Tako search tool.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L13)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Input schema. Data-source descriptions name the surcharge controls.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L231)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L232)
 
 <a id="Vercel_AI_Gateway_GatewayTakoSearch_OutputSchema_"></a>
 <a id="Vercel_AI_Gateway_GatewayTakoSearch_OutputSchema"></a>
@@ -59,7 +59,7 @@ Output schema. Internal ranking fields are not part of the contract.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L234)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L235)
 
 <a id="Vercel_AI_Gateway_GatewayTakoSearch_ResultContentSchema_"></a>
 <a id="Vercel_AI_Gateway_GatewayTakoSearch_ResultContentSchema"></a>
@@ -76,7 +76,7 @@ Schema of the `content` of a card or web result, exported for reuse by other Tak
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L237)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L238)
 
 ## Methods
 
@@ -102,4 +102,4 @@ Maps to `gatewayTools.takoSearch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L247)

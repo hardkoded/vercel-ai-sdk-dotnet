@@ -516,7 +516,7 @@ public GoogleInteractionsRealtimeModel InteractionsRealtimeModel(string modelId,
 
 
 Creates a Gemini Live Interactions API realtime model with its own type, so its server connection and
-serializer are reachable without a cast. Same as `GoogleRealtimeOptions)`
+serializer are reachable without a cast. Same as [RealtimeModel(string, GoogleRealtimeOptions)](#Vercel_AI_Google_GoogleProvider_RealtimeModel_System_String_Vercel_AI_Google_GoogleRealtimeOptions_)
 with [Interactions](/api/Vercel.AI.Google/GoogleRealtimeApi/#Vercel_AI_Google_GoogleRealtimeApi_Interactions).
 
 **Parameters**

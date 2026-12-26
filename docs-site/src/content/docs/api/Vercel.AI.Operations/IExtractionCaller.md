@@ -1,6 +1,6 @@
 ---
 title: "IExtractionCaller"
-description: "Experimental extraction model used by CancellationToken). Maps to ExtractionModelV4."
+description: "Experimental extraction model used by ExtractAsync(ExtractRequest, CancellationToken). Maps to ExtractionModelV4."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public interface IExtractionCaller
 ```
 
 
-Experimental extraction model used by `CancellationToken)`. Maps to `ExtractionModelV4`.
+Experimental extraction model used by [ExtractAsync(ExtractRequest, CancellationToken)](/api/Vercel.AI.Operations/Extract/#Vercel_AI_Operations_Extract_ExtractAsync_Vercel_AI_Operations_ExtractRequest_System_Threading_CancellationToken_). Maps to `ExtractionModelV4`.
 
 **Derived:** [GatewayExtractionModel](/api/Vercel.AI.Gateway/GatewayExtractionModel/), [ExtractionLanguageModel](/api/Vercel.AI.Operations/ExtractionLanguageModel/), [ScaleDownExtractionModel](/api/Vercel.AI.ScaleDown/ScaleDownExtractionModel/)
 

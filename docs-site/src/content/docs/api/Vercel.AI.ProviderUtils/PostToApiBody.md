@@ -1,6 +1,6 @@
 ---
 title: "PostToApiBody"
-description: "The body of FetchFunction). Maps to the body option of postToApi."
+description: "The body of PostToApiAsync<TResult>(string, PostToApiBody, ResponseHandler<TResult>, ResponseHandler<Exception>, IReadOnlyDictionary<string, string>, Cancell..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class PostToApiBody
 ```
 
 
-The body of `FetchFunction)`. Maps to the `body` option of `postToApi`.
+The body of [PostToApiAsync&lt;TResult&gt;(string, PostToApiBody, ResponseHandler&lt;TResult&gt;, ResponseHandler&lt;Exception&gt;, IReadOnlyDictionary&lt;string, string&gt;, CancellationToken, FetchFunction)](/api/Vercel.AI.ProviderUtils/PostToApi/#Vercel_AI_ProviderUtils_PostToApi_PostToApiAsync__1_System_String_Vercel_AI_ProviderUtils_PostToApiBody_Vercel_AI_ProviderUtils_ResponseHandler___0__Vercel_AI_ProviderUtils_ResponseHandler_System_Exception__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_Vercel_AI_ProviderUtils_FetchFunction_). Maps to the `body` option of `postToApi`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

@@ -25,7 +25,7 @@ The `openai` options of a file part in Responses history. Maps to `OpenAIRespons
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L37)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Audio format metadata for `audio/*` inputs. See [OpenAIResponsesAudioFormat](/ap
 
 **Value:** [OpenAIResponsesAudioFormat](/api/Vercel.AI.OpenAI/OpenAIResponsesAudioFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L49)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesFilePartOptions_Entries_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesFilePartOptions_Entries"></a>
@@ -61,7 +61,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L40)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesFilePartOptions_Execution_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesFilePartOptions_Execution"></a>
@@ -79,7 +79,7 @@ Video read execution mode of a `video/*` file reference: `server` or `client`. I
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L46)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesFilePartOptions_PromptCacheBreakpoint_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesFilePartOptions_PromptCacheBreakpoint"></a>
@@ -96,7 +96,7 @@ Marks the exact end of a reusable prompt prefix on this file part. Maps to `prom
 
 **Value:** [OpenAIResponsesPromptCacheBreakpoint](/api/Vercel.AI.OpenAI/OpenAIResponsesPromptCacheBreakpoint/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L54)
 
 ## Methods
 
@@ -122,4 +122,4 @@ default), ready for `FileContentPart.ProviderOptions`.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L60)

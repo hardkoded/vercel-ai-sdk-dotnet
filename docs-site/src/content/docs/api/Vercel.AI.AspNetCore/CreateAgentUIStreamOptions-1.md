@@ -1,6 +1,6 @@
 ---
 title: "CreateAgentUIStreamOptions<TCallOptions>"
-description: "Options of CancellationToken). Maps to the options of createAgentUIStream with a CALLOPTIONS type."
+description: "Options of CreateAgentUIStreamAsync<TCallOptions>(CreateAgentUIStreamOptions<TCallOptions>, CancellationToken). Maps to the options of createAgentUIStream wi..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public class CreateAgentUIStreamOptions<TCallOptions> : CreateAgentUIStreamOptio
 ```
 
 
-Options of `CancellationToken)`. Maps to the options of `createAgentUIStream` with a `CALL_OPTIONS` type.
+Options of [CreateAgentUIStreamAsync&lt;TCallOptions&gt;(CreateAgentUIStreamOptions&lt;TCallOptions&gt;, CancellationToken)](/api/Vercel.AI.AspNetCore/UIMessageStreamConverter/#Vercel_AI_AspNetCore_UIMessageStreamConverter_CreateAgentUIStreamAsync__1_Vercel_AI_AspNetCore_CreateAgentUIStreamOptions___0__System_Threading_CancellationToken_). Maps to the options of `createAgentUIStream` with a `CALL_OPTIONS` type.
 
 **Type parameters**
 

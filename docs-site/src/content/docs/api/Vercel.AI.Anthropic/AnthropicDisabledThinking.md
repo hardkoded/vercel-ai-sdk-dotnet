@@ -23,4 +23,4 @@ Disables thinking. Maps to the `{ type: 'disabled' }` member.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [AnthropicThinkingOption](/api/Vercel.AI.Anthropic/AnthropicThinkingOption/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L244)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L245)

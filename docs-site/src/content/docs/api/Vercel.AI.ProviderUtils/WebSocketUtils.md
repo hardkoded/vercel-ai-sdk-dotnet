@@ -61,8 +61,8 @@ public static Task<byte[]> ReadWebSocketMessageBytesAsync(object? data)
 ```
 
 
-Reads binary WebSocket message data as bytes, handling `byte[]`, `ArraySegment%601` and
-`ReadOnlyMemory%601` payloads. Maps to `readWebSocketMessageBytes`.
+Reads binary WebSocket message data as bytes, handling `byte[]`, [ArraySegment&lt;T&gt;](https://learn.microsoft.com/dotnet/api/system.arraysegment-1) and
+[ReadOnlyMemory&lt;T&gt;](https://learn.microsoft.com/dotnet/api/system.readonlymemory-1) payloads. Maps to `readWebSocketMessageBytes`.
 
 **Parameters**
 

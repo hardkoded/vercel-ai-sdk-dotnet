@@ -1,6 +1,6 @@
 ---
 title: "StreamTranslateRequest"
-description: "Options for CancellationToken)."
+description: "Options for Start(StreamTranslateRequest, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class StreamTranslateRequest : OperationRequest
 ```
 
 
-Options for `CancellationToken)`.
+Options for [Start(StreamTranslateRequest, CancellationToken)](/api/Vercel.AI.Operations/StreamTranslate/#Vercel_AI_Operations_StreamTranslate_Start_Vercel_AI_Operations_StreamTranslateRequest_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/)
 

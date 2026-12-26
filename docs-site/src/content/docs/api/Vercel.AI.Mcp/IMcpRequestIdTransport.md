@@ -1,6 +1,6 @@
 ---
 title: "IMcpRequestIdTransport"
-description: "A transport that sends a request under a JSON-RPC id the client picked, so the client can use the id as the meta.progressToken of the request. Maps to upstre..."
+description: "A transport that sends a request under a JSON-RPC id the client picked, so the client can use the id as the _meta.progressToken of the request. Maps to upstr..."
 editUrl: false
 prev: false
 next: false

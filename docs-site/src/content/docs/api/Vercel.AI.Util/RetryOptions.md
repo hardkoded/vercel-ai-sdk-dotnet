@@ -90,7 +90,7 @@ public Func<int, CancellationToken, Task>? Delay { get; set; }
 
 
 Waits `milliseconds` before the next attempt.
-The default is `CancellationToken)`.
+The default is [Delay(int, CancellationToken)](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task.delay#system-threading-tasks-task-delay(system-int32-system-threading-cancellationtoken)).
 
 **Value:** [Func&lt;int, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 

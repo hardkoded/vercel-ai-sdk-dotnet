@@ -1,6 +1,6 @@
 ---
 title: "PerplexityPeopleSearchTool"
-description: "The peoplesearch native tool."
+description: "The people_search native tool."
 editUrl: false
 prev: false
 next: false

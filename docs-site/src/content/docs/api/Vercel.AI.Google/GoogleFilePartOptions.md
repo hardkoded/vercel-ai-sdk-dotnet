@@ -25,7 +25,7 @@ Per-file options for Gemini GenerateContent, including tool-result files. Maps t
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L243)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L244)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Clip selection for audio.
 
 **Value:** [GoogleAudioMetadata](/api/Vercel.AI.Google/GoogleAudioMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L264)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L265)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_DocumentMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_DocumentMetadata"></a>
@@ -61,7 +61,7 @@ Page selection for documents.
 
 **Value:** [GoogleDocumentMetadata](/api/Vercel.AI.Google/GoogleDocumentMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L259)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_Entries_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_Entries"></a>
@@ -78,7 +78,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L247)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_ImageMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_ImageMetadata"></a>
@@ -96,7 +96,7 @@ whose white pixels may change. Image parts only.
 
 **Value:** [GoogleImageMetadata](/api/Vercel.AI.Google/GoogleImageMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L273)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L274)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_MediaProcessing_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_MediaProcessing"></a>
@@ -114,7 +114,7 @@ How Gemini processes a video file part: `AUTO` uses static processing for short 
 
 **Value:** `GoogleMediaProcessing?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L255)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L256)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_MediaResolution_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_MediaResolution"></a>
@@ -131,7 +131,7 @@ Rendering resolution for this file, including tool-result files.
 
 **Value:** [GoogleMediaResolution](/api/Vercel.AI.Google/GoogleMediaResolution/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L249)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L250)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_SpreadsheetMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_SpreadsheetMetadata"></a>
@@ -148,7 +148,7 @@ Sheet selection for spreadsheets.
 
 **Value:** [GoogleSpreadsheetMetadata](/api/Vercel.AI.Google/GoogleSpreadsheetMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L261)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L262)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_VideoMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_VideoMetadata"></a>
@@ -165,7 +165,7 @@ Clip selection for video.
 
 **Value:** [GoogleVideoMetadata](/api/Vercel.AI.Google/GoogleVideoMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L267)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L268)
 
 ## Methods
 
@@ -190,4 +190,4 @@ Validates the options and builds the `google` provider options entry of a file p
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option does not match the Google file part options schema. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L279)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L280)

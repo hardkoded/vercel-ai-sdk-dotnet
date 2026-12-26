@@ -1,6 +1,6 @@
 ---
 title: "ExtractSummaryResult<TMessage>"
-description: "Result of IReadOnlyList%7b%60%600%7d). Maps to ExtractSummaryResult."
+description: "Result of ExtractSummary<TMessage>(IReadOnlyList<TMessage>). Maps to ExtractSummaryResult."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class ExtractSummaryResult<TMessage> where TMessage : ModelMessage
 ```
 
 
-Result of `IReadOnlyList%7b%60%600%7d)`. Maps to `ExtractSummaryResult`.
+Result of [ExtractSummary&lt;TMessage&gt;(IReadOnlyList&lt;TMessage&gt;)](/api/Vercel.AI.Compaction/SummaryMessages/#Vercel_AI_Compaction_SummaryMessages_ExtractSummary__1_System_Collections_Generic_IReadOnlyList___0__). Maps to `ExtractSummaryResult`.
 
 **Type parameters**
 
@@ -78,7 +78,7 @@ public int SummaryIndex { get; }
 ```
 
 
-The index of `Summary` in the input list, or -1 if none exist.
+The index of [Summary](#Vercel_AI_Compaction_ExtractSummaryResult_1_Summary) in the input list, or -1 if none exist.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 

@@ -24,7 +24,7 @@ none and when none was readable but the average was.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L189)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L190)
 
 ## Properties
 
@@ -43,7 +43,7 @@ The average sentiment.
 
 **Value:** [DeepgramSentimentAverage](/api/Vercel.AI.Deepgram/DeepgramSentimentAverage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L195)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L196)
 
 <a id="Vercel_AI_Deepgram_DeepgramSentiments_Segments_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSentiments_Segments"></a>
@@ -60,4 +60,4 @@ The segments.
 
 **Value:** [List&lt;DeepgramSentimentSegment&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L192)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L193)

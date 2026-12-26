@@ -265,7 +265,7 @@ public CustomProvider AddEvaluationModel(string modelId, IEvaluationModel model)
 ```
 
 
-Deprecated name of `IRubricModel)`. Registers a rubric model, not a decision model.
+Deprecated name of [AddRubricModel(string, IRubricModel)](#Vercel_AI_CustomProvider_AddRubricModel_System_String_Vercel_AI_Provider_IRubricModel_). Registers a rubric model, not a decision model.
 
 **Parameters**
 
@@ -724,7 +724,7 @@ public IEvaluationDecisionCaller EvaluationModel(string modelId)
 
 
 Deprecated alias of [DecisionModel(string)](#Vercel_AI_CustomProvider_DecisionModel_System_String_). Returns the same model, which also has the deprecated
-`CancellationToken)`. Maps to `evaluationModel`.
+[DoEvaluateAsync(EvaluationModelCall, CancellationToken)](/api/Vercel.AI.Operations/IEvaluationCaller/#Vercel_AI_Operations_IEvaluationCaller_DoEvaluateAsync_Vercel_AI_Operations_EvaluationModelCall_System_Threading_CancellationToken_). Maps to `evaluationModel`.
 
 **Parameters**
 

@@ -23,7 +23,7 @@ Behavior hints of an MCP tool. Maps to the `annotations` of `MCPTool`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L154)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L155)
 
 ## Properties
 
@@ -42,7 +42,7 @@ True when the tool may perform destructive updates.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L164)
 
 <a id="Vercel_AI_Mcp_McpToolAnnotations_IdempotentHint_"></a>
 <a id="Vercel_AI_Mcp_McpToolAnnotations_IdempotentHint"></a>
@@ -59,7 +59,7 @@ True when repeated calls with the same arguments have no additional effect.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L167)
 
 <a id="Vercel_AI_Mcp_McpToolAnnotations_OpenWorldHint_"></a>
 <a id="Vercel_AI_Mcp_McpToolAnnotations_OpenWorldHint"></a>
@@ -76,7 +76,7 @@ True when the tool may interact with an open world of external entities.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L169)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L170)
 
 <a id="Vercel_AI_Mcp_McpToolAnnotations_ReadOnlyHint_"></a>
 <a id="Vercel_AI_Mcp_McpToolAnnotations_ReadOnlyHint"></a>
@@ -93,7 +93,7 @@ True when the tool does not modify its environment.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L160)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L161)
 
 <a id="Vercel_AI_Mcp_McpToolAnnotations_Title_"></a>
 <a id="Vercel_AI_Mcp_McpToolAnnotations_Title"></a>
@@ -110,4 +110,4 @@ A human-readable title.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L158)

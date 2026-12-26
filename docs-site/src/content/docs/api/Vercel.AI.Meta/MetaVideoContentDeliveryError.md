@@ -1,6 +1,6 @@
 ---
 title: "MetaVideoContentDeliveryError"
-description: "Thrown when a Meta video job finished (status: completed) but downloading the MP4 from /v1/videos/{videoid}/content failed. A retryable failure (429/5xx) is..."
+description: "Thrown when a Meta video job finished (status: completed) but downloading the MP4 from /v1/videos/{video_id}/content failed. A retryable failure (429/5xx) is..."
 editUrl: false
 prev: false
 next: false

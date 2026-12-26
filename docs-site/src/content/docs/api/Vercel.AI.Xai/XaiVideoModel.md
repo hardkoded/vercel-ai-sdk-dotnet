@@ -1,6 +1,6 @@
 ---
 title: "XaiVideoModel"
-description: "xAI video model. CancellationToken) creates a request and CancellationToken) reads it. It supports generation, editing, extension, and reference-to-video, an..."
+description: "xAI video model. DoStartAsync(VideoModelCall, CancellationToken) creates a request and DoStatusAsync(VideoModelCall, CancellationToken) reads it. It supports..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class XaiVideoModel : IVideoModel
 ```
 
 
-xAI video model. `CancellationToken)` creates a request and `CancellationToken)` reads it.
+xAI video model. [DoStartAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Xai_XaiVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) creates a request and [DoStatusAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Xai_XaiVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) reads it.
 It supports generation, editing, extension, and reference-to-video, and can deliver the video to a signed upload URL.
 The operation is a JSON object with the `requestId` and, for upload delivery, `hasUploadUrl`.
 

@@ -23,7 +23,7 @@ The billed units of a Cohere chat call. Maps to `CohereBilledUnits`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L77)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Billed classifications.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L89)
 
 <a id="Vercel_AI_Cohere_CohereBilledUnits_InputTokens_"></a>
 <a id="Vercel_AI_Cohere_CohereBilledUnits_InputTokens"></a>
@@ -59,7 +59,7 @@ Billed input tokens.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L80)
 
 <a id="Vercel_AI_Cohere_CohereBilledUnits_OutputTokens_"></a>
 <a id="Vercel_AI_Cohere_CohereBilledUnits_OutputTokens"></a>
@@ -76,7 +76,7 @@ Billed output tokens.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L83)
 
 <a id="Vercel_AI_Cohere_CohereBilledUnits_SearchUnits_"></a>
 <a id="Vercel_AI_Cohere_CohereBilledUnits_SearchUnits"></a>
@@ -93,4 +93,4 @@ Billed search units.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L86)

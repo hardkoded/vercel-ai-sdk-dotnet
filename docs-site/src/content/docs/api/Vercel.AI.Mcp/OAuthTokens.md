@@ -23,7 +23,7 @@ OAuth 2.1 token response. Maps to `OAuthTokensSchema`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L199)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L200)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Access token.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L202)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L203)
 
 <a id="Vercel_AI_Mcp_OAuthTokens_AuthorizationServer_"></a>
 <a id="Vercel_AI_Mcp_OAuthTokens_AuthorizationServer"></a>
@@ -59,7 +59,7 @@ URL of the authorization server that issued the tokens.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L223)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L224)
 
 <a id="Vercel_AI_Mcp_OAuthTokens_ExpiresIn_"></a>
 <a id="Vercel_AI_Mcp_OAuthTokens_ExpiresIn"></a>
@@ -76,7 +76,7 @@ Lifetime in seconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L211)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L212)
 
 <a id="Vercel_AI_Mcp_OAuthTokens_IdToken_"></a>
 <a id="Vercel_AI_Mcp_OAuthTokens_IdToken"></a>
@@ -93,7 +93,7 @@ OpenID Connect ID token.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L205)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L206)
 
 <a id="Vercel_AI_Mcp_OAuthTokens_Issuer_"></a>
 <a id="Vercel_AI_Mcp_OAuthTokens_Issuer"></a>
@@ -110,7 +110,7 @@ Issuer of the authorization server that issued the tokens.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L220)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L221)
 
 <a id="Vercel_AI_Mcp_OAuthTokens_RefreshToken_"></a>
 <a id="Vercel_AI_Mcp_OAuthTokens_RefreshToken"></a>
@@ -127,7 +127,7 @@ Refresh token.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L217)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L218)
 
 <a id="Vercel_AI_Mcp_OAuthTokens_Scope_"></a>
 <a id="Vercel_AI_Mcp_OAuthTokens_Scope"></a>
@@ -144,7 +144,7 @@ Granted scope.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L214)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L215)
 
 <a id="Vercel_AI_Mcp_OAuthTokens_TokenEndpoint_"></a>
 <a id="Vercel_AI_Mcp_OAuthTokens_TokenEndpoint"></a>
@@ -161,7 +161,7 @@ Token endpoint that issued the tokens.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L226)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L227)
 
 <a id="Vercel_AI_Mcp_OAuthTokens_TokenType_"></a>
 <a id="Vercel_AI_Mcp_OAuthTokens_TokenType"></a>
@@ -178,7 +178,7 @@ Token type, such as `Bearer`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L208)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L209)
 
 ## Methods
 
@@ -197,7 +197,7 @@ Returns a shallow copy, like `{ ...tokens }`.
 
 **Returns:** [OAuthTokens](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L229)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L230)
 
 <a id="Vercel_AI_Mcp_OAuthTokens_FromJson_"></a>
 <a id="Vercel_AI_Mcp_OAuthTokens_FromJson_System_Text_Json_JsonElement_"></a>
@@ -220,7 +220,7 @@ Reads a token response. Unknown properties are dropped.
 
 **Returns:** [OAuthTokens](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L232)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L233)
 
 <a id="Vercel_AI_Mcp_OAuthTokens_ToJson_"></a>
 <a id="Vercel_AI_Mcp_OAuthTokens_ToJson"></a>
@@ -237,4 +237,4 @@ Writes the token response as JSON.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L250)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L251)

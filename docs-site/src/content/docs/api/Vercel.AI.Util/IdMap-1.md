@@ -1,6 +1,6 @@
 ---
 title: "IdMap<T>"
-description: "String-keyed map with no inherited members. Missing keys, including proto, return the default value."
+description: "String-keyed map with no inherited members. Missing keys, including __proto__, return the default value."
 editUrl: false
 prev: false
 next: false

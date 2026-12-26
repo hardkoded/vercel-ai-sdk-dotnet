@@ -1,6 +1,6 @@
 ---
 title: "RealtimeModelV4ClientSecretOptions"
-description: "Options of CancellationToken). Maps to RealtimeModelV4ClientSecretOptions."
+description: "Options of DoCreateClientSecretAsync(RealtimeModelV4ClientSecretOptions, CancellationToken). Maps to RealtimeModelV4ClientSecretOptions."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class RealtimeModelV4ClientSecretOptions
 ```
 
 
-Options of `CancellationToken)`. Maps to `RealtimeModelV4ClientSecretOptions`.
+Options of [DoCreateClientSecretAsync(RealtimeModelV4ClientSecretOptions, CancellationToken)](/api/Vercel.AI.Provider/IClientSecretRealtimeModel/#Vercel_AI_Provider_IClientSecretRealtimeModel_DoCreateClientSecretAsync_Vercel_AI_Provider_RealtimeModelV4ClientSecretOptions_System_Threading_CancellationToken_). Maps to `RealtimeModelV4ClientSecretOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

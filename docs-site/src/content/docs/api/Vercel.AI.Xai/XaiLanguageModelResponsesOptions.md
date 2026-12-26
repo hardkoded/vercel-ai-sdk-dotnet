@@ -26,7 +26,7 @@ the `xaiLanguageModelResponsesOptions` schema.
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L79)
 
 ## Properties
 
@@ -45,7 +45,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L101)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_Include_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_Include"></a>
@@ -62,7 +62,7 @@ Additional output data to include.
 
 **Value:** [IReadOnlyList&lt;XaiResponsesInclude&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L144)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_Logprobs_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_Logprobs"></a>
@@ -79,7 +79,7 @@ Whether to return log probabilities.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L111)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_MaxTurns_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_MaxTurns"></a>
@@ -96,7 +96,7 @@ Maximum number of agentic tool-calling turns.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L120)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_MinP_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_MinP"></a>
@@ -113,7 +113,7 @@ Min-p sampling threshold between 0 and 1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L116)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L117)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_ParallelToolCalls_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_ParallelToolCalls"></a>
@@ -130,7 +130,7 @@ Whether the model may call tools in parallel.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L123)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_PreviousResponseId_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_PreviousResponseId"></a>
@@ -147,7 +147,7 @@ ID of the previous response.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L137)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L138)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_PromptCacheKey_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_PromptCacheKey"></a>
@@ -164,7 +164,7 @@ Cache key that routes requests with shared prompt prefixes.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L125)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L126)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_ReasoningEffort_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_ReasoningEffort"></a>
@@ -181,7 +181,7 @@ How hard a reasoning model thinks.
 
 **Value:** `XaiResponsesReasoningEffort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L105)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_ReasoningSummary_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_ReasoningSummary"></a>
@@ -198,7 +198,7 @@ Deprecated: xAI ignores it and always returns a detailed reasoning summary.
 
 **Value:** `XaiReasoningSummary?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L108)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_SafetyIdentifier_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_SafetyIdentifier"></a>
@@ -215,7 +215,7 @@ Stable identifier of the end user, used to attribute policy violations.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L128)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L129)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_ServiceTier_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_ServiceTier"></a>
@@ -232,7 +232,7 @@ Service tier.
 
 **Value:** `XaiResponsesServiceTier?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L131)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L132)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_Store_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_Store"></a>
@@ -249,7 +249,7 @@ Whether to store the input and the response. Must be false for Zero Data Retenti
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L134)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L135)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_TopLogprobs_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_TopLogprobs"></a>
@@ -266,7 +266,7 @@ Number of top log probabilities, 0 to 8.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L114)
 
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_User_"></a>
 <a id="Vercel_AI_Xai_XaiLanguageModelResponsesOptions_User"></a>
@@ -283,4 +283,4 @@ Identifier of the end user, used for abuse monitoring.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiResponsesOptions.cs#L141)

@@ -21,7 +21,7 @@ public enum AnthropicThinkingDisplay
 
 Whether thinking content is included in the response. Maps to the `thinking.display` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L37)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Omitted = 0
 
 **Value:** [AnthropicThinkingDisplay](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L40)
 
 <a id="Vercel_AI_Anthropic_AnthropicThinkingDisplay_Summarized"></a>
 
@@ -55,7 +55,7 @@ Summarized = 1
 
 **Value:** [AnthropicThinkingDisplay](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L45)
 
 <a id="Vercel_AI_Anthropic_AnthropicThinkingDisplay_Titles"></a>
 
@@ -71,7 +71,7 @@ Titles = 3
 
 **Value:** [AnthropicThinkingDisplay](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L51)
 
 <a id="Vercel_AI_Anthropic_AnthropicThinkingDisplay_Updates"></a>
 
@@ -87,4 +87,4 @@ Updates = 2
 
 **Value:** [AnthropicThinkingDisplay](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L48)

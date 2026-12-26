@@ -21,7 +21,7 @@ public enum XaiVideoMode
 
 The operation of an xAI video call. Maps to the `mode` enum of `xaiVideoModelOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ EditVideo = 0
 
 **Value:** [XaiVideoMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L17)
 
 <a id="Vercel_AI_Xai_XaiVideoMode_ExtendVideo"></a>
 
@@ -55,7 +55,7 @@ ExtendVideo = 1
 
 **Value:** [XaiVideoMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L20)
 
 <a id="Vercel_AI_Xai_XaiVideoMode_ReferenceToVideo"></a>
 
@@ -71,4 +71,4 @@ ReferenceToVideo = 2
 
 **Value:** [XaiVideoMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModelOptions.cs#L23)

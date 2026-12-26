@@ -1,6 +1,6 @@
 ---
 title: "GoogleMcpServerOptions"
-description: "Arguments of String)."
+description: "Arguments of McpServer(GoogleMcpServerOptions, string)."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class GoogleMcpServerOptions
 ```
 
 
-Arguments of `String)`.
+Arguments of [McpServer(GoogleMcpServerOptions, string)](/api/Vercel.AI.Google/GoogleTools/#Vercel_AI_Google_GoogleTools_McpServer_Vercel_AI_Google_GoogleMcpServerOptions_System_String_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L58)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Tools the model may call.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L70)
 
 <a id="Vercel_AI_Google_GoogleMcpServerOptions_Headers_"></a>
 <a id="Vercel_AI_Google_GoogleMcpServerOptions_Headers"></a>
@@ -59,7 +59,7 @@ Headers sent to the server. They carry credentials.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L67)
 
 <a id="Vercel_AI_Google_GoogleMcpServerOptions_Name_"></a>
 <a id="Vercel_AI_Google_GoogleMcpServerOptions_Name"></a>
@@ -76,7 +76,7 @@ Name of the MCP server.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L61)
 
 <a id="Vercel_AI_Google_GoogleMcpServerOptions_Url_"></a>
 <a id="Vercel_AI_Google_GoogleMcpServerOptions_Url"></a>
@@ -93,4 +93,4 @@ URL of the MCP server.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L64)

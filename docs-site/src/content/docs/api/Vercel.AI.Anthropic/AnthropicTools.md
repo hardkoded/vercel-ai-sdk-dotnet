@@ -23,7 +23,7 @@ Factories of the Anthropic provider-defined tools. Maps to `anthropic.tools`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L12)
 
 ## Properties
 
@@ -43,7 +43,7 @@ the AI SDK exposes it as the `action` of a single computer tool call. Maps to `c
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L28)
 
 <a id="Vercel_AI_Anthropic_AnthropicTools_Factories_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicTools_Factories"></a>
@@ -61,7 +61,7 @@ arguments, and its [InputSchema](/api/Vercel.AI/Tool/#Vercel_AI_Tool_InputSchema
 
 **Value:** [IReadOnlyDictionary&lt;string, Func&lt;Tool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L103)
 
 ## Methods
 
@@ -91,7 +91,7 @@ Fable 5.1, and Opus 4.8.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L39)
 
 <a id="Vercel_AI_Anthropic_AnthropicTools_Wait20261101_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicTools_Wait20261101_System_Nullable_System_Int32__System_String_"></a>
@@ -117,7 +117,7 @@ client tools. Send a result that is not final with the `status` of
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L125)
 
 <a id="Vercel_AI_Anthropic_AnthropicTools_WebFetch20250910OutputSchema_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicTools_WebFetch20250910OutputSchema"></a>
@@ -134,7 +134,7 @@ JSON Schema of the output of `web_fetch_20250910`. Maps to `webFetch_20250910Out
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L82)
 
 <a id="Vercel_AI_Anthropic_AnthropicTools_WebFetch20260209OutputSchema_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicTools_WebFetch20260209OutputSchema"></a>
@@ -151,7 +151,7 @@ JSON Schema of the output of `web_fetch_20260209`. Maps to `webFetch_20260209Out
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L85)
 
 <a id="Vercel_AI_Anthropic_AnthropicTools_WebFetch20260318OutputSchema_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicTools_WebFetch20260318OutputSchema"></a>
@@ -168,7 +168,7 @@ JSON Schema of the output of `web_fetch_20260318`. Maps to `webFetch_20260318Out
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L88)
 
 <a id="Vercel_AI_Anthropic_AnthropicTools_WebSearch20250305OutputSchema_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicTools_WebSearch20250305OutputSchema"></a>
@@ -185,7 +185,7 @@ JSON Schema of the output of `web_search_20250305`. Maps to `webSearch_20250305O
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L91)
 
 <a id="Vercel_AI_Anthropic_AnthropicTools_WebSearch20260209OutputSchema_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicTools_WebSearch20260209OutputSchema"></a>
@@ -202,7 +202,7 @@ JSON Schema of the output of `web_search_20260209`. Maps to `webSearch_20260209O
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L94)
 
 <a id="Vercel_AI_Anthropic_AnthropicTools_WebSearch20260318OutputSchema_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicTools_WebSearch20260318OutputSchema"></a>
@@ -219,4 +219,4 @@ JSON Schema of the output of `web_search_20260318`. Maps to `webSearch_20260318O
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L97)

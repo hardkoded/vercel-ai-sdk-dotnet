@@ -23,7 +23,7 @@ A chunk that reuses a range of an existing song. Maps to `audioRefChunk`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ElevenLabsCompositionChunk](/api/Vercel.AI.ElevenLabs/ElevenLabsCompositionChunk/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L122)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The range of the song.
 
 **Value:** [ElevenLabsTimeRange](/api/Vercel.AI.ElevenLabs/ElevenLabsTimeRange/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L128)
 
 <a id="Vercel_AI_ElevenLabs_ElevenLabsAudioRefChunk_SongId_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsAudioRefChunk_SongId"></a>
@@ -59,4 +59,4 @@ The ID of the song. Maps to `song_id`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsSpeechModelOptions.cs#L125)

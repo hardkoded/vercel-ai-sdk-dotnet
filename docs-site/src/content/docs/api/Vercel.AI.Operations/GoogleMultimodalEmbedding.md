@@ -27,7 +27,7 @@ and posts `embedContent` or `batchEmbedContents`.
 
 **Implements:** [IEmbeddingCaller](/api/Vercel.AI.Operations/IEmbeddingCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L19)
 
 ## Constructors
 
@@ -52,7 +52,7 @@ Creates a caller that posts to `baseUrl`.
 | `http` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 | `baseUrl` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L28)
 
 ## Fields
 
@@ -70,7 +70,7 @@ Values accepted by one Gemini embedding request.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L22)
 
 ## Properties
 
@@ -89,7 +89,7 @@ Maximum values per call. Null means unlimited.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L45)
 
 <a id="Vercel_AI_Operations_GoogleMultimodalEmbedding_MaxInputBytesPerCall_"></a>
 <a id="Vercel_AI_Operations_GoogleMultimodalEmbedding_MaxInputBytesPerCall"></a>
@@ -106,7 +106,7 @@ Maximum UTF-8 input bytes per call. Null and infinity mean unlimited.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L48)
 
 <a id="Vercel_AI_Operations_GoogleMultimodalEmbedding_ModelId_"></a>
 <a id="Vercel_AI_Operations_GoogleMultimodalEmbedding_ModelId"></a>
@@ -123,7 +123,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L39)
 
 <a id="Vercel_AI_Operations_GoogleMultimodalEmbedding_Provider_"></a>
 <a id="Vercel_AI_Operations_GoogleMultimodalEmbedding_Provider"></a>
@@ -140,7 +140,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L36)
 
 <a id="Vercel_AI_Operations_GoogleMultimodalEmbedding_SpecificationVersion_"></a>
 <a id="Vercel_AI_Operations_GoogleMultimodalEmbedding_SpecificationVersion"></a>
@@ -157,7 +157,7 @@ Specification version. `v4` is current. `v2` omits warnings.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L42)
 
 <a id="Vercel_AI_Operations_GoogleMultimodalEmbedding_SupportsParallelCalls_"></a>
 <a id="Vercel_AI_Operations_GoogleMultimodalEmbedding_SupportsParallelCalls"></a>
@@ -174,7 +174,7 @@ Whether chunks may run at the same time.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L51)
 
 ## Methods
 
@@ -227,4 +227,4 @@ Slices provider options for one chunk. Null leaves the options unchanged.
 
 **Returns:** [Task&lt;JsonElement?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GoogleMultimodalEmbedding.cs#L54)

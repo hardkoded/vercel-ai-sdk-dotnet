@@ -31,7 +31,7 @@ Event sent after the generated object has been parsed and validated.
 
 **Implements:** [IOperationEndEvent](/api/Vercel.AI/IOperationEndEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L547)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L549)
 
 ## Properties
 
@@ -50,7 +50,7 @@ The error, such as a type validation error when the final object does not match 
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L608)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L610)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_FinishReason_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_FinishReason"></a>
@@ -67,7 +67,7 @@ Finish reason.
 
 **Value:** [FinishReason](/api/Vercel.AI.Provider/FinishReason/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L614)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L616)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Object_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Object"></a>
@@ -80,11 +80,11 @@ public T Object { get; }
 ```
 
 
-The parsed object. It is &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/default"&gt;default&lt;/a&gt; when `Error` is set, as `streamObject` reports an object that does not match the schema.
+The parsed object. It is &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/default"&gt;default&lt;/a&gt; when [Error](#Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Error) is set, as `streamObject` reports an object that does not match the schema.
 
 **Value:** `T`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L605)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L607)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_ProviderMetadata_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_ProviderMetadata"></a>
@@ -101,7 +101,7 @@ Provider-specific response metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L629)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L631)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Reasoning_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Reasoning"></a>
@@ -118,7 +118,7 @@ Reasoning returned by the model.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L611)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L613)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Request_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Request"></a>
@@ -135,7 +135,7 @@ Request metadata.
 
 **Value:** [LanguageModelRequestMetadata](/api/Vercel.AI/LanguageModelRequestMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L623)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L625)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Response_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Response"></a>
@@ -152,7 +152,7 @@ Response metadata.
 
 **Value:** [StepResponse](/api/Vercel.AI/StepResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L626)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L628)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Usage_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Usage"></a>
@@ -169,7 +169,7 @@ Token usage.
 
 **Value:** [LanguageModelUsage](/api/Vercel.AI.Provider/LanguageModelUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L617)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L619)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Warnings_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectEndEvent_1_Warnings"></a>
@@ -186,4 +186,4 @@ Provider warnings.
 
 **Value:** [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L620)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L622)

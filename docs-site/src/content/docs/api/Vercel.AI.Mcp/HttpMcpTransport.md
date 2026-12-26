@@ -1,6 +1,6 @@
 ---
 title: "HttpMcpTransport"
-description: "MCP over Streamable HTTP. CancellationToken) posts JSON-RPC messages and accepts a JSON body or an SSE stream. Unless the negotiated protocol is the stateles..."
+description: "MCP over Streamable HTTP. SendAsync(JsonElement, CancellationToken) posts JSON-RPC messages and accepts a JSON body or an SSE stream. Unless the negotiated p..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class HttpMcpTransport : IMcpProtocolVersionDiscoveryTransport, IM
 ```
 
 
-MCP over Streamable HTTP. `CancellationToken)` posts JSON-RPC messages and accepts a JSON body or an SSE stream.
+MCP over Streamable HTTP. [SendAsync(JsonElement, CancellationToken)](#Vercel_AI_Mcp_HttpMcpTransport_SendAsync_System_Text_Json_JsonElement_System_Threading_CancellationToken_) posts JSON-RPC messages and accepts a JSON body or an SSE stream.
 Unless the negotiated protocol is the stateless one, the transport also keeps the `mcp-session-id` of the server and
 opens an inbound `GET` event stream for server messages. Maps to upstream's `HttpMCPTransport`.
 
@@ -399,7 +399,7 @@ public int ReserveRequestId()
 ```
 
 
-Reserves the id of the next request. The client passes it back to `CancellationToken)`.
+Reserves the id of the next request. The client passes it back to [CallAsync(string, JsonElement, IReadOnlyDictionary&lt;string, string&gt;, int, CancellationToken)](/api/Vercel.AI.Mcp/IMcpRequestIdTransport/#Vercel_AI_Mcp_IMcpRequestIdTransport_CallAsync_System_String_System_Text_Json_JsonElement_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Int32_System_Threading_CancellationToken_).
 
 **Returns:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 

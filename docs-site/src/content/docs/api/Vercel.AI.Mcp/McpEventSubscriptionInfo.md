@@ -23,7 +23,7 @@ Subscription metadata safe to pass to event handlers; excludes the secret. Maps 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L386)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L387)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The subscription arguments.
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L395)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L396)
 
 <a id="Vercel_AI_Mcp_McpEventSubscriptionInfo_Delivery_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscriptionInfo_Delivery"></a>
@@ -59,7 +59,7 @@ The delivery, without the secret.
 
 **Value:** [McpEventDeliveryInfo](/api/Vercel.AI.Mcp/McpEventDeliveryInfo/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L398)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L399)
 
 <a id="Vercel_AI_Mcp_McpEventSubscriptionInfo_Id_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscriptionInfo_Id"></a>
@@ -76,7 +76,7 @@ The subscription ID.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L389)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L390)
 
 <a id="Vercel_AI_Mcp_McpEventSubscriptionInfo_Name_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscriptionInfo_Name"></a>
@@ -93,7 +93,7 @@ The event name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L392)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L393)
 
 <a id="Vercel_AI_Mcp_McpEventSubscriptionInfo_RefreshBefore_"></a>
 <a id="Vercel_AI_Mcp_McpEventSubscriptionInfo_RefreshBefore"></a>
@@ -110,4 +110,4 @@ When the subscription must be refreshed. Null when it never expires.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L401)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventTypes.cs#L402)

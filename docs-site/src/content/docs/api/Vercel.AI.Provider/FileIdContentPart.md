@@ -1,6 +1,6 @@
 ---
 title: "FileIdContentPart"
-description: "A deprecated file-id part inside a tool result. Use JsonElement%7d) instead. Maps to { type: 'file-id', fileId, providerOptions } in the tool result content,..."
+description: "A deprecated file-id part inside a tool result. Use FromProviderReference(string, IReadOnlyDictionary<string, string>, string, IReadOnlyDictionary<string, Js..."
 editUrl: false
 prev: false
 next: false
@@ -19,12 +19,12 @@ public sealed class FileIdContentPart : UserContentPart
 ```
 
 
-A deprecated `file-id` part inside a tool result. Use `JsonElement%7d)` instead.
+A deprecated `file-id` part inside a tool result. Use [FromProviderReference(string, IReadOnlyDictionary&lt;string, string&gt;, string, IReadOnlyDictionary&lt;string, JsonElement&gt;)](/api/Vercel.AI.Provider/FileContentPart/#Vercel_AI_Provider_FileContentPart_FromProviderReference_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__) instead.
 Maps to `{ type: 'file-id', fileId, providerOptions }` in the tool result content, where `fileId` is a string or a map from provider name to file id.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [UserContentPart](/api/Vercel.AI.Provider/UserContentPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1183)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1262)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a file-id part from a map from provider name to file id.
 | --- | --- | --- |
 | `fileIds` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1193)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1272)
 
 <a id="Vercel_AI_Provider_FileIdContentPart__ctor_System_String_"></a>
 
@@ -67,7 +67,7 @@ Creates a file-id part from a single file id. The provider of the model is used 
 | --- | --- | --- |
 | `fileId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1186)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1265)
 
 ## Properties
 
@@ -86,7 +86,7 @@ The file id, when it is a string. Exactly one of [FileId](#Vercel_AI_Provider_Fi
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1200)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1279)
 
 <a id="Vercel_AI_Provider_FileIdContentPart_FileIds_"></a>
 <a id="Vercel_AI_Provider_FileIdContentPart_FileIds"></a>
@@ -103,7 +103,7 @@ The map from provider name to file id, when the file id is a record.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1203)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1282)
 
 <a id="Vercel_AI_Provider_FileIdContentPart_ProviderOptions_"></a>
 <a id="Vercel_AI_Provider_FileIdContentPart_ProviderOptions"></a>
@@ -120,4 +120,4 @@ Provider-specific options for this part.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1206)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1285)

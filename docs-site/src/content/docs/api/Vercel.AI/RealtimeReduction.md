@@ -1,6 +1,6 @@
 ---
 title: "RealtimeReduction"
-description: "The result of RealtimeModelV4ServerEvent)."
+description: "The result of ReduceServerEventAsync(RealtimeState, RealtimeModelV4ServerEvent)."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class RealtimeReduction
 ```
 
 
-The result of `RealtimeModelV4ServerEvent)`.
+The result of [ReduceServerEventAsync(RealtimeState, RealtimeModelV4ServerEvent)](/api/Vercel.AI/RealtimeEventReducer/#Vercel_AI_RealtimeEventReducer_ReduceServerEventAsync_Vercel_AI_RealtimeState_Vercel_AI_Provider_RealtimeModelV4ServerEvent_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L110)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a reduction.
 | `state` | [RealtimeState](/api/Vercel.AI/RealtimeState/) |  |
 | `effects` | [IReadOnlyList&lt;RealtimeReducerEffect&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L113)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The effects to run.
 
 **Value:** [IReadOnlyList&lt;RealtimeReducerEffect&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L123)
 
 <a id="Vercel_AI_RealtimeReduction_State_"></a>
 <a id="Vercel_AI_RealtimeReduction_State"></a>
@@ -83,4 +83,4 @@ The next state.
 
 **Value:** [RealtimeState](/api/Vercel.AI/RealtimeState/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L120)

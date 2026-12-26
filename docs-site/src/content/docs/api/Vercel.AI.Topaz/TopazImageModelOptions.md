@@ -1,6 +1,6 @@
 ---
 title: "TopazImageModelOptions"
-description: "Provider options for Topaz generative image models (Wonder 3.5). The documented request schema fields are sent in snakecase (outputwidth, outputformat, ...);..."
+description: "Provider options for Topaz generative image models (Wonder 3.5). The documented request schema fields are sent in snake_case (output_width, output_format, ....."
 editUrl: false
 prev: false
 next: false
@@ -27,7 +27,7 @@ the Topaz model reference. Assign it to `ProviderOptions` as it is.
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L18)
 
 ## Properties
 
@@ -46,7 +46,7 @@ Whether to crop the output to fill the requested dimensions. Defaults to `false`
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L139)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_EnhancementStrength_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_EnhancementStrength"></a>
@@ -63,7 +63,7 @@ How aggressively the model enhances the image. Defaults to `high`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L106)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_Entries_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_Entries"></a>
@@ -80,7 +80,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L21)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_Grain_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_Grain"></a>
@@ -97,7 +97,7 @@ Whether to add grain to the output. Defaults to `false`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L109)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_GrainDensity_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_GrainDensity"></a>
@@ -114,7 +114,7 @@ Grain intensity, 0.0 to 1.0. Defaults to 0.5.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L112)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_GrainModel_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_GrainModel"></a>
@@ -131,7 +131,7 @@ Grain model. Defaults to `silver`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L115)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_GrainSize_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_GrainSize"></a>
@@ -148,7 +148,7 @@ Grain particle size, 1 to 5. Defaults to 1.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L118)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_GrainStrength_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_GrainStrength"></a>
@@ -165,7 +165,7 @@ Grain effect strength, 0.0 to 1.0. Defaults to 0.5.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L121)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_InputHeight_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_InputHeight"></a>
@@ -182,7 +182,7 @@ Height of the input image in pixels. Topaz infers this from the upload when omit
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L127)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_InputWidth_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_InputWidth"></a>
@@ -199,7 +199,7 @@ Width of the input image in pixels. Topaz infers this from the upload when omitt
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L124)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_OutputFormat_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_OutputFormat"></a>
@@ -216,7 +216,7 @@ Output image format. Defaults to the Topaz API default.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L136)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_OutputHeight_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_OutputHeight"></a>
@@ -233,7 +233,7 @@ Height of the output image in pixels, 1 to 32000. Takes precedence over the heig
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L133)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_OutputWidth_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_OutputWidth"></a>
@@ -250,7 +250,7 @@ Width of the output image in pixels, 1 to 32000. Takes precedence over the width
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L130)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_PollIntervalMillis_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_PollIntervalMillis"></a>
@@ -267,7 +267,7 @@ How often to poll the Topaz status endpoint, in milliseconds. Defaults to 2000.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L145)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_PollTimeoutMillis_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_PollTimeoutMillis"></a>
@@ -284,7 +284,7 @@ How long to wait for the job to finish before failing, in milliseconds. Defaults
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L148)
 
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_WebhookUrl_"></a>
 <a id="Vercel_AI_Topaz_TopazImageModelOptions_WebhookUrl"></a>
@@ -301,7 +301,7 @@ URL to receive job-status webhooks.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L142)
 
 ## Methods
 
@@ -320,4 +320,4 @@ Returns the options under `topaz`. Options that are not set are omitted.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazImageModelOptions.cs#L24)

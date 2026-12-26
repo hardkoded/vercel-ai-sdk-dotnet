@@ -59,7 +59,7 @@ public bool HasValue { readonly get; set; }
 ```
 
 
-Whether `Value` is present.
+Whether [Value](#Vercel_AI_Util_IteratorResult_1_Value) is present.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 

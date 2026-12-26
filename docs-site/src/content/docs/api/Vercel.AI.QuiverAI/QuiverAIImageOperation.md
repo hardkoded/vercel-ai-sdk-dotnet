@@ -21,7 +21,7 @@ public enum QuiverAIImageOperation
 
 The operation of an image call. Maps to the `operation` union of `QuiverAIImageModelOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L13)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Animate = 2
 
 **Value:** [QuiverAIImageOperation](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L22)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageOperation_Edit"></a>
 
@@ -55,7 +55,7 @@ Edit = 3
 
 **Value:** [QuiverAIImageOperation](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L25)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageOperation_Generate"></a>
 
@@ -71,7 +71,7 @@ Generate = 0
 
 **Value:** [QuiverAIImageOperation](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L16)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageOperation_Vectorize"></a>
 
@@ -87,4 +87,4 @@ Vectorize = 1
 
 **Value:** [QuiverAIImageOperation](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIImageModelOptions.cs#L19)

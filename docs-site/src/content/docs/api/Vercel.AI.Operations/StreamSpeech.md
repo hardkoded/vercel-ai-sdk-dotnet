@@ -1,6 +1,6 @@
 ---
 title: "StreamSpeech"
-description: "Streams speech audio. Maps to experimentalstreamSpeech."
+description: "Streams speech audio. Maps to experimental_streamSpeech."
 editUrl: false
 prev: false
 next: false

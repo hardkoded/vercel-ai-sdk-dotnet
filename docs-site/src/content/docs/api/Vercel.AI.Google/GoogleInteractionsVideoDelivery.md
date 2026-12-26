@@ -21,7 +21,7 @@ public enum GoogleInteractionsVideoDelivery
 
 How a generated video is delivered. Maps to the video `responseFormat.delivery` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L95)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Inline = 0
 
 **Value:** [GoogleInteractionsVideoDelivery](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L98)
 
 <a id="Vercel_AI_Google_GoogleInteractionsVideoDelivery_Uri"></a>
 
@@ -55,4 +55,4 @@ Uri = 1
 
 **Value:** [GoogleInteractionsVideoDelivery](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L101)

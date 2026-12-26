@@ -1,6 +1,6 @@
 ---
 title: "ResponsesUrlCitationAnnotation"
-description: "urlcitation."
+description: "url_citation."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ public sealed class ResponsesUrlCitationAnnotation : ResponsesOutputTextAnnotati
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ResponsesOutputTextAnnotationProviderMetadata](/api/Vercel.AI.OpenAI/ResponsesOutputTextAnnotationProviderMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L325)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L326)
 
 ## Properties
 
@@ -42,7 +42,7 @@ End of the cited range.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L331)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L332)
 
 <a id="Vercel_AI_OpenAI_ResponsesUrlCitationAnnotation_StartIndex_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesUrlCitationAnnotation_StartIndex"></a>
@@ -59,7 +59,7 @@ Start of the cited range.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L328)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L329)
 
 <a id="Vercel_AI_OpenAI_ResponsesUrlCitationAnnotation_Title_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesUrlCitationAnnotation_Title"></a>
@@ -76,7 +76,7 @@ The title.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L337)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L338)
 
 <a id="Vercel_AI_OpenAI_ResponsesUrlCitationAnnotation_Url_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesUrlCitationAnnotation_Url"></a>
@@ -93,4 +93,4 @@ The URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L334)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L335)

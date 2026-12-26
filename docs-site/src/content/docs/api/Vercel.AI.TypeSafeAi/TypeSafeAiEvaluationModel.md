@@ -30,7 +30,7 @@ Deprecated alias of [TypeSafeAiDecisionModel](/api/Vercel.AI.TypeSafeAi/TypeSafe
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiDecisionModel.cs#L970)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiDecisionModel.cs#L971)
 
 ## Constructors
 
@@ -54,7 +54,7 @@ Creates a decision model. `modelId` may be a model id this library does not know
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `config` | [TypeSafeAiDecisionModelConfig](/api/Vercel.AI.TypeSafeAi/TypeSafeAiDecisionModelConfig/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiDecisionModel.cs#L974)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiDecisionModel.cs#L975)
 
 ## Methods
 
@@ -69,7 +69,7 @@ public static TypeSafeAiEvaluationModel Deserialize(SerializedModelOptions optio
 ```
 
 
-Deprecated alias of `HttpClient)`.
+Deprecated alias of [Deserialize(SerializedModelOptions, HttpClient)](/api/Vercel.AI.TypeSafeAi/TypeSafeAiDecisionModel/#Vercel_AI_TypeSafeAi_TypeSafeAiDecisionModel_Deserialize_Vercel_AI_ProviderUtils_SerializedModelOptions_System_Net_Http_HttpClient_).
 
 **Parameters**
 
@@ -80,4 +80,4 @@ Deprecated alias of `HttpClient)`.
 
 **Returns:** [TypeSafeAiEvaluationModel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiDecisionModel.cs#L978)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TypeSafeAi/TypeSafeAiDecisionModel.cs#L979)

@@ -1,6 +1,6 @@
 ---
 title: "FalVoiceSettingOptions"
-description: "Voice settings of a fal speech request. Maps to voicesetting."
+description: "Voice settings of a fal speech request. Maps to voice_setting."
 editUrl: false
 prev: false
 next: false

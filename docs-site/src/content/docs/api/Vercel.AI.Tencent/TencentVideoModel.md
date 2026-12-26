@@ -1,6 +1,6 @@
 ---
 title: "TencentVideoModel"
-description: "Tencent video model. CancellationToken) creates a task and CancellationToken) reads it. TokenHub Kling models use their TokenHub id (for example kling-video-..."
+description: "Tencent video model. DoStartAsync(VideoModelCall, CancellationToken) creates a task and DoStatusAsync(VideoModelCall, CancellationToken) reads it. TokenHub K..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class TencentVideoModel : IVideoModel
 ```
 
 
-Tencent video model. `CancellationToken)` creates a task and `CancellationToken)` reads it.
+Tencent video model. [DoStartAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Tencent_TencentVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) creates a task and [DoStatusAsync(VideoModelCall, CancellationToken)](#Vercel_AI_Tencent_TencentVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_) reads it.
 TokenHub Kling models use their TokenHub id (for example `kling-video-v3`); VOD AIGC models use `vod/<ModelName>/<ModelVersion>`.
 The operation is a JSON object with the `taskId`.
 

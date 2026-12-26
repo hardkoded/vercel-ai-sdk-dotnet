@@ -23,7 +23,7 @@ Per-feature usage of the audio intelligence features.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L221)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L222)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Usage of the intents.
 
 **Value:** [DeepgramFeatureUsage](/api/Vercel.AI.Deepgram/DeepgramFeatureUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L230)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L231)
 
 <a id="Vercel_AI_Deepgram_DeepgramUsage_Sentiment_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramUsage_Sentiment"></a>
@@ -59,7 +59,7 @@ Usage of the sentiment.
 
 **Value:** [DeepgramFeatureUsage](/api/Vercel.AI.Deepgram/DeepgramFeatureUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L233)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L234)
 
 <a id="Vercel_AI_Deepgram_DeepgramUsage_Summary_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramUsage_Summary"></a>
@@ -76,7 +76,7 @@ Usage of the summary.
 
 **Value:** [DeepgramFeatureUsage](/api/Vercel.AI.Deepgram/DeepgramFeatureUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L224)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L225)
 
 <a id="Vercel_AI_Deepgram_DeepgramUsage_Topics_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramUsage_Topics"></a>
@@ -93,4 +93,4 @@ Usage of the topics.
 
 **Value:** [DeepgramFeatureUsage](/api/Vercel.AI.Deepgram/DeepgramFeatureUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L227)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramTranscriptionProviderMetadata.cs#L228)

@@ -1,6 +1,6 @@
 ---
 title: "ResponsesSourceDocumentProviderMetadata"
-description: "The openai entry of the provider metadata of a document source. Maps to ResponsesSourceDocumentProviderMetadata. The type is filesearch, filecitation, contai..."
+description: "The openai entry of the provider metadata of a document source. Maps to ResponsesSourceDocumentProviderMetadata. The type is file_search, file_citation, cont..."
 editUrl: false
 prev: false
 next: false
@@ -24,7 +24,7 @@ The `type` is `file_search`, `file_citation`, `container_file_citation` or `file
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L412)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L413)
 
 ## Properties
 
@@ -43,7 +43,7 @@ The container id. Set for `container_file_citation`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L424)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L425)
 
 <a id="Vercel_AI_OpenAI_ResponsesSourceDocumentProviderMetadata_FileId_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesSourceDocumentProviderMetadata_FileId"></a>
@@ -60,7 +60,7 @@ The file id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L418)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L419)
 
 <a id="Vercel_AI_OpenAI_ResponsesSourceDocumentProviderMetadata_Index_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesSourceDocumentProviderMetadata_Index"></a>
@@ -77,7 +77,7 @@ The index. Set for `file_citation` and `file_path`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L421)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L422)
 
 <a id="Vercel_AI_OpenAI_ResponsesSourceDocumentProviderMetadata_Type_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesSourceDocumentProviderMetadata_Type"></a>
@@ -94,4 +94,4 @@ The kind of source.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L415)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L416)

@@ -28,7 +28,7 @@ price first. Maps to `TakoContentsConfig`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L184)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L185)
 
 ## Properties
 
@@ -47,7 +47,7 @@ Serialization for Tako card data: `csv`, `json_compact`, `json_records` or `card
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L194)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L195)
 
 <a id="Vercel_AI_Gateway_GatewayTakoContentsConfig_ExtraBody_"></a>
 <a id="Vercel_AI_Gateway_GatewayTakoContentsConfig_ExtraBody"></a>
@@ -65,7 +65,7 @@ Tako rejects unknown keys (`invalid_input`). Maps to `extraBody`.
 
 **Value:** [IDictionary&lt;string, JsonNode&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L221)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L222)
 
 <a id="Vercel_AI_Gateway_GatewayTakoContentsConfig_MaxChars_"></a>
 <a id="Vercel_AI_Gateway_GatewayTakoContentsConfig_MaxChars"></a>
@@ -82,7 +82,7 @@ Maximum characters of a web page's full extracted text. It doesn't apply to high
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L203)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L204)
 
 <a id="Vercel_AI_Gateway_GatewayTakoContentsConfig_MaxCostUsd_"></a>
 <a id="Vercel_AI_Gateway_GatewayTakoContentsConfig_MaxCostUsd"></a>
@@ -100,7 +100,7 @@ limit, the call fails with `invalid_input` and nothing is charged. A `quote_only
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L215)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L216)
 
 <a id="Vercel_AI_Gateway_GatewayTakoContentsConfig_MaxRows_"></a>
 <a id="Vercel_AI_Gateway_GatewayTakoContentsConfig_MaxRows"></a>
@@ -118,7 +118,7 @@ Maximum card rows to return and bill. A data surcharge applies per 1,000 exporte
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L200)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L201)
 
 <a id="Vercel_AI_Gateway_GatewayTakoContentsConfig_Mode_"></a>
 <a id="Vercel_AI_Gateway_GatewayTakoContentsConfig_Mode"></a>
@@ -137,7 +137,7 @@ bills the whole card, up to 100,000 rows. Maps to `mode`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L191)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L192)
 
 <a id="Vercel_AI_Gateway_GatewayTakoContentsConfig_Premium_"></a>
 <a id="Vercel_AI_Gateway_GatewayTakoContentsConfig_Premium"></a>
@@ -155,4 +155,4 @@ and web pages ignore it. Maps to `premium`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L209)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L210)

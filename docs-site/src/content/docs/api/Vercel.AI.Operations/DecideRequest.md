@@ -1,6 +1,6 @@
 ---
 title: "DecideRequest"
-description: "Options for CancellationToken)."
+description: "Options for DecideAsync(DecideRequest, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class DecideRequest : OperationRequest
 ```
 
 
-Options for `CancellationToken)`.
+Options for [DecideAsync(DecideRequest, CancellationToken)](/api/Vercel.AI.Operations/Decide/#Vercel_AI_Operations_Decide_DecideAsync_Vercel_AI_Operations_DecideRequest_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/)
 
@@ -39,7 +39,7 @@ public Func<IReadOnlyList<DownloadRequestItem>, Task<IReadOnlyList<DownloadResul
 
 
 Download function required for URL-backed file state. Maps to `experimental_download`. Use
-`DownloadFetch)` with a DNS-protected transport for untrusted URLs. The model's fetch is not used.
+[CreateDownload(long?, DownloadFetch)](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_CreateDownload_System_Nullable_System_Int64__Vercel_AI_Util_DownloadFetch_) with a DNS-protected transport for untrusted URLs. The model's fetch is not used.
 Without it a URL file throws [DownloadError](/api/Vercel.AI.Util/DownloadError/).
 
 **Value:** [Func&lt;IReadOnlyList&lt;DownloadRequestItem&gt;, Task&lt;IReadOnlyList&lt;DownloadResult&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)

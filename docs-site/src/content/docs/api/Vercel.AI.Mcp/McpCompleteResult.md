@@ -23,7 +23,7 @@ The result of `completion/complete`. Maps to `CompleteResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L446)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L447)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a result.
 | `total` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 | `hasMore` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L449)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L450)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Whether more options exist. Maps to `completion.hasMore`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L463)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L464)
 
 <a id="Vercel_AI_Mcp_McpCompleteResult_Total_"></a>
 <a id="Vercel_AI_Mcp_McpCompleteResult_Total"></a>
@@ -84,7 +84,7 @@ The total number of options. Maps to `completion.total`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L460)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L461)
 
 <a id="Vercel_AI_Mcp_McpCompleteResult_Values_"></a>
 <a id="Vercel_AI_Mcp_McpCompleteResult_Values"></a>
@@ -101,4 +101,4 @@ The completion values. Maps to `completion.values`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L457)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpResources.cs#L458)

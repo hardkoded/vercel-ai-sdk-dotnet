@@ -23,7 +23,7 @@ Excerpt configuration of the Gateway Parallel Search tool. Maps to `ParallelSear
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L252)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L253)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Maximum characters per result. Maps to `maxCharsPerResult`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L255)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L256)
 
 <a id="Vercel_AI_Gateway_GatewayParallelSearchExcerpts_MaxCharsTotal_"></a>
 <a id="Vercel_AI_Gateway_GatewayParallelSearchExcerpts_MaxCharsTotal"></a>
@@ -64,4 +64,4 @@ Maximum total characters across all results. Deprecated: use [MaxCharsTotal](/ap
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayParallelSearch.cs#L259)

@@ -27,7 +27,7 @@ xAI transcription options, read from `providerOptions.xai`. Assign it to
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L34)
 
 ## Properties
 
@@ -47,7 +47,7 @@ Ogg/Opus are auto-detected, so do not set this for them. `opus` is for streaming
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L46)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Channels_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Channels"></a>
@@ -64,7 +64,7 @@ Number of interleaved audio channels. Between 2 and 8.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L61)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Diarize_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Diarize"></a>
@@ -81,7 +81,7 @@ Enable speaker diarization.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L64)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Entries_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Entries"></a>
@@ -98,7 +98,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L39)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_FillerWords_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_FillerWords"></a>
@@ -115,7 +115,7 @@ Include filler words such as "uh" and "um" in the transcript.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L70)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Format_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Format"></a>
@@ -132,7 +132,7 @@ Enable inverse text normalization. Requires [Language](#Vercel_AI_Xai_XaiTranscr
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L55)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Keyterm_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Keyterm"></a>
@@ -149,7 +149,7 @@ Terms to bias transcription toward.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L67)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Language_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Language"></a>
@@ -166,7 +166,7 @@ Language code used for inverse text normalization.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L52)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Multichannel_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Multichannel"></a>
@@ -183,7 +183,7 @@ Enable per-channel transcription for multichannel audio.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L58)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_SampleRate_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_SampleRate"></a>
@@ -200,7 +200,7 @@ Sample rate of the input audio in Hz.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L49)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Streaming_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_Streaming"></a>
@@ -217,7 +217,7 @@ Options for streaming speech-to-text over WebSocket.
 
 **Value:** [XaiTranscriptionStreamingOptions](/api/Vercel.AI.Xai/XaiTranscriptionStreamingOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L76)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_VadThreshold_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionModelOptions_VadThreshold"></a>
@@ -234,4 +234,4 @@ Voice activity detection threshold between 0 and 1. Defaults to 0.5 for `transcr
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L73)

@@ -24,7 +24,7 @@ The `name` is the name the model and the results use. It defaults to the tool's 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L116)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L117)
 
 ## Methods
 
@@ -49,7 +49,7 @@ The `xai.code_execution` tool. Maps to `codeExecution`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L120)
 
 <a id="Vercel_AI_Xai_XaiTools_FileSearch_"></a>
 <a id="Vercel_AI_Xai_XaiTools_FileSearch_Vercel_AI_Xai_XaiFileSearchOptions_System_String_"></a>
@@ -73,7 +73,7 @@ The `xai.file_search` tool. Maps to `fileSearch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L125)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L126)
 
 <a id="Vercel_AI_Xai_XaiTools_ImageGeneration_"></a>
 <a id="Vercel_AI_Xai_XaiTools_ImageGeneration_Vercel_AI_Xai_XaiImageGenerationOptions_System_String_"></a>
@@ -97,7 +97,7 @@ The `xai.image_generation` tool. Maps to `imageGeneration`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L144)
 
 <a id="Vercel_AI_Xai_XaiTools_McpServer_"></a>
 <a id="Vercel_AI_Xai_XaiTools_McpServer_Vercel_AI_Xai_XaiMcpServerOptions_System_String_"></a>
@@ -121,7 +121,7 @@ The `xai.mcp` tool. Maps to `mcpServer`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L167)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L168)
 
 <a id="Vercel_AI_Xai_XaiTools_ViewImage_"></a>
 <a id="Vercel_AI_Xai_XaiTools_ViewImage_System_String_"></a>
@@ -144,7 +144,7 @@ The `xai.view_image` tool. Maps to `viewImage`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L201)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L202)
 
 <a id="Vercel_AI_Xai_XaiTools_ViewXVideo_"></a>
 <a id="Vercel_AI_Xai_XaiTools_ViewXVideo_System_String_"></a>
@@ -167,7 +167,7 @@ The `xai.view_x_video` tool. Maps to `viewXVideo`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L207)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L208)
 
 <a id="Vercel_AI_Xai_XaiTools_WebSearch_"></a>
 <a id="Vercel_AI_Xai_XaiTools_WebSearch_Vercel_AI_Xai_XaiWebSearchOptions_System_String_"></a>
@@ -191,7 +191,7 @@ The `xai.web_search` tool. Maps to `webSearch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L213)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L214)
 
 <a id="Vercel_AI_Xai_XaiTools_XSearch_"></a>
 <a id="Vercel_AI_Xai_XaiTools_XSearch_Vercel_AI_Xai_XaiXSearchOptions_System_String_"></a>
@@ -215,4 +215,4 @@ The `xai.x_search` tool. Maps to `xSearch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L228)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTools.cs#L229)

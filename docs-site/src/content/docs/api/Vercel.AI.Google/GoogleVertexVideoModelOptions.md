@@ -26,7 +26,7 @@ Port of `GoogleVertexVideoModelOptions` (`google-vertex-video-model-options.ts`)
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L17)
 
 ## Properties
 
@@ -45,7 +45,7 @@ Options this class does not model, sent to the API as they are. Upstream `z.loos
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L51)
 
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_Entries_"></a>
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_Entries"></a>
@@ -62,7 +62,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L20)
 
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_GcsOutputDirectory_"></a>
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_GcsOutputDirectory"></a>
@@ -79,7 +79,7 @@ Output directory in Google Cloud Storage.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L45)
 
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_GenerateAudio_"></a>
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_GenerateAudio"></a>
@@ -96,7 +96,7 @@ Whether to generate audio.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L42)
 
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_NegativePrompt_"></a>
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_NegativePrompt"></a>
@@ -113,7 +113,7 @@ Negative prompt.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L39)
 
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_PersonGeneration_"></a>
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_PersonGeneration"></a>
@@ -130,7 +130,7 @@ public string? PersonGeneration { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L36)
 
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_PollIntervalMs_"></a>
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_PollIntervalMs"></a>
@@ -147,7 +147,7 @@ Polling interval in milliseconds. Positive.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L30)
 
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_PollTimeoutMs_"></a>
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_PollTimeoutMs"></a>
@@ -164,7 +164,7 @@ Polling timeout in milliseconds. Positive.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L33)
 
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_ReferenceImages_"></a>
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_ReferenceImages"></a>
@@ -181,7 +181,7 @@ Reference images, each with `bytesBase64Encoded` or `gcsUri`.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L48)
 
 ## Methods
 
@@ -207,7 +207,7 @@ Maps `googleVertexVideoModelOptionsSchema`. Reads `providerOptions.googleVertex`
 
 **Returns:** [GoogleVertexVideoModelOptions](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L81)
 
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_ToProviderOptions_"></a>
 <a id="Vercel_AI_Google_GoogleVertexVideoModelOptions_ToProviderOptions"></a>
@@ -224,4 +224,4 @@ Builds the provider options entry. Options that are not set are omitted.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexVideoModelOptions.cs#L55)

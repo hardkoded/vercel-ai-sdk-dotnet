@@ -1,6 +1,6 @@
 ---
 title: "UploadFileRequest"
-description: "Options for CancellationToken)."
+description: "Options for UploadFileAsync(UploadFileRequest, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class UploadFileRequest
 ```
 
 
-Options for `CancellationToken)`.
+Options for [UploadFileAsync(UploadFileRequest, CancellationToken)](/api/Vercel.AI.Operations/UploadFile/#Vercel_AI_Operations_UploadFile_UploadFileAsync_Vercel_AI_Operations_UploadFileRequest_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
@@ -157,7 +157,7 @@ public bool ProviderOptionsSpecified { get; set; }
 ```
 
 
-True when the caller set [ProviderOptions](#Vercel_AI_Operations_UploadFileRequest_ProviderOptions), including an explicit null.
+Not needed: [ProviderOptions](#Vercel_AI_Operations_UploadFileRequest_ProviderOptions) is forwarded whenever it is set. Kept for compatibility.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 

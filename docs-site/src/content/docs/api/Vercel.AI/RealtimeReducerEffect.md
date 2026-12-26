@@ -23,7 +23,7 @@ An effect the caller must run after a reduction. Maps to `RealtimeReducerEffect`
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L55)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates an effect with a union tag: `play-audio`, `speech-started`, `tool-call` 
 | --- | --- | --- |
 | `type` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L58)
 
 ## Properties
 
@@ -65,7 +65,7 @@ Parsed arguments for `tool-call`.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L79)
 
 <a id="Vercel_AI_RealtimeReducerEffect_CallId_"></a>
 <a id="Vercel_AI_RealtimeReducerEffect_CallId"></a>
@@ -82,7 +82,7 @@ Call id for `tool-call`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L73)
 
 <a id="Vercel_AI_RealtimeReducerEffect_Delta_"></a>
 <a id="Vercel_AI_RealtimeReducerEffect_Delta"></a>
@@ -99,7 +99,7 @@ Base64 audio for `play-audio`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L70)
 
 <a id="Vercel_AI_RealtimeReducerEffect_Error_"></a>
 <a id="Vercel_AI_RealtimeReducerEffect_Error"></a>
@@ -116,7 +116,7 @@ The error for `error`.
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L85)
 
 <a id="Vercel_AI_RealtimeReducerEffect_ItemId_"></a>
 <a id="Vercel_AI_RealtimeReducerEffect_ItemId"></a>
@@ -133,7 +133,7 @@ Item id for `play-audio`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L67)
 
 <a id="Vercel_AI_RealtimeReducerEffect_Name_"></a>
 <a id="Vercel_AI_RealtimeReducerEffect_Name"></a>
@@ -150,7 +150,7 @@ Tool name for `tool-call`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L76)
 
 <a id="Vercel_AI_RealtimeReducerEffect_RawArguments_"></a>
 <a id="Vercel_AI_RealtimeReducerEffect_RawArguments"></a>
@@ -167,7 +167,7 @@ Unparsed arguments for `tool-call`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L82)
 
 <a id="Vercel_AI_RealtimeReducerEffect_Type_"></a>
 <a id="Vercel_AI_RealtimeReducerEffect_Type"></a>
@@ -184,4 +184,4 @@ The union tag.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventReducer.cs#L64)

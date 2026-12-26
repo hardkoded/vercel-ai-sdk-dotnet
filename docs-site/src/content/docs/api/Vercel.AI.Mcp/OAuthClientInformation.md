@@ -25,7 +25,7 @@ OAuth client credentials. Maps to `OAuthClientInformationSchema`.
 
 **Derived:** [OAuthClientInformationFull](/api/Vercel.AI.Mcp/OAuthClientInformationFull/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L486)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L487)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Authorization server URL the credentials are bound to.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L504)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L505)
 
 <a id="Vercel_AI_Mcp_OAuthClientInformation_ClientId_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientInformation_ClientId"></a>
@@ -61,7 +61,7 @@ Client identifier.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L489)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L490)
 
 <a id="Vercel_AI_Mcp_OAuthClientInformation_ClientIdIssuedAt_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientInformation_ClientIdIssuedAt"></a>
@@ -78,7 +78,7 @@ When the client ID was issued, in seconds since the epoch.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L495)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L496)
 
 <a id="Vercel_AI_Mcp_OAuthClientInformation_ClientSecret_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientInformation_ClientSecret"></a>
@@ -95,7 +95,7 @@ Client secret.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L492)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L493)
 
 <a id="Vercel_AI_Mcp_OAuthClientInformation_ClientSecretExpiresAt_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientInformation_ClientSecretExpiresAt"></a>
@@ -112,7 +112,7 @@ When the client secret expires, in seconds since the epoch.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L498)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L499)
 
 <a id="Vercel_AI_Mcp_OAuthClientInformation_Issuer_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientInformation_Issuer"></a>
@@ -129,7 +129,7 @@ Issuer the credentials are bound to.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L501)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L502)
 
 <a id="Vercel_AI_Mcp_OAuthClientInformation_TokenEndpoint_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientInformation_TokenEndpoint"></a>
@@ -146,7 +146,7 @@ Token endpoint the credentials are bound to.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L507)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L508)
 
 ## Methods
 
@@ -165,7 +165,7 @@ Returns a shallow copy, like `{ ...clientInformation }`.
 
 **Returns:** [OAuthClientInformation](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L510)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L511)
 
 <a id="Vercel_AI_Mcp_OAuthClientInformation_FromJson_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientInformation_FromJson_System_Text_Json_JsonElement_"></a>
@@ -188,7 +188,7 @@ Reads client information. Unknown properties are dropped.
 
 **Returns:** [OAuthClientInformation](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L513)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L514)
 
 <a id="Vercel_AI_Mcp_OAuthClientInformation_ToJson_"></a>
 <a id="Vercel_AI_Mcp_OAuthClientInformation_ToJson"></a>
@@ -205,4 +205,4 @@ Writes the client information as JSON.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L521)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L522)

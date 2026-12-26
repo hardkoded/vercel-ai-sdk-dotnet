@@ -21,7 +21,7 @@ public enum TencentVideoAssetCategory
 
 The kind of a VOD asset. Maps to the `category` enum of `assets`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L83)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Audio = 2
 
 **Value:** [TencentVideoAssetCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L92)
 
 <a id="Vercel_AI_Tencent_TencentVideoAssetCategory_Image"></a>
 
@@ -55,7 +55,7 @@ Image = 0
 
 **Value:** [TencentVideoAssetCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L86)
 
 <a id="Vercel_AI_Tencent_TencentVideoAssetCategory_Video"></a>
 
@@ -71,4 +71,4 @@ Video = 1
 
 **Value:** [TencentVideoAssetCategory](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L89)

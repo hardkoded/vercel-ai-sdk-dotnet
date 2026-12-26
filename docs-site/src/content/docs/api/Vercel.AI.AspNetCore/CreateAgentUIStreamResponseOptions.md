@@ -1,6 +1,6 @@
 ---
 title: "CreateAgentUIStreamResponseOptions"
-description: "Options of CancellationToken). Maps to the options of createAgentUIStreamResponse."
+description: "Options of CreateAgentUIStreamResponse(CreateAgentUIStreamResponseOptions, CancellationToken). Maps to the options of createAgentUIStreamResponse."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public class CreateAgentUIStreamResponseOptions : CreateAgentUIStreamOptions
 ```
 
 
-Options of `CancellationToken)`. Maps to the options of `createAgentUIStreamResponse`.
+Options of [CreateAgentUIStreamResponse(CreateAgentUIStreamResponseOptions, CancellationToken)](/api/Vercel.AI.AspNetCore/UIMessageStreamConverter/#Vercel_AI_AspNetCore_UIMessageStreamConverter_CreateAgentUIStreamResponse_Vercel_AI_AspNetCore_CreateAgentUIStreamResponseOptions_System_Threading_CancellationToken_). Maps to the options of `createAgentUIStreamResponse`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [CreateAgentUIStreamOptionsBase](/api/Vercel.AI.AspNetCore/CreateAgentUIStreamOptionsBase/) → [CreateAgentUIStreamOptions](/api/Vercel.AI.AspNetCore/CreateAgentUIStreamOptions/)
 

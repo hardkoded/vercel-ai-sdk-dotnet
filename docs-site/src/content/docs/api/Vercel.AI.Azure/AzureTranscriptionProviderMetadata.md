@@ -24,7 +24,7 @@ Typed view of `providerMetadata.azure` of a transcription result: speaker IDs, l
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L59)
 
 ## Properties
 
@@ -43,7 +43,7 @@ The `azure` metadata.
 
 **Value:** [AzureTranscriptionProviderMetadataAzure](/api/Vercel.AI.Azure/AzureTranscriptionProviderMetadataAzure/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L62)
 
 ## Methods
 
@@ -69,4 +69,4 @@ Returns null when there is no `azure.phrases` entry. .NET-only.
 
 **Returns:** [AzureTranscriptionProviderMetadata](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionProviderMetadata.cs#L68)

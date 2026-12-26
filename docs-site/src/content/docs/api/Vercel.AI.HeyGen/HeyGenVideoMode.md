@@ -21,7 +21,7 @@ public enum HeyGenVideoMode
 
 How a HeyGen video is generated. Maps to the `mode` enum. When it is not set, it is inferred from the image and references.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ ImageToVideo = 1
 
 **Value:** [HeyGenVideoMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L20)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoMode_ReferenceToVideo"></a>
 
@@ -55,7 +55,7 @@ ReferenceToVideo = 2
 
 **Value:** [HeyGenVideoMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L23)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoMode_TextToVideo"></a>
 
@@ -71,4 +71,4 @@ TextToVideo = 0
 
 **Value:** [HeyGenVideoMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModelOptions.cs#L17)

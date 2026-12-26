@@ -29,7 +29,7 @@ Result of a `generateObject` call.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L718)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L719)
 
 ## Properties
 
@@ -48,7 +48,7 @@ Finish reason.
 
 **Value:** [FinishReason](/api/Vercel.AI.Provider/FinishReason/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L742)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L743)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_Object_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_Object"></a>
@@ -65,7 +65,7 @@ The generated object.
 
 **Value:** `T`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L736)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L737)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_ProviderMetadata_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_ProviderMetadata"></a>
@@ -82,7 +82,7 @@ Provider-specific response metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L757)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L758)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_Reasoning_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_Reasoning"></a>
@@ -99,7 +99,7 @@ Reasoning returned by the model.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L739)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L740)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_Request_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_Request"></a>
@@ -116,7 +116,7 @@ Request metadata.
 
 **Value:** [LanguageModelRequestMetadata](/api/Vercel.AI/LanguageModelRequestMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L751)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L752)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_Response_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_Response"></a>
@@ -133,7 +133,7 @@ Response metadata, including the raw response body.
 
 **Value:** [StepResponse](/api/Vercel.AI/StepResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L754)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L755)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_Usage_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_Usage"></a>
@@ -150,7 +150,7 @@ Token usage.
 
 **Value:** [LanguageModelUsage](/api/Vercel.AI.Provider/LanguageModelUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L745)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L746)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_Warnings_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectResult_1_Warnings"></a>
@@ -167,7 +167,7 @@ Provider warnings.
 
 **Value:** [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L748)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L749)
 
 ## Methods
 
@@ -195,4 +195,4 @@ Creates a response that contains the generated object as JSON. The `content-type
 
 **Returns:** [TextStreamResponse](/api/Vercel.AI.Util/TextStreamResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L763)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L764)

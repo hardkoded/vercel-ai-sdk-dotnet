@@ -1,6 +1,6 @@
 ---
 title: "CreatedDownload"
-description: "Download function created by DownloadFetch). C# has no callable overloads, so the two upstream call signatures are DownloadRequestItem%7d) and InvokeAsync(Do..."
+description: "Download function created by CreateDownload(long?, DownloadFetch). C# has no callable overloads, so the two upstream call signatures are InvokeAsync(IReadOnl..."
 editUrl: false
 prev: false
 next: false
@@ -19,8 +19,8 @@ public sealed class CreatedDownload
 ```
 
 
-Download function created by `DownloadFetch)`. C# has no callable overloads, so the two upstream call
-signatures are `DownloadRequestItem%7d)` and [InvokeAsync(DownloadRequestItem)](#Vercel_AI_Util_CreatedDownload_InvokeAsync_Vercel_AI_Util_DownloadRequestItem_).
+Download function created by [CreateDownload(long?, DownloadFetch)](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_CreateDownload_System_Nullable_System_Int64__Vercel_AI_Util_DownloadFetch_). C# has no callable overloads, so the two upstream call
+signatures are [InvokeAsync(IReadOnlyList&lt;DownloadRequestItem&gt;)](#Vercel_AI_Util_CreatedDownload_InvokeAsync_System_Collections_Generic_IReadOnlyList_Vercel_AI_Util_DownloadRequestItem__) and [InvokeAsync(DownloadRequestItem)](#Vercel_AI_Util_CreatedDownload_InvokeAsync_Vercel_AI_Util_DownloadRequestItem_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

@@ -194,7 +194,7 @@ public static IReadOnlyList<string> GetGatewaySpeechProtocols(string token, stri
 ```
 
 
-Like `String)`, with the streaming speech marker subprotocol.
+Like [GetGatewayRealtimeProtocols(string, string)](#Vercel_AI_Gateway_GatewayRealtimeAuth_GetGatewayRealtimeProtocols_System_String_System_String_), with the streaming speech marker subprotocol.
 
 **Parameters**
 
@@ -218,7 +218,7 @@ public static IReadOnlyList<string> GetGatewayTranscriptionProtocols(string toke
 ```
 
 
-Like `String)`, with the streaming transcription marker subprotocol.
+Like [GetGatewayRealtimeProtocols(string, string)](#Vercel_AI_Gateway_GatewayRealtimeAuth_GetGatewayRealtimeProtocols_System_String_System_String_), with the streaming transcription marker subprotocol.
 
 **Parameters**
 

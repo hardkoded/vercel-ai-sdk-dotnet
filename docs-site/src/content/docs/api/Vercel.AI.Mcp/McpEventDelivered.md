@@ -23,7 +23,7 @@ The arguments of [OnEvent](/api/Vercel.AI.Mcp/McpEventWebhookOptions/#Vercel_AI_
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L32)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates the arguments.
 | `subscription` | [McpEventSubscriptionInfo](/api/Vercel.AI.Mcp/McpEventSubscriptionInfo/) |  |
 | `event` | [McpEvent](/api/Vercel.AI.Mcp/McpEvent/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L35)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The event.
 
 **Value:** [McpEvent](/api/Vercel.AI.Mcp/McpEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L45)
 
 <a id="Vercel_AI_Mcp_McpEventDelivered_Subscription_"></a>
 <a id="Vercel_AI_Mcp_McpEventDelivered_Subscription"></a>
@@ -83,4 +83,4 @@ The subscription.
 
 **Value:** [McpEventSubscriptionInfo](/api/Vercel.AI.Mcp/McpEventSubscriptionInfo/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventWebhook.cs#L42)

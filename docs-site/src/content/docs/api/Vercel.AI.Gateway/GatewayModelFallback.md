@@ -24,7 +24,7 @@ Maps to `GatewayModelFallback`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L307)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L308)
 
 ## Properties
 
@@ -43,7 +43,7 @@ The fallback model ID.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L310)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L311)
 
 <a id="Vercel_AI_Gateway_GatewayModelFallback_When_"></a>
 <a id="Vercel_AI_Gateway_GatewayModelFallback_When"></a>
@@ -60,7 +60,7 @@ When set, the decision reruns on [Model](#Vercel_AI_Gateway_GatewayModelFallback
 
 **Value:** [DecisionFallbackCondition](/api/Vercel.AI.Gateway/DecisionFallbackCondition/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L313)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L314)
 
 ## Operators
 
@@ -85,4 +85,4 @@ A fallback that is only a model ID.
 
 **Returns:** [GatewayModelFallback](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L316)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderOptions.cs#L317)

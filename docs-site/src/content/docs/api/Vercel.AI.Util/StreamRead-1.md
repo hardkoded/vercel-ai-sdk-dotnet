@@ -1,6 +1,6 @@
 ---
 title: "StreamRead<T>"
-description: "One read from a ReadableStream%601."
+description: "One read from a ReadableStream<T>."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public struct StreamRead<T>
 ```
 
 
-One read from a `ReadableStream%601`.
+One read from a [ReadableStream&lt;T&gt;](/api/Vercel.AI.Util/ReadableStream-1/).
 
 **Type parameters**
 
@@ -59,7 +59,7 @@ public bool HasValue { readonly get; set; }
 ```
 
 
-Whether `Value` was produced.
+Whether [Value](#Vercel_AI_Util_StreamRead_1_Value) was produced.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -110,7 +110,7 @@ public T Value { readonly get; set; }
 ```
 
 
-Chunk, when `HasValue` is true.
+Chunk, when [HasValue](#Vercel_AI_Util_StreamRead_1_HasValue) is true.
 
 **Value:** `T`
 

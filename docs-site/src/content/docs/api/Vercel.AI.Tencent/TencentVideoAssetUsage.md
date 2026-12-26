@@ -21,7 +21,7 @@ public enum TencentVideoAssetUsage
 
 What a VOD asset is used for. Maps to the `usage` enum of `assets`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L70)
 
 ## Fields
 
@@ -39,7 +39,7 @@ FirstFrame = 0
 
 **Value:** [TencentVideoAssetUsage](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L73)
 
 <a id="Vercel_AI_Tencent_TencentVideoAssetUsage_LastFrame"></a>
 
@@ -55,7 +55,7 @@ LastFrame = 1
 
 **Value:** [TencentVideoAssetUsage](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L76)
 
 <a id="Vercel_AI_Tencent_TencentVideoAssetUsage_Reference"></a>
 
@@ -71,4 +71,4 @@ Reference = 2
 
 **Value:** [TencentVideoAssetUsage](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L79)

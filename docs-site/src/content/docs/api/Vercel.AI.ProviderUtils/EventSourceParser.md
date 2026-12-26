@@ -46,7 +46,7 @@ Creates a parser.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `maxBufferSize` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) | Maximum number of characters buffered for one event (the `maxBufferSize` option of `eventsource-parser`). `String%7d)` throws a [ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) of type `max-buffer-size-exceeded` when it is exceeded. Null means no limit. |
+| `maxBufferSize` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) | Maximum number of characters buffered for one event (the `maxBufferSize` option of `eventsource-parser`). [Feed(string, Action&lt;EventSourceMessage&gt;, Action&lt;int&gt;, Action&lt;string&gt;, Action&lt;string&gt;)](#Vercel_AI_ProviderUtils_EventSourceParser_Feed_System_String_System_Action_Vercel_AI_ProviderUtils_EventSourceMessage__System_Action_System_Int32__System_Action_System_String__System_Action_System_String__) throws a [ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) of type `max-buffer-size-exceeded` when it is exceeded. Null means no limit. |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L73)
 

@@ -1,6 +1,6 @@
 ---
 title: "ConvertToGoogleInteractionsInputResult"
-description: "The result of LanguageModelTool%7d). Maps to ConvertToGoogleInteractionsInputResult."
+description: "The result of Convert(IReadOnlyList<ModelMessage>, string, bool?, string, IReadOnlyList<LanguageModelTool>). Maps to ConvertToGoogleInteractionsInputResult."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class ConvertToGoogleInteractionsInputResult
 ```
 
 
-The result of `LanguageModelTool%7d)`. Maps to `ConvertToGoogleInteractionsInputResult`.
+The result of [Convert(IReadOnlyList&lt;ModelMessage&gt;, string, bool?, string, IReadOnlyList&lt;LanguageModelTool&gt;)](/api/Vercel.AI.Google/GoogleInteractionsInput/#Vercel_AI_Google_GoogleInteractionsInput_Convert_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_ModelMessage__System_String_System_Nullable_System_Boolean__System_String_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_LanguageModelTool__). Maps to `ConvertToGoogleInteractionsInputResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

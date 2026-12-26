@@ -147,7 +147,7 @@ public IEvaluationDecisionCaller EvaluationModel(string providerAndModel)
 
 
 Deprecated alias of [DecisionModel(string)](#Vercel_AI_ProviderRegistry_DecisionModel_System_String_). Returns the same model, which also has the deprecated
-`CancellationToken)`. Maps to `evaluationModel`.
+[DoEvaluateAsync(EvaluationModelCall, CancellationToken)](/api/Vercel.AI.Operations/IEvaluationCaller/#Vercel_AI_Operations_IEvaluationCaller_DoEvaluateAsync_Vercel_AI_Operations_EvaluationModelCall_System_Threading_CancellationToken_). Maps to `evaluationModel`.
 
 **Parameters**
 

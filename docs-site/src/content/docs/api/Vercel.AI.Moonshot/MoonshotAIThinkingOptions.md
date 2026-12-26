@@ -23,7 +23,7 @@ Thinking configuration of Kimi K2.x models.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L183)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L184)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Deprecated thinking budget, at least 1024. Accepted, then omitted with a warning
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L189)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L190)
 
 <a id="Vercel_AI_Moonshot_MoonshotAIThinkingOptions_Type_"></a>
 <a id="Vercel_AI_Moonshot_MoonshotAIThinkingOptions_Type"></a>
@@ -59,4 +59,4 @@ Whether thinking is enabled.
 
 **Value:** `MoonshotAIThinkingType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L186)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Moonshot/MoonshotChatOptions.cs#L187)

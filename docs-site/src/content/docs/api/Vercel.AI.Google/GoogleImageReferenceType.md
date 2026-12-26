@@ -21,7 +21,7 @@ public enum GoogleImageReferenceType
 
 Role of an input image in a mask-constrained edit. Maps to the `imageMetadata.referenceType` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L64)
 
 ## Fields
 
@@ -39,7 +39,7 @@ BaseImage = 0
 
 **Value:** [GoogleImageReferenceType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L67)
 
 <a id="Vercel_AI_Google_GoogleImageReferenceType_Mask"></a>
 
@@ -55,4 +55,4 @@ Mask = 1
 
 **Value:** [GoogleImageReferenceType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L70)

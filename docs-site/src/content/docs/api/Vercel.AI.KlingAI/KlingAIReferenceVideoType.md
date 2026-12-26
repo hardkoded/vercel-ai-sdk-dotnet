@@ -21,7 +21,7 @@ public enum KlingAIReferenceVideoType
 
 What a Kling 4.x reference video is for. Maps to the `referenceVideoType` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L142)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Base = 1
 
 **Value:** [KlingAIReferenceVideoType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L148)
 
 <a id="Vercel_AI_KlingAI_KlingAIReferenceVideoType_Feature"></a>
 
@@ -55,4 +55,4 @@ Feature = 0
 
 **Value:** [KlingAIReferenceVideoType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L145)

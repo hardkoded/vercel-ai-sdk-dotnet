@@ -23,7 +23,7 @@ Options of [CodeInterpreter(OpenAICodeInterpreterToolOptions)](/api/Vercel.AI.Op
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L152)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Domains an automatically created container may reach. Maps to `container.network
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L167)
 
 <a id="Vercel_AI_OpenAI_OpenAICodeInterpreterToolOptions_ContainerId_"></a>
 <a id="Vercel_AI_OpenAI_OpenAICodeInterpreterToolOptions_ContainerId"></a>
@@ -59,7 +59,7 @@ Id of an existing container.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L155)
 
 <a id="Vercel_AI_OpenAI_OpenAICodeInterpreterToolOptions_DomainSecrets_"></a>
 <a id="Vercel_AI_OpenAI_OpenAICodeInterpreterToolOptions_DomainSecrets"></a>
@@ -76,7 +76,7 @@ Secrets injected for allowed domains. Maps to `container.networkPolicy.domainSec
 
 **Value:** [IReadOnlyList&lt;OpenAIShellDomainSecret&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L170)
 
 <a id="Vercel_AI_OpenAI_OpenAICodeInterpreterToolOptions_FileIds_"></a>
 <a id="Vercel_AI_OpenAI_OpenAICodeInterpreterToolOptions_FileIds"></a>
@@ -93,7 +93,7 @@ File ids made available to an automatically created container.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L158)
 
 <a id="Vercel_AI_OpenAI_OpenAICodeInterpreterToolOptions_MemoryLimit_"></a>
 <a id="Vercel_AI_OpenAI_OpenAICodeInterpreterToolOptions_MemoryLimit"></a>
@@ -110,7 +110,7 @@ Memory limit of an automatically created container, such as `4g`. Maps to `conta
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L161)
 
 <a id="Vercel_AI_OpenAI_OpenAICodeInterpreterToolOptions_NetworkDisabled_"></a>
 <a id="Vercel_AI_OpenAI_OpenAICodeInterpreterToolOptions_NetworkDisabled"></a>
@@ -127,4 +127,4 @@ Disables network access of an automatically created container. Maps to a `disabl
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L164)

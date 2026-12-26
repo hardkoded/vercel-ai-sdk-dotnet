@@ -23,7 +23,7 @@ Options of `streaming` for streaming speech-to-text over WebSocket.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L14)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Silence duration in milliseconds before an utterance-final event. Between 0 and 
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L20)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionStreamingOptions_InterimResults_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionStreamingOptions_InterimResults"></a>
@@ -59,7 +59,7 @@ Emit interim transcript results while speech is being processed.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L17)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionStreamingOptions_SmartTurn_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionStreamingOptions_SmartTurn"></a>
@@ -76,7 +76,7 @@ End-of-turn detection threshold between 0 and 1. When set, enables Smart Turn.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L23)
 
 <a id="Vercel_AI_Xai_XaiTranscriptionStreamingOptions_SmartTurnTimeout_"></a>
 <a id="Vercel_AI_Xai_XaiTranscriptionStreamingOptions_SmartTurnTimeout"></a>
@@ -93,4 +93,4 @@ Maximum silence duration in milliseconds before forcing `speech_final`. Between 
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiTranscriptionModelOptions.cs#L26)

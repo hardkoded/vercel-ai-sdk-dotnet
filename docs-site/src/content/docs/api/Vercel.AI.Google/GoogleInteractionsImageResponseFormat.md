@@ -23,7 +23,7 @@ An image output format. Maps to the `{ type: 'image' }` entry of `responseFormat
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GoogleInteractionsResponseFormat](/api/Vercel.AI.Google/GoogleInteractionsResponseFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L148)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The aspect ratio.
 
 **Value:** `GoogleImageAspectRatio?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L153)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L154)
 
 <a id="Vercel_AI_Google_GoogleInteractionsImageResponseFormat_Background_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsImageResponseFormat_Background"></a>
@@ -59,7 +59,7 @@ Alpha handling for generated images.
 
 **Value:** `GoogleImageBackground?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L159)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L160)
 
 <a id="Vercel_AI_Google_GoogleInteractionsImageResponseFormat_ImageSize_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsImageResponseFormat_ImageSize"></a>
@@ -76,7 +76,7 @@ The image size.
 
 **Value:** `GoogleImageSize?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L156)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L157)
 
 <a id="Vercel_AI_Google_GoogleInteractionsImageResponseFormat_MimeType_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsImageResponseFormat_MimeType"></a>
@@ -93,4 +93,4 @@ The media type of the image.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L151)

@@ -43,7 +43,7 @@ public static Task<EvaluateResult> EvaluateAsync(EvaluateRequest request, Cancel
 ```
 
 
-Deprecated alias of `CancellationToken)`. Both run the same operation.
+Deprecated alias of [DecideAsync(DecideRequest, CancellationToken)](/api/Vercel.AI.Operations/Decide/#Vercel_AI_Operations_Decide_DecideAsync_Vercel_AI_Operations_DecideRequest_System_Threading_CancellationToken_). Both run the same operation.
 
 **Parameters**
 
@@ -67,7 +67,7 @@ public static void ValidateAnswers(IReadOnlyDictionary<string, EvaluationQuestio
 ```
 
 
-Deprecated alias of `DecisionRounding)`.
+Deprecated alias of [ValidateAnswers(IReadOnlyDictionary&lt;string, DecisionQuestion&gt;, IReadOnlyDictionary&lt;string, DecisionAnswer&gt;, DecisionRounding)](/api/Vercel.AI.Operations/Decide/#Vercel_AI_Operations_Decide_ValidateAnswers_System_Collections_Generic_IReadOnlyDictionary_System_String_Vercel_AI_Operations_DecisionQuestion__System_Collections_Generic_IReadOnlyDictionary_System_String_Vercel_AI_Operations_DecisionAnswer__Vercel_AI_Operations_DecisionRounding_).
 
 **Parameters**
 
@@ -90,7 +90,7 @@ public static void ValidateInput(DecisionState? state, IReadOnlyDictionary<strin
 ```
 
 
-Deprecated alias of `DecisionQuestion%7d)`.
+Deprecated alias of [ValidateInput(DecisionState, IReadOnlyDictionary&lt;string, DecisionQuestion&gt;)](/api/Vercel.AI.Operations/Decide/#Vercel_AI_Operations_Decide_ValidateInput_Vercel_AI_Operations_DecisionState_System_Collections_Generic_IReadOnlyDictionary_System_String_Vercel_AI_Operations_DecisionQuestion__).
 
 **Parameters**
 

@@ -1,6 +1,6 @@
 ---
 title: "GatewaySpendReportParams"
-description: "Parameters of CancellationToken). Maps to GatewaySpendReportParams."
+description: "Parameters of GetSpendReportAsync(GatewaySpendReportParams, CancellationToken). Maps to GatewaySpendReportParams."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class GatewaySpendReportParams
 ```
 
 
-Parameters of `CancellationToken)`. Maps to `GatewaySpendReportParams`.
+Parameters of [GetSpendReportAsync(GatewaySpendReportParams, CancellationToken)](/api/Vercel.AI.Gateway/GatewaySpendReport/#Vercel_AI_Gateway_GatewaySpendReport_GetSpendReportAsync_Vercel_AI_Gateway_GatewaySpendReportParams_System_Threading_CancellationToken_). Maps to `GatewaySpendReportParams`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L55)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Gets or sets the credential type to filter the spend to.
 
 **Value:** `GatewayCredentialType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L79)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_DatePart_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_DatePart"></a>
@@ -59,7 +59,7 @@ Gets or sets the time granularity when [GroupBy](#Vercel_AI_Gateway_GatewaySpend
 
 **Value:** `GatewaySpendReportDatePart?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L67)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_EndDate_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_EndDate"></a>
@@ -76,7 +76,7 @@ Gets or sets the end date in YYYY-MM-DD format (inclusive).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L61)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_GroupBy_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_GroupBy"></a>
@@ -93,7 +93,7 @@ Gets or sets the primary aggregation dimension. The Gateway defaults to `day`.
 
 **Value:** `GatewaySpendReportGroupBy?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L64)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_Model_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_Model"></a>
@@ -110,7 +110,7 @@ Gets or sets the model to filter the spend to (for example `anthropic/claude-son
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L73)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_Provider_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_Provider"></a>
@@ -127,7 +127,7 @@ Gets or sets the provider to filter the spend to (for example `anthropic`).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L76)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_StartDate_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_StartDate"></a>
@@ -144,7 +144,7 @@ Gets or sets the start date in YYYY-MM-DD format (inclusive).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L58)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_Tags_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_Tags"></a>
@@ -161,7 +161,7 @@ Gets or sets the tags to filter the spend to.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L82)
 
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_UserId_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpendReportParams_UserId"></a>
@@ -178,4 +178,4 @@ Gets or sets the user to filter the spend to.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpendReport.cs#L70)

@@ -21,7 +21,7 @@ public enum AnthropicCacheTtl
 
 Lifetime of a cache breakpoint. Maps to the `cacheControl.ttl` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L65)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Hour1 = 1
 
 **Value:** [AnthropicCacheTtl](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L71)
 
 <a id="Vercel_AI_Anthropic_AnthropicCacheTtl_Minutes5"></a>
 
@@ -55,4 +55,4 @@ Minutes5 = 0
 
 **Value:** [AnthropicCacheTtl](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L68)

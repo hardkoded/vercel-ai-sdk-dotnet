@@ -21,7 +21,7 @@ public enum XaiImageResolution
 
 The output resolution of an xAI image. Maps to the `resolution` enum of `xaiImageModelOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L15)
 
 ## Fields
 
@@ -39,7 +39,7 @@ K1 = 0
 
 **Value:** [XaiImageResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L18)
 
 <a id="Vercel_AI_Xai_XaiImageResolution_K1_5"></a>
 
@@ -55,7 +55,7 @@ K1_5 = 1
 
 **Value:** [XaiImageResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L21)
 
 <a id="Vercel_AI_Xai_XaiImageResolution_K2"></a>
 
@@ -71,4 +71,4 @@ K2 = 2
 
 **Value:** [XaiImageResolution](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiImageModelOptions.cs#L24)

@@ -21,7 +21,7 @@ public enum GoogleInteractionsVisualization
 
 Whether a deep research agent visualizes its findings. Maps to the `visualization` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L24)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Auto = 1
 
 **Value:** [GoogleInteractionsVisualization](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L30)
 
 <a id="Vercel_AI_Google_GoogleInteractionsVisualization_Off"></a>
 
@@ -55,4 +55,4 @@ Off = 0
 
 **Value:** [GoogleInteractionsVisualization](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModelInteractionsOptions.cs#L27)

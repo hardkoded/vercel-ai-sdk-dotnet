@@ -1,6 +1,6 @@
 ---
 title: "UploadFileResult"
-description: "Result of CancellationToken)."
+description: "Result of UploadFileAsync(UploadFileRequest, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class UploadFileResult
 ```
 
 
-Result of `CancellationToken)`.
+Result of [UploadFileAsync(UploadFileRequest, CancellationToken)](/api/Vercel.AI.Operations/UploadFile/#Vercel_AI_Operations_UploadFile_UploadFileAsync_Vercel_AI_Operations_UploadFileRequest_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

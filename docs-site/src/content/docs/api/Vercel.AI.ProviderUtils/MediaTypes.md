@@ -80,7 +80,7 @@ public static string? DetectMediaType(string base64, string? topLevelType = null
 ```
 
 
-Detects a media type from a base64 string. See `String)`.
+Detects a media type from a base64 string. See [DetectMediaType(byte\[\], string)](#Vercel_AI_ProviderUtils_MediaTypes_DetectMediaType_System_Byte___System_String_).
 
 **Parameters**
 

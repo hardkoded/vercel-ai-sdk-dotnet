@@ -23,7 +23,7 @@ The `openai` entry of the provider metadata of a text part. Maps to `ResponsesTe
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L384)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L385)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The annotations of the text.
 
 **Value:** [IReadOnlyList&lt;ResponsesOutputTextAnnotationProviderMetadata&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L393)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L394)
 
 <a id="Vercel_AI_OpenAI_ResponsesTextProviderMetadata_ItemId_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesTextProviderMetadata_ItemId"></a>
@@ -59,7 +59,7 @@ The id of the message item.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L387)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L388)
 
 <a id="Vercel_AI_OpenAI_ResponsesTextProviderMetadata_Phase_"></a>
 <a id="Vercel_AI_OpenAI_ResponsesTextProviderMetadata_Phase"></a>
@@ -76,4 +76,4 @@ The phase of the message: `commentary` or `final_answer`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L390)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesProviderMetadata.cs#L391)

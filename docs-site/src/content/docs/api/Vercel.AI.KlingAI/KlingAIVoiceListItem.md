@@ -1,6 +1,6 @@
 ---
 title: "KlingAIVoiceListItem"
-description: "A voice of the voice list. Maps to an item of voiceList, voiceid on the wire."
+description: "A voice of the voice list. Maps to an item of voiceList, voice_id on the wire."
 editUrl: false
 prev: false
 next: false
@@ -23,7 +23,7 @@ A voice of the voice list. Maps to an item of `voiceList`, `voice_id` on the wir
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L242)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L243)
 
 ## Properties
 
@@ -42,4 +42,4 @@ The id of the voice.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L245)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L246)

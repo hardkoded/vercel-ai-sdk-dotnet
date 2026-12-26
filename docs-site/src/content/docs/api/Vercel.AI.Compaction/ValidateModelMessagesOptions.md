@@ -23,7 +23,7 @@ Options of [ValidateModelMessages(ValidateModelMessagesOptions)](/api/Vercel.AI.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L94)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Whether `system` messages are allowed inside [Messages](#Vercel_AI_Compaction_Va
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L106)
 
 <a id="Vercel_AI_Compaction_ValidateModelMessagesOptions_AllowTrailingPendingToolCalls_"></a>
 <a id="Vercel_AI_Compaction_ValidateModelMessagesOptions_AllowTrailingPendingToolCalls"></a>
@@ -60,7 +60,7 @@ for client-side tool execution or human approval). Default is true.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L112)
 
 <a id="Vercel_AI_Compaction_ValidateModelMessagesOptions_Messages_"></a>
 <a id="Vercel_AI_Compaction_ValidateModelMessagesOptions_Messages"></a>
@@ -77,7 +77,7 @@ The message history to validate.
 
 **Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L97)
 
 <a id="Vercel_AI_Compaction_ValidateModelMessagesOptions_PreviousMessages_"></a>
 <a id="Vercel_AI_Compaction_ValidateModelMessagesOptions_PreviousMessages"></a>
@@ -95,4 +95,4 @@ from [PreviousMessages](#Vercel_AI_Compaction_ValidateModelMessagesOptions_Previ
 
 **Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/ValidateModelMessages.cs#L103)

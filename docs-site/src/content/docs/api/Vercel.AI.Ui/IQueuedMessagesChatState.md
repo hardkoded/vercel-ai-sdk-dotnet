@@ -1,6 +1,6 @@
 ---
 title: "IQueuedMessagesChatState"
-description: "A IChatState that keeps the queued messages itself. Maps to the optional experimentalqueuedMessages member of ChatState. A state that does not implement it k..."
+description: "A IChatState that keeps the queued messages itself. Maps to the optional experimental_queuedMessages member of ChatState. A state that does not implement it..."
 editUrl: false
 prev: false
 next: false

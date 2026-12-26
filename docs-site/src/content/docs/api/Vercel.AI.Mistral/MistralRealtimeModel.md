@@ -26,7 +26,7 @@ It has no WebSocket: [BuildUri()](#Vercel_AI_Mistral_MistralRealtimeModel_BuildU
 
 **Implements:** [IProviderTransportRealtimeModel](/api/Vercel.AI.Provider/IProviderTransportRealtimeModel/), [IClientRealtimeModel](/api/Vercel.AI.Provider/IClientRealtimeModel/), [ICapableRealtimeModel](/api/Vercel.AI.Provider/ICapableRealtimeModel/), [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L17)
 
 ## Constructors
 
@@ -53,7 +53,7 @@ session endpoint (upstream `fetch`).
 | `liveKit` | [ILiveKitClient](/api/Vercel.AI.Mistral/ILiveKitClient/) |  |
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L30)
 
 ## Properties
 
@@ -72,7 +72,7 @@ Conversation semantics and supported transports. Maps to `capabilities`.
 
 **Value:** [RealtimeCapabilities](/api/Vercel.AI/RealtimeCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L51)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_ModelId_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_ModelId"></a>
@@ -89,7 +89,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L48)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_Provider_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_Provider"></a>
@@ -106,7 +106,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L45)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_SpecificationVersion"></a>
@@ -123,7 +123,7 @@ Specification version. Maps to `specificationVersion`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L42)
 
 ## Methods
 
@@ -148,7 +148,7 @@ Builds the session configuration. Maps to `buildSessionConfig`.
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L128)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L129)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_BuildUri_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_BuildUri"></a>
@@ -165,7 +165,7 @@ WebSocket URI for this model.
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L78)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_ConnectAsync_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_ConnectAsync_System_Threading_CancellationToken_"></a>
@@ -188,7 +188,7 @@ Opens a realtime session.
 
 **Returns:** [Task&lt;IRealtimeSession&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L84)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_CreateServerEventParser_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_CreateServerEventParser"></a>
@@ -206,7 +206,7 @@ Maps to `createServerEventParser`.
 
 **Returns:** [Func&lt;JsonElement, IReadOnlyList&lt;RealtimeModelV4ServerEvent&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L104)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_CreateTransport_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_CreateTransport_Vercel_AI_Provider_RealtimeModelV4TransportOptions_"></a>
@@ -229,7 +229,7 @@ Creates a provider-owned LiveKit transport without opening a connection. Maps to
 
 **Returns:** [IRealtimeModelV4Transport](/api/Vercel.AI.Provider/IRealtimeModelV4Transport/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L72)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_GetHealthCheckResponse_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_GetHealthCheckResponse_System_Text_Json_JsonElement_"></a>
@@ -252,7 +252,7 @@ The model has no health check, so no response is sent. Maps to the absent `getHe
 
 **Returns:** [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L123)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_GetWebRTCConfig_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_GetWebRTCConfig"></a>
@@ -269,7 +269,7 @@ The model has no WebRTC event channel. Maps to the absent `getWebRTCConfig`.
 
 **Returns:** [RealtimeModelV4WebRTCConfig](/api/Vercel.AI.Provider/RealtimeModelV4WebRTCConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L125)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L126)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_ParseServerEvent_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_ParseServerEvent_System_Text_Json_JsonElement_"></a>
@@ -292,7 +292,7 @@ Normalizes a provider event. Maps to `parseServerEvent`.
 
 **Returns:** [IReadOnlyList&lt;RealtimeModelV4ServerEvent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L90)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_SerializeClientEvent_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_SerializeClientEvent_Vercel_AI_Provider_RealtimeModelV4ClientEvent_"></a>
@@ -321,7 +321,7 @@ Always throws: client events go through the provider transport only. Maps to `se
 | --- | --- |
 | [UnsupportedFunctionalityException](/api/Vercel.AI.Operations/UnsupportedFunctionalityException/) | Always. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L97)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_SerializeClientEventAsync_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeModel_SerializeClientEventAsync_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__"></a>
@@ -351,4 +351,4 @@ Always throws: client events go through the provider transport only. Maps to `se
 | --- | --- |
 | [UnsupportedFunctionalityException](/api/Vercel.AI.Operations/UnsupportedFunctionalityException/) | Always. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeModel.cs#L111)

@@ -1,6 +1,6 @@
 ---
 title: "ValidatedToolApprovals"
-description: "The outcome of CancellationToken)."
+description: "The outcome of ValidateApprovedToolApprovalsAsync(ValidateApprovedToolApprovalsOptions, CancellationToken)."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class ValidatedToolApprovals
 ```
 
 
-The outcome of `CancellationToken)`.
+The outcome of [ValidateApprovedToolApprovalsAsync(ValidateApprovedToolApprovalsOptions, CancellationToken)](/api/Vercel.AI.GenerateText/ToolApprovalValidation/#Vercel_AI_GenerateText_ToolApprovalValidation_ValidateApprovedToolApprovalsAsync_Vercel_AI_GenerateText_ValidateApprovedToolApprovalsOptions_System_Threading_CancellationToken_).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L74)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates the outcome.
 | `deniedToolApprovals` | [IReadOnlyList&lt;CollectedToolApproval&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `invalidToolApprovals` | [IReadOnlyList&lt;InvalidToolApproval&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L77)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Approvals that may run.
 
 **Value:** [IReadOnlyList&lt;CollectedToolApproval&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L89)
 
 <a id="Vercel_AI_GenerateText_ValidatedToolApprovals_DeniedToolApprovals_"></a>
 <a id="Vercel_AI_GenerateText_ValidatedToolApprovals_DeniedToolApprovals"></a>
@@ -84,7 +84,7 @@ Approvals that the approval policy denies now, with the denial in their response
 
 **Value:** [IReadOnlyList&lt;CollectedToolApproval&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L92)
 
 <a id="Vercel_AI_GenerateText_ValidatedToolApprovals_InvalidToolApprovals_"></a>
 <a id="Vercel_AI_GenerateText_ValidatedToolApprovals_InvalidToolApprovals"></a>
@@ -101,4 +101,4 @@ Approvals whose input does not match the tool's input schema.
 
 **Value:** [IReadOnlyList&lt;InvalidToolApproval&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolApprovals.cs#L95)

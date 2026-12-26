@@ -1,6 +1,6 @@
 ---
 title: "OpenIdProviderDiscoveryMetadata"
-description: "OpenID Connect Discovery 1.0 provider metadata, which may include the OAuth 2.0 codechallengemethodssupported field. Maps to OpenIdProviderDiscoveryMetadataS..."
+description: "OpenID Connect Discovery 1.0 provider metadata, which may include the OAuth 2.0 code_challenge_methods_supported field. Maps to OpenIdProviderDiscoveryMetada..."
 editUrl: false
 prev: false
 next: false
@@ -24,7 +24,7 @@ Maps to `OpenIdProviderDiscoveryMetadataSchema`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [AuthorizationServerMetadata](/api/Vercel.AI.Mcp/AuthorizationServerMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L448)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L449)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Claims the provider supports.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L463)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L464)
 
 <a id="Vercel_AI_Mcp_OpenIdProviderDiscoveryMetadata_IdTokenSigningAlgValuesSupported_"></a>
 <a id="Vercel_AI_Mcp_OpenIdProviderDiscoveryMetadata_IdTokenSigningAlgValuesSupported"></a>
@@ -60,7 +60,7 @@ ID token signing algorithms the provider supports.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L460)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L461)
 
 <a id="Vercel_AI_Mcp_OpenIdProviderDiscoveryMetadata_JwksUri_"></a>
 <a id="Vercel_AI_Mcp_OpenIdProviderDiscoveryMetadata_JwksUri"></a>
@@ -77,7 +77,7 @@ JSON Web Key Set URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L454)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L455)
 
 <a id="Vercel_AI_Mcp_OpenIdProviderDiscoveryMetadata_SubjectTypesSupported_"></a>
 <a id="Vercel_AI_Mcp_OpenIdProviderDiscoveryMetadata_SubjectTypesSupported"></a>
@@ -94,7 +94,7 @@ Subject identifier types the provider supports.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L457)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L458)
 
 <a id="Vercel_AI_Mcp_OpenIdProviderDiscoveryMetadata_UserinfoEndpoint_"></a>
 <a id="Vercel_AI_Mcp_OpenIdProviderDiscoveryMetadata_UserinfoEndpoint"></a>
@@ -111,7 +111,7 @@ UserInfo endpoint.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L451)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L452)
 
 ## Methods
 
@@ -136,4 +136,4 @@ Reads OpenID Connect provider metadata. Unknown properties are ignored.
 
 **Returns:** [OpenIdProviderDiscoveryMetadata](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L466)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L467)

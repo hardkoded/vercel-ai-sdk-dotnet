@@ -21,7 +21,7 @@ public enum TencentVideoCharacterOrientation
 
 Where the character orientation of a motion-control video comes from. Maps to the `characterOrientation` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L27)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Image = 0
 
 **Value:** [TencentVideoCharacterOrientation](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L30)
 
 <a id="Vercel_AI_Tencent_TencentVideoCharacterOrientation_Video"></a>
 
@@ -55,4 +55,4 @@ Video = 1
 
 **Value:** [TencentVideoCharacterOrientation](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L33)

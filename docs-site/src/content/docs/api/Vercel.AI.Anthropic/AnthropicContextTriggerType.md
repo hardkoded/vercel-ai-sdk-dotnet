@@ -21,7 +21,7 @@ public enum AnthropicContextTriggerType
 
 Trigger metric of a context management edit. Maps to the `trigger.type` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L139)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L140)
 
 ## Fields
 
@@ -39,7 +39,7 @@ InputTokens = 0
 
 **Value:** [AnthropicContextTriggerType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L142)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L143)
 
 <a id="Vercel_AI_Anthropic_AnthropicContextTriggerType_ToolUses"></a>
 
@@ -55,4 +55,4 @@ ToolUses = 1
 
 **Value:** [AnthropicContextTriggerType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L145)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L146)

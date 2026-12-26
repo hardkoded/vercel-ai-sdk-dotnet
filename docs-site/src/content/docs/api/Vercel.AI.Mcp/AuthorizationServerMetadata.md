@@ -26,7 +26,7 @@ Maps to `AuthorizationServerMetadata`.
 
 **Derived:** [OAuthMetadata](/api/Vercel.AI.Mcp/OAuthMetadata/), [OpenIdProviderDiscoveryMetadata](/api/Vercel.AI.Mcp/OpenIdProviderDiscoveryMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L359)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L360)
 
 ## Properties
 
@@ -45,7 +45,7 @@ Authorization endpoint.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L365)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L366)
 
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_AuthorizationResponseIssParameterSupported_"></a>
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_AuthorizationResponseIssParameterSupported"></a>
@@ -62,7 +62,7 @@ Whether the server returns `iss` in authorization responses.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L374)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L375)
 
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_ClientIdMetadataDocumentSupported_"></a>
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_ClientIdMetadataDocumentSupported"></a>
@@ -79,7 +79,7 @@ Whether the server supports client ID metadata documents.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L377)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L378)
 
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_CodeChallengeMethodsSupported_"></a>
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_CodeChallengeMethodsSupported"></a>
@@ -96,7 +96,7 @@ PKCE code challenge methods the server supports.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L389)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L390)
 
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_GrantTypesSupported_"></a>
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_GrantTypesSupported"></a>
@@ -113,7 +113,7 @@ Grant types the server supports.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L386)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L387)
 
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_Issuer_"></a>
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_Issuer"></a>
@@ -130,7 +130,7 @@ Issuer identifier.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L362)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L363)
 
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_RegistrationEndpoint_"></a>
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_RegistrationEndpoint"></a>
@@ -147,7 +147,7 @@ Dynamic client registration endpoint.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L371)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L372)
 
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_ResponseTypesSupported_"></a>
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_ResponseTypesSupported"></a>
@@ -164,7 +164,7 @@ Response types the server supports.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L383)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L384)
 
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_ScopesSupported_"></a>
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_ScopesSupported"></a>
@@ -181,7 +181,7 @@ Scopes the server supports.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L380)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L381)
 
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_TokenEndpoint_"></a>
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_TokenEndpoint"></a>
@@ -198,7 +198,7 @@ Token endpoint.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L368)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L369)
 
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_TokenEndpointAuthMethodsSupported_"></a>
 <a id="Vercel_AI_Mcp_AuthorizationServerMetadata_TokenEndpointAuthMethodsSupported"></a>
@@ -215,4 +215,4 @@ Client authentication methods of the token endpoint.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L392)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/OAuthTypes.cs#L393)

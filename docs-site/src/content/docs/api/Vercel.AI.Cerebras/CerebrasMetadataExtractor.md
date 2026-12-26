@@ -23,7 +23,7 @@ Exposes the service tier Cerebras applied as `providerMetadata.cerebras.serviceT
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OpenAICompatibleMetadataExtractor](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleMetadataExtractor/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasMetadataExtractor.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasMetadataExtractor.cs#L13)
 
 ## Fields
 
@@ -41,7 +41,7 @@ The shared instance.
 
 **Value:** [CerebrasMetadataExtractor](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasMetadataExtractor.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasMetadataExtractor.cs#L16)
 
 ## Methods
 
@@ -60,7 +60,7 @@ Creates an extractor for one stream. It sees every chunk, then builds the metada
 
 **Returns:** [OpenAICompatibleStreamMetadataExtractor](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleStreamMetadataExtractor/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasMetadataExtractor.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasMetadataExtractor.cs#L25)
 
 <a id="Vercel_AI_Cerebras_CerebrasMetadataExtractor_ExtractMetadata_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasMetadataExtractor_ExtractMetadata_System_Text_Json_JsonElement_"></a>
@@ -83,4 +83,4 @@ Extracts provider metadata from a complete response body. Returns an object keye
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasMetadataExtractor.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasMetadataExtractor.cs#L19)

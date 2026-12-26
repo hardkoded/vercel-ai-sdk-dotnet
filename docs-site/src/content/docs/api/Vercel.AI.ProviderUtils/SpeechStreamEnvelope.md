@@ -147,7 +147,7 @@ Revives `response-metadata.timestamp` to a date. Maps to `parseSpeechStreamPart`
 
 **Returns:** [SpeechModelStreamPart](/api/Vercel.AI.Operations/SpeechModelStreamPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L451)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SpeechStreamEnvelope.cs#L449)
 
 <a id="Vercel_AI_ProviderUtils_SpeechStreamEnvelope_SerializeSpeechStreamPart_"></a>
 <a id="Vercel_AI_ProviderUtils_SpeechStreamEnvelope_SerializeSpeechStreamPart_Vercel_AI_Operations_SpeechModelStreamPart_"></a>

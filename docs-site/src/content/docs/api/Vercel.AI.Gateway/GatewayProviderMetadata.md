@@ -24,7 +24,7 @@ Shape of the inner `providerMetadata.gateway` object returned by AI Gateway oper
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L34)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Gets the other fields of the gateway metadata (the index signature of the upstre
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L40)
 
 <a id="Vercel_AI_Gateway_GatewayProviderMetadata_AsyncJob_"></a>
 <a id="Vercel_AI_Gateway_GatewayProviderMetadata_AsyncJob"></a>
@@ -60,7 +60,7 @@ Gets or sets the asynchronous job metadata.
 
 **Value:** [GatewayAsyncJobMetadata](/api/Vercel.AI.Gateway/GatewayAsyncJobMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L37)
 
 ## Methods
 
@@ -85,4 +85,4 @@ Reads the `gateway` entry of a provider metadata value, or returns `null` when i
 
 **Returns:** [GatewayProviderMetadata](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProviderMetadata.cs#L46)

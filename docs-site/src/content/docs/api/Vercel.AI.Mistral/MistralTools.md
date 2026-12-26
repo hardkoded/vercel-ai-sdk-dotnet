@@ -23,7 +23,7 @@ Provider-executed tools of the Mistral Conversations API. Maps to `mistralTools`
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTools.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTools.cs#L11)
 
 ## Methods
 
@@ -48,7 +48,7 @@ Searches the web using the Mistral Conversations API. Maps to `webSearch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTools.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTools.cs#L15)
 
 <a id="Vercel_AI_Mistral_MistralTools_WebSearchPremium_"></a>
 <a id="Vercel_AI_Mistral_MistralTools_WebSearchPremium_System_String_"></a>
@@ -71,4 +71,4 @@ Searches the web and verified news using the Mistral Conversations API. Maps to 
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTools.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTools.cs#L22)

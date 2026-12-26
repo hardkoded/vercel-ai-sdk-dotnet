@@ -23,7 +23,7 @@ A file. Maps to `{ type: 'file' }`. The content is a [Stream](https://learn.micr
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [MultipartStreamPart](/api/Vercel.AI.ProviderUtils/MultipartStreamPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L44)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a file part from bytes.
 | `filename` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L61)
 
 <a id="Vercel_AI_ProviderUtils_MultipartStreamFilePart__ctor_System_String_System_IO_Stream_System_String_System_String_"></a>
 
@@ -72,7 +72,7 @@ Creates a file part from a stream. The part takes ownership of it.
 | `filename` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L47)
 
 ## Properties
 
@@ -91,7 +91,7 @@ The content, when it is bytes.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L84)
 
 <a id="Vercel_AI_ProviderUtils_MultipartStreamFilePart_Filename_"></a>
 <a id="Vercel_AI_ProviderUtils_MultipartStreamFilePart_Filename"></a>
@@ -108,7 +108,7 @@ The file name. `blob` is sent when it is `null`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L75)
 
 <a id="Vercel_AI_ProviderUtils_MultipartStreamFilePart_MediaType_"></a>
 <a id="Vercel_AI_ProviderUtils_MultipartStreamFilePart_MediaType"></a>
@@ -125,7 +125,7 @@ The media type. `application/octet-stream` is sent when it is `null`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L78)
 
 <a id="Vercel_AI_ProviderUtils_MultipartStreamFilePart_Stream_"></a>
 <a id="Vercel_AI_ProviderUtils_MultipartStreamFilePart_Stream"></a>
@@ -142,4 +142,4 @@ The content, when it is a stream.
 
 **Value:** [Stream](https://learn.microsoft.com/dotnet/api/system.io.stream)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/PostMultipartStreamToApi.cs#L81)

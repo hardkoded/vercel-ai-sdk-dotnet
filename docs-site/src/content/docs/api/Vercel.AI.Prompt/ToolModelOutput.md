@@ -25,7 +25,7 @@ A tool result sent back to the model. Maps to `ToolResultOutput`.
 
 **Derived:** [ContentToolModelOutput](/api/Vercel.AI.Prompt/ContentToolModelOutput/), [ErrorJsonToolModelOutput](/api/Vercel.AI.Prompt/ErrorJsonToolModelOutput/), [ErrorTextToolModelOutput](/api/Vercel.AI.Prompt/ErrorTextToolModelOutput/), [JsonToolModelOutput](/api/Vercel.AI.Prompt/JsonToolModelOutput/), [TextToolModelOutput](/api/Vercel.AI.Prompt/TextToolModelOutput/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L41)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates an output.
 | --- | --- | --- |
 | `type` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L44)
 
 ## Properties
 
@@ -67,4 +67,4 @@ Output type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L50)

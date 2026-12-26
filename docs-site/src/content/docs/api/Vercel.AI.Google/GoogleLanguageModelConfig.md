@@ -26,7 +26,7 @@ the id generator and the supported URLs come from the [GoogleProvider](/api/Verc
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1643)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1640)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates a config.
 | `baseUrl` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `headers` | [Func&lt;CancellationToken, Task&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1646)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1643)
 
 ## Properties
 
@@ -70,7 +70,7 @@ API base URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1661)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1658)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelConfig_DownloadToolResultFiles_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelConfig_DownloadToolResultFiles"></a>
@@ -87,7 +87,7 @@ Settings for downloading remote files in tool results before conversion. Maps to
 
 **Value:** [DownloadToolResultFilesConfig](/api/Vercel.AI.Google/DownloadToolResultFilesConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1667)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1664)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelConfig_Headers_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelConfig_Headers"></a>
@@ -104,7 +104,7 @@ Resolves the request headers, including the credential.
 
 **Value:** [Func&lt;CancellationToken, Task&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1664)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1661)
 
 <a id="Vercel_AI_Google_GoogleLanguageModelConfig_Provider_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModelConfig_Provider"></a>
@@ -121,4 +121,4 @@ Provider id, for example `google.generative-ai`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1658)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L1655)

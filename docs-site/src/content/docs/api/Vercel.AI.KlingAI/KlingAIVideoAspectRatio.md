@@ -21,7 +21,7 @@ public enum KlingAIVideoAspectRatio
 
 The aspect ratio of a Kling 4.x video. Maps to the `aspectRatio` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L81)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Adaptive = 6
 
 **Value:** [KlingAIVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L102)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoAspectRatio_Ratio16x9"></a>
 
@@ -55,7 +55,7 @@ Ratio16x9 = 1
 
 **Value:** [KlingAIVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L87)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoAspectRatio_Ratio1x1"></a>
 
@@ -71,7 +71,7 @@ Ratio1x1 = 3
 
 **Value:** [KlingAIVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L93)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoAspectRatio_Ratio21x9"></a>
 
@@ -87,7 +87,7 @@ Ratio21x9 = 0
 
 **Value:** [KlingAIVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L84)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoAspectRatio_Ratio3x4"></a>
 
@@ -103,7 +103,7 @@ Ratio3x4 = 5
 
 **Value:** [KlingAIVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L99)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoAspectRatio_Ratio4x3"></a>
 
@@ -119,7 +119,7 @@ Ratio4x3 = 4
 
 **Value:** [KlingAIVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L96)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoAspectRatio_Ratio9x16"></a>
 
@@ -135,4 +135,4 @@ Ratio9x16 = 2
 
 **Value:** [KlingAIVideoAspectRatio](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L90)

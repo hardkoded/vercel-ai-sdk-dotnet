@@ -23,7 +23,7 @@ Configuration of a [GatewayRealtimeModelLive](/api/Vercel.AI.Gateway/GatewayReal
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L15)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ Creates a config.
 | `createClientSecret` | [Func&lt;string, int?, string, CancellationToken, Task&lt;GatewayMintedClientSecret&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-5) |  |
 | `teamIdOrSlug` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L18)
 
 ## Properties
 
@@ -69,7 +69,7 @@ HTTP(S) base URL of the Gateway V4 routes.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L44)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelLiveConfig_CreateClientSecret_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelLiveConfig_CreateClientSecret"></a>
@@ -87,7 +87,7 @@ and the route kind (always `live`).
 
 **Value:** [Func&lt;string, int?, string, CancellationToken, Task&lt;GatewayMintedClientSecret&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-5)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L56)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelLiveConfig_GetHeaders_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelLiveConfig_GetHeaders"></a>
@@ -104,7 +104,7 @@ Resolves the auth headers for a server-side connection.
 
 **Value:** [Func&lt;CancellationToken, Task&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L50)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelLiveConfig_Provider_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelLiveConfig_Provider"></a>
@@ -121,7 +121,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L41)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelLiveConfig_TeamIdOrSlug_"></a>
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelLiveConfig_TeamIdOrSlug"></a>
@@ -138,4 +138,4 @@ Optional Vercel team scope.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelLive.cs#L47)

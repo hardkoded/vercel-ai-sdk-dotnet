@@ -23,7 +23,7 @@ A trigger of a context management edit. Maps to the `trigger` object.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L488)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L489)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The metric that triggers the edit.
 
 **Value:** [AnthropicContextTriggerType](/api/Vercel.AI.Anthropic/AnthropicContextTriggerType/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L491)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L492)
 
 <a id="Vercel_AI_Anthropic_AnthropicContextTrigger_Value_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicContextTrigger_Value"></a>
@@ -59,4 +59,4 @@ The value of the metric.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L494)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicLanguageModelOptions.cs#L495)

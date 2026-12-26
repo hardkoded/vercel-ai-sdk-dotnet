@@ -1,6 +1,6 @@
 ---
 title: "McpClientOptions"
-description: "Options of CancellationToken). Maps to MCPClientConfig."
+description: "Options of ConnectAsync(IMcpTransport, McpClientOptions, CancellationToken). Maps to MCPClientConfig."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class McpClientOptions
 ```
 
 
-Options of `CancellationToken)`. Maps to `MCPClientConfig`.
+Options of [ConnectAsync(IMcpTransport, McpClientOptions, CancellationToken)](/api/Vercel.AI.Mcp/McpClient/#Vercel_AI_Mcp_McpClient_ConnectAsync_Vercel_AI_Mcp_IMcpTransport_Vercel_AI_Mcp_McpClientOptions_System_Threading_CancellationToken_). Maps to `MCPClientConfig`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

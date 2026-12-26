@@ -1,6 +1,6 @@
 ---
 title: "ServerError"
-description: "OAuth servererror."
+description: "OAuth server_error."
 editUrl: false
 prev: false
 next: false

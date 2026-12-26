@@ -24,7 +24,7 @@ Maps to `DecisionModelV4Input`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L15)
 
 ## Properties
 
@@ -43,7 +43,7 @@ The JSON value. It is a string, an object, or an array.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L23)
 
 ## Methods
 
@@ -68,7 +68,7 @@ Creates an input from a string.
 
 **Returns:** [DecisionInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L26)
 
 <a id="Vercel_AI_Operations_DecisionInput_FromJson_"></a>
 <a id="Vercel_AI_Operations_DecisionInput_FromJson_System_Text_Json_JsonElement_"></a>
@@ -91,7 +91,7 @@ Creates an input from a JSON string, object, or array. Other JSON values throw [
 
 **Returns:** [DecisionInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L38)
 
 <a id="Vercel_AI_Operations_DecisionInput_Parse_"></a>
 <a id="Vercel_AI_Operations_DecisionInput_Parse_System_String_"></a>
@@ -114,7 +114,7 @@ Parses JSON text into an input. The text must be a JSON string, object, or array
 
 **Returns:** [DecisionInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L56)
 
 <a id="Vercel_AI_Operations_DecisionInput_ToString_"></a>
 <a id="Vercel_AI_Operations_DecisionInput_ToString"></a>
@@ -131,7 +131,7 @@ The string itself, or the JSON text of an object or array.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L69)
 
 ## Operators
 
@@ -156,4 +156,4 @@ Converts a string to an input.
 
 **Returns:** [DecisionInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionInput.cs#L63)

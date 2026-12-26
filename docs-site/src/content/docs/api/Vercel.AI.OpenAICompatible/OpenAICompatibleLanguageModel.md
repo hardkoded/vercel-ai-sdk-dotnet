@@ -219,7 +219,7 @@ response object and [InvalidResponseDataException](/api/Vercel.AI.Operations/Inv
 | Name | Type | Description |
 | --- | --- | --- |
 | `body` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) | The unvalidated response body. |
-| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) | The request's provider options, so the provider metadata key matches `CancellationToken)`. Null uses the provider name. |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) | The request's provider options, so the provider metadata key matches [DoGenerateAsync(LanguageModelCallOptions, CancellationToken)](#Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_DoGenerateAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_). Null uses the provider name. |
 
 **Returns:** [LanguageModelGenerateResult](/api/Vercel.AI.Provider/LanguageModelGenerateResult/)
 
@@ -286,7 +286,7 @@ public OpenAICompatiblePreparedRequest PrepareRequest(LanguageModelCallOptions o
 ```
 
 
-Builds the body and warnings `CancellationToken)` would send, without a network call or `stream`
+Builds the body and warnings [DoGenerateAsync(LanguageModelCallOptions, CancellationToken)](#Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_DoGenerateAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_) would send, without a network call or `stream`
 fields. Call headers and the cancellation token are not applied.
 
 **Parameters**

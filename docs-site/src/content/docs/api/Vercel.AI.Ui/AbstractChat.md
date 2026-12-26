@@ -213,7 +213,7 @@ Adds a tool approval response to the chat. Maps to `addToolApprovalResponse`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L699)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L685)
 
 <a id="Vercel_AI_Ui_AbstractChat_AddToolOutputAsync_"></a>
 <a id="Vercel_AI_Ui_AbstractChat_AddToolOutputAsync_Vercel_AI_Ui_ChatAddToolOutputOptions_"></a>
@@ -236,7 +236,7 @@ Adds a tool output to the chat. Maps to `addToolOutput`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L766)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L753)
 
 <a id="Vercel_AI_Ui_AbstractChat_AddToolResultAsync_"></a>
 <a id="Vercel_AI_Ui_AbstractChat_AddToolResultAsync_Vercel_AI_Ui_ChatAddToolOutputOptions_"></a>
@@ -264,7 +264,7 @@ Deprecated. Use [AddToolOutputAsync(ChatAddToolOutputOptions)](#Vercel_AI_Ui_Abs
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L840)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L828)
 
 <a id="Vercel_AI_Ui_AbstractChat_ClearError_"></a>
 <a id="Vercel_AI_Ui_AbstractChat_ClearError"></a>
@@ -279,7 +279,7 @@ public void ClearError()
 
 Clears the error state and sets the status to ready if the chat is in an error state.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L689)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L675)
 
 <a id="Vercel_AI_Ui_AbstractChat_DisposeAsync_"></a>
 <a id="Vercel_AI_Ui_AbstractChat_DisposeAsync"></a>
@@ -296,7 +296,7 @@ Stops active work and releases resources owned by the chat transport. Maps to `d
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L897)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L889)
 
 <a id="Vercel_AI_Ui_AbstractChat_ExperimentalRemoveQueuedMessage_"></a>
 <a id="Vercel_AI_Ui_AbstractChat_ExperimentalRemoveQueuedMessage_System_String_"></a>
@@ -366,7 +366,7 @@ If no message id is provided, the last assistant message is regenerated.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L610)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L588)
 
 <a id="Vercel_AI_Ui_AbstractChat_ResumeStreamAsync_"></a>
 <a id="Vercel_AI_Ui_AbstractChat_ResumeStreamAsync_Vercel_AI_Ui_ChatRequestOptions_System_Threading_CancellationToken_"></a>
@@ -390,7 +390,7 @@ Attempts to resume an ongoing streaming response.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L651)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L632)
 
 <a id="Vercel_AI_Ui_AbstractChat_ResumeStreamIfDisconnectedAsync_"></a>
 <a id="Vercel_AI_Ui_AbstractChat_ResumeStreamIfDisconnectedAsync_System_Func_System_Boolean__System_Threading_CancellationToken_"></a>
@@ -416,7 +416,7 @@ Maps to `~resumeStreamIfDisconnected`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L665)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L651)
 
 <a id="Vercel_AI_Ui_AbstractChat_SendMessageAsync_"></a>
 <a id="Vercel_AI_Ui_AbstractChat_SendMessageAsync_Vercel_AI_Ui_SendMessageInput_Vercel_AI_Ui_ChatRequestOptions_System_Threading_CancellationToken_"></a>
@@ -443,7 +443,7 @@ Maps to `sendMessage`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L389)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L390)
 
 <a id="Vercel_AI_Ui_AbstractChat_SetStatus_"></a>
 <a id="Vercel_AI_Ui_AbstractChat_SetStatus_Vercel_AI_Ui_ChatStatus_System_Exception_"></a>
@@ -483,4 +483,4 @@ Maps to `stop`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L847)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/Chat.cs#L835)

@@ -24,7 +24,7 @@ the Azure Speech options. Maps to `AzureSpeechModelOptions` in `azure-speech-mod
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L16)
 
 ## Properties
 
@@ -43,7 +43,7 @@ API to use, `openai` or `speech`. Defaults to Speech for MAI-Voice models, OpenA
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L21)
 
 <a id="Vercel_AI_Azure_AzureSpeechModelOptions_Instructions_"></a>
 <a id="Vercel_AI_Azure_AzureSpeechModelOptions_Instructions"></a>
@@ -60,7 +60,7 @@ OpenAI API option for Azure OpenAI deployments. Maps to [Instructions](/api/Verc
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L24)
 
 <a id="Vercel_AI_Azure_AzureSpeechModelOptions_Speed_"></a>
 <a id="Vercel_AI_Azure_AzureSpeechModelOptions_Speed"></a>
@@ -77,7 +77,7 @@ OpenAI API option for Azure OpenAI deployments, from 0.25 to 4.0. Maps to [Speed
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L27)
 
 <a id="Vercel_AI_Azure_AzureSpeechModelOptions_Style_"></a>
 <a id="Vercel_AI_Azure_AzureSpeechModelOptions_Style"></a>
@@ -94,7 +94,7 @@ Speaking style for the Azure Speech API. Maps to [Style](/api/Vercel.AI.Azure/Az
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L30)
 
 <a id="Vercel_AI_Azure_AzureSpeechModelOptions_StyleDegree_"></a>
 <a id="Vercel_AI_Azure_AzureSpeechModelOptions_StyleDegree"></a>
@@ -111,7 +111,7 @@ Intensity of [Style](#Vercel_AI_Azure_AzureSpeechModelOptions_Style) for the Azu
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L33)
 
 ## Methods
 
@@ -137,4 +137,4 @@ or null when the model is not a MAI-Voice model. Maps to `getMAIVoiceModel`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechModelOptions.cs#L39)
