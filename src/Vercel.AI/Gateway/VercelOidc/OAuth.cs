@@ -4,6 +4,7 @@
 
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway.VercelOidc;
 
@@ -90,7 +91,7 @@ internal static class OAuth
 #else
             var text = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 #endif
-            var json = JsonNode.Parse(text);
+            var json = JsonStrings.ParseNode(text);
             if (!response.IsSuccessStatusCode)
             {
                 var message =
@@ -175,7 +176,7 @@ internal static class OAuth
             var text = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 #endif
             if (
-                JsonNode.Parse(text) is not JsonObject metadata
+                JsonStrings.ParseNode(text) is not JsonObject metadata
                 || metadata["token_endpoint"] is not JsonValue endpoint
                 || !endpoint.TryGetValue<string>(out var tokenEndpoint)
             )
