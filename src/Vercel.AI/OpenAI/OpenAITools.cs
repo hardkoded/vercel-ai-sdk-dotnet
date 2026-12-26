@@ -304,6 +304,48 @@ public sealed class OpenAIApplyPatchToolOptions
     >? NeedsApprovalFunction { get; set; }
 }
 
+/// <summary>Options of <see cref="OpenAITools.LocalShell"/>.</summary>
+public sealed class OpenAILocalShellToolOptions
+{
+    /// <summary>Runs the command of a call and returns its output. Maps to <c>execute</c>.</summary>
+    public Func<
+        OpenAILocalShellInput,
+        ToolExecutionOptions,
+        Task<OpenAILocalShellOutput>
+    >? Execute { get; set; }
+
+    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
+    public bool NeedsApproval { get; set; }
+
+    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>.</summary>
+    public Func<
+        OpenAILocalShellInput,
+        ToolNeedsApprovalOptions,
+        Task<bool>
+    >? NeedsApprovalFunction { get; set; }
+}
+
+/// <summary>Options of <see cref="OpenAITools.Computer"/>.</summary>
+public sealed class OpenAIComputerToolOptions
+{
+    /// <summary>Runs the actions of a call and returns a screenshot. Maps to <c>execute</c>.</summary>
+    public Func<
+        OpenAIComputerInput,
+        ToolExecutionOptions,
+        Task<OpenAIComputerOutput>
+    >? Execute { get; set; }
+
+    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
+    public bool NeedsApproval { get; set; }
+
+    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>.</summary>
+    public Func<
+        OpenAIComputerInput,
+        ToolNeedsApprovalOptions,
+        Task<bool>
+    >? NeedsApprovalFunction { get; set; }
+}
+
 /// <summary>Options of <see cref="OpenAITools.CustomTool"/>.</summary>
 public sealed class OpenAICustomToolOptions
 {
@@ -318,6 +360,18 @@ public sealed class OpenAICustomToolOptions
 
     /// <summary>Grammar definition, used with <see cref="GrammarSyntax"/>.</summary>
     public string? GrammarDefinition { get; set; }
+
+    /// <summary>Whether the model can continue generating after calling this tool without waiting for its result. Maps to <c>async</c>.</summary>
+    public bool? Async { get; set; }
+
+    /// <summary>Runs a call with the raw string input and returns its output. Maps to <c>execute</c>.</summary>
+    public Func<string, ToolExecutionOptions, Task<string>>? Execute { get; set; }
+
+    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
+    public bool NeedsApproval { get; set; }
+
+    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>.</summary>
+    public Func<string, ToolNeedsApprovalOptions, Task<bool>>? NeedsApprovalFunction { get; set; }
 }
 
 /// <summary>Options of <see cref="OpenAITools.ToolSearch"/>.</summary>
@@ -331,6 +385,23 @@ public sealed class OpenAIToolSearchToolOptions
 
     /// <summary>JSON schema of the search arguments.</summary>
     public JsonObject? Parameters { get; set; }
+
+    /// <summary>Looks up the tools of a client-executed search (<see cref="Execution"/> is <c>client</c>). Maps to <c>execute</c>.</summary>
+    public Func<
+        OpenAIToolSearchInput,
+        ToolExecutionOptions,
+        Task<OpenAIToolSearchOutput>
+    >? Execute { get; set; }
+
+    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
+    public bool NeedsApproval { get; set; }
+
+    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>.</summary>
+    public Func<
+        OpenAIToolSearchInput,
+        ToolNeedsApprovalOptions,
+        Task<bool>
+    >? NeedsApprovalFunction { get; set; }
 }
 
 /// <summary>Options of <see cref="OpenAITools.WebSearchPreview"/>.</summary>
@@ -565,14 +636,19 @@ public static class OpenAITools
         return tool;
     }
 
-    /// <summary>The local shell tool (<c>openai.local_shell</c>).</summary>
-    public static Tool LocalShell() =>
-        ProviderDefined(
-            "openai.local_shell",
-            "local_shell",
-            new JsonObject(),
-            OpenAIToolSchemas.LocalShellInput,
-            OpenAIToolSchemas.LocalShellOutput
+    /// <summary>The local shell tool (<c>openai.local_shell</c>). The application executes it, so the options take the execute callback.</summary>
+    public static Tool LocalShell(OpenAILocalShellToolOptions? options = null) =>
+        OpenAIClientTools.Build(
+            ProviderDefined(
+                "openai.local_shell",
+                "local_shell",
+                new JsonObject(),
+                OpenAIToolSchemas.LocalShellInput,
+                OpenAIToolSchemas.LocalShellOutput
+            ),
+            options?.Execute,
+            options?.NeedsApproval ?? false,
+            options?.NeedsApprovalFunction
         );
 
     /// <summary>The apply patch tool (<c>openai.apply_patch</c>). The application executes it, so the options take the execute callback.</summary>
@@ -593,14 +669,19 @@ public static class OpenAITools
         );
     }
 
-    /// <summary>The computer tool (<c>openai.computer</c>).</summary>
-    public static Tool Computer() =>
-        ProviderDefined(
-            "openai.computer",
-            "computer",
-            new JsonObject(),
-            OpenAIToolSchemas.ComputerInput,
-            OpenAIToolSchemas.ComputerOutput
+    /// <summary>The computer tool (<c>openai.computer</c>). The application executes it, so the options take the execute callback.</summary>
+    public static Tool Computer(OpenAIComputerToolOptions? options = null) =>
+        OpenAIClientTools.Build(
+            ProviderDefined(
+                "openai.computer",
+                "computer",
+                new JsonObject(),
+                OpenAIToolSchemas.ComputerInput,
+                OpenAIToolSchemas.ComputerOutput
+            ),
+            options?.Execute,
+            options?.NeedsApproval ?? false,
+            options?.NeedsApprovalFunction
         );
 
     /// <summary>The file search tool (<c>openai.file_search</c>).</summary>
@@ -769,11 +850,22 @@ public static class OpenAITools
             };
         }
 
-        return Tool.ProviderDefined(
+        if (options.Async is { } isAsync)
+        {
+            args["async"] = isAsync;
+        }
+
+        var tool = Tool.ProviderDefined(
             "openai.custom",
             options.Name,
             JsonStrings.SerializeToElement(args),
             OpenAIClientTools.ParseSchema(OpenAIToolSchemas.CustomInput)
+        );
+        return OpenAIClientTools.Build(
+            tool,
+            options.Execute,
+            options.NeedsApproval,
+            options.NeedsApprovalFunction
         );
     }
 
@@ -788,12 +880,18 @@ public static class OpenAITools
             args["parameters"] = options.Parameters.DeepClone();
         }
 
-        return ProviderDefined(
+        var tool = ProviderDefined(
             "openai.tool_search",
             "tool_search",
             args,
             OpenAIToolSchemas.ToolSearchInput,
             OpenAIToolSchemas.ToolSearchOutput
+        );
+        return OpenAIClientTools.Build(
+            tool,
+            options?.Execute,
+            options?.NeedsApproval ?? false,
+            options?.NeedsApprovalFunction
         );
     }
 

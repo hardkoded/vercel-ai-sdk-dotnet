@@ -194,7 +194,7 @@ public sealed partial class Tool
     }
 
     // A string result reaches the model as text and any other result as JSON, as `createToolModelOutput` does.
-    private static ToolModelOutput ToModelOutputValue(ToolModelOutputCall call)
+    internal static ToolModelOutput ToModelOutputValue(ToolModelOutputCall call)
     {
         var json = call.Output as string ?? "null";
         try

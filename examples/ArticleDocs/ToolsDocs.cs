@@ -321,6 +321,7 @@ internal static class ToolsDocs
                 Description = "Write a SQL SELECT query to answer the user question.",
                 GrammarSyntax = "regex",
                 GrammarDefinition = "SELECT .+",
+                Execute = (sql, options) => Task.FromResult($"Ran: {sql}"),
             }
         );
         #endregion
