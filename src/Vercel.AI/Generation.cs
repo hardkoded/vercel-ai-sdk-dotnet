@@ -5995,9 +5995,9 @@ public class StreamTextResult
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
-        await foreach (var (chunk, _, _) in ReadPartialOutputs(cancellationToken))
+        await foreach (var chunk in ReadPartialOutputs(cancellationToken))
         {
-            if (chunk?.PartialOutput is { } partial)
+            if (chunk.PartialOutput is { } partial)
             {
                 yield return partial;
             }
@@ -6029,15 +6029,9 @@ public class StreamTextResult
         // A failure of the element transform ends the element stream, but not the generation: the stream is read to its end
         // first, so the producer finishes and the output reports its own error, as in upstream's pipeline.
         Exception? failure = null;
-        await foreach (var (chunk, isNewStep, startsRetry) in ReadPartialOutputs(cancellationToken))
+        await foreach (var chunk in ReadPartialOutputs(cancellationToken))
         {
-            if (isNewStep || startsRetry)
-            {
-                // A new step or a retried model call restarts the element delivery of its own counter.
-                transform = OutputSpecification!.CreateElementStreamTransform()!;
-            }
-
-            if (isNewStep || failure != null || chunk == null)
+            if (failure != null)
             {
                 continue;
             }
@@ -6045,7 +6039,7 @@ public class StreamTextResult
             IEnumerator<JsonElement> elements;
             try
             {
-                elements = transform(chunk!.Value).GetEnumerator();
+                elements = transform(chunk).GetEnumerator();
             }
             catch (Exception error) when (error is not OperationCanceledException)
             {
@@ -6082,74 +6076,52 @@ public class StreamTextResult
         }
     }
 
-    // The partial output after each text delta of the first text block of a step that changes it. A step start is reported with isNewStep.
-    // A reset step is passed on for the element transform.
-    // The partial outputs of a structured output are on the text deltas. Text output has none, so the text so far is the partial output.
-    private async IAsyncEnumerable<(
-        EnrichedStreamPart? Chunk,
-        bool IsNewStep,
-        bool StartsRetry
-    )> ReadPartialOutputs([EnumeratorCancellation] CancellationToken cancellationToken)
+    // Every stream part, with the partial output that it produces.
+    // The partial outputs of a structured output are on the text deltas. Text output has none, so the text so far is the
+    // partial output of each text delta of the first text block of a step that changes it.
+    private async IAsyncEnumerable<EnrichedStreamPart> ReadPartialOutputs(
+        [EnumeratorCancellation] CancellationToken cancellationToken
+    )
     {
         var isText = OutputSpecification is not { IsJson: true };
         string? firstTextChunkId = null;
         var text = new StringBuilder();
         await foreach (var part in _buffer.Read(cancellationToken).ConfigureAwait(false))
         {
-            if (part is StartStepPart)
+            // A new step or a retried model call starts over. The first part after a retry boundary is marked.
+            if (
+                part is StartStepPart
+                || Util.ArrayOutputStream.ArrayRetryStarts.TryGetValue(part, out _)
+            )
             {
                 firstTextChunkId = null;
                 text.Clear();
-                yield return (null, true, false);
-                continue;
             }
 
-            // Retry boundaries are internal. The part after one is marked, so each reader restarts its own counter.
-            var startsRetry = Util.ArrayOutputStream.ArrayRetryStarts.TryGetValue(part, out _);
-            if (startsRetry && part is not TextDeltaPart)
+            // The first text block is the one of the first text part, whichever of the three it is.
+            firstTextChunkId ??= part switch
             {
-                yield return (null, false, true);
-                continue;
-            }
+                TextStartPart start => start.Id,
+                TextDeltaPart first => first.Id,
+                TextEndPart end => end.Id,
+                _ => null,
+            };
 
-            // The element transform restarts its counter on a reset step. The chunk has no partial output.
-            if (part is ResetStepPart)
+            if (
+                !isText
+                || part is not TextDeltaPart delta
+                || delta.Id != firstTextChunkId
+                || delta.Text.Length == 0
+            )
             {
-                yield return (new EnrichedStreamPart(part), false, false);
-                continue;
-            }
-
-            if (part is not TextDeltaPart delta)
-            {
-                continue;
-            }
-
-            if (!isText)
-            {
-                if (delta.ArraySnapshot is not null || delta.PartialOutput is not null)
-                {
-                    yield return (new EnrichedStreamPart(delta), false, startsRetry);
-                }
-
-                continue;
-            }
-
-            firstTextChunkId ??= delta.Id;
-            if (delta.Id != firstTextChunkId)
-            {
-                continue;
-            }
-
-            if (delta.Text.Length == 0)
-            {
+                yield return new EnrichedStreamPart(part);
                 continue;
             }
 
             text.Append(delta.Text);
-            yield return (
-                new EnrichedStreamPart(JsonSerializer.SerializeToElement(text.ToString())),
-                false,
-                startsRetry
+            yield return new EnrichedStreamPart(
+                delta,
+                JsonSerializer.SerializeToElement(text.ToString())
             );
         }
     }

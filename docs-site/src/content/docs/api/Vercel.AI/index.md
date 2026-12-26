@@ -211,7 +211,7 @@ Client, text generation, streaming, tools, and agents.
 
 | Type | Summary |
 | --- | --- |
-| [EnrichedStreamPart](/api/Vercel.AI/EnrichedStreamPart/) | A text delta with the partial output that it produces, as the element transform reads it. Maps to EnrichedStreamPart. |
+| [EnrichedStreamPart](/api/Vercel.AI/EnrichedStreamPart/) | A stream part with the partial output that it produces, as the element transform reads it. Maps to EnrichedStreamPart. |
 
 ## Interfaces
 
