@@ -182,7 +182,7 @@ public sealed class OpenAIRealtimeModel
             .SendJsonStringAsync(
                 HttpMethod.Post,
                 endpoint,
-                body.ToJsonString(),
+                body.StringifyJson(),
                 headers,
                 cancellationToken
             )

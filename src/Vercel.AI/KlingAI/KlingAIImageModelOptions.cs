@@ -229,11 +229,11 @@ public sealed class KlingAIImageModelOptions : SharedProviderOptions
 
         var result = new Dictionary<string, JsonElement>
         {
-            [KlingAIProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+            [KlingAIProvider.ProviderId] = JsonStrings.SerializeToElement(json),
         };
 
         // The read path is the one validator of the option shape, so the options that are built here are the ones the model reads.
-        Read(JsonSerializer.SerializeToElement(result));
+        Read(JsonStrings.SerializeToElement(result));
         return result;
     }
 

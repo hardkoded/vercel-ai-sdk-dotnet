@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
 
@@ -64,7 +65,7 @@ public static class GatewayDeepSeekFetch
 
     private static JsonElement Parse(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return document.RootElement.Clone();
     }
 }
@@ -83,7 +84,7 @@ public sealed class GatewayDeepSeekFetchConfig
             args["url"] = Url;
         }
 
-        return JsonSerializer.SerializeToElement(args);
+        return JsonStrings.SerializeToElement(args);
     }
 }
 

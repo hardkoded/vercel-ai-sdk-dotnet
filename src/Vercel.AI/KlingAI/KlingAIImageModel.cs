@@ -280,7 +280,7 @@ public sealed class KlingAIImageModel : IImageModel
                         _provider.Options.BaseUrl,
                         "/image-generation/" + PathSegments.Encode(apiModelName)
                     ),
-                    ProviderExchange.Json(body.ToJsonString()),
+                    ProviderExchange.Json(body.StringifyJson()),
                     requestHeaders,
                     cancellationToken
                 )
@@ -484,7 +484,7 @@ public sealed class KlingAIImageModel : IImageModel
             downloaded.Select(bytes => (object?)bytes).ToList(),
             warnings,
             providerMetadata: OperationJson.Parse(
-                new JsonObject { ["klingai"] = metadata }.ToJsonString()
+                new JsonObject { ["klingai"] = metadata }.StringifyJson()
             ),
             response: new ProviderResponse(
                 finalResponseHeaders,

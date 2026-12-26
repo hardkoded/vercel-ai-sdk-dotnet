@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Cerebras;
 
@@ -190,7 +191,7 @@ public sealed class CerebrasLanguageModelChatOptions : SharedProviderOptions
         Set(json, "promptCacheKey", PromptCacheKey);
         return new Dictionary<string, JsonElement>
         {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
+            [providerOptionsName] = JsonStrings.SerializeToElement(json),
         };
     }
 

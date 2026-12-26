@@ -583,12 +583,12 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 _url("images/generations"),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 await _headers(call.Headers, cancellationToken).ConfigureAwait(false),
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         return Read(

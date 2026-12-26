@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.GenerateText;
@@ -806,7 +807,7 @@ internal static class LanguageModelCallStreaming
                     if (options.IncludeRawChunks)
                     {
                         using (
-                            var rawDocument = JsonDocument.Parse(
+                            var rawDocument = JsonStrings.ParseDocument(
                                 raw.RawJson.Length == 0 ? "null" : raw.RawJson
                             )
                         )

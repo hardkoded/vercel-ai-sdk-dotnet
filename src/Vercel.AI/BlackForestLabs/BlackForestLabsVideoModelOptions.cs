@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.BlackForestLabs;
 
@@ -232,12 +233,12 @@ public sealed class BlackForestLabsVideoModelOptions : SharedProviderOptions
 
         // The model's own parse is the one validator of the option shape. It checks against the schema of the newest model.
         BlackForestLabsVideoModel.VideoOptions.Parse(
-            JsonSerializer.SerializeToElement(new JsonObject { [ProviderKey] = json.DeepClone() }),
+            JsonStrings.SerializeToElement(new JsonObject { [ProviderKey] = json.DeepClone() }),
             true
         );
         return new Dictionary<string, JsonElement>
         {
-            [ProviderKey] = JsonSerializer.SerializeToElement(json),
+            [ProviderKey] = JsonStrings.SerializeToElement(json),
         };
     }
 }

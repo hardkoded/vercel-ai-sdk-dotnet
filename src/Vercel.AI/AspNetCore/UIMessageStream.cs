@@ -432,6 +432,6 @@ public sealed partial class UIMessageStreamResult : IResult
 
     private static string Frame(JsonObject payload)
     {
-        return "data: " + payload.ToJsonString() + "\n\n";
+        return "data: " + JsonSchemas.Stringify(payload) + "\n\n";
     }
 }

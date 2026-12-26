@@ -784,7 +784,7 @@ public sealed partial class McpClient
             request["cursor"] = cursor;
         }
 
-        using var requestParameters = JsonDocument.Parse(request.ToJsonString());
+        using var requestParameters = JsonStrings.ParseDocument(request.StringifyJson());
         var listed = await RequestAsync(
                 "tools/list",
                 requestParameters.RootElement,
@@ -910,7 +910,7 @@ public sealed partial class McpClient
 
                 outputSchema = toolSchema.OutputSchema is null
                     ? null
-                    : JsonNode.Parse(toolSchema.OutputSchema);
+                    : JsonStrings.ParseNode(toolSchema.OutputSchema);
             }
 
             var repeatable = IsRepeatableTool(definition.Annotations);
@@ -923,7 +923,7 @@ public sealed partial class McpClient
             );
             if (outputSchema is not null)
             {
-                using var outputDocument = JsonDocument.Parse(outputSchema.ToJsonString());
+                using var outputDocument = JsonStrings.ParseDocument(outputSchema.StringifyJson());
                 tool.OutputSchema = outputDocument.RootElement.Clone();
             }
 
@@ -956,7 +956,7 @@ public sealed partial class McpClient
             throw new MCPClientError("Server does not support events");
         }
 
-        using var document = JsonDocument.Parse((parameters ?? []).ToJsonString());
+        using var document = JsonStrings.ParseDocument((parameters ?? []).StringifyJson());
         return await RequestAsync(method, document.RootElement, cancellationToken)
             .ConfigureAwait(false);
     }
@@ -1059,7 +1059,7 @@ public sealed partial class McpClient
             ["capabilities"] = _options.Capabilities?.ToJson() ?? new JsonObject(),
             ["clientInfo"] = CreateClientInfo(),
         };
-        using var parameters = JsonDocument.Parse(init.ToJsonString());
+        using var parameters = JsonStrings.ParseDocument(init.StringifyJson());
         var result = await RequestAsync("initialize", parameters.RootElement, cancellationToken)
             .ConfigureAwait(false);
         ApplyInitializeResult(result);
@@ -1094,7 +1094,7 @@ public sealed partial class McpClient
 
     private static JsonElement ToElement(JsonObject message)
     {
-        using var document = JsonDocument.Parse(message.ToJsonString());
+        using var document = JsonStrings.ParseDocument(message.StringifyJson());
         return document.RootElement.Clone();
     }
 
@@ -1340,7 +1340,7 @@ public sealed partial class McpClient
             parameters["reason"] = reason;
         }
 
-        using var document = JsonDocument.Parse(parameters.ToJsonString());
+        using var document = JsonStrings.ParseDocument(parameters.StringifyJson());
         try
         {
             var task = notifier.NotifyAsync(
@@ -1807,7 +1807,7 @@ public sealed partial class McpClient
         var meta = prepared["_meta"] as JsonObject ?? new JsonObject();
         meta["progressToken"] = token.ToJsonNode();
         prepared["_meta"] = meta;
-        using var document = JsonDocument.Parse(prepared.ToJsonString());
+        using var document = JsonStrings.ParseDocument(prepared.StringifyJson());
         return document.RootElement.Clone();
     }
 
@@ -1968,7 +1968,7 @@ public sealed partial class McpClient
             rebuilt["requestState"] = requestState;
         }
 
-        using var document = JsonDocument.Parse(rebuilt.ToJsonString());
+        using var document = JsonStrings.ParseDocument(rebuilt.StringifyJson());
         return document.RootElement.Clone();
     }
 
@@ -2019,7 +2019,7 @@ public sealed partial class McpClient
                 ?? new JsonObject();
             meta["io.modelcontextprotocol/clientInfo"] = CreateClientInfo();
             prepared["_meta"] = meta;
-            using var document = JsonDocument.Parse(prepared.ToJsonString());
+            using var document = JsonStrings.ParseDocument(prepared.StringifyJson());
             result =
                 toolHeaders is not null
                 && reservedRequestId is { } reservedWithHeaders
@@ -2174,7 +2174,7 @@ public sealed partial class McpClient
             ["name"] = name,
             ["arguments"] = arguments is { } value ? value.ToNode() : new JsonObject(),
         };
-        using var document = JsonDocument.Parse(parameters.ToJsonString());
+        using var document = JsonStrings.ParseDocument(parameters.StringifyJson());
         var result = await CallToolWithRetryAsync(
                 repeatable,
                 () => RequestAsync("tools/call", document.RootElement, cancellationToken, options),
@@ -2323,7 +2323,7 @@ public sealed partial class McpClient
         McpRequestOptions? options = null
     )
     {
-        using var document = JsonDocument.Parse(parameters.ToJsonString());
+        using var document = JsonStrings.ParseDocument(parameters.StringifyJson());
         return await RequestAsync(method, document.RootElement, cancellationToken, options)
             .ConfigureAwait(false);
     }
@@ -3046,7 +3046,7 @@ public sealed class StdioMcpTransport
         var input = Volatile.Read(ref _input) ?? throw NotConnected();
         try
         {
-            using var document = JsonDocument.Parse(message.ToJsonString());
+            using var document = JsonStrings.ParseDocument(message.StringifyJson());
             await McpNdjson
                 .WriteAsync(input, document.RootElement, cancellationToken)
                 .ConfigureAwait(false);

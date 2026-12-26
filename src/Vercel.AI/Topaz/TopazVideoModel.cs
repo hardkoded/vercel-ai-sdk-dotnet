@@ -489,7 +489,7 @@ public sealed class TopazVideoModel : IVideoModel
                         _provider.HttpClient,
                         HttpMethod.Post,
                         new Uri(expressUrl),
-                        ProviderExchange.Json(body.ToJsonString()),
+                        ProviderExchange.Json(body.StringifyJson()),
                         headers,
                         cancellationToken
                     )
@@ -527,9 +527,9 @@ public sealed class TopazVideoModel : IVideoModel
                 ["outputContainer"] = outputContainer,
             };
             return new VideoStartResult(
-                OperationJson.Parse(operation.ToJsonString()),
+                OperationJson.Parse(operation.StringifyJson()),
                 warnings,
-                providerMetadata: OperationJson.Parse(providerMetadata.ToJsonString()),
+                providerMetadata: OperationJson.Parse(providerMetadata.StringifyJson()),
                 response: new ProviderResponse(
                     created.Headers,
                     timestamp: timestamp.UtcDateTime,
@@ -655,7 +655,7 @@ public sealed class TopazVideoModel : IVideoModel
                 "completed",
                 new[] { new VideoOutput("url", url, mediaType: mediaType) },
                 providerMetadata: OperationJson.Parse(
-                    new JsonObject { ["topaz"] = metadata }.ToJsonString()
+                    new JsonObject { ["topaz"] = metadata }.StringifyJson()
                 ),
                 response: providerResponse
             );
@@ -680,7 +680,7 @@ public sealed class TopazVideoModel : IVideoModel
                     + (errorCode != null ? " (" + errorCode + ")" : string.Empty)
                     + (message != null ? ": " + message : "."),
                 providerMetadata: OperationJson.Parse(
-                    new JsonObject { ["topaz"] = metadata }.ToJsonString()
+                    new JsonObject { ["topaz"] = metadata }.StringifyJson()
                 ),
                 response: providerResponse
             );
@@ -1399,7 +1399,7 @@ public sealed class TopazVideoModel : IVideoModel
         }
         else if (operation is JsonNode node)
         {
-            using var document = JsonDocument.Parse(node.ToJsonString());
+            using var document = JsonStrings.ParseDocument(node.StringifyJson());
             element = document.RootElement.Clone();
         }
 

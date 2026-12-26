@@ -42,9 +42,7 @@ public sealed class TogetherAIRerankingModel : IRerankingModel, Operations.IRera
             query,
             topN,
             Vercel.AI.Operations.OperationJson.ToDictionary(
-                providerOptions is null
-                    ? null
-                    : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions)
+                providerOptions is null ? null : JsonStrings.SerializeToElement(providerOptions)
             ),
             ProviderExchange.ToRequestHeaders(headers),
             cancellationToken
@@ -66,7 +64,7 @@ public sealed class TogetherAIRerankingModel : IRerankingModel, Operations.IRera
         var docs = new JsonArray();
         foreach (var document in call.Documents.Values)
         {
-            docs.Add(JsonSerializer.SerializeToNode(document));
+            docs.Add(JsonStrings.SerializeToNode(document));
         }
 
         var body = new JsonObject
@@ -97,9 +95,9 @@ public sealed class TogetherAIRerankingModel : IRerankingModel, Operations.IRera
         }
 
         var response = await _provider
-            .PostJsonAsync(_provider.RerankUri(), body.ToJsonString(), headers, cancellationToken)
+            .PostJsonAsync(_provider.RerankUri(), body.StringifyJson(), headers, cancellationToken)
             .ConfigureAwait(false);
-        using var parsed = JsonDocument.Parse(
+        using var parsed = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         var root = parsed.RootElement;

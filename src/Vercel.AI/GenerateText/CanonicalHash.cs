@@ -65,7 +65,7 @@ public static class CanonicalHash
             case JsonValueKind.False:
                 return "false";
             case JsonValueKind.String:
-                return JsonSerializer.Serialize(value.GetStringValue());
+                return JsonStrings.Serialize(value.GetStringValue());
             case JsonValueKind.Number:
                 return value.GetRawText();
             case JsonValueKind.Array:
@@ -89,9 +89,7 @@ public static class CanonicalHash
                 var parts = new List<string>(properties.Count);
                 foreach (var property in properties)
                 {
-                    parts.Add(
-                        JsonSerializer.Serialize(property.Name) + ":" + Write(property.Value)
-                    );
+                    parts.Add(JsonStrings.Serialize(property.Name) + ":" + Write(property.Value));
                 }
 
                 return "{" + string.Join(",", parts) + "}";

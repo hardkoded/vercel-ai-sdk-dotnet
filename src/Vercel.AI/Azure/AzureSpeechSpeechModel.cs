@@ -419,7 +419,7 @@ public sealed class AzureSpeechSpeechModel : ISpeechModel
 
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             return
                 document.RootElement.ValueKind == JsonValueKind.Object
                 && document.RootElement.TryGetProperty("error", out var error)

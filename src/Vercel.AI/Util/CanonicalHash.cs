@@ -6,6 +6,7 @@ using System.Collections;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Util;
 
@@ -25,7 +26,7 @@ public static class CanonicalHash
 
         if (value == null || IsPrimitive(value))
         {
-            return JsonSerializer.Serialize(value);
+            return JsonStrings.Serialize(value);
         }
 
         var list = value as IList;
@@ -65,13 +66,13 @@ public static class CanonicalHash
                     inner = "undefined";
                 }
 
-                entries.Add(JsonSerializer.Serialize(key) + ":" + inner);
+                entries.Add(JsonStrings.Serialize(key) + ":" + inner);
             }
 
             return "{" + string.Join(",", entries) + "}";
         }
 
-        return JsonSerializer.Serialize(value);
+        return JsonStrings.Serialize(value);
     }
 
     /// <summary>SHA-256 digest of <see cref="CanonicalJson"/>, encoded as base64url without padding.</summary>

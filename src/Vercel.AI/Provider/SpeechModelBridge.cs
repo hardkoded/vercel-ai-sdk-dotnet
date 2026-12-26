@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Provider;
@@ -68,7 +69,7 @@ internal static class SpeechModelBridge
         JsonElement? providerOptions = null;
         if (options.ProviderOptions is { } dictionary)
         {
-            providerOptions = JsonSerializer.SerializeToElement(dictionary);
+            providerOptions = JsonStrings.SerializeToElement(dictionary);
         }
 
         return new OpenAISpeechCall(options.Text)
@@ -154,7 +155,7 @@ internal static class SpeechModelBridge
                 node["totalTokens"] = totalTokens;
             }
 
-            usage = JsonSerializer.SerializeToElement(node);
+            usage = JsonStrings.SerializeToElement(node);
         }
 
         // The media type the model reports reaches GenerateSpeech through the response content type.

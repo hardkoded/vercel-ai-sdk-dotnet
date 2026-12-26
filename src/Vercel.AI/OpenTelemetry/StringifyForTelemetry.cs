@@ -28,7 +28,7 @@ internal static class StringifyForTelemetry
             array.Add(PromptMessageNode(message));
         }
 
-        return array.ToJsonString();
+        return array.StringifyJson();
     }
 
     private static JsonObject PromptMessageNode(ModelMessage message)
@@ -124,7 +124,7 @@ internal static class StringifyForTelemetry
                 node["toolName"] = call.ToolName;
                 node["input"] = call.ArgumentsJson is null
                     ? null
-                    : JsonNode.Parse(call.ArgumentsJson);
+                    : JsonStrings.ParseNode(call.ArgumentsJson);
                 break;
             case AssistantFilePart file:
                 if (file.FileName is not null)
@@ -204,7 +204,7 @@ internal static class StringifyForTelemetry
                 );
             }
 
-            return array.ToJsonString();
+            return array.StringifyJson();
         }
 
         if (state.Json is { } json2)
@@ -212,7 +212,7 @@ internal static class StringifyForTelemetry
             return json2.GetRawText();
         }
 
-        return JsonSerializer.Serialize(state.Text);
+        return JsonStrings.Serialize(state.Text);
     }
 
     /// <summary>Serializes the state a model call receives. Maps to <c>stringifyDecisionStateForTelemetry</c> on model parts.</summary>
@@ -244,7 +244,7 @@ internal static class StringifyForTelemetry
             );
         }
 
-        return array.ToJsonString();
+        return array.StringifyJson();
     }
 
     /// <summary>Serializes decision questions, the equivalent of <c>JSON.stringify(event.questions)</c>.</summary>
@@ -270,7 +270,7 @@ internal static class StringifyForTelemetry
             result[pair.Key] = node;
         }
 
-        return result.ToJsonString();
+        return result.StringifyJson();
     }
 
     /// <summary>Serializes decision answers, the equivalent of <c>JSON.stringify(event.answers)</c>.</summary>
@@ -323,7 +323,7 @@ internal static class StringifyForTelemetry
             result[pair.Key] = node;
         }
 
-        return result.ToJsonString();
+        return result.StringifyJson();
     }
 
     /// <summary>Serializes extraction fields, the equivalent of <c>JSON.stringify(event.fields)</c>.</summary>
@@ -362,7 +362,7 @@ internal static class StringifyForTelemetry
             result[pair.Key] = node;
         }
 
-        return result.ToJsonString();
+        return result.StringifyJson();
     }
 
     /// <summary>Serializes extraction answers, the equivalent of <c>JSON.stringify(event.answers)</c>.</summary>
@@ -435,7 +435,7 @@ internal static class StringifyForTelemetry
             result[pair.Key] = node;
         }
 
-        return result.ToJsonString();
+        return result.StringifyJson();
     }
 
     private static JsonObject SourceNode(ExtractionSource source)

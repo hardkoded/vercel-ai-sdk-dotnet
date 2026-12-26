@@ -37,7 +37,7 @@ public static class StringifyWithBigIntAndCyclesUtil
     public static string StringifyWithBigIntAndCycles(object? value)
     {
         var node = ToNode(value, []);
-        return node is null ? "null" : node.ToJsonString(s_options);
+        return node is null ? "null" : node.StringifyJson(s_options);
     }
 
     private static JsonNode? ToNode(object? value, List<object> ancestors)
@@ -53,11 +53,11 @@ public static class StringifyWithBigIntAndCyclesUtil
             case BigInteger big:
                 return JsonValue.Create(big.ToString(CultureInfo.InvariantCulture));
             case string or bool or char:
-                return JsonSerializer.SerializeToNode(value, s_options);
+                return JsonStrings.SerializeToNode(value, s_options);
             case IDictionary or IEnumerable:
                 break;
             default:
-                return JsonSerializer.SerializeToNode(value, value.GetType(), s_options);
+                return JsonStrings.SerializeToNode<object>(value, s_options);
         }
 
         // Only objects on the current ancestor path are circular references.

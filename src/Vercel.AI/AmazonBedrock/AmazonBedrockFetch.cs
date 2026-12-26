@@ -116,7 +116,7 @@ public static class AmazonBedrockFetch
         }
         else if (text == null && objectBody != null)
         {
-            text = objectBody.ToJsonString();
+            text = objectBody.StringifyJson();
         }
 
         merged["user-agent"] = WithUserAgent(merged);

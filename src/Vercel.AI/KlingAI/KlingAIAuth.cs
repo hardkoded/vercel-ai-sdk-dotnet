@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.KlingAI;
@@ -106,7 +107,7 @@ public static class KlingAIAuth
         var header = "{\"alg\":\"HS256\",\"typ\":\"JWT\"}";
         var payload =
             "{\"iss\":"
-            + System.Text.Json.JsonSerializer.Serialize(ak)
+            + JsonStrings.Serialize(ak)
             + ",\"exp\":"
             + (now + 1800).ToString(CultureInfo.InvariantCulture)
             + ",\"nbf\":"

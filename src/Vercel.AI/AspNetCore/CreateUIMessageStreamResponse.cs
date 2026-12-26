@@ -4,6 +4,7 @@
 
 using System.Text;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.AspNetCore;
@@ -153,7 +154,7 @@ public static partial class UIMessageStreamResponses
                     return;
                 }
 
-                controller.Enqueue("data: " + read.Value.ToJsonString() + "\n\n");
+                controller.Enqueue("data: " + JsonSchemas.Stringify(read.Value) + "\n\n");
             },
             cancel: reason => reader.CancelFromPipeAsync(reason)
         );

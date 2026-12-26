@@ -492,7 +492,7 @@ public static class GenerateImage
             calls,
             warnings,
             responses,
-            OperationJson.Parse(metadata.ToJsonString()),
+            OperationJson.Parse(metadata.StringifyJson()),
             usage
         );
     }
@@ -681,7 +681,7 @@ public static class GenerateImage
             }
         }
 
-        return collected.Count == 0 ? null : OperationJson.Parse(collected.ToJsonString());
+        return collected.Count == 0 ? null : OperationJson.Parse(collected.StringifyJson());
     }
 
     private static void MergeMetadata(JsonObject target, JsonElement? source)

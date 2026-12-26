@@ -120,7 +120,7 @@ public sealed class FalVideoModel : IVideoModel
 
         var operation = new JsonObject { ["responseUrl"] = responseUrl, ["submitUrl"] = submitUrl };
         return new VideoStartResult(
-            OperationJson.Parse(operation.ToJsonString()),
+            OperationJson.Parse(operation.StringifyJson()),
             warnings,
             response: new ProviderResponse(null, timestamp: timestamp.UtcDateTime, modelId: ModelId)
         );
@@ -291,7 +291,7 @@ public sealed class FalVideoModel : IVideoModel
         JsonDocument document;
         try
         {
-            document = JsonDocument.Parse(response.Body);
+            document = JsonStrings.ParseDocument(response.Body);
         }
         catch (JsonException)
         {
@@ -360,7 +360,7 @@ public sealed class FalVideoModel : IVideoModel
                 ],
                 warnings: [],
                 providerMetadata: OperationJson.Parse(
-                    new JsonObject { [FalProvider.ProviderId] = fal }.ToJsonString()
+                    new JsonObject { [FalProvider.ProviderId] = fal }.StringifyJson()
                 ),
                 response: new ProviderResponse(
                     response.Headers,
@@ -417,7 +417,7 @@ public sealed class FalVideoModel : IVideoModel
             .SendAsync(
                 HttpMethod.Post,
                 new Uri(submitUrl),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 call.Headers,
                 cancellationToken,
                 FalError.FailedResponseHandler
@@ -427,7 +427,7 @@ public sealed class FalVideoModel : IVideoModel
         string? responseUrl;
         try
         {
-            using var document = JsonDocument.Parse(response.Body);
+            using var document = JsonStrings.ParseDocument(response.Body);
             responseUrl = String(document.RootElement, "response_url");
         }
         catch (JsonException)

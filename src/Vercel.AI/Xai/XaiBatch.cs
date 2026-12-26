@@ -94,7 +94,7 @@ public sealed class XaiBatch : BatchResultsApiBase
                         ["method"] = "POST",
                         ["url"] = prepared.Endpoint,
                         ["body"] = prepared.Body,
-                    }.ToJsonString()
+                    }.StringifyJson()
                 )
                 .Append('\n');
             foreach (var warning in prepared.Warnings)
@@ -128,7 +128,7 @@ public sealed class XaiBatch : BatchResultsApiBase
                 {
                     ["name"] = BatchName,
                     ["input_file_id"] = inputFileId,
-                }.ToJsonString(),
+                }.StringifyJson(),
                 call,
                 cancellationToken
             )
@@ -420,7 +420,7 @@ public sealed class XaiBatch : BatchResultsApiBase
     {
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             return document.RootElement.Clone();
         }
         catch (JsonException)

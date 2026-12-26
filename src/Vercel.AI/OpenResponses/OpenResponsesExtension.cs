@@ -667,7 +667,7 @@ internal static class OpenResponsesExtensionItems
             ["itemId"] = (string)item["id"]!,
         };
         metadata[providerOptionsName] = inner;
-        var merged = JsonSerializer.SerializeToElement(metadata);
+        var merged = JsonStrings.SerializeToElement(metadata);
 
         switch (part)
         {
@@ -713,6 +713,6 @@ internal static class OpenResponsesExtensionItems
 
     private static JsonElement ProviderMetadata(string providerOptionsName, JsonObject inner)
     {
-        return JsonSerializer.SerializeToElement(new JsonObject { [providerOptionsName] = inner });
+        return JsonStrings.SerializeToElement(new JsonObject { [providerOptionsName] = inner });
     }
 }

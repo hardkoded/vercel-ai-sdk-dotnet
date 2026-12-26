@@ -50,7 +50,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 _provider.AgentUri(),
-                built.Body.ToJsonString(),
+                built.Body.StringifyJson(),
                 await HeadersAsync(options, cancellationToken).ConfigureAwait(false),
                 cancellationToken
             )
@@ -59,7 +59,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
         JsonDocument document;
         try
         {
-            document = JsonDocument.Parse(string.IsNullOrWhiteSpace(raw) ? "null" : raw);
+            document = JsonStrings.ParseDocument(string.IsNullOrWhiteSpace(raw) ? "null" : raw);
         }
         catch (JsonException)
         {
@@ -121,7 +121,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
     )
     {
         var built = Build(options, stream: true);
-        var json = built.Body.ToJsonString();
+        var json = built.Body.StringifyJson();
         var sse = await _provider
             .Http.OpenSseResponseAsync(
                 _provider.AgentUri(),
@@ -524,7 +524,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
             JsonDocument document;
             try
             {
-                document = JsonDocument.Parse(data);
+                document = JsonStrings.ParseDocument(data);
             }
             catch (JsonException)
             {

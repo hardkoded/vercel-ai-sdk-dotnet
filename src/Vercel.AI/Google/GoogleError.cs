@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -35,7 +36,7 @@ internal static class GoogleError
     {
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             var root = document.RootElement;
             if (
                 root.ValueKind == JsonValueKind.Object
@@ -69,7 +70,7 @@ internal static class GoogleError
     {
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             var root = document.RootElement;
             if (
                 root.ValueKind == JsonValueKind.Object

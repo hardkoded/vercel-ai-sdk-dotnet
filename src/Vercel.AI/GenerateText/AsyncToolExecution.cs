@@ -313,7 +313,7 @@ internal sealed class AsyncToolExecution
             hasRunningCalls = _pending > 0 || running.Count > 0;
         }
 
-        var answer = JsonSerializer.Serialize(
+        var answer = JsonStrings.Serialize(
             waitProtocol.GetWaitResult(
                 new AsyncToolWaitResultOptions
                 {
@@ -338,7 +338,7 @@ internal sealed class AsyncToolExecution
 
     private static JsonElement ParseInput(GeneratedToolCall call)
     {
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson
         );
         return document.RootElement.Clone();

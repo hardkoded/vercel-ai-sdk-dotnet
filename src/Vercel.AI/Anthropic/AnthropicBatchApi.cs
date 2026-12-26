@@ -167,7 +167,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
 
         var baseUrl = _provider.NormalizedBase().TrimEnd('/');
         var batchUri = new Uri(baseUrl + "/messages/batches");
-        var payload = new JsonObject { ["requests"] = prepared }.ToJsonString();
+        var payload = new JsonObject { ["requests"] = prepared }.StringifyJson();
         var callHeaders = call.Headers.ToDictionary(pair => pair.Key, pair => (string?)pair.Value);
         var headers = _provider.UsesAws
             ? await _provider
@@ -203,7 +203,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
                 error.ResponseHeaders,
                 error.Url,
                 RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(
-                    JsonSerializer.SerializeToElement(JsonNode.Parse(payload))
+                    JsonStrings.SerializeToElement(JsonStrings.ParseNode(payload))
                 ),
                 error.IsRetryable
             );
@@ -354,7 +354,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
                 ["resultsUrl"] = Str(batch, "results_url"),
             },
         };
-        using var document = JsonDocument.Parse(metadata.ToJsonString());
+        using var document = JsonStrings.ParseDocument(metadata.StringifyJson());
         target.ProviderMetadata = document.RootElement.Clone();
         return target;
     }
@@ -1373,7 +1373,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
 
     private static JsonElement Element(JsonNode node)
     {
-        using var document = JsonDocument.Parse(Stringify(node));
+        using var document = JsonStrings.ParseDocument(Stringify(node));
         return document.RootElement.Clone();
     }
 
@@ -1381,7 +1381,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
         part.TryGetProperty(name, out var value) ? Stringify(AnthropicJson.Node(value)) : "null";
 
     private static string Stringify(JsonNode? node) =>
-        node == null ? "null" : node.ToJsonString(s_compact);
+        node == null ? "null" : node.StringifyJson(s_compact);
 
     private static readonly JsonSerializerOptions s_compact = new()
     {

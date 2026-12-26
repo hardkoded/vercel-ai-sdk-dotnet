@@ -191,7 +191,7 @@ public sealed class BlackForestLabsImageModel : IImageModel
                     _provider.HttpClient,
                     HttpMethod.Post,
                     new Uri(submitUrl),
-                    ProviderExchange.Json(body.ToJsonString()),
+                    ProviderExchange.Json(body.StringifyJson()),
                     headers,
                     cancellationToken
                 )
@@ -262,7 +262,7 @@ public sealed class BlackForestLabsImageModel : IImageModel
         return new ImageModelResult(
             new object?[] { image.Bytes },
             warnings,
-            providerMetadata: OperationJson.Parse(providerMetadata.ToJsonString()),
+            providerMetadata: OperationJson.Parse(providerMetadata.StringifyJson()),
             response: new ProviderResponse(
                 image.Headers,
                 timestamp: timestamp.UtcDateTime,
@@ -720,8 +720,8 @@ public sealed class BlackForestLabsImageModel : IImageModel
     {
         // NaN has no JSON form. A string stands in so validation rejects it as a non-integer.
         return double.IsNaN(value) || double.IsInfinity(value)
-            ? JsonSerializer.SerializeToElement("NaN")
-            : JsonSerializer.SerializeToElement(value);
+            ? JsonStrings.SerializeToElement("NaN")
+            : JsonStrings.SerializeToElement(value);
     }
 
     private static int? SizeInt(string[] parts, int index)

@@ -178,7 +178,7 @@ public sealed class ByteDanceImageModel : IImageModel
                 _provider._httpClient,
                 HttpMethod.Post,
                 url,
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 ProviderExchange.Merge(
                     await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
                     call.Headers
@@ -194,7 +194,7 @@ public sealed class ByteDanceImageModel : IImageModel
                     )
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = JsonStrings.ParseDocument(response.Body);
         var root = document.RootElement;
         var images = root.GetProperty("data")
             .EnumerateArray()

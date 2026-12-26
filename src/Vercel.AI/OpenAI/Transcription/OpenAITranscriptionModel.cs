@@ -854,7 +854,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
         return new TranscriptionStreamStart(
             new ModelPartStream(session.Queue, session.Cancel),
             new ProviderResponse(timestamp: timestamp, modelId: ModelId),
-            new ProviderRequest(sessionUpdate.ToJsonString())
+            new ProviderRequest(sessionUpdate.StringifyJson())
         );
     }
 
@@ -907,7 +907,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
         }
 
         var metadata = new JsonObject { ["openai"] = openai };
-        using var document = JsonDocument.Parse(metadata.ToJsonString());
+        using var document = JsonStrings.ParseDocument(metadata.StringifyJson());
         return document.RootElement.Clone();
     }
 
@@ -986,7 +986,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             json["silence_duration_ms"] = silenceMs;
         }
 
-        return json.ToJsonString();
+        return json.StringifyJson();
     }
 
     private static IReadOnlyList<string>? Granularities(JsonElement openai)
@@ -1202,7 +1202,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
             if (!IsFinishedOrCancelled)
             {
-                socket.Send(_sessionUpdate.ToJsonString());
+                socket.Send(_sessionUpdate.StringifyJson());
             }
 
             _ = WebSocketUtils.FailOnSendErrorAsync(
@@ -1237,7 +1237,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
                         {
                             ["type"] = "input_audio_buffer.append",
                             ["audio"] = Convert.ToBase64String(bytes),
-                        }.ToJsonString()
+                        }.StringifyJson()
                     );
 
                     // Backpressure: pause reads while the socket buffer is full.
@@ -1260,7 +1260,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             if (!IsFinishedOrCancelled)
             {
                 socket.Send(
-                    new JsonObject { ["type"] = "input_audio_buffer.commit" }.ToJsonString()
+                    new JsonObject { ["type"] = "input_audio_buffer.commit" }.StringifyJson()
                 );
             }
         }
@@ -1270,7 +1270,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             JsonElement root;
             try
             {
-                using var document = JsonDocument.Parse(text);
+                using var document = JsonStrings.ParseDocument(text);
                 root = document.RootElement.Clone();
             }
             catch (JsonException)

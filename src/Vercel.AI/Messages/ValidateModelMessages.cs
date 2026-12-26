@@ -919,8 +919,8 @@ public static class ModelMessageValidation
     {
         try
         {
-            using var leftDocument = JsonDocument.Parse(left);
-            using var rightDocument = JsonDocument.Parse(right);
+            using var leftDocument = JsonStrings.ParseDocument(left);
+            using var rightDocument = JsonStrings.ParseDocument(right);
             return AreEqual(leftDocument.RootElement, rightDocument.RootElement);
         }
         catch (JsonException)

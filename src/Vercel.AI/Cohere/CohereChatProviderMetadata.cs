@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Cohere;
 
@@ -114,7 +115,7 @@ internal static class CohereChatProviderMetadata
             cohere["logprobs"] = logprobs.ToList();
         }
 
-        return JsonSerializer.SerializeToElement(
+        return JsonStrings.SerializeToElement(
             new Dictionary<string, object> { [CohereProvider.ProviderName] = cohere }
         );
     }

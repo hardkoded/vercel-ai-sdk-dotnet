@@ -2999,7 +2999,7 @@ internal static class Generation
             return null;
         }
 
-        using var document = JsonDocument.Parse(merged.ToJsonString());
+        using var document = JsonStrings.ParseDocument(merged.StringifyJson());
         return document.RootElement.Clone();
     }
 
@@ -3050,7 +3050,7 @@ internal static class Generation
                 : property.Value;
         }
 
-        return JsonSerializer.SerializeToElement(merged);
+        return JsonStrings.SerializeToElement(merged);
     }
 
     internal static GeneratedToolResult WithCallInput(
@@ -3635,7 +3635,7 @@ internal static class Generation
             executed.ToolCallId,
             executed.ToolName,
             executed.IsError && executed.Error != null
-                ? JsonSerializer.Serialize(ErrorMessage.ToErrorString(executed.Error))
+                ? JsonStrings.Serialize(ErrorMessage.ToErrorString(executed.Error))
                 : executed.OutputJson,
             executed.IsError
         )
@@ -3655,7 +3655,7 @@ internal static class Generation
         return new ExecutedTool(
             call.ToolCallId,
             call.ToolName,
-            JsonSerializer.Serialize(new { error = message }),
+            JsonStrings.Serialize(new { error = message }),
             true
         )
         {
@@ -3840,8 +3840,8 @@ internal static class Generation
                     }
 
                     using (
-                        var approvalOptions = JsonDocument.Parse(
-                            JsonSerializer.Serialize(
+                        var approvalOptions = JsonStrings.ParseDocument(
+                            JsonStrings.Serialize(
                                 new { openai = new { approvalId = response.ApprovalId } }
                             )
                         )
@@ -4041,7 +4041,7 @@ internal static class Generation
         JsonNode? input;
         try
         {
-            input = JsonNode.Parse(
+            input = JsonStrings.ParseNode(
                 string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson
             );
         }
@@ -4054,7 +4054,7 @@ internal static class Generation
         return new GeneratedToolCall(
             call.ToolCallId,
             call.ToolName,
-            parsed?.ToJsonString() ?? "null",
+            parsed?.StringifyJson() ?? "null",
             call.ProviderMetadata
         )
         {
@@ -4172,7 +4172,7 @@ internal static class Generation
                         new ExecutedTool(
                             invalid.Approval.ToolCall.ToolCallId,
                             invalid.Approval.ToolCall.ToolName,
-                            JsonSerializer.Serialize(new { error = message }),
+                            JsonStrings.Serialize(new { error = message }),
                             true
                         )
                         {
@@ -4324,7 +4324,7 @@ internal static class Generation
                     {
                         if (part is AssistantToolCallPart call)
                         {
-                            using var input = JsonDocument.Parse(
+                            using var input = JsonStrings.ParseDocument(
                                 string.IsNullOrWhiteSpace(call.ToolCall.ArgumentsJson)
                                     ? "{}"
                                     : call.ToolCall.ArgumentsJson
@@ -4423,7 +4423,7 @@ internal static class Generation
             return null;
         }
 
-        using var input = JsonDocument.Parse(
+        using var input = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson
         );
         return options.ExperimentalToolApprovalSecret != null
@@ -4487,7 +4487,7 @@ internal static class Generation
 
         if (tool.OnInputAvailable != null)
         {
-            using var arguments = JsonDocument.Parse(
+            using var arguments = JsonStrings.ParseDocument(
                 string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson
             );
             await tool.OnInputAvailable(
@@ -4809,12 +4809,12 @@ internal static class Generation
 
         try
         {
-            using var document = JsonDocument.Parse(rawResponse);
+            using var document = JsonStrings.ParseDocument(rawResponse);
             return document.RootElement.Clone();
         }
         catch (JsonException)
         {
-            return JsonSerializer.SerializeToElement(rawResponse);
+            return JsonStrings.SerializeToElement(rawResponse);
         }
     }
 
@@ -4962,7 +4962,7 @@ internal static class Generation
             )
         )
         {
-            output = JsonSerializer.SerializeToElement(last.Text);
+            output = JsonStrings.SerializeToElement(last.Text);
         }
 
         return options.WrapResult(
@@ -6121,7 +6121,7 @@ public class StreamTextResult
             text.Append(delta.Text);
             yield return new EnrichedStreamPart(
                 delta,
-                JsonSerializer.SerializeToElement(text.ToString())
+                JsonStrings.SerializeToElement(text.ToString())
             );
         }
     }

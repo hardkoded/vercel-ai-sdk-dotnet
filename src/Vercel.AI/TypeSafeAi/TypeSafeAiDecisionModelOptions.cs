@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.TypeSafeAi;
 
@@ -35,7 +36,7 @@ public sealed class TypeSafeAiDecisionModelOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            ["typesafe"] = JsonSerializer.SerializeToElement(json),
+            ["typesafe"] = JsonStrings.SerializeToElement(json),
         };
     }
 }
@@ -82,7 +83,7 @@ public sealed class TypeSafeAiFilePartProviderOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            ["typesafe"] = JsonSerializer.SerializeToElement(json),
+            ["typesafe"] = JsonStrings.SerializeToElement(json),
         };
     }
 }

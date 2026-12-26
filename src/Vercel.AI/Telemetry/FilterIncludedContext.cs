@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI;
 
@@ -81,6 +82,6 @@ internal static class FilterIncludedContextHelper
             }
         }
 
-        return JsonSerializer.SerializeToElement(filtered);
+        return JsonStrings.SerializeToElement(filtered);
     }
 }

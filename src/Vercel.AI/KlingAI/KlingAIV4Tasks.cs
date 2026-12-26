@@ -261,7 +261,7 @@ internal static class KlingAIV4Tasks
     {
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             var root = document.RootElement;
             var code = RequiredCode(root, body);
             var message = RequiredString(root, "message", body);
@@ -297,7 +297,7 @@ internal static class KlingAIV4Tasks
     {
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             var root = document.RootElement;
             var code = RequiredCode(root, body);
             var message = RequiredString(root, "message", body);

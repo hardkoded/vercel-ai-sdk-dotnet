@@ -333,7 +333,7 @@ public sealed class OpenAISpeechModel : ISpeechModel
     )
     {
         var prepared = Prepare(ModelId, call);
-        var requestBody = prepared.Body.ToJsonString();
+        var requestBody = prepared.Body.StringifyJson();
         var response = await _http
             .SendBinaryAsync(
                 HttpMethod.Post,

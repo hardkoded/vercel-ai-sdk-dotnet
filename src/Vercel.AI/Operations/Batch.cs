@@ -1911,7 +1911,7 @@ public static class Batch
                 request.ToolChoice == null
                     ? null
                     : OperationJson.Parse(
-                        "{\"type\":" + JsonSerializer.Serialize(request.ToolChoice) + "}"
+                        "{\"type\":" + JsonStrings.Serialize(request.ToolChoice) + "}"
                     );
         }
 

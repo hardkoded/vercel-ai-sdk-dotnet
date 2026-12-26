@@ -159,7 +159,7 @@ internal static class OpenAIParallelToolCall
         JsonNode? parsed;
         try
         {
-            parsed = JsonNode.Parse(input);
+            parsed = JsonStrings.ParseNode(input);
         }
         catch (JsonException)
         {
@@ -220,7 +220,7 @@ internal static class OpenAIParallelToolCall
                         + "_"
                         + index.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     name,
-                    parameters.ToJsonString(),
+                    parameters.StringifyJson(),
                     metadata
                 )
             );

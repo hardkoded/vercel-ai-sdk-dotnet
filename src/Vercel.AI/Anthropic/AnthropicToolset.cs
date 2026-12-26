@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -66,7 +67,7 @@ internal static class AnthropicToolset
                 {
                     ["toolsetName"] = toolsetName,
                     ["memberName"] = memberName,
-                }.ToJsonString(),
+                }.StringifyJson(),
                 "Received an unavailable toolset member: " + toolsetName + "." + memberName + "."
             );
         }
@@ -78,7 +79,7 @@ internal static class AnthropicToolset
         if (input is not JsonObject source)
         {
             throw new InvalidResponseDataException(
-                input?.ToJsonString() ?? "null",
+                input?.StringifyJson() ?? "null",
                 "Invalid toolset member input: expected an object."
             );
         }
@@ -90,7 +91,7 @@ internal static class AnthropicToolset
         }
 
         wrapped["action"] = memberName;
-        return wrapped.ToJsonString();
+        return wrapped.StringifyJson();
     }
 
     /// <summary>Parses streamed member input. Empty input is an empty object. Malformed JSON is rejected.</summary>
@@ -103,7 +104,7 @@ internal static class AnthropicToolset
 
         try
         {
-            return JsonNode.Parse(input);
+            return JsonStrings.ParseNode(input);
         }
         catch (JsonException)
         {

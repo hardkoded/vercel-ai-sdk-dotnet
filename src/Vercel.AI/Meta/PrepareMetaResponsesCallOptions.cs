@@ -151,7 +151,7 @@ internal static class PrepareMetaResponsesCallOptions
         prepared.Reasoning = reasoning;
         prepared.Prompt = prompt;
         var merged = Copy(providerOptions);
-        merged[namespaceName] = JsonSerializer.SerializeToElement(requestOptions);
+        merged[namespaceName] = JsonStrings.SerializeToElement(requestOptions);
         prepared.ProviderOptions = merged;
 
         return new PreparedMetaResponsesCallOptions(prepared, warnings);
@@ -223,7 +223,7 @@ internal static class PrepareMetaResponsesCallOptions
                     }
 
                     meta["phase"] = phase;
-                    providerOptions["meta"] = JsonSerializer.SerializeToElement(meta);
+                    providerOptions["meta"] = JsonStrings.SerializeToElement(meta);
                     content.Add(new AssistantTextPart(text.Text, providerOptions));
                     continue;
                 }
@@ -326,7 +326,7 @@ internal static class PrepareMetaResponsesCallOptions
             }
 
             var adopted = Copy(providerOptions);
-            adopted["meta"] = JsonSerializer.SerializeToElement(meta);
+            adopted["meta"] = JsonStrings.SerializeToElement(meta);
             return adopted;
         }
 
@@ -338,7 +338,7 @@ internal static class PrepareMetaResponsesCallOptions
         )
         {
             var adopted = Copy(providerOptions);
-            adopted["meta"] = JsonSerializer.SerializeToElement(
+            adopted["meta"] = JsonStrings.SerializeToElement(
                 new JsonObject { ["itemId"] = itemId }
             );
             return adopted;

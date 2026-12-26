@@ -58,7 +58,7 @@ public sealed class AlibabaEmbeddingModelOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            [AlibabaProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+            [AlibabaProvider.ProviderId] = JsonStrings.SerializeToElement(json),
         };
     }
 

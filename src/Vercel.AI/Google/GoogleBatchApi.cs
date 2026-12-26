@@ -161,7 +161,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             var operation = await SendOperationAsync(
                     HttpMethod.Post,
                     createUri,
-                    body.ToJsonString(),
+                    body.StringifyJson(),
                     await BatchHeadersAsync(call, cancellationToken).ConfigureAwait(false),
                     cancellationToken
                 )
@@ -198,7 +198,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                 new JsonObject
                 {
                     ["file"] = new JsonObject { ["display_name"] = displayName + "-input" },
-                }.ToJsonString(),
+                }.StringifyJson(),
                 uploadHeaders,
                 cancellationToken
             )
@@ -252,7 +252,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
         var fileOperation = await SendOperationAsync(
                 HttpMethod.Post,
                 createUri,
-                BatchBody(new JsonObject { ["fileName"] = fileName }).ToJsonString(),
+                BatchBody(new JsonObject { ["fileName"] = fileName }).StringifyJson(),
                 await BatchHeadersAsync(call, cancellationToken).ConfigureAwait(false),
                 cancellationToken
             )
@@ -264,7 +264,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             google["inputFileExpiresAt"] = expiration;
         }
 
-        result.ProviderMetadata = JsonSerializer.SerializeToElement(
+        result.ProviderMetadata = JsonStrings.SerializeToElement(
             new JsonObject { ["google"] = google }
         );
         return result;
@@ -398,7 +398,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                     row["error"] = error.ToNode();
                 }
 
-                rows.Add(JsonSerializer.SerializeToElement(row));
+                rows.Add(JsonStrings.SerializeToElement(row));
             }
 
             return ConvertInlineRows(rows, cancellationToken);
@@ -502,13 +502,13 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
 
     private static int Utf8Length(JsonNode node)
     {
-        return Encoding.UTF8.GetByteCount(node.ToJsonString());
+        return Encoding.UTF8.GetByteCount(node.StringifyJson());
     }
 
     private static void AppendFileLine(StringBuilder file, string key, JsonNode request)
     {
         file.Append(
-                new JsonObject { ["key"] = key, ["request"] = request.DeepClone() }.ToJsonString()
+                new JsonObject { ["key"] = key, ["request"] = request.DeepClone() }.StringifyJson()
             )
             .Append('\n');
     }
@@ -678,7 +678,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             Seed = OpenAIJson.Int(options, "seed"),
             ProviderOptions = new Dictionary<string, JsonElement>
             {
-                ["google"] = JsonSerializer.SerializeToElement(languageModelOptions),
+                ["google"] = JsonStrings.SerializeToElement(languageModelOptions),
             },
         };
         var prepared = GoogleRequest.Prepare(
@@ -959,7 +959,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                 };
                 if (feedback.ValueKind == JsonValueKind.Object)
                 {
-                    item.ProviderMetadata = JsonSerializer.SerializeToElement(
+                    item.ProviderMetadata = JsonStrings.SerializeToElement(
                         new JsonObject
                         {
                             ["google"] = new JsonObject
@@ -1092,7 +1092,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             Warnings = result
                 .Warnings.Select(warning => new OperationWarning(warning.Type, warning.Message))
                 .ToList(),
-            ProviderMetadata = JsonSerializer.SerializeToElement(
+            ProviderMetadata = JsonStrings.SerializeToElement(
                 new JsonObject { ["google"] = google }
             ),
             Response = new ProviderResponse(
@@ -1171,7 +1171,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
         {
             try
             {
-                using var document = JsonDocument.Parse(
+                using var document = JsonStrings.ParseDocument(
                     result.Output.Length == 0 ? "null" : result.Output
                 );
                 return document.RootElement.Clone();
@@ -1179,11 +1179,11 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             catch (JsonException)
             {
                 // Port-only: keep the row when a server tool returned text that is not JSON.
-                return JsonSerializer.SerializeToElement(result.Output);
+                return JsonStrings.SerializeToElement(result.Output);
             }
         }
 
-        return JsonSerializer.SerializeToElement(
+        return JsonStrings.SerializeToElement(
             new JsonObject { ["outcome"] = result.Outcome, ["output"] = result.Output }
         );
     }

@@ -292,7 +292,7 @@ public sealed class McpListToolsResult
             result["nextCursor"] = NextCursor;
         }
 
-        return result.ToJsonString();
+        return result.StringifyJson();
     }
 }
 
@@ -923,7 +923,7 @@ public static class McpApps
 
     private static JsonElement Parse(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return document.RootElement.Clone();
     }
 }

@@ -371,7 +371,7 @@ internal static class AmazonBedrockEventStreamResponseHandler
         }
 
         var wrapped = new JsonObject { [payloadType] = parsed };
-        using var document = JsonDocument.Parse(wrapped.ToJsonString());
+        using var document = JsonStrings.ParseDocument(wrapped.StringifyJson());
         var element = document.RootElement.Clone();
         var error = validate(element);
         enqueue(

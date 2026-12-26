@@ -173,8 +173,8 @@ public sealed class GoogleVertexImageModel : IImageModel
             Headers = call.Headers.ToDictionary(pair => pair.Key, pair => (string?)pair.Value),
             ProviderOptions = new Dictionary<string, JsonElement>
             {
-                ["googleVertex"] = JsonSerializer.SerializeToElement(languageModelOptions),
-                ["vertex"] = JsonSerializer.SerializeToElement(languageModelOptions),
+                ["googleVertex"] = JsonStrings.SerializeToElement(languageModelOptions),
+                ["vertex"] = JsonStrings.SerializeToElement(languageModelOptions),
             },
         };
 
@@ -243,7 +243,7 @@ public sealed class GoogleVertexImageModel : IImageModel
         }
 
         geminiPayload["images"] = images;
-        return JsonSerializer.SerializeToElement(
+        return JsonStrings.SerializeToElement(
             new JsonObject
             {
                 ["googleVertex"] = geminiPayload,

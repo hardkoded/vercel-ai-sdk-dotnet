@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
 
@@ -145,7 +146,7 @@ public static class GatewayExaSearch
 
     private static JsonElement Parse(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return document.RootElement.Clone();
     }
 }
@@ -231,7 +232,7 @@ public sealed class GatewayExaSearchConfig
             args["contents"] = Contents.ToJson();
         }
 
-        return JsonSerializer.SerializeToElement(args);
+        return JsonStrings.SerializeToElement(args);
     }
 }
 

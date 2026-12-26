@@ -240,7 +240,7 @@ public sealed class ScaleDownExtractionModel : IExtractionCaller
         var uri = ApiKeys.Combine(_config.BaseUrl, "/v1/chat/completions");
         using var request = new HttpRequestMessage(HttpMethod.Post, uri)
         {
-            Content = ProviderExchange.Json(body.ToJsonString()),
+            Content = ProviderExchange.Json(body.StringifyJson()),
         };
         foreach (var pair in headers)
         {
@@ -405,7 +405,7 @@ public sealed class ScaleDownExtractionModel : IExtractionCaller
         ScaleDownExtractionResponse value;
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             root = document.RootElement.Clone();
             value = ScaleDownExtractionApi.ParseResponse(root);
         }
@@ -501,7 +501,7 @@ public sealed class ScaleDownExtractionModel : IExtractionCaller
         JsonElement? providerMetadata =
             content.OcrText == null
                 ? null
-                : JsonSerializer.SerializeToElement(
+                : JsonStrings.SerializeToElement(
                     new JsonObject
                     {
                         ["scaledown"] = new JsonObject { ["ocrText"] = content.OcrText },

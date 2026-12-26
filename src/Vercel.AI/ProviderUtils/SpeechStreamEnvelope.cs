@@ -107,7 +107,7 @@ public sealed class SpeechStreamStartFrame
             frame["includeRawChunks"] = include;
         }
 
-        return frame.ToJsonString();
+        return frame.StringifyJson();
     }
 }
 
@@ -433,7 +433,7 @@ public static class SpeechStreamEnvelope
                     return null;
             }
 
-            return frame.ToJsonString();
+            return frame.StringifyJson();
         }
         catch (Exception)
         {

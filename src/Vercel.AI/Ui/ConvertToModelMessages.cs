@@ -576,7 +576,7 @@ public static class UIMessageConversion
 
     private static JsonElement? JsonString(string? value)
     {
-        return value is null ? null : JsonSerializer.SerializeToElement(value);
+        return value is null ? null : JsonStrings.SerializeToElement(value);
     }
 
     private static ToolModelMessage ToResultMessage(

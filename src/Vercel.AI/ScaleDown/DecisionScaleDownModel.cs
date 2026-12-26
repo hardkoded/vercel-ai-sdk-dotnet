@@ -209,7 +209,7 @@ public sealed class DecisionScaleDownModel : IDecisionCaller
         var uri = ApiKeys.Combine(_config.BaseUrl, "/v1/scaledown");
         using var request = new HttpRequestMessage(HttpMethod.Post, uri)
         {
-            Content = ProviderExchange.Json(body.ToJsonString()),
+            Content = ProviderExchange.Json(body.StringifyJson()),
         };
         foreach (var pair in headers)
         {
@@ -271,7 +271,7 @@ public sealed class DecisionScaleDownModel : IDecisionCaller
     {
         return value.Value.ValueKind == JsonValueKind.String
             ? value.Value.GetStringValue()!
-            : JsonSerializer.Serialize(value.Value, Compact);
+            : JsonStrings.Serialize(value.Value, Compact);
     }
 
     private static IReadOnlyDictionary<string, string> CopyHeaders(HttpResponseMessage response)
@@ -384,7 +384,7 @@ public sealed class DecisionScaleDownModel : IDecisionCaller
         ScaleDownDecisionResponse value;
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             root = document.RootElement.Clone();
             value = ScaleDownDecisionApi.Parse(root);
         }
@@ -445,8 +445,8 @@ public sealed class DecisionScaleDownModel : IDecisionCaller
         };
         var metadataNode = new JsonObject
         {
-            ["confidence"] = JsonSerializer.SerializeToNode(metadata.Confidence),
-            ["legend"] = JsonSerializer.SerializeToNode(metadata.Legend),
+            ["confidence"] = JsonStrings.SerializeToNode(metadata.Confidence),
+            ["legend"] = JsonStrings.SerializeToNode(metadata.Legend),
         };
         if (metadata.Cost != null)
         {
@@ -485,7 +485,7 @@ public sealed class DecisionScaleDownModel : IDecisionCaller
             answers,
             warnings: warnings,
             usage: new OperationUsage(value.InputTokens, value.OutputTokens),
-            providerMetadata: JsonSerializer.SerializeToElement(
+            providerMetadata: JsonStrings.SerializeToElement(
                 new JsonObject { ["scaledown"] = metadataNode }
             ),
             response: new ProviderResponse(headers, root, modelId: value.Model ?? ModelId)

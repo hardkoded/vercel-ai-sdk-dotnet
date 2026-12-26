@@ -56,7 +56,7 @@ public sealed class XaiSpeechModel : ISpeechModel
                     options.Language,
                     OperationJson.ToDictionary(
                         options.ProviderOptions is { } providerOptions
-                            ? JsonSerializer.SerializeToElement(providerOptions)
+                            ? JsonStrings.SerializeToElement(providerOptions)
                             : JsonValues.EmptyObject()
                     ),
                     (options.Headers ?? new Dictionary<string, string?>())
@@ -67,7 +67,7 @@ public sealed class XaiSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var codec = JsonNode.Parse(result.Request!.Body!)!["output_format"]![
+        var codec = JsonStrings.ParseNode(result.Request!.Body!)!["output_format"]![
             "codec"
         ]!.GetValue<string>();
         return new SpeechResult(
@@ -92,7 +92,7 @@ public sealed class XaiSpeechModel : ISpeechModel
         call = call ?? throw new ArgumentNullException(nameof(call));
         var timestamp = _clock?.Invoke() ?? DateTime.UtcNow;
         var (requestBody, warnings, withTimestamps) = GetArgs(call);
-        var requestJson = requestBody.ToJsonString(BodyOptions);
+        var requestJson = requestBody.StringifyJson(BodyOptions);
 
         // With `with_timestamps` the API returns a JSON envelope carrying base64-encoded audio plus
         // character-level timings instead of raw audio bytes.
@@ -125,7 +125,7 @@ public sealed class XaiSpeechModel : ISpeechModel
         {
             try
             {
-                using var document = JsonDocument.Parse(response.Body);
+                using var document = JsonStrings.ParseDocument(response.Body);
                 envelope = document.RootElement.Clone();
                 raw = envelope;
                 audio = Text(envelope.Value, "audio") is { } encoded
@@ -189,7 +189,7 @@ public sealed class XaiSpeechModel : ISpeechModel
             audio,
             warnings,
             OperationJson.Parse(
-                new JsonObject { [XaiProvider.ProviderId] = metadata }.ToJsonString()
+                new JsonObject { [XaiProvider.ProviderId] = metadata }.StringifyJson()
             ),
             new ProviderResponse(response.Headers, raw, timestamp: timestamp, modelId: ModelId),
             new ProviderRequest(requestJson)
@@ -298,7 +298,7 @@ public sealed class XaiSpeechModel : ISpeechModel
 
         if (xaiOptions?.Replace != null)
         {
-            body["replace"] = JsonSerializer.SerializeToNode(xaiOptions.Replace, BodyOptions);
+            body["replace"] = JsonStrings.SerializeToNode(xaiOptions.Replace, BodyOptions);
         }
 
         return (body, warnings, xaiOptions?.WithTimestamps == true);

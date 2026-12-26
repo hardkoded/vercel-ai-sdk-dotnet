@@ -58,7 +58,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
         var response = await _provider
             .PostJsonAsync(
                 ResponsesUri(),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 (
                     await _provider
                         .CreateHeadersAsync(options.Headers, cancellationToken)
@@ -93,7 +93,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
         var warnings = new List<CallWarning>();
         var body = BuildBody(options, warnings);
         body["stream"] = true;
-        var requestJson = body.ToJsonString();
+        var requestJson = body.StringifyJson();
         var sse = await _provider
             .PostSseAsync(
                 ResponsesUri(),
@@ -459,7 +459,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             return new ParsedResponse(content, ConvertUsage(null), null, null, null, null);
         }
 
-        using var document = JsonDocument.Parse(json!);
+        using var document = JsonStrings.ParseDocument(json!);
         var root = document.RootElement;
         if (
             root.TryGetProperty("output", out var output)
@@ -531,15 +531,15 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
                         var listArguments = new JsonObject
                         {
                             ["server_label"] = ReadString(item, "server_label"),
-                        }.ToJsonString();
+                        }.StringifyJson();
                         JsonElement? tools = null;
                         if (
                             item.TryGetProperty("tools", out var toolsElement)
                             && toolsElement.ValueKind == JsonValueKind.Array
                         )
                         {
-                            using var toolsDocument = JsonDocument.Parse(
-                                new JsonObject { ["tools"] = toolsElement.ToNode() }.ToJsonString()
+                            using var toolsDocument = JsonStrings.ParseDocument(
+                                new JsonObject { ["tools"] = toolsElement.ToNode() }.StringifyJson()
                             );
                             tools = toolsDocument.RootElement.Clone();
                         }
@@ -632,7 +632,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
     private static JsonElement? OutputResult(JsonElement item)
     {
         var output = ReadString(item, "output");
-        return string.IsNullOrEmpty(output) ? null : JsonSerializer.SerializeToElement(output);
+        return string.IsNullOrEmpty(output) ? null : JsonStrings.SerializeToElement(output);
     }
 
     private static string? IncompleteReason(JsonElement response)
@@ -693,8 +693,8 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
 
     private static JsonElement HuggingFaceMetadata(JsonObject values)
     {
-        using var document = JsonDocument.Parse(
-            new JsonObject { ["huggingface"] = values }.ToJsonString()
+        using var document = JsonStrings.ParseDocument(
+            new JsonObject { ["huggingface"] = values }.StringifyJson()
         );
         return document.RootElement.Clone();
     }
@@ -856,7 +856,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             var parsed = false;
             try
             {
-                using var document = JsonDocument.Parse(data);
+                using var document = JsonStrings.ParseDocument(data);
                 chunk = document.RootElement.Clone();
                 parsed =
                     chunk.ValueKind == JsonValueKind.Object && ReadString(chunk, "type") != null;

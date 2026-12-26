@@ -248,13 +248,13 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
                 _provider.HttpClient,
                 HttpMethod.Post,
                 GenerationsUri("image"),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken
             )
             .ConfigureAwait(false);
         string generationId;
-        using (var document = JsonDocument.Parse(submitted.Body))
+        using (var document = JsonStrings.ParseDocument(submitted.Body))
         {
             generationId =
                 document.RootElement.TryGetProperty("id", out var id)
@@ -317,7 +317,7 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            using (var document = JsonDocument.Parse(status.Body))
+            using (var document = JsonStrings.ParseDocument(status.Body))
             {
                 var root = document.RootElement;
                 var state =

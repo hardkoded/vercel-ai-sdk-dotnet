@@ -288,7 +288,7 @@ public sealed class GoogleJsonAccumulator
             parent.ChildCount++;
             if (segment.Name != null)
             {
-                fragment += JsonSerializer.Serialize(segment.Name, GoogleJson.Options) + ":";
+                fragment += JsonStrings.Serialize(segment.Name, GoogleJson.Options) + ":";
             }
 
             var child = i + 1 < containers.Count ? containers[i + 1] : leaf;
@@ -312,7 +312,7 @@ public sealed class GoogleJsonAccumulator
         container.ChildCount++;
         if (leaf.Name != null)
         {
-            fragment += JsonSerializer.Serialize(leaf.Name, GoogleJson.Options) + ":";
+            fragment += JsonStrings.Serialize(leaf.Name, GoogleJson.Options) + ":";
         }
 
         if (arg.HasString && arg.WillContinue == true)
@@ -333,7 +333,7 @@ public sealed class GoogleJsonAccumulator
         if (arg.HasString)
         {
             value = Bag.FromString(arg.StringValue ?? string.Empty);
-            json = JsonSerializer.Serialize(arg.StringValue ?? string.Empty, GoogleJson.Options);
+            json = JsonStrings.Serialize(arg.StringValue ?? string.Empty, GoogleJson.Options);
             return true;
         }
 
@@ -365,7 +365,7 @@ public sealed class GoogleJsonAccumulator
 
     private static string EscapeFragment(string value)
     {
-        var json = JsonSerializer.Serialize(value, GoogleJson.Options);
+        var json = JsonStrings.Serialize(value, GoogleJson.Options);
         return json.Length >= 2 ? json.Substring(1, json.Length - 2) : string.Empty;
     }
 
@@ -583,7 +583,7 @@ public sealed class GoogleJsonAccumulator
             }
             else
             {
-                json = JsonSerializer.Serialize(number, GoogleJson.Options);
+                json = JsonStrings.Serialize(number, GoogleJson.Options);
             }
 
             return new Bag { Kind = BagKind.Number, NumberJson = json };
@@ -664,7 +664,7 @@ public sealed class GoogleJsonAccumulator
                         }
 
                         var name = _order[i];
-                        builder.Append(JsonSerializer.Serialize(name, GoogleJson.Options));
+                        builder.Append(JsonStrings.Serialize(name, GoogleJson.Options));
                         builder.Append(':');
                         _props[name].Write(builder);
                     }
@@ -694,7 +694,7 @@ public sealed class GoogleJsonAccumulator
                     break;
                 case BagKind.String:
                     builder.Append(
-                        JsonSerializer.Serialize(String ?? string.Empty, GoogleJson.Options)
+                        JsonStrings.Serialize(String ?? string.Empty, GoogleJson.Options)
                     );
                     break;
                 case BagKind.Number:

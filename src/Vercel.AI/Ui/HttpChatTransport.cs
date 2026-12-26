@@ -304,7 +304,7 @@ public abstract class HttpChatTransport : IChatTransport
                 {
                     Method = "POST",
                     Headers = requestHeaders,
-                    Body = body.ToJsonString(),
+                    Body = body.StringifyJson(),
                     Credentials = credentials,
                     Signal = signal,
                 }

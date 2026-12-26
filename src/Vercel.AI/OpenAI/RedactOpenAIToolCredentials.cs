@@ -43,7 +43,7 @@ internal static class RedactOpenAIToolCredentials
                 }
             }
 
-            return JsonSerializer.SerializeToElement(copy);
+            return JsonStrings.SerializeToElement(copy);
         }
 
         var key = type switch
@@ -75,7 +75,7 @@ internal static class RedactOpenAIToolCredentials
             }
         }
 
-        return JsonSerializer.SerializeToElement(copy);
+        return JsonStrings.SerializeToElement(copy);
     }
 
     /// <summary>
@@ -119,12 +119,12 @@ internal static class RedactOpenAIToolCredentials
                 tool["type"]?.GetValueKind() == JsonValueKind.String
                     ? tool["type"]!.GetValue<string>()
                     : null;
-            using var document = JsonDocument.Parse(tool.ToJsonString());
-            tools[index] = JsonNode.Parse(
+            using var document = JsonStrings.ParseDocument(tool.StringifyJson());
+            tools[index] = JsonStrings.ParseNode(
                 RedactOpenAIToolArgs(type, document.RootElement, true).GetRawText()
             );
         }
 
-        return JsonSerializer.SerializeToElement(copy);
+        return JsonStrings.SerializeToElement(copy);
     }
 }

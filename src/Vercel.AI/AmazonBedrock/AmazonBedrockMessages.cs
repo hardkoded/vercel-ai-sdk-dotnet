@@ -951,7 +951,7 @@ public static class AmazonBedrockMessages
 
         try
         {
-            var node = JsonNode.Parse(argumentsJson);
+            var node = JsonStrings.ParseNode(argumentsJson);
             if (node is JsonObject)
             {
                 return node;

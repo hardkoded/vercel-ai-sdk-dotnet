@@ -34,7 +34,7 @@ internal static class ConvertToCohereChatPrompt
         }
         catch (JsonException)
         {
-            return JsonSerializer.Serialize(input, s_compactOptions);
+            return JsonStrings.Serialize(input, s_compactOptions);
         }
     }
 

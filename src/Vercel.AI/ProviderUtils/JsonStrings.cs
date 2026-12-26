@@ -69,7 +69,7 @@ internal static class JsonStrings
         var raw = element.GetRawText();
 
         // Every surrogate escape starts with \ud. Without one, the element can be written as it is.
-        if (raw.IndexOf("\\ud", StringComparison.OrdinalIgnoreCase) < 0)
+        if (!HasSurrogateEscape(raw))
         {
             return JsonNode.Parse(raw);
         }
@@ -98,6 +98,188 @@ internal static class JsonStrings
                 return JsonNode.Parse(raw);
         }
     }
+
+    /// <summary><c>JSON.stringify</c> of a node, keeping lone surrogates that <see cref="JsonNode.ToJsonString"/> loses or rejects.</summary>
+    public static string StringifyJson(this JsonNode node, JsonSerializerOptions? options = null)
+    {
+        try
+        {
+            var json = node.ToJsonString(options);
+            if (!MayHaveReplaced(json))
+            {
+                return json;
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            // An escape of a lone surrogate that System.Text.Json cannot decode.
+        }
+
+        // With options, a node resolves its string converter from them, not from the one it was made with.
+        if (options is not null)
+        {
+            options = new JsonSerializerOptions(options);
+            options.Converters.Insert(0, new KeepingStringConverter());
+            options.TypeInfoResolver ??= JsonSerializerOptions.Default.TypeInfoResolver;
+        }
+
+        return Rebuild(node)!.ToJsonString(options);
+    }
+
+    /// <summary><see cref="JsonSerializer.Serialize{TValue}(TValue, JsonSerializerOptions)"/>, keeping lone surrogates.</summary>
+    public static string Serialize<T>(T value, JsonSerializerOptions? options = null)
+    {
+        try
+        {
+            var json = JsonSerializer.Serialize(value, options);
+            if (!MayHaveReplaced(json))
+            {
+                return json;
+            }
+        }
+        catch (Exception error) when (error is InvalidOperationException or JsonException)
+        {
+            // An escape of a lone surrogate that System.Text.Json cannot decode. Any other error is thrown again below.
+        }
+
+        return SerializeKeeping(value, options);
+    }
+
+    /// <summary><see cref="JsonSerializer.SerializeToElement{TValue}(TValue, JsonSerializerOptions)"/>, keeping lone surrogates.</summary>
+    public static JsonElement SerializeToElement<T>(T value, JsonSerializerOptions? options = null)
+    {
+        try
+        {
+            var element = JsonSerializer.SerializeToElement(value, options);
+            if (!MayHaveReplaced(element.GetRawText()))
+            {
+                return element;
+            }
+        }
+        catch (Exception error) when (error is InvalidOperationException or JsonException)
+        {
+            // As in Serialize.
+        }
+
+        using var document = JsonDocument.Parse(
+            SerializeKeeping(value, options),
+            new JsonDocumentOptions { MaxDepth = options?.MaxDepth ?? 0 }
+        );
+        return document.RootElement.Clone();
+    }
+
+    /// <summary><see cref="JsonSerializer.SerializeToNode{TValue}(TValue, JsonSerializerOptions)"/>, keeping lone surrogates.</summary>
+    public static JsonNode? SerializeToNode<T>(T value, JsonSerializerOptions? options = null)
+    {
+        try
+        {
+            var node = JsonSerializer.SerializeToNode(value, options);
+            if (node is null || !MayHaveReplaced(node.ToJsonString(options)))
+            {
+                return node;
+            }
+        }
+        catch (Exception error) when (error is InvalidOperationException or JsonException)
+        {
+            // As in Serialize.
+        }
+
+        return ParseNode(SerializeKeeping(value, options));
+    }
+
+    private static string SerializeKeeping<T>(T value, JsonSerializerOptions? options)
+    {
+        var keeping = new JsonSerializerOptions(options ?? JsonSerializerOptions.Default);
+        keeping.Converters.Insert(0, new KeepingStringConverter());
+        keeping.Converters.Insert(1, new KeepingElementConverter());
+        keeping.Converters.Insert(2, new KeepingNodeConverterFactory());
+        return JsonSerializer.Serialize(value, keeping);
+    }
+
+    /// <summary><see cref="JsonElement.WriteTo"/> for an element that may hold a lone surrogate escape.</summary>
+    public static void WriteKeepingSurrogates(this JsonElement element, Utf8JsonWriter writer)
+    {
+        if (
+            element.ValueKind == JsonValueKind.Undefined
+            || !HasSurrogateEscape(element.GetRawText())
+        )
+        {
+            element.WriteTo(writer);
+            return;
+        }
+
+        element.ToNode()!.WriteTo(writer);
+    }
+
+    /// <summary><see cref="Utf8JsonWriter.WriteStringValue(string)"/>, keeping lone surrogates.</summary>
+    public static void WriteStringKeepingSurrogates(this Utf8JsonWriter writer, string value)
+    {
+        if (IsWellFormed(value))
+        {
+            writer.WriteStringValue(value);
+            return;
+        }
+
+        Node(value)!.WriteTo(writer);
+    }
+
+    // System.Text.Json writes U+FFFD, raw or as an escape, for a lone surrogate. A real U+FFFD also matches: the slow
+    // path then writes the same JSON.
+    private static bool MayHaveReplaced(string json) =>
+        json.IndexOf('\uFFFD') >= 0
+        || json.IndexOf("\\uFFFD", StringComparison.OrdinalIgnoreCase) >= 0;
+
+    private static bool HasSurrogateEscape(string raw) =>
+        raw.IndexOf("\\ud", StringComparison.OrdinalIgnoreCase) >= 0;
+
+    // A copy of the tree whose strings keep their lone surrogates when written.
+    private static JsonNode? Rebuild(JsonNode? node)
+    {
+        switch (node)
+        {
+            case null:
+                return null;
+            case JsonObject source:
+                var result = new JsonObject();
+                foreach (var property in source)
+                {
+                    result[property.Key] = Rebuild(property.Value);
+                }
+
+                return result;
+            case JsonArray source:
+                var array = new JsonArray();
+                foreach (var item in source)
+                {
+                    array.Add(Rebuild(item));
+                }
+
+                return array;
+            case JsonValue value:
+                // The string first: a value made from a .NET string also converts to an element, which loses the surrogate.
+                try
+                {
+                    if (value.TryGetValue<string>(out var text))
+                    {
+                        return Node(text);
+                    }
+                }
+                catch (InvalidOperationException)
+                {
+                    // A parsed string with a lone surrogate escape. ToNode reads it below.
+                }
+
+                return value.TryGetValue<JsonElement>(out var element)
+                    ? element.ToNode()
+                    : value.DeepClone();
+            default:
+                return node.DeepClone();
+        }
+    }
+
+    /// <summary><see cref="JsonDocument.Parse(string, JsonDocumentOptions)"/> for a text that may hold a raw lone surrogate.</summary>
+    public static JsonDocument ParseDocument(string json, JsonDocumentOptions options = default) =>
+        JsonDocument.Parse(EscapeLoneSurrogates(json), options);
 
     /// <summary>
     /// Escapes each raw lone surrogate inside a string literal of <paramref name="json"/>. <c>JSON.parse</c> accepts one,
@@ -302,5 +484,69 @@ internal static class JsonStrings
             AppendJsonString(literal, value);
             writer.WriteRawValue(literal.ToString(), skipInputValidation: true);
         }
+    }
+
+    private sealed class KeepingStringConverter : JsonConverter<string>
+    {
+        public override string Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        ) => reader.GetString()!;
+
+        public override void Write(
+            Utf8JsonWriter writer,
+            string value,
+            JsonSerializerOptions options
+        ) => writer.WriteStringKeepingSurrogates(value);
+
+        public override void WriteAsPropertyName(
+            Utf8JsonWriter writer,
+            string value,
+            JsonSerializerOptions options
+        ) => writer.WritePropertyName(value);
+    }
+
+    private sealed class KeepingElementConverter : JsonConverter<JsonElement>
+    {
+        public override JsonElement Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        ) => JsonElement.ParseValue(ref reader);
+
+        public override void Write(
+            Utf8JsonWriter writer,
+            JsonElement value,
+            JsonSerializerOptions options
+        ) => value.WriteKeepingSurrogates(writer);
+    }
+
+    private sealed class KeepingNodeConverterFactory : JsonConverterFactory
+    {
+        public override bool CanConvert(Type typeToConvert) =>
+            typeof(JsonNode).IsAssignableFrom(typeToConvert);
+
+        public override JsonConverter CreateConverter(
+            Type typeToConvert,
+            JsonSerializerOptions options
+        ) =>
+            (JsonConverter)
+                Activator.CreateInstance(
+                    typeof(KeepingNodeConverter<>).MakeGenericType(typeToConvert)
+                )!;
+    }
+
+    private sealed class KeepingNodeConverter<T> : JsonConverter<T>
+        where T : JsonNode
+    {
+        public override T Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options
+        ) => throw new NotSupportedException();
+
+        public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>
+            Rebuild(value)!.WriteTo(writer);
     }
 }

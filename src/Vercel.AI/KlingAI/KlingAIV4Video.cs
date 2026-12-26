@@ -997,7 +997,7 @@ internal static class KlingAIV4Video
             "completed",
             videos,
             providerMetadata: OperationJson.Parse(
-                new JsonObject { ["klingai"] = klingai }.ToJsonString()
+                new JsonObject { ["klingai"] = klingai }.StringifyJson()
             ),
             response: response
         );

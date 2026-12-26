@@ -188,7 +188,7 @@ public sealed class ProdiaVideoModel : IVideoModel
         };
         return new VideoModelResult(
             new[] { new VideoOutput("binary", data: video, mediaType: videoMediaType) },
-            providerMetadata: OperationJson.Parse(metadata.ToJsonString()),
+            providerMetadata: OperationJson.Parse(metadata.StringifyJson()),
             response: new ProviderResponse(
                 headers,
                 timestamp: timestamp.UtcDateTime,

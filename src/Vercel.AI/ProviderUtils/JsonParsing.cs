@@ -686,7 +686,7 @@ public static class JsonSchemaValidator
 
     private static JsonElement JsonElementFrom(JsonNode? node)
     {
-        using (var document = JsonDocument.Parse(node?.ToJsonString() ?? "null"))
+        using (var document = JsonStrings.ParseDocument(node?.StringifyJson() ?? "null"))
         {
             return document.RootElement.Clone();
         }

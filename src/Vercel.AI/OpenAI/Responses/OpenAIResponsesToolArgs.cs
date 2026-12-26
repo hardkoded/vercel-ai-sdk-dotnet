@@ -233,7 +233,7 @@ internal static class OpenAIResponsesToolArgs
                 ? JsonSerializer.Deserialize<JsonElement>("{}")
                 : args;
         var validated = (JsonObject)
-            JsonNode.Parse(JsonParsing.ValidateTypes(value, schema).GetRawText())!;
+            JsonStrings.ParseNode(JsonParsing.ValidateTypes(value, schema).GetRawText())!;
         switch (providerToolId)
         {
             case "openai.file_search":

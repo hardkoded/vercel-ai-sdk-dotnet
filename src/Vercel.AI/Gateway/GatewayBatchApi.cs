@@ -81,7 +81,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
             body["providerOptions"] = forwardedProviderOptions;
         }
 
-        var json = body.ToJsonString();
+        var json = body.StringifyJson();
         try
         {
             using var document = await _provider
@@ -200,7 +200,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
     )
     {
         var headers = await BatchHeadersAsync(call, cancellationToken).ConfigureAwait(false);
-        var body = new JsonObject { ["batchId"] = call.BatchId }.ToJsonString();
+        var body = new JsonObject { ["batchId"] = call.BatchId }.StringifyJson();
         try
         {
             var lines = await _provider
@@ -338,7 +338,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
         _provider.Http.SendJsonAsync(
             HttpMethod.Post,
             _provider.Route(path),
-            new JsonObject { ["batchId"] = call.BatchId }.ToJsonString(),
+            new JsonObject { ["batchId"] = call.BatchId }.StringifyJson(),
             headers,
             cancellationToken
         );

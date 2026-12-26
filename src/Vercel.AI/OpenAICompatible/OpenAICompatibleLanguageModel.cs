@@ -133,7 +133,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         var response = await _provider
             .PostJsonAsync(RequestUri(), prepared.Json, headers, cancellationToken)
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         return ConvertGenerateResponse(
@@ -420,7 +420,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 continue;
             }
 
-            metadataExtractor?.ProcessChunk(JsonSerializer.SerializeToElement(root));
+            metadataExtractor?.ProcessChunk(JsonStrings.SerializeToElement(root));
 
             if (!metadataSent)
             {
@@ -443,7 +443,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
 
             if (root["usage"] is JsonObject usageObject)
             {
-                using var usageDocument = JsonDocument.Parse(usageObject.ToJsonString());
+                using var usageDocument = JsonStrings.ParseDocument(usageObject.StringifyJson());
                 usageElement = usageDocument.RootElement.Clone();
             }
 
@@ -460,8 +460,8 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 && choice["usage"] is JsonObject choiceUsageObject
             )
             {
-                using var choiceUsageDocument = JsonDocument.Parse(
-                    choiceUsageObject.ToJsonString()
+                using var choiceUsageDocument = JsonStrings.ParseDocument(
+                    choiceUsageObject.StringifyJson()
                 );
                 choiceUsageElement = choiceUsageDocument.RootElement.Clone();
             }
@@ -498,7 +498,11 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             if (delta["content"] != null)
             {
                 JsonElement contentElement;
-                using (var contentDocument = JsonDocument.Parse(delta["content"]!.ToJsonString()))
+                using (
+                    var contentDocument = JsonStrings.ParseDocument(
+                        delta["content"]!.StringifyJson()
+                    )
+                )
                 {
                     contentElement = contentDocument.RootElement.Clone();
                 }
@@ -1447,7 +1451,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         )
         {
             Body = body;
-            Json = body.ToJsonString();
+            Json = body.StringifyJson();
             Warnings = warnings;
             MetadataKey = metadataKey;
             JsonTextOverridesToolCalls = jsonTextOverridesToolCalls;

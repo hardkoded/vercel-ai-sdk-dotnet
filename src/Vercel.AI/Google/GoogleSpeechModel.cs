@@ -247,14 +247,14 @@ public sealed class GoogleSpeechModel : ISpeechModel
         return new SpeechModelResult(
             result.Audio,
             warnings,
-            JsonSerializer.SerializeToElement(metadata),
+            JsonStrings.SerializeToElement(metadata),
             new ProviderResponse(
                 result.Headers,
                 result.ResponseBody,
                 timestamp: result.Timestamp.UtcDateTime,
                 modelId: ModelId
             ),
-            usage: result.Usage is null ? null : JsonSerializer.SerializeToElement(result.Usage)
+            usage: result.Usage is null ? null : JsonStrings.SerializeToElement(result.Usage)
         );
     }
 
@@ -294,7 +294,7 @@ public sealed class GoogleSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = JsonStrings.ParseDocument(response.Body);
         var root = document.RootElement;
 
         // generateSpeech returns a single audio result and Gemini returns one inline audio part per request,

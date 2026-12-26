@@ -212,7 +212,7 @@ public sealed class DecisionParallelModel : IDecisionCaller
         var uri = ApiKeys.Combine(_config.BaseUrl, "/decisions");
         using var request = new HttpRequestMessage(HttpMethod.Post, uri)
         {
-            Content = ProviderExchange.Json(body.ToJsonString()),
+            Content = ProviderExchange.Json(body.StringifyJson()),
         };
         foreach (var pair in headers)
         {
@@ -466,7 +466,7 @@ public sealed class DecisionParallelModel : IDecisionCaller
         ParallelDecisionResponse value;
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             root = document.RootElement.Clone();
             value = ParallelDecisionApi.Parse(root);
         }
@@ -509,7 +509,7 @@ public sealed class DecisionParallelModel : IDecisionCaller
 
             if (answer.Type == "score")
             {
-                legend[pair.Key] = JsonSerializer.SerializeToNode(answer.Legend);
+                legend[pair.Key] = JsonStrings.SerializeToNode(answer.Legend);
             }
 
             answers[pair.Key] = answer.Type switch
@@ -572,7 +572,7 @@ public sealed class DecisionParallelModel : IDecisionCaller
             answers,
             warnings: warnings,
             usage: new OperationUsage(value.InputTokens, value.OutputTokens),
-            providerMetadata: JsonSerializer.SerializeToElement(
+            providerMetadata: JsonStrings.SerializeToElement(
                 new JsonObject { ["parallel"] = metadataNode }
             ),
             response: new ProviderResponse(headers, root, id: value.DecisionId, modelId: ModelId)

@@ -1532,7 +1532,7 @@ public abstract class AbstractRealtimeSession : IDisposable
 
         using var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
         {
-            Content = ProviderHttp.CreateStringContent(body.ToJsonString()),
+            Content = ProviderHttp.CreateStringContent(body.StringifyJson()),
         };
         using var response = await (_options.HttpClient ?? s_httpClient)
             .SendAsync(request, attempt.AbortSignal)

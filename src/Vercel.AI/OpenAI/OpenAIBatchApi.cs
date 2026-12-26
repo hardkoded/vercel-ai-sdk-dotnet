@@ -125,7 +125,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                         ["method"] = "POST",
                         ["url"] = Endpoint,
                         ["body"] = prepared.Body,
-                    }.ToJsonString()
+                    }.StringifyJson()
                 )
                 .Append('\n');
             foreach (var warning in prepared.Warnings)
@@ -207,7 +207,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
             };
         }
 
-        var bodyJson = body.ToJsonString();
+        var bodyJson = body.StringifyJson();
         var batch = await SendBatchAsync(
                 HttpMethod.Post,
                 Url("batches"),
@@ -1019,7 +1019,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                             ToolCallId = Str(entry, "call_id"),
                             ToolName = Str(entry, "name"),
                             Text = Str(entry, "input") is { } customInput
-                                ? JsonSerializer.Serialize(customInput)
+                                ? JsonStrings.Serialize(customInput)
                                 : "null",
                             ProviderMetadata = OpenAIJson.ProviderMetadata(
                                 new JsonObject { ["itemId"] = Str(entry, "id") }

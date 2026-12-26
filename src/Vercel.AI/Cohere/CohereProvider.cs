@@ -204,7 +204,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             copy[property.Name] = options;
         }
 
-        return Task.FromResult<JsonElement?>(JsonValues.ParseOrEmpty(copy.ToJsonString()));
+        return Task.FromResult<JsonElement?>(JsonValues.ParseOrEmpty(copy.StringifyJson()));
     }
 
     /// <inheritdoc />
@@ -633,7 +633,7 @@ public sealed class CohereRerankingModel : IRerankingModel, Operations.IRerankCa
         {
             request.ObjectDocuments = call
                 .Documents.Values.Select(value =>
-                    JsonSerializer.SerializeToNode(value) as JsonObject ?? new JsonObject()
+                    JsonStrings.SerializeToNode(value) as JsonObject ?? new JsonObject()
                 )
                 .ToList();
         }
@@ -781,7 +781,7 @@ public sealed class CohereRerankingModel : IRerankingModel, Operations.IRerankCa
             );
             foreach (var document in request.ObjectDocuments)
             {
-                documents.Add(document.ToJsonString());
+                documents.Add(document.StringifyJson());
             }
         }
         else if (request.TextDocuments != null)
@@ -895,7 +895,7 @@ public sealed class CohereRerankingModel : IRerankingModel, Operations.IRerankCa
             JsonElement? providerMetadata = null;
             if (request.RelevantSpans is not null)
             {
-                providerMetadata = JsonSerializer.SerializeToElement(
+                providerMetadata = JsonStrings.SerializeToElement(
                     new JsonObject
                     {
                         ["cohere"] = new JsonObject { ["relevantSpans"] = relevantSpansMetadata },

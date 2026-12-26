@@ -18,13 +18,13 @@ internal static class TypedJson
 
     public static string Serialize<T>(T value, JsonSerializerOptions? options)
     {
-        var node = JsonSerializer.SerializeToNode(value, options ?? JsonSchemas.TypeOptions);
-        return node is null ? "null" : node.ToJsonString(Compact);
+        var node = JsonStrings.SerializeToNode(value, options ?? JsonSchemas.TypeOptions);
+        return node is null ? "null" : node.StringifyJson(Compact);
     }
 
     public static JsonElement ToElement<T>(T value, JsonSerializerOptions? options)
     {
-        return JsonSerializer.SerializeToElement(value, options ?? JsonSchemas.TypeOptions);
+        return JsonStrings.SerializeToElement(value, options ?? JsonSchemas.TypeOptions);
     }
 
     public static T? Deserialize<T>(string json, JsonSerializerOptions? options)
@@ -47,7 +47,7 @@ internal static class TypedJson
     {
         try
         {
-            using var document = JsonDocument.Parse(json);
+            using var document = JsonStrings.ParseDocument(json);
             return document.RootElement.ValueKind is JsonValueKind.String or JsonValueKind.Null;
         }
         catch (JsonException)
