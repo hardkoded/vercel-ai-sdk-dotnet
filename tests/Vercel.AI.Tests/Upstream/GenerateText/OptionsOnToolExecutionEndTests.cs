@@ -13,65 +13,6 @@ public sealed class OptionsOnToolExecutionEndTests
 {
     [Fact]
     [UpstreamTest(
-        "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onToolExecutionEnd::should use experimental_onToolCallFinish as a fallback"
-    )]
-    public async Task Should_use_experimental_onToolCallFinish_as_a_fallback()
-    {
-        var callOrder = new List<string>();
-#pragma warning disable CS0618 // the Experimental* callbacks are the deprecated aliases
-        await Client()
-            .GenerateTextAsync(
-                new GenerateTextOptions
-                {
-                    Model = GenerateModel(("call-1", "{ \"value\": \"test\" }")),
-                    Prompt = "test-input",
-                    Tools = new[] { Tool1() },
-                    ExperimentalOnToolCallFinish = (_, _) =>
-                    {
-                        callOrder.Add("experimental_onToolCallFinish");
-                        return Task.CompletedTask;
-                    },
-                }
-            );
-#pragma warning restore CS0618
-
-        Assert.Equal(new[] { "experimental_onToolCallFinish" }, callOrder);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onToolExecutionEnd::should prefer onToolExecutionEnd over experimental_onToolCallFinish"
-    )]
-    public async Task Should_prefer_onToolExecutionEnd_over_experimental_onToolCallFinish()
-    {
-        var callOrder = new List<string>();
-#pragma warning disable CS0618 // the Experimental* callbacks are the deprecated aliases
-        await Client()
-            .GenerateTextAsync(
-                new GenerateTextOptions
-                {
-                    Model = GenerateModel(("call-1", "{ \"value\": \"test\" }")),
-                    Prompt = "test-input",
-                    Tools = new[] { Tool1() },
-                    ExperimentalOnToolCallFinish = (_, _) =>
-                    {
-                        callOrder.Add("experimental_onToolCallFinish");
-                        return Task.CompletedTask;
-                    },
-                    OnToolExecutionEnd = (_, _) =>
-                    {
-                        callOrder.Add("onToolExecutionEnd");
-                        return Task.CompletedTask;
-                    },
-                }
-            );
-#pragma warning restore CS0618
-
-        Assert.Equal(new[] { "onToolExecutionEnd" }, callOrder);
-    }
-
-    [Fact]
-    [UpstreamTest(
         "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onToolExecutionEnd::should be called with correct data on success",
         Coverage = UpstreamCoverage.Partial,
         Note = "The port uses a real clock, so upstream's toolExecutionMs of 0 is not checked (the positive toolExecutionMs test covers the field), and ExecutedTool has no input, so toolOutput.input is not checked."

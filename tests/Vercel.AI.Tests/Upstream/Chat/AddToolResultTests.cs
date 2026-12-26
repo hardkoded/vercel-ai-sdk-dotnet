@@ -62,8 +62,7 @@ public sealed class AddToolResultTests
         await chat.SendMessageAsync(new SendMessageInput { Text = "Hello, world!" });
 
         // user submits the tool output
-#pragma warning disable CS0618 // AddToolResultAsync maps to the deprecated addToolResult under test.
-        await chat.AddToolResultAsync(
+        await chat.AddToolOutputAsync(
             new ChatAddToolOutputOptions
             {
                 Tool = "test-tool",
@@ -71,7 +70,6 @@ public sealed class AddToolResultTests
                 Output = El("\"test-output\""),
             }
         );
-#pragma warning restore CS0618
 
         // UI should show the tool output
         AssertJson(

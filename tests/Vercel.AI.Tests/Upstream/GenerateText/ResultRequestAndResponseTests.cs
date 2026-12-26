@@ -105,53 +105,6 @@ public sealed class ResultRequestAndResponseTests
 
     [Fact]
     [UpstreamTest(
-        RequestPrefix + "should accept deprecated experimental_include as an alias for include",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Should_accept_deprecated_experimental_include_as_an_alias_for_include()
-    {
-#pragma warning disable CS0618 // ExperimentalInclude is the deprecated alias of Include
-        var result = await Client()
-            .GenerateTextAsync(
-                new GenerateTextOptions
-                {
-                    Model = BodyModel(),
-                    Prompt = "prompt",
-                    ExperimentalInclude = new GenerateTextInclude { RequestBody = true },
-                }
-            );
-#pragma warning restore CS0618
-
-        Assert.Equal("test body", result.Request.Body!.Value.GetString());
-        Assert.Null(result.Request.Messages);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        RequestPrefix + "should prefer include over deprecated experimental_include",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Should_prefer_include_over_deprecated_experimental_include()
-    {
-#pragma warning disable CS0618 // ExperimentalInclude is the deprecated alias of Include
-        var result = await Client()
-            .GenerateTextAsync(
-                new GenerateTextOptions
-                {
-                    Model = BodyModel(),
-                    Prompt = "prompt",
-                    Include = new GenerateTextInclude { RequestBody = false },
-                    ExperimentalInclude = new GenerateTextInclude { RequestBody = true },
-                }
-            );
-#pragma warning restore CS0618
-
-        Assert.Null(result.Request.Body);
-        Assert.Null(result.Request.Messages);
-    }
-
-    [Fact]
-    [UpstreamTest(
         RequestPrefix + "should include request messages when retention.requestMessages is true",
         Coverage = UpstreamCoverage.Covered
     )]

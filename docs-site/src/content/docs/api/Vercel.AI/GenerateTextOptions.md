@@ -44,7 +44,7 @@ Tool names allowed on this call. Null allows every tool.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1835)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1819)
 
 <a id="Vercel_AI_GenerateTextOptions_AllowSystemInMessages_"></a>
 <a id="Vercel_AI_GenerateTextOptions_AllowSystemInMessages"></a>
@@ -62,7 +62,7 @@ Use [Instructions](#Vercel_AI_GenerateTextOptions_Instructions) for the system p
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1829)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1813)
 
 <a id="Vercel_AI_GenerateTextOptions_ExperimentalDownload_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ExperimentalDownload"></a>
@@ -85,162 +85,7 @@ Maps to `experimental_download`.
 
 **Value:** [Func&lt;IReadOnlyList&lt;DownloadRequestItem&gt;, Task&lt;IReadOnlyList&lt;DownloadResult&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1802)
-
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalInclude_"></a>
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalInclude"></a>
-
-### ExperimentalInclude
-
-
-```csharp
-[Obsolete("Use Include instead.")]
-public GenerateTextInclude? ExperimentalInclude { get; set; }
-```
-
-
-Deprecated alias of [Include](#Vercel_AI_GenerateTextOptions_Include). Maps to `experimental_include`.
-
-**Value:** [GenerateTextInclude](/api/Vercel.AI/GenerateTextInclude/)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1754)
-
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalOnLanguageModelCallEnd_"></a>
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalOnLanguageModelCallEnd"></a>
-
-### ExperimentalOnLanguageModelCallEnd
-
-
-```csharp
-[Obsolete("Use OnLanguageModelCallEnd instead.")]
-public Func<LanguageModelCallEndEvent, CancellationToken, Task>? ExperimentalOnLanguageModelCallEnd { get; set; }
-```
-
-
-Deprecated alias for [OnLanguageModelCallEnd](#Vercel_AI_GenerateTextOptions_OnLanguageModelCallEnd); [OnLanguageModelCallEnd](#Vercel_AI_GenerateTextOptions_OnLanguageModelCallEnd) wins when both are set. Maps to `experimental_onLanguageModelCallEnd`.
-
-**Value:** [Func&lt;LanguageModelCallEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1990)
-
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalOnLanguageModelCallStart_"></a>
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalOnLanguageModelCallStart"></a>
-
-### ExperimentalOnLanguageModelCallStart
-
-
-```csharp
-[Obsolete("Use OnLanguageModelCallStart instead.")]
-public Func<LanguageModelCallStartEvent, CancellationToken, Task>? ExperimentalOnLanguageModelCallStart { get; set; }
-```
-
-
-Deprecated alias for [OnLanguageModelCallStart](#Vercel_AI_GenerateTextOptions_OnLanguageModelCallStart); [OnLanguageModelCallStart](#Vercel_AI_GenerateTextOptions_OnLanguageModelCallStart) wins when both are set. Maps to `experimental_onLanguageModelCallStart`.
-
-**Value:** [Func&lt;LanguageModelCallStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1982)
-
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalOnStepStart_"></a>
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalOnStepStart"></a>
-
-### ExperimentalOnStepStart
-
-
-```csharp
-[Obsolete("Use OnStepStart instead.")]
-public Func<GenerateTextStepStartEvent, CancellationToken, Task>? ExperimentalOnStepStart { get; set; }
-```
-
-
-Deprecated alias for [OnStepStart](#Vercel_AI_GenerateTextOptions_OnStepStart); [OnStepStart](#Vercel_AI_GenerateTextOptions_OnStepStart) wins when both are set. Maps to `experimental_onStepStart`.
-
-**Value:** [Func&lt;GenerateTextStepStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1974)
-
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalOnToolCallFinish_"></a>
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalOnToolCallFinish"></a>
-
-### ExperimentalOnToolCallFinish
-
-
-```csharp
-[Obsolete("Use OnToolExecutionEnd instead.")]
-public Func<ToolExecutionEndEvent, CancellationToken, Task>? ExperimentalOnToolCallFinish { get; set; }
-```
-
-
-Deprecated alias for [OnToolExecutionEnd](#Vercel_AI_GenerateTextOptions_OnToolExecutionEnd); [OnToolExecutionEnd](#Vercel_AI_GenerateTextOptions_OnToolExecutionEnd) wins when both are set. Maps to `experimental_onToolCallFinish`.
-
-**Value:** [Func&lt;ToolExecutionEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2006)
-
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalOnToolCallStart_"></a>
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalOnToolCallStart"></a>
-
-### ExperimentalOnToolCallStart
-
-
-```csharp
-[Obsolete("Use OnToolExecutionStart instead.")]
-public Func<ToolExecutionStartEvent, CancellationToken, Task>? ExperimentalOnToolCallStart { get; set; }
-```
-
-
-Deprecated alias for [OnToolExecutionStart](#Vercel_AI_GenerateTextOptions_OnToolExecutionStart); [OnToolExecutionStart](#Vercel_AI_GenerateTextOptions_OnToolExecutionStart) wins when both are set. Maps to `experimental_onToolCallStart`.
-
-**Value:** [Func&lt;ToolExecutionStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1998)
-
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalRepairToolCall_"></a>
-<a id="Vercel_AI_GenerateTextOptions_ExperimentalRepairToolCall"></a>
-
-### ExperimentalRepairToolCall
-
-
-```csharp
-[Obsolete("Use RepairToolCall instead.")]
-public ToolCallRepairFunction? ExperimentalRepairToolCall { get; set; }
-```
-
-
-Deprecated alias of [RepairToolCall](#Vercel_AI_GenerateTextOptions_RepairToolCall). [RepairToolCall](#Vercel_AI_GenerateTextOptions_RepairToolCall) wins when both are set.
-Maps to `experimental_repairToolCall`.
-
-**Value:** [ToolCallRepairFunction](/api/Vercel.AI.GenerateText/ToolCallRepairFunction/)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2075)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1786)
 
 <a id="Vercel_AI_GenerateTextOptions_ExperimentalSandbox_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ExperimentalSandbox"></a>
@@ -257,7 +102,7 @@ The sandbox environment that is passed through to tool execution. Maps to `exper
 
 **Value:** [ISandboxSession](/api/Vercel.AI.ProviderUtils/ISandboxSession/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1920)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1904)
 
 <a id="Vercel_AI_GenerateTextOptions_ExperimentalSteering_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ExperimentalSteering"></a>
@@ -275,7 +120,7 @@ at the next step boundary. A steering object can only be used for one generation
 
 **Value:** [ISteering](/api/Vercel.AI.GenerateText/ISteering/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1917)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1901)
 
 <a id="Vercel_AI_GenerateTextOptions_ExperimentalTelemetry_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ExperimentalTelemetry"></a>
@@ -312,7 +157,7 @@ Maps to `experimental_toolApprovalSecret` given as a string. See also [Experimen
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2055)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1991)
 
 <a id="Vercel_AI_GenerateTextOptions_ExperimentalToolApprovalSecretBytes_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ExperimentalToolApprovalSecretBytes"></a>
@@ -330,7 +175,7 @@ The same secret as [ExperimentalToolApprovalSecret](#Vercel_AI_GenerateTextOptio
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2061)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1997)
 
 <a id="Vercel_AI_GenerateTextOptions_ExperimentalToolCallers_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ExperimentalToolCallers"></a>
@@ -349,7 +194,7 @@ A tool the model cannot call directly is not sent to the model. Maps to `experim
 
 **Value:** [IReadOnlyDictionary&lt;string, IReadOnlyList&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1848)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1832)
 
 <a id="Vercel_AI_GenerateTextOptions_FrequencyPenalty_"></a>
 <a id="Vercel_AI_GenerateTextOptions_FrequencyPenalty"></a>
@@ -366,7 +211,7 @@ Frequency penalty.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1881)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1865)
 
 <a id="Vercel_AI_GenerateTextOptions_Headers_"></a>
 <a id="Vercel_AI_GenerateTextOptions_Headers"></a>
@@ -383,7 +228,7 @@ Extra headers forwarded to the language model.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1905)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1889)
 
 <a id="Vercel_AI_GenerateTextOptions_Include_"></a>
 <a id="Vercel_AI_GenerateTextOptions_Include"></a>
@@ -417,7 +262,7 @@ System prompt: a string, one [SystemModelMessage](/api/Vercel.AI.Provider/System
 
 **Value:** [Instructions](/api/Vercel.AI.Prompt/Instructions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1817)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1801)
 
 <a id="Vercel_AI_GenerateTextOptions_MaxOutputTokens_"></a>
 <a id="Vercel_AI_GenerateTextOptions_MaxOutputTokens"></a>
@@ -434,7 +279,7 @@ Maximum output tokens.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1866)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1850)
 
 <a id="Vercel_AI_GenerateTextOptions_MaxRetries_"></a>
 <a id="Vercel_AI_GenerateTextOptions_MaxRetries"></a>
@@ -451,7 +296,7 @@ Retries for provider calls made by this request. Providers that own their HTTP s
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1896)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1880)
 
 <a id="Vercel_AI_GenerateTextOptions_Messages_"></a>
 <a id="Vercel_AI_GenerateTextOptions_Messages"></a>
@@ -468,7 +313,7 @@ Full prompt. Maps to `messages`.
 
 **Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1823)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1807)
 
 <a id="Vercel_AI_GenerateTextOptions_Model_"></a>
 <a id="Vercel_AI_GenerateTextOptions_Model"></a>
@@ -485,7 +330,7 @@ Explicit language model. Wins over [ModelId](#Vercel_AI_GenerateTextOptions_Mode
 
 **Value:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1811)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1795)
 
 <a id="Vercel_AI_GenerateTextOptions_ModelId_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ModelId"></a>
@@ -502,7 +347,7 @@ Gateway model id such as `openai/gpt-4.1-mini`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1808)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1792)
 
 <a id="Vercel_AI_GenerateTextOptions_OnEnd_"></a>
 <a id="Vercel_AI_GenerateTextOptions_OnEnd"></a>
@@ -519,7 +364,7 @@ Called when all steps are finished and the response is complete. Maps to `onEnd`
 
 **Value:** [Func&lt;GenerateTextResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2021)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1961)
 
 <a id="Vercel_AI_GenerateTextOptions_OnError_"></a>
 <a id="Vercel_AI_GenerateTextOptions_OnError"></a>
@@ -536,29 +381,7 @@ Called when generation fails. Maps to `onError`.
 
 **Value:** [Func&lt;Exception, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2028)
-
-<a id="Vercel_AI_GenerateTextOptions_OnFinish_"></a>
-<a id="Vercel_AI_GenerateTextOptions_OnFinish"></a>
-
-### OnFinish
-
-
-```csharp
-[Obsolete("Use OnEnd instead.")]
-public Func<GenerateTextResult, CancellationToken, Task>? OnFinish { get; set; }
-```
-
-
-Deprecated alias for [OnEnd](#Vercel_AI_GenerateTextOptions_OnEnd); [OnEnd](#Vercel_AI_GenerateTextOptions_OnEnd) wins when both are set. Maps to `onFinish`.
-
-**Value:** [Func&lt;GenerateTextResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2024)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1964)
 
 <a id="Vercel_AI_GenerateTextOptions_OnLanguageModelCallEnd_"></a>
 <a id="Vercel_AI_GenerateTextOptions_OnLanguageModelCallEnd"></a>
@@ -576,7 +399,7 @@ Maps to `onLanguageModelCallEnd`.
 
 **Value:** [Func&lt;LanguageModelCallEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1951)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1935)
 
 <a id="Vercel_AI_GenerateTextOptions_OnLanguageModelCallStart_"></a>
 <a id="Vercel_AI_GenerateTextOptions_OnLanguageModelCallStart"></a>
@@ -594,7 +417,7 @@ Maps to `onLanguageModelCallStart`.
 
 **Value:** [Func&lt;LanguageModelCallStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1941)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1925)
 
 <a id="Vercel_AI_GenerateTextOptions_OnStart_"></a>
 <a id="Vercel_AI_GenerateTextOptions_OnStart"></a>
@@ -611,7 +434,7 @@ Called when the generation begins, before any model call. An exception it throws
 
 **Value:** [Func&lt;GenerateTextStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1923)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1907)
 
 <a id="Vercel_AI_GenerateTextOptions_OnStepEnd_"></a>
 <a id="Vercel_AI_GenerateTextOptions_OnStepEnd"></a>
@@ -628,7 +451,7 @@ Called after each step. Maps to `onStepEnd`.
 
 **Value:** [Func&lt;StepResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2014)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1958)
 
 <a id="Vercel_AI_GenerateTextOptions_OnStepError_"></a>
 <a id="Vercel_AI_GenerateTextOptions_OnStepError"></a>
@@ -649,29 +472,7 @@ An exception it throws is ignored. Maps to `onStepError`.
 
 **Value:** [Func&lt;GenerateTextStepErrorEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1935)
-
-<a id="Vercel_AI_GenerateTextOptions_OnStepFinish_"></a>
-<a id="Vercel_AI_GenerateTextOptions_OnStepFinish"></a>
-
-### OnStepFinish
-
-
-```csharp
-[Obsolete("Use OnStepEnd instead.")]
-public Func<StepResult, CancellationToken, Task>? OnStepFinish { get; set; }
-```
-
-
-Deprecated alias for [OnStepEnd](#Vercel_AI_GenerateTextOptions_OnStepEnd); [OnStepEnd](#Vercel_AI_GenerateTextOptions_OnStepEnd) wins when both are set. Maps to `onStepFinish`.
-
-**Value:** [Func&lt;StepResult, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2017)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1919)
 
 <a id="Vercel_AI_GenerateTextOptions_OnStepStart_"></a>
 <a id="Vercel_AI_GenerateTextOptions_OnStepStart"></a>
@@ -688,7 +489,7 @@ Called when each step begins, before the provider is called. An exception it thr
 
 **Value:** [Func&lt;GenerateTextStepStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1926)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1910)
 
 <a id="Vercel_AI_GenerateTextOptions_OnToolExecutionEnd_"></a>
 <a id="Vercel_AI_GenerateTextOptions_OnToolExecutionEnd"></a>
@@ -706,7 +507,7 @@ Maps to `onToolExecutionEnd`.
 
 **Value:** [Func&lt;ToolExecutionEndEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1971)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1955)
 
 <a id="Vercel_AI_GenerateTextOptions_OnToolExecutionStart_"></a>
 <a id="Vercel_AI_GenerateTextOptions_OnToolExecutionStart"></a>
@@ -724,7 +525,7 @@ or a call that is invalid or not approved. An exception it throws is ignored. Ma
 
 **Value:** [Func&lt;ToolExecutionStartEvent, CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1961)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1945)
 
 <a id="Vercel_AI_GenerateTextOptions_Output_"></a>
 <a id="Vercel_AI_GenerateTextOptions_Output"></a>
@@ -741,7 +542,7 @@ Structured output.
 
 **Value:** [OutputSpec](/api/Vercel.AI/OutputSpec/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1863)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1847)
 
 <a id="Vercel_AI_GenerateTextOptions_PrepareStep_"></a>
 <a id="Vercel_AI_GenerateTextOptions_PrepareStep"></a>
@@ -758,7 +559,7 @@ Called before each step. Maps to `prepareStep`.
 
 **Value:** [Func&lt;PrepareStepContext, PrepareStepUpdate&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1911)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1895)
 
 <a id="Vercel_AI_GenerateTextOptions_PresencePenalty_"></a>
 <a id="Vercel_AI_GenerateTextOptions_PresencePenalty"></a>
@@ -775,7 +576,7 @@ Presence penalty.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1878)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1862)
 
 <a id="Vercel_AI_GenerateTextOptions_Prompt_"></a>
 <a id="Vercel_AI_GenerateTextOptions_Prompt"></a>
@@ -792,7 +593,7 @@ A single user prompt.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1820)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1804)
 
 <a id="Vercel_AI_GenerateTextOptions_ProviderOptions_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ProviderOptions"></a>
@@ -809,7 +610,7 @@ Provider-specific options.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1908)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1892)
 
 <a id="Vercel_AI_GenerateTextOptions_Reasoning_"></a>
 <a id="Vercel_AI_GenerateTextOptions_Reasoning"></a>
@@ -827,7 +628,7 @@ A provider option with the same setting wins when both are set.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1893)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1877)
 
 <a id="Vercel_AI_GenerateTextOptions_RefineToolInput_"></a>
 <a id="Vercel_AI_GenerateTextOptions_RefineToolInput"></a>
@@ -845,7 +646,7 @@ A tool without an entry keeps its parsed input. Maps to `experimental_refineTool
 
 **Value:** [IReadOnlyDictionary&lt;string, Func&lt;JsonElement, CancellationToken, Task&lt;JsonElement&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2082)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2011)
 
 <a id="Vercel_AI_GenerateTextOptions_RepairToolCall_"></a>
 <a id="Vercel_AI_GenerateTextOptions_RepairToolCall"></a>
@@ -863,7 +664,7 @@ Return the repaired call, or null to keep the error. Maps to `repairToolCall`.
 
 **Value:** [ToolCallRepairFunction](/api/Vercel.AI.GenerateText/ToolCallRepairFunction/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2069)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2005)
 
 <a id="Vercel_AI_GenerateTextOptions_RuntimeContext_"></a>
 <a id="Vercel_AI_GenerateTextOptions_RuntimeContext"></a>
@@ -880,7 +681,7 @@ User-defined context that is passed to the approval functions. Maps to `runtimeC
 
 **Value:** [IReadOnlyDictionary&lt;string, object&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2047)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1983)
 
 <a id="Vercel_AI_GenerateTextOptions_Seed_"></a>
 <a id="Vercel_AI_GenerateTextOptions_Seed"></a>
@@ -897,7 +698,7 @@ Seed.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1887)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1871)
 
 <a id="Vercel_AI_GenerateTextOptions_StopSequences_"></a>
 <a id="Vercel_AI_GenerateTextOptions_StopSequences"></a>
@@ -914,7 +715,7 @@ Stop sequences.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1884)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1868)
 
 <a id="Vercel_AI_GenerateTextOptions_StopWhen_"></a>
 <a id="Vercel_AI_GenerateTextOptions_StopWhen"></a>
@@ -931,7 +732,7 @@ When to stop the tool loop. Defaults to one step.
 
 **Value:** [StopCondition](/api/Vercel.AI/StopCondition/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1860)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1844)
 
 <a id="Vercel_AI_GenerateTextOptions_System_"></a>
 <a id="Vercel_AI_GenerateTextOptions_System"></a>
@@ -948,7 +749,7 @@ System prompt. [Instructions](#Vercel_AI_GenerateTextOptions_Instructions) wins 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1814)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1798)
 
 <a id="Vercel_AI_GenerateTextOptions_Telemetry_"></a>
 <a id="Vercel_AI_GenerateTextOptions_Telemetry"></a>
@@ -982,7 +783,7 @@ Temperature.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1869)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1853)
 
 <a id="Vercel_AI_GenerateTextOptions_Timeout_"></a>
 <a id="Vercel_AI_GenerateTextOptions_Timeout"></a>
@@ -1000,7 +801,7 @@ Aborts the call with a [TimeoutError](/api/Vercel.AI.Util/TimeoutError/) when a 
 
 **Value:** [TimeoutConfiguration](/api/Vercel.AI.Prompt/TimeoutConfiguration/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1902)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1886)
 
 <a id="Vercel_AI_GenerateTextOptions_ToolApproval_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ToolApproval"></a>
@@ -1018,7 +819,7 @@ Configures whether tools require approval before they run: a generic function fo
 
 **Value:** [ToolApprovalConfiguration](/api/Vercel.AI.GenerateText/ToolApprovalConfiguration/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2038)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1974)
 
 <a id="Vercel_AI_GenerateTextOptions_ToolCallConcurrency_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ToolCallConcurrency"></a>
@@ -1036,7 +837,7 @@ Null runs every tool call at once. Values below 1 throw [InvalidArgumentError](/
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1854)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1838)
 
 <a id="Vercel_AI_GenerateTextOptions_ToolChoice_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ToolChoice"></a>
@@ -1053,7 +854,7 @@ Tool selection mode.
 
 **Value:** [ToolChoice](/api/Vercel.AI.Provider/ToolChoice/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1857)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1841)
 
 <a id="Vercel_AI_GenerateTextOptions_ToolOrder_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ToolOrder"></a>
@@ -1071,7 +872,7 @@ sorted alphabetically. This can improve provider-side caching by keeping tool de
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1841)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1825)
 
 <a id="Vercel_AI_GenerateTextOptions_Tools_"></a>
 <a id="Vercel_AI_GenerateTextOptions_Tools"></a>
@@ -1088,7 +889,7 @@ Tools available to the model.
 
 **Value:** [IReadOnlyList&lt;Tool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1832)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1816)
 
 <a id="Vercel_AI_GenerateTextOptions_ToolsContext_"></a>
 <a id="Vercel_AI_GenerateTextOptions_ToolsContext"></a>
@@ -1106,7 +907,7 @@ passed to the approval functions. Maps to `toolsContext`.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2044)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1980)
 
 <a id="Vercel_AI_GenerateTextOptions_TopK_"></a>
 <a id="Vercel_AI_GenerateTextOptions_TopK"></a>
@@ -1123,7 +924,7 @@ Top-k.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1875)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1859)
 
 <a id="Vercel_AI_GenerateTextOptions_TopP_"></a>
 <a id="Vercel_AI_GenerateTextOptions_TopP"></a>
@@ -1140,4 +941,4 @@ Top-p.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1872)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1856)

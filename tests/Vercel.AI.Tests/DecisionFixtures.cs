@@ -62,13 +62,6 @@ internal static class DecisionFixtures
         return new DecisionQuestion(type, Optional(instructions), Criteria(type, criteria));
     }
 
-#pragma warning disable CS0618
-    public static EvaluationQuestion EQ(string type, object? instructions, object? criteria = null)
-    {
-        return new EvaluationQuestion(type, Optional(instructions), Criteria(type, criteria));
-    }
-#pragma warning restore CS0618
-
     /// <summary>Public state: a string, a JSON object, or a list of part dictionaries.</summary>
     public static DecisionState S(object? state)
     {

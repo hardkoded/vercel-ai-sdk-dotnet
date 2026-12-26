@@ -51,28 +51,6 @@ Creates legacy parsed error data.
 
 ## Properties
 
-<a id="Vercel_AI_ElevenLabs_ElevenLabsErrorData_Code_"></a>
-<a id="Vercel_AI_ElevenLabs_ElevenLabsErrorData_Code"></a>
-
-### Code
-
-
-```csharp
-[Obsolete("Use Error.Code.")]
-public int Code { get; }
-```
-
-
-Legacy integral provider code. Use [Error](#Vercel_AI_ElevenLabs_ElevenLabsErrorData_Error) for the upstream numeric code.
-
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L193)
-
 <a id="Vercel_AI_ElevenLabs_ElevenLabsErrorData_Detail_"></a>
 <a id="Vercel_AI_ElevenLabs_ElevenLabsErrorData_Detail"></a>
 
@@ -140,25 +118,3 @@ Array-valued `detail`, when present.
 **Value:** [IReadOnlyList&lt;ElevenLabsValidationIssue&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L180)
-
-<a id="Vercel_AI_ElevenLabs_ElevenLabsErrorData_Message_"></a>
-<a id="Vercel_AI_ElevenLabs_ElevenLabsErrorData_Message"></a>
-
-### Message
-
-
-```csharp
-[Obsolete("Use Error.Message.")]
-public string Message { get; }
-```
-
-
-Legacy provider message. Use [Error](#Vercel_AI_ElevenLabs_ElevenLabsErrorData_Error) for parsed legacy bodies.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L189)

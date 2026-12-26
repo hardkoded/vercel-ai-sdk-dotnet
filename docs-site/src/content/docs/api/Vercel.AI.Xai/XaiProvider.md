@@ -25,7 +25,7 @@ xAI provider at `https://api.x.ai/v1`. [LanguageModel(string)](#Vercel_AI_Xai_Xa
 
 **Implements:** [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L27)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a provider.
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 | `options` | [OpenAICompatibleOptions](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L41)
 
 ## Fields
 
@@ -67,7 +67,7 @@ Environment variable for the API key.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L36)
 
 <a id="Vercel_AI_Xai_XaiProvider_DefaultBaseUrl"></a>
 
@@ -83,7 +83,7 @@ Default API origin.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L33)
 
 <a id="Vercel_AI_Xai_XaiProvider_ProviderId"></a>
 
@@ -99,7 +99,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L30)
 
 ## Methods
 
@@ -125,7 +125,7 @@ Creates a provider. Pass a handler from tests.
 
 **Returns:** [XaiProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L164)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L161)
 
 <a id="Vercel_AI_Xai_XaiProvider_CreateChatModel_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_CreateChatModel_System_String_"></a>
@@ -134,12 +134,11 @@ Creates a provider. Pass a handler from tests.
 
 
 ```csharp
-[Obsolete("xAI language models use the Responses API, as upstream does. Use LanguageModel or ResponsesModel. The Chat Completions model will be removed.")]
 public override OpenAICompatibleLanguageModel CreateChatModel(string modelId)
 ```
 
 
-Creates a Chat Completions model. Upstream xAI has no chat model; use [LanguageModel(string)](#Vercel_AI_Xai_XaiProvider_LanguageModel_System_String_) or [ResponsesModel(string)](#Vercel_AI_Xai_XaiProvider_ResponsesModel_System_String_).
+Always throws: xAI has no Chat Completions model, as upstream. Use [LanguageModel(string)](#Vercel_AI_Xai_XaiProvider_LanguageModel_System_String_).
 
 **Parameters**
 
@@ -149,11 +148,13 @@ Creates a Chat Completions model. Upstream xAI has no chat model; use [LanguageM
 
 **Returns:** [OpenAICompatibleLanguageModel](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleLanguageModel/)
 
-:::caution[Obsolete]
-This API is obsolete.
-:::
+**Exceptions**
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L61)
+| Type | Condition |
+| --- | --- |
+| [NoSuchModelError](/api/Vercel.AI.Util/NoSuchModelError/) | Always. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L62)
 
 <a id="Vercel_AI_Xai_XaiProvider_ExperimentalBatch_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_ExperimentalBatch"></a>
@@ -170,7 +171,7 @@ Batch API for processing text and image requests with xAI. Maps to `experimental
 
 **Returns:** [IBatchApi](/api/Vercel.AI.Operations/IBatchApi/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L68)
 
 <a id="Vercel_AI_Xai_XaiProvider_FileStore_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_FileStore"></a>
@@ -187,7 +188,7 @@ Returns a file store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/l
 
 **Returns:** [IFileStore](/api/Vercel.AI.Provider/IFileStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L82)
 
 <a id="Vercel_AI_Xai_XaiProvider_Files_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_Files"></a>
@@ -204,7 +205,7 @@ xAI file store.
 
 **Returns:** [XaiFiles](/api/Vercel.AI.Xai/XaiFiles/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L74)
 
 <a id="Vercel_AI_Xai_XaiProvider_Image_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_Image_System_String_"></a>
@@ -227,7 +228,7 @@ Creates an image model. Same as [ImageModel(string)](#Vercel_AI_Xai_XaiProvider_
 
 **Returns:** [XaiImageModel](/api/Vercel.AI.Xai/XaiImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L120)
 
 <a id="Vercel_AI_Xai_XaiProvider_ImageModel_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_ImageModel_System_String_"></a>
@@ -250,7 +251,7 @@ Creates an image model. The provider id is `xai.image`.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L114)
 
 <a id="Vercel_AI_Xai_XaiProvider_LanguageModel_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_LanguageModel_System_String_"></a>
@@ -273,7 +274,7 @@ Creates a Responses API model, like [ResponsesModel(string)](#Vercel_AI_Xai_XaiP
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L49)
 
 <a id="Vercel_AI_Xai_XaiProvider_RealtimeModel_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_RealtimeModel_System_String_"></a>
@@ -296,7 +297,7 @@ Returns a realtime model.
 
 **Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L100)
 
 <a id="Vercel_AI_Xai_XaiProvider_ResponsesModel_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_ResponsesModel_System_String_"></a>
@@ -319,7 +320,7 @@ Creates a Responses API model. The provider id is `xai.responses`.
 
 **Returns:** [XaiResponsesLanguageModel](/api/Vercel.AI.Xai/XaiResponsesLanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L55)
 
 <a id="Vercel_AI_Xai_XaiProvider_SpeechModel_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_SpeechModel"></a>
@@ -336,7 +337,7 @@ Creates the xAI text-to-speech model.
 
 **Returns:** [XaiSpeechModel](/api/Vercel.AI.Xai/XaiSpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L146)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L143)
 
 <a id="Vercel_AI_Xai_XaiProvider_SpeechModel_System_String_"></a>
 
@@ -358,7 +359,7 @@ Creates the xAI text-to-speech model. xAI has one speech model, so the model id 
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L137)
 
 <a id="Vercel_AI_Xai_XaiProvider_TranscriptionModel_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_TranscriptionModel"></a>
@@ -375,7 +376,7 @@ Creates an xAI model for speech-to-text transcription. xAI's default transcripti
 
 **Returns:** [XaiTranscriptionModel](/api/Vercel.AI.Xai/XaiTranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L94)
 
 <a id="Vercel_AI_Xai_XaiProvider_TranscriptionModel_System_String_"></a>
 
@@ -397,7 +398,7 @@ Creates an xAI model for speech-to-text transcription. An empty `modelId` select
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L88)
 
 <a id="Vercel_AI_Xai_XaiProvider_Video_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_Video_System_String_"></a>
@@ -420,7 +421,7 @@ Creates a video model. Same as [VideoModel(string)](#Vercel_AI_Xai_XaiProvider_V
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L158)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L155)
 
 <a id="Vercel_AI_Xai_XaiProvider_VideoModel_"></a>
 <a id="Vercel_AI_Xai_XaiProvider_VideoModel_System_String_"></a>
@@ -443,4 +444,4 @@ Creates a video model. The provider id is `xai.video`.
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L152)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L149)

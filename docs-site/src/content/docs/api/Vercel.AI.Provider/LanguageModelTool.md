@@ -155,29 +155,6 @@ Tool name.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L803)
 
-<a id="Vercel_AI_Provider_LanguageModelTool_OutputSchema_"></a>
-<a id="Vercel_AI_Provider_LanguageModelTool_OutputSchema"></a>
-
-### OutputSchema
-
-
-```csharp
-[Obsolete("No provider reads it. Set outputSchema in the tool's openai provider options, for example with OpenAIToolOptions.OutputSchema.")]
-public JsonElement? OutputSchema { get; init; }
-```
-
-
-Not read by any provider. To send an output schema to OpenAI Responses, set `outputSchema` in the tool's
-`openai` provider options, for example with `OpenAIToolOptions.OutputSchema`.
-
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L858)
-
 <a id="Vercel_AI_Provider_LanguageModelTool_ProviderOptions_"></a>
 <a id="Vercel_AI_Provider_LanguageModelTool_ProviderOptions"></a>
 
@@ -194,7 +171,7 @@ Maps to the tool's `providerOptions`.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L867)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L858)
 
 <a id="Vercel_AI_Provider_LanguageModelTool_ProviderToolId_"></a>
 <a id="Vercel_AI_Provider_LanguageModelTool_ProviderToolId"></a>

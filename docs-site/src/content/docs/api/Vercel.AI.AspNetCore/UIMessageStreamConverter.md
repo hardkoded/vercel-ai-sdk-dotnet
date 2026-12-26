@@ -23,7 +23,7 @@ Converts `streamText` parts into AI SDK UI message chunks.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L74)
 
 ## Methods
 
@@ -49,7 +49,7 @@ Runs the agent and streams the output as a UI message stream. Maps to `createAge
 
 **Returns:** [Task&lt;IAsyncEnumerable&lt;JsonObject&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L81)
 
 <a id="Vercel_AI_AspNetCore_UIMessageStreamConverter_CreateAgentUIStreamAsync__1_Vercel_AI_AspNetCore_CreateAgentUIStreamOptions___0__System_Threading_CancellationToken_"></a>
 
@@ -78,7 +78,7 @@ Runs an agent with call options and streams the output as a UI message stream. M
 
 **Returns:** [Task&lt;IAsyncEnumerable&lt;JsonObject&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L113)
 
 <a id="Vercel_AI_AspNetCore_UIMessageStreamConverter_CreateAgentUIStreamResponse_"></a>
 <a id="Vercel_AI_AspNetCore_UIMessageStreamConverter_CreateAgentUIStreamResponse_Vercel_AI_AspNetCore_CreateAgentUIStreamResponseOptions_System_Threading_CancellationToken_"></a>
@@ -312,7 +312,7 @@ It also calls [OnStepEnd](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/#Verc
 
 **Returns:** [IAsyncEnumerable&lt;JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L84)
 
 <a id="Vercel_AI_AspNetCore_UIMessageStreamConverter_ToUIMessageStream_Vercel_AI_Util_ReadableStream_Vercel_AI_TextStreamPart__Vercel_AI_AspNetCore_UIMessageStreamOptions_System_Threading_CancellationToken_"></a>
 
@@ -338,4 +338,4 @@ fails, or the consumer cancels it.
 
 **Returns:** [IAsyncEnumerable&lt;JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L101)

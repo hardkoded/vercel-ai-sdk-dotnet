@@ -128,10 +128,6 @@ public sealed class OpenTelemetryOptions
     /// <summary>Emit decision state, questions, and answers. Maps to <c>experimental_decision</c>.</summary>
     public bool? ExperimentalDecision { get; set; }
 
-    /// <summary>Deprecated alias of <see cref="ExperimentalDecision"/>. Maps to <c>experimental_evaluation</c>.</summary>
-    [Obsolete("Use ExperimentalDecision instead.")]
-    public bool? ExperimentalEvaluation { get; set; }
-
     /// <summary>Emit extraction state, fields, reference date, and answers. Maps to <c>experimental_extraction</c>.</summary>
     public bool? ExperimentalExtraction { get; set; }
 
@@ -174,9 +170,7 @@ internal sealed class SupplementalAttributeOptions
     /// <summary>Maps to <c>normalizeSupplementalAttributes</c>.</summary>
     public static SupplementalAttributeOptions Normalize(OpenTelemetryOptions options)
     {
-#pragma warning disable CS0618 // experimental_evaluation is a supported deprecated alias
-        var decision = options.ExperimentalDecision ?? options.ExperimentalEvaluation ?? false;
-#pragma warning restore CS0618
+        var decision = options.ExperimentalDecision ?? false;
         return new SupplementalAttributeOptions
         {
             Usage = options.Usage ?? false,

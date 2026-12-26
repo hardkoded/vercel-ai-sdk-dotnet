@@ -23,8 +23,6 @@ Declared rounding precision.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [EvaluationRounding](/api/Vercel.AI.Operations/EvaluationRounding/)
-
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L128)
 
 ## Constructors

@@ -210,13 +210,6 @@ public class GoogleProvider
         return new GoogleDecisionModel(this, modelId, provider);
     }
 
-    /// <summary>Deprecated alias of <see cref="DecisionModel"/>. Maps to <c>evaluationModel</c>.</summary>
-    [Obsolete("Use DecisionModel instead.")]
-    public GoogleDecisionModel EvaluationModel(string modelId)
-    {
-        return DecisionModel(modelId);
-    }
-
     Operations.IExtractionCaller? Operations.IExtractionProvider.ExtractionModel(string modelId)
     {
         return ExtractionModel(modelId);
@@ -252,22 +245,8 @@ public class GoogleProvider
         return LanguageModel(modelId);
     }
 
-    /// <summary>Deprecated alias of <see cref="LanguageModel(string)"/>. Maps to <c>generativeAI</c>.</summary>
-    [Obsolete("Use LanguageModel instead.")]
-    public ILanguageModel GenerativeAI(string modelId)
-    {
-        return LanguageModel(modelId);
-    }
-
     /// <summary>Creates an embedding model. Same as <see cref="EmbeddingModel(string)"/>. Maps to <c>embedding</c>.</summary>
     public IEmbeddingModel Embedding(string modelId)
-    {
-        return EmbeddingModel(modelId);
-    }
-
-    /// <summary>Deprecated alias of <see cref="Embedding(string)"/>. Maps to <c>textEmbedding</c>.</summary>
-    [Obsolete("Use Embedding instead.")]
-    public IEmbeddingModel TextEmbedding(string modelId)
     {
         return EmbeddingModel(modelId);
     }

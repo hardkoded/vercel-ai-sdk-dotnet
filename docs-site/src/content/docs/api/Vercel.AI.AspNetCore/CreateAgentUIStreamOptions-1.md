@@ -31,7 +31,7 @@ Options of [CreateAgentUIStreamAsync&lt;TCallOptions&gt;(CreateAgentUIStreamOpti
 
 **Derived:** [CreateAgentUIStreamResponseOptions&lt;TCallOptions&gt;](/api/Vercel.AI.AspNetCore/CreateAgentUIStreamResponseOptions-1/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L69)
 
 ## Properties
 
@@ -50,7 +50,7 @@ The agent to run. Maps to `agent`.
 
 **Value:** `IAgent&lt;TCallOptions&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L72)
 
 <a id="Vercel_AI_AspNetCore_CreateAgentUIStreamOptions_1_Options_"></a>
 <a id="Vercel_AI_AspNetCore_CreateAgentUIStreamOptions_1_Options"></a>
@@ -67,4 +67,4 @@ The options of the agent call. Maps to `options`.
 
 **Value:** `TCallOptions`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStream.cs#L75)

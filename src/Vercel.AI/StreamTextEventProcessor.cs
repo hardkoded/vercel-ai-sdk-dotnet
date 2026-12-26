@@ -693,9 +693,7 @@ internal sealed class StreamTextEventProcessor
         }
 
         _stepsSource.TrySetResult(result.Steps);
-#pragma warning disable CS0618 // OnFinish is the deprecated alias of OnEnd
-        var onEnd = _options.OnEnd ?? _options.OnFinish;
-#pragma warning restore CS0618
+        var onEnd = _options.OnEnd;
         if (onEnd != null)
         {
             try

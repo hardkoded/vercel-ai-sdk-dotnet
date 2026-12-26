@@ -33,7 +33,7 @@ internal sealed class TelemetryDispatcher
     /// <summary>Maps to <c>onToolExecutionEnd</c>. Null when no integration has it.</summary>
     public Func<ToolExecutionEndEvent, CancellationToken, Task>? OnToolExecutionEnd { get; init; }
 
-    /// <summary>Maps to <c>onStepEnd</c>, fanned out to the deprecated <c>onStepFinish</c> too. Null when no integration has either.</summary>
+    /// <summary>Maps to <c>onStepEnd</c>. Null when no integration has it.</summary>
     public Func<StepResult, CancellationToken, Task>? OnStepEnd { get; init; }
 
     /// <summary>Maps to <c>onAbort</c>. Null when no integration has it.</summary>
@@ -251,20 +251,20 @@ internal sealed class TelemetryDispatcher
         return wrapped();
     }
 
-    /// <summary>Maps to <c>experimental_onDecideStart</c>, or the deprecated <c>experimental_onEvaluateStart</c>. Null when no integration has it.</summary>
+    /// <summary>Maps to <c>experimental_onDecideStart</c>. Null when no integration has it.</summary>
     public Func<DecideEvent, CancellationToken, Task>? OnDecideStart { get; init; }
 
-    /// <summary>Maps to <c>experimental_onDecisionModelCallStart</c>, or the deprecated <c>experimental_onEvaluationModelCallStart</c>. Null when no integration has it.</summary>
+    /// <summary>Maps to <c>experimental_onDecisionModelCallStart</c>. Null when no integration has it.</summary>
     public Func<
         DecisionModelEvent,
         CancellationToken,
         Task
     >? OnDecisionModelCallStart { get; init; }
 
-    /// <summary>Maps to <c>experimental_onDecisionModelCallEnd</c>, or the deprecated <c>experimental_onEvaluationModelCallEnd</c>. Null when no integration has it.</summary>
+    /// <summary>Maps to <c>experimental_onDecisionModelCallEnd</c>. Null when no integration has it.</summary>
     public Func<DecisionModelEvent, CancellationToken, Task>? OnDecisionModelCallEnd { get; init; }
 
-    /// <summary>Maps to <c>experimental_onDecideEnd</c>, or the deprecated <c>experimental_onEvaluateEnd</c>. Null when no integration has it.</summary>
+    /// <summary>Maps to <c>experimental_onDecideEnd</c>. Null when no integration has it.</summary>
     public Func<DecideEvent, CancellationToken, Task>? OnDecideEnd { get; init; }
 
     /// <summary>Maps to <c>experimental_onExtractStart</c>. Null when no integration has it.</summary>
@@ -353,26 +353,20 @@ internal sealed class TelemetryDispatcher
     /// <summary>Creates the dispatcher of a text generation call.</summary>
     internal static TelemetryDispatcher Create(GenerateTextOptions options)
     {
-#pragma warning disable CS0618 // the deprecated alias is read like its replacement
         return options.TelemetrySnapshot
             ?? Create(options.Telemetry ?? options.ExperimentalTelemetry);
-#pragma warning restore CS0618
     }
 
     /// <summary>Creates the dispatcher of an object generation call.</summary>
     internal static TelemetryDispatcher Create<T>(GenerateObjectOptions<T> options)
     {
-#pragma warning disable CS0618 // the deprecated alias is read like its replacement
         return Create(options.Telemetry ?? options.ExperimentalTelemetry);
-#pragma warning restore CS0618
     }
 
     /// <summary>Creates the dispatcher of an object streaming call.</summary>
     internal static TelemetryDispatcher Create<T>(StreamObjectOptions<T> options)
     {
-#pragma warning disable CS0618 // the deprecated alias is read like its replacement
         return Create(options.Telemetry ?? options.ExperimentalTelemetry);
-#pragma warning restore CS0618
     }
 
     /// <summary>Creates the dispatcher of a call. Maps to <c>createTelemetryDispatcher</c>.</summary>
@@ -385,7 +379,6 @@ internal sealed class TelemetryDispatcher
         }
 
         var integrations = ResolveIntegrations(telemetry);
-#pragma warning disable CS0618 // the deprecated evaluate callbacks keep working like upstream
         return new TelemetryDispatcher
         {
             HasIntegrations = integrations.Count > 0,
@@ -499,13 +492,8 @@ internal sealed class TelemetryDispatcher
                         telemetry
                     )
             ),
-            // Fans out to the deprecated onStepFinish too, so integrations that only implement it keep working.
             OnStepEnd = Filter<StepResult>(
-                Merge(
-                    integrations
-                        .Select(i => i.OnStepEnd)
-                        .Concat(integrations.Select(i => i.OnStepFinish))
-                ),
+                Merge(integrations.Select(i => i.OnStepEnd)),
                 RedactStep
             ),
             OnAbort = Filter<StreamAbortContext>(
@@ -554,48 +542,21 @@ internal sealed class TelemetryDispatcher
                     FilterTelemetryEventHelper.FilterTelemetryEvent(e, telemetry)
             ),
             OnDecideStart = Filter(
-                Merge(
-                    integrations.Select(i =>
-                        i.OnDecideStart
-                        ?? Adapt<DecideEvent, EvaluateEvent>(i.OnEvaluateStart, EvaluateEvent.From)
-                    )
-                ),
+                Merge(integrations.Select(i => i.OnDecideStart)),
                 (DecideEvent e) => FilterTelemetryEventHelper.FilterTelemetryEvent(e, telemetry)
             ),
             OnDecisionModelCallStart = Filter(
-                Merge(
-                    integrations.Select(i =>
-                        i.OnDecisionModelCallStart
-                        ?? Adapt<DecisionModelEvent, EvaluateModelEvent>(
-                            i.OnEvaluationModelCallStart,
-                            EvaluateModelEvent.From
-                        )
-                    )
-                ),
+                Merge(integrations.Select(i => i.OnDecisionModelCallStart)),
                 (DecisionModelEvent e) =>
                     FilterTelemetryEventHelper.FilterTelemetryEvent(e, telemetry)
             ),
             OnDecisionModelCallEnd = Filter(
-                Merge(
-                    integrations.Select(i =>
-                        i.OnDecisionModelCallEnd
-                        ?? Adapt<DecisionModelEvent, EvaluateModelEvent>(
-                            i.OnEvaluationModelCallEnd,
-                            EvaluateModelEvent.From
-                        )
-                    )
-                ),
+                Merge(integrations.Select(i => i.OnDecisionModelCallEnd)),
                 (DecisionModelEvent e) =>
                     FilterTelemetryEventHelper.FilterTelemetryEvent(e, telemetry)
             ),
-            OnDecideEnd = Filter(
-                Merge(
-                    integrations.Select(i =>
-                        i.OnDecideEnd
-                        ?? Adapt<DecideEvent, EvaluateEvent>(i.OnEvaluateEnd, EvaluateEvent.From)
-                    )
-                ),
-                (DecideEvent e) => FilterTelemetryEventHelper.FilterTelemetryEvent(e, telemetry)
+            OnDecideEnd = Filter(Merge(integrations.Select(i => i.OnDecideEnd)), (DecideEvent e) =>
+                FilterTelemetryEventHelper.FilterTelemetryEvent(e, telemetry)
             ),
             OnExtractStart = Filter(
                 Merge(integrations.Select(i => i.OnExtractStart)),
@@ -617,7 +578,6 @@ internal sealed class TelemetryDispatcher
                 (ExtractEndEvent e) => FilterTelemetryEventHelper.FilterTelemetryEvent(e, telemetry)
             ),
         };
-#pragma warning restore CS0618
     }
 
     // Maps to augmentEvent with filterContext: the settings and version, the runtime context filter, then the content filter.
@@ -750,17 +710,6 @@ internal sealed class TelemetryDispatcher
             default:
                 return value;
         }
-    }
-
-    // Maps a deprecated callback, which takes a subclass of the event, onto the current event type.
-    private static Func<TEvent, CancellationToken, Task>? Adapt<TEvent, TLegacy>(
-        Func<TLegacy, CancellationToken, Task>? legacy,
-        Func<TEvent, TLegacy> convert
-    )
-    {
-        return legacy == null
-            ? null
-            : (e, cancellationToken) => legacy(convert(e), cancellationToken);
     }
 
     // Adds the telemetry settings and the SDK version to an event, then strips the inputs and outputs the call does not record. Maps to augmentEvent.

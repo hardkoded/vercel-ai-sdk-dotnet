@@ -954,31 +954,6 @@ public sealed class GoogleDecisionTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "preserves the deprecated factory and direct model method",
-        Commit = "f70336158e026a1aa493f41eb22fc8df7c6aadb1",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Preserves_the_deprecated_factory_and_direct_model_method()
-    {
-        var capture = new GoogleDecisionCapture { ResponseJson = Fixture().ToJsonString() };
-        var provider = GoogleProvider.Create(
-            new GoogleOptions { ApiKey = "test-key", BaseUrl = "https://example.com/v1beta/" },
-            capture
-        );
-#pragma warning disable CS0618
-        var model = provider.EvaluationModel("gemini-decision-1");
-        var result = await model.DoEvaluateAsync(
-            EvaluationModelCall.From(Call()),
-            CancellationToken.None
-        );
-#pragma warning restore CS0618
-        Assert.Equal("choice", result.Answers["department"].Type);
-        Assert.Equal("billing", result.Answers["department"].Choice);
-        Assert.Equal("https://example.com/v1beta/decisions", capture.Uri);
-    }
-
-    [Fact]
-    [UpstreamTest(
         Prefix + "preserves custom provider names and default API version",
         Commit = "f70336158e026a1aa493f41eb22fc8df7c6aadb1",
         Coverage = UpstreamCoverage.Covered

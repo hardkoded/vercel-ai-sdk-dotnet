@@ -20,7 +20,7 @@ public interface IEvaluationModel
 ```
 
 
-Deprecated name of [IRubricModel](/api/Vercel.AI.Provider/IRubricModel/). Pass it to [EvaluationModel](/api/Vercel.AI/EvaluateOptions/#Vercel_AI_EvaluateOptions_EvaluationModel) or [AddEvaluationModel(string, IEvaluationModel)](/api/Vercel.AI/CustomProvider/#Vercel_AI_CustomProvider_AddEvaluationModel_System_String_Vercel_AI_Provider_IEvaluationModel_).
+Deprecated name of [IRubricModel](/api/Vercel.AI.Provider/IRubricModel/). Pass it to `EvaluationModel` or `AddEvaluationModel(string, IEvaluationModel)`.
 
 :::caution[Obsolete]
 This API is obsolete.

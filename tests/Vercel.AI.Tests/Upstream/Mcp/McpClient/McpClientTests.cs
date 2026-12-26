@@ -1307,28 +1307,6 @@ public sealed class McpClientTests
         Assert.Equal("mock-tool", tool.Metadata["toolName"].GetString());
     }
 
-    [Fact]
-    [UpstreamTest(
-        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should support deprecated client name for MCP tool metadata",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task ShouldSupportDeprecatedClientNameForMcpToolMetadata()
-    {
-#pragma warning disable CS0618
-        var options = new McpClientOptions { Name = "DeprecatedMCPServer" };
-#pragma warning restore CS0618
-        var client = await Client.CreateAsync(
-            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport(),
-            options
-        );
-
-        var tool = Assert.Single(await client.ListToolsAsync());
-
-        Assert.Equal(2, tool.Metadata!.Count);
-        Assert.Equal("DeprecatedMCPServer", tool.Metadata["clientName"].GetString());
-        Assert.Equal("mock-tool", tool.Metadata["toolName"].GetString());
-    }
-
     private const string DefaultToolsJson =
         "[{\"name\":\"mock-tool\",\"description\":\"A mock tool for testing\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"foo\":{\"type\":\"string\"}}}},"
         + "{\"name\":\"mock-tool-no-args\",\"description\":\"A mock tool for testing\",\"inputSchema\":{\"type\":\"object\"}}]";
@@ -1450,31 +1428,6 @@ public sealed class McpClientTests
             transport,
             new McpClientOptions { ClientName = "CustomMCPClient" }
         );
-
-        using var parameters = JsonDocument.Parse(transport.InitializeParameters);
-        Assert.Equal(
-            "CustomMCPClient",
-            parameters.RootElement.GetProperty("clientInfo").GetProperty("name").GetString()
-        );
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should prefer clientName over deprecated name for client info",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task ShouldPreferClientNameOverDeprecatedNameForClientInfo()
-    {
-        var transport = new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport();
-#pragma warning disable CS0618
-        var options = new McpClientOptions
-        {
-            ClientName = "CustomMCPClient",
-            Name = "DeprecatedMCPServer",
-        };
-#pragma warning restore CS0618
-
-        await Client.CreateAsync(transport, options);
 
         using var parameters = JsonDocument.Parse(transport.InitializeParameters);
         Assert.Equal(

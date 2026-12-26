@@ -23,7 +23,7 @@ Creates UI message streams. Maps to `createUIMessageStream`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStream.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStream.cs#L41)
 
 ## Methods
 
@@ -48,4 +48,4 @@ Creates a UI message stream that can be used to send messages to the client.
 
 **Returns:** `ReadableStream&lt;JsonObject&gt;` — A stream of UI message chunks.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStream.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateUIMessageStream.cs#L46)

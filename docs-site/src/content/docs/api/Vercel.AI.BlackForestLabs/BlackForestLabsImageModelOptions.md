@@ -80,7 +80,7 @@ Guidance scale, at least 0.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L186)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L146)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Height_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Height"></a>
@@ -97,7 +97,7 @@ Output height in pixels. The range depends on the model.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L192)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L152)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_ImagePrompt_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_ImagePrompt"></a>
@@ -133,226 +133,6 @@ Strength of the image prompt, from 0 to 1.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L140)
 
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage_"></a>
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage"></a>
-
-### InputImage
-
-
-```csharp
-[Obsolete("Use the images of the prompt instead.")]
-public string? InputImage { get; set; }
-```
-
-
-Reference image 1: a URL or base64 data. Deprecated: use the images of the prompt.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L143)
-
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage10_"></a>
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage10"></a>
-
-### InputImage10
-
-
-```csharp
-[Obsolete("Use the images of the prompt instead.")]
-public string? InputImage10 { get; set; }
-```
-
-
-Reference image 10: a URL or base64 data. Deprecated: use the images of the prompt.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L179)
-
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage2_"></a>
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage2"></a>
-
-### InputImage2
-
-
-```csharp
-[Obsolete("Use the images of the prompt instead.")]
-public string? InputImage2 { get; set; }
-```
-
-
-Reference image 2: a URL or base64 data. Deprecated: use the images of the prompt.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L147)
-
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage3_"></a>
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage3"></a>
-
-### InputImage3
-
-
-```csharp
-[Obsolete("Use the images of the prompt instead.")]
-public string? InputImage3 { get; set; }
-```
-
-
-Reference image 3: a URL or base64 data. Deprecated: use the images of the prompt.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L151)
-
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage4_"></a>
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage4"></a>
-
-### InputImage4
-
-
-```csharp
-[Obsolete("Use the images of the prompt instead.")]
-public string? InputImage4 { get; set; }
-```
-
-
-Reference image 4: a URL or base64 data. Deprecated: use the images of the prompt.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L155)
-
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage5_"></a>
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage5"></a>
-
-### InputImage5
-
-
-```csharp
-[Obsolete("Use the images of the prompt instead.")]
-public string? InputImage5 { get; set; }
-```
-
-
-Reference image 5: a URL or base64 data. Deprecated: use the images of the prompt.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L159)
-
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage6_"></a>
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage6"></a>
-
-### InputImage6
-
-
-```csharp
-[Obsolete("Use the images of the prompt instead.")]
-public string? InputImage6 { get; set; }
-```
-
-
-Reference image 6: a URL or base64 data. Deprecated: use the images of the prompt.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L163)
-
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage7_"></a>
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage7"></a>
-
-### InputImage7
-
-
-```csharp
-[Obsolete("Use the images of the prompt instead.")]
-public string? InputImage7 { get; set; }
-```
-
-
-Reference image 7: a URL or base64 data. Deprecated: use the images of the prompt.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L167)
-
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage8_"></a>
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage8"></a>
-
-### InputImage8
-
-
-```csharp
-[Obsolete("Use the images of the prompt instead.")]
-public string? InputImage8 { get; set; }
-```
-
-
-Reference image 8: a URL or base64 data. Deprecated: use the images of the prompt.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L171)
-
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage9_"></a>
-<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_InputImage9"></a>
-
-### InputImage9
-
-
-```csharp
-[Obsolete("Use the images of the prompt instead.")]
-public string? InputImage9 { get; set; }
-```
-
-
-Reference image 9: a URL or base64 data. Deprecated: use the images of the prompt.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L175)
-
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Mode_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Mode"></a>
 
@@ -385,7 +165,7 @@ Format of the output image.
 
 **Value:** `BlackForestLabsImageOutputFormat?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L195)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L155)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_PollIntervalMillis_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_PollIntervalMillis"></a>
@@ -402,7 +182,7 @@ Milliseconds between two polls of the result.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L213)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L173)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_PollTimeoutMillis_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_PollTimeoutMillis"></a>
@@ -419,7 +199,7 @@ Milliseconds to wait for the result.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L216)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L176)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_PromptUpsampling_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_PromptUpsampling"></a>
@@ -436,7 +216,7 @@ Lets the model rewrite the prompt.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L198)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L158)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Raw_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Raw"></a>
@@ -453,7 +233,7 @@ Less processed, more natural-looking output.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L201)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L161)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Resolution_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Resolution"></a>
@@ -487,7 +267,7 @@ Moderation strictness from 0 (strictest). The maximum depends on the model.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L204)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L164)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Steps_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Steps"></a>
@@ -504,7 +284,7 @@ Number of inference steps.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L183)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L143)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Version_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Version"></a>
@@ -538,7 +318,7 @@ Secret sent with the webhook.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L207)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L167)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_WebhookUrl_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_WebhookUrl"></a>
@@ -555,7 +335,7 @@ URL called when the generation ends.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L210)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L170)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Width_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModelOptions_Width"></a>
@@ -572,7 +352,7 @@ Output width in pixels. The range depends on the model.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L189)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L149)
 
 ## Methods
 
@@ -591,4 +371,4 @@ Builds the `blackForestLabs` provider options entry. Options that are not set ar
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L219)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModelOptions.cs#L179)

@@ -78,7 +78,7 @@ Called when the stream ends, whether it completed, failed, was aborted, or the c
 
 **Value:** [Func&lt;UIMessageStreamOnEndEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L71)
 
 <a id="Vercel_AI_AspNetCore_UIMessageStreamOptions_OnError_"></a>
 <a id="Vercel_AI_AspNetCore_UIMessageStreamOptions_OnError"></a>
@@ -99,28 +99,6 @@ Null writes `An error occurred.`. Maps to `onError`.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L39)
 
-<a id="Vercel_AI_AspNetCore_UIMessageStreamOptions_OnFinish_"></a>
-<a id="Vercel_AI_AspNetCore_UIMessageStreamOptions_OnFinish"></a>
-
-### OnFinish
-
-
-```csharp
-[Obsolete("Use OnEnd instead.")]
-public Func<UIMessageStreamOnEndEvent, Task>? OnFinish { get; init; }
-```
-
-
-Called when the stream ends. Maps to the deprecated `onFinish`. Use [OnEnd](#Vercel_AI_AspNetCore_UIMessageStreamOptions_OnEnd) instead.
-
-**Value:** [Func&lt;UIMessageStreamOnEndEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L78)
-
 <a id="Vercel_AI_AspNetCore_UIMessageStreamOptions_OnStepEnd_"></a>
 <a id="Vercel_AI_AspNetCore_UIMessageStreamOptions_OnStepEnd"></a>
 
@@ -137,28 +115,6 @@ Called when each step ends during multi-step agent runs. Maps to `onStepEnd`.
 **Value:** [Func&lt;UIMessageStreamOnStepEndEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L66)
-
-<a id="Vercel_AI_AspNetCore_UIMessageStreamOptions_OnStepFinish_"></a>
-<a id="Vercel_AI_AspNetCore_UIMessageStreamOptions_OnStepFinish"></a>
-
-### OnStepFinish
-
-
-```csharp
-[Obsolete("Use OnStepEnd instead.")]
-public Func<UIMessageStreamOnStepEndEvent, Task>? OnStepFinish { get; init; }
-```
-
-
-Called when each step ends during multi-step agent runs. Maps to the deprecated `onStepFinish`. Use [OnStepEnd](#Vercel_AI_AspNetCore_UIMessageStreamOptions_OnStepEnd) instead.
-
-**Value:** [Func&lt;UIMessageStreamOnStepEndEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L69)
 
 <a id="Vercel_AI_AspNetCore_UIMessageStreamOptions_OriginalMessages_"></a>
 <a id="Vercel_AI_AspNetCore_UIMessageStreamOptions_OriginalMessages"></a>

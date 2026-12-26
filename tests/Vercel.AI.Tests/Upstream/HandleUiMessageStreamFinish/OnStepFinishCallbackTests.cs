@@ -49,42 +49,6 @@ public sealed class OnStepFinishCallbackTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should prefer onStepEnd over deprecated onStepFinish",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Should_prefer_onStepEnd_over_deprecated_onStepFinish()
-    {
-        var harness = new HandleUIMessageStreamFinishHarness();
-        var onStepEndCalls = 0;
-        var onStepFinishCalls = 0;
-
-        var resultStream = harness.Handle(
-            HandleUIMessageStreamFinishHarness.CreateUIMessageStream(
-                """{"type":"start","messageId":"msg-step-end"}""",
-                """{"type":"finish-step"}""",
-                """{"type":"finish"}"""
-            ),
-            originalMessages: [],
-            onStepEnd: _ =>
-            {
-                onStepEndCalls++;
-                return Task.CompletedTask;
-            },
-            onStepFinish: _ =>
-            {
-                onStepFinishCalls++;
-                return Task.CompletedTask;
-            }
-        );
-
-        await HandleUIMessageStreamFinishHarness.ToArray(resultStream);
-
-        Assert.Equal(1, onStepEndCalls);
-        Assert.Equal(0, onStepFinishCalls);
-    }
-
-    [Fact]
-    [UpstreamTest(
         Prefix + "should call onStepFinish when finish-step chunk is encountered",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -114,7 +78,7 @@ public sealed class OnStepFinishCallbackTests
             HandleUIMessageStreamFinishHarness.CreateUIMessageStream(inputChunks),
             messageId: "msg-step-1",
             originalMessages: originalMessages,
-            onStepFinish: e =>
+            onStepEnd: e =>
             {
                 onStepFinishCalls.Add(e);
                 return Task.CompletedTask;
@@ -164,7 +128,7 @@ public sealed class OnStepFinishCallbackTests
             ),
             messageId: "msg-multi-step",
             originalMessages: [],
-            onStepFinish: e =>
+            onStepEnd: e =>
             {
                 onStepFinishCalls.Add(e);
                 return Task.CompletedTask;
@@ -203,12 +167,12 @@ public sealed class OnStepFinishCallbackTests
             ),
             messageId: "msg-both",
             originalMessages: [],
-            onStepFinish: _ =>
+            onStepEnd: _ =>
             {
                 onStepFinishCalls++;
                 return Task.CompletedTask;
             },
-            onFinish: _ =>
+            onEnd: _ =>
             {
                 onFinishCalls++;
                 return Task.CompletedTask;
@@ -249,7 +213,7 @@ public sealed class OnStepFinishCallbackTests
             HandleUIMessageStreamFinishHarness.CreateUIMessageStream(inputChunks),
             messageId: "msg-error",
             originalMessages: [],
-            onStepFinish: _ =>
+            onStepEnd: _ =>
             {
                 onStepFinishCalls++;
                 return Task.FromException(new Exception("DB error"));
@@ -303,7 +267,7 @@ public sealed class OnStepFinishCallbackTests
             ),
             messageId: "msg-999",
             originalMessages: originalMessages,
-            onStepFinish: e =>
+            onStepEnd: e =>
             {
                 onStepFinishCalls.Add(e);
                 return Task.CompletedTask;
@@ -340,14 +304,14 @@ public sealed class OnStepFinishCallbackTests
             ),
             messageId: "msg-clone",
             originalMessages: [],
-            onStepFinish: e =>
+            onStepEnd: e =>
             {
                 // Mutate the message in the callback
                 ((List<UIMessagePart>)e.ResponseMessage.Parts).Add(new TextUIPart("MUTATION!"));
                 onStepFinishCalls.Add(e);
                 return Task.CompletedTask;
             },
-            onFinish: e =>
+            onEnd: e =>
             {
                 onFinishCalls.Add(e);
                 return Task.CompletedTask;

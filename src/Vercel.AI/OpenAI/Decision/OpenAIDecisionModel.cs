@@ -14,9 +14,7 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.OpenAI;
 
 /// <summary>Answers questions through the OpenAI Decisions API (<c>POST /decisions</c>).</summary>
-#pragma warning disable CS0618
-public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
-#pragma warning restore CS0618
+public sealed class OpenAIDecisionModel : IDecisionCaller
 {
     private const int MaxSafetyIdentifierLength = 128;
     private const int InputJsonMaxDepth = 32;
@@ -153,18 +151,6 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
 
         var provider = new OpenAIProvider(httpClient ?? new HttpClient(), providerOptions);
         return new OpenAIDecisionModel(provider, options.ModelId);
-    }
-
-    /// <summary>Deprecated. Use <see cref="DoDecideAsync(DecisionModelCall, CancellationToken)"/>.</summary>
-    [Obsolete("Use DoDecideAsync instead.")]
-    public async Task<EvaluationModelResult> DoEvaluateAsync(
-        EvaluationModelCall call,
-        CancellationToken cancellationToken
-    )
-    {
-        return EvaluationModelResult.From(
-            await DoDecideAsync(call, cancellationToken).ConfigureAwait(false)
-        );
     }
 
     /// <summary>Sends every question in one Decisions request.</summary>

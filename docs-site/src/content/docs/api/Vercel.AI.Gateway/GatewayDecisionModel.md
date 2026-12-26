@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Gateway](/api/Vercel.AI.Gateway/)
 
 
 ```csharp
-public sealed class GatewayDecisionModel : IEvaluationDecisionCaller, IDecisionCaller, IEvaluationCaller
+public sealed class GatewayDecisionModel : IDecisionCaller
 ```
 
 
@@ -23,9 +23,9 @@ Answers questions through the Gateway `/decision-model` route.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IEvaluationDecisionCaller](/api/Vercel.AI.Operations/IEvaluationDecisionCaller/), [IDecisionCaller](/api/Vercel.AI.Operations/IDecisionCaller/), [IEvaluationCaller](/api/Vercel.AI.Operations/IEvaluationCaller/)
+**Implements:** [IDecisionCaller](/api/Vercel.AI.Operations/IDecisionCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L15)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a decision model.
 | `provider` | [GatewayProvider](/api/Vercel.AI.Gateway/GatewayProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L20)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L30)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModel_Provider_"></a>
 <a id="Vercel_AI_Gateway_GatewayDecisionModel_Provider"></a>
@@ -85,7 +85,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L27)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Gateway_GatewayDecisionModel_SpecificationVersion"></a>
@@ -102,7 +102,7 @@ Specification version. Only `v4` is accepted.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L33)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModel_SupportedQuestionTypes_"></a>
 <a id="Vercel_AI_Gateway_GatewayDecisionModel_SupportedQuestionTypes"></a>
@@ -119,7 +119,7 @@ Question types this model can answer.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L36)
 
 ## Methods
 
@@ -145,33 +145,4 @@ Sends the state and every question in one request.
 
 **Returns:** [Task&lt;DecisionModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L54)
-
-<a id="Vercel_AI_Gateway_GatewayDecisionModel_DoEvaluateAsync_"></a>
-<a id="Vercel_AI_Gateway_GatewayDecisionModel_DoEvaluateAsync_Vercel_AI_Operations_EvaluationModelCall_System_Threading_CancellationToken_"></a>
-
-### DoEvaluateAsync(EvaluationModelCall, CancellationToken)
-
-
-```csharp
-[Obsolete("Use DoDecideAsync instead.")]
-public Task<EvaluationModelResult> DoEvaluateAsync(EvaluationModelCall call, CancellationToken cancellationToken)
-```
-
-
-Deprecated. Use [DoDecideAsync(DecisionModelCall, CancellationToken)](#Vercel_AI_Gateway_GatewayDecisionModel_DoDecideAsync_Vercel_AI_Operations_DecisionModelCall_System_Threading_CancellationToken_).
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `call` | [EvaluationModelCall](/api/Vercel.AI.Operations/EvaluationModelCall/) |  |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;EvaluationModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModel.cs#L40)

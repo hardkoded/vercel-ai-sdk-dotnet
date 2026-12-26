@@ -44,7 +44,7 @@ public sealed class AbortScenariosTests
             HandleUIMessageStreamFinishHarness.CreateUIMessageStream(inputChunks),
             messageId: "msg-abort-1",
             originalMessages: originalMessages,
-            onFinish: e =>
+            onEnd: e =>
             {
                 onFinishCalls.Add(e);
                 return Task.CompletedTask;
@@ -83,7 +83,7 @@ public sealed class AbortScenariosTests
             HandleUIMessageStreamFinishHarness.CreateUIMessageStream(inputChunks),
             messageId: "msg-abort-reason",
             originalMessages: [],
-            onFinish: e =>
+            onEnd: e =>
             {
                 onFinishCalls.Add(e);
                 return Task.CompletedTask;
@@ -124,7 +124,7 @@ public sealed class AbortScenariosTests
             ),
             messageId: "msg-normal",
             originalMessages: originalMessages,
-            onFinish: e =>
+            onEnd: e =>
             {
                 onFinishCalls.Add(e);
                 return Task.CompletedTask;
@@ -191,7 +191,7 @@ public sealed class AbortScenariosTests
             HandleUIMessageStreamFinishHarness.CreateUIMessageStream(inputChunks),
             messageId: "msg-multiple-abort",
             originalMessages: [],
-            onFinish: e =>
+            onEnd: e =>
             {
                 onFinishCalls.Add(e);
                 return Task.CompletedTask;
@@ -224,7 +224,7 @@ public sealed class AbortScenariosTests
             ),
             messageId: "msg-1",
             originalMessages: [],
-            onFinish: e =>
+            onEnd: e =>
             {
                 onFinishCalls.Add(e);
                 return Task.CompletedTask;

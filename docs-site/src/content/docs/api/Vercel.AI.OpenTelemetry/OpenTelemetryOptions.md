@@ -113,28 +113,6 @@ Emit decision state, questions, and answers. Maps to `experimental_decision`.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L129)
 
-<a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_ExperimentalEvaluation_"></a>
-<a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_ExperimentalEvaluation"></a>
-
-### ExperimentalEvaluation
-
-
-```csharp
-[Obsolete("Use ExperimentalDecision instead.")]
-public bool? ExperimentalEvaluation { get; set; }
-```
-
-
-Deprecated alias of [ExperimentalDecision](#Vercel_AI_OpenTelemetry_OpenTelemetryOptions_ExperimentalDecision). Maps to `experimental_evaluation`.
-
-**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L132)
-
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_ExperimentalExtraction_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_ExperimentalExtraction"></a>
 
@@ -150,7 +128,7 @@ Emit extraction state, fields, reference date, and answers. Maps to `experimenta
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L136)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L132)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_Headers_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_Headers"></a>
@@ -167,7 +145,7 @@ Emit request headers.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L142)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L138)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_ProviderMetadata_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_ProviderMetadata"></a>
@@ -218,7 +196,7 @@ Emit runtime context values.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L139)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L135)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_Schema_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_Schema"></a>
@@ -235,7 +213,7 @@ Emit object generation schema information. Maps to `schema`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L148)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L144)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_ToolChoice_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_ToolChoice"></a>
@@ -252,7 +230,7 @@ Emit the tool choice of a step as `ai.prompt.toolChoice`. Maps to `toolChoice`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L145)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/SupplementalAttributes.cs#L141)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_Tracer_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryOptions_Tracer"></a>

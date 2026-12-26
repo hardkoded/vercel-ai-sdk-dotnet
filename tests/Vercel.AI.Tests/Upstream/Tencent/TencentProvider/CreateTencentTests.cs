@@ -32,9 +32,6 @@ public sealed class CreateTencentTests : IDisposable
         var provider = TencentProviderType.Create();
 
         Assert.Throws<NoSuchModelError>(() => provider.EmbeddingModel("model"));
-#pragma warning disable CS0618 // TextEmbeddingModel is the deprecated alias under test.
-        Assert.Throws<NoSuchModelError>(() => provider.TextEmbeddingModel("model"));
-#pragma warning restore CS0618
         Assert.Throws<NoSuchModelError>(() => provider.ImageModel("model"));
     }
 }

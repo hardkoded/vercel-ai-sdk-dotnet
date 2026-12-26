@@ -185,14 +185,6 @@ public sealed class ElevenLabsErrorData
     /// <summary>Legacy <c>error</c> object, when present.</summary>
     public ElevenLabsLegacyError? Error { get; }
 
-    /// <summary>Legacy provider message. Use <see cref="Error"/> for parsed legacy bodies.</summary>
-    [Obsolete("Use Error.Message.")]
-    public string Message => Error?.Message ?? string.Empty;
-
-    /// <summary>Legacy integral provider code. Use <see cref="Error"/> for the upstream numeric code.</summary>
-    [Obsolete("Use Error.Code.")]
-    public int Code => checked((int)(Error?.Code ?? 0));
-
     internal static ElevenLabsErrorData FromDetail(ElevenLabsErrorDetail detail) =>
         new ElevenLabsErrorData(detail, null, null, null);
 

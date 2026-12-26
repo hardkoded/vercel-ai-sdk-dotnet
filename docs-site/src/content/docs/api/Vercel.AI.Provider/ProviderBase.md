@@ -26,7 +26,7 @@ Provider factory. Maps to `ProviderV4`. Modalities a provider does not implement
 
 **Derived:** [AlibabaProvider](/api/Vercel.AI.Alibaba/AlibabaProvider/), [AmazonBedrockAnthropicProvider](/api/Vercel.AI.AmazonBedrock/AmazonBedrockAnthropicProvider/), [AmazonBedrockProvider](/api/Vercel.AI.AmazonBedrock/AmazonBedrockProvider/), [BedrockMantleProvider](/api/Vercel.AI.AmazonBedrock/BedrockMantleProvider/), [AnthropicProvider](/api/Vercel.AI.Anthropic/AnthropicProvider/), [CohereProvider](/api/Vercel.AI.Cohere/CohereProvider/), [CustomProvider](/api/Vercel.AI/CustomProvider/), [GatewayProvider](/api/Vercel.AI.Gateway/GatewayProvider/), [GoogleProvider](/api/Vercel.AI.Google/GoogleProvider/), [MiniMaxProvider](/api/Vercel.AI.MiniMax/MiniMaxProvider/), [MistralProvider](/api/Vercel.AI.Mistral/MistralProvider/), [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/), [OpenResponsesProvider](/api/Vercel.AI.OpenResponses/OpenResponsesProvider/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L913)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L830)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a provider.
 | --- | --- | --- |
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L916)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L833)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L922)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L839)
 
 <a id="Vercel_AI_Provider_ProviderBase_SpecificationVersion_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_SpecificationVersion"></a>
@@ -85,7 +85,7 @@ Specification version. Always `v4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L925)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L842)
 
 ## Methods
 
@@ -104,7 +104,7 @@ Returns a batch model.
 
 **Returns:** [IBatchModel](/api/Vercel.AI.Provider/IBatchModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L986)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L896)
 
 <a id="Vercel_AI_Provider_ProviderBase_EmbeddingModel_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_EmbeddingModel_System_String_"></a>
@@ -127,7 +127,7 @@ Returns an embedding model.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L931)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L848)
 
 <a id="Vercel_AI_Provider_ProviderBase_FileStore_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_FileStore"></a>
@@ -144,7 +144,7 @@ Returns a file store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/l
 
 **Returns:** [IFileStore](/api/Vercel.AI.Provider/IFileStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L992)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L902)
 
 <a id="Vercel_AI_Provider_ProviderBase_ImageModel_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_ImageModel_System_String_"></a>
@@ -167,7 +167,7 @@ Returns an image model.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L944)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L854)
 
 <a id="Vercel_AI_Provider_ProviderBase_LanguageModel_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_LanguageModel_System_String_"></a>
@@ -190,7 +190,7 @@ Returns a language model.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L928)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L845)
 
 <a id="Vercel_AI_Provider_ProviderBase_RealtimeModel_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_RealtimeModel_System_String_"></a>
@@ -213,7 +213,7 @@ Returns a realtime model.
 
 **Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L1004)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L914)
 
 <a id="Vercel_AI_Provider_ProviderBase_RerankingModel_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_RerankingModel_System_String_"></a>
@@ -236,7 +236,7 @@ Returns a reranking model.
 
 **Returns:** [IRerankingModel](/api/Vercel.AI.Provider/IRerankingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L974)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L884)
 
 <a id="Vercel_AI_Provider_ProviderBase_RubricModel_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_RubricModel_System_String_"></a>
@@ -259,7 +259,7 @@ Returns a model that scores a candidate against a rubric.
 
 **Returns:** [IRubricModel](/api/Vercel.AI.Provider/IRubricModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L980)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L890)
 
 <a id="Vercel_AI_Provider_ProviderBase_SkillStore_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_SkillStore"></a>
@@ -276,7 +276,7 @@ Returns a skill store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/
 
 **Returns:** [ISkillStore](/api/Vercel.AI.Provider/ISkillStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L998)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L908)
 
 <a id="Vercel_AI_Provider_ProviderBase_SpeechModel_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_SpeechModel_System_String_"></a>
@@ -299,7 +299,7 @@ Returns a speech model.
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L950)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L860)
 
 <a id="Vercel_AI_Provider_ProviderBase_SpeechTranslationModel_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_SpeechTranslationModel_System_String_"></a>
@@ -322,35 +322,7 @@ Returns a speech translation model.
 
 **Returns:** [ISpeechTranslationModel](/api/Vercel.AI.Provider/ISpeechTranslationModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L962)
-
-<a id="Vercel_AI_Provider_ProviderBase_TextEmbeddingModel_"></a>
-<a id="Vercel_AI_Provider_ProviderBase_TextEmbeddingModel_System_String_"></a>
-
-### TextEmbeddingModel(string)
-
-
-```csharp
-[Obsolete("Use EmbeddingModel instead.")]
-public virtual IEmbeddingModel TextEmbeddingModel(string modelId)
-```
-
-
-Deprecated alias of [EmbeddingModel(string)](#Vercel_AI_Provider_ProviderBase_EmbeddingModel_System_String_). Maps to `textEmbeddingModel`.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-
-**Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L937)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L872)
 
 <a id="Vercel_AI_Provider_ProviderBase_TranscriptionModel_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_TranscriptionModel_System_String_"></a>
@@ -373,7 +345,7 @@ Returns a transcription model.
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L956)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L866)
 
 <a id="Vercel_AI_Provider_ProviderBase_VideoModel_"></a>
 <a id="Vercel_AI_Provider_ProviderBase_VideoModel_System_String_"></a>
@@ -396,4 +368,4 @@ Returns a video model.
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L968)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L878)

@@ -10,8 +10,6 @@ using static Vercel.AI.Tests.Upstream.OpenTelemetry.LegacyOpenTelemetry.LegacyOp
 
 namespace Vercel.AI.Tests.Upstream.OpenTelemetry.LegacyOpenTelemetry;
 
-#pragma warning disable CS0618 // OnStepFinish is the deprecated hook the legacy integration uses.
-
 /// <summary>Port of <c>legacy-open-telemetry.test.ts</c> &gt; <c>LegacyOpenTelemetry</c> &gt; <c>full lifecycle</c>.</summary>
 public sealed class FullLifecycleTests
 {
@@ -33,7 +31,7 @@ public sealed class FullLifecycleTests
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
         await integration.OnToolExecutionStart!(MakeToolCallStartEvent(callId), default);
         await integration.OnToolExecutionEnd!(MakeToolCallFinishEvent(callId, true), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId), default);
         await integration.OnEnd!(MakeFinishEvent(callId), default);
 
         Assert.Equal(3, tracer.Spans.Count);
@@ -62,10 +60,10 @@ public sealed class FullLifecycleTests
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
         await integration.OnToolExecutionStart!(MakeToolCallStartEvent(callId), default);
         await integration.OnToolExecutionEnd!(MakeToolCallFinishEvent(callId, true), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId, stepNumber: 0), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId, stepNumber: 0), default);
 
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId, stepNumber: 1), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId, stepNumber: 1), default);
 
         await integration.OnEnd!(MakeFinishEvent(callId), default);
 
@@ -103,7 +101,7 @@ public sealed class FullLifecycleTests
 
         Assert.Equal(4, tracer.Spans.Count);
 
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId1), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId1), default);
         await integration.OnEnd!(MakeFinishEvent(callId1), default);
 
         Assert.True(tracer.Spans[0].Ended);
@@ -112,7 +110,7 @@ public sealed class FullLifecycleTests
         Assert.False(tracer.Spans[1].Ended);
         Assert.False(tracer.Spans[3].Ended);
 
-        await integration.OnStepFinish!(MakeStepFinishEvent(callId2), default);
+        await integration.OnStepEnd!(MakeStepFinishEvent(callId2), default);
         await integration.OnEnd!(MakeFinishEvent(callId2), default);
 
         foreach (var span in tracer.Spans)
@@ -134,7 +132,7 @@ public sealed class FullLifecycleTests
 
         await integration.OnStart!(MakeOnStartEvent(callId, operationId: "ai.streamText"), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
-        await integration.OnStepFinish!(
+        await integration.OnStepEnd!(
             MakeStepFinishEvent(
                 callId,
                 performance: new StepPerformance

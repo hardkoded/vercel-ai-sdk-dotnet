@@ -243,7 +243,7 @@ Client, text generation, streaming, tools, and agents.
 | [IRealtimeRtpSender](/api/Vercel.AI/IRealtimeRtpSender/) | The sender of a peer connection. Stands in for the browser RTCRtpSender. |
 | [IRealtimeScriptProcessorNode](/api/Vercel.AI/IRealtimeScriptProcessorNode/) | Receives microphone samples. Stands in for the browser ScriptProcessorNode. |
 | [IRealtimeWebSocket](/api/Vercel.AI/IRealtimeWebSocket/) | The WebSocket a BrowserRealtimeTransport drives. Stands in for the browser WebSocket: the handlers are the onopen, onmessage, onerror and onclose properties. |
-| [ITelemetry](/api/Vercel.AI/ITelemetry/) | Implement this interface to create custom telemetry integrations. A callback is optional: return null from a property to skip it. Maps to Telemetry in telemetry/telemetry.ts. Only onStart, onObjectStepStart, onObjectStepEnd and the text generation callbacks ( onStepStart, onLanguageModelCallStart, onLanguageModelCallEnd, onToolExecutionStart, onToolExecutionEnd, onStepEnd, onStepFinish, onEnd, onAbort and onError) and the extract and decide callbacks are ported so far. |
+| [ITelemetry](/api/Vercel.AI/ITelemetry/) | Implement this interface to create custom telemetry integrations. A callback is optional: return null from a property to skip it. Maps to Telemetry in telemetry/telemetry.ts. Only onStart, onObjectStepStart, onObjectStepEnd and the text generation callbacks ( onStepStart, onLanguageModelCallStart, onLanguageModelCallEnd, onToolExecutionStart, onToolExecutionEnd, onStepEnd, onEnd, onAbort and onError) and the extract and decide callbacks are ported so far. |
 
 ## Enums
 

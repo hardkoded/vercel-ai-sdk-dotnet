@@ -56,14 +56,11 @@ public sealed class GatewayOptions
 /// Vercel AI Gateway provider. Language, embedding, image, and video calls use the Gateway V4 routes
 /// (<c>/language-model</c>, <c>/embedding-model</c>, <c>/image-model</c>, <c>/video-model</c>).
 /// </summary>
-#pragma warning disable CS0618
 public sealed class GatewayProvider
     : ProviderBase,
         Operations.IBatchProvider,
         Operations.IDecisionProvider,
-        Operations.IExtractionProvider,
-        Operations.IEvaluationProvider
-#pragma warning restore CS0618
+        Operations.IExtractionProvider
 {
     /// <summary>Provider id.</summary>
     public const string ProviderId = "gateway";
@@ -281,20 +278,6 @@ public sealed class GatewayProvider
     {
         return DecisionModel(modelId);
     }
-
-    /// <summary>Deprecated alias of <see cref="DecisionModel"/>. Maps to <c>evaluationModel</c>.</summary>
-    [Obsolete("Use DecisionModel instead.")]
-    public GatewayDecisionModel EvaluationModel(string modelId)
-    {
-        return DecisionModel(modelId);
-    }
-
-#pragma warning disable CS0618
-    Operations.IEvaluationCaller? Operations.IEvaluationProvider.EvaluationModel(string modelId)
-    {
-        return DecisionModel(modelId);
-    }
-#pragma warning restore CS0618
 
     /// <summary>Reranking model routed through <c>/reranking-model</c>.</summary>
     public override IRerankingModel RerankingModel(string modelId)
