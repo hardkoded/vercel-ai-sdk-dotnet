@@ -131,6 +131,16 @@ public sealed class ReadableStreamReader<T>
         return _stream.CancelFromReaderAsync(this, reason);
     }
 
+    // For a stage that stands for upstream's pipeThrough: the pipe cancels its source and drops the error.
+    internal async Task CancelFromPipeAsync(object? reason)
+    {
+        try
+        {
+            await CancelAsync(reason).ConfigureAwait(false);
+        }
+        catch (Exception) { }
+    }
+
     /// <summary>Releases the lock without cancelling.</summary>
     public void ReleaseLock()
     {
@@ -201,7 +211,10 @@ public class ReadableStream<T>
         }
     }
 
-    /// <summary>Cancels the stream. Throws when a reader holds the lock. <paramref name="reason"/> is passed to the source's cancel callback.</summary>
+    /// <summary>
+    /// Cancels the stream. Throws when a reader holds the lock. <paramref name="reason"/> is passed to the source's cancel callback.
+    /// The task fails with the error of that callback. The stream is cancelled either way.
+    /// </summary>
     public Task CancelAsync(object? reason = null)
     {
         lock (_gate)
@@ -333,7 +346,11 @@ public class ReadableStream<T>
     }
 
     // onCancel receives the cancel reason before the enumerator is stopped, so a source stream wrapped by the enumerator can forward it.
-    internal static ReadableStream<T> From(IAsyncEnumerable<T> source, Action<object?>? onCancel)
+    // The cancel fails with the error of the task it returns.
+    internal static ReadableStream<T> From(
+        IAsyncEnumerable<T> source,
+        Func<object?, Task>? onCancel
+    )
     {
         if (source is null)
         {
@@ -449,7 +466,7 @@ public class ReadableStream<T>
             },
             cancel: async reason =>
             {
-                onCancel?.Invoke(reason);
+                var forwarded = onCancel?.Invoke(reason) ?? Task.CompletedTask;
                 Task? pending;
                 bool signal;
                 lock (gate)
@@ -493,11 +510,12 @@ public class ReadableStream<T>
                         .ConfigureAwait(false);
                     if (!pending.IsCompleted)
                     {
+                        await forwarded.ConfigureAwait(false);
                         return;
                     }
                 }
 
-                await disposal.Value.ConfigureAwait(false);
+                await Task.WhenAll(forwarded, disposal.Value).ConfigureAwait(false);
             }
         );
     }
@@ -633,11 +651,7 @@ public class ReadableStream<T>
 
         if (onCancel != null)
         {
-            try
-            {
-                await onCancel(reason).ConfigureAwait(false);
-            }
-            catch (Exception) { }
+            await onCancel(reason).ConfigureAwait(false);
         }
     }
 
@@ -843,6 +857,9 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
     // The reason passed to the stream when an enumerator stops early.
     internal object? CancelReason { get; set; }
 
+    // Set when a wrapper of this stream is cancelled, so the wrapper's cancel reports an error of this stream's cancel.
+    private bool _cancelledByWrapper;
+
     /// <summary>Whether a reader holds the lock.</summary>
     public bool Locked
     {
@@ -866,6 +883,7 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
     internal Task CancelFromWrapper(object? reason)
     {
         CancelReason = reason;
+        _cancelledByWrapper = true;
         return Stream.CancelUnlessLockedAsync(reason);
     }
 
@@ -908,6 +926,7 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
         private readonly CancellationToken _cancellationToken;
         private readonly CancellationTokenRegistration _registration;
         private T _current = default!;
+        private Task? _returned;
 
         public Enumerator(
             AsyncIterableStream<T> owner,
@@ -925,7 +944,10 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
                     static state =>
                     {
                         var enumerator = (Enumerator)state!;
-                        _ = enumerator._iterator.ReturnAsync(enumerator._owner.CancelReason);
+                        enumerator._returned = enumerator._iterator.ReturnAsync(
+                            enumerator._owner.CancelReason
+                        );
+                        enumerator._returned.Observe();
                     },
                     this
                 );
@@ -954,6 +976,12 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
         public async ValueTask DisposeAsync()
         {
             _registration.Dispose();
+            // A caller's own cancel surfaces as cancellation. A cancelled wrapper reports the error of the source cancel.
+            if (_returned is { } returned && _owner._cancelledByWrapper)
+            {
+                await returned.ConfigureAwait(false);
+            }
+
             await _iterator.ReturnAsync(_owner.CancelReason).ConfigureAwait(false);
         }
     }
@@ -993,7 +1021,7 @@ public static class AsyncIterableStreams
 
                 controller.Enqueue(read.Value);
             },
-            cancel: reason => reader.CancelAsync(reason)
+            cancel: reason => reader.CancelFromPipeAsync(reason)
         );
         return new AsyncIterableStream<T>(outer);
     }

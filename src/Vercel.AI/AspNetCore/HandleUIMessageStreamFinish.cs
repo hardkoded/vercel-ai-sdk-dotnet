@@ -90,7 +90,9 @@ public static partial class UIMessageStreamConverter
             [EnumeratorCancellation] CancellationToken token
         )
         {
-            await foreach (var chunk in stream.WithCancellation(token).ConfigureAwait(false))
+            await foreach (
+                var chunk in PipedEnumerable.PipeThrough(stream, token).ConfigureAwait(false)
+            )
             {
                 var outputChunk = chunk;
 

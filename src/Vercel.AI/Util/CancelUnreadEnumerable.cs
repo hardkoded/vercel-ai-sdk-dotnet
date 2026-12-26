@@ -58,14 +58,14 @@ internal static class CancelUnreadEnumerable
     // is locked is left to its reader. A failure is ignored, so it does not replace the error that stopped the read.
     public static async Task CancelSourceAsync<T>(IAsyncEnumerable<T> source)
     {
-        if (source is AsyncIterableStream<T> stream)
-        {
-            await stream.CancelFromWrapper(null).ConfigureAwait(false);
-            return;
-        }
-
         try
         {
+            if (source is AsyncIterableStream<T> stream)
+            {
+                await stream.CancelFromWrapper(null).ConfigureAwait(false);
+                return;
+            }
+
             await source.GetAsyncEnumerator().DisposeAsync().ConfigureAwait(false);
         }
         catch (Exception) { }

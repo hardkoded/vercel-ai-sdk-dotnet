@@ -303,7 +303,9 @@ public static partial class UIMessageStreamConverter
         var hasWarnedAboutToolErrorMismatch = false;
 
         onSourceRead();
-        await foreach (var part in stream.WithCancellation(cancellationToken).ConfigureAwait(false))
+        await foreach (
+            var part in PipedEnumerable.PipeThrough(stream, cancellationToken).ConfigureAwait(false)
+        )
         {
             // the source declares the outcome of the stream
             switch (part)
