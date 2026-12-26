@@ -117,7 +117,7 @@ public sealed class InworldSpeechModel : ISpeechModel
 
         var timestamp = _clock?.Invoke() ?? DateTime.UtcNow;
         var (body, warnings) = GetArgs(call);
-        var requestBody = body.ToJsonString();
+        var requestBody = body.StringifyJson();
         var response = await PostToApi
             .PostJsonToApiAsync(
                 ApiKeys.Combine(_provider.Options.BaseUrl, "/tts/v1/voice").ToString(),
@@ -166,7 +166,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             warnings,
             metadata.Count > 0
                 ? JsonValues.ParseOrEmpty(
-                    new JsonObject { [ProviderOptionsKey] = metadata }.ToJsonString()
+                    new JsonObject { [ProviderOptionsKey] = metadata }.StringifyJson()
                 )
                 : null,
             new ProviderResponse(
@@ -178,7 +178,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             new ProviderRequest(requestBody),
             processedCharactersCount is { } used
                 ? JsonValues.ParseOrEmpty(
-                    new JsonObject { ["characters"] = used.ToNode() }.ToJsonString()
+                    new JsonObject { ["characters"] = used.ToNode() }.StringifyJson()
                 )
                 : null
         );

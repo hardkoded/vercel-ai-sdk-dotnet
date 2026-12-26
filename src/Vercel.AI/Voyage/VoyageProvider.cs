@@ -569,7 +569,7 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
             {
                 request.ObjectDocuments = call
                     .Documents.Values.Select(value =>
-                        JsonSerializer.SerializeToNode(value) as JsonObject ?? new JsonObject()
+                        JsonStrings.SerializeToNode(value) as JsonObject ?? new JsonObject()
                     )
                     .ToList();
             }
@@ -665,7 +665,7 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
                 );
                 foreach (var document in request.ObjectDocuments)
                 {
-                    documents.Add(document.ToJsonString());
+                    documents.Add(document.StringifyJson());
                 }
             }
             else if (request.TextDocuments != null)

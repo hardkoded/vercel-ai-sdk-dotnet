@@ -111,7 +111,7 @@ public sealed class QuiverAIImageModel : IImageModel
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, OperationPath(options.Operation)),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 (
                     await _provider
                         .CreateHeadersAsync(headers, cancellationToken)
@@ -129,7 +129,7 @@ public sealed class QuiverAIImageModel : IImageModel
         IReadOnlyList<OperationWarning> warnings
     )
     {
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = JsonStrings.ParseDocument(response.Body);
         var root = document.RootElement;
         if (
             !root.TryGetProperty("data", out var data)
@@ -228,7 +228,7 @@ public sealed class QuiverAIImageModel : IImageModel
         var responseTimestamp =
             created != 0 ? DateTimeOffset.FromUnixTimeSeconds(created) : timestamp;
         var providerMetadata = OperationJson.Parse(
-            new JsonObject { ["quiverai"] = quiverai }.ToJsonString()
+            new JsonObject { ["quiverai"] = quiverai }.StringifyJson()
         );
         return new ImageModelResult(
             images,

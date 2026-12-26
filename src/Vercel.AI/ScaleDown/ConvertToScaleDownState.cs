@@ -40,7 +40,7 @@ internal static class ConvertToScaleDownState
                 text.Add(
                     part is DecisionModelTextPart textPart
                         ? textPart.Text
-                        : JsonSerializer.Serialize(((DecisionModelJsonPart)part).Value, Compact)
+                        : JsonStrings.Serialize(((DecisionModelJsonPart)part).Value, Compact)
                 );
                 continue;
             }

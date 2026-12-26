@@ -231,8 +231,7 @@ internal static class UIMessageValidation
                         catch (Exception error) when (error is not OperationCanceledException)
                         {
                             throw new TypeValidationException(
-                                message.Metadata
-                                    ?? JsonSerializer.SerializeToElement<object?>(null),
+                                message.Metadata ?? JsonStrings.SerializeToElement<object?>(null),
                                 error,
                                 new TypeValidationContext
                                 {
@@ -403,7 +402,7 @@ internal static class UIMessageValidation
         )
         {
             Exception? inputError = null;
-            JsonElement validatedInput = JsonSerializer.SerializeToElement<object?>(null);
+            JsonElement validatedInput = JsonStrings.SerializeToElement<object?>(null);
             try
             {
                 validatedInput = ValidateOptional(
@@ -520,7 +519,7 @@ internal static class UIMessageValidation
             array.Add(UIMessageJson.ToJson(message));
         }
 
-        return JsonSerializer.SerializeToElement(array);
+        return JsonStrings.SerializeToElement(array);
     }
 
     private static JsonNode? ToSchema(JsonElement schema)
@@ -541,7 +540,7 @@ internal static class UIMessageValidation
 
         // An undefined value is validated as null, which a schema rejects unless it allows null.
         return JsonParsing.ValidateTypes(
-            value ?? JsonSerializer.SerializeToElement<object?>(null),
+            value ?? JsonStrings.SerializeToElement<object?>(null),
             schema,
             context
         );

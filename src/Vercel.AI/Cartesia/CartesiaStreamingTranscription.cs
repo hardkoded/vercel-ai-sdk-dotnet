@@ -593,7 +593,7 @@ internal static class CartesiaStreamingTranscription
             JsonDocument document;
             try
             {
-                document = JsonDocument.Parse(text);
+                document = JsonStrings.ParseDocument(text);
             }
             catch (JsonException)
             {

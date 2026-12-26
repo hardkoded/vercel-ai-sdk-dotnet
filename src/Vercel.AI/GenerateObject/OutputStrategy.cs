@@ -84,7 +84,7 @@ internal abstract class ObjectOutputStrategy
     {
         if (schema != null)
         {
-            using var document = JsonDocument.Parse(schema);
+            using var document = JsonStrings.ParseDocument(schema);
             return (document.RootElement.Clone(), serializerOptions);
         }
 
@@ -101,7 +101,7 @@ internal abstract class ObjectOutputStrategy
         if (derived.ValueKind == JsonValueKind.True)
         {
             // The type has no shape: use the schema of asSchema(undefined). OpenAI needs an object root.
-            derived = JsonSerializer.SerializeToElement(JsonSchemas.EmptyObject());
+            derived = JsonStrings.SerializeToElement(JsonSchemas.EmptyObject());
         }
 
         return (derived, serializerOptions ?? JsonSchemas.TypeOptions);
@@ -351,7 +351,7 @@ internal abstract class ObjectOutputStrategy
             }
 
             return ObjectValidationResult<PartialObjectResult>.Ok(
-                new(JsonSerializer.SerializeToElement(result), delta.ToString())
+                new(JsonStrings.SerializeToElement(result), delta.ToString())
             );
         }
 
@@ -391,9 +391,7 @@ internal abstract class ObjectOutputStrategy
                 result.Add(validated.Value!.Value);
             }
 
-            return ObjectValidationResult<JsonElement>.Ok(
-                JsonSerializer.SerializeToElement(result)
-            );
+            return ObjectValidationResult<JsonElement>.Ok(JsonStrings.SerializeToElement(result));
         }
 
         public override IReadOnlyList<JsonElement> NewElements(
@@ -421,7 +419,7 @@ internal abstract class ObjectOutputStrategy
         // wrap in object that contains result, since most LLMs will not
         // be able to generate an enum value directly:
         public override JsonElement? JsonSchema =>
-            JsonSerializer.SerializeToElement(
+            JsonStrings.SerializeToElement(
                 new JsonObject
                 {
                     ["$schema"] = "http://json-schema.org/draft-07/schema#",
@@ -511,7 +509,7 @@ internal abstract class ObjectOutputStrategy
 
             return ObjectValidationResult<PartialObjectResult>.Ok(
                 new(
-                    JsonSerializer.SerializeToElement(
+                    JsonStrings.SerializeToElement(
                         possibleEnumValues.Length > 1 ? result : possibleEnumValues[0]
                     ),
                     textDelta

@@ -158,7 +158,7 @@ public static class V4Json
             body["providerOptions"] = providers;
         }
 
-        return body.ToJsonString();
+        return body.StringifyJson();
     }
 
     /// <summary>Parses a V4 generate result.</summary>
@@ -199,7 +199,7 @@ public static class V4Json
     /// <summary>Parses one SSE JSON object into a stream part.</summary>
     public static LanguageModelStreamPart? ParseStreamPart(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         var root = document.RootElement;
         var part = ParseStreamPart(root);
         if (part != null)
@@ -245,7 +245,7 @@ public static class V4Json
                     root.GetProperty("toolName").GetStringValue() ?? string.Empty,
                     root.TryGetProperty("result", out var streamResult)
                         ? streamResult.Clone()
-                        : JsonSerializer.SerializeToElement<object?>(null)
+                        : JsonStrings.SerializeToElement<object?>(null)
                 )
                 {
                     IsError = ReadFlag(root, "isError"),

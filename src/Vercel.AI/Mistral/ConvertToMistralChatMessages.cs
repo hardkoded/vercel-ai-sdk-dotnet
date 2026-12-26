@@ -33,7 +33,7 @@ internal static class ConvertToMistralChatMessages
         }
         catch (JsonException)
         {
-            return JsonSerializer.Serialize(input, CompactOptions);
+            return JsonStrings.Serialize(input, CompactOptions);
         }
     }
 
@@ -175,11 +175,11 @@ internal static class ConvertToMistralChatMessages
     {
         try
         {
-            return JsonNode.Parse(json)?.ToJsonString(CompactOptions) ?? "null";
+            return JsonStrings.ParseNode(json)?.StringifyJson(CompactOptions) ?? "null";
         }
         catch (JsonException)
         {
-            return JsonSerializer.Serialize(json, CompactOptions);
+            return JsonStrings.Serialize(json, CompactOptions);
         }
     }
 

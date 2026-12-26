@@ -43,9 +43,7 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
             query,
             topN,
             Vercel.AI.Operations.OperationJson.ToDictionary(
-                providerOptions is null
-                    ? null
-                    : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions)
+                providerOptions is null ? null : JsonStrings.SerializeToElement(providerOptions)
             ),
             ProviderExchange.ToRequestHeaders(headers),
             cancellationToken
@@ -123,7 +121,7 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
                             : new JsonObject
                             {
                                 ["type"] = "JSON",
-                                ["jsonDocument"] = JsonSerializer.SerializeToNode(document),
+                                ["jsonDocument"] = JsonStrings.SerializeToNode(document),
                             },
                 }
             );
@@ -169,7 +167,7 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
             body["nextToken"] = options.NextToken;
         }
 
-        var json = body.ToJsonString();
+        var json = body.StringifyJson();
         var uri = new Uri(
             AmazonBedrockEndpoints.Resolve(
                 _provider.Options.AgentRuntimeBaseUrl,
@@ -205,7 +203,7 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
             throw AmazonBedrockErrors.Create((int)response.StatusCode, text);
         }
 
-        using var parsed = JsonDocument.Parse(text);
+        using var parsed = JsonStrings.ParseDocument(text);
         var root = parsed.RootElement;
         var ranking = new List<Operations.RerankModelRank>();
         if (root.TryGetProperty("results", out var results))

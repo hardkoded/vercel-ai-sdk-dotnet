@@ -93,7 +93,7 @@ internal sealed class MetaRealtimeModelOptions
             return new MetaRealtimeModelOptions();
         }
 
-        var meta = JsonSerializer.SerializeToElement(node);
+        var meta = JsonStrings.SerializeToElement(node);
         var parsed = ProviderOptionShape.Parse(meta, Shape, true, out var error);
         if (error != null || parsed is not { } values)
         {

@@ -113,7 +113,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = JsonStrings.ParseDocument(response.Body);
         var root = document.RootElement;
         var text = string.Empty;
         var segments = new List<TranscriptSegment>();
@@ -174,7 +174,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         JsonElement? metadata = null;
         if (GoogleJson.TryObject(root, "usage", out var usage))
         {
-            metadata = JsonSerializer.SerializeToElement(
+            metadata = JsonStrings.SerializeToElement(
                 new JsonObject { ["google"] = new JsonObject { ["usage"] = usage.ToNode() } }
             );
         }
@@ -286,7 +286,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         return new TranscriptionStreamStart(
             new ModelPartStream(session.Queue, session.Cancel),
             new ProviderResponse(timestamp: timestamp.UtcDateTime, modelId: ModelId),
-            new ProviderRequest(setup.ToJsonString())
+            new ProviderRequest(setup.StringifyJson())
         );
     }
 
@@ -673,7 +673,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
             {
                 part.Usage = ReadUsage(usage);
                 part.UsageValue = usage;
-                part.ProviderMetadata = JsonSerializer.SerializeToElement(
+                part.ProviderMetadata = JsonStrings.SerializeToElement(
                     new JsonObject
                     {
                         ["google"] = new JsonObject { ["usageMetadata"] = usage.ToNode() },
@@ -707,7 +707,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
             Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
             if (!IsFinishedOrCancelled)
             {
-                socket.Send(new JsonObject { ["setup"] = _setup.DeepClone() }.ToJsonString());
+                socket.Send(new JsonObject { ["setup"] = _setup.DeepClone() }.StringifyJson());
             }
 
             // Audio may only be sent after the server acknowledged the setup.
@@ -734,7 +734,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
                     new JsonObject
                     {
                         ["realtimeInput"] = new JsonObject { ["activityStart"] = new JsonObject() },
-                    }.ToJsonString()
+                    }.StringifyJson()
                 );
             }
 
@@ -777,7 +777,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
                                         ),
                                 },
                             },
-                        }.ToJsonString()
+                        }.StringifyJson()
                     );
 
                     // Backpressure: pause reads while the socket buffer is full.
@@ -809,7 +809,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
                         ["realtimeInput"] = _manualActivityDetection
                             ? new JsonObject { ["activityEnd"] = new JsonObject() }
                             : new JsonObject { ["audioStreamEnd"] = true },
-                    }.ToJsonString()
+                    }.StringifyJson()
                 );
                 _audioEnded = true;
                 if (IsTranscriptionComplete)
@@ -855,7 +855,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
             JsonElement message;
             try
             {
-                using var document = JsonDocument.Parse(text);
+                using var document = JsonStrings.ParseDocument(text);
                 message = document.RootElement.Clone();
             }
             catch (JsonException)

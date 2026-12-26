@@ -207,7 +207,7 @@ public sealed class GoogleImageModel : IImageModel
             Headers = call.Headers.ToDictionary(pair => pair.Key, pair => (string?)pair.Value),
             ProviderOptions = new Dictionary<string, JsonElement>
             {
-                ["google"] = JsonSerializer.SerializeToElement(languageModelOptions),
+                ["google"] = JsonStrings.SerializeToElement(languageModelOptions),
             },
         };
 
@@ -278,6 +278,6 @@ public sealed class GoogleImageModel : IImageModel
             }
         }
 
-        return JsonSerializer.SerializeToElement(metadata);
+        return JsonStrings.SerializeToElement(metadata);
     }
 }

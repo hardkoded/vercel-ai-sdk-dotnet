@@ -269,7 +269,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "decisions"),
-                body.ToJsonString(Text),
+                body.StringifyJson(Text),
                 await _provider
                     .CreateOpenAIHeadersAsync(headers, cancellationToken)
                     .ConfigureAwait(false),
@@ -377,7 +377,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
         }
 
         metadata["confidence"] = confidence;
-        var providerMetadata = JsonSerializer.SerializeToElement(
+        var providerMetadata = JsonStrings.SerializeToElement(
             new JsonObject { ["openai"] = metadata }
         );
         string? modelId = null;
@@ -418,7 +418,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
     {
         try
         {
-            return JsonDocument.Parse(string.IsNullOrWhiteSpace(body) ? "{}" : body);
+            return JsonStrings.ParseDocument(string.IsNullOrWhiteSpace(body) ? "{}" : body);
         }
         catch (JsonException exception)
         {
@@ -447,13 +447,13 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
 
             if (part is DecisionModelJsonPart json)
             {
-                var serialized = JsonSerializer.Serialize(json.Value, Text);
+                var serialized = JsonStrings.Serialize(json.Value, Text);
                 content.Add(
                     IsInputJsonData(json.Value, serialized)
                         ? new JsonObject
                         {
                             ["type"] = "input_json",
-                            ["data"] = JsonNode.Parse(serialized),
+                            ["data"] = JsonStrings.ParseNode(serialized),
                         }
                         : new JsonObject { ["type"] = "input_text", ["text"] = serialized }
                 );
@@ -563,7 +563,7 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
     {
         return input.Value.ValueKind == JsonValueKind.String
             ? input.Value.GetStringValue()!
-            : JsonSerializer.Serialize(input.Value, Text);
+            : JsonStrings.Serialize(input.Value, Text);
     }
 
     // Instructions are left out when absent, so the wire order stays type, name, instructions, then the options.

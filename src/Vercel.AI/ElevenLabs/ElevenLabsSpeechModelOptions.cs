@@ -504,7 +504,7 @@ public sealed class ElevenLabsSpeechModelOptions : SharedProviderOptions
         json.Set("loop", Loop);
 
         var options = AudioProviderOptionsJson.Under("elevenlabs", json);
-        Validate(JsonSerializer.SerializeToElement(options));
+        Validate(JsonStrings.SerializeToElement(options));
         return options;
     }
 

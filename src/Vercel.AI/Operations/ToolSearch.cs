@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Operations;
 
@@ -89,8 +90,8 @@ public static class ToolSearch
             + " Returns up to "
             + limit
             + " matching tools. Matches become available on the next model step, after this execution finishes. Wait for their tool definitions before calling the discovered tools. If no tools match, try different keywords.";
-        using var schema = JsonDocument.Parse(InputSchema);
-        using var outputSchema = JsonDocument.Parse(OutputSchema);
+        using var schema = JsonStrings.ParseDocument(InputSchema);
+        using var outputSchema = JsonStrings.ParseDocument(OutputSchema);
         var tool = Tool.Function(name, description, InputSchema, (_, _) =>
             throw new InvalidOperationException("toolSearch must be bound by an AI SDK generation.")
         );

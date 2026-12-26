@@ -108,7 +108,7 @@ public sealed class XaiRealtimeModel
                 _config.HttpClient ?? DefaultHttpClient.Value,
                 HttpMethod.Post,
                 endpoint,
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken,
                 XaiError.FailedResponseHandler

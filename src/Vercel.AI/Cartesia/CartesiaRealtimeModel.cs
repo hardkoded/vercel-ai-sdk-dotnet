@@ -141,7 +141,7 @@ public sealed class CartesiaRealtimeModel
             }
         }
 
-        request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8)
+        request.Content = new StringContent(body.StringifyJson(), Encoding.UTF8)
         {
             Headers =
             {
@@ -425,7 +425,7 @@ public sealed class CartesiaRealtimeModel
             null => null,
             byte[] bytes => JsonValue.Create(bytes),
             string text => JsonValue.Create(text),
-            _ => JsonSerializer.SerializeToNode(serialized),
+            _ => JsonStrings.SerializeToNode(serialized),
         };
         return Task.FromResult(node);
     }
@@ -531,7 +531,7 @@ public sealed class CartesiaRealtimeModel
             {
                 ItemId = requestId ?? "cartesia-realtime",
                 Transcript = state.Text,
-                Raw = JsonSerializer.SerializeToElement(completedRaw),
+                Raw = JsonStrings.SerializeToElement(completedRaw),
             },
         ];
     }

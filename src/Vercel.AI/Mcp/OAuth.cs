@@ -904,7 +904,7 @@ public static class OAuth
         var response = await PostAsync(
                 registrationUrl,
                 headers,
-                body.ToJsonString(),
+                body.StringifyJson(),
                 fetchFn,
                 trustedOrigin,
                 cancellationToken
@@ -941,7 +941,7 @@ public static class OAuth
     {
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             var result = OAuthErrorResponse.FromJson(document.RootElement);
             return OAuthErrors.Create(
                 result.Error,

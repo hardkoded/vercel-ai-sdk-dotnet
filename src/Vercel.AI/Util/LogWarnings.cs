@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Util;
 
@@ -399,6 +400,6 @@ public static class LogWarnings
 
         return prefix
             + " "
-            + JsonSerializer.Serialize(warning, new JsonSerializerOptions { WriteIndented = true });
+            + JsonStrings.Serialize(warning, new JsonSerializerOptions { WriteIndented = true });
     }
 }

@@ -329,7 +329,7 @@ internal static class DeepgramSpeechStream
         return new SpeechModelStreamResult(
             session.Read(),
             new SpeechModelStreamResponse { Timestamp = timestamp, ModelId = modelId },
-            JsonSerializer.SerializeToElement(url.AbsoluteUri)
+            JsonStrings.SerializeToElement(url.AbsoluteUri)
         );
     }
 
@@ -1014,7 +1014,7 @@ internal static class DeepgramSpeechStream
             JsonElement raw;
             try
             {
-                using var document = JsonDocument.Parse(text);
+                using var document = JsonStrings.ParseDocument(text);
                 raw = document.RootElement.Clone();
             }
             catch (JsonException error)
@@ -1202,9 +1202,9 @@ internal static class DeepgramSpeechStream
                         InputCharacters = billable is { } characters
                             ? (int)Math.Min(characters, int.MaxValue)
                             : Volatile.Read(ref _sentCharacters),
-                        Raw = JsonSerializer.SerializeToElement(raws),
+                        Raw = JsonStrings.SerializeToElement(raws),
                     },
-                    ProviderMetadata = JsonSerializer.SerializeToElement(
+                    ProviderMetadata = JsonStrings.SerializeToElement(
                         new JsonObject { ["deepgram"] = metadata }
                     ),
                 }
@@ -1248,7 +1248,7 @@ internal static class DeepgramSpeechStream
                         {
                             InputCharacters = Volatile.Read(ref _sentCharacters),
                         },
-                        ProviderMetadata = JsonSerializer.SerializeToElement(
+                        ProviderMetadata = JsonStrings.SerializeToElement(
                             new JsonObject { ["deepgram"] = metadata }
                         ),
                     }

@@ -232,11 +232,11 @@ public sealed class XaiVideoModelOptions : SharedProviderOptions
 
         var result = new Dictionary<string, JsonElement>
         {
-            [XaiProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+            [XaiProvider.ProviderId] = JsonStrings.SerializeToElement(json),
         };
 
         // The parse path is the one validator of the option shape, so the options that are built here are the ones the model reads.
-        Parse(JsonSerializer.SerializeToElement(result));
+        Parse(JsonStrings.SerializeToElement(result));
         return result;
     }
 

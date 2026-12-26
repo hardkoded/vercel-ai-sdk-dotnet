@@ -91,7 +91,7 @@ public static class AssemblyAIError
 
         try
         {
-            using (var document = JsonDocument.Parse(json))
+            using (var document = JsonStrings.ParseDocument(json))
             {
                 if (
                     document.RootElement.ValueKind == JsonValueKind.Object
@@ -586,7 +586,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             JsonElement? usage = null;
             if (result.Usage?.Characters is { } characters)
             {
-                usage = JsonSerializer.SerializeToElement(new { characters });
+                usage = JsonStrings.SerializeToElement(new { characters });
             }
 
             return new SpeechModelResult(
@@ -641,7 +641,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             var options = _provider.Options as AssemblyAIOptions;
             var timestamp = options?.Clock != null ? options.Clock() : DateTimeOffset.UtcNow;
             var (body, warnings) = Args(request);
-            var json = body.ToJsonString();
+            var json = body.StringifyJson();
             var uri = ApiKeys.Combine(DefaultSpeechBaseUrl, "/v1/speech");
             ProviderExchangeResult response;
             try
@@ -712,8 +712,8 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
 
             JsonElement providerMetadata;
             using (
-                var document = JsonDocument.Parse(
-                    new JsonObject { [ProviderId] = metadata }.ToJsonString()
+                var document = JsonStrings.ParseDocument(
+                    new JsonObject { [ProviderId] = metadata }.StringifyJson()
                 )
             )
             {
@@ -1201,7 +1201,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                 )
                 .ConfigureAwait(false);
             string uploadUrl;
-            using (var uploadDocument = JsonDocument.Parse(uploaded.Body))
+            using (var uploadDocument = JsonStrings.ParseDocument(uploaded.Body))
             {
                 uploadUrl = RequiredString(uploadDocument.RootElement, "upload_url");
             }
@@ -1210,14 +1210,14 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             var submitted = await SendAsync(
                     HttpMethod.Post,
                     ApiKeys.Combine(_provider.Options.BaseUrl, "/v2/transcript"),
-                    ProviderExchange.Json(body.ToJsonString()),
+                    ProviderExchange.Json(body.StringifyJson()),
                     headers,
                     body,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
             string transcriptId;
-            using (var submitDocument = JsonDocument.Parse(submitted.Body))
+            using (var submitDocument = JsonStrings.ParseDocument(submitted.Body))
             {
                 transcriptId = RequiredString(submitDocument.RootElement, "id");
             }
@@ -1229,7 +1229,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            using (var document = JsonDocument.Parse(completed.Body))
+            using (var document = JsonStrings.ParseDocument(completed.Body))
             {
                 var root = document.RootElement;
                 var segments = new List<AssemblyAITranscriptionSegment>();
@@ -1646,8 +1646,8 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             }
 
             using (
-                var document = JsonDocument.Parse(
-                    new JsonObject { ["assemblyai"] = assemblyai }.ToJsonString()
+                var document = JsonStrings.ParseDocument(
+                    new JsonObject { ["assemblyai"] = assemblyai }.StringifyJson()
                 )
             )
             {

@@ -4,6 +4,7 @@
 
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Util;
 
@@ -35,10 +36,7 @@ public sealed class DecisionRefusalError : AiSdkError
                     + provider
                     + "\" refused "
                     + (questionIds.Count == 1 ? "question " : "questions ")
-                    + string.Join(
-                        ", ",
-                        questionIds.Select(id => JsonSerializer.Serialize(id, Quote))
-                    )
+                    + string.Join(", ", questionIds.Select(id => JsonStrings.Serialize(id, Quote)))
                     + "."
                 )
         )

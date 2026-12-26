@@ -173,7 +173,7 @@ public static class TencentCloudApi
         CancellationToken cancellationToken
     )
     {
-        var payload = body.ToJsonString();
+        var payload = body.StringifyJson();
         var authorization = CreateTc3Authorization(
             credentials.SecretId,
             credentials.SecretKey,
@@ -261,7 +261,7 @@ public static class TencentCloudApi
         JsonElement response;
         try
         {
-            using var document = JsonDocument.Parse(exchange.Body);
+            using var document = JsonStrings.ParseDocument(exchange.Body);
             if (
                 document.RootElement.ValueKind != JsonValueKind.Object
                 || !document.RootElement.TryGetProperty("Response", out var inner)
@@ -328,7 +328,7 @@ public static class TencentCloudApi
     {
         try
         {
-            using var document = JsonDocument.Parse(body ?? string.Empty);
+            using var document = JsonStrings.ParseDocument(body ?? string.Empty);
             if (
                 document.RootElement.ValueKind == JsonValueKind.Object
                 && document.RootElement.TryGetProperty("Response", out var response)

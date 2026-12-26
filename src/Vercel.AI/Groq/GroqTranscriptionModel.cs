@@ -317,14 +317,14 @@ public sealed class GroqTranscriptionModel
         if (responseFormat == "text")
         {
             text = body;
-            rawBody = JsonSerializer.SerializeToElement(body);
+            rawBody = JsonStrings.SerializeToElement(body);
         }
         else
         {
             JsonDocument document;
             try
             {
-                document = JsonDocument.Parse(body);
+                document = JsonStrings.ParseDocument(body);
             }
             catch (JsonException)
             {

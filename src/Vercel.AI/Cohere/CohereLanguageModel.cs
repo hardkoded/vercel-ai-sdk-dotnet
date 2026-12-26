@@ -181,7 +181,7 @@ public sealed class CohereLanguageModel : ILanguageModel
             providerMetadata,
             rawResponse: response.RawValue.GetRawText(),
             responseHeaders: response.ResponseHeaders,
-            request: LanguageModelStreamRequest.FromJson(body.ToJsonString())
+            request: LanguageModelStreamRequest.FromJson(body.StringifyJson())
         );
     }
 
@@ -194,7 +194,7 @@ public sealed class CohereLanguageModel : ILanguageModel
         var warnings = new List<CallWarning>();
         var body = Build(options, warnings);
         body["stream"] = true;
-        var json = body.ToJsonString();
+        var json = body.StringifyJson();
         var response = await PostToApi
             .PostJsonToApiAsync(
                 ChatUri.ToString(),
@@ -818,7 +818,7 @@ public sealed class CohereLanguageModel : ILanguageModel
                                 _toolName ?? string.Empty,
                                 input.ValueKind == JsonValueKind.Null
                                     ? "{}"
-                                    : JsonSerializer.Serialize(input)
+                                    : JsonStrings.Serialize(input)
                             )
                         );
                         _toolArguments = null;

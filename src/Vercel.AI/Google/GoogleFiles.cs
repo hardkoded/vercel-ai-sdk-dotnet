@@ -120,7 +120,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
 
         var uploadEndpoint = baseOrigin + "/upload/v1beta/files";
         using var initContent = new ByteArrayContent(
-            Encoding.UTF8.GetBytes(new JsonObject { ["file"] = file }.ToJsonString())
+            Encoding.UTF8.GetBytes(new JsonObject { ["file"] = file }.StringifyJson())
         );
         initContent.Headers.ContentType = new MediaTypeHeaderValue("application/json");
         string uploadUrl;
@@ -287,7 +287,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
         return new UploadFileModelResult(
             new ProviderFileReference(current.Uri, "google"),
             current.MimeType ?? call.MediaType,
-            providerMetadata: JsonSerializer.SerializeToElement(
+            providerMetadata: JsonStrings.SerializeToElement(
                 new JsonObject { ["google"] = google }
             ),
             warnings: warnings

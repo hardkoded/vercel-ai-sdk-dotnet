@@ -225,7 +225,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
                 _provider._httpClient,
                 HttpMethod.Post,
                 url,
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 ProviderExchange.Merge(
                     await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
                     call.Headers
@@ -245,7 +245,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
             {
                 ["taskId"] = taskId,
                 ["resolvedInputs"] = resolvedInputs,
-            }.ToJsonString()
+            }.StringifyJson()
         );
         return new VideoStartResult(operation, warnings, response: Response(response, timestamp));
     }
@@ -357,7 +357,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
                     ),
                 },
                 providerMetadata: OperationJson.Parse(
-                    new JsonObject { ["bytedance"] = metadata }.ToJsonString()
+                    new JsonObject { ["bytedance"] = metadata }.StringifyJson()
                 ),
                 response: Response(response, timestamp)
             );

@@ -81,7 +81,7 @@ public static class DeepgramError
         {
             try
             {
-                using var document = JsonDocument.Parse(json!);
+                using var document = JsonStrings.ParseDocument(json!);
                 var root = document.RootElement;
                 if (
                     root.ValueKind == JsonValueKind.Object
@@ -589,7 +589,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                     bag[pair.Key] = pair.Value.ToNode();
                 }
 
-                using var document = JsonDocument.Parse(bag.ToJsonString());
+                using var document = JsonStrings.ParseDocument(bag.StringifyJson());
                 request.ProviderOptions = OperationJson.ToDictionary(document.RootElement.Clone());
             }
 
@@ -710,7 +710,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             }
 
             var requestBody = new JsonObject { ["text"] = request.Text };
-            var json = requestBody.ToJsonString();
+            var json = requestBody.StringifyJson();
             var response = await PostToApi
                 .PostJsonToApiAsync(
                     _provider.Url(
@@ -1174,8 +1174,8 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             AddNumber(deepgram, headers, "dg-pronunciations-applied", "pronunciationsApplied");
             AddText(deepgram, headers, "dg-pronunciation-warnings", "pronunciationWarnings");
             AddText(deepgram, headers, "dg-request-id", "requestId");
-            using var document = JsonDocument.Parse(
-                new JsonObject { ["deepgram"] = deepgram }.ToJsonString()
+            using var document = JsonStrings.ParseDocument(
+                new JsonObject { ["deepgram"] = deepgram }.StringifyJson()
             );
             return document.RootElement.Clone();
         }
@@ -1353,7 +1353,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                     )
                     : null,
                 usage: result.DurationInSeconds is { } seconds
-                    ? JsonSerializer.SerializeToElement(
+                    ? JsonStrings.SerializeToElement(
                         new Dictionary<string, double> { ["seconds"] = seconds }
                     )
                     : null,

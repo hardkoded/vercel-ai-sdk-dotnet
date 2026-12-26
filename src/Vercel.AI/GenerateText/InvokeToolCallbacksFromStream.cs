@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.GenerateText;
 
@@ -145,7 +146,7 @@ internal static class InvokeToolCallbacksFromStream
                         );
                         ongoingToolCalls.Remove(toolCall.ToolCallId);
 
-                        using var arguments = JsonDocument.Parse(
+                        using var arguments = JsonStrings.ParseDocument(
                             string.IsNullOrWhiteSpace(toolCall.ArgumentsJson)
                                 ? "{}"
                                 : toolCall.ArgumentsJson

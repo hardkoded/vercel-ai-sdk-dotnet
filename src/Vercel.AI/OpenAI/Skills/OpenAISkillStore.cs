@@ -140,7 +140,7 @@ public sealed class OpenAISkillStore : ISkillStore
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(Encoding.UTF8.GetString(raw));
+        using var document = JsonStrings.ParseDocument(Encoding.UTF8.GetString(raw));
         var root = document.RootElement;
         var id = root.TryGetProperty("id", out var idElement)
             ? idElement.GetStringValue() ?? string.Empty

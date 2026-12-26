@@ -622,7 +622,7 @@ public sealed class GoogleRealtimeModel
                 .SendJsonStringAsync(
                     HttpMethod.Post,
                     uri.Uri,
-                    body.ToJsonString(),
+                    body.StringifyJson(),
                     null,
                     cancellationToken
                 )

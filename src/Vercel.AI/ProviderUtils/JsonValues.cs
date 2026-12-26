@@ -31,7 +31,7 @@ public static class JsonValues
             return EmptyObject();
         }
 
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return document.RootElement.Clone();
     }
 
@@ -85,7 +85,7 @@ public static class JsonValues
 
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             var root = document.RootElement;
             if (root.ValueKind == JsonValueKind.Object)
             {

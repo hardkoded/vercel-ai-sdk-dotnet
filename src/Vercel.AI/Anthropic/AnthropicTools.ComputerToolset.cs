@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -79,8 +80,8 @@ public static partial class AnthropicTools
         return Tool.ProviderDefined(
             "anthropic.computer_toolset_20260801",
             name,
-            JsonSerializer.SerializeToElement(args),
-            JsonSerializer.SerializeToElement(ComputerToolsetInputSchema(disabled))
+            JsonStrings.SerializeToElement(args),
+            JsonStrings.SerializeToElement(ComputerToolsetInputSchema(disabled))
         );
     }
 

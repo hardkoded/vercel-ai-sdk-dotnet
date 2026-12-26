@@ -202,12 +202,12 @@ public sealed class MiniMaxImageModel : IImageModel
                 Config.HttpClient,
                 HttpMethod.Post,
                 uri,
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(exchange.Body);
+        using var document = JsonStrings.ParseDocument(exchange.Body);
         var root = document.RootElement;
         if (!root.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
         {
@@ -308,7 +308,7 @@ public sealed class MiniMaxImageModel : IImageModel
             imageMetadata.Add(entry);
         }
 
-        var providerMetadata = JsonSerializer.SerializeToElement(
+        var providerMetadata = JsonStrings.SerializeToElement(
             new JsonObject
             {
                 [MiniMaxProvider.ProviderId] = new JsonObject { ["images"] = imageMetadata },

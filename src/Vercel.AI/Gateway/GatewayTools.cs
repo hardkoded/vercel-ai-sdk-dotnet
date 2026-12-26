@@ -257,7 +257,7 @@ public static class GatewayTakoSearch
     // The validator that checks tool outputs does not follow $ref, so the shared definitions are inlined.
     private static (JsonElement Output, JsonElement Content) ParseWithReferences(string json)
     {
-        var root = JsonNode.Parse(json)!.AsObject();
+        var root = JsonStrings.ParseNode(json)!.AsObject();
         var definitions = root["definitions"]!.AsObject();
         root.Remove("definitions");
         var resolved = new Dictionary<string, JsonNode>(StringComparer.Ordinal);
@@ -268,8 +268,8 @@ public static class GatewayTakoSearch
 
         var result = Inline(root, resolved);
         return (
-            JsonSerializer.SerializeToElement(result),
-            JsonSerializer.SerializeToElement(resolved["content"])
+            JsonStrings.SerializeToElement(result),
+            JsonStrings.SerializeToElement(resolved["content"])
         );
     }
 
@@ -307,7 +307,7 @@ public static class GatewayTakoSearch
 
     private static JsonElement Parse(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return document.RootElement.Clone();
     }
 }
@@ -423,7 +423,7 @@ public sealed class GatewayTakoSearchConfig
             args["extraBody"] = extra;
         }
 
-        return JsonSerializer.SerializeToElement(args);
+        return JsonStrings.SerializeToElement(args);
     }
 }
 
@@ -673,7 +673,7 @@ internal sealed class TakoDatasetCellConverter : JsonConverter<TakoDatasetCell>
         }
         else if (value.String is { } text)
         {
-            writer.WriteStringValue(text);
+            writer.WriteStringKeepingSurrogates(text);
         }
         else
         {

@@ -364,7 +364,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
                         var encoded =
                             data is JsonValue value && value.TryGetValue<string>(out var text)
                                 ? text
-                                : data?.ToJsonString() ?? "null";
+                                : data?.StringifyJson() ?? "null";
                         if (
                             !Current()
                             || _finishing != Finishing.None
@@ -496,7 +496,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
                     {
                         ["sdp"] = sdp,
                         ["sessionConfig"] = SessionConfigToJson(connectOptions.SessionConfig),
-                    }.ToJsonString()
+                    }.StringifyJson()
                 ),
             };
             using var response = await _options
@@ -857,7 +857,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
     {
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             var root = document.RootElement;
             if (
                 root.ValueKind != JsonValueKind.Object

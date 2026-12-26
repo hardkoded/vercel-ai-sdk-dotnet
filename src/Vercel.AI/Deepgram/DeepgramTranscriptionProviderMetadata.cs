@@ -321,8 +321,8 @@ internal static class DeepgramTranscriptionProviderMetadataParser
     /// <summary>Serializes metadata to the camelCase JSON of <c>providerMetadata.deepgram</c>.</summary>
     internal static JsonElement ToProviderMetadata<T>(T deepgram)
     {
-        var inner = JsonSerializer.SerializeToElement(deepgram, s_json);
-        return JsonSerializer.SerializeToElement(
+        var inner = JsonStrings.SerializeToElement(deepgram, s_json);
+        return JsonStrings.SerializeToElement(
             new Dictionary<string, JsonElement> { ["deepgram"] = inner }
         );
     }

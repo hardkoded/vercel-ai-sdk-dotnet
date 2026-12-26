@@ -329,7 +329,7 @@ public sealed class TopazImageModel : IImageModel
         return new ImageModelResult(
             new object?[] { image.Bytes },
             warnings,
-            providerMetadata: OperationJson.Parse(providerMetadata.ToJsonString()),
+            providerMetadata: OperationJson.Parse(providerMetadata.StringifyJson()),
             response: new ProviderResponse(
                 image.Headers,
                 timestamp: timestamp.UtcDateTime,

@@ -543,7 +543,7 @@ internal static class UIMessageStreamProcessing
         if (messageMetadataSchema != null)
         {
             JsonParsing.ValidateTypes(
-                JsonSerializer.SerializeToElement(mergedMetadata),
+                JsonStrings.SerializeToElement(mergedMetadata),
                 messageMetadataSchema,
                 new TypeValidationContext
                 {
@@ -1229,7 +1229,7 @@ internal static class UIMessageStreamProcessing
                     }
 
                     JsonParsing.ValidateTypes(
-                        JsonSerializer.SerializeToElement(chunk["data"]),
+                        JsonStrings.SerializeToElement(chunk["data"]),
                         dataPartSchema,
                         new TypeValidationContext
                         {

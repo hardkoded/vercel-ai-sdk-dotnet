@@ -214,7 +214,7 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
 
         subquadratic["confidence"] = confidence;
         subquadratic["legend"] = legend;
-        var metadata = JsonSerializer.SerializeToElement(
+        var metadata = JsonStrings.SerializeToElement(
             new JsonObject { [SubquadraticProvider.ProviderId] = subquadratic }
         );
 
@@ -320,7 +320,7 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
                 values.Select(value =>
                     value is JsonValue text && text.GetValueKind() == JsonValueKind.String
                         ? text.GetValue<string>()
-                        : value?.ToJsonString() ?? "null"
+                        : value?.StringifyJson() ?? "null"
                 )
             );
         }

@@ -162,7 +162,7 @@ public sealed class ReplicateImageModel : IImageModel
             .SendAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, path),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken
             )
@@ -349,7 +349,7 @@ public sealed class ReplicateImageModel : IImageModel
 
     private static JsonElement ParsePrediction(string body)
     {
-        using var document = JsonDocument.Parse(body);
+        using var document = JsonStrings.ParseDocument(body);
         var prediction = document.RootElement.Clone();
         if (
             prediction.ValueKind != JsonValueKind.Object

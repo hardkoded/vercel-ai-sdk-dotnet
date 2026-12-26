@@ -165,7 +165,7 @@ public sealed class ProviderHttp
             return JsonDocument.Parse("{}");
         }
 
-        return JsonDocument.Parse(body);
+        return JsonStrings.ParseDocument(body);
     }
 
     /// <summary>Posts JSON and returns the response body text and headers.</summary>

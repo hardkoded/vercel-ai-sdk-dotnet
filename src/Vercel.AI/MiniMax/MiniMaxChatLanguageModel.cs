@@ -168,7 +168,7 @@ public sealed class MiniMaxChatLanguageModel : AnthropicLanguageModel
                 : new Dictionary<string, JsonElement>(
                     options.ProviderOptions.ToDictionary(pair => pair.Key, pair => pair.Value)
                 );
-        using (var document = JsonDocument.Parse(minimax.ToJsonString()))
+        using (var document = JsonStrings.ParseDocument(minimax.StringifyJson()))
         {
             providerOptions[MiniMaxProvider.ProviderId] = document.RootElement.Clone();
         }

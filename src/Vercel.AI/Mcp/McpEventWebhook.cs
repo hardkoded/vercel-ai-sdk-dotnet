@@ -254,7 +254,7 @@ public static class McpEventWebhook
             JsonDocument parsed;
             try
             {
-                parsed = JsonDocument.Parse(new UTF8Encoding(false, true).GetString(body));
+                parsed = JsonStrings.ParseDocument(new UTF8Encoding(false, true).GetString(body));
             }
             catch (Exception error) when (error is JsonException or DecoderFallbackException)
             {
@@ -290,7 +290,7 @@ public static class McpEventWebhook
                                 new JsonObject
                                 {
                                     ["challenge"] = challenge.GetStringValue(),
-                                }.ToJsonString(),
+                                }.StringifyJson(),
                                 Encoding.UTF8,
                                 "application/json"
                             ),

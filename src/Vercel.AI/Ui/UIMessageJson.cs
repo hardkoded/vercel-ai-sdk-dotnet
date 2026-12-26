@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Ui;
 
@@ -546,8 +547,8 @@ internal static class UIMessageJson
 
     private static JsonElement ToElement(JsonNode? node) =>
         node == null
-            ? JsonSerializer.SerializeToElement<object?>(null)
-            : JsonSerializer.SerializeToElement(node, DeepJson);
+            ? JsonStrings.SerializeToElement<object?>(null)
+            : JsonStrings.SerializeToElement(node, DeepJson);
 
     private static void Set(JsonObject json, string key, string? value)
     {

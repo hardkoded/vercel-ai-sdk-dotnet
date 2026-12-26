@@ -605,7 +605,7 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
         var result = new Dictionary<string, JsonElement>();
         try
         {
-            result[KlingAIProvider.ProviderId] = JsonSerializer.SerializeToElement(json);
+            result[KlingAIProvider.ProviderId] = JsonStrings.SerializeToElement(json);
         }
         catch (ArgumentException)
         {
@@ -614,7 +614,7 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
         }
 
         // Validates with the schema of the newest models, which accepts every option.
-        Read(JsonSerializer.SerializeToElement(result), true);
+        Read(JsonStrings.SerializeToElement(result), true);
         return result;
     }
 
@@ -815,7 +815,7 @@ public sealed class KlingAIVideoModelOptions : SharedProviderOptions
                     };
         }
 
-        return new KlingAIVideoModelOptions(JsonSerializer.SerializeToElement(parsed));
+        return new KlingAIVideoModelOptions(JsonStrings.SerializeToElement(parsed));
     }
 
     private static JsonObject ParseCameraControl(JsonElement value)

@@ -119,7 +119,7 @@ public sealed class GatewayVideoModel : IVideoModel
         var headers = await HeadersAsync(call.Headers, cancellationToken).ConfigureAwait(false);
         headers["accept"] = "text/event-stream";
         var url = _provider.Route("video-model");
-        var body = BuildRequestBody(call).ToJsonString();
+        var body = BuildRequestBody(call).StringifyJson();
         try
         {
             var sse = await _provider
@@ -201,7 +201,7 @@ public sealed class GatewayVideoModel : IVideoModel
         {
             var root = await PostJsonAsync(
                     "video-model/start",
-                    body.ToJsonString(),
+                    body.StringifyJson(),
                     headers,
                     cancellationToken
                 )
@@ -211,7 +211,7 @@ public sealed class GatewayVideoModel : IVideoModel
                 var element = root.Element;
                 var operation = element.TryGetProperty("operation", out var found)
                     ? found.Clone()
-                    : JsonSerializer.SerializeToElement<object?>(null);
+                    : JsonStrings.SerializeToElement<object?>(null);
                 return new VideoStartResult(
                     operation,
                     ReadWarnings(element),
@@ -234,15 +234,12 @@ public sealed class GatewayVideoModel : IVideoModel
     {
         call = call ?? throw new ArgumentNullException(nameof(call));
         var headers = await HeadersAsync(call.Headers, cancellationToken).ConfigureAwait(false);
-        var body = new JsonObject
-        {
-            ["operation"] = JsonSerializer.SerializeToNode(call.Operation),
-        };
+        var body = new JsonObject { ["operation"] = JsonStrings.SerializeToNode(call.Operation) };
         try
         {
             var root = await PostJsonAsync(
                     "video-model/status",
-                    body.ToJsonString(),
+                    body.StringifyJson(),
                     headers,
                     cancellationToken
                 )
@@ -291,7 +288,7 @@ public sealed class GatewayVideoModel : IVideoModel
                             new Provider.ApiException(
                                 "Invalid video status response",
                                 _provider.Route("video-model/status").AbsoluteUri,
-                                GatewayProvider.RequestBodyValues(body.ToJsonString()),
+                                GatewayProvider.RequestBodyValues(body.StringifyJson()),
                                 200,
                                 root.Headers,
                                 element.GetRawText()
@@ -402,7 +399,7 @@ public sealed class GatewayVideoModel : IVideoModel
 
         if (file.ProviderOptions != null)
         {
-            node["providerOptions"] = JsonSerializer.SerializeToNode(file.ProviderOptions);
+            node["providerOptions"] = JsonStrings.SerializeToNode(file.ProviderOptions);
         }
 
         return node;
@@ -561,7 +558,7 @@ public sealed class GatewayVideoModel : IVideoModel
                             ),
                         responseHeaders,
                         root.GetRawText(),
-                        data: JsonSerializer.SerializeToElement(
+                        data: JsonStrings.SerializeToElement(
                             new JsonObject
                             {
                                 ["error"] = new JsonObject
@@ -596,7 +593,7 @@ public sealed class GatewayVideoModel : IVideoModel
     {
         try
         {
-            return JsonDocument.Parse(data);
+            return JsonStrings.ParseDocument(data);
         }
         catch (JsonException exception)
         {
@@ -661,7 +658,7 @@ public sealed class GatewayVideoModel : IVideoModel
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            var document = JsonDocument.Parse(
+            var document = JsonStrings.ParseDocument(
                 string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
             );
             return (document, document.RootElement, response.Headers);

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.GenerateText;
 
@@ -217,7 +218,7 @@ public sealed class InvalidToolApprovalException : AiSdkException
     public InvalidToolApprovalException(string approvalId)
         : base(
             "Tool approval response references unknown approvalId: "
-                + JsonSerializer.Serialize(approvalId)
+                + JsonStrings.Serialize(approvalId)
         )
     {
         ApprovalId = approvalId;

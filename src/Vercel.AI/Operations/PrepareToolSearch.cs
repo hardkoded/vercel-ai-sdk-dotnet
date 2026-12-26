@@ -234,7 +234,7 @@ public static class PrepareToolSearch
     // Adds the string names of `output.value.tools`.
     private static void AddSearchMatches(string outputJson, List<string> names)
     {
-        using var document = JsonDocument.Parse(outputJson);
+        using var document = JsonStrings.ParseDocument(outputJson);
         if (
             document.RootElement.ValueKind != JsonValueKind.Object
             || !document.RootElement.TryGetProperty("tools", out var found)
@@ -343,10 +343,12 @@ public static class PrepareToolSearch
             foreach (var match in matches)
             {
                 writer.WriteStartObject();
-                writer.WriteString("name", match.Name);
+                writer.WritePropertyName("name");
+                writer.WriteStringKeepingSurrogates(match.Name);
                 if (match.Description != null)
                 {
-                    writer.WriteString("description", match.Description);
+                    writer.WritePropertyName("description");
+                    writer.WriteStringKeepingSurrogates(match.Description);
                 }
 
                 writer.WriteEndObject();

@@ -163,7 +163,7 @@ internal static class MistralTranscriptionStream
         );
     }
 
-    private static string Serialize(JsonObject value) => value.ToJsonString(SendOptions);
+    private static string Serialize(JsonObject value) => value.StringifyJson(SendOptions);
 
     private sealed class Session
     {
@@ -396,7 +396,7 @@ internal static class MistralTranscriptionStream
                 return Task.CompletedTask;
             }
 
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             var raw = document.RootElement.Clone();
             if (
                 raw.ValueKind != JsonValueKind.Object
@@ -511,7 +511,7 @@ internal static class MistralTranscriptionStream
                     EndSecond = end,
                     ProviderMetadata = speakerId is null
                         ? null
-                        : JsonSerializer.SerializeToElement(
+                        : JsonStrings.SerializeToElement(
                             new JsonObject
                             {
                                 ["mistral"] = new JsonObject { ["speakerId"] = speakerId },
@@ -635,7 +635,7 @@ internal static class MistralTranscriptionStream
                     Language = language,
                     DurationInSeconds = duration,
                     UsageValue = usage,
-                    ProviderMetadata = JsonSerializer.SerializeToElement(
+                    ProviderMetadata = JsonStrings.SerializeToElement(
                         new JsonObject { ["mistral"] = metadata }
                     ),
                 }

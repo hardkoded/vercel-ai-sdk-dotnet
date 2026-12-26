@@ -742,7 +742,7 @@ internal static class MiddlewareResults
             GeneratedToolResult result => new ToolResultStreamPart(
                 result.ToolCallId,
                 result.ToolName,
-                System.Text.Json.JsonDocument.Parse(result.ResultJson).RootElement.Clone()
+                JsonStrings.ParseDocument(result.ResultJson).RootElement.Clone()
             )
             {
                 IsError = result.IsError,
@@ -1002,13 +1002,11 @@ public sealed class DefaultSettingsMiddleware : LanguageModelMiddleware
         foreach (var property in overrides.EnumerateObject())
         {
             node[property.Name] = defaults.TryGetProperty(property.Name, out var existing)
-                ? System.Text.Json.Nodes.JsonNode.Parse(
-                    MergeObjects(existing, property.Value).GetRawText()
-                )
+                ? JsonStrings.ParseNode(MergeObjects(existing, property.Value).GetRawText())
                 : property.Value.ToNode();
         }
 
-        using var document = JsonDocument.Parse(node.ToJsonString());
+        using var document = JsonStrings.ParseDocument(node.StringifyJson());
         return document.RootElement.Clone();
     }
 }

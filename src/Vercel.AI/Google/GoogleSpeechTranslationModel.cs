@@ -226,7 +226,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
         return new TranslationStreamStart(
             new ModelPartStream(session.Queue, session.Cancel),
             new ProviderResponse(timestamp: timestamp, modelId: ModelId),
-            new ProviderRequest(setup.ToJsonString())
+            new ProviderRequest(setup.StringifyJson())
         );
     }
 
@@ -712,7 +712,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
             Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
             if (!IsFinishedOrCancelled)
             {
-                socket.Send(_setup.ToJsonString());
+                socket.Send(_setup.StringifyJson());
             }
 
             // Audio may only be sent after the server acknowledged the setup.
@@ -763,7 +763,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
                                     ["mimeType"] = "audio/pcm;rate=" + _inputAudioRate,
                                 },
                             },
-                        }.ToJsonString()
+                        }.StringifyJson()
                     );
 
                     // Backpressure: pause reads while the socket buffer is full.
@@ -792,7 +792,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
                 new JsonObject
                 {
                     ["realtimeInput"] = new JsonObject { ["audioStreamEnd"] = true },
-                }.ToJsonString()
+                }.StringifyJson()
             );
 
             bool schedule;
@@ -820,7 +820,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
             JsonElement message;
             try
             {
-                using var document = JsonDocument.Parse(text);
+                using var document = JsonStrings.ParseDocument(text);
                 message = document.RootElement.Clone();
             }
             catch (JsonException)

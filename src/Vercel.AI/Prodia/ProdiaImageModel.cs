@@ -234,7 +234,7 @@ public sealed class ProdiaImageModel : IImageModel
         return new ImageModelResult(
             new object?[] { image },
             warnings,
-            providerMetadata: OperationJson.Parse(metadata.ToJsonString()),
+            providerMetadata: OperationJson.Parse(metadata.StringifyJson()),
             response: new ProviderResponse(
                 headers,
                 timestamp: timestamp.UtcDateTime,

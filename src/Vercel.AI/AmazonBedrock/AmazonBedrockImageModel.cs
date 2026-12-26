@@ -233,7 +233,7 @@ public sealed class AmazonBedrockImageModel : IImageModel
         }
 
         var currentDate = _currentDate?.Invoke() ?? DateTime.UtcNow;
-        var json = args.ToJsonString();
+        var json = args.StringifyJson();
         var uri = new Uri(
             AmazonBedrockEndpoints.Resolve(
                 _provider.Options.BaseUrl,
@@ -283,7 +283,7 @@ public sealed class AmazonBedrockImageModel : IImageModel
             responseHeaders[header.Key] = string.Join(",", header.Value);
         }
 
-        using var document = JsonDocument.Parse(text);
+        using var document = JsonStrings.ParseDocument(text);
         var root = document.RootElement;
         var status =
             root.ValueKind == JsonValueKind.Object

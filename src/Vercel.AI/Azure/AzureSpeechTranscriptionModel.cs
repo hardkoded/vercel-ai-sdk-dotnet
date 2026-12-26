@@ -189,7 +189,7 @@ internal sealed class AzureSpeechTranscriptionModel
         }
 
         formData.Add(file, "audio", "audio." + OpenAIJson.Extension(mediaType));
-        var definitionPart = new StringContent(definition.ToJsonString(), Encoding.UTF8);
+        var definitionPart = new StringContent(definition.StringifyJson(), Encoding.UTF8);
         definitionPart.Headers.ContentType = null;
         formData.Add(definitionPart, "definition");
 

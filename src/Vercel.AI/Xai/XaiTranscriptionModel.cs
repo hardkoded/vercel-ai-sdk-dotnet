@@ -175,7 +175,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
         JsonElement root;
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             root = document.RootElement.Clone();
         }
         catch (JsonException)
@@ -242,7 +242,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
         JsonElement? providerMetadata = null;
         if (responseWords?.Any(word => word.Speaker is not null) == true)
         {
-            providerMetadata = JsonSerializer.SerializeToElement(
+            providerMetadata = JsonStrings.SerializeToElement(
                 new JsonObject
                 {
                     ["xai"] = new JsonObject
@@ -827,7 +827,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
 
             if (!IsFinishedOrCancelled)
             {
-                socket.Send(new JsonObject { ["type"] = "audio.done" }.ToJsonString());
+                socket.Send(new JsonObject { ["type"] = "audio.done" }.StringifyJson());
             }
         }
 
@@ -836,7 +836,7 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
             JsonElement raw;
             try
             {
-                using var document = JsonDocument.Parse(text);
+                using var document = JsonStrings.ParseDocument(text);
                 raw = document.RootElement.Clone();
             }
             catch (JsonException)

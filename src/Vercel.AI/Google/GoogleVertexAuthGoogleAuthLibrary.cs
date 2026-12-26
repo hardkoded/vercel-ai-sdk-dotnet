@@ -106,7 +106,7 @@ public static class GoogleAuthLibrary
 #else
             json = await Task.Run(() => File.ReadAllText(keyFile)).ConfigureAwait(false);
 #endif
-            using var document = System.Text.Json.JsonDocument.Parse(json);
+            using var document = JsonStrings.ParseDocument(json);
             var type = document.RootElement.TryGetProperty("type", out var t)
                 ? t.GetStringValue()
                 : null;

@@ -133,7 +133,7 @@ public static partial class AnthropicTools
         var tool = Tool.ProviderDefined(
             "anthropic.wait_20261101",
             name,
-            JsonSerializer.SerializeToElement(args),
+            JsonStrings.SerializeToElement(args),
             Parse(Wait)
         );
         return tool.WithExperimentalAsyncToolExecution(new WaitProtocol(maxWaitSeconds));
@@ -296,7 +296,7 @@ public static partial class AnthropicTools
         var tool = Tool.ProviderDefined(
             id,
             id.Substring("anthropic.".Length),
-            JsonSerializer.SerializeToElement(new JsonObject()),
+            JsonStrings.SerializeToElement(new JsonObject()),
             Parse(json)
         );
         // The tools that upstream builds with `createProviderExecutedToolFactory`.
@@ -331,7 +331,7 @@ public static partial class AnthropicTools
 
     private static JsonElement Parse(string json)
     {
-        var node = JsonNode.Parse(json)!.AsObject();
+        var node = JsonStrings.ParseNode(json)!.AsObject();
         var schema = new JsonObject { ["$schema"] = DraftSchema };
         foreach (var property in node.ToArray())
         {
@@ -339,7 +339,7 @@ public static partial class AnthropicTools
             schema[property.Key] = property.Value;
         }
 
-        return JsonSerializer.SerializeToElement(schema);
+        return JsonStrings.SerializeToElement(schema);
     }
 
     // The computer tools share one object shape. Newer versions add a tuple coordinate, duration,

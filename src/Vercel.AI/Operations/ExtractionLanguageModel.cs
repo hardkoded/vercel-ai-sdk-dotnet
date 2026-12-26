@@ -502,7 +502,7 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
 
         var content = new List<UserContentPart>
         {
-            new TextContentPart(header.ToJsonString(Text)),
+            new TextContentPart(header.StringifyJson(Text)),
             new TextContentPart("Shared state:"),
         };
         foreach (var part in call.State)
@@ -513,7 +513,7 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
                     content.Add(new TextContentPart(textPart.Text));
                     break;
                 case DecisionModelJsonPart json:
-                    content.Add(new TextContentPart(JsonSerializer.Serialize(json.Value, Text)));
+                    content.Add(new TextContentPart(JsonStrings.Serialize(json.Value, Text)));
                     break;
                 case DecisionModelFilePart file:
                     if (file.Data.DataType == "url")
@@ -586,7 +586,7 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
             }
         }
 
-        using var schemaDocument = JsonDocument.Parse(schema.ToJsonString());
+        using var schemaDocument = JsonStrings.ParseDocument(schema.StringifyJson());
         var result = await _model
             .DoGenerateAsync(
                 new LanguageModelCallOptions
@@ -616,7 +616,7 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
         {
             try
             {
-                using var document = JsonDocument.Parse(result.RawResponse);
+                using var document = JsonStrings.ParseDocument(result.RawResponse);
                 body = document.RootElement.Clone();
             }
             catch (JsonException) { }
@@ -673,7 +673,7 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
         JsonElement values;
         try
         {
-            using var document = JsonDocument.Parse(text);
+            using var document = JsonStrings.ParseDocument(text);
             values = document.RootElement.Clone();
         }
         catch (JsonException)

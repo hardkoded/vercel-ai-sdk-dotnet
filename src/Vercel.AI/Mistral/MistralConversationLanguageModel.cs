@@ -70,7 +70,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
     {
         options ??= new LanguageModelCallOptions();
         var (body, warnings) = GetArgs(options);
-        var requestJson = body.ToJsonString(CompactOptions);
+        var requestJson = body.StringifyJson(CompactOptions);
         var response = await _provider
             .PostJsonAsync(
                 ConversationsUri,
@@ -174,7 +174,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
         options ??= new LanguageModelCallOptions();
         var (args, warnings) = GetArgs(options);
         args["stream"] = true;
-        var json = args.ToJsonString(CompactOptions);
+        var json = args.StringifyJson(CompactOptions);
         var sse = await _provider
             .PostSseAsync(
                 ConversationsUri,
@@ -296,7 +296,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
 
     private static string Stringify(JsonElement value)
     {
-        return value.ToNode()?.ToJsonString(CompactOptions) ?? "null";
+        return value.ToNode()?.StringifyJson(CompactOptions) ?? "null";
     }
 
     private static JsonDocument ParseResponse(string body)
@@ -304,7 +304,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
         JsonDocument document;
         try
         {
-            document = JsonDocument.Parse(body);
+            document = JsonStrings.ParseDocument(body);
         }
         catch (JsonException exception)
         {
@@ -816,7 +816,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
                         parts.Add(
                             new ToolInputDeltaStreamPart(
                                 doneId,
-                                new JsonObject { ["arguments"] = started.Arguments }.ToJsonString(
+                                new JsonObject { ["arguments"] = started.Arguments }.StringifyJson(
                                     CompactOptions
                                 )
                             )
@@ -969,7 +969,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
                 metadata["function"] = output.Function;
             }
 
-            var providerMetadata = JsonSerializer.SerializeToElement(
+            var providerMetadata = JsonStrings.SerializeToElement(
                 new JsonObject { ["mistral"] = metadata }
             );
             var result = new JsonObject();
@@ -982,7 +982,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
                 new GeneratedToolCall(
                     output.Id,
                     toolName,
-                    new JsonObject { ["arguments"] = output.Arguments }.ToJsonString(
+                    new JsonObject { ["arguments"] = output.Arguments }.StringifyJson(
                         CompactOptions
                     ),
                     providerMetadata
@@ -990,7 +990,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
                 {
                     ProviderExecuted = true,
                 },
-                new GeneratedToolResult(output.Id, toolName, result.ToJsonString(CompactOptions))
+                new GeneratedToolResult(output.Id, toolName, result.StringifyJson(CompactOptions))
             );
         }
     }

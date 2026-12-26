@@ -176,13 +176,13 @@ internal static class OpenAIResponsesOutput
 
     /// <summary>The input of a <c>program</c> item: its code and replay fingerprint.</summary>
     public static string ProgramInput(OpenAIResponsesApi.Program item) =>
-        new JsonObject { ["code"] = item.Code, ["fingerprint"] = item.Fingerprint }.ToJsonString(
+        new JsonObject { ["code"] = item.Code, ["fingerprint"] = item.Fingerprint }.StringifyJson(
             JsonOptions
         );
 
     /// <summary>The result of a <c>program_output</c> item.</summary>
     public static string ProgramOutputResult(OpenAIResponsesApi.ProgramOutput item) =>
-        new JsonObject { ["result"] = item.Result, ["status"] = item.Status }.ToJsonString(
+        new JsonObject { ["result"] = item.Result, ["status"] = item.Status }.StringifyJson(
             JsonOptions
         );
 
@@ -200,7 +200,7 @@ internal static class OpenAIResponsesOutput
             action["maxOutputLength"] = Number(maxOutputLength);
         }
 
-        return new JsonObject { ["action"] = action }.ToJsonString(JsonOptions);
+        return new JsonObject { ["action"] = action }.StringifyJson(JsonOptions);
     }
 
     /// <summary>The input of a <c>local_shell_call</c> item: the action with the fields of upstream's <c>localShellInputSchema</c> parse, in snake_case as the API returned them.</summary>
@@ -228,7 +228,7 @@ internal static class OpenAIResponsesOutput
             action["env"] = ToObject(env);
         }
 
-        return new JsonObject { ["action"] = action }.ToJsonString(JsonOptions);
+        return new JsonObject { ["action"] = action }.StringifyJson(JsonOptions);
     }
 
     /// <summary>The input of a streamed <c>local_shell_call</c> item: an exec action with camelCase fields, as upstream's stream builds it.</summary>
@@ -256,7 +256,7 @@ internal static class OpenAIResponsesOutput
             action["env"] = ToObject(env);
         }
 
-        return new JsonObject { ["action"] = action }.ToJsonString(JsonOptions);
+        return new JsonObject { ["action"] = action }.StringifyJson(JsonOptions);
     }
 
     /// <summary>The result of a <c>shell_call_output</c> item, in the shape of upstream's <c>shellOutputSchema</c>.</summary>
@@ -284,7 +284,7 @@ internal static class OpenAIResponsesOutput
         }
 
         result["output"] = output;
-        return result.ToJsonString(JsonOptions);
+        return result.StringifyJson(JsonOptions);
     }
 
     /// <summary>The input of a <c>computer_call</c> item, as upstream's <c>mapComputerCallInput</c> builds it: the batched actions, the pending safety checks, and the status.</summary>
@@ -324,7 +324,7 @@ internal static class OpenAIResponsesOutput
             ["actions"] = actions,
             ["pendingSafetyChecks"] = checks,
             ["status"] = item.Status,
-        }.ToJsonString(JsonOptions);
+        }.StringifyJson(JsonOptions);
     }
 
     private static JsonObject MapComputerAction(OpenAIResponsesApi.ComputerAction action)
@@ -426,7 +426,7 @@ internal static class OpenAIResponsesOutput
                 },
                 _ => throw new InvalidOperationException("Unknown apply patch operation."),
             },
-        }.ToJsonString(JsonOptions);
+        }.StringifyJson(JsonOptions);
 
     /// <summary>The <c>type</c> of an apply patch operation.</summary>
     public static string ApplyPatchOperationType(
@@ -509,7 +509,7 @@ internal static class OpenAIResponsesOutput
                 break;
         }
 
-        return result.ToJsonString();
+        return result.StringifyJson();
     }
 
     /// <summary>Provider metadata for a text block.</summary>
@@ -578,7 +578,7 @@ internal static class OpenAIResponsesOutput
     ) =>
         status == "completed"
             ? (false, WebSearchResult(action, results))
-            : (true, new JsonObject { ["status"] = status }.ToJsonString());
+            : (true, new JsonObject { ["status"] = status }.StringifyJson());
 
     /// <summary>The result a <c>web_search_call</c> reports.</summary>
     public static string WebSearchResult(
@@ -649,7 +649,7 @@ internal static class OpenAIResponsesOutput
             result["results"] = mappedResults;
         }
 
-        return result.ToJsonString();
+        return result.StringifyJson();
     }
 
     /// <summary>The <c>results</c> of a web search tool output, or null when the call has none.</summary>
@@ -719,7 +719,7 @@ internal static class OpenAIResponsesOutput
         }
 
         input["call_id"] = item.CallId;
-        return input.ToJsonString(JsonOptions);
+        return input.StringifyJson(JsonOptions);
     }
 
     /// <summary>The result a <c>tool_search_output</c> reports: the loaded tools.</summary>
@@ -731,7 +731,7 @@ internal static class OpenAIResponsesOutput
             tools.Add(tool.ToNode());
         }
 
-        return new JsonObject { ["tools"] = tools }.ToJsonString(JsonOptions);
+        return new JsonObject { ["tools"] = tools }.StringifyJson(JsonOptions);
     }
 
     /// <summary>The input a <c>video_metadata_call</c> reports. Maps to <c>mapVideoMetadataCallInput</c>.</summary>
@@ -748,7 +748,7 @@ internal static class OpenAIResponsesOutput
             input["videoId"] = item.VideoId;
         }
 
-        return input.ToJsonString(JsonOptions);
+        return input.StringifyJson(JsonOptions);
     }
 
     /// <summary>The execution a <c>video_read_call</c> reports: its own, else <c>client</c> for a video id and <c>server</c> otherwise.</summary>
@@ -826,7 +826,7 @@ internal static class OpenAIResponsesOutput
             input["compression"] = item.Compression;
         }
 
-        return input.ToJsonString(JsonOptions);
+        return input.StringifyJson(JsonOptions);
     }
 
     /// <summary>The result a <c>video_metadata_call_output</c> reports. Maps to <c>mapVideoMetadataCallOutput</c>.</summary>
@@ -866,7 +866,7 @@ internal static class OpenAIResponsesOutput
             ["type"] = "metadata",
             ["execution"] = item.Execution,
             ["output"] = output,
-        }.ToJsonString(JsonOptions);
+        }.StringifyJson(JsonOptions);
     }
 
     /// <summary>
@@ -933,18 +933,20 @@ internal static class OpenAIResponsesOutput
             }
         }
 
-        return result.ToJsonString(JsonOptions);
+        return result.StringifyJson(JsonOptions);
     }
 
     /// <summary>The result a <c>computer_call</c> without a call id reports: its status.</summary>
     public static string ComputerUseResult(string status) =>
-        new JsonObject { ["type"] = "computer_use_tool_result", ["status"] = status }.ToJsonString(
+        new JsonObject { ["type"] = "computer_use_tool_result", ["status"] = status }.StringifyJson(
             JsonOptions
         );
 
     /// <summary>The input a <c>code_interpreter_call</c> reports: the code and the container id.</summary>
     public static string CodeInterpreterInput(string? code, string containerId) =>
-        new JsonObject { ["code"] = code, ["containerId"] = containerId }.ToJsonString(JsonOptions);
+        new JsonObject { ["code"] = code, ["containerId"] = containerId }.StringifyJson(
+            JsonOptions
+        );
 
     /// <summary>The result a <c>code_interpreter_call</c> reports: its outputs, or null.</summary>
     public static string CodeInterpreterResult(
@@ -980,12 +982,12 @@ internal static class OpenAIResponsesOutput
             mapped = array;
         }
 
-        return new JsonObject { ["outputs"] = mapped }.ToJsonString(JsonOptions);
+        return new JsonObject { ["outputs"] = mapped }.StringifyJson(JsonOptions);
     }
 
     /// <summary>The result an <c>image_generation_call</c> reports.</summary>
     public static string ImageGenerationResult(string result) =>
-        new JsonObject { ["result"] = result }.ToJsonString(JsonOptions);
+        new JsonObject { ["result"] = result }.StringifyJson(JsonOptions);
 
     /// <summary>The result a <c>file_search_call</c> reports.</summary>
     public static string FileSearchResult(
@@ -1030,7 +1032,7 @@ internal static class OpenAIResponsesOutput
         {
             ["queries"] = ToArray(queries),
             ["results"] = mapped,
-        }.ToJsonString();
+        }.StringifyJson();
     }
 
     /// <summary>The retrieved files of a <c>file_search_call</c>, one per file id.</summary>

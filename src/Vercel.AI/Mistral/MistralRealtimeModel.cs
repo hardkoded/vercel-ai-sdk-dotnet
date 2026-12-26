@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mistral;
 
@@ -127,7 +128,7 @@ public sealed class MistralRealtimeModel
     /// <summary>Builds the session configuration. Maps to <c>buildSessionConfig</c>.</summary>
     public JsonElement BuildSessionConfig(RealtimeModelV4SessionConfig config)
     {
-        return JsonSerializer.SerializeToElement(
+        return JsonStrings.SerializeToElement(
             MistralRealtimeModelOptions.BuildMistralRealtimeSessionConfig(config, ModelId)
         );
     }

@@ -863,7 +863,11 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
             IReadOnlyList<ModelWarning> warnings
         )
         {
-            using (var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(body) ? "{}" : body))
+            using (
+                var document = JsonStrings.ParseDocument(
+                    string.IsNullOrWhiteSpace(body) ? "{}" : body
+                )
+            )
             {
                 var root = document.RootElement;
                 var text = string.Empty;

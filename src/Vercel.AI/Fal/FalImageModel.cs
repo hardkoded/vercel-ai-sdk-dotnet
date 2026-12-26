@@ -117,7 +117,7 @@ public sealed class FalImageModel : IImageModel
                 .SendAsync(
                     HttpMethod.Post,
                     ApiKeys.Combine(_provider.Options.BaseUrl, "/" + ModelId),
-                    ProviderExchange.Json(body.ToJsonString()),
+                    ProviderExchange.Json(body.StringifyJson()),
                     call.Headers,
                     cancellationToken
                 )
@@ -128,7 +128,7 @@ public sealed class FalImageModel : IImageModel
             throw ProviderHttp.MapStatus(error.StatusCode, message, error.ResponseBody);
         }
 
-        using var document = JsonDocument.Parse(response.Body);
+        using var document = JsonStrings.ParseDocument(response.Body);
         var root = document.RootElement;
         var targetImages = ReadImages(root, response.Body);
         var images = new List<object?>();
@@ -161,7 +161,7 @@ public sealed class FalImageModel : IImageModel
             }
         }
 
-        var providerMetadata = JsonSerializer.SerializeToElement(
+        var providerMetadata = JsonStrings.SerializeToElement(
             new JsonObject { [FalProvider.ProviderId] = fal }
         );
         return new ImageModelResult(
@@ -500,7 +500,7 @@ public sealed class FalImageModel : IImageModel
 
         try
         {
-            using var document = JsonDocument.Parse(body!);
+            using var document = JsonStrings.ParseDocument(body!);
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {

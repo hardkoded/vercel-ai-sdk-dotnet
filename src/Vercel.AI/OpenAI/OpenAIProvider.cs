@@ -408,7 +408,7 @@ internal sealed class OpenAIBatchModel : IBatchModel
             .Http.SendJsonAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "batches"),
-                body.ToJsonString(),
+                body.StringifyJson(),
                 await _provider
                     .CreateOpenAIHeadersAsync(null, cancellationToken)
                     .ConfigureAwait(false),

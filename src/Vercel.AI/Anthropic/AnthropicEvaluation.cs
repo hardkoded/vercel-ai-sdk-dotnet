@@ -171,7 +171,7 @@ public sealed class AnthropicEvaluationModel : IRubricModel
             {
                 var node = providerOptions["anthropic"].ToNode() as JsonObject ?? new JsonObject();
                 node["thinking"] = new JsonObject { ["type"] = "disabled" };
-                using var document = JsonDocument.Parse(node.ToJsonString());
+                using var document = JsonStrings.ParseDocument(node.StringifyJson());
                 providerOptions["anthropic"] = document.RootElement.Clone();
             }
 
@@ -204,7 +204,7 @@ public sealed class AnthropicEvaluationModel : IRubricModel
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
                 _provider.MessagesUri(),
-                prepared.Body.ToJsonString(),
+                prepared.Body.StringifyJson(),
                 headers,
                 cancellationToken
             )
@@ -273,7 +273,7 @@ public sealed class AnthropicEvaluationModel : IRubricModel
             ["required"] = required,
             ["additionalProperties"] = false,
         };
-        using var document = JsonDocument.Parse(schema.ToJsonString());
+        using var document = JsonStrings.ParseDocument(schema.StringifyJson());
         return document.RootElement.Clone();
     }
 
@@ -283,7 +283,7 @@ public sealed class AnthropicEvaluationModel : IRubricModel
         string json
     )
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         var root = document.RootElement;
         var answers = new Dictionary<string, AnthropicEvaluationAnswer>();
         for (var i = 0; i < questions.Count; i++)

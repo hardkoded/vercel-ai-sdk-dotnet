@@ -199,7 +199,7 @@ public sealed partial class Tool
         var json = call.Output as string ?? "null";
         try
         {
-            using var document = JsonDocument.Parse(json);
+            using var document = JsonStrings.ParseDocument(json);
             return document.RootElement.ValueKind == JsonValueKind.String
                 ? new TextToolModelOutput(document.RootElement.GetStringValue()!)
                 : new JsonToolModelOutput(document.RootElement.Clone());

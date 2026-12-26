@@ -135,7 +135,7 @@ public sealed class ReplicateVideoModel : IVideoModel
             .SendAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, path),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 call.Headers,
                 cancellationToken
             )
@@ -147,7 +147,7 @@ public sealed class ReplicateVideoModel : IVideoModel
             ["getUrl"] = prediction.GetProperty("urls").GetProperty("get").GetStringValue(),
         };
         return new VideoStartResult(
-            OperationJson.Parse(operation.ToJsonString()),
+            OperationJson.Parse(operation.StringifyJson()),
             warnings,
             response: Response(response, timestamp)
         );
@@ -225,7 +225,7 @@ public sealed class ReplicateVideoModel : IVideoModel
                 [new VideoOutput("url", output, mediaType: "video/mp4")],
                 warnings: [],
                 providerMetadata: OperationJson.Parse(
-                    new JsonObject { [ReplicateProvider.ProviderId] = metadata }.ToJsonString()
+                    new JsonObject { [ReplicateProvider.ProviderId] = metadata }.StringifyJson()
                 ),
                 response: Response(response, timestamp)
             );
@@ -336,7 +336,7 @@ public sealed class ReplicateVideoModel : IVideoModel
         JsonElement prediction;
         try
         {
-            using var document = JsonDocument.Parse(body);
+            using var document = JsonStrings.ParseDocument(body);
             prediction = document.RootElement.Clone();
         }
         catch (JsonException)

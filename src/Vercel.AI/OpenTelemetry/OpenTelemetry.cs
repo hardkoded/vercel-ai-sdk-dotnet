@@ -10,6 +10,7 @@ using System.Text.Json;
 using Vercel.AI.GenerateObject;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenTelemetry;
 
@@ -522,8 +523,8 @@ public class OpenTelemetry : ITelemetry
 
     private static string ToolChoiceJson(ToolChoice toolChoice) =>
         toolChoice is ToolChoice.NamedChoice named
-            ? "{\"type\":\"tool\",\"toolName\":" + JsonSerializer.Serialize(named.ToolName) + "}"
-            : "{\"type\":" + JsonSerializer.Serialize(toolChoice.Type) + "}";
+            ? "{\"type\":\"tool\",\"toolName\":" + JsonStrings.Serialize(named.ToolName) + "}"
+            : "{\"type\":" + JsonStrings.Serialize(toolChoice.Type) + "}";
 
     /// <summary>Maps to <c>recordInferenceDuration</c>.</summary>
     private void RecordInferenceDuration(
@@ -2004,7 +2005,7 @@ public class OpenTelemetry : ITelemetry
     }
 
     private static string TextMessages(string role, string content) =>
-        System.Text.Json.JsonSerializer.Serialize(
+        JsonStrings.Serialize(
             new[] { new { role, parts = new[] { new { type = "text", content } } } }
         );
 
@@ -2023,8 +2024,7 @@ public class OpenTelemetry : ITelemetry
             .AllowNamedFloatingPointLiterals,
     };
 
-    private static string Json(object? value) =>
-        System.Text.Json.JsonSerializer.Serialize(value, JsonOptions);
+    private static string Json(object? value) => JsonStrings.Serialize(value, JsonOptions);
 
     private void OnObjectOperationStart(GenerateObjectStartEvent e)
     {

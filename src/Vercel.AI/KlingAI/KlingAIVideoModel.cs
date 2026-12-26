@@ -189,7 +189,7 @@ public sealed class KlingAIVideoModel : IVideoModel
         var response = await SendAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, endpointPath),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 call,
                 cancellationToken
             )
@@ -198,7 +198,7 @@ public sealed class KlingAIVideoModel : IVideoModel
         string? taskId;
         try
         {
-            using var document = JsonDocument.Parse(response.Body);
+            using var document = JsonStrings.ParseDocument(response.Body);
             var data = ReadEnvelope(document.RootElement, response.Body);
             taskId = data.HasValue ? String(data.Value, "task_id") : null;
             if (data.HasValue && taskId == null)
@@ -220,7 +220,7 @@ public sealed class KlingAIVideoModel : IVideoModel
 
         var operation = new JsonObject { ["taskId"] = taskId, ["endpointPath"] = endpointPath };
         return new VideoStartResult(
-            OperationJson.Parse(operation.ToJsonString()),
+            OperationJson.Parse(operation.StringifyJson()),
             warnings,
             response: Response(response, timestamp)
         );
@@ -274,7 +274,7 @@ public sealed class KlingAIVideoModel : IVideoModel
         JsonElement? data;
         try
         {
-            using var document = JsonDocument.Parse(response.Body);
+            using var document = JsonStrings.ParseDocument(response.Body);
             data = ReadEnvelope(document.RootElement, response.Body)?.Clone();
         }
         catch (JsonException)
@@ -323,7 +323,7 @@ public sealed class KlingAIVideoModel : IVideoModel
         var response = await SendAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, endpointPath),
-                ProviderExchange.Json(body.ToJsonString()),
+                ProviderExchange.Json(body.StringifyJson()),
                 call,
                 cancellationToken,
                 apiKeyOnly: true
@@ -355,7 +355,7 @@ public sealed class KlingAIVideoModel : IVideoModel
             ["apiVersion"] = "v4",
         };
         return new VideoStartResult(
-            OperationJson.Parse(operation.ToJsonString()),
+            OperationJson.Parse(operation.StringifyJson()),
             warnings,
             response: Response(response, timestamp)
         );
@@ -908,7 +908,7 @@ public sealed class KlingAIVideoModel : IVideoModel
         return new VideoStatusResult(
             "completed",
             outputs,
-            providerMetadata: OperationJson.Parse(providerMetadata.ToJsonString()),
+            providerMetadata: OperationJson.Parse(providerMetadata.StringifyJson()),
             response: Response(response, timestamp)
         );
     }

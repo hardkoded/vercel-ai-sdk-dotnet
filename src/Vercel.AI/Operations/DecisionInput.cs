@@ -30,7 +30,7 @@ public sealed class DecisionInput
             throw new ArgumentNullException(nameof(text));
         }
 
-        using var document = JsonDocument.Parse(JsonSerializer.Serialize(text));
+        using var document = JsonStrings.ParseDocument(JsonStrings.Serialize(text));
         return new DecisionInput(document.RootElement.Clone());
     }
 
@@ -55,7 +55,7 @@ public sealed class DecisionInput
     /// <summary>Parses JSON text into an input. The text must be a JSON string, object, or array.</summary>
     public static DecisionInput Parse(string json)
     {
-        using var document = JsonDocument.Parse(json);
+        using var document = JsonStrings.ParseDocument(json);
         return FromJson(document.RootElement);
     }
 

@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Meta;
 
@@ -99,7 +100,7 @@ public sealed class MetaLanguageModelResponsesOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            [MetaProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+            [MetaProvider.ProviderId] = JsonStrings.SerializeToElement(json),
         };
     }
 

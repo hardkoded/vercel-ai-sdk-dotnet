@@ -105,7 +105,7 @@ public sealed class GatewayExtractionModel : IExtractionCaller
                 .Http.SendJsonStringAsync(
                     HttpMethod.Post,
                     _provider.Route("extraction-model"),
-                    body.ToJsonString(),
+                    body.StringifyJson(),
                     requestHeaders,
                     cancellationToken
                 )
@@ -123,22 +123,22 @@ public sealed class GatewayExtractionModel : IExtractionCaller
                 );
             }
 
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiTimeoutException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
         catch (ApiConnectionException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.ToJsonString());
+            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
 
         JsonElement root;
         var answers = new Dictionary<string, ExtractionAnswer>();
         try
         {
-            using var document = JsonDocument.Parse(
+            using var document = JsonStrings.ParseDocument(
                 string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
             );
             root = document.RootElement.Clone();
@@ -243,7 +243,7 @@ public sealed class GatewayExtractionModel : IExtractionCaller
 
         try
         {
-            using var document = JsonDocument.Parse(exception.ResponseBody);
+            using var document = JsonStrings.ParseDocument(exception.ResponseBody);
             if (
                 !document.RootElement.TryGetProperty("error", out var error)
                 || error.ValueKind != JsonValueKind.Object

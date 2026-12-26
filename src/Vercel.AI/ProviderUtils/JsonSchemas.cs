@@ -56,7 +56,7 @@ public static class JsonSchemas
             AddAdditionalProperties(root);
         }
 
-        return JsonSerializer.SerializeToElement(schema);
+        return JsonStrings.SerializeToElement(schema);
     }
 
     // The element type of a collection, or JsonElement (any value) for a type that does not name one.
@@ -427,7 +427,7 @@ public static class JsonSchemas
             return "null";
         }
 
-        return RelaxNonAscii(node.ToJsonString(Compact));
+        return RelaxNonAscii(node.StringifyJson(Compact));
     }
 
     /// <summary>
@@ -463,12 +463,19 @@ public static class JsonSchemas
                     continue;
                 }
 
-                if (code >= 0x80)
+                // A lone surrogate stays an escape, as JSON.stringify writes it.
+                if (code >= 0x80 && !char.IsSurrogate((char)code))
                 {
                     builder.Append((char)code);
                     i += 5;
                     continue;
                 }
+            }
+
+            // An escaped backslash: the "u" after it is text.
+            if (json[i] == '\\' && i + 1 < json.Length && json[i + 1] == '\\')
+            {
+                builder.Append(json[i++]);
             }
 
             builder.Append(json[i]);

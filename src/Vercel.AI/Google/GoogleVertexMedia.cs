@@ -91,7 +91,7 @@ public sealed class GoogleVertexCloudSpeechModel : ISpeechModel
                     warning.Details
                 ))
                 .ToList(),
-            JsonSerializer.SerializeToElement(
+            JsonStrings.SerializeToElement(
                 new JsonObject { ["google"] = new JsonObject { ["mimeType"] = "audio/wav" } }
             ),
             new ProviderResponse(
@@ -137,7 +137,7 @@ public sealed class GoogleVertexCloudSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         var audio = Array.Empty<byte>();
@@ -536,7 +536,7 @@ public sealed class GoogleVertexSpeechTranscriptionModel : ITranscriptionModel, 
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(
+        using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         var root = document.RootElement;
@@ -988,7 +988,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         JsonElement? metadata = null;
         if (GoogleJson.TryObject(root, "usageMetadata", out var usage))
         {
-            metadata = JsonSerializer.SerializeToElement(
+            metadata = JsonStrings.SerializeToElement(
                 new JsonObject
                 {
                     ["google"] = new JsonObject { ["usageMetadata"] = usage.ToNode() },
@@ -1107,7 +1107,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         return new TranscriptionStreamStart(
             new ModelPartStream(session.Queue, session.Cancel),
             new ProviderResponse(timestamp: timestamp, modelId: ModelId),
-            new ProviderRequest(setup.ToJsonString())
+            new ProviderRequest(setup.StringifyJson())
         );
     }
 
@@ -1494,7 +1494,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
                     outputTokens: ReadInt(raw, "candidatesTokenCount"),
                     totalTokens: ReadInt(raw, "totalTokenCount")
                 );
-                metadata = JsonSerializer.SerializeToElement(
+                metadata = JsonStrings.SerializeToElement(
                     new JsonObject
                     {
                         ["google"] = new JsonObject { ["usageMetadata"] = raw.ToNode() },
@@ -1529,7 +1529,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
                 }
 
                 Queue.Enqueue(new ModelStreamPart { Type = "stream-start", Warnings = _warnings });
-                socket.Send(new JsonObject { ["setup"] = _setup.DeepClone() }.ToJsonString());
+                socket.Send(new JsonObject { ["setup"] = _setup.DeepClone() }.StringifyJson());
             }
 
             // Audio may only be sent after the server acknowledged the setup.
@@ -1591,7 +1591,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
                                         + _inputAudioRate.ToString(CultureInfo.InvariantCulture),
                                 },
                             },
-                        }.ToJsonString()
+                        }.StringifyJson()
                     );
                     // Backpressure: pause reads while the socket buffer is full.
                     await WebSocketUtils
@@ -1652,7 +1652,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             JsonElement message;
             try
             {
-                using var document = JsonDocument.Parse(text);
+                using var document = JsonStrings.ParseDocument(text);
                 message = document.RootElement.Clone();
             }
             catch (JsonException)

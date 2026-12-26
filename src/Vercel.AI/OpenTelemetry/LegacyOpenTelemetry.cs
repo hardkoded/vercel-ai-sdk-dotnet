@@ -422,7 +422,7 @@ public class LegacyOpenTelemetry : ITelemetry
         return result;
     }
 
-    private static string Json(object? value) => JsonSerializer.Serialize(value, JsonOptions);
+    private static string Json(object? value) => JsonStrings.Serialize(value, JsonOptions);
 
     private static string? CallIdOf(IOperationEndEvent e) =>
         e switch
@@ -486,7 +486,7 @@ public class LegacyOpenTelemetry : ITelemetry
             );
         }
 
-        return array.ToJsonString();
+        return array.StringifyJson();
     }
 
     private static string? FilesJson(IReadOnlyList<GeneratedFile> files)
@@ -509,7 +509,7 @@ public class LegacyOpenTelemetry : ITelemetry
             );
         }
 
-        return array.ToJsonString();
+        return array.StringifyJson();
     }
 
     private static JsonNode? ParseJson(string? json)
@@ -521,7 +521,7 @@ public class LegacyOpenTelemetry : ITelemetry
 
         try
         {
-            return JsonNode.Parse(json);
+            return JsonStrings.ParseNode(json);
         }
         catch (JsonException)
         {
@@ -604,7 +604,7 @@ public class LegacyOpenTelemetry : ITelemetry
             node["messages"] = MessagesNode(messages);
         }
 
-        return node.ToJsonString();
+        return node.StringifyJson();
     }
 
     private static IEnumerable<KeyValuePair<string, string?>>? NullableValues(
@@ -899,7 +899,7 @@ public class LegacyOpenTelemetry : ITelemetry
                         try
                         {
                             return JsonParsing.IsParsable(e.ObjectText)
-                                ? JsonNode.Parse(e.ObjectText)?.ToJsonString()
+                                ? JsonStrings.ParseNode(e.ObjectText)?.StringifyJson()
                                 : e.ObjectText;
                         }
                         catch (JsonException)
@@ -1030,8 +1030,8 @@ public class LegacyOpenTelemetry : ITelemetry
 
     private static string ToolChoiceJson(ToolChoice toolChoice) =>
         toolChoice is ToolChoice.NamedChoice named
-            ? "{\"type\":\"tool\",\"toolName\":" + JsonSerializer.Serialize(named.ToolName) + "}"
-            : "{\"type\":" + JsonSerializer.Serialize(toolChoice.Type) + "}";
+            ? "{\"type\":\"tool\",\"toolName\":" + JsonStrings.Serialize(named.ToolName) + "}"
+            : "{\"type\":" + JsonStrings.Serialize(toolChoice.Type) + "}";
 
     private void OnToolExecutionStartCore(ToolExecutionStartEvent e)
     {
@@ -1052,7 +1052,7 @@ public class LegacyOpenTelemetry : ITelemetry
                 ["ai.toolCall.id"] = toolCall.ToolCallId,
                 ["ai.toolCall.args"] = Out(() =>
                     // Upstream stringifies the parsed input, so the attribute is compact JSON, not the raw text of the model.
-                    ParseJson(toolCall.ArgumentsJson)?.ToJsonString()
+                    ParseJson(toolCall.ArgumentsJson)?.StringifyJson()
                     ?? toolCall.ArgumentsJson
                 ),
             }

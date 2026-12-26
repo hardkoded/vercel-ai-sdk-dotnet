@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Cohere;
 
@@ -69,7 +70,7 @@ public sealed class CohereRerankingModelOptions : SharedProviderOptions
 
         return new Dictionary<string, JsonElement>
         {
-            [CohereProvider.ProviderName] = JsonSerializer.SerializeToElement(json),
+            [CohereProvider.ProviderName] = JsonStrings.SerializeToElement(json),
         };
     }
 }

@@ -333,7 +333,7 @@ internal static class TencentTokenHubVideo
                     .ToList(),
                 warnings: [],
                 providerMetadata: OperationJson.Parse(
-                    new JsonObject { ["tencent"] = metadata }.ToJsonString()
+                    new JsonObject { ["tencent"] = metadata }.StringifyJson()
                 ),
                 response: response
             );
