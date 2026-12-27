@@ -185,7 +185,7 @@ public sealed class GoogleMultimodalEmbedding : IEmbeddingCaller
 
                 using (
                     var document = ResponseHandlers.ParseJsonResponseDocument(
-                        string.IsNullOrEmpty(payload) ? "{}" : payload,
+                        payload,
                         (int)response.StatusCode,
                         request.RequestUri!.ToString()
                     )

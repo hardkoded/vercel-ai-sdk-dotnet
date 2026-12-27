@@ -137,10 +137,7 @@ public sealed class GoogleVertexCloudSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
-            response,
-            emptyIsObject: true
-        );
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var audio = Array.Empty<byte>();
         if (
             document.RootElement.ValueKind == JsonValueKind.Object
@@ -537,10 +534,7 @@ public sealed class GoogleVertexSpeechTranscriptionModel : ITranscriptionModel, 
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
-            response,
-            emptyIsObject: true
-        );
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
         var texts = new List<string>();
         var segments = new List<TranscriptSegment>();

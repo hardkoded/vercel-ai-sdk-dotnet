@@ -128,10 +128,7 @@ public sealed class GatewayDecisionModel : IDecisionCaller
             throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
         }
 
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
-            response,
-            emptyIsObject: true
-        );
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement.Clone();
         var answers = new Dictionary<string, DecisionAnswer>();
         foreach (var answer in root.GetProperty("answers").EnumerateObject())

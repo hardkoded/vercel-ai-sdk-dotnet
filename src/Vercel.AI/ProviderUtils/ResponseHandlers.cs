@@ -158,25 +158,19 @@ public static class ResponseHandlers
         }
     }
 
-    /// <summary>With <paramref name="emptyIsObject"/>, a blank body reads as <c>{}</c>.</summary>
-    internal static JsonDocument ParseJsonResponseDocument(
-        ProviderTextResponse response,
-        bool emptyIsObject = false
-    ) =>
+    /// <summary><see cref="ParseJsonResponseDocument(string, int, string, IReadOnlyDictionary{string, string})"/> for a response.</summary>
+    internal static JsonDocument ParseJsonResponseDocument(ProviderTextResponse response) =>
         ParseJsonResponseDocument(
-            emptyIsObject && string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body,
+            response.Body,
             response.StatusCode,
             response.Url,
             response.Headers
         );
 
-    /// <summary>With <paramref name="emptyIsObject"/>, a blank body reads as <c>{}</c>.</summary>
-    internal static JsonDocument ParseJsonResponseDocument(
-        ProviderExchangeResult response,
-        bool emptyIsObject = false
-    ) =>
+    /// <summary><see cref="ParseJsonResponseDocument(string, int, string, IReadOnlyDictionary{string, string})"/> for a response.</summary>
+    internal static JsonDocument ParseJsonResponseDocument(ProviderExchangeResult response) =>
         ParseJsonResponseDocument(
-            emptyIsObject && string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body,
+            response.Body,
             response.StatusCode,
             response.Url,
             response.Headers

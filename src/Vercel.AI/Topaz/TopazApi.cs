@@ -109,7 +109,7 @@ internal static class TopazApi
     {
         try
         {
-            return SecureJson.ParseDocument(string.IsNullOrWhiteSpace(text) ? "{}" : text);
+            return SecureJson.ParseDocument(text);
         }
         catch (JsonException exception)
         {

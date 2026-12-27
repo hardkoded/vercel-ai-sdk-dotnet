@@ -655,7 +655,17 @@ internal static class DeepgramFluxStreamingTranscription
                 return Task.CompletedTask;
             }
 
-            using var document = SecureJson.ParseDocument(text);
+            JsonDocument parsed;
+            try
+            {
+                parsed = SecureJson.ParseDocument(text);
+            }
+            catch (JsonException error)
+            {
+                throw new JsonParseException(text, error);
+            }
+
+            using var document = parsed;
             var root = document.RootElement;
             if (
                 root.ValueKind != JsonValueKind.Object

@@ -97,9 +97,7 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
         JsonDocument document;
         try
         {
-            document = SecureJson.ParseDocument(
-                string.IsNullOrWhiteSpace(http.Body) ? "null" : http.Body
-            );
+            document = SecureJson.ParseDocument(http.Body);
         }
         catch (JsonException)
         {

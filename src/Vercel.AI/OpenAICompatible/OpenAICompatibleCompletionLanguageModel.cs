@@ -87,10 +87,7 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
-            response,
-            emptyIsObject: true
-        );
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
         if (
             !root.TryGetProperty("choices", out var choices)

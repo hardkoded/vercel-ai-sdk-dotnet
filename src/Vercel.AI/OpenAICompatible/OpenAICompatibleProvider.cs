@@ -812,10 +812,7 @@ public sealed class OpenAICompatibleEmbeddingModel : IEmbeddingModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var parsed = ResponseHandlers.ParseJsonResponseDocument(
-            response,
-            emptyIsObject: true
-        );
+        using var parsed = ResponseHandlers.ParseJsonResponseDocument(response);
         var vectors = new List<float[]>();
         if (
             parsed.RootElement.TryGetProperty("data", out var data)
@@ -1158,10 +1155,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
         CancellationToken cancellationToken
     )
     {
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
-            response,
-            emptyIsObject: true
-        );
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
         LanguageModelUsage? imageUsage = null;
         if (root.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object)

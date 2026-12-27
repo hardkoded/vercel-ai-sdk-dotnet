@@ -333,12 +333,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         JsonNode? last;
         while (true)
         {
-            using (
-                var parsed = ResponseHandlers.ParseJsonResponseDocument(
-                    response,
-                    emptyIsObject: true
-                )
-            )
+            using (var parsed = ResponseHandlers.ParseJsonResponseDocument(response))
             {
                 last = parsed.RootElement.ToNode();
             }

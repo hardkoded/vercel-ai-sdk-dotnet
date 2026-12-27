@@ -658,10 +658,7 @@ public sealed class GatewayVideoModel : IVideoModel
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            var document = ResponseHandlers.ParseJsonResponseDocument(
-                response,
-                emptyIsObject: true
-            );
+            var document = ResponseHandlers.ParseJsonResponseDocument(response);
             return (document, document.RootElement, response.Headers);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

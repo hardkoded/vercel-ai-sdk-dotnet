@@ -423,7 +423,7 @@ public sealed class GoogleDecisionModel : IDecisionCaller
     {
         try
         {
-            return SecureJson.ParseDocument(string.IsNullOrWhiteSpace(body) ? "{}" : body);
+            return SecureJson.ParseDocument(body);
         }
         catch (JsonException exception)
         {

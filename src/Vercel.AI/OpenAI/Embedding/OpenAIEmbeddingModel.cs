@@ -148,10 +148,7 @@ public sealed class OpenAIEmbeddingModel : IEmbeddingModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
-            response,
-            emptyIsObject: true
-        );
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var vectors = new List<float[]>();
         if (
             document.RootElement.TryGetProperty("data", out var data)
