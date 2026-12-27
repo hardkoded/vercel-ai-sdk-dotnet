@@ -686,8 +686,14 @@ public static class JsonSchemaValidator
 
     private static JsonElement JsonElementFrom(JsonNode? node)
     {
+        if (node is not null)
+        {
+            // A copy: a validated number keeps its value, also one that JSON.stringify writes as null.
+            return node.ToElement();
+        }
+
 #pragma warning disable RS0030 // JSON the SDK wrote.
-        using (var document = JsonStrings.ParseDocument(node?.StringifyJson() ?? "null"))
+        using (var document = JsonStrings.ParseDocument("null"))
 #pragma warning restore RS0030
         {
             return document.RootElement.Clone();

@@ -419,10 +419,8 @@ public static class ToolCallParser
         // a provider tool's schema is a Zod object upstream, which drops the properties it does not declare before it validates
         if (tool.IsProviderDefined && tool.InputSchema.ValueKind == JsonValueKind.Object)
         {
-            input = ParseJson(
-                JsonSchemaProjection.Project(tool.InputSchema, input.ToNode())?.StringifyJson()
-                    ?? "null"
-            );
+            input = JsonSchemaProjection.Project(tool.InputSchema, input.ToNode())?.ToElement()
+                ?? ParseJson("null");
         }
 
         if (!tool.IsProviderDefined || tool.InputSchema.ValueKind == JsonValueKind.Object)

@@ -25,7 +25,11 @@ public sealed class ToolCallsTests
             [
                 Assistant(Call("quux", "thwomp", """{"foo":"bar123"}""")),
                 // JSON.stringify writes a number from its value and lists an array index key first.
-                ToolJson("quux", "thwomp", """{"oof":"321rab","n":5.0,"2":1e1}"""),
+                ToolJson(
+                    "quux",
+                    "thwomp",
+                    """{"oof":"321rab","n":5.0,"2":1e1,"id":9007199254740993.0}"""
+                ),
             ]
         );
 
@@ -34,7 +38,7 @@ public sealed class ToolCallsTests
             """
             [{"content":"","role":"assistant",
               "tool_calls":[{"function":{"arguments":"{\"foo\":\"bar123\"}","name":"thwomp"},"id":"quux","type":"function"}]},
-             {"content":"{\"2\":10,\"oof\":\"321rab\",\"n\":5}","role":"tool","tool_call_id":"quux"}]
+             {"content":"{\"2\":10,\"oof\":\"321rab\",\"n\":5,\"id\":9007199254740993}","role":"tool","tool_call_id":"quux"}]
             """
         );
         Assert.Empty(result.Warnings);

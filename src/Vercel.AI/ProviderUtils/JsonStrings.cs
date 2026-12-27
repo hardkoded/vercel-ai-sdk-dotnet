@@ -80,10 +80,10 @@ internal static class JsonStrings
         return document.RootElement.ToNode();
     }
 
-    /// <summary>A node the SDK built, as an element.</summary>
+    /// <summary>A node the SDK built, as an element. It is a copy, not a <c>JSON.stringify</c>: numbers keep their text.</summary>
     public static JsonElement ToElement(this JsonNode node)
     {
-        using var document = ParseDocument(node.StringifyJson());
+        using var document = ParseDocument(node.WriteNode(null));
         return document.RootElement.Clone();
     }
 
@@ -140,14 +140,18 @@ internal static class JsonStrings
     /// <c>JSON.stringify</c> of a node: numbers and object keys as <see cref="AsJavaScript"/> writes them, keeping lone
     /// surrogates that <see cref="JsonNode.ToJsonString"/> loses or rejects.
     /// </summary>
-    public static string StringifyJson(this JsonNode node, JsonSerializerOptions? options = null)
+    public static string StringifyJson(this JsonNode node, JsonSerializerOptions? options = null) =>
+        AsJavaScript(node.WriteNode(options));
+
+    // The text of a node, with its numbers and keys as the node holds them.
+    private static string WriteNode(this JsonNode node, JsonSerializerOptions? options)
     {
         try
         {
             var json = node.ToJsonString(options);
             if (!MayHaveReplaced(json))
             {
-                return AsJavaScript(json);
+                return json;
             }
         }
         catch (InvalidOperationException)
@@ -163,7 +167,7 @@ internal static class JsonStrings
             options.TypeInfoResolver ??= JsonSerializerOptions.Default.TypeInfoResolver;
         }
 
-        return AsJavaScript(Rebuild(node)!.ToJsonString(options));
+        return Rebuild(node)!.ToJsonString(options);
     }
 
     /// <summary>
@@ -294,7 +298,8 @@ internal static class JsonStrings
             if (character == '"')
             {
                 var end = StringEnd(json, index);
-                if (json[index + 1] is >= '0' and <= '9' && IsName(json, end))
+                // An escape can spell a digit.
+                if (json[index + 1] is (>= '0' and <= '9') or '\\' && IsName(json, end))
                 {
                     return true;
                 }
@@ -359,7 +364,12 @@ internal static class JsonStrings
                 }
                 else
                 {
-                    builder.Append(FormatNumber(json.Substring(start, index - start)));
+                    var number = json.Substring(start, index - start);
+                    builder.Append(
+                        !roundIntegers && ExactInteger(number) is { } exact
+                            ? exact
+                            : FormatNumber(number)
+                    );
                 }
 
                 break;
@@ -390,7 +400,10 @@ internal static class JsonStrings
         {
             var start = builder.Length;
             var nameEnd = StringEnd(json, index);
-            var arrayIndex = ArrayIndex(json.Substring(index + 1, nameEnd - index - 2));
+            var name = json.Substring(index, nameEnd - index);
+            var arrayIndex = ArrayIndex(
+                name.IndexOf('\\') < 0 ? name.Substring(1, name.Length - 2) : Unescape(name)
+            );
             builder.Append(json, index, nameEnd - index);
             index = nameEnd;
             AppendWhitespace(builder, json, ref index);
@@ -522,6 +535,16 @@ internal static class JsonStrings
                 out _
             ) || ulong.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _);
     }
+
+    // The digits of an integer above 2^53 that a long or ulong holds, however it is written (9007199254740993.0).
+    private static string? ExactInteger(string source) =>
+        decimal.TryParse(source, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+        && value == decimal.Truncate(value)
+        && Math.Abs(value) > 9007199254740992m
+        && value >= long.MinValue
+        && value <= ulong.MaxValue
+            ? decimal.Truncate(value).ToString("0", CultureInfo.InvariantCulture)
+            : null;
 
     // Number::toString of ECMA-262, for the double that JSON.parse reads from a number.
     private static string FormatNumber(string source)
