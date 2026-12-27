@@ -161,7 +161,7 @@ public sealed class BatchTypesTests
         var request = new TextBatchRequest("request-1", "model-a");
         Assert.Equal("text", request.Type);
         Assert.Equal(typeof(string), PropertyType<TextBatchRequest>("Model"));
-        Assert.Equal(typeof(IReadOnlyList<BatchTool>), PropertyType<TextBatchRequest>("Tools"));
+        Assert.Equal(typeof(IReadOnlyList<Tool>), PropertyType<TextBatchRequest>("Tools"));
         Assert.Null(typeof(TextBatchRequest).GetProperty("StopWhen"));
     }
 
@@ -175,14 +175,11 @@ public sealed class BatchTypesTests
     {
         var tools = new[]
         {
-            new BatchTool(
+            Tool.Function(
                 "weather",
-                System
-                    .Text.Json.JsonDocument.Parse(
-                        "{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}}}"
-                    )
-                    .RootElement,
-                execute: (_, _) => Task.FromResult<object?>(new { temperature = 20 })
+                null,
+                "{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}}}",
+                (_, _) => Task.FromResult("{\"temperature\":20}")
             ),
         };
 

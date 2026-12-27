@@ -39,7 +39,6 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [BatchStartResult](/api/Vercel.AI.Operations/BatchStartResult/) | Start acknowledgement. |
 | [BatchStatus](/api/Vercel.AI.Operations/BatchStatus/) | The latest status of a batch. It is also upstream's Batch (BatchReference &amp; BatchStatus), so the start, list, and status results are all BatchReference values. |
 | [BatchTextGeneration](/api/Vercel.AI.Operations/BatchTextGeneration/) | A provider text generation inside a batch item. |
-| [BatchTool](/api/Vercel.AI.Operations/BatchTool/) | A tool definition forwarded to a batch without being executed. |
 | [BatchUsage](/api/Vercel.AI.Operations/BatchUsage/) | Usage returned to batch callers. |
 | [Decide](/api/Vercel.AI.Operations/Decide/) | Decides typed questions. Maps to experimental_decide. |
 | [DecideEvent](/api/Vercel.AI.Operations/DecideEvent/) | Lifecycle event for decide. |

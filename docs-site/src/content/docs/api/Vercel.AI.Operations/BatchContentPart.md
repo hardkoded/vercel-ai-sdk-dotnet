@@ -118,23 +118,6 @@ File URL before download.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L436)
 
-<a id="Vercel_AI_Operations_BatchContentPart_Input_"></a>
-<a id="Vercel_AI_Operations_BatchContentPart_Input"></a>
-
-### Input
-
-
-```csharp
-public JsonElement? Input { get; set; }
-```
-
-
-Parsed tool input.
-
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L412)
-
 <a id="Vercel_AI_Operations_BatchContentPart_IsError_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_IsError"></a>
 

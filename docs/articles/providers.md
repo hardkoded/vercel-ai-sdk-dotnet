@@ -3045,6 +3045,14 @@ Providers such as OpenAI and Google cache a prompt automatically. With `caching:
 
 A `text` `BatchRequest` takes either `Prompt` (a string) or `Messages` (a `ModelMessage` list), plus `Instructions` or `System`, like `generateText`. Combining `Prompt` and `Messages` throws `InvalidPromptException`. `Batch.StartBatchAsync` passes the batch API's `SupportedUrls` to `LanguageModelPrompts.ConvertToLanguageModelPromptAsync` (upstream `supportedUrls` of `convertToLanguageModelPrompt`). File parts whose URL matches a supported pattern stay URLs, and the others are downloaded with the default download function. OpenAI and xAI batches convert file parts the same way as their Responses models.
 
+## Batch tools
+
+`BatchRequest.Tools` takes the same `Tool` values as `GenerateTextOptions.Tools`, both function tools and provider-defined tools. Batch processing does not run them: it sends their definitions, and neither `Execute` nor any other callback of a tool is called. A tool name must have the same definition in every request of a batch.
+
+Pass the same tools to `BatchRequestOptions.Tools` when you read the results, so tool calls are parsed and validated against them. As in `generateText`, a call to an unknown tool, or with input that does not match the schema, is a `GeneratedToolCall` with `Invalid` set and the reason in `Error`. A call that the provider ran and marked as dynamic needs no definition.
+
+A tool result must answer a tool call of the same response. Otherwise reading the results throws `AiSdkException` (`Tool call <id> not found.`), unless `Tools` has a provider-defined tool with that name and `SupportsDeferredResults` set, such as the Anthropic code execution tool.
+
 ## Structured output in batches
 
 `StartBatchOptions.Output` (upstream `output` of `startBatch`) takes an `OutputSpec`, as `GenerateTextOptions.Output` does. `Batch.StartBatchAsync` sends its response format (`responseFormat`) with every `text` request in the batch. `image` requests ignore it. It applies to the whole batch, not to one request. To use different schemas, start separate batches.
