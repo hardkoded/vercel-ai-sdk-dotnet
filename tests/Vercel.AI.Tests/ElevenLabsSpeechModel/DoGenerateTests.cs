@@ -67,7 +67,7 @@ public sealed class DoGenerateTests
     [InlineData("wav_24000", "wav_24000")]
     [UpstreamTest(
         Prefix + "should map HTTP output format %s to %s",
-        Coverage = UpstreamCoverage.Partial,
+        Coverage = UpstreamCoverage.Covered,
         Commit = "3e5a12334b64c987a86b9ce54e369e56a5f2f863"
     )]
     public async Task Should_map_HTTP_output_format(string outputFormat, string nativeFormat)
@@ -88,6 +88,13 @@ public sealed class DoGenerateTests
 
         Assert.Contains($"output_format={nativeFormat}", handler.Calls[0].Uri.Query);
         Assert.Equal(audio, result.Audio);
+        Assert.Equal(
+            nativeFormat,
+            result
+                .ProviderMetadata!.Value.GetProperty("elevenlabs")
+                .GetProperty("outputFormat")
+                .GetString()
+        );
     }
 
     [Fact]
@@ -179,6 +186,9 @@ public sealed class DoGenerateTests
             ElevenLabsProvider
                 .Create(new OpenAICompatibleOptions { ApiKey = "test-api-key" }, handler)
                 .SpeechModel(modelId);
+
+    private static ParityHandler AudioHandler() =>
+        new(_ => ParityHandler.Bytes(new byte[100], "audio/mp3"));
 
     private static JsonElement Options(string json) => JsonDocument.Parse(json).RootElement.Clone();
 
@@ -551,6 +561,193 @@ public sealed class DoGenerateTests
         Assert.Contains(result.Warnings, warning =>
             warning is UnsupportedWarning unsupported
             && unsupported.Feature == "providerOptions.elevenlabs.dialogue"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should generate speech with required parameters",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_generate_speech_with_required_parameters()
+    {
+        var handler = AudioHandler();
+        var model = SpeechModel(handler);
+
+        await model.GenerateAsync(
+            new ElevenLabsSpeechRequest("Hello, world!") { Voice = "test-voice-id" },
+            CancellationToken.None
+        );
+
+        using var body = JsonDocument.Parse(handler.Calls[0].Text);
+        Assert.Equal("Hello, world!", body.RootElement.GetProperty("text").GetString());
+        Assert.Equal(
+            "eleven_multilingual_v2",
+            body.RootElement.GetProperty("model_id").GetString()
+        );
+        Assert.Contains("output_format=mp3_44100_128", handler.Calls[0].Uri.AbsoluteUri);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should handle custom output format",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_custom_output_format()
+    {
+        var handler = AudioHandler();
+        var model = SpeechModel(handler);
+
+        await model.GenerateAsync(
+            new ElevenLabsSpeechRequest("Hello, world!")
+            {
+                Voice = "test-voice-id",
+                OutputFormat = "pcm_44100",
+            },
+            CancellationToken.None
+        );
+
+        using var body = JsonDocument.Parse(handler.Calls[0].Text);
+        Assert.Equal("Hello, world!", body.RootElement.GetProperty("text").GetString());
+        Assert.Equal(
+            "eleven_multilingual_v2",
+            body.RootElement.GetProperty("model_id").GetString()
+        );
+        Assert.Contains("output_format=pcm_44100", handler.Calls[0].Uri.AbsoluteUri);
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should handle language parameter", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_handle_language_parameter()
+    {
+        var handler = AudioHandler();
+        var model = SpeechModel(handler);
+
+        await model.GenerateAsync(
+            new ElevenLabsSpeechRequest("Hola, mundo!")
+            {
+                Voice = "test-voice-id",
+                Language = "es",
+            },
+            CancellationToken.None
+        );
+
+        using var body = JsonDocument.Parse(handler.Calls[0].Text);
+        Assert.Equal("Hola, mundo!", body.RootElement.GetProperty("text").GetString());
+        Assert.Equal(
+            "eleven_multilingual_v2",
+            body.RootElement.GetProperty("model_id").GetString()
+        );
+        Assert.Equal("es", body.RootElement.GetProperty("language_code").GetString());
+        Assert.Contains("output_format=mp3_44100_128", handler.Calls[0].Uri.AbsoluteUri);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should handle speed parameter in voice settings",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_speed_parameter_in_voice_settings()
+    {
+        var handler = AudioHandler();
+        var model = SpeechModel(handler);
+
+        await model.GenerateAsync(
+            new ElevenLabsSpeechRequest("Hello, world!") { Voice = "test-voice-id", Speed = 1.5 },
+            CancellationToken.None
+        );
+
+        using var body = JsonDocument.Parse(handler.Calls[0].Text);
+        Assert.Equal("Hello, world!", body.RootElement.GetProperty("text").GetString());
+        Assert.Equal(
+            "eleven_multilingual_v2",
+            body.RootElement.GetProperty("model_id").GetString()
+        );
+        Assert.Equal(
+            1.5,
+            body.RootElement.GetProperty("voice_settings").GetProperty("speed").GetDouble()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should warn about unsupported instructions parameter",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_warn_about_unsupported_instructions_parameter()
+    {
+        var model = SpeechModel(AudioHandler());
+
+        var result = await model.GenerateAsync(
+            new ElevenLabsSpeechRequest("Hello, world!")
+            {
+                Voice = "test-voice-id",
+                Instructions = "Speak slowly",
+            },
+            CancellationToken.None
+        );
+
+        var warning = Assert.IsType<UnsupportedWarning>(Assert.Single(result.Warnings));
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("instructions", warning.Feature);
+        Assert.Equal(
+            "ElevenLabs speech models do not support instructions. Instructions parameter was ignored.",
+            warning.Details
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should pass provider-specific options",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_provider_specific_options()
+    {
+        var handler = AudioHandler();
+        var model = SpeechModel(handler);
+
+        await model.GenerateAsync(
+            new ElevenLabsSpeechRequest("Hello, world!")
+            {
+                Voice = "test-voice-id",
+                ProviderOptions = OperationJson.ToDictionary(
+                    Options(
+                        "{\"elevenlabs\":{\"voiceSettings\":{\"stability\":0.5,\"similarityBoost\":0.75},\"seed\":123}}"
+                    )
+                ),
+            },
+            CancellationToken.None
+        );
+
+        using var body = JsonDocument.Parse(handler.Calls[0].Text);
+        Assert.Equal("Hello, world!", body.RootElement.GetProperty("text").GetString());
+        Assert.Equal(
+            "eleven_multilingual_v2",
+            body.RootElement.GetProperty("model_id").GetString()
+        );
+        var voiceSettings = body.RootElement.GetProperty("voice_settings");
+        Assert.Equal(0.5, voiceSettings.GetProperty("stability").GetDouble());
+        Assert.Equal(0.75, voiceSettings.GetProperty("similarity_boost").GetDouble());
+        Assert.Equal(123, body.RootElement.GetProperty("seed").GetInt32());
+        Assert.Contains("output_format=mp3_44100_128", handler.Calls[0].Uri.AbsoluteUri);
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should include user-agent header", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_include_user_agent_header()
+    {
+        var handler = AudioHandler();
+        var model = SpeechModel(handler);
+
+        await model.GenerateAsync(
+            new ElevenLabsSpeechRequest("Hello, world!") { Voice = "test-voice-id" },
+            CancellationToken.None
+        );
+
+        Assert.Contains(
+            "ai-sdk/elevenlabs/" + AiSdkVersion.Version,
+            handler.Calls[0].Header("User-Agent"),
+            StringComparison.Ordinal
         );
     }
 
