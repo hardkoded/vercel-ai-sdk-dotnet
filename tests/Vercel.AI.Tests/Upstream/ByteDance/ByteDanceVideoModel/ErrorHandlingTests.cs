@@ -100,6 +100,27 @@ public sealed class ErrorHandlingTests
         ",\"model\":\"\\u00e9 \\u0026 <\\ud83d\\ude00> \\u007f\"",
         "{\"id\":\"test-task-id-123\",\"model\":\"\u00e9 & <\U0001F600> \u007f\",\"status\":\"expired\"}"
     )]
+    // It writes a number as JavaScript prints the parsed value, not as the response spells it.
+    [InlineData(
+        ",\"duration\":5.0,\"usage\":{\"completion_tokens\":5e0}",
+        "{\"id\":\"test-task-id-123\",\"status\":\"expired\",\"duration\":5,\"usage\":{\"completion_tokens\":5}}"
+    )]
+    [InlineData(
+        ",\"duration\":-0,\"usage\":{\"completion_tokens\":-1.50E1}",
+        "{\"id\":\"test-task-id-123\",\"status\":\"expired\",\"duration\":0,\"usage\":{\"completion_tokens\":-15}}"
+    )]
+    [InlineData(
+        ",\"duration\":1E-7,\"usage\":{\"completion_tokens\":1.0e-6}",
+        "{\"id\":\"test-task-id-123\",\"status\":\"expired\",\"duration\":1e-7,\"usage\":{\"completion_tokens\":0.000001}}"
+    )]
+    [InlineData(
+        ",\"duration\":1e21,\"usage\":{\"completion_tokens\":1e400}",
+        "{\"id\":\"test-task-id-123\",\"status\":\"expired\",\"duration\":1e+21,\"usage\":{\"completion_tokens\":null}}"
+    )]
+    [InlineData(
+        ",\"duration\":12345678901234567890,\"usage\":{\"completion_tokens\":9007199254740991}",
+        "{\"id\":\"test-task-id-123\",\"status\":\"expired\",\"duration\":12345678901234567000,\"usage\":{\"completion_tokens\":9007199254740991}}"
+    )]
     [UpstreamTest(
         Prefix + "should return an expired error with $name",
         Coverage = UpstreamCoverage.Covered
