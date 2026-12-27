@@ -686,6 +686,7 @@ internal static class LanguageModelCallStreaming
                     )
                     {
                         ProviderMetadata = toolResult.ProviderMetadata,
+                        Dynamic = toolResult.Dynamic ?? false,
                     };
                     var providerExecuted = Generation.ProviderExecutedResult(
                         providerResult,

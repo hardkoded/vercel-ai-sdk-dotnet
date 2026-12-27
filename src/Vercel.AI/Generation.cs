@@ -3055,9 +3055,12 @@ internal static class Generation
         return JsonStrings.SerializeToElement(merged);
     }
 
+    // Maps to the `tool-result` case of `convertLanguageModelContent`: the input and the tool metadata come from the call. A result
+    // without a call is a deferred one, and takes the metadata of its tool. `streamText` passes no tools, as upstream's stream does.
     internal static GeneratedToolResult WithCallInput(
         GeneratedToolResult result,
-        IReadOnlyList<GeneratedToolCall> toolCalls
+        IReadOnlyList<GeneratedToolCall> toolCalls,
+        IReadOnlyList<Tool>? tools = null
     )
     {
         GeneratedToolCall? matched = null;
@@ -3069,29 +3072,35 @@ internal static class Generation
             }
         }
 
-        return matched == null
-            ? result
-            : new GeneratedToolResult(
-                result.ToolCallId,
-                result.ToolName,
-                result.ResultJson,
-                result.IsError
-            )
-            {
-                Error = result.Error,
-                ProviderMetadata = result.ProviderMetadata,
-                Dynamic = result.Dynamic || matched.Dynamic,
-                ToolMetadata = result.ToolMetadata,
-                ProviderExecuted = result.ProviderExecuted,
-                Preliminary = result.Preliminary,
-                InputJson = matched.ArgumentsJson,
-            };
+        var toolMetadata =
+            matched != null ? matched.ToolMetadata : FindTool(tools, result.ToolName)?.Metadata;
+        if (matched == null && toolMetadata == null)
+        {
+            return result;
+        }
+
+        return new GeneratedToolResult(
+            result.ToolCallId,
+            result.ToolName,
+            result.ResultJson,
+            result.IsError
+        )
+        {
+            Error = result.Error,
+            ProviderMetadata = result.ProviderMetadata,
+            Dynamic = result.Dynamic || matched?.Dynamic == true,
+            ToolMetadata = toolMetadata,
+            ProviderExecuted = result.ProviderExecuted,
+            Preliminary = result.Preliminary,
+            InputJson = matched?.ArgumentsJson ?? result.InputJson,
+        };
     }
 
     internal static ExecutedTool ProviderExecutedResult(
         GeneratedToolResult result,
         IReadOnlyList<GeneratedToolCall> toolCalls,
-        bool? preliminary = null
+        bool? preliminary = null,
+        IReadOnlyList<Tool>? tools = null
     )
     {
         string? input = null;
@@ -3115,9 +3124,10 @@ internal static class Generation
             ProviderExecuted = true,
             ProviderMetadata = result.ProviderMetadata,
             InputJson = input,
-            Dynamic = matched?.Dynamic ?? false,
+            Dynamic = matched?.Dynamic ?? result.Dynamic,
             Title = matched?.Title,
-            ToolMetadata = matched?.ToolMetadata,
+            ToolMetadata =
+                matched != null ? matched.ToolMetadata : FindTool(tools, result.ToolName)?.Metadata,
             Preliminary = preliminary,
         };
     }
@@ -3224,7 +3234,7 @@ internal static class Generation
                     .ConfigureAwait(false),
                 // A provider's own result carries the input of the call it answers.
                 GeneratedToolResult { ProviderExecuted: true, InputJson: null } providerResult =>
-                    WithCallInput(providerResult, toolCalls),
+                    WithCallInput(providerResult, toolCalls, options.Tools),
                 _ => part,
             };
             content.Add(resolved);
@@ -3259,7 +3269,9 @@ internal static class Generation
         {
             if (part is GeneratedToolResult { IsError: false } providerResult)
             {
-                toolResults.Add(ProviderExecutedResult(providerResult, toolCalls));
+                toolResults.Add(
+                    ProviderExecutedResult(providerResult, toolCalls, tools: options.Tools)
+                );
             }
         }
 
