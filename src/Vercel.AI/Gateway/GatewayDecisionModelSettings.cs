@@ -29,11 +29,17 @@ public static class GatewayDecisionModelId
     /// <summary><c>google/gemini-decision-1</c>.</summary>
     public const string GoogleGeminiDecision1 = "google/gemini-decision-1";
 
+    /// <summary><c>google/gemini-decision-2</c>.</summary>
+    public const string GoogleGeminiDecision2 = "google/gemini-decision-2";
+
     /// <summary><c>heygen/heygen-decision-1</c>.</summary>
     public const string HeygenHeygenDecision1 = "heygen/heygen-decision-1";
 
     /// <summary><c>heygen/heygen-decision-1-turbo</c>.</summary>
     public const string HeygenHeygenDecision1Turbo = "heygen/heygen-decision-1-turbo";
+
+    /// <summary><c>langchain/raven-1</c>.</summary>
+    public const string LangchainRaven1 = "langchain/raven-1";
 
     /// <summary><c>liquid/d1.2</c>.</summary>
     public const string LiquidD12 = "liquid/d1.2";
@@ -53,8 +59,8 @@ public static class GatewayDecisionModelId
     /// <summary><c>modaic/mo</c>.</summary>
     public const string ModaicMo = "modaic/mo";
 
-    /// <summary><c>nace-ai/drex-max-v1.2</c>.</summary>
-    public const string NaceAiDrexMaxV12 = "nace-ai/drex-max-v1.2";
+    /// <summary><c>nace-ai/drex-max-v2</c>.</summary>
+    public const string NaceAiDrexMaxV2 = "nace-ai/drex-max-v2";
 
     /// <summary><c>openai/gpt-6-luna-decisions</c>.</summary>
     public const string OpenaiGpt6LunaDecisions = "openai/gpt-6-luna-decisions";
@@ -77,8 +83,8 @@ public static class GatewayDecisionModelId
     /// <summary><c>scaledown/scaledown-classify-1</c>.</summary>
     public const string ScaledownScaledownClassify1 = "scaledown/scaledown-classify-1";
 
-    /// <summary><c>subquadratic/subq-snap-1.2</c>.</summary>
-    public const string SubquadraticSubqSnap12 = "subquadratic/subq-snap-1.2";
+    /// <summary><c>subquadratic/subq-snap-1.3</c>.</summary>
+    public const string SubquadraticSubqSnap13 = "subquadratic/subq-snap-1.3";
 
     /// <summary><c>typesafe-ai/jev</c>.</summary>
     public const string TypesafeAiJev = "typesafe-ai/jev";

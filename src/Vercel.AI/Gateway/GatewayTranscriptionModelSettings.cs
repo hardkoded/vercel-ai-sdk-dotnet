@@ -11,8 +11,29 @@ public static class GatewayTranscriptionModelId
     /// <summary><c>assemblyai/stt-3.7</c>.</summary>
     public const string AssemblyaiStt37 = "assemblyai/stt-3.7";
 
+    /// <summary><c>assemblyai/stt-3.7-realtime</c>.</summary>
+    public const string AssemblyaiStt37Realtime = "assemblyai/stt-3.7-realtime";
+
+    /// <summary><c>assemblyai/stt-3.7-realtime-agent</c>.</summary>
+    public const string AssemblyaiStt37RealtimeAgent = "assemblyai/stt-3.7-realtime-agent";
+
     /// <summary><c>assemblyai/universal-2</c>.</summary>
     public const string AssemblyaiUniversal2 = "assemblyai/universal-2";
+
+    /// <summary><c>assemblyai/universal-3.6-pro-realtime</c>.</summary>
+    public const string AssemblyaiUniversal36ProRealtime = "assemblyai/universal-3.6-pro-realtime";
+
+    /// <summary><c>deepgram/flux-general-en</c>.</summary>
+    public const string DeepgramFluxGeneralEn = "deepgram/flux-general-en";
+
+    /// <summary><c>deepgram/flux-general-multi</c>.</summary>
+    public const string DeepgramFluxGeneralMulti = "deepgram/flux-general-multi";
+
+    /// <summary><c>deepgram/nova-3</c>.</summary>
+    public const string DeepgramNova3 = "deepgram/nova-3";
+
+    /// <summary><c>deepgram/nova-3-medical</c>.</summary>
+    public const string DeepgramNova3Medical = "deepgram/nova-3-medical";
 
     /// <summary><c>elevenlabs/scribe-v2</c>.</summary>
     public const string ElevenlabsScribeV2 = "elevenlabs/scribe-v2";
@@ -41,6 +62,9 @@ public static class GatewayTranscriptionModelId
     /// <summary><c>inworld/inworld-stt-1</c>.</summary>
     public const string InworldInworldStt1 = "inworld/inworld-stt-1";
 
+    /// <summary><c>inworld/inworld-stt-1.5</c>.</summary>
+    public const string InworldInworldStt15 = "inworld/inworld-stt-1.5";
+
     /// <summary><c>microsoft/mai-transcribe-2</c>.</summary>
     public const string MicrosoftMaiTranscribe2 = "microsoft/mai-transcribe-2";
 
@@ -53,8 +77,18 @@ public static class GatewayTranscriptionModelId
     /// <summary><c>mistral/voxtral-mini-transcribe-3</c>.</summary>
     public const string MistralVoxtralMiniTranscribe3 = "mistral/voxtral-mini-transcribe-3";
 
+    /// <summary><c>mistral/voxtral-mini-transcribe-3.1</c>.</summary>
+    public const string MistralVoxtralMiniTranscribe31 = "mistral/voxtral-mini-transcribe-3.1";
+
+    /// <summary><c>mistral/voxtral-mini-transcribe-realtime-3.1</c>.</summary>
+    public const string MistralVoxtralMiniTranscribeRealtime31 =
+        "mistral/voxtral-mini-transcribe-realtime-3.1";
+
     /// <summary><c>mistral/voxtral-small-transcribe-3</c>.</summary>
     public const string MistralVoxtralSmallTranscribe3 = "mistral/voxtral-small-transcribe-3";
+
+    /// <summary><c>mistral/voxtral-small-transcribe-3.1</c>.</summary>
+    public const string MistralVoxtralSmallTranscribe31 = "mistral/voxtral-small-transcribe-3.1";
 
     /// <summary><c>openai/gpt-4o-mini-transcribe</c>.</summary>
     public const string OpenaiGpt4oMiniTranscribe = "openai/gpt-4o-mini-transcribe";

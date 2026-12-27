@@ -62,8 +62,14 @@ public static class GatewayImageModelId
     /// <summary><c>bytedance/seedream-5.5</c>.</summary>
     public const string BytedanceSeedream55 = "bytedance/seedream-5.5";
 
+    /// <summary><c>klingai/kling-image-4.0</c>.</summary>
+    public const string KlingaiKlingImage40 = "klingai/kling-image-4.0";
+
     /// <summary><c>meta/muse-image-1.0</c>.</summary>
     public const string MetaMuseImage10 = "meta/muse-image-1.0";
+
+    /// <summary><c>meta/muse-image-2.0</c>.</summary>
+    public const string MetaMuseImage20 = "meta/muse-image-2.0";
 
     /// <summary><c>microsoft/mai-image-2.6</c>.</summary>
     public const string MicrosoftMaiImage26 = "microsoft/mai-image-2.6";
