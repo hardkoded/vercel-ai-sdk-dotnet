@@ -51,29 +51,6 @@ public sealed class ByteDanceImageModel : IImageModel
         """
     )!;
 
-    // Upstream's byteDanceErrorSchema.
-    private static readonly JsonNode ErrorSchema = JsonStrings.ParseLiteral(
-        """
-        {
-          "type": "object",
-          "properties": {
-            "error": {
-              "type": ["object", "null"],
-              "required": ["message"],
-              "properties": {
-                "message": { "type": "string" },
-                "code": { "type": ["string", "null"] }
-              }
-            },
-            "message": { "type": ["string", "null"] }
-          }
-        }
-        """
-    )!;
-
-    private static readonly ResponseHandler<Exception> ErrorResponseHandler =
-        ResponseHandlers.CreateJsonErrorResponseHandler(ErrorSchema, ErrorToMessage);
-
     private readonly ByteDanceProvider _provider;
     private readonly Func<DateTimeOffset> _clock;
 
@@ -231,7 +208,7 @@ public sealed class ByteDanceImageModel : IImageModel
                     call.Headers
                 ),
                 cancellationToken,
-                errorResponseHandler: FailedResponseHandler,
+                errorResponseHandler: ByteDanceError.FailedResponseHandler,
                 requestBodyValues: body
             )
             .ConfigureAwait(false);
@@ -279,44 +256,6 @@ public sealed class ByteDanceImageModel : IImageModel
                 modelId: ModelId
             )
         );
-    }
-
-    // Upstream's byteDanceFailedResponseHandler. The status still picks the exception type of the port.
-    private static async Task<Exception> FailedResponseHandler(
-        HttpResponseMessage response,
-        string url,
-        object? requestBodyValues,
-        CancellationToken cancellationToken
-    )
-    {
-        var error = (ApiException)
-            await ErrorResponseHandler(response, url, requestBodyValues, cancellationToken)
-                .ConfigureAwait(false);
-        var typed = ProviderHttp.MapStatusWithHeaders(
-            (int)response.StatusCode,
-            error.Message,
-            error.ResponseBody,
-            error.ResponseHeaders,
-            url,
-            requestBodyValues
-        );
-        typed.SetErrorData(error.ErrorData);
-        return typed;
-    }
-
-    // `data.error?.message ?? data.message ?? 'Unknown error'`
-    private static string ErrorToMessage(JsonElement data)
-    {
-        if (data.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.Object)
-        {
-            return error.GetProperty("message").GetStringValue()!;
-        }
-
-        return
-            data.TryGetProperty("message", out var message)
-            && message.ValueKind == JsonValueKind.String
-            ? message.GetStringValue()!
-            : "Unknown error";
     }
 
     private static Dictionary<string, string> MergedHeaders(

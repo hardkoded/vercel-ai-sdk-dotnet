@@ -4,7 +4,9 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.ByteDance;
 
@@ -49,6 +51,37 @@ public enum ByteDanceVideoOutputFormat
 /// </summary>
 public sealed class ByteDanceVideoModelOptions : SharedProviderOptions
 {
+    // Upstream's byteDanceVideoModelOptionsSchema. It is a loose object, so unknown keys are kept.
+    private static readonly IReadOnlyDictionary<string, OptionValidator> Schema = new Dictionary<
+        string,
+        OptionValidator
+    >(StringComparer.Ordinal)
+    {
+        ["watermark"] = ProviderOptionShape.Nullish(ProviderOptionShape.Boolean()),
+        ["generateAudio"] = ProviderOptionShape.Nullish(ProviderOptionShape.Boolean()),
+        ["cameraFixed"] = ProviderOptionShape.Nullish(ProviderOptionShape.Boolean()),
+        ["returnLastFrame"] = ProviderOptionShape.Nullish(ProviderOptionShape.Boolean()),
+        ["serviceTier"] = ProviderOptionShape.Nullish(ProviderOptionShape.Enum("default", "flex")),
+        ["draft"] = ProviderOptionShape.Nullish(ProviderOptionShape.Boolean()),
+        // These two are optional, not nullish: null is rejected.
+        ["omniReferenceTaskType"] = ProviderOptionShape.Enum("auto", "reference", "edit", "extend"),
+        ["outputFormat"] = ProviderOptionShape.Enum("mp4", "mov"),
+        ["lastFrameImage"] = ProviderOptionShape.Nullish(ProviderOptionShape.String()),
+        ["referenceImages"] = ProviderOptionShape.Nullish(
+            ProviderOptionShape.ArrayOf(ProviderOptionShape.String())
+        ),
+        ["referenceVideos"] = ProviderOptionShape.Nullish(
+            ProviderOptionShape.ArrayOf(ProviderOptionShape.String())
+        ),
+        ["referenceAudio"] = ProviderOptionShape.Nullish(
+            ProviderOptionShape.ArrayOf(ProviderOptionShape.String())
+        ),
+        ["pollIntervalMs"] = ProviderOptionShape.Nullish(
+            ProviderOptionShape.Number(positive: true)
+        ),
+        ["pollTimeoutMs"] = ProviderOptionShape.Nullish(ProviderOptionShape.Number(positive: true)),
+    };
+
     /// <inheritdoc />
     protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
 
@@ -172,5 +205,31 @@ public sealed class ByteDanceVideoModelOptions : SharedProviderOptions
         }
 
         return ProviderOptionsJson.Wrap(ByteDanceProvider.ProviderId, json);
+    }
+
+    /// <summary>
+    /// Returns the validated <c>bytedance</c> entry of <paramref name="providerOptions"/>, or null when there is none.
+    /// Maps to <c>parseProviderOptions</c> with <c>byteDanceVideoModelOptionsSchema</c>.
+    /// </summary>
+    /// <exception cref="InvalidArgumentException">The entry is not an object, or a known option has the wrong type or value.</exception>
+    internal static JsonElement? Parse(JsonElement? providerOptions)
+    {
+        if (
+            providerOptions is not { ValueKind: JsonValueKind.Object } container
+            || !container.TryGetProperty(ByteDanceProvider.ProviderId, out var options)
+            || options.ValueKind == JsonValueKind.Null
+        )
+        {
+            return null;
+        }
+
+        var error = ProviderOptionShape.Validate(options, Schema, strict: false);
+        return error == null
+            ? options
+            : throw new InvalidArgumentException(
+                "providerOptions",
+                options,
+                "invalid bytedance provider options: " + error
+            );
     }
 }

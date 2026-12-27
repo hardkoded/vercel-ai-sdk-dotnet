@@ -34,7 +34,7 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 ## Video options
 
-Pass these under `providerOptions.bytedance` of a video call.
+Pass these under `providerOptions.bytedance` of a video call. A wrong type or value of an option the provider knows throws `InvalidArgumentException` before any request is sent.
 
 - `resolution` takes the output's pixel dimensions. The provider maps ModelArk's documented sizes to its resolution levels, for example `1920x1080` to `1080p` and `3840x2160` to `4k`, and sends any other value unchanged.
 - `draft` enables draft sample mode for a low-cost 480p preview. Seedance 1.5 Pro and Seedance 2.5 support it.

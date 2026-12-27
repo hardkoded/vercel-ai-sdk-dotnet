@@ -54,11 +54,12 @@ internal static class ProviderOptionShape
         );
     }
 
-    /// <summary>Maps to <c>z.number()</c> with optional <c>.int()</c>, <c>.min()</c> and <c>.max()</c>.</summary>
+    /// <summary>Maps to <c>z.number()</c> with optional <c>.int()</c>, <c>.positive()</c>, <c>.min()</c> and <c>.max()</c>.</summary>
     public static OptionValidator Number(
         double? min = null,
         double? max = null,
-        bool integer = false
+        bool integer = false,
+        bool positive = false
     )
     {
         return new OptionValidator(value =>
@@ -72,6 +73,11 @@ internal static class ProviderOptionShape
             if (integer && (number != Math.Floor(number) || Math.Abs(number) > 9007199254740991d))
             {
                 return "expected integer";
+            }
+
+            if (positive && number <= 0)
+            {
+                return "expected a positive number";
             }
 
             if (min is { } lower && number < lower)
