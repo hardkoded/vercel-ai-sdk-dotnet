@@ -21,6 +21,15 @@ public static class GatewayRealtimeModelId
     public const string GoogleGemini38LiveExtendedThinking =
         "google/gemini-3.8-live-extended-thinking";
 
+    /// <summary><c>google/gemini-live-1</c>.</summary>
+    public const string GoogleGeminiLive1 = "google/gemini-live-1";
+
+    /// <summary><c>google/gemini-live-duplex-1</c>.</summary>
+    public const string GoogleGeminiLiveDuplex1 = "google/gemini-live-duplex-1";
+
+    /// <summary><c>meta/muse-realtime-voice-1.0</c>.</summary>
+    public const string MetaMuseRealtimeVoice10 = "meta/muse-realtime-voice-1.0";
+
     /// <summary><c>openai/gpt-live-1</c>.</summary>
     public const string OpenaiGptLive1 = "openai/gpt-live-1";
 

@@ -950,6 +950,16 @@ internal static class GatewayModelCatalog
                 Providers = ["deepseek", "relace"],
                 Reasoning = true,
             },
+            ["deepseek/deepseek-v4.1-flash-1214-fast"] = new()
+            {
+                Providers = ["baseten", "modal"],
+                Reasoning = true,
+            },
+            ["deepseek/deepseek-v4.1-flash-1214-ultrafast"] = new()
+            {
+                Providers = ["fireworks"],
+                Reasoning = true,
+            },
             ["deepseek/deepseek-v4.1-flash-fast"] = new()
             {
                 Providers = ["baseten"],
@@ -1377,20 +1387,6 @@ internal static class GatewayModelCatalog
                     },
                 },
             },
-            ["google/gemini-helium"] = new()
-            {
-                Providers = ["google", "vertex"],
-                Reasoning = true,
-                Overrides = new Dictionary<string, IReadOnlyDictionary<string, ModelCapability>>
-                {
-                    ["google"] = new Dictionary<string, ModelCapability>
-                    {
-                        ["imageConfig"] = ModelCapability.When(
-                            "The Gemini API accepts imageSize, but does not support aspectRatio for this model. Image generation was not verified. 8K imageSize is rejected by Gateway."
-                        ),
-                    },
-                },
-            },
             ["google/gemini-4-neon"] = new()
             {
                 Providers = ["google", "vertex"],
@@ -1422,6 +1418,20 @@ internal static class GatewayModelCatalog
                     ["google"] = ServiceTierSupport.FlexAndPriority,
                     ["vertex"] = ServiceTierSupport.Priority,
                 },
+                Overrides = new Dictionary<string, IReadOnlyDictionary<string, ModelCapability>>
+                {
+                    ["google"] = new Dictionary<string, ModelCapability>
+                    {
+                        ["imageConfig"] = ModelCapability.When(
+                            "The Gemini API accepts imageSize, but does not support aspectRatio for this model. Image generation was not verified. 8K imageSize is rejected by Gateway."
+                        ),
+                    },
+                },
+            },
+            ["google/gemini-helium"] = new()
+            {
+                Providers = ["google", "vertex"],
+                Reasoning = true,
                 Overrides = new Dictionary<string, IReadOnlyDictionary<string, ModelCapability>>
                 {
                     ["google"] = new Dictionary<string, ModelCapability>
@@ -1502,6 +1512,7 @@ internal static class GatewayModelCatalog
                 Reasoning = false,
             },
             ["interfaze/interfaze-beta"] = new() { Providers = ["interfaze"], Reasoning = true },
+            ["juice/juice-1"] = new() { Providers = ["juice"], Reasoning = true },
             ["liquid/lfm2.5-24b-a2b"] = new() { Providers = ["liquid"], Reasoning = true },
             ["meituan/longcat-2.5"] = new() { Providers = ["meituan"], Reasoning = true },
             ["meta/llama-3.1-70b"] = new() { Providers = ["bedrock"], Reasoning = false },
@@ -1516,12 +1527,11 @@ internal static class GatewayModelCatalog
             ["meta/llama-guard-4-12b"] = new() { Providers = ["deepinfra"], Reasoning = false },
             ["meta/muse-ember"] = new() { Providers = ["meta"], Reasoning = true },
             ["meta/muse-ember-1.1"] = new() { Providers = ["meta"], Reasoning = true },
+            ["meta/muse-glimmer-1.5"] = new() { Providers = ["deepinfra"], Reasoning = true },
             ["meta/muse-glimmer-30b"] = new() { Providers = ["togetherai"], Reasoning = true },
             ["meta/muse-spark-1.1"] = new() { Providers = ["meta"], Reasoning = true },
             ["meta/muse-spark-1.2"] = new() { Providers = ["meta"], Reasoning = true },
-            ["meta/muse-spark-1.2-contributor"] = new() { Providers = ["meta"], Reasoning = true },
             ["meta/muse-spark-1.3"] = new() { Providers = ["meta"], Reasoning = true },
-            ["meta/muse-spark-1.3-contributor"] = new() { Providers = ["meta"], Reasoning = true },
             ["meta/muse-spark-open"] = new()
             {
                 Providers = ["baseten", "fireworks", "modal", "nebius", "togetherai"],
@@ -1530,7 +1540,6 @@ internal static class GatewayModelCatalog
             ["meta/muse-wonder-1.0"] = new() { Providers = ["meta"], Reasoning = true },
             ["minimax/minimax-m2.1"] = new() { Providers = ["bedrock"], Reasoning = true },
             ["minimax/minimax-m2.5"] = new() { Providers = ["bedrock"], Reasoning = true },
-            ["minimax/minimax-m2.7"] = new() { Providers = ["novita"], Reasoning = true },
             ["minimax/minimax-m3"] = new()
             {
                 Providers = ["fireworks", "minimax", "nebius"],
@@ -1571,7 +1580,6 @@ internal static class GatewayModelCatalog
             ["mistral/mistral-nemo"] = new() { Providers = ["deepinfra"], Reasoning = false },
             ["mistral/mistral-small"] = new() { Providers = ["mistral"], Reasoning = false },
             ["mixedbread/toast-1"] = new() { Providers = ["mixedbread"], Reasoning = false },
-            ["moonshotai/kimi-k2"] = new() { Providers = ["novita"], Reasoning = false },
             ["moonshotai/kimi-k2.5"] = new()
             {
                 Providers = ["bedrock", "novita"],
@@ -1580,30 +1588,6 @@ internal static class GatewayModelCatalog
             ["moonshotai/kimi-k2.6"] = new()
             {
                 Providers = ["digitalocean", "moonshotai", "novita", "parasail"],
-                Reasoning = true,
-                Overrides = new Dictionary<string, IReadOnlyDictionary<string, ModelCapability>>
-                {
-                    ["moonshotai"] = new Dictionary<string, ModelCapability>
-                    {
-                        ["reasoningEffort"] = ModelCapability.Unsupported,
-                    },
-                },
-            },
-            ["moonshotai/kimi-k2.7-code"] = new()
-            {
-                Providers = ["moonshotai"],
-                Reasoning = true,
-                Overrides = new Dictionary<string, IReadOnlyDictionary<string, ModelCapability>>
-                {
-                    ["moonshotai"] = new Dictionary<string, ModelCapability>
-                    {
-                        ["reasoningEffort"] = ModelCapability.Unsupported,
-                    },
-                },
-            },
-            ["moonshotai/kimi-k2.7-code-highspeed"] = new()
-            {
-                Providers = ["moonshotai"],
                 Reasoning = true,
                 Overrides = new Dictionary<string, IReadOnlyDictionary<string, ModelCapability>>
                 {
@@ -3047,9 +3031,7 @@ internal static class GatewayModelCatalog
                 Providers = ["bedrock", "groq"],
                 Reasoning = true,
             },
-            ["openai/o1"] = new() { Providers = ["azure"], Reasoning = true },
             ["openai/o3-mini"] = new() { Providers = ["azure"], Reasoning = true },
-            ["openai/o4-mini"] = new() { Providers = ["azure"], Reasoning = true },
             ["paperinstruments/ultramarine-1-flash"] = new()
             {
                 Providers = ["fireworks"],
@@ -3248,6 +3230,11 @@ internal static class GatewayModelCatalog
                 Providers = ["subquadratic"],
                 Reasoning = true,
             },
+            ["subquadratic/subq-savant-1.5"] = new()
+            {
+                Providers = ["subquadratic"],
+                Reasoning = true,
+            },
             ["tencent/hy-mt2-lite"] = new() { Providers = ["tencent"], Reasoning = false },
             ["tencent/hy-mt2-plus"] = new() { Providers = ["tencent"], Reasoning = false },
             ["tencent/hy-mt2-pro"] = new() { Providers = ["tencent"], Reasoning = false },
@@ -3259,11 +3246,7 @@ internal static class GatewayModelCatalog
                 Reasoning = true,
             },
             ["tencent/hy4-preview"] = new() { Providers = ["tencent"], Reasoning = true },
-            ["thinkingmachines/inkling"] = new()
-            {
-                Providers = ["thinkingmachines", "togetherai"],
-                Reasoning = true,
-            },
+            ["tencent/hy4.1-flash"] = new() { Providers = ["tencent"], Reasoning = true },
             ["thinkingmachines/inkling-2-mini"] = new()
             {
                 Providers = ["boundless", "deepinfra", "fireworks"],
@@ -3279,6 +3262,9 @@ internal static class GatewayModelCatalog
                 Providers = ["deepinfra", "thinkingmachines"],
                 Reasoning = true,
             },
+            ["upstage/solar-mini-4.5"] = new() { Providers = ["upstage"], Reasoning = true },
+            ["upstage/solar-pro-4"] = new() { Providers = ["upstage"], Reasoning = true },
+            ["vercel/auto"] = new() { Providers = [], Router = true },
             ["xiaomi/mimo-v2.6-flash"] = new()
             {
                 Providers = ["boundless", "deepinfra", "novita", "tencent", "xiaomi"],
@@ -3502,8 +3488,10 @@ internal static class GatewayModelCatalog
             ["baseten/mammoth-1"] = new() { Providers = ["baseten"] },
             ["convaiinnovations/laya"] = new() { Providers = ["boundless"] },
             ["google/gemini-decision-1"] = new() { Providers = ["google"] },
+            ["google/gemini-decision-2"] = new() { Providers = ["google", "vertex"] },
             ["heygen/heygen-decision-1"] = new() { Providers = ["heygen"] },
             ["heygen/heygen-decision-1-turbo"] = new() { Providers = ["heygen"] },
+            ["langchain/raven-1"] = new() { Providers = ["langchain"] },
             ["liquid/d1.2"] = new() { Providers = ["liquid"] },
             ["liquid/d1.2-ultra"] = new() { Providers = ["liquid"] },
             ["liquid/d1.3-ultra"] = new() { Providers = ["liquid"] },
@@ -3514,7 +3502,7 @@ internal static class GatewayModelCatalog
                 AzureTypesafe = true,
             },
             ["modaic/mo"] = new() { Providers = ["modaic"] },
-            ["nace-ai/drex-max-v1.2"] = new() { Providers = ["nace-ai"] },
+            ["nace-ai/drex-max-v2"] = new() { Providers = ["nace-ai"] },
             ["openai/gpt-6-luna-decisions"] = new() { Providers = ["openai"] },
             ["parallel/parallel-decisions-fast"] = new() { Providers = ["parallel"] },
             ["perplexity/pplx-decider-flash-v1.2"] = new() { Providers = ["perplexity"] },
@@ -3522,7 +3510,7 @@ internal static class GatewayModelCatalog
             ["perplexity/pplx-decider-v1.2"] = new() { Providers = ["perplexity"] },
             ["perplexity/pplx-decider-v1.3"] = new() { Providers = ["perplexity"] },
             ["scaledown/scaledown-classify-1"] = new() { Providers = ["scaledown"] },
-            ["subquadratic/subq-snap-1.2"] = new() { Providers = ["subquadratic"] },
+            ["subquadratic/subq-snap-1.3"] = new() { Providers = ["subquadratic"] },
             ["typesafe-ai/jev"] = new() { Providers = ["typesafe-ai"] },
             ["typesafe-ai/jev-1.13.0"] = new() { Providers = ["digitalocean", "typesafe-ai"] },
             ["typesafe-ai/jev-1.14.0"] = new() { Providers = ["typesafe-ai"] },
@@ -3552,7 +3540,9 @@ internal static class GatewayModelCatalog
             ["bytedance/seedream-5.0-lite"] = new() { Providers = ["bytedance"] },
             ["bytedance/seedream-5.0-pro"] = new() { Providers = ["bytedance"] },
             ["bytedance/seedream-5.5"] = new() { Providers = ["bytedance"] },
+            ["klingai/kling-image-4.0"] = new() { Providers = ["klingai"] },
             ["meta/muse-image-1.0"] = new() { Providers = ["meta"] },
+            ["meta/muse-image-2.0"] = new() { Providers = ["meta"] },
             ["microsoft/mai-image-2.6"] = new()
             {
                 Providers = ["azure"],
@@ -3835,12 +3825,17 @@ internal static class GatewayModelCatalog
             ["bytedance/seedance-2.0-mini"] = new() { Providers = ["bytedance"] },
             ["bytedance/seedance-2.5"] = new() { Providers = ["bytedance", "tencent"] },
             ["bytedance/seedance-2.5-flash"] = new() { Providers = ["bytedance"] },
+            ["bytedance/seedance-2.6"] = new() { Providers = ["bytedance"] },
+            ["bytedance/seedance-2.6-flash"] = new() { Providers = ["bytedance"] },
             ["bytedance/seedance-v1.0-pro"] = new() { Providers = ["bytedance"] },
             ["bytedance/seedance-v1.0-pro-fast"] = new() { Providers = ["bytedance"] },
             ["google/veo-3.1-fast-generate-001"] = new() { Providers = ["vertex"] },
             ["google/veo-3.1-generate-001"] = new() { Providers = ["vertex"] },
             ["google/veo-3.1-lite-generate-001"] = new() { Providers = ["vertex"] },
             ["heygen/heygen-video-1"] = new() { Providers = ["heygen"] },
+            ["klingai/kling-4.0"] = new() { Providers = ["klingai"] },
+            ["klingai/kling-4.0-flash"] = new() { Providers = ["klingai"] },
+            ["klingai/kling-4.5-preview"] = new() { Providers = ["klingai"] },
             ["klingai/kling-v2.5-turbo-i2v"] = new() { Providers = ["klingai"] },
             ["klingai/kling-v2.5-turbo-t2v"] = new() { Providers = ["klingai"] },
             ["klingai/kling-v2.6-i2v"] = new() { Providers = ["klingai"] },
@@ -3849,6 +3844,7 @@ internal static class GatewayModelCatalog
             ["klingai/kling-v3.0-i2v"] = new() { Providers = ["klingai"] },
             ["klingai/kling-v3.0-motion-control"] = new() { Providers = ["klingai"] },
             ["klingai/kling-v3.0-t2v"] = new() { Providers = ["klingai"] },
+            ["meta/muse-video-2.0"] = new() { Providers = ["meta"] },
             ["minimax/minimax-h3"] = new() { Providers = ["minimax"] },
             ["minimax/minimax-h3-max"] = new()
             {
@@ -3916,6 +3912,9 @@ internal static class GatewayModelCatalog
                 Providers = ["google"],
                 Reasoning = true,
             },
+            ["google/gemini-live-1"] = new() { Providers = ["google"] },
+            ["google/gemini-live-duplex-1"] = new() { Providers = ["google"] },
+            ["meta/muse-realtime-voice-1.0"] = new() { Providers = ["meta"] },
             ["openai/gpt-live-1"] = new() { Providers = ["openai"], OpenaiLive = true },
             ["openai/gpt-live-1.1"] = new() { Providers = ["openai"], OpenaiLive = true },
             ["openai/gpt-live-1.2"] = new() { Providers = ["openai"], OpenaiLive = true },
@@ -3971,6 +3970,8 @@ internal static class GatewayModelCatalog
         {
             ["assemblyai/tts-1"] = new() { Providers = ["assemblyai"] },
             ["assemblyai/tts-1.1"] = new() { Providers = ["assemblyai"] },
+            ["deepgram/aura-2"] = new() { Providers = ["deepgram"] },
+            ["deepgram/flux-tts"] = new() { Providers = ["deepgram"] },
             ["elevenlabs/eleven-flash-v2"] = new() { Providers = ["elevenlabs"] },
             ["elevenlabs/eleven-flash-v2.5"] = new() { Providers = ["elevenlabs"] },
             ["elevenlabs/eleven-multilingual-v2"] = new() { Providers = ["elevenlabs"] },
@@ -4156,6 +4157,7 @@ internal static class GatewayModelCatalog
             ["microsoft/mai-voice-2.1"] = new() { Providers = ["azure"], AzureMai = true },
             ["microsoft/mai-voice-2.1-flash"] = new() { Providers = ["azure"], AzureMai = true },
             ["mistral/voxtral-mini-tts-3"] = new() { Providers = ["mistral"] },
+            ["mistral/voxtral-mini-tts-3.1"] = new() { Providers = ["mistral"] },
             ["openai/tts-1"] = new()
             {
                 Providers = ["openai"],
@@ -4183,6 +4185,8 @@ internal static class GatewayModelCatalog
         [GatewayModelType.Transcription] = new Dictionary<string, GatewayModelRowSpec>
         {
             ["assemblyai/stt-3.7"] = new() { Providers = ["assemblyai"] },
+            ["assemblyai/stt-3.7-realtime"] = new() { Providers = ["assemblyai"] },
+            ["assemblyai/stt-3.7-realtime-agent"] = new() { Providers = ["assemblyai"] },
             ["assemblyai/universal-2"] = new()
             {
                 Providers = ["assemblyai"],
@@ -4196,6 +4200,11 @@ internal static class GatewayModelCatalog
                     },
                 },
             },
+            ["assemblyai/universal-3.6-pro-realtime"] = new() { Providers = ["assemblyai"] },
+            ["deepgram/flux-general-en"] = new() { Providers = ["deepgram"] },
+            ["deepgram/flux-general-multi"] = new() { Providers = ["deepgram"] },
+            ["deepgram/nova-3"] = new() { Providers = ["deepgram"] },
+            ["deepgram/nova-3-medical"] = new() { Providers = ["deepgram"] },
             ["elevenlabs/scribe-v2"] = new() { Providers = ["elevenlabs"] },
             ["elevenlabs/scribe-v2-realtime"] = new()
             {
@@ -4223,6 +4232,7 @@ internal static class GatewayModelCatalog
             ["google/gemini-transcribe-1"] = new() { Providers = ["google"] },
             ["google/gemini-transcribe-live-1"] = new() { Providers = ["google"] },
             ["inworld/inworld-stt-1"] = new() { Providers = ["inworld"] },
+            ["inworld/inworld-stt-1.5"] = new() { Providers = ["inworld"] },
             ["microsoft/mai-transcribe-2"] = new() { Providers = ["azure"], AzureMai = true },
             ["microsoft/mai-transcribe-2-streaming"] = new()
             {
@@ -4243,7 +4253,10 @@ internal static class GatewayModelCatalog
             },
             ["microsoft/mai-transcribe-2.5"] = new() { Providers = ["azure"], AzureMai = true },
             ["mistral/voxtral-mini-transcribe-3"] = new() { Providers = ["mistral"] },
+            ["mistral/voxtral-mini-transcribe-3.1"] = new() { Providers = ["mistral"] },
+            ["mistral/voxtral-mini-transcribe-realtime-3.1"] = new() { Providers = ["mistral"] },
             ["mistral/voxtral-small-transcribe-3"] = new() { Providers = ["mistral"] },
+            ["mistral/voxtral-small-transcribe-3.1"] = new() { Providers = ["mistral"] },
             ["openai/gpt-4o-mini-transcribe"] = new() { Providers = ["openai"] },
             ["openai/gpt-4o-transcribe"] = new() { Providers = ["openai"] },
             ["openai/gpt-live-transcribe"] = new()

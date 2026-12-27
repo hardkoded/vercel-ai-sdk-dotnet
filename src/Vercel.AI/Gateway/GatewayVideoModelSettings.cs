@@ -65,6 +65,12 @@ public static class GatewayVideoModelId
     /// <summary><c>bytedance/seedance-2.5-flash</c>.</summary>
     public const string BytedanceSeedance25Flash = "bytedance/seedance-2.5-flash";
 
+    /// <summary><c>bytedance/seedance-2.6</c>.</summary>
+    public const string BytedanceSeedance26 = "bytedance/seedance-2.6";
+
+    /// <summary><c>bytedance/seedance-2.6-flash</c>.</summary>
+    public const string BytedanceSeedance26Flash = "bytedance/seedance-2.6-flash";
+
     /// <summary><c>bytedance/seedance-v1.0-pro</c>.</summary>
     public const string BytedanceSeedanceV10Pro = "bytedance/seedance-v1.0-pro";
 
@@ -82,6 +88,15 @@ public static class GatewayVideoModelId
 
     /// <summary><c>heygen/heygen-video-1</c>.</summary>
     public const string HeygenHeygenVideo1 = "heygen/heygen-video-1";
+
+    /// <summary><c>klingai/kling-4.0</c>.</summary>
+    public const string KlingaiKling40 = "klingai/kling-4.0";
+
+    /// <summary><c>klingai/kling-4.0-flash</c>.</summary>
+    public const string KlingaiKling40Flash = "klingai/kling-4.0-flash";
+
+    /// <summary><c>klingai/kling-4.5-preview</c>.</summary>
+    public const string KlingaiKling45Preview = "klingai/kling-4.5-preview";
 
     /// <summary><c>klingai/kling-v2.5-turbo-i2v</c>.</summary>
     public const string KlingaiKlingV25TurboI2v = "klingai/kling-v2.5-turbo-i2v";
@@ -106,6 +121,9 @@ public static class GatewayVideoModelId
 
     /// <summary><c>klingai/kling-v3.0-t2v</c>.</summary>
     public const string KlingaiKlingV30T2v = "klingai/kling-v3.0-t2v";
+
+    /// <summary><c>meta/muse-video-2.0</c>.</summary>
+    public const string MetaMuseVideo20 = "meta/muse-video-2.0";
 
     /// <summary><c>minimax/minimax-h3</c>.</summary>
     public const string MinimaxMinimaxH3 = "minimax/minimax-h3";

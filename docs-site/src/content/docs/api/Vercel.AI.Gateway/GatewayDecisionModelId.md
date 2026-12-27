@@ -139,6 +139,22 @@ public const string GoogleGeminiDecision1 = "google/gemini-decision-1"
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L30)
 
+<a id="Vercel_AI_Gateway_GatewayDecisionModelId_GoogleGeminiDecision2"></a>
+
+### GoogleGeminiDecision2
+
+
+```csharp
+public const string GoogleGeminiDecision2 = "google/gemini-decision-2"
+```
+
+
+`google/gemini-decision-2`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L33)
+
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_HeygenHeygenDecision1"></a>
 
 ### HeygenHeygenDecision1
@@ -153,7 +169,7 @@ public const string HeygenHeygenDecision1 = "heygen/heygen-decision-1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L36)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_HeygenHeygenDecision1Turbo"></a>
 
@@ -169,7 +185,23 @@ public const string HeygenHeygenDecision1Turbo = "heygen/heygen-decision-1-turbo
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L39)
+
+<a id="Vercel_AI_Gateway_GatewayDecisionModelId_LangchainRaven1"></a>
+
+### LangchainRaven1
+
+
+```csharp
+public const string LangchainRaven1 = "langchain/raven-1"
+```
+
+
+`langchain/raven-1`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L42)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_LiquidD12"></a>
 
@@ -185,7 +217,7 @@ public const string LiquidD12 = "liquid/d1.2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L45)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_LiquidD12Ultra"></a>
 
@@ -201,7 +233,7 @@ public const string LiquidD12Ultra = "liquid/d1.2-ultra"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L48)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_LiquidD13Ultra"></a>
 
@@ -217,7 +249,7 @@ public const string LiquidD13Ultra = "liquid/d1.3-ultra"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L51)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_MicrosoftDecision11"></a>
 
@@ -233,7 +265,7 @@ public const string MicrosoftDecision11 = "microsoft/decision-1.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L54)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_MicrosoftMicrosoftDecision1"></a>
 
@@ -249,7 +281,7 @@ public const string MicrosoftMicrosoftDecision1 = "microsoft/microsoft-decision-
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L57)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_ModaicMo"></a>
 
@@ -265,23 +297,23 @@ public const string ModaicMo = "modaic/mo"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L60)
 
-<a id="Vercel_AI_Gateway_GatewayDecisionModelId_NaceAiDrexMaxV12"></a>
+<a id="Vercel_AI_Gateway_GatewayDecisionModelId_NaceAiDrexMaxV2"></a>
 
-### NaceAiDrexMaxV12
+### NaceAiDrexMaxV2
 
 
 ```csharp
-public const string NaceAiDrexMaxV12 = "nace-ai/drex-max-v1.2"
+public const string NaceAiDrexMaxV2 = "nace-ai/drex-max-v2"
 ```
 
 
-`nace-ai/drex-max-v1.2`.
+`nace-ai/drex-max-v2`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L63)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_OpenaiGpt6LunaDecisions"></a>
 
@@ -297,7 +329,7 @@ public const string OpenaiGpt6LunaDecisions = "openai/gpt-6-luna-decisions"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L66)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_ParallelParallelDecisionsFast"></a>
 
@@ -313,7 +345,7 @@ public const string ParallelParallelDecisionsFast = "parallel/parallel-decisions
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L69)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_PerplexityPplxDeciderFlashV12"></a>
 
@@ -329,7 +361,7 @@ public const string PerplexityPplxDeciderFlashV12 = "perplexity/pplx-decider-fla
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L72)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_PerplexityPplxDeciderFlashV13"></a>
 
@@ -345,7 +377,7 @@ public const string PerplexityPplxDeciderFlashV13 = "perplexity/pplx-decider-fla
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L75)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_PerplexityPplxDeciderV12"></a>
 
@@ -361,7 +393,7 @@ public const string PerplexityPplxDeciderV12 = "perplexity/pplx-decider-v1.2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L78)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_PerplexityPplxDeciderV13"></a>
 
@@ -377,7 +409,7 @@ public const string PerplexityPplxDeciderV13 = "perplexity/pplx-decider-v1.3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L81)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_ScaledownScaledownClassify1"></a>
 
@@ -393,23 +425,23 @@ public const string ScaledownScaledownClassify1 = "scaledown/scaledown-classify-
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L84)
 
-<a id="Vercel_AI_Gateway_GatewayDecisionModelId_SubquadraticSubqSnap12"></a>
+<a id="Vercel_AI_Gateway_GatewayDecisionModelId_SubquadraticSubqSnap13"></a>
 
-### SubquadraticSubqSnap12
+### SubquadraticSubqSnap13
 
 
 ```csharp
-public const string SubquadraticSubqSnap12 = "subquadratic/subq-snap-1.2"
+public const string SubquadraticSubqSnap13 = "subquadratic/subq-snap-1.3"
 ```
 
 
-`subquadratic/subq-snap-1.2`.
+`subquadratic/subq-snap-1.3`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L87)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_TypesafeAiJev"></a>
 
@@ -425,7 +457,7 @@ public const string TypesafeAiJev = "typesafe-ai/jev"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L90)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_TypesafeAiJev1130"></a>
 
@@ -441,7 +473,7 @@ public const string TypesafeAiJev1130 = "typesafe-ai/jev-1.13.0"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L93)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_TypesafeAiJev1140"></a>
 
@@ -457,7 +489,7 @@ public const string TypesafeAiJev1140 = "typesafe-ai/jev-1.14.0"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L96)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_TypesafeAiJev1160"></a>
 
@@ -473,4 +505,4 @@ public const string TypesafeAiJev1160 = "typesafe-ai/jev-1.16.0"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L99)

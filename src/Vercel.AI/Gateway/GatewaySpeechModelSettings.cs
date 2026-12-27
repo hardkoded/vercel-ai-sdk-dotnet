@@ -14,6 +14,12 @@ public static class GatewaySpeechModelId
     /// <summary><c>assemblyai/tts-1.1</c>.</summary>
     public const string AssemblyaiTts11 = "assemblyai/tts-1.1";
 
+    /// <summary><c>deepgram/aura-2</c>.</summary>
+    public const string DeepgramAura2 = "deepgram/aura-2";
+
+    /// <summary><c>deepgram/flux-tts</c>.</summary>
+    public const string DeepgramFluxTts = "deepgram/flux-tts";
+
     /// <summary><c>elevenlabs/eleven-flash-v2</c>.</summary>
     public const string ElevenlabsElevenFlashV2 = "elevenlabs/eleven-flash-v2";
 
@@ -88,6 +94,9 @@ public static class GatewaySpeechModelId
 
     /// <summary><c>mistral/voxtral-mini-tts-3</c>.</summary>
     public const string MistralVoxtralMiniTts3 = "mistral/voxtral-mini-tts-3";
+
+    /// <summary><c>mistral/voxtral-mini-tts-3.1</c>.</summary>
+    public const string MistralVoxtralMiniTts31 = "mistral/voxtral-mini-tts-3.1";
 
     /// <summary><c>openai/tts-1</c>.</summary>
     public const string OpenaiTts1 = "openai/tts-1";
