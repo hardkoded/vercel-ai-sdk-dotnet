@@ -29,6 +29,7 @@ public sealed class UIMessageStreamResponseInit
     /// Optional callback to consume a copy of the SSE stream independently.
     /// This is useful for logging, debugging, or processing the stream in parallel.
     /// The callback receives a tee'd copy of the stream and does not block the response.
+    /// An exception the callback throws before it returns reaches the caller. A faulted task does not.
     /// </summary>
     public Func<ReadableStream<string>, Task?>? ConsumeSseStream { get; set; }
 }
