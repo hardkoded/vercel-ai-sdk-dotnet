@@ -28,8 +28,9 @@ public sealed class ParsedToolCall
     public string ToolName { get; }
 
     /// <summary>
-    /// The parsed input. When <see cref="Invalid"/> is true this is the raw input, parsed when it is valid JSON
-    /// and a JSON string otherwise.
+    /// The parsed input. When <see cref="Invalid"/> is true this is the raw input, parsed when
+    /// <see cref="ProviderUtils.SecureJson"/> accepts it and a JSON string otherwise: for text that is not JSON,
+    /// and for JSON with a <c>__proto__</c> or <c>constructor.prototype</c> key.
     /// </summary>
     public JsonElement Input { get; private set; }
 
@@ -354,7 +355,7 @@ public static class ToolCallParser
         JsonElement input;
         try
         {
-            input = ParseJson(string.IsNullOrWhiteSpace(text) ? "{}" : text);
+            input = SecureJson.Parse(string.IsNullOrWhiteSpace(text) ? "{}" : text);
         }
         catch (JsonException exception)
         {
@@ -402,7 +403,7 @@ public static class ToolCallParser
         JsonElement input;
         try
         {
-            input = ParseJson(string.IsNullOrWhiteSpace(text) ? "{}" : text);
+            input = SecureJson.Parse(string.IsNullOrWhiteSpace(text) ? "{}" : text);
         }
         catch (JsonException exception)
         {
@@ -491,7 +492,7 @@ public static class ToolCallParser
     {
         try
         {
-            return ParseJson(text);
+            return SecureJson.Parse(text);
         }
         catch (JsonException)
         {

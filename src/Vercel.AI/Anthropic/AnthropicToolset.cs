@@ -104,7 +104,7 @@ internal static class AnthropicToolset
 
         try
         {
-            return JsonStrings.ParseNode(input);
+            return SecureJson.ParseNode(input);
         }
         catch (JsonException)
         {

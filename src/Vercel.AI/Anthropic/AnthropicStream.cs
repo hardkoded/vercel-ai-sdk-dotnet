@@ -1292,7 +1292,7 @@ public sealed class AnthropicStream
             try
             {
                 if (
-                    JsonStrings.ParseNode(arguments) is JsonObject parsed
+                    SecureJson.ParseNode(arguments) is JsonObject parsed
                     && parsed.ContainsKey("code")
                     && !parsed.ContainsKey("type")
                 )

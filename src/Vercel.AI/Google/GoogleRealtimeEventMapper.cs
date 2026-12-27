@@ -505,7 +505,7 @@ public sealed class GoogleRealtimeEventMapper
         JsonObject response;
         try
         {
-            response = ToFunctionResponseStruct(JsonStrings.ParseNode(item.Output ?? string.Empty));
+            response = ToFunctionResponseStruct(SecureJson.ParseNode(item.Output ?? string.Empty));
         }
         catch (JsonException)
         {

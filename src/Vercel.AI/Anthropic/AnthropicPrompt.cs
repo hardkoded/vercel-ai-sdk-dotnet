@@ -1665,7 +1665,7 @@ public static class AnthropicPrompt
         {
             try
             {
-                using var parsed = JsonStrings.ParseDocument(
+                using var parsed = SecureJson.ParseDocument(
                     element.GetStringValue() ?? string.Empty
                 );
                 return parsed.RootElement.ValueKind == JsonValueKind.Object
@@ -2034,7 +2034,7 @@ public static class AnthropicPrompt
             {
                 try
                 {
-                    using var parsed = JsonStrings.ParseDocument(
+                    using var parsed = SecureJson.ParseDocument(
                         text.GetStringValue() ?? string.Empty
                     );
                     info = parsed.RootElement.Clone();
@@ -2253,7 +2253,7 @@ public static class AnthropicPrompt
             {
                 try
                 {
-                    var parsed = JsonStrings.ParseNode(text);
+                    var parsed = SecureJson.ParseNode(text);
                     if (parsed is JsonObject)
                     {
                         return parsed;
@@ -2665,7 +2665,7 @@ public static class AnthropicPrompt
     {
         try
         {
-            var parsed = JsonStrings.ParseNode(
+            var parsed = SecureJson.ParseNode(
                 string.IsNullOrWhiteSpace(argumentsJson) ? "{}" : argumentsJson
             );
             return parsed is JsonObject

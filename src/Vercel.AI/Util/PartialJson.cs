@@ -78,7 +78,7 @@ public static class PartialJson
     {
         try
         {
-            value = JsonStrings.ParseNode(text);
+            value = SecureJson.ParseNode(text);
             return true;
         }
         catch (System.Text.Json.JsonException)

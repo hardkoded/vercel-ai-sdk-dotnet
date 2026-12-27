@@ -304,7 +304,7 @@ internal static class OpenAIVideoRead
     public static JsonObject ParseInput(string json) =>
         (JsonObject)
             JsonStrings.ParseNode(
-                JsonParsing.ValidateTypes(ParseElement(json), InputSchemaNode).GetRawText()
+                JsonParsing.ValidateTypes(SecureJson.Parse(json), InputSchemaNode).GetRawText()
             )!;
 
     /// <summary>Validates a result. Maps to <c>videoReadOutputSchema</c>.</summary>
@@ -312,10 +312,4 @@ internal static class OpenAIVideoRead
     public static JsonObject ParseOutput(JsonElement value) =>
         (JsonObject)
             JsonStrings.ParseNode(JsonParsing.ValidateTypes(value, OutputSchemaNode).GetRawText())!;
-
-    private static JsonElement ParseElement(string json)
-    {
-        using var document = JsonStrings.ParseDocument(json);
-        return document.RootElement.Clone();
-    }
 }

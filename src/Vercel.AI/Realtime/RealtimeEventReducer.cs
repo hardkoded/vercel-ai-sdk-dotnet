@@ -349,8 +349,7 @@ public sealed class RealtimeEventReducer
         JsonElement? parsed = null;
         try
         {
-            using var document = JsonStrings.ParseDocument(arguments);
-            parsed = document.RootElement.Clone();
+            parsed = SecureJson.Parse(arguments);
         }
         catch (JsonException) { }
 

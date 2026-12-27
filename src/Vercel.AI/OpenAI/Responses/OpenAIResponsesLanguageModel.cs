@@ -4849,7 +4849,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             return;
         }
 
-        using var document = JsonStrings.ParseDocument(call.ArgumentsJson);
+        using var document = SecureJson.ParseDocument(call.ArgumentsJson);
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object)
         {

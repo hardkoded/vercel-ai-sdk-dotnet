@@ -963,7 +963,7 @@ public static class GoogleMessages
             } code
         )
         {
-            return new JsonObject { ["executableCode"] = ParseArgs(code.ArgumentsJson) };
+            return new JsonObject { ["executableCode"] = SecureJson.ParseNode(code.ArgumentsJson) };
         }
 
         if (part is GoogleToolResultAssistantPart result)
@@ -1026,7 +1026,7 @@ public static class GoogleMessages
                     ["toolCall"] = new JsonObject
                     {
                         ["toolType"] = serverType,
-                        ["args"] = ParseArgs(call.ArgumentsJson),
+                        ["args"] = SecureJson.ParseNode(call.ArgumentsJson),
                         ["id"] = serverId,
                     },
                 };
@@ -1435,7 +1435,7 @@ public static class GoogleMessages
     {
         try
         {
-            return JsonStrings.ParseNode(input);
+            return SecureJson.ParseNode(input);
         }
         catch (JsonException)
         {
