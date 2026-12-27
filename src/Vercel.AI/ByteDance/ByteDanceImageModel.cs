@@ -24,6 +24,33 @@ public sealed class ByteDanceImageModel : IImageModel
         "optimizePromptMode",
     };
 
+    // Upstream's byteDanceImageResponseSchema.
+    private static readonly JsonNode ResponseSchema = JsonNode.Parse(
+        """
+        {
+          "type": "object",
+          "required": ["data"],
+          "properties": {
+            "data": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["b64_json"],
+                "properties": { "b64_json": { "type": "string" } }
+              }
+            },
+            "usage": {
+              "type": ["object", "null"],
+              "properties": {
+                "output_tokens": { "type": ["number", "null"] },
+                "total_tokens": { "type": ["number", "null"] }
+              }
+            }
+          }
+        }
+        """
+    )!;
+
     private readonly ByteDanceProvider _provider;
     private readonly Func<DateTimeOffset> _clock;
 
@@ -194,8 +221,22 @@ public sealed class ByteDanceImageModel : IImageModel
                     )
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement;
+        var root = ResponseHandlers.ParseJsonResponse(
+            response.Body,
+            response.StatusCode,
+            url.AbsoluteUri,
+            response.Headers,
+            value =>
+                JsonSchemaValidator.TryApply(
+                    value,
+                    ResponseSchema,
+                    out var projected,
+                    out var error
+                )
+                    ? projected
+                    : throw new InvalidDataException(error),
+            body
+        );
         var images = root.GetProperty("data")
             .EnumerateArray()
             .Select(item => (object?)item.GetProperty("b64_json").GetStringValue())
@@ -209,8 +250,8 @@ public sealed class ByteDanceImageModel : IImageModel
             // Ark reports no input tokens, and generated_images counts images, not tokens.
             usage = new OperationUsage(
                 null,
-                Count(usageElement, "output_tokens"),
-                Count(usageElement, "total_tokens")
+                JsonValues.GetInt(usageElement, "output_tokens"),
+                JsonValues.GetInt(usageElement, "total_tokens")
             );
         }
 
@@ -288,13 +329,6 @@ public sealed class ByteDanceImageModel : IImageModel
     {
         return options.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null
             ? value.ToNode()
-            : null;
-    }
-
-    private static int? Count(JsonElement usage, string name)
-    {
-        return usage.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number
-            ? value.GetInt32()
             : null;
     }
 }
