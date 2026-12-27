@@ -17,7 +17,8 @@ public sealed class StitchableStream<T>
     /// <summary>Creates an empty stitchable stream.</summary>
     public StitchableStream()
     {
-        _stream = new ReadableStream<T>(pull: PullAsync, cancel: CancelAsync);
+        // upstream cancels the inner streams without the reason of the outer cancel
+        _stream = new ReadableStream<T>(pull: PullAsync, cancel: _ => CancelAsync());
     }
 
     /// <summary>Outer stream.</summary>
@@ -215,7 +216,7 @@ public sealed class StitchableStream<T>
         }
     }
 
-    private async Task CancelAsync(object? reason)
+    private async Task CancelAsync()
     {
         List<Inner> inners;
         lock (_gate)
@@ -235,7 +236,7 @@ public sealed class StitchableStream<T>
                 onCancel();
             }
 
-            await inners[i].Reader.CancelAsync(reason).ConfigureAwait(false);
+            await inners[i].Reader.CancelAsync().ConfigureAwait(false);
         }
     }
 
