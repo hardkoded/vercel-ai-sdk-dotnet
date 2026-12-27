@@ -12,8 +12,8 @@ namespace Vercel.AI.Xai;
 internal sealed record XaiFilesResponse(
     string Id,
     long? Bytes,
-    long? CreatedAt,
-    long? ExpiresAt,
+    double? CreatedAt,
+    double? ExpiresAt,
     string? FileName,
     string? Purpose,
     string? Status
@@ -33,8 +33,8 @@ internal static class XaiFilesApi
         return new XaiFilesResponse(
             id,
             OptionalNumber(value, "bytes"),
-            OptionalNumber(value, "created_at"),
-            OptionalNumber(value, "expires_at"),
+            OptionalTime(value, "created_at"),
+            OptionalTime(value, "expires_at"),
             OptionalString(value, "filename"),
             OptionalString(value, "purpose"),
             OptionalString(value, "status")
@@ -95,6 +95,27 @@ internal static class XaiFilesApi
             && number >= long.MinValue
             && number <= long.MaxValue
             ? (long)number
+            : throw Expected(name, "number");
+    }
+
+    // z.number(): any finite number, also a fraction or one beyond the long range
+    private static double? OptionalTime(JsonElement value, string name)
+    {
+        if (!value.TryGetProperty(name, out var property))
+        {
+            return null;
+        }
+
+        if (property.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        return
+            property.ValueKind == JsonValueKind.Number
+            && property.TryGetDouble(out var number)
+            && !double.IsInfinity(number)
+            ? number
             : throw Expected(name, "number");
     }
 

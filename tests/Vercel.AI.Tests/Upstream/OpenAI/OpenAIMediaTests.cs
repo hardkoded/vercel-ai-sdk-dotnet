@@ -1306,6 +1306,7 @@ public sealed class OpenAIMediaTests
         Assert.Equal("1", result.LatestVersion);
         Assert.Equal("1", result.DefaultVersion);
         Assert.Equal(1772078479, result.CreatedAt);
+        Assert.Null(result.UpdatedAt);
     }
 
     [Fact]

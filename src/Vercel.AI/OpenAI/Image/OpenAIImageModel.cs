@@ -855,12 +855,10 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                     entry["revisedPrompt"] = revised.GetStringValue();
                 }
 
-                if (
-                    root.TryGetProperty("created", out var created)
-                    && created.TryGetInt64(out var createdSeconds)
-                )
+                // response.created ?? undefined: null is left out, a fraction is kept
+                if (OpenAIJson.Unix(root, "created") is { } created)
                 {
-                    entry["created"] = createdSeconds;
+                    entry["created"] = ProviderOptionsJson.Number(created);
                 }
 
                 CopyString(root, "size", entry, "size");

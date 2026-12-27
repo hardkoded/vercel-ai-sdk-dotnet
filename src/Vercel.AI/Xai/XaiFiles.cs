@@ -55,9 +55,9 @@ public sealed class XaiFileMetadata
         string? fileName,
         string? purpose,
         long? bytes,
-        long? createdAt,
+        double? createdAt,
         string? status,
-        long? expiresAt
+        double? expiresAt
     )
     {
         FileName = fileName;
@@ -78,13 +78,13 @@ public sealed class XaiFileMetadata
     public long? Bytes { get; }
 
     /// <summary><c>created_at</c> from the response, in unix seconds.</summary>
-    public long? CreatedAt { get; }
+    public double? CreatedAt { get; }
 
     /// <summary><c>status</c> from the response.</summary>
     public string? Status { get; }
 
     /// <summary><c>expires_at</c> from the response, in unix seconds.</summary>
-    public long? ExpiresAt { get; }
+    public double? ExpiresAt { get; }
 }
 
 /// <summary>Result of an xAI file upload or metadata read.</summary>
@@ -297,9 +297,17 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         ProviderOptionsJson.Set(xai, "filename", metadata.FileName);
         ProviderOptionsJson.Set(xai, "purpose", metadata.Purpose);
         ProviderOptionsJson.Set(xai, "bytes", metadata.Bytes);
-        ProviderOptionsJson.Set(xai, "createdAt", metadata.CreatedAt);
+        ProviderOptionsJson.Set(
+            xai,
+            "createdAt",
+            metadata.CreatedAt is { } createdAt ? ProviderOptionsJson.Number(createdAt) : null
+        );
         ProviderOptionsJson.Set(xai, "status", metadata.Status);
-        ProviderOptionsJson.Set(xai, "expiresAt", metadata.ExpiresAt);
+        ProviderOptionsJson.Set(
+            xai,
+            "expiresAt",
+            metadata.ExpiresAt is { } expiresAt ? ProviderOptionsJson.Number(expiresAt) : null
+        );
         var fileName = metadata.FileName ?? call.Filename;
         return new UploadFileModelResult(
             new ProviderFileReference(result.ProviderReference["xai"], "xai"),

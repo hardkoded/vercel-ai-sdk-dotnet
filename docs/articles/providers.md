@@ -2266,7 +2266,7 @@ Invalid options throw `InvalidArgumentException` before any request. `UploadAsyn
 
 Every file response is validated. An upload or metadata response must have a string `id`, a delete response must have a string `id` and a boolean `deleted`, and the other fields must have the expected type or be null. A response that does not throws `ApiException` (`Invalid JSON response`), whose inner exception says what failed. This also applies to the input file upload of an xAI batch.
 
-A `created_at` or `expires_at` outside the `DateTimeOffset` range leaves `CreatedAt` or `ExpiresAt` null, where upstream returns an invalid `Date`. The number stays in the metadata.
+`XaiFileMetadata.CreatedAt` and `ExpiresAt` are the response numbers in unix seconds (`double?`), so a fraction or a very large value is kept. A `created_at` or `expires_at` outside the `DateTimeOffset` range leaves `CreatedAt` or `ExpiresAt` null, where upstream returns an invalid `Date`. The number stays in the metadata.
 
 ## xAI Batch
 
