@@ -42,7 +42,6 @@ Anthropic Messages provider.
 | [AnthropicContainerSkill](/api/Vercel.AI.Anthropic/AnthropicContainerSkill/) | An Agent Skill of a container. Maps to an entry of container.skills. |
 | [AnthropicContextEdit](/api/Vercel.AI.Anthropic/AnthropicContextEdit/) | An edit of the context of a request. Maps to an entry of contextManagement.edits. |
 | [AnthropicContextTrigger](/api/Vercel.AI.Anthropic/AnthropicContextTrigger/) | A trigger of a context management edit. Maps to the trigger object. |
-| [AnthropicCustomContent](/api/Vercel.AI.Anthropic/AnthropicCustomContent/) | A provider block the V4 content list has no dedicated type for. |
 | [AnthropicDangerousToolUseSafeguard](/api/Vercel.AI.Anthropic/AnthropicDangerousToolUseSafeguard/) | A server-side safeguard that classifies every tool_use block for dangerous actions. Maps to an entry of safeguards with the type dangerous_tool_use. |
 | [AnthropicDisabledThinking](/api/Vercel.AI.Anthropic/AnthropicDisabledThinking/) | Disables thinking. Maps to the { type: 'disabled' } member. |
 | [AnthropicEnabledThinking](/api/Vercel.AI.Anthropic/AnthropicEnabledThinking/) | Extended thinking with a token budget, for models before Opus 4.6. Maps to the { type: 'enabled' } member. |
@@ -78,7 +77,6 @@ Anthropic Messages provider.
 | [AnthropicReasoning](/api/Vercel.AI.Anthropic/AnthropicReasoning/) | Maps SDK reasoning levels onto Anthropic thinking and effort. |
 | [AnthropicReasoningCapabilities](/api/Vercel.AI.Anthropic/AnthropicReasoningCapabilities/) | Maps to the reasoning section of AnthropicLanguageCapabilities. |
 | [AnthropicReasoningConfig](/api/Vercel.AI.Anthropic/AnthropicReasoningConfig/) | Thinking and effort derived from a top-level reasoning level. |
-| [AnthropicReasoningContent](/api/Vercel.AI.Anthropic/AnthropicReasoningContent/) | Reasoning content with a thinking signature or redacted payload. |
 | [AnthropicResponse](/api/Vercel.AI.Anthropic/AnthropicResponse/) | Maps an Anthropic Messages JSON body onto a generate result. |
 | [AnthropicSamplingCapabilities](/api/Vercel.AI.Anthropic/AnthropicSamplingCapabilities/) | Maps to the sampling section of AnthropicLanguageCapabilities. |
 | [AnthropicServiceCollectionExtensions](/api/Vercel.AI.Anthropic/AnthropicServiceCollectionExtensions/) | Registers Anthropic. |

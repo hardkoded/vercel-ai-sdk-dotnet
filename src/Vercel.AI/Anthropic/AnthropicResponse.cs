@@ -254,7 +254,7 @@ public static class AnthropicResponse
                 break;
             case "thinking":
                 content.Add(
-                    new AnthropicReasoningContent(
+                    new GeneratedReasoning(
                         AnthropicJson.String(part, "thinking") ?? string.Empty,
                         ObjectElement(
                             new JsonObject
@@ -270,7 +270,7 @@ public static class AnthropicResponse
                 break;
             case "redacted_thinking":
                 content.Add(
-                    new AnthropicReasoningContent(
+                    new GeneratedReasoning(
                         string.Empty,
                         ObjectElement(
                             new JsonObject
@@ -286,7 +286,7 @@ public static class AnthropicResponse
                 break;
             case "container_upload":
                 content.Add(
-                    new AnthropicCustomContent(
+                    new GeneratedCustom(
                         "anthropic.container_upload",
                         ObjectElement(
                             new JsonObject
@@ -377,7 +377,7 @@ public static class AnthropicResponse
     private static void MapFallback(JsonElement part, List<GeneratedContent> content)
     {
         content.Add(
-            new AnthropicCustomContent(
+            new GeneratedCustom(
                 "anthropic.fallback",
                 ObjectElement(
                     new JsonObject

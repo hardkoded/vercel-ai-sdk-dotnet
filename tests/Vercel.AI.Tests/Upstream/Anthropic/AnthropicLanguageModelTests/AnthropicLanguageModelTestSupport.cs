@@ -494,9 +494,13 @@ internal static class AnthropicLanguageModelTestSupport
         var node = new JsonObject { ["type"] = part.Type };
         switch (part)
         {
-            case AnthropicReasoningContent reasoning:
+            case GeneratedReasoning reasoning:
                 node["text"] = reasoning.Text;
-                node["providerMetadata"] = Parse(reasoning.ProviderMetadata);
+                if (reasoning.ProviderMetadata != null)
+                {
+                    node["providerMetadata"] = Parse(reasoning.ProviderMetadata);
+                }
+
                 break;
             case GeneratedText text:
                 node["text"] = text.Text;
@@ -556,14 +560,6 @@ internal static class AnthropicLanguageModelTestSupport
                 if (source.ProviderMetadata != null)
                 {
                     node["providerMetadata"] = Parse(source.ProviderMetadata);
-                }
-
-                break;
-            case AnthropicCustomContent custom:
-                node["kind"] = custom.Kind;
-                if (custom.ProviderMetadata != null)
-                {
-                    node["providerMetadata"] = Parse(custom.ProviderMetadata);
                 }
 
                 break;

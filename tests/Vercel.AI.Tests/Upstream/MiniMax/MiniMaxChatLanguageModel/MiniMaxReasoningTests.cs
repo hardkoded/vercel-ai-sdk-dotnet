@@ -80,7 +80,7 @@ public sealed class MiniMaxReasoningTests
         Assert.Equal("reasoning", result.Content[0].Type);
         Assert.Equal(
             "Counting the letters...",
-            Assert.IsType<AnthropicReasoningContent>(result.Content[0]).Text
+            Assert.IsType<GeneratedReasoning>(result.Content[0]).Text
         );
         Assert.Equal("There are 3 \"r\"s.", Assert.IsType<GeneratedText>(result.Content[1]).Text);
     }
