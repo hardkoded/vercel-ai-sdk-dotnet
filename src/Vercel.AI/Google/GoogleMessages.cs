@@ -963,7 +963,7 @@ public static class GoogleMessages
             } code
         )
         {
-            return new JsonObject { ["executableCode"] = ParseInputArgs(code.ArgumentsJson) };
+            return new JsonObject { ["executableCode"] = SecureJson.ParseNode(code.ArgumentsJson) };
         }
 
         if (part is GoogleToolResultAssistantPart result)
@@ -1026,7 +1026,7 @@ public static class GoogleMessages
                     ["toolCall"] = new JsonObject
                     {
                         ["toolType"] = serverType,
-                        ["args"] = ParseInputArgs(call.ArgumentsJson),
+                        ["args"] = SecureJson.ParseNode(call.ArgumentsJson),
                         ["id"] = serverId,
                     },
                 };
@@ -1442,10 +1442,6 @@ public static class GoogleMessages
             return JsonValue.Create(input);
         }
     }
-
-    // The input of a provider-executed call. Unlike ParseArgs, which reads tool results, this rejects what secureJsonParse rejects.
-    private static JsonNode ParseInputArgs(string json) =>
-        SecureJson.ParseNode(string.IsNullOrWhiteSpace(json) ? "{}" : json) ?? new JsonObject();
 
     private static JsonNode ParseArgs(string json)
     {
