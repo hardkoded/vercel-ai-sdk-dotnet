@@ -396,16 +396,11 @@ public sealed class BatchTests
     public async Task Forwards_tools_without_executing_them()
     {
         var executed = 0;
-        var tool = new BatchTool(
-            "weather",
-            OperationJson.Parse("{\"type\":\"object\"}"),
-            "Forecast",
-            (_, _) =>
-            {
-                executed++;
-                return Task.FromResult<object?>("nope");
-            }
-        );
+        var tool = Tool.Function("weather", "Get the weather for a city.", WeatherSchema, (_, _) =>
+        {
+            executed++;
+            return Task.FromResult("{\"temperature\":20}");
+        });
         var api = new BatchFake();
         await Batch.StartBatchAsync(
             new StartBatchOptions
@@ -425,7 +420,16 @@ public sealed class BatchTests
         var tools = api.Last!.Requests![0].Options.GetProperty("tools");
         Assert.Equal("function", tools[0].GetProperty("type").GetString());
         Assert.Equal("weather", tools[0].GetProperty("name").GetString());
-        Assert.Equal("Forecast", tools[0].GetProperty("description").GetString());
+        Assert.Equal(
+            "Get the weather for a city.",
+            tools[0].GetProperty("description").GetString()
+        );
+        Assert.True(
+            JsonElement.DeepEquals(
+                OperationJson.Parse(WeatherSchema),
+                tools[0].GetProperty("inputSchema")
+            )
+        );
         Assert.Equal(
             "required",
             api.Last.Requests[0].Options.GetProperty("toolChoice").GetProperty("type").GetString()
@@ -443,18 +447,12 @@ public sealed class BatchTests
         var first = new BatchRequest("a", "text", "model")
         {
             Prompt = "hi",
-            Tools = new[]
-            {
-                new BatchTool("weather", OperationJson.Parse("{\"type\":\"object\"}"), "One"),
-            },
+            Tools = new[] { Tool.Function("lookup", null, "{\"type\":\"string\"}", null) },
         };
         var second = new BatchRequest("b", "text", "model")
         {
             Prompt = "hi",
-            Tools = new[]
-            {
-                new BatchTool("weather", OperationJson.Parse("{\"type\":\"object\"}"), "Two"),
-            },
+            Tools = new[] { Tool.Function("lookup", null, "{\"type\":\"number\"}", null) },
         };
         var error = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
             Batch.StartBatchAsync(
@@ -466,7 +464,7 @@ public sealed class BatchTests
             )
         );
         Assert.Contains(
-            "tool \"weather\" must have the same definition in every batch request",
+            "tool \"lookup\" must have the same definition in every batch request",
             error.Message
         );
     }
@@ -543,41 +541,64 @@ public sealed class BatchTests
     )]
     public async Task Normalizes_provider_executed_tools_and_usage()
     {
-        var api = new BatchFake { Items = new[] { ToolItem(providerExecuted: true) } };
-        var executed = 0;
+        var api = new BatchFake
+        {
+            Items = new[] { ToolItem(providerExecuted: true, includeResult: true) },
+        };
         var results = await Read(
             Batch.GetBatchResults(
                 new BatchRequestOptions
                 {
                     Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(api),
                     Batch = new BatchReference(2, "batch-1", "test"),
-                    Tools = new[]
-                    {
-                        new BatchTool("weather", OperationJson.Parse("{}"), execute: (_, _) =>
-                        {
-                            executed++;
-                            return Task.FromResult<object?>("local");
-                        }),
-                    },
                 }
             )
         );
+        Assert.Equal("request", results[0].Id);
+        Assert.Equal("succeeded", results[0].Status);
+        Assert.Equal("tool-calls", results[0].FinishReason);
+        Assert.Equal("tool_use", results[0].RawFinishReason);
+        Assert.Equal(string.Empty, results[0].Text);
+        Assert.True(
+            results[0]
+                .ProviderMetadata!.Value.GetProperty("mock")
+                .GetProperty("result")
+                .GetBoolean()
+        );
+        Assert.Equal(2, results[0].Content!.Count);
         var call = Assert.IsType<GeneratedToolCall>(results[0].Content![0]);
-        Assert.Equal("tool-call", call.Type);
+        Assert.Equal("call-1", call.ToolCallId);
+        Assert.Equal("weather", call.ToolName);
         Assert.Equal(
             "Paris",
             OperationJson.Parse(call.ArgumentsJson).GetProperty("city").GetString()
         );
         Assert.True(call.ProviderExecuted);
+        Assert.True(call.Dynamic);
+        Assert.False(call.Invalid);
+        var toolResult = Assert.IsType<GeneratedToolResult>(results[0].Content![1]);
+        Assert.Equal("call-1", toolResult.ToolCallId);
+        Assert.Equal("weather", toolResult.ToolName);
+        Assert.Equal(
+            "Paris",
+            OperationJson.Parse(toolResult.InputJson!).GetProperty("city").GetString()
+        );
+        Assert.Equal(
+            20,
+            OperationJson.Parse(toolResult.ResultJson).GetProperty("temperature").GetInt32()
+        );
+        Assert.True(toolResult.ProviderExecuted);
+        Assert.True(toolResult.Dynamic);
         var usage = results[0].Usage!;
         Assert.Equal((int?)3, usage.InputTokens);
         Assert.Equal((int?)2, usage.NoCacheTokens);
         Assert.Equal((int?)1, usage.CacheReadTokens);
+        Assert.Null(usage.CacheWriteTokens);
+        Assert.Null(usage.Raw);
         Assert.Equal((int?)5, usage.OutputTokens);
         Assert.Equal((int?)4, usage.TextTokens);
         Assert.Equal((int?)1, usage.ReasoningTokens);
         Assert.Equal((int?)8, usage.TotalTokens);
-        Assert.Equal(0, executed);
     }
 
     [Fact]
@@ -659,34 +680,33 @@ public sealed class BatchTests
             + "getBatchResults::normalizes client tool calls with their definitions without executing them",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Copies_pending_tool_input_without_executing()
+    public async Task Normalizes_client_tool_calls_without_executing_them()
     {
         var executed = 0;
         var results = await Batch.GetAllBatchResultsAsync(
             new BatchRequestOptions
             {
                 Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(
-                    new BatchFake
-                    {
-                        Items = new[] { ToolItem(providerExecuted: false, includeResult: true) },
-                    }
+                    new BatchFake { Items = new[] { ToolItem(providerExecuted: false) } }
                 ),
                 Batch = new BatchReference(2, "batch-1", "test"),
-                Tools = new[]
-                {
-                    new BatchTool("weather", OperationJson.Parse("{}"), execute: (_, _) =>
+                Tools = new[] { Tool.Function("weather", null, WeatherSchema, (_, _) =>
                     {
                         executed++;
-                        return Task.FromResult<object?>("local");
-                    }),
-                },
+                        return Task.FromResult("{\"temperature\":20}");
+                    }) },
             }
         );
-        var toolResult = Assert.IsType<GeneratedToolResult>(results[0].Content![1]);
+        Assert.Equal("request", results[0].Id);
+        Assert.Equal("succeeded", results[0].Status);
+        var call = Assert.IsType<GeneratedToolCall>(Assert.Single(results[0].Content!));
+        Assert.Equal("call-1", call.ToolCallId);
+        Assert.Equal("weather", call.ToolName);
         Assert.Equal(
             "Paris",
-            OperationJson.Parse(toolResult.InputJson!).GetProperty("city").GetString()
+            OperationJson.Parse(call.ArgumentsJson).GetProperty("city").GetString()
         );
+        Assert.False(call.Invalid);
         Assert.Equal(0, executed);
     }
 
@@ -783,6 +803,9 @@ public sealed class BatchTests
         return results;
     }
 
+    private const string WeatherSchema =
+        "{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"],\"additionalProperties\":false}";
+
     private static BatchItem ToolItem(bool providerExecuted, bool includeResult = false)
     {
         var content = new List<BatchContentPart>
@@ -793,6 +816,7 @@ public sealed class BatchTests
                 ToolName = "weather",
                 Text = "{\"city\":\"Paris\"}",
                 ProviderExecuted = providerExecuted,
+                Dynamic = providerExecuted,
             },
         };
         if (includeResult)
@@ -802,17 +826,22 @@ public sealed class BatchTests
                 {
                     ToolCallId = "call-1",
                     ToolName = "weather",
-                    Output = OperationJson.Parse("{\"ok\":true}"),
+                    Output = OperationJson.Parse("{\"temperature\":20}"),
+                    ProviderExecuted = providerExecuted,
+                    Dynamic = providerExecuted,
                 }
             );
         }
 
         return new BatchItem("text", "request", "succeeded")
         {
+            ProviderMetadata = OperationJson.Parse("{\"item\":true}"),
             Text = new BatchTextGeneration
             {
                 Content = content,
                 FinishReason = "tool-calls",
+                RawFinishReason = "tool_use",
+                ProviderMetadata = OperationJson.Parse("{\"mock\":{\"result\":true}}"),
                 Usage = new BatchModelUsage(3, 2, 1, outputTotal: 5, text: 4, reasoning: 1),
             },
         };

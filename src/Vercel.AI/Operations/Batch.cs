@@ -12,36 +12,6 @@ using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Operations;
 
-/// <summary>A tool definition forwarded to a batch without being executed.</summary>
-public sealed class BatchTool
-{
-    /// <summary>Creates a tool definition.</summary>
-    public BatchTool(
-        string name,
-        JsonElement inputSchema,
-        string? description = null,
-        Func<JsonElement, CancellationToken, Task<object?>>? execute = null
-    )
-    {
-        Name = name ?? string.Empty;
-        InputSchema = inputSchema;
-        Description = description;
-        Execute = execute;
-    }
-
-    /// <summary>Tool name.</summary>
-    public string Name { get; }
-
-    /// <summary>JSON schema.</summary>
-    public JsonElement InputSchema { get; }
-
-    /// <summary>Description.</summary>
-    public string? Description { get; }
-
-    /// <summary>Local execute function. Batch submission does not call it.</summary>
-    public Func<JsonElement, CancellationToken, Task<object?>>? Execute { get; }
-}
-
 /// <summary>One request in a batch, discriminated by <see cref="Type"/>. Maps to <c>BatchRequest</c>.</summary>
 public class BatchRequest
 {
@@ -116,8 +86,8 @@ public class BatchRequest
     /// <summary>Reasoning effort.</summary>
     public string? Reasoning { get; set; }
 
-    /// <summary>Tools. They are forwarded and not executed.</summary>
-    public IReadOnlyList<BatchTool>? Tools { get; set; }
+    /// <summary>Tools. Their definitions are forwarded and they are not executed. Maps to <c>tools</c>.</summary>
+    public IReadOnlyList<Tool>? Tools { get; set; }
 
     /// <summary>Controls the order in which tools are sent to the provider. See <see cref="GenerateTextOptions.ToolOrder"/>. Maps to <c>toolOrder</c>.</summary>
     public IReadOnlyList<string>? ToolOrder { get; set; }
@@ -399,7 +369,7 @@ public sealed class BatchContentPart
     /// <summary>Part type.</summary>
     public string Type { get; }
 
-    /// <summary>Text.</summary>
+    /// <summary>Text, or the input of a <c>tool-call</c> part as JSON text.</summary>
     public string? Text { get; set; }
 
     /// <summary>Tool call id.</summary>
@@ -407,9 +377,6 @@ public sealed class BatchContentPart
 
     /// <summary>Tool name.</summary>
     public string? ToolName { get; set; }
-
-    /// <summary>Parsed tool input.</summary>
-    public JsonElement? Input { get; set; }
 
     /// <summary>Tool output.</summary>
     public JsonElement? Output { get; set; }
@@ -1012,8 +979,11 @@ public sealed class BatchRequestOptions : OperationRequest
     /// <summary>Page cursor.</summary>
     public string? Cursor { get; set; }
 
-    /// <summary>Tools used to parse client tool calls. They are not executed.</summary>
-    public IReadOnlyList<BatchTool>? Tools { get; set; }
+    /// <summary>
+    /// Tools used to parse the tool calls in results. They are not executed. A provider tool with
+    /// <see cref="Tool.SupportsDeferredResults"/> also accepts a tool result without a call. Maps to <c>tools</c>.
+    /// </summary>
+    public IReadOnlyList<Tool>? Tools { get; set; }
 
     /// <summary>
     /// Specification for structured data in the text responses. Its response format is sent with every text request
@@ -1477,31 +1447,27 @@ public static class Batch
         {
             var content = new List<GeneratedContent>();
             var text = new List<string>();
-            JsonElement? pendingInput = null;
-            string? pendingCall = null;
+            var toolCalls = await ParseToolCallsAsync(
+                    item.Text.Content,
+                    request.Tools,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+            var nextToolCall = 0;
             foreach (var part in item.Text.Content)
             {
                 if (part.Type == "text")
                 {
                     text.Add(part.Text ?? string.Empty);
-                    content.Add(ToContentPart(part, null));
+                    content.Add(ToContentPart(part));
                 }
                 else if (part.Type == "tool-call")
                 {
-                    var input = ParseInput(part.Text);
-                    part.Input = input;
-                    pendingInput = input;
-                    pendingCall = part.ToolCallId;
-                    content.Add(ToContentPart(part, null));
+                    content.Add(toolCalls[nextToolCall++]);
                 }
                 else if (part.Type == "tool-result")
                 {
-                    if (part.ToolCallId == pendingCall)
-                    {
-                        part.Input = pendingInput;
-                    }
-
-                    content.Add(ToContentPart(part, part.Input));
+                    content.Add(ToToolResult(part, toolCalls, request.Tools));
                 }
                 else if (part.Type == "file" || part.Type == "reasoning-file")
                 {
@@ -1522,11 +1488,11 @@ public static class Batch
                         part.FileBytes = downloaded.Data;
                     }
 
-                    content.Add(ToContentPart(part, null));
+                    content.Add(ToContentPart(part));
                 }
                 else
                 {
-                    content.Add(ToContentPart(part, null));
+                    content.Add(ToContentPart(part));
                 }
             }
 
@@ -1548,8 +1514,80 @@ public static class Batch
         return result;
     }
 
+    // Maps to the toolCalls of convertGenerateResult.
+    private static async Task<GeneratedToolCall[]> ParseToolCallsAsync(
+        IReadOnlyList<BatchContentPart> content,
+        IReadOnlyList<Tool>? tools,
+        CancellationToken cancellationToken
+    )
+    {
+        var parses = content
+            .Where(part => part.Type == "tool-call")
+            .Select(async part =>
+                Generation.ToGeneratedToolCall(
+                    await ToolCallParser
+                        .ParseToolCallAsync(
+                            new ParseToolCallOptions(
+                                new GeneratedToolCall(
+                                    part.ToolCallId ?? string.Empty,
+                                    part.ToolName ?? string.Empty,
+                                    part.Text ?? string.Empty,
+                                    part.ProviderMetadata
+                                )
+                                {
+                                    ProviderExecuted = part.ProviderExecuted ?? false,
+                                    Dynamic = part.Dynamic ?? false,
+                                }
+                            )
+                            {
+                                Tools = tools,
+                            },
+                            cancellationToken
+                        )
+                        .ConfigureAwait(false)
+                )
+            );
+        return await Task.WhenAll(parses).ConfigureAwait(false);
+    }
+
+    // Maps to the tool-result case of convertLanguageModelContent.
+    private static GeneratedToolResult ToToolResult(
+        BatchContentPart part,
+        IReadOnlyList<GeneratedToolCall> toolCalls,
+        IReadOnlyList<Tool>? tools
+    )
+    {
+        var toolCallId = part.ToolCallId ?? string.Empty;
+        var toolName = part.ToolName ?? string.Empty;
+        var toolCall = toolCalls.FirstOrDefault(call => call.ToolCallId == toolCallId);
+        Tool? deferredTool = null;
+        if (toolCall == null)
+        {
+            // A provider tool with deferred results can return them without a call in this response.
+            deferredTool = tools?.FirstOrDefault(tool => tool.Name == toolName);
+            if (deferredTool is not { IsProviderDefined: true, SupportsDeferredResults: true })
+            {
+                throw new AiSdkException($"Tool call {toolCallId} not found.");
+            }
+        }
+
+        return new GeneratedToolResult(
+            toolCallId,
+            toolName,
+            part.Output?.GetRawText() ?? "null",
+            part.IsError ?? false
+        )
+        {
+            ProviderMetadata = part.ProviderMetadata,
+            Dynamic = toolCall?.Dynamic ?? part.Dynamic ?? false,
+            ProviderExecuted = true,
+            InputJson = toolCall?.ArgumentsJson,
+            ToolMetadata = toolCall != null ? toolCall.ToolMetadata : deferredTool?.Metadata,
+        };
+    }
+
     // Maps a provider content part to the generate-text content part. Upstream does this with asContent.
-    private static GeneratedContent ToContentPart(BatchContentPart part, JsonElement? input)
+    private static GeneratedContent ToContentPart(BatchContentPart part)
     {
         switch (part.Type)
         {
@@ -1561,30 +1599,6 @@ public static class Batch
                 );
             case "reasoning":
                 return new GeneratedReasoning(part.Text ?? string.Empty, part.ProviderMetadata);
-            case "tool-call":
-                return new GeneratedToolCall(
-                    part.ToolCallId ?? string.Empty,
-                    part.ToolName ?? string.Empty,
-                    part.Input?.GetRawText() ?? "{}",
-                    part.ProviderMetadata
-                )
-                {
-                    ProviderExecuted = part.ProviderExecuted ?? false,
-                    Dynamic = part.Dynamic ?? false,
-                };
-            case "tool-result":
-                return new GeneratedToolResult(
-                    part.ToolCallId ?? string.Empty,
-                    part.ToolName ?? string.Empty,
-                    part.Output?.GetRawText() ?? "null",
-                    part.IsError ?? false
-                )
-                {
-                    ProviderMetadata = part.ProviderMetadata,
-                    Dynamic = part.Dynamic ?? false,
-                    ProviderExecuted = part.ProviderExecuted ?? true,
-                    InputJson = input?.GetRawText(),
-                };
             case "file":
                 return new GeneratedFile(part.FileBytes ?? [], part.MediaType ?? string.Empty);
             case "reasoning-file":
@@ -1617,16 +1631,6 @@ public static class Batch
         timestamp
             ?.ToUniversalTime()
             .ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
-
-    private static JsonElement ParseInput(string? text)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return OperationJson.Parse("{}");
-        }
-
-        return OperationJson.Parse(text!);
-    }
 
     private static JsonElement? ImageMetadata(JsonElement? providerMetadata, int index)
     {
@@ -1803,7 +1807,7 @@ public static class Batch
     }
 
     private static List<JsonElement> PrepareTools(
-        IReadOnlyList<BatchTool>? tools,
+        IReadOnlyList<Tool>? tools,
         IReadOnlyList<string>? toolOrder
     )
     {
@@ -1828,13 +1832,43 @@ public static class Batch
                     .ToList();
         foreach (var tool in ordered)
         {
-            var payload = new Dictionary<string, object?>
+            var payload = new Dictionary<string, object?> { ["name"] = tool.Name };
+            if (tool.IsProviderDefined)
             {
-                ["type"] = "function",
-                ["name"] = tool.Name,
-                ["description"] = tool.Description,
-                ["inputSchema"] = tool.InputSchema,
-            };
+                payload["type"] = "provider";
+                payload["id"] = tool.ProviderToolId;
+                payload["args"] = tool.ProviderToolArgs;
+            }
+            else
+            {
+                payload["type"] = "function";
+                payload["inputSchema"] = tool.InputSchema;
+                if (Generation.ResolveToolDescription(tool, null, null) is { } description)
+                {
+                    payload["description"] = description;
+                }
+
+                if (tool.InputExamples is { } inputExamples)
+                {
+                    payload["inputExamples"] = inputExamples
+                        .Select(example => new Dictionary<string, object?>
+                        {
+                            ["input"] = example.Input,
+                        })
+                        .ToList();
+                }
+
+                if (tool.ProviderOptions is { } providerOptions)
+                {
+                    payload["providerOptions"] = providerOptions;
+                }
+
+                if (tool.Strict is { } strict)
+                {
+                    payload["strict"] = strict;
+                }
+            }
+
             prepared.Add(OperationJson.Serialize(payload));
         }
 

@@ -3595,12 +3595,11 @@ internal static class Generation
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return new GeneratedToolCall(
-            parsed.ToolCallId,
-            parsed.ToolName,
-            parsed.Input.GetRawText(),
-            parsed.ProviderMetadata
-        )
+        return ToGeneratedToolCall(parsed);
+    }
+
+    internal static GeneratedToolCall ToGeneratedToolCall(ParsedToolCall parsed) =>
+        new(parsed.ToolCallId, parsed.ToolName, parsed.Input.GetRawText(), parsed.ProviderMetadata)
         {
             ProviderExecuted = parsed.ProviderExecuted,
             Dynamic = parsed.Dynamic,
@@ -3610,7 +3609,6 @@ internal static class Generation
             Title = parsed.Title,
             ToolMetadata = parsed.ToolMetadata,
         };
-    }
 
     private static bool Contains(IReadOnlyList<Tool>? tools, string name)
     {

@@ -658,8 +658,29 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                         Str(tool, "description"),
                         tool.TryGetProperty("inputSchema", out var schema)
                             ? schema.Clone()
-                            : OpenAIJson.Parse("{}")
+                            : OpenAIJson.Parse("{}"),
+                        OpenAIJson.Child(tool, "strict")?.GetBoolean()
                     )
+                    {
+                        InputExamples = OpenAIJson.Child(tool, "inputExamples")
+                            is { ValueKind: JsonValueKind.Array } examples
+                            ? examples
+                                .EnumerateArray()
+                                .Select(example => new ToolInputExample(
+                                    example.GetProperty("input").Clone()
+                                ))
+                                .ToList()
+                            : null,
+                        ProviderOptions = OpenAIJson.Child(tool, "providerOptions")
+                            is { ValueKind: JsonValueKind.Object } toolProviderOptions
+                            ? toolProviderOptions
+                                .EnumerateObject()
+                                .ToDictionary(
+                                    property => property.Name,
+                                    property => property.Value.Clone()
+                                )
+                            : null,
+                    }
                 );
             }
 
