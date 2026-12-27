@@ -69,7 +69,7 @@ Image aspect ratio.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L54)
 
 <a id="Vercel_AI_Operations_BatchRequest_FrequencyPenalty_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_FrequencyPenalty"></a>
@@ -86,7 +86,7 @@ Frequency penalty.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L78)
 
 <a id="Vercel_AI_Operations_BatchRequest_Id_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_Id"></a>
@@ -120,7 +120,7 @@ Image prompt.
 
 **Value:** [ImagePrompt](/api/Vercel.AI.Operations/ImagePrompt/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L45)
 
 <a id="Vercel_AI_Operations_BatchRequest_Instructions_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_Instructions"></a>
@@ -133,7 +133,7 @@ public Instructions? Instructions { get; set; }
 ```
 
 
-Instructions of a text request. They win over [System](#Vercel_AI_Operations_BatchRequest_System).
+Instructions of a text request.
 
 **Value:** [Instructions](/api/Vercel.AI.Prompt/Instructions/)
 
@@ -154,7 +154,7 @@ Maximum output tokens.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L63)
 
 <a id="Vercel_AI_Operations_BatchRequest_Messages_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_Messages"></a>
@@ -205,7 +205,7 @@ Image count.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L48)
 
 <a id="Vercel_AI_Operations_BatchRequest_PresencePenalty_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_PresencePenalty"></a>
@@ -222,7 +222,7 @@ Presence penalty.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L75)
 
 <a id="Vercel_AI_Operations_BatchRequest_Prompt_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_Prompt"></a>
@@ -256,7 +256,7 @@ Per-request provider options.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L60)
 
 <a id="Vercel_AI_Operations_BatchRequest_Reasoning_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_Reasoning"></a>
@@ -273,7 +273,7 @@ Reasoning effort.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L84)
 
 <a id="Vercel_AI_Operations_BatchRequest_Seed_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_Seed"></a>
@@ -290,7 +290,7 @@ Seed.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L57)
 
 <a id="Vercel_AI_Operations_BatchRequest_Size_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_Size"></a>
@@ -307,7 +307,7 @@ Image size.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L51)
 
 <a id="Vercel_AI_Operations_BatchRequest_StopSequences_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_StopSequences"></a>
@@ -324,24 +324,7 @@ Stop sequences.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L84)
-
-<a id="Vercel_AI_Operations_BatchRequest_System_"></a>
-<a id="Vercel_AI_Operations_BatchRequest_System"></a>
-
-### System
-
-
-```csharp
-public string? System { get; set; }
-```
-
-
-Legacy system string of a text request.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L81)
 
 <a id="Vercel_AI_Operations_BatchRequest_Temperature_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_Temperature"></a>
@@ -358,7 +341,7 @@ Temperature.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L66)
 
 <a id="Vercel_AI_Operations_BatchRequest_ToolChoice_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_ToolChoice"></a>
@@ -375,7 +358,7 @@ Tool choice such as `required`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L93)
 
 <a id="Vercel_AI_Operations_BatchRequest_ToolOrder_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_ToolOrder"></a>
@@ -392,7 +375,7 @@ Controls the order in which tools are sent to the provider. See [ToolOrder](/api
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L90)
 
 <a id="Vercel_AI_Operations_BatchRequest_Tools_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_Tools"></a>
@@ -409,7 +392,7 @@ Tools. Their definitions are forwarded and they are not executed. Maps to `tools
 
 **Value:** [IReadOnlyList&lt;Tool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L87)
 
 <a id="Vercel_AI_Operations_BatchRequest_TopK_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_TopK"></a>
@@ -426,7 +409,7 @@ Top-k.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L72)
 
 <a id="Vercel_AI_Operations_BatchRequest_TopP_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_TopP"></a>
@@ -443,7 +426,7 @@ Top-p.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L69)
 
 <a id="Vercel_AI_Operations_BatchRequest_Type_"></a>
 <a id="Vercel_AI_Operations_BatchRequest_Type"></a>

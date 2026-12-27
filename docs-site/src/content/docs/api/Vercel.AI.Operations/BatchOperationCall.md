@@ -23,7 +23,7 @@ Arguments for a batch operation.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L846)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L816)
 
 ## Constructors
 
@@ -53,7 +53,7 @@ Creates a call.
 | `webhookUrl` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `requests` | [IReadOnlyList&lt;NormalizedBatchRequest&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L849)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L819)
 
 ## Properties
 
@@ -72,7 +72,7 @@ Batch id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L872)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L842)
 
 <a id="Vercel_AI_Operations_BatchOperationCall_CancellationToken_"></a>
 <a id="Vercel_AI_Operations_BatchOperationCall_CancellationToken"></a>
@@ -89,7 +89,7 @@ Cancellation token.
 
 **Value:** [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L883)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L853)
 
 <a id="Vercel_AI_Operations_BatchOperationCall_Cursor_"></a>
 <a id="Vercel_AI_Operations_BatchOperationCall_Cursor"></a>
@@ -106,7 +106,7 @@ Page cursor.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L889)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L859)
 
 <a id="Vercel_AI_Operations_BatchOperationCall_Headers_"></a>
 <a id="Vercel_AI_Operations_BatchOperationCall_Headers"></a>
@@ -123,7 +123,7 @@ Headers including the user-agent suffix.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L880)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L850)
 
 <a id="Vercel_AI_Operations_BatchOperationCall_Limit_"></a>
 <a id="Vercel_AI_Operations_BatchOperationCall_Limit"></a>
@@ -140,7 +140,7 @@ Page size.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L886)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L856)
 
 <a id="Vercel_AI_Operations_BatchOperationCall_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_BatchOperationCall_ProviderOptions"></a>
@@ -157,7 +157,7 @@ Provider options.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L875)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L845)
 
 <a id="Vercel_AI_Operations_BatchOperationCall_Receiver_"></a>
 <a id="Vercel_AI_Operations_BatchOperationCall_Receiver"></a>
@@ -174,7 +174,7 @@ True when this call was made on the batch API instance.
 
 **Value:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L898)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L868)
 
 <a id="Vercel_AI_Operations_BatchOperationCall_Requests_"></a>
 <a id="Vercel_AI_Operations_BatchOperationCall_Requests"></a>
@@ -191,7 +191,7 @@ Normalized requests.
 
 **Value:** [IReadOnlyList&lt;NormalizedBatchRequest&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L895)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L865)
 
 <a id="Vercel_AI_Operations_BatchOperationCall_WebhookUrl_"></a>
 <a id="Vercel_AI_Operations_BatchOperationCall_WebhookUrl"></a>
@@ -208,4 +208,4 @@ Webhook URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L892)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L862)

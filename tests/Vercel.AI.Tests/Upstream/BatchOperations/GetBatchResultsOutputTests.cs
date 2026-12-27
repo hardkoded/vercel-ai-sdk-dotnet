@@ -169,7 +169,7 @@ public sealed class GetBatchResultsOutputTests
     {
         return ReadAll(
             BatchApi.GetBatchResults(
-                new BatchRequestOptions
+                new GetBatchResultsOptions
                 {
                     Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(
                         new BatchTests.BatchFake { Items = items }

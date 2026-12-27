@@ -15,69 +15,18 @@ Namespace: [Vercel.AI.Operations](/api/Vercel.AI.Operations/)
 
 
 ```csharp
-public sealed class StartBatchOptions
+public sealed class StartBatchOptions : BatchCallOptions
 ```
 
 
 Options for [StartBatchAsync(StartBatchOptions, CancellationToken)](/api/Vercel.AI.Operations/Batch/#Vercel_AI_Operations_Batch_StartBatchAsync_Vercel_AI_Operations_StartBatchOptions_System_Threading_CancellationToken_). Upstream `StartBatchOptions`. Starting a batch never retries,
 so there is no `MaxRetries`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [BatchCallOptions](/api/Vercel.AI.Operations/BatchCallOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1036)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L986)
 
 ## Properties
-
-<a id="Vercel_AI_Operations_StartBatchOptions_AbortReason_"></a>
-<a id="Vercel_AI_Operations_StartBatchOptions_AbortReason"></a>
-
-### AbortReason
-
-
-```csharp
-public Exception? AbortReason { get; set; }
-```
-
-
-Exception thrown when [CancellationToken](#Vercel_AI_Operations_StartBatchOptions_CancellationToken) is already cancelled.
-
-**Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1064)
-
-<a id="Vercel_AI_Operations_StartBatchOptions_CancellationToken_"></a>
-<a id="Vercel_AI_Operations_StartBatchOptions_CancellationToken"></a>
-
-### CancellationToken
-
-
-```csharp
-public CancellationToken CancellationToken { get; set; }
-```
-
-
-Cancels the call.
-
-**Value:** [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1061)
-
-<a id="Vercel_AI_Operations_StartBatchOptions_Headers_"></a>
-<a id="Vercel_AI_Operations_StartBatchOptions_Headers"></a>
-
-### Headers
-
-
-```csharp
-public IReadOnlyDictionary<string, string>? Headers { get; set; }
-```
-
-
-Extra HTTP headers.
-
-**Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1067)
 
 <a id="Vercel_AI_Operations_StartBatchOptions_Output_"></a>
 <a id="Vercel_AI_Operations_StartBatchOptions_Output"></a>
@@ -96,7 +45,7 @@ validate each result.
 
 **Value:** [OutputSpec](/api/Vercel.AI/OutputSpec/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1052)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1002)
 
 <a id="Vercel_AI_Operations_StartBatchOptions_Provider_"></a>
 <a id="Vercel_AI_Operations_StartBatchOptions_Provider"></a>
@@ -113,7 +62,7 @@ Batch API or a provider that exposes one. Null uses [Default](/api/Vercel.AI.Ope
 
 **Value:** `ApiOrProvider&lt;IBatchApi, IBatchProvider&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1039)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L989)
 
 <a id="Vercel_AI_Operations_StartBatchOptions_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_StartBatchOptions_ProviderOptions"></a>
@@ -130,7 +79,7 @@ Provider-specific options.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1045)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L995)
 
 <a id="Vercel_AI_Operations_StartBatchOptions_Requests_"></a>
 <a id="Vercel_AI_Operations_StartBatchOptions_Requests"></a>
@@ -147,24 +96,7 @@ Requests to start.
 
 **Value:** [IReadOnlyList&lt;BatchRequest&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1042)
-
-<a id="Vercel_AI_Operations_StartBatchOptions_TimeoutMs_"></a>
-<a id="Vercel_AI_Operations_StartBatchOptions_TimeoutMs"></a>
-
-### TimeoutMs
-
-
-```csharp
-public int? TimeoutMs { get; set; }
-```
-
-
-Total timeout in milliseconds.
-
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1058)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L992)
 
 <a id="Vercel_AI_Operations_StartBatchOptions_WebhookUrl_"></a>
 <a id="Vercel_AI_Operations_StartBatchOptions_WebhookUrl"></a>
@@ -181,4 +113,4 @@ URL the provider notifies when the batch reaches a terminal state.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1055)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1005)

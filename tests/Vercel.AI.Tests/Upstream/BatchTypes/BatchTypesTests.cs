@@ -134,7 +134,7 @@ public sealed class BatchTypesTests
         // Batch (a start result or a listed batch) is a BatchReference, and status takes a BatchReference.
         Assert.True(typeof(BatchReference).IsAssignableFrom(typeof(BatchStartResult)));
         Assert.True(typeof(BatchReference).IsAssignableFrom(typeof(ListedBatch)));
-        Assert.Equal(typeof(BatchReference), PropertyType<BatchRequestOptions>("Batch"));
+        Assert.Equal(typeof(BatchReference), PropertyType<GetBatchStatusOptions>("Batch"));
     }
 
     [Fact]
@@ -168,8 +168,7 @@ public sealed class BatchTypesTests
     [Fact]
     [UpstreamTest(
         Prefix + "accepts shared definition-only tools when starting and reading a batch",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Not checked: status options have no tools. GetBatchStatusAsync takes the shared BatchRequestOptions (issue #3155).",
+        Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
     public void Accepts_shared_definition_only_tools_when_starting_and_reading_a_batch()
@@ -186,9 +185,10 @@ public sealed class BatchTypesTests
 
         // The same tools go on a request and on the options used to read results.
         var request = new BatchRequest("request-1", "text", "model") { Tools = tools };
-        var options = new BatchRequestOptions { Tools = tools };
+        var options = new GetBatchResultsOptions { Tools = tools };
         Assert.Same(tools[0], request.Tools![0]);
         Assert.Same(tools[0], options.Tools![0]);
+        Assert.Null(typeof(GetBatchStatusOptions).GetProperty("Tools"));
     }
 
     [Fact]
@@ -447,8 +447,12 @@ public sealed class BatchTypesTests
     public void Allows_the_default_provider_to_be_omitted()
     {
         // Provider is optional on the options of every batch operation.
-        var options = new BatchRequestOptions { Batch = new BatchReference(2, "batch", "test") };
-        Assert.Null(options.Provider);
+        var batch = new BatchReference(2, "batch", "test");
+        Assert.Null(new StartBatchOptions().Provider);
+        Assert.Null(new GetBatchStatusOptions { Batch = batch }.Provider);
+        Assert.Null(new GetBatchResultsOptions { Batch = batch }.Provider);
+        Assert.Null(new CancelBatchOptions { Batch = batch }.Provider);
+        Assert.Null(new ListBatchesOptions().Provider);
         Assert.NotNull(typeof(BatchApi).GetMethod("GetBatchStatusAsync"));
         Assert.NotNull(typeof(BatchApi).GetMethod("CancelBatchAsync"));
         Assert.NotNull(typeof(BatchApi).GetMethod("ListBatchesAsync"));
@@ -478,9 +482,9 @@ public sealed class BatchTypesTests
     private static Type BatchApi_Return(string name) =>
         typeof(BatchApi).GetMethod(name)!.ReturnType;
 
-    private static BatchRequestOptions Request(string text)
+    private static GetBatchResultsOptions Request(string text)
     {
-        return new BatchRequestOptions
+        return new GetBatchResultsOptions
         {
             Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(
                 new BatchTests.BatchFake
