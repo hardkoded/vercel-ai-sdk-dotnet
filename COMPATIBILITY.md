@@ -58,6 +58,19 @@ Names are the upstream exports an audit once found with no matching C# identifie
 | `expandParallelToolCall`, `isUndeclaredParallelToolCall` (`@ai-sdk/openai`, Responses) | `OpenAIParallelToolCall.Expand` and `OpenAIParallelToolCall.IsUndeclared`. Both are internal, as upstream's are: neither is exported from the `@ai-sdk/openai` package entry point. |
 | `warnIfDeprecatedProviderOptionsKey` (`@ai-sdk/openai-compatible`) | `OpenAICompatibleChat.WarnIfDeprecated`, next to `ResolveProviderOptionsKey`. Upstream's helper is an internal util, not a package entry-point export. |
 
+## Deprecated members
+
+The port drops an upstream deprecated member only when it is a plain alias, a second name for the same value (see "Not ported"). A deprecated member that is more than that is ported and kept for as long as upstream keeps it. Its XML docs say that it is deprecated and what to use instead. It carries no `[Obsolete]` attribute. Decided in [#3158](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/3158).
+
+- Final-step shortcuts: `Reasoning`, `ReasoningText`, `Request`, `Response`, and `ProviderMetadata` of `GenerateTextResult` and `StreamTextResult`, and `ToolsContext` and `RuntimeContext` of `GenerateTextResult`, which is also the `OnEnd` event. Use `FinalStep`.
+- `GenerateImageResult.Responses` and `ProviderMetadata`. Use `Calls`.
+- The deprecated tool result content parts, such as `FileUrlContentPart` and `ImageFileIdContentPart`, with their warnings.
+- Deprecated provider options, such as `FalImageModelOptions.ImageUrl` and `MaskUrl`, the snake_case Fal spellings, the Gladia legacy options, and AssemblyAI `WordBoost` and `BoostParam`.
+- The `TOGETHER_AI_API_KEY` environment variable.
+- Tool `NeedsApproval`, `NeedsApprovalFunction`, and `Title`.
+
+Some deprecated members that were marked `[Obsolete]` went in [#3058](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/3058) before this rule, including the Black Forest Labs `inputImage` options and the xAI chat model (see "Not ported"). They stay removed.
+
 ## Not ported
 
 These JavaScript packages are Node or browser products, not the model SDK:

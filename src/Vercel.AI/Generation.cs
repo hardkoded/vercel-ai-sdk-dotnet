@@ -6218,7 +6218,7 @@ public class StreamTextResult
     /// <summary>The parsed structured output, or null when no output is set. Completes when the stream finishes. Maps to <c>output</c>.</summary>
     public Task<JsonElement?> Output { get; }
 
-    /// <summary>Provider metadata of the last step. Completes when the stream finishes. Maps to <c>providerMetadata</c>.</summary>
+    /// <summary>Provider metadata of the last step. Completes when the stream finishes. Deprecated upstream: use the provider metadata of <see cref="FinalStep"/>. Maps to <c>providerMetadata</c>.</summary>
     public Task<JsonElement?> ProviderMetadata { get; }
 
     /// <summary>Finish reason. Completes when the stream finishes.</summary>
@@ -6248,10 +6248,10 @@ public class StreamTextResult
     /// <summary>Warnings from every step. Completes when the stream finishes. Maps to <c>warnings</c>.</summary>
     public Task<IReadOnlyList<CallWarning>> Warnings { get; }
 
-    /// <summary>Reasoning text of the last step. Completes when the stream finishes. Maps to <c>reasoningText</c>.</summary>
+    /// <summary>Reasoning text of the last step. Completes when the stream finishes. Deprecated upstream: use the reasoning text of <see cref="FinalStep"/>. Maps to <c>reasoningText</c>.</summary>
     public Task<string?> ReasoningText { get; }
 
-    /// <summary>The reasoning parts and reasoning files of the last step. Completes when the stream finishes. Maps to <c>reasoning</c>.</summary>
+    /// <summary>The reasoning parts and reasoning files of the last step. Completes when the stream finishes. Deprecated upstream: use the reasoning of <see cref="FinalStep"/>. Maps to <c>reasoning</c>.</summary>
     public Task<IReadOnlyList<GeneratedContent>> Reasoning { get; }
 
     /// <summary>Sources from every step. Completes when the stream finishes. Maps to <c>sources</c>.</summary>
@@ -6278,11 +6278,12 @@ public class StreamTextResult
     /// <summary>
     /// Additional request information of the last step. <see cref="LanguageModelRequestMetadata.Body"/> and
     /// <see cref="LanguageModelRequestMetadata.Messages"/> are set only when <see cref="GenerateTextOptions.Include"/> asks for them.
-    /// Completes when the stream finishes. Maps to <c>request</c>.
+    /// Completes when the stream finishes.
+    /// Deprecated upstream: use the request of <see cref="FinalStep"/>. Maps to <c>request</c>.
     /// </summary>
     public Task<LanguageModelRequestMetadata> Request { get; }
 
-    /// <summary>Additional response information of the last step, with the messages that step added. Completes when the stream finishes. Maps to <c>response</c>.</summary>
+    /// <summary>Additional response information of the last step, with the messages that step added. Completes when the stream finishes. Deprecated upstream: use the response of <see cref="FinalStep"/>. Maps to <c>response</c>.</summary>
     public Task<StepResponse> Response { get; }
 
     /// <summary>

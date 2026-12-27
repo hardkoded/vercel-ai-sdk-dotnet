@@ -304,10 +304,10 @@ public sealed class GenerateImageResult
     /// <summary>Aggregated warnings.</summary>
     public IReadOnlyList<OperationWarning> Warnings { get; }
 
-    /// <summary>One response per collected call.</summary>
+    /// <summary>One response per collected call. Deprecated upstream: use <see cref="Calls"/>, which keeps each response with its images, metadata, warnings, and usage.</summary>
     public IReadOnlyList<ProviderResponse> Responses { get; }
 
-    /// <summary>Merged provider metadata.</summary>
+    /// <summary>Merged provider metadata. Deprecated upstream: use the provider metadata of <see cref="Calls"/> or of each of <see cref="Images"/>.</summary>
     public JsonElement ProviderMetadata { get; }
 
     /// <summary>Summed usage. Counts stay null until a provider reports them.</summary>

@@ -465,7 +465,7 @@ public sealed class GoogleLanguageModelInteractionsOptions : SharedProviderOptio
     /// <summary>Output-format entries for image, audio, video or non-JSON text outputs. They are sent in order.</summary>
     public IReadOnlyList<GoogleInteractionsResponseFormat>? ResponseFormat { get; set; }
 
-    /// <summary>Image settings. Prefer <see cref="ResponseFormat"/> with a <see cref="GoogleInteractionsImageResponseFormat"/>.</summary>
+    /// <summary>Image settings. Deprecated upstream: use <see cref="ResponseFormat"/> with a <see cref="GoogleInteractionsImageResponseFormat"/>.</summary>
     public GoogleInteractionsImageConfig? ImageConfig { get; set; }
 
     /// <summary>The media resolution.</summary>

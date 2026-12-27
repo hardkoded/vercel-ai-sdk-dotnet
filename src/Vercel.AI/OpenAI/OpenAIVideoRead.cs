@@ -185,10 +185,10 @@ public sealed class OpenAIVideoReadToolOptions
         IAsyncEnumerable<OpenAIVideoReadOutput>
     >? ExecuteStream { get; set; }
 
-    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
+    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public bool NeedsApproval { get; set; }
 
-    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>.</summary>
+    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public Func<
         OpenAIVideoReadInput,
         ToolNeedsApprovalOptions,

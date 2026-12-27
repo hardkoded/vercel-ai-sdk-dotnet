@@ -283,10 +283,10 @@ public sealed class OpenAIShellToolOptions
         IAsyncEnumerable<OpenAIShellOutput>
     >? ExecuteStream { get; set; }
 
-    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
+    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public bool NeedsApproval { get; set; }
 
-    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>.</summary>
+    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public Func<
         OpenAIShellInput,
         ToolNeedsApprovalOptions,
@@ -315,10 +315,10 @@ public sealed class OpenAIApplyPatchToolOptions
         IAsyncEnumerable<OpenAIApplyPatchOutput>
     >? ExecuteStream { get; set; }
 
-    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
+    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public bool NeedsApproval { get; set; }
 
-    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>.</summary>
+    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public Func<
         OpenAIApplyPatchInput,
         ToolNeedsApprovalOptions,
@@ -347,10 +347,10 @@ public sealed class OpenAILocalShellToolOptions
         IAsyncEnumerable<OpenAILocalShellOutput>
     >? ExecuteStream { get; set; }
 
-    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
+    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public bool NeedsApproval { get; set; }
 
-    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>.</summary>
+    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public Func<
         OpenAILocalShellInput,
         ToolNeedsApprovalOptions,
@@ -379,10 +379,10 @@ public sealed class OpenAIComputerToolOptions
         IAsyncEnumerable<OpenAIComputerOutput>
     >? ExecuteStream { get; set; }
 
-    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
+    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public bool NeedsApproval { get; set; }
 
-    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>.</summary>
+    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public Func<
         OpenAIComputerInput,
         ToolNeedsApprovalOptions,
@@ -418,10 +418,10 @@ public sealed class OpenAICustomToolOptions
     /// </summary>
     public Func<string, ToolExecutionOptions, IAsyncEnumerable<string>>? ExecuteStream { get; set; }
 
-    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
+    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public bool NeedsApproval { get; set; }
 
-    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>.</summary>
+    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public Func<string, ToolNeedsApprovalOptions, Task<bool>>? NeedsApprovalFunction { get; set; }
 }
 
@@ -455,10 +455,10 @@ public sealed class OpenAIToolSearchToolOptions
         IAsyncEnumerable<OpenAIToolSearchOutput>
     >? ExecuteStream { get; set; }
 
-    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
+    /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public bool NeedsApproval { get; set; }
 
-    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>.</summary>
+    /// <summary>Decides for each call whether it needs approval. Used instead of <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>. Deprecated upstream: set <see cref="Vercel.AI.GenerateTextOptions.ToolApproval"/> instead.</summary>
     public Func<
         OpenAIToolSearchInput,
         ToolNeedsApprovalOptions,

@@ -296,7 +296,7 @@ public sealed class OpenAILanguageModelResponsesOptions : SharedProviderOptions
     /// <summary>Prompt cache behavior for GPT-5.6 and later models.</summary>
     public OpenAIPromptCacheOptions? PromptCacheOptions { get; set; }
 
-    /// <summary>The retention policy of the prompt cache. Prefer <see cref="PromptCacheOptions"/> for GPT-5.6 and later models.</summary>
+    /// <summary>The retention policy of the prompt cache. Deprecated upstream for GPT-5.6 and later models: use <see cref="PromptCacheOptions"/>.</summary>
     public OpenAIPromptCacheRetention? PromptCacheRetention { get; set; }
 
     /// <summary>The reasoning effort of reasoning models, such as <c>low</c>, <c>medium</c> or <c>xhigh</c>. The supported values vary by model.</summary>
@@ -604,7 +604,7 @@ public sealed class OpenAILanguageModelChatOptions : SharedProviderOptions
     /// <summary>Prompt cache behavior for GPT-5.6 and later models.</summary>
     public OpenAIPromptCacheOptions? PromptCacheOptions { get; set; }
 
-    /// <summary>The retention policy of the prompt cache.</summary>
+    /// <summary>The retention policy of the prompt cache. Deprecated upstream for GPT-5.6 and later models: use <see cref="PromptCacheOptions"/>.</summary>
     public OpenAIPromptCacheRetention? PromptCacheRetention { get; set; }
 
     /// <summary>A stable identifier that helps detect users who violate OpenAI's usage policies.</summary>

@@ -73,7 +73,7 @@ public sealed partial class Tool
     /// </summary>
     public Func<Vercel.AI.Prompt.ToolDescriptionContext, string>? DescriptionFactory { get; set; }
 
-    /// <summary>Display title of the tool. Parsed calls of the tool carry it.</summary>
+    /// <summary>Display title of the tool. Parsed calls of the tool carry it. Deprecated upstream: use the provider metadata of the tool for source-specific display metadata.</summary>
     public string? Title { get; set; }
 
     /// <summary>Metadata of the tool, such as the name of the client that created it. Parsed calls of the tool carry it as tool metadata, apart from provider metadata.</summary>
@@ -123,13 +123,13 @@ public sealed partial class Tool
     /// <summary>
     /// When true, a call to this tool needs approval before it runs. The step then holds a <see cref="GeneratedToolApprovalRequest"/>
     /// and the loop ends there, until the caller sends a response. <see cref="GenerateTextOptions.ToolApproval"/> takes precedence.
-    /// Maps to <c>needsApproval: true</c>.
+    /// Deprecated upstream: set <see cref="GenerateTextOptions.ToolApproval"/> instead. Maps to <c>needsApproval: true</c>.
     /// </summary>
     public bool NeedsApproval { get; set; }
 
     /// <summary>
     /// Decides for each call, from its input, whether it needs approval. When it is set, it is used instead of
-    /// <see cref="NeedsApproval"/>. Maps to the function form of <c>needsApproval</c>.
+    /// <see cref="NeedsApproval"/>. Deprecated upstream: set <see cref="GenerateTextOptions.ToolApproval"/> instead. Maps to the function form of <c>needsApproval</c>.
     /// </summary>
     public Func<
         JsonElement,
@@ -2720,13 +2720,13 @@ public class GenerateTextResult : IOperationEndEvent
     /// <summary>Information about the model that produced the final step. Maps to <c>model</c>.</summary>
     public StepModel Model => FinalStep.Model;
 
-    /// <summary>The reasoning parts and reasoning files of the final step. Maps to <c>reasoning</c>.</summary>
+    /// <summary>The reasoning parts and reasoning files of the final step. Deprecated upstream: use <c>FinalStep.Reasoning</c>. Maps to <c>reasoning</c>.</summary>
     public IReadOnlyList<GeneratedContent> Reasoning => FinalStep.Reasoning;
 
-    /// <summary>Tool context from the final step. Maps to <c>toolsContext</c>.</summary>
+    /// <summary>Tool context from the final step. Deprecated upstream: use <c>FinalStep.ToolsContext</c>. Maps to <c>toolsContext</c>.</summary>
     public IReadOnlyDictionary<string, JsonElement> ToolsContext => FinalStep.ToolsContext;
 
-    /// <summary>Runtime context from the final step. Maps to <c>runtimeContext</c>.</summary>
+    /// <summary>Runtime context from the final step. Deprecated upstream: use <c>FinalStep.RuntimeContext</c>. Maps to <c>runtimeContext</c>.</summary>
     public IReadOnlyDictionary<string, object?> RuntimeContext => FinalStep.RuntimeContext;
 
     /// <summary>Static tool calls from every step. Maps to <c>staticToolCalls</c>.</summary>
@@ -2778,7 +2778,7 @@ public class GenerateTextResult : IOperationEndEvent
     /// <summary>Text from the last step.</summary>
     public string Text { get; }
 
-    /// <summary>Reasoning from the last step.</summary>
+    /// <summary>Reasoning from the last step. Deprecated upstream: use <c>FinalStep.ReasoningText</c>.</summary>
     public string? ReasoningText { get; }
 
     /// <summary>Content from every step. See <see cref="StepResult.Content"/>. Maps to <c>content</c>.</summary>
@@ -2811,13 +2811,13 @@ public class GenerateTextResult : IOperationEndEvent
     /// <summary>Sources from every step.</summary>
     public IReadOnlyList<GeneratedSource> Sources { get; }
 
-    /// <summary>Provider metadata from the last step.</summary>
+    /// <summary>Provider metadata from the last step. Deprecated upstream: use <c>FinalStep.ProviderMetadata</c>.</summary>
     public JsonElement? ProviderMetadata { get; }
 
-    /// <summary>Additional request information of the last step. Maps to <c>request</c>. <c>Body</c> and <c>Messages</c> are set only when <see cref="GenerateTextOptions.Include"/> asks for them.</summary>
+    /// <summary>Additional request information of the last step. Deprecated upstream: use <c>FinalStep.Request</c>. Maps to <c>request</c>. <c>Body</c> and <c>Messages</c> are set only when <see cref="GenerateTextOptions.Include"/> asks for them.</summary>
     public LanguageModelRequestMetadata Request => FinalStep.Request;
 
-    /// <summary>Additional response information of the last step. Maps to <c>response</c>.</summary>
+    /// <summary>Additional response information of the last step. Deprecated upstream: use <c>FinalStep.Response</c>. Maps to <c>response</c>.</summary>
     public StepResponse Response => FinalStep.Response;
 
     /// <summary>Warnings from every step.</summary>

@@ -42,11 +42,11 @@ public sealed class DeepgramSpeechModelOptions : SharedProviderOptions
     public double? SampleRate { get; set; }
 
     /// <summary>
-    /// URL to which Deepgram would deliver the audio asynchronously. Not supported by speech generation: it is rejected.
+    /// URL to which Deepgram would deliver the audio asynchronously. Deprecated upstream: speech generation does not support it and rejects it.
     /// </summary>
     public string? Callback { get; set; }
 
-    /// <summary>HTTP method of the callback request. Ignored with a warning.</summary>
+    /// <summary>HTTP method of the callback request. Deprecated upstream: it is ignored with a warning.</summary>
     public DeepgramCallbackMethod? CallbackMethod { get; set; }
 
     /// <summary>Flux TTS only (beta): delivery register from -2 (calm) to 2 (animated). Defaults to 0.</summary>
