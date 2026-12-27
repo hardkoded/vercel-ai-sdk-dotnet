@@ -739,11 +739,12 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
         var session = Create(errors: errors);
         await Ready(session);
 
-        _browser.Socket.CloseFromServer(1007, "Request contains an invalid argument", true);
+        var microtasks = Microtasks.Hold(() =>
+            _browser.Socket.CloseFromServer(1007, "Request contains an invalid argument", true)
+        );
 
-        // Upstream sees Closing here because its close continuation waits for a microtask. The
-        // continuation can finish on another thread first, so Error is also a valid reading.
-        Assert.True(session.Snapshot.Status is RealtimeStatus.Closing or RealtimeStatus.Error);
+        Assert.Equal(RealtimeStatus.Closing, session.Snapshot.Status);
+        microtasks.Release();
         // A bounded wait, not a fixed delay: wait for the exact conditions asserted below. The
         // close error is reported synchronously only when the codec has no incoming message
         // pending (`reportCloseErrorImmediately` in BrowserRealtimeTransport); otherwise it is

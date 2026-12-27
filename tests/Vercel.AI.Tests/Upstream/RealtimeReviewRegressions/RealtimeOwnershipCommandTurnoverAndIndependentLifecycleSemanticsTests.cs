@@ -736,9 +736,11 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
         var errors = new ErrorLog();
         var session = Create(errors: errors);
         await StartWebSocket(session);
-        Socket.CloseFromServer(code);
+        var microtasks = Microtasks.Hold(() => Socket.CloseFromServer(code));
         Assert.Equal(RealtimeStatus.Closing, session.Snapshot.Status);
-        await session.Close();
+        var closed = session.Close();
+        microtasks.Release();
+        await closed;
         Assert.Equal(
             code == 1000 ? RealtimeStatus.Disconnected : RealtimeStatus.Error,
             session.Snapshot.Status
