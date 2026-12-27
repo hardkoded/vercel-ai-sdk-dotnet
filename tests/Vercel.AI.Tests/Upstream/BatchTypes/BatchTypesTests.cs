@@ -168,7 +168,8 @@ public sealed class BatchTypesTests
     [Fact]
     [UpstreamTest(
         Prefix + "accepts shared definition-only tools when starting and reading a batch",
-        Coverage = UpstreamCoverage.Covered,
+        Coverage = UpstreamCoverage.Partial,
+        Note = "Not checked: status options have no tools. GetBatchStatusAsync takes the shared BatchRequestOptions (issue #3155).",
         Commit = Commit
     )]
     public void Accepts_shared_definition_only_tools_when_starting_and_reading_a_batch()

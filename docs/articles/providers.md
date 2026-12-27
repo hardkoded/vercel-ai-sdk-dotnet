@@ -3047,7 +3047,7 @@ A `text` `BatchRequest` takes either `Prompt` (a string) or `Messages` (a `Model
 
 ## Batch tools
 
-`BatchRequest.Tools` takes the same `Tool` values as `GenerateTextOptions.Tools`, both function tools and provider-defined tools. Batch processing does not run them: it sends their definitions, and neither `Execute` nor any other callback of a tool is called. A tool name must have the same definition in every request of a batch.
+`BatchRequest.Tools` takes the same `Tool` values as `GenerateTextOptions.Tools`, both function tools and provider-defined tools. Batch processing does not run them: it sends their definitions and never calls `Execute` or the other execution callbacks. As in upstream, a `DescriptionFactory` runs when the batch starts, without a tool context or sandbox, and an `InputTransform` runs each time results are read. A tool name must have the same definition in every request of a batch.
 
 Pass the same tools to `BatchRequestOptions.Tools` when you read the results, so tool calls are parsed and validated against them. As in `generateText`, a call to an unknown tool, or with input that does not match the schema, is a `GeneratedToolCall` with `Invalid` set and the reason in `Error`. A call that the provider ran and marked as dynamic needs no definition.
 
