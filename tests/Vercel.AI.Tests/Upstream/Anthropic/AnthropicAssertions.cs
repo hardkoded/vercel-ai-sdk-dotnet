@@ -1991,11 +1991,14 @@ internal static class AnthropicAssertions
             "{\"id\":\"msg\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"I am thinking...\",\"signature\":\"1234567890\"},{\"type\":\"text\",\"text\":\"Hello, World!\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":4,\"output_tokens\":30}}",
             new AnthropicParseContext(false, "anthropic", false)
         );
-        var reasoning = Assert.IsType<AnthropicReasoningContent>(result.Content[0]);
+        var reasoning = Assert.IsType<GeneratedReasoning>(result.Content[0]);
         Assert.Equal("I am thinking...", reasoning.Text);
         Assert.Equal(
             "1234567890",
-            reasoning.ProviderMetadata.GetProperty("anthropic").GetProperty("signature").GetString()
+            reasoning
+                .ProviderMetadata!.Value.GetProperty("anthropic")
+                .GetProperty("signature")
+                .GetString()
         );
         Assert.Equal("Hello, World!", Assert.IsType<GeneratedText>(result.Content[1]).Text);
     }
@@ -2006,7 +2009,7 @@ internal static class AnthropicAssertions
             "{\"id\":\"msg_container_upload\",\"content\":[{\"type\":\"text\",\"text\":\"Done\"},{\"type\":\"container_upload\",\"file_id\":\"file_123\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":4,\"output_tokens\":2}}",
             new AnthropicParseContext(false, "anthropic", false)
         );
-        var custom = Assert.IsType<AnthropicCustomContent>(result.Content[1]);
+        var custom = Assert.IsType<GeneratedCustom>(result.Content[1]);
         Assert.Equal("anthropic.container_upload", custom.Kind);
         Assert.Equal(
             "file_123",

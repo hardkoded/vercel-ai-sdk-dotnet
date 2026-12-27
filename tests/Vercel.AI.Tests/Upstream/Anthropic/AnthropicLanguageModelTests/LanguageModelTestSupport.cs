@@ -230,7 +230,7 @@ internal static class LanguageModelTestSupport
 
                 Metadata(node, result.ProviderMetadata);
                 break;
-            case AnthropicCustomContent custom:
+            case GeneratedCustom custom:
                 node["kind"] = custom.Kind;
                 Metadata(node, custom.ProviderMetadata);
                 break;
