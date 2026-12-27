@@ -285,29 +285,21 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
                     );
                     break;
                 case AssistantModelMessage assistant:
-                    var assistantText = assistant.Text;
-                    if (
-                        string.IsNullOrEmpty(assistantText)
-                        && !string.IsNullOrEmpty(assistant.Reasoning)
-                    )
+                    // Tool calls and tool results are handled by the Responses API.
+                    foreach (var part in assistant.Parts)
                     {
-                        assistantText = assistant.Reasoning;
+                        var partText = part switch
+                        {
+                            AssistantTextPart textPart => textPart.Text,
+                            AssistantReasoningPart reasoningPart => reasoningPart.Text,
+                            _ => null,
+                        };
+                        if (partText != null)
+                        {
+                            input.Add(AssistantText(partText));
+                        }
                     }
 
-                    input.Add(
-                        new JsonObject
-                        {
-                            ["role"] = "assistant",
-                            ["content"] = new JsonArray
-                            {
-                                new JsonObject
-                                {
-                                    ["type"] = "output_text",
-                                    ["text"] = assistantText ?? string.Empty,
-                                },
-                            },
-                        }
-                    );
                     break;
                 case ToolModelMessage _:
                     warnings.Add(new CallWarning("unsupported", "tool messages", null));
@@ -316,6 +308,18 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
         }
 
         return input;
+    }
+
+    private static JsonObject AssistantText(string text)
+    {
+        return new JsonObject
+        {
+            ["role"] = "assistant",
+            ["content"] = new JsonArray
+            {
+                new JsonObject { ["type"] = "output_text", ["text"] = text },
+            },
+        };
     }
 
     private static JsonArray UserContent(UserModelMessage user)
