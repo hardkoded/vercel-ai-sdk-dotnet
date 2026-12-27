@@ -5,7 +5,7 @@
 namespace Vercel.AI;
 
 /// <summary>Cancellation and settlement belong to one connection attempt. Maps to <c>RealtimeAttempt</c>.</summary>
-internal sealed class RealtimeAttempt
+internal sealed class RealtimeAttempt(Func<TimeSpan, Action, IDisposable>? scheduleTimeout = null)
 {
     private readonly object _gate = new();
     private readonly Dictionary<string, CancellationTokenSource> _timers = [];
@@ -48,24 +48,33 @@ internal sealed class RealtimeAttempt
             _timers[name] = cts;
         }
 
+        void Elapsed()
+        {
+            lock (_gate)
+            {
+                if (_timers.TryGetValue(name, out var current) && current == cts)
+                {
+                    _timers.Remove(name);
+                }
+            }
+
+            cts.Dispose();
+            if (Active)
+            {
+                callback();
+            }
+        }
+
+        if (scheduleTimeout != null)
+        {
+            var handle = scheduleTimeout(TimeSpan.FromMilliseconds(durationMs), Elapsed);
+            cts.Token.Register(handle.Dispose);
+            return;
+        }
+
         _ = Task.Delay(durationMs, cts.Token)
             .ContinueWith(
-                _ =>
-                {
-                    lock (_gate)
-                    {
-                        if (_timers.TryGetValue(name, out var current) && current == cts)
-                        {
-                            _timers.Remove(name);
-                        }
-                    }
-
-                    cts.Dispose();
-                    if (Active)
-                    {
-                        callback();
-                    }
-                },
+                _ => Elapsed(),
                 CancellationToken.None,
                 TaskContinuationOptions.OnlyOnRanToCompletion,
                 TaskScheduler.Default

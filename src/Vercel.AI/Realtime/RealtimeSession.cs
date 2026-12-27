@@ -157,6 +157,12 @@ public sealed class RealtimeSessionOptions
     /// <c>getUserMedia</c>, the audio element and <c>fetch</c> have no .NET counterpart.
     /// </summary>
     public RealtimeWebRTCEnvironment? WebRTCEnvironment { get; init; }
+
+    /// <summary>
+    /// Schedules the startup, close and drain timers and returns a handle that cancels one. Stands in for the global
+    /// <c>setTimeout</c>, so a test can use a fake clock. .NET-only seam for testing.
+    /// </summary>
+    internal Func<TimeSpan, Action, IDisposable>? ScheduleTimeout { get; init; }
 }
 
 /// <summary>A realtime session over a model. Maps to <c>AbstractRealtimeSession</c>.</summary>
@@ -260,7 +266,7 @@ public abstract class AbstractRealtimeSession : IDisposable
             throw new InvalidOperationException("Realtime session is already active");
         }
 
-        var attempt = new RealtimeAttempt();
+        var attempt = new RealtimeAttempt(_options.ScheduleTimeout);
         _attempt = attempt;
         bool Current() => _attempt == attempt && attempt.Active;
         try
