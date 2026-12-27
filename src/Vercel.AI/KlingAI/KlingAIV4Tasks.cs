@@ -371,7 +371,7 @@ internal static class KlingAIV4Tasks
         catch (ApiException exception)
             when (KlingAIError.ErrorMessage(exception.ResponseBody) is { } message)
         {
-            throw ProviderHttp.MapStatus(exception.StatusCode, message, exception.ResponseBody);
+            throw ProviderHttp.WithMessage(exception, message);
         }
 
         var value = ParseTaskQueryResponse(response.Body);

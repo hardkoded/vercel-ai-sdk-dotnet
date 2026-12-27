@@ -177,8 +177,8 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                 new StringContent(expiresAfterSeconds.ToString(CultureInfo.InvariantCulture)),
                 "expires_after[seconds]"
             );
-            var bytes = await _provider
-                .Http.SendBytesAsync(
+            var response = await _provider
+                .Http.SendBinaryAsync(
                     HttpMethod.Post,
                     Url("files"),
                     content,
@@ -187,9 +187,11 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                 )
                 .ConfigureAwait(false);
             using var document = ResponseHandlers.ParseJsonResponseDocument(
-                Encoding.UTF8.GetString(bytes),
+                Encoding.UTF8.GetString(response.Body),
                 200,
-                Url("files").ToString()
+                Url("files").ToString(),
+                response.Headers,
+                response.RequestBodyValues
             );
             upload = document.RootElement.Clone();
         }

@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Anthropic;
@@ -1783,15 +1784,54 @@ public sealed partial class DoStreamTests
 
     [Fact]
     [UpstreamTest(
-        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream::should throw an api error when the server is returning a 529 overloaded error",
+        Prefix + "should throw an api error when the server is returning a 529 overloaded error",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task ShouldThrowAnApiErrorWhenTheServerIsReturningA529OverloadedError()
+    public async Task Should_throw_an_api_error_when_the_server_is_returning_a_529_overloaded_error()
     {
-        await AnthropicCases
-            .Run(
-                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream::should throw an api error when the server is returning a 529 overloaded error"
-            )
-            .ConfigureAwait(false);
+        const string Body =
+            "{\"type\":\"error\",\"error\":{\"details\":null,\"type\":\"overloaded_error\",\"message\":\"Overloaded\"}}";
+        var handler = AnthropicParity.Ok();
+        handler.Status = (HttpStatusCode)529;
+        handler.ResponseBody = Body;
+        handler.ContentType = "text/plain";
+        var provider = AnthropicProvider.Create(
+            new AnthropicOptions { ApiKey = "test-api-key" },
+            handler
+        );
+
+        var exception = await Assert.ThrowsAsync<InternalServerException>(() =>
+            provider
+                .LanguageModel("claude-3-haiku-20240307")
+                .DoStreamAsync(AnthropicParity.Hello(), CancellationToken.None)
+        );
+
+        Assert.Equal("Overloaded", exception.Message);
+        Assert.Equal("https://api.anthropic.com/v1/messages", exception.Url);
+        // The value is annotated with the telemetry view; the value itself is the request body.
+        var requestBody = Assert.IsType<Vercel.AI.ProviderUtils.TelemetryRedactedValue>(
+            exception.RequestBodyValues
+        );
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    """
+                    {
+                      "model": "claude-3-haiku-20240307",
+                      "max_tokens": 4096,
+                      "messages": [{ "role": "user", "content": [{ "type": "text", "text": "Hello" }] }],
+                      "stream": true
+                    }
+                    """
+                ),
+                JsonNode.Parse(requestBody.Value.GetRawText())
+            ),
+            requestBody.Value.GetRawText()
+        );
+        Assert.Equal(529, exception.StatusCode);
+        Assert.Equal(Body, exception.ResponseBody);
+        Assert.Equal("90", exception.ResponseHeaders!["content-length"]);
+        Assert.StartsWith("text/plain", exception.ResponseHeaders["content-type"]);
+        Assert.True(exception.IsRetryable);
     }
 }

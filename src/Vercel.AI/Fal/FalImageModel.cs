@@ -125,7 +125,7 @@ public sealed class FalImageModel : IImageModel
         }
         catch (ApiException error) when (ErrorMessage(error.ResponseBody) is { } message)
         {
-            throw ProviderHttp.MapStatus(error.StatusCode, message, error.ResponseBody);
+            throw ProviderHttp.WithMessage(error, message);
         }
 
         using var document = ResponseHandlers.ParseJsonResponseDocument(response);

@@ -79,21 +79,7 @@ public static class PostToApi
             throw new ArgumentNullException(nameof(formData));
         }
 
-        var values = new Dictionary<string, object?>();
-        foreach (var part in formData)
-        {
-            var disposition = part.Headers.ContentDisposition;
-            var name = disposition?.Name?.Trim('"');
-            if (name is null)
-            {
-                continue;
-            }
-
-            values[name] =
-                disposition!.FileName is { } fileName ? "<file:" + fileName.Trim('"') + ">"
-                : part is StringContent ? await part.ReadAsStringAsync().ConfigureAwait(false)
-                : null;
-        }
+        var values = await RequestBodies.FromFormDataAsync(formData).ConfigureAwait(false);
 
         return await PostToApiAsync(
                 url,

@@ -406,7 +406,9 @@ public sealed class AzureSpeechSpeechModel : ISpeechModel
             exception.StatusCode,
             message,
             exception.ResponseBody,
-            exception.ResponseHeaders
+            exception.ResponseHeaders,
+            exception.Url,
+            exception.RequestBodyValues
         );
     }
 

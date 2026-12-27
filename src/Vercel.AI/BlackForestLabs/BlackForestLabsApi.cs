@@ -99,6 +99,7 @@ internal static class BlackForestLabsApi
             Url = url,
             IsRetryable = retryable,
             ResponseHeaders = exception.ResponseHeaders,
+            RequestBodyValues = exception.RequestBodyValues,
         };
     }
 

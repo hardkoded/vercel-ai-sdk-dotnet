@@ -394,7 +394,8 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             text,
             (int)response.StatusCode,
             _provider.ConverseUri(ModelId).ToString(),
-            headers
+            headers,
+            () => RequestBodies.FromJson(bodyObject.StringifyJson())
         );
         var invalid = AmazonBedrockResponseSchema.Validate(document.RootElement);
         if (invalid != null)

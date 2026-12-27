@@ -145,7 +145,7 @@ internal static class RedactTelemetryCredentialsHelper
                     api.ErrorData
                 );
             case ApiException { RequestBodyValues: TelemetryRedactedValue body } api:
-                return ProviderHttp.MapStatusWithHeaders(
+                var copy = ProviderHttp.MapStatusWithHeaders(
                     api.StatusCode,
                     api.Message,
                     api.ResponseBody,
@@ -156,6 +156,8 @@ internal static class RedactTelemetryCredentialsHelper
                         : new object(),
                     api.IsRetryable
                 );
+                copy.SetErrorData(api.ErrorData);
+                return copy;
             // Gateway errors keep the failed API call as their cause, and the call keeps the request body.
             case Vercel.AI.Gateway.GatewayError { Cause: { } cause } gateway:
                 return

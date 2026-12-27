@@ -166,7 +166,7 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return Parse(response.Body, ApiKeys.Combine(_baseUrl(), "files"), fileName, mediaType);
+        return Parse(response, ApiKeys.Combine(_baseUrl(), "files"), fileName, mediaType);
     }
 
     /// <summary>Reads file metadata from <c>GET /files/{id}</c>.</summary>
@@ -187,7 +187,7 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
             )
             .ConfigureAwait(false);
         return Parse(
-            response.Body,
+            response,
             ApiKeys.Combine(_baseUrl(), "files/" + PathSegments.Encode(id)),
             null,
             null
@@ -248,7 +248,8 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
             System.Text.Encoding.UTF8.GetString(response.Body),
             200,
             ApiKeys.Combine(_baseUrl(), "files/" + PathSegments.Encode(id)).ToString(),
-            response.Headers
+            response.Headers,
+            response.RequestBodyValues
         );
         return new AnthropicFileDeleteResult(
             new Dictionary<string, string>
@@ -289,16 +290,18 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
     }
 
     private static AnthropicUploadedFile Parse(
-        byte[] body,
+        ProviderBinaryResponse response,
         Uri uri,
         string? uploadedName,
         string? uploadedMediaType
     )
     {
         using var document = ResponseHandlers.ParseJsonResponseDocument(
-            System.Text.Encoding.UTF8.GetString(body),
+            System.Text.Encoding.UTF8.GetString(response.Body),
             200,
-            uri.ToString()
+            uri.ToString(),
+            response.Headers,
+            response.RequestBodyValues
         );
         var root = document.RootElement;
         return new AnthropicUploadedFile(

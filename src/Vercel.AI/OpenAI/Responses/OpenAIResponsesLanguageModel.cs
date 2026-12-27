@@ -1014,19 +1014,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     /// <summary>The id generator of the model config, <c>config.generateId</c> upstream. Tests set it to get predictable ids.</summary>
     internal Func<string>? GenerateId { get; set; }
 
-    // Maps to the request body that postJsonToApi keeps in APICallError.requestBodyValues, annotated with the OpenAI telemetry view.
-    private static ApiException WithRequestBodyValues(ApiException error, JsonObject body) =>
-        ProviderHttp.MapStatusWithHeaders(
-            error.StatusCode,
-            error.Message,
-            error.ResponseBody,
-            error.ResponseHeaders,
-            error.Url,
-            RedactOpenAIToolCredentials.WithOpenAIResponseRedaction(
-                JsonStrings.SerializeToElement(body)
-            ),
-            error.IsRetryable
-        );
+    // The provider shares its client with other models, so only this model's error bodies get the OpenAI telemetry view.
+    private ProviderHttp RedactingHttp() =>
+        _http.WithRequestBodyAnnotation(RedactOpenAIToolCredentials.WithOpenAIResponseRedaction);
 
     /// <inheritdoc />
     public async Task<LanguageModelGenerateResult> DoGenerateAsync(
@@ -1044,23 +1034,15 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             _explicitMessageItemType
         );
         var headers = await _headers(options.Headers, cancellationToken).ConfigureAwait(false);
-        ProviderTextResponse response;
-        try
-        {
-            response = await _http
-                .SendJsonStringAsync(
-                    HttpMethod.Post,
-                    _url(),
-                    prepared.Body.StringifyJson(),
-                    headers,
-                    cancellationToken
-                )
-                .ConfigureAwait(false);
-        }
-        catch (ApiException error) when (error.RequestBodyValues is null)
-        {
-            throw WithRequestBodyValues(error, prepared.Body);
-        }
+        var response = await RedactingHttp()
+            .SendJsonStringAsync(
+                HttpMethod.Post,
+                _url(),
+                prepared.Body.StringifyJson(),
+                headers,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
 
         using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var parsedResponse = OpenAIResponsesSchema.ParseResponse(document.RootElement)
@@ -1122,23 +1104,15 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         var json = prepared.Body.StringifyJson();
         var streamHeaders = await _headers(options.Headers, cancellationToken)
             .ConfigureAwait(false);
-        ProviderSseResponse sse;
-        try
-        {
-            sse = await _http
-                .OpenSseResponseAsync(
-                    _url(),
-                    json,
-                    streamHeaders,
-                    cancellationToken,
-                    MaxResponsesEventSize
-                )
-                .ConfigureAwait(false);
-        }
-        catch (ApiException error) when (error.RequestBodyValues is null)
-        {
-            throw WithRequestBodyValues(error, prepared.Body);
-        }
+        var sse = await RedactingHttp()
+            .OpenSseResponseAsync(
+                _url(),
+                json,
+                streamHeaders,
+                cancellationToken,
+                MaxResponsesEventSize
+            )
+            .ConfigureAwait(false);
 
         return sse.ToStreamResult(
             StreamAsync(

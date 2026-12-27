@@ -1728,8 +1728,8 @@ public sealed class GoogleInteractionsModel : ILanguageModel
         var headers = await _provider.HeadersAsync(cancellationToken).ConfigureAwait(false);
         var baseUrl = InteractionsBase(_provider.Options.BaseUrl);
         var requestJson = GoogleJson.Write(input);
-        var post = await _provider
-            .Http.SendJsonStringAsync(
+        var post = await RedactingHttp()
+            .SendJsonStringAsync(
                 HttpMethod.Post,
                 ProviderUtils.ApiKeys.Combine(baseUrl, "interactions"),
                 requestJson,
@@ -1788,6 +1788,12 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             );
         }
     }
+
+    // The provider shares its client with other models, so only the interactions error bodies get this telemetry view.
+    private ProviderHttp RedactingHttp() =>
+        _provider.Http.WithRequestBodyAnnotation(
+            RedactGoogleToolCredentials.WithGoogleInteractionsRequestRedaction
+        );
 
     // Maps to `withGoogleInteractionsRequestRedaction(args)`: the request keeps its credentials, its telemetry view hides MCP server headers.
     private static LanguageModelStreamRequest WithRequestRedaction(
@@ -2613,8 +2619,8 @@ public sealed class GoogleInteractionsModel : ILanguageModel
         body["stream"] = true;
         var headers = await _provider.HeadersAsync(cancellationToken).ConfigureAwait(false);
         var requestJson = GoogleJson.Write(body);
-        var sse = await _provider
-            .Http.OpenSseResponseAsync(
+        var sse = await RedactingHttp()
+            .OpenSseResponseAsync(
                 ProviderUtils.ApiKeys.Combine(
                     InteractionsBase(_provider.Options.BaseUrl),
                     "interactions"
@@ -2661,8 +2667,8 @@ public sealed class GoogleInteractionsModel : ILanguageModel
         var headers = await _provider.HeadersAsync(cancellationToken).ConfigureAwait(false);
         var baseUrl = InteractionsBase(_provider.Options.BaseUrl);
         var requestJson = GoogleJson.Write(body);
-        var post = await _provider
-            .Http.SendJsonStringAsync(
+        var post = await RedactingHttp()
+            .SendJsonStringAsync(
                 HttpMethod.Post,
                 ProviderUtils.ApiKeys.Combine(baseUrl, "interactions"),
                 requestJson,

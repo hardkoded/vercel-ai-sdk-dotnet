@@ -136,7 +136,8 @@ public static class ResponseHandlers
         string body,
         int statusCode,
         string url,
-        IReadOnlyDictionary<string, string>? responseHeaders = null
+        IReadOnlyDictionary<string, string>? responseHeaders,
+        Func<object?>? requestBodyValues
     )
     {
         try
@@ -154,26 +155,29 @@ public static class ResponseHandlers
             {
                 Url = url,
                 ResponseHeaders = responseHeaders,
+                RequestBodyValues = requestBodyValues?.Invoke(),
             };
         }
     }
 
-    /// <summary><see cref="ParseJsonResponseDocument(string, int, string, IReadOnlyDictionary{string, string})"/> for a response.</summary>
+    /// <summary><see cref="ParseJsonResponseDocument(string, int, string, IReadOnlyDictionary{string, string}, Func{object})"/> for a response.</summary>
     internal static JsonDocument ParseJsonResponseDocument(ProviderTextResponse response) =>
         ParseJsonResponseDocument(
             response.Body,
             response.StatusCode,
             response.Url,
-            response.Headers
+            response.Headers,
+            response.RequestBodyValues
         );
 
-    /// <summary><see cref="ParseJsonResponseDocument(string, int, string, IReadOnlyDictionary{string, string})"/> for a response.</summary>
+    /// <summary><see cref="ParseJsonResponseDocument(string, int, string, IReadOnlyDictionary{string, string}, Func{object})"/> for a response.</summary>
     internal static JsonDocument ParseJsonResponseDocument(ProviderExchangeResult response) =>
         ParseJsonResponseDocument(
             response.Body,
             response.StatusCode,
             response.Url,
-            response.Headers
+            response.Headers,
+            response.RequestBodyValues
         );
 
     /// <summary>

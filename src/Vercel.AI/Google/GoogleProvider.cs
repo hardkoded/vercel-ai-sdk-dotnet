@@ -615,7 +615,8 @@ public sealed class GoogleRealtimeModel
                 error.Message,
                 error.ResponseBody,
                 error.ResponseHeaders,
-                authTokensUrl
+                authTokensUrl,
+                error.RequestBodyValues
             );
         }
 
