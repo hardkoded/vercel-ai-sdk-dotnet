@@ -91,7 +91,9 @@ internal static class ProviderExchange
         HttpContent? content,
         IReadOnlyDictionary<string, string?>? headers,
         CancellationToken cancellationToken,
-        Func<int, string, ApiException>? failedResponseHandler = null
+        Func<int, string, ApiException>? failedResponseHandler = null,
+        ResponseHandler<Exception>? errorResponseHandler = null,
+        object? requestBodyValues = null
     )
     {
         using (var request = new HttpRequestMessage(method, uri))
@@ -122,6 +124,17 @@ internal static class ProviderExchange
                 var body = Encoding.UTF8.GetString(bytes);
                 if (!response.IsSuccessStatusCode)
                 {
+                    if (errorResponseHandler != null)
+                    {
+                        throw await errorResponseHandler(
+                                response,
+                                uri.AbsoluteUri,
+                                requestBodyValues,
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false);
+                    }
+
                     throw failedResponseHandler != null
                         ? failedResponseHandler((int)response.StatusCode, body)
                         : ProviderHttp.MapStatus((int)response.StatusCode, body);

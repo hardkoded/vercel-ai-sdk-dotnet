@@ -4,7 +4,9 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.ByteDance;
 
@@ -43,6 +45,26 @@ public enum ByteDanceOptimizePromptMode
 /// </summary>
 public sealed class ByteDanceImageModelOptions : SharedProviderOptions
 {
+    // Upstream's byteDanceImageModelOptionsSchema. It is a loose object, so unknown keys are kept.
+    private static readonly IReadOnlyDictionary<string, OptionValidator> Schema = new Dictionary<
+        string,
+        OptionValidator
+    >(StringComparer.Ordinal)
+    {
+        ["watermark"] = ProviderOptionShape.Nullish(ProviderOptionShape.Boolean()),
+        ["outputFormat"] = ProviderOptionShape.Nullish(ProviderOptionShape.Enum("png", "jpeg")),
+        ["size"] = ProviderOptionShape.Nullish(ProviderOptionShape.String()),
+        ["sequentialImageGeneration"] = ProviderOptionShape.Nullish(
+            ProviderOptionShape.Enum("auto", "disabled")
+        ),
+        ["maxImages"] = ProviderOptionShape.Nullish(
+            ProviderOptionShape.Number(min: 1, integer: true)
+        ),
+        ["optimizePromptMode"] = ProviderOptionShape.Nullish(
+            ProviderOptionShape.Enum("standard", "fast")
+        ),
+    };
+
     /// <inheritdoc />
     protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
 
@@ -104,5 +126,31 @@ public sealed class ByteDanceImageModelOptions : SharedProviderOptions
         }
 
         return ProviderOptionsJson.Wrap(ByteDanceProvider.ProviderId, json);
+    }
+
+    /// <summary>
+    /// Returns the validated <c>bytedance</c> entry of <paramref name="providerOptions"/>, or null when there is none.
+    /// Maps to <c>parseProviderOptions</c> with <c>byteDanceImageModelOptionsSchema</c>.
+    /// </summary>
+    /// <exception cref="InvalidArgumentException">The entry is not an object, or a known option has the wrong type or value.</exception>
+    internal static JsonElement? Parse(JsonElement? providerOptions)
+    {
+        if (
+            providerOptions is not { ValueKind: JsonValueKind.Object } container
+            || !container.TryGetProperty(ByteDanceProvider.ProviderId, out var options)
+            || options.ValueKind == JsonValueKind.Null
+        )
+        {
+            return null;
+        }
+
+        var error = ProviderOptionShape.Validate(options, Schema, strict: false);
+        return error == null
+            ? options
+            : throw new InvalidArgumentException(
+                "providerOptions",
+                options,
+                "invalid bytedance provider options: " + error
+            );
     }
 }
