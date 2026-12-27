@@ -372,6 +372,12 @@ public sealed class BatchContentPart
     /// <summary>Tool call id.</summary>
     public string? ToolCallId { get; set; }
 
+    /// <summary>
+    /// Approval id of a <c>tool-approval-request</c> part. Its <see cref="ToolCallId"/> must name a <c>tool-call</c>
+    /// part of the same result.
+    /// </summary>
+    public string? ApprovalId { get; set; }
+
     /// <summary>Tool name.</summary>
     public string? ToolName { get; set; }
 
@@ -1466,6 +1472,10 @@ public static class Batch
                 {
                     content.Add(ToToolResult(part, toolCalls, request.Tools));
                 }
+                else if (part.Type == "tool-approval-request")
+                {
+                    content.Add(ToToolApprovalRequest(part, toolCalls));
+                }
                 else if (part.Type == "file" || part.Type == "reasoning-file")
                 {
                     if (part.FileUrl != null)
@@ -1581,6 +1591,20 @@ public static class Batch
             InputJson = toolCall?.ArgumentsJson,
             ToolMetadata = toolCall != null ? toolCall.ToolMetadata : deferredTool?.Metadata,
         };
+    }
+
+    // Maps to the tool-approval-request case of convertLanguageModelContent.
+    private static GeneratedToolApprovalRequest ToToolApprovalRequest(
+        BatchContentPart part,
+        IReadOnlyList<GeneratedToolCall> toolCalls
+    )
+    {
+        var toolCallId = part.ToolCallId ?? string.Empty;
+        var approvalId = part.ApprovalId ?? string.Empty;
+        var toolCall = toolCalls.FirstOrDefault(call => call.ToolCallId == toolCallId)
+            ?? throw new ToolCallNotFoundForApprovalException(toolCallId, approvalId);
+
+        return new GeneratedToolApprovalRequest(approvalId, toolCallId) { ToolCall = toolCall };
     }
 
     // Maps a provider content part to the generate-text content part. Upstream does this with asContent.
