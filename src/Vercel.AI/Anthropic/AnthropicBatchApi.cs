@@ -645,18 +645,20 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
             ErrorMessage = "Anthropic returned an invalid Message batch result.",
         };
 
-    /// <summary>Validates a message like <c>anthropicResponseSchema</c>. Unknown content blocks are skipped. A malformed known block invalidates the message.</summary>
+    /// <summary>Parses a message with <c>anthropicResponseSchema</c>. Unknown content blocks are skipped. A malformed known block invalidates the message.</summary>
     private static JsonElement? ParseResponse(JsonElement message)
     {
-        if (!AnthropicResponseSchema.IsValidMessage(message))
+        if (AnthropicResponseSchema.ParseMessage(message) is not { } parsed)
         {
             return null;
         }
 
+        var content = new JsonArray();
         foreach (var part in message.GetProperty("content").EnumerateArray())
         {
-            if (AnthropicResponseSchema.IsValidContentPart(part))
+            if (AnthropicResponseSchema.ParseContentPart(part) is { } parsedPart)
             {
+                content.Add(parsedPart);
                 continue;
             }
 
@@ -670,7 +672,8 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
             }
         }
 
-        return message;
+        parsed["content"] = content;
+        return AnthropicResponseSchema.ToElement(parsed);
     }
 
     private static BatchTextGeneration ConvertResponse(

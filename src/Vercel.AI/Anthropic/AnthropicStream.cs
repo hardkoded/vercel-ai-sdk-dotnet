@@ -180,12 +180,12 @@ public sealed class AnthropicStream
             yield return new RawStreamPart(json);
         }
 
-        JsonObject? node = null;
+        JsonElement chunk = default;
         var invalidJson = false;
         JsonException? parseError = null;
         try
         {
-            node = SecureJson.ParseNode(json) as JsonObject;
+            chunk = SecureJson.Parse(json);
         }
         catch (JsonException exception)
         {
@@ -199,14 +199,14 @@ public sealed class AnthropicStream
             yield break;
         }
 
-        if (node == null)
+        if (chunk.ValueKind != JsonValueKind.Object)
         {
             yield break;
         }
 
         // handle failed chunk validation (anthropicChunkSchema)
-        var chunk = ParseElement(json);
-        if (!AnthropicResponseSchema.IsValidChunk(chunk))
+        var node = AnthropicResponseSchema.ParseChunk(chunk);
+        if (node == null)
         {
             yield return new ErrorStreamPart(
                 new Vercel.AI.ProviderUtils.TypeValidationException(
