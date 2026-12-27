@@ -167,7 +167,15 @@ public static class UIMessageStreamExtensions
         catch
         {
             // The writer released its reader but does not cancel the stream. Release the SSE enumerator and any pending read.
-            await encoded.CancelAsync().ConfigureAwait(false);
+            try
+            {
+                await encoded.CancelAsync().ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                // The write failure is the one to report. An errored stream fails its cancel with that same error.
+            }
+
             throw;
         }
     }

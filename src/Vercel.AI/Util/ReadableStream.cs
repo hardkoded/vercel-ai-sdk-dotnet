@@ -125,7 +125,10 @@ public sealed class ReadableStreamReader<T>
         return _stream.ReadAsync();
     }
 
-    /// <summary>Cancels the stream and releases this reader. <paramref name="reason"/> is passed to the source's cancel callback.</summary>
+    /// <summary>
+    /// Cancels the stream and releases this reader. <paramref name="reason"/> is passed to the source's cancel callback.
+    /// The task of an errored stream fails with the error of the stream.
+    /// </summary>
     public Task CancelAsync(object? reason = null)
     {
         return _stream.CancelFromReaderAsync(this, reason);
@@ -167,6 +170,7 @@ public class ReadableStream<T>
     private bool _cancelled;
     private bool _hasError;
     private object? _error;
+    private Action? _onErrored;
 
     /// <summary>Creates a stream. <paramref name="start"/> runs before the constructor returns.</summary>
     public ReadableStream(
@@ -196,6 +200,17 @@ public class ReadableStream<T>
         }
     }
 
+    internal bool Errored
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _errored;
+            }
+        }
+    }
+
     /// <summary>Locks the stream and returns its reader.</summary>
     public ReadableStreamReader<T> GetReader()
     {
@@ -214,6 +229,7 @@ public class ReadableStream<T>
     /// <summary>
     /// Cancels the stream. Throws when a reader holds the lock. <paramref name="reason"/> is passed to the source's cancel callback.
     /// The task fails with the error of that callback. The stream is cancelled either way.
+    /// The task of an errored stream fails with the error of the stream, and the callback does not run.
     /// </summary>
     public Task CancelAsync(object? reason = null)
     {
@@ -265,7 +281,9 @@ public class ReadableStream<T>
     }
 
     /// <summary>
-    /// Splits this stream into two branches that receive every chunk. The stream is locked, and cancelled once both branches are cancelled.
+    /// Splits this stream into two branches that receive every chunk. The stream is locked, and cancelled once both branches
+    /// are cancelled, with an array of the two reasons. The cancel of a branch ends when that source cancel ends, or when this
+    /// stream closes or fails first, so the first cancel waits for the other branch.
     /// Mirrors <c>ReadableStream.tee()</c>.
     /// </summary>
     public (ReadableStream<T> First, ReadableStream<T> Second) Tee()
@@ -274,11 +292,28 @@ public class ReadableStream<T>
         ReadableStreamController<T>? first = null;
         ReadableStreamController<T>? second = null;
         var gate = new SemaphoreSlim(1, 1);
+        var reasons = new object?[2];
         var cancelled = 0;
-        var sourceCancelled = new TaskCompletionSource<bool>(
+        var cancelResult = new TaskCompletionSource<bool>(
             TaskCreationOptions.RunContinuationsAsynchronously
         );
+        cancelResult.Task.Observe();
         var finished = false;
+
+        void SettleUnlessBothCancelled()
+        {
+            if (Volatile.Read(ref cancelled) < 2)
+            {
+                cancelResult.TrySetResult(true);
+            }
+        }
+
+        void Fail(object? reason)
+        {
+            finished = true;
+            first!.Error(reason);
+            second!.Error(reason);
+        }
 
         async Task PullAsync(ReadableStreamController<T> own)
         {
@@ -293,15 +328,15 @@ public class ReadableStream<T>
                 var read = await reader.ReadAsync().ConfigureAwait(false);
                 if (read.Rejected)
                 {
-                    finished = true;
-                    first!.Error(read.Reason);
-                    second!.Error(read.Reason);
+                    Fail(read.Reason);
+                    SettleUnlessBothCancelled();
                 }
                 else if (read.Done)
                 {
                     finished = true;
                     first!.Close();
                     second!.Close();
+                    SettleUnlessBothCancelled();
                 }
                 else
                 {
@@ -315,23 +350,73 @@ public class ReadableStream<T>
             }
         }
 
-        Task CancelBranchAsync(object? reason)
+        async Task CancelSourceAsync()
         {
-            return Interlocked.Increment(ref cancelled) == 2
-                ? reader.CancelAsync(reason)
-                : Task.CompletedTask;
+            try
+            {
+                await reader.CancelAsync(reasons).ConfigureAwait(false);
+                cancelResult.TrySetResult(true);
+            }
+            catch (Exception error)
+            {
+                cancelResult.TrySetException(error);
+            }
+        }
+
+        Task CancelBranchAsync(int branch, object? reason)
+        {
+            reasons[branch] = reason;
+            if (Interlocked.Increment(ref cancelled) == 2)
+            {
+                _ = CancelSourceAsync();
+            }
+
+            return cancelResult.Task;
         }
 
         var firstStream = new ReadableStream<T>(
             start: c => first = c,
             pull: PullAsync,
-            cancel: CancelBranchAsync
+            cancel: reason => CancelBranchAsync(0, reason)
         );
         var secondStream = new ReadableStream<T>(
             start: c => second = c,
             pull: PullAsync,
-            cancel: CancelBranchAsync
+            cancel: reason => CancelBranchAsync(1, reason)
         );
+
+        async Task FailBranchesAsync()
+        {
+            // After a pull in flight, which may have been handed a chunk just before the failure.
+            await gate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                object? error;
+                lock (_gate)
+                {
+                    // Chunks still queued here are read first. The pull that follows them sees the failure.
+                    if (finished || _queue.Count > 0)
+                    {
+                        return;
+                    }
+
+                    error = _error;
+                }
+
+                Fail(error);
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+
+        // As tee() watches reader.closed: a failure of this stream reaches the branches without a read.
+        WhenErrored(() =>
+        {
+            SettleUnlessBothCancelled();
+            _ = FailBranchesAsync();
+        });
         return (firstStream, secondStream);
     }
 
@@ -578,9 +663,11 @@ public class ReadableStream<T>
     internal void Fail(object? reason)
     {
         List<TaskCompletionSource<StreamRead<T>>> waiters;
+        Action? onErrored;
         lock (_gate)
         {
-            if (_errored || _cancelled)
+            // A closed stream with nothing left to read is done, so a later error does not change it.
+            if (_errored || _cancelled || (_closed && _queue.Count == 0))
             {
                 return;
             }
@@ -589,9 +676,27 @@ public class ReadableStream<T>
             _hasError = true;
             _error = reason;
             waiters = DrainWaiters();
+            onErrored = _onErrored;
+            _onErrored = null;
         }
 
         Complete(waiters, StreamRead<T>.Fail(reason));
+        onErrored?.Invoke();
+    }
+
+    // Runs the callback when the stream fails, at once when it has already failed.
+    private void WhenErrored(Action callback)
+    {
+        lock (_gate)
+        {
+            if (!_errored)
+            {
+                _onErrored += callback;
+                return;
+            }
+        }
+
+        callback();
     }
 
     internal async Task<StreamRead<T>> ReadAsync()
@@ -638,7 +743,17 @@ public class ReadableStream<T>
         Func<object?, Task>? onCancel = null;
         lock (_gate)
         {
-            if (_closed || _errored || _cancelled || (unlessLocked && _reader != null))
+            if (_cancelled || (unlessLocked && _reader != null))
+            {
+                return;
+            }
+
+            if (_errored)
+            {
+                throw _error as Exception ?? new UndefinedStreamError();
+            }
+
+            if (_closed)
             {
                 return;
             }
@@ -982,7 +1097,12 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
                 await returned.ConfigureAwait(false);
             }
 
-            await _iterator.ReturnAsync(_owner.CancelReason).ConfigureAwait(false);
+            try
+            {
+                await _iterator.ReturnAsync(_owner.CancelReason).ConfigureAwait(false);
+            }
+            // DisposeAsync cannot tell a break from a throw, and for await keeps the exception of its body.
+            catch (Exception) when (!_owner._cancelledByWrapper && _owner.Stream.Errored) { }
         }
     }
 }
