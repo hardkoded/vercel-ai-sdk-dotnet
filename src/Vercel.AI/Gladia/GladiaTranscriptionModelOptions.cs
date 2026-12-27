@@ -380,7 +380,7 @@ public sealed class GladiaDiarizationConfig
     /// <summary>Maximum number of speakers in the audio.</summary>
     public double? MaxSpeakers { get; set; }
 
-    /// <summary>Whether to use enhanced diarization.</summary>
+    /// <summary>Whether to use enhanced diarization. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.</summary>
     public bool? Enhanced { get; set; }
 }
 
@@ -462,7 +462,7 @@ public sealed class GladiaTranscriptionModelOptions : SharedProviderOptions
     /// <inheritdoc />
     protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
 
-    /// <summary>Context to guide the transcription.</summary>
+    /// <summary>Context to guide the transcription. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.</summary>
     public string? ContextPrompt { get; set; }
 
     /// <summary>Whether to use custom vocabulary. The terms go in <see cref="CustomVocabularyConfig"/>.</summary>
@@ -471,10 +471,10 @@ public sealed class GladiaTranscriptionModelOptions : SharedProviderOptions
     /// <summary>Custom vocabulary configuration.</summary>
     public GladiaCustomVocabularyConfig? CustomVocabularyConfig { get; set; }
 
-    /// <summary>Whether to detect the language automatically.</summary>
+    /// <summary>Whether to detect the language automatically. Deprecated upstream: use <see cref="LanguageConfig"/>.</summary>
     public bool? DetectLanguage { get; set; }
 
-    /// <summary>Whether to enable code switching.</summary>
+    /// <summary>Whether to enable code switching. Deprecated upstream: use <see cref="LanguageConfig"/>.</summary>
     public bool? EnableCodeSwitching { get; set; }
 
     /// <summary>Configuration for code switching. Deprecated upstream: use <see cref="LanguageConfig"/>.</summary>
@@ -516,16 +516,16 @@ public sealed class GladiaTranscriptionModelOptions : SharedProviderOptions
     /// <summary>Configuration of the summary.</summary>
     public GladiaSummarizationConfig? SummarizationConfig { get; set; }
 
-    /// <summary>Whether to moderate the content.</summary>
+    /// <summary>Whether to moderate the content. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.</summary>
     public bool? Moderation { get; set; }
 
     /// <summary>Whether to recognize named entities.</summary>
     public bool? NamedEntityRecognition { get; set; }
 
-    /// <summary>Whether to split the transcription into chapters.</summary>
+    /// <summary>Whether to split the transcription into chapters. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.</summary>
     public bool? Chapterization { get; set; }
 
-    /// <summary>Whether to keep names consistent.</summary>
+    /// <summary>Whether to keep names consistent. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.</summary>
     public bool? NameConsistency { get; set; }
 
     /// <summary>Whether to apply custom spelling.</summary>
@@ -534,10 +534,10 @@ public sealed class GladiaTranscriptionModelOptions : SharedProviderOptions
     /// <summary>Configuration of the custom spelling.</summary>
     public GladiaCustomSpellingConfig? CustomSpellingConfig { get; set; }
 
-    /// <summary>Whether to extract structured data.</summary>
+    /// <summary>Whether to extract structured data. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.</summary>
     public bool? StructuredDataExtraction { get; set; }
 
-    /// <summary>Configuration of the structured data extraction.</summary>
+    /// <summary>Configuration of the structured data extraction. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.</summary>
     public GladiaStructuredDataExtractionConfig? StructuredDataExtractionConfig { get; set; }
 
     /// <summary>Whether to analyze sentiment.</summary>
@@ -561,7 +561,7 @@ public sealed class GladiaTranscriptionModelOptions : SharedProviderOptions
     /// <summary>Whether to include sentence-level segmentation.</summary>
     public bool? Sentences { get; set; }
 
-    /// <summary>Whether to enable display mode.</summary>
+    /// <summary>Whether to enable display mode. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.</summary>
     public bool? DisplayMode { get; set; }
 
     /// <summary>Whether to enhance punctuation in the transcription.</summary>
