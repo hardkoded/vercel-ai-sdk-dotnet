@@ -748,12 +748,16 @@ public class AnthropicLanguageModel : ILanguageModel
             context.ToolNames[pair.Key] = pair.Value;
         }
 
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
-            response,
-            emptyIsObject: true
+        var message = ResponseHandlers.ParseJsonResponse(
+            response.Body,
+            response.StatusCode,
+            response.Url,
+            response.Headers,
+            AnthropicResponseSchema.ValidateResponse,
+            RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(snapshot)
         );
         return AnthropicResponse.Parse(
-            document.RootElement,
+            message,
             context,
             response.Body,
             response.Headers,

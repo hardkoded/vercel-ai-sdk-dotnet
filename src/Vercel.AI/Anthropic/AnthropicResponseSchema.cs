@@ -645,6 +645,16 @@ internal static class AnthropicResponseSchema
         && response.TryGetProperty("content", out var content)
         && content.EnumerateArray().All(part => ContentPart(part));
 
+    /// <summary>
+    /// <see cref="IsValidResponse"/> as the schema of <see cref="ResponseHandlers.ParseJsonResponse{T}"/>: returns the body or throws.
+    /// </summary>
+    public static JsonElement ValidateResponse(JsonElement response) =>
+        IsValidResponse(response)
+            ? response
+            : throw new InvalidDataException(
+                "The response is not a valid Anthropic Messages response."
+            );
+
     /// <summary>Checks one streamed event. Maps to <c>anthropicChunkSchema</c>.</summary>
     public static bool IsValidChunk(JsonElement chunk) => Chunk(chunk);
 

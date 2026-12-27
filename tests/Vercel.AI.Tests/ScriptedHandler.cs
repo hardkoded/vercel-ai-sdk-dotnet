@@ -98,7 +98,7 @@ internal sealed class ScriptedHandler : HttpMessageHandler
 
         if (uri.Contains("/v1/messages"))
         {
-            return "{\"id\":\"msg\",\"content\":[{\"type\":\"text\",\"text\":\"ok\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}";
+            return "{\"id\":\"msg\",\"type\":\"message\",\"content\":[{\"type\":\"text\",\"text\":\"ok\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}";
         }
 
         if (uri.Contains("embedContent"))

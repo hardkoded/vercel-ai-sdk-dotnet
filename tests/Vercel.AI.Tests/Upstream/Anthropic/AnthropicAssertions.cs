@@ -1988,7 +1988,7 @@ internal static class AnthropicAssertions
     public static void ReasoningResponse()
     {
         var result = AnthropicResponse.Parse(
-            "{\"id\":\"msg\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"I am thinking...\",\"signature\":\"1234567890\"},{\"type\":\"text\",\"text\":\"Hello, World!\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":4,\"output_tokens\":30}}",
+            "{\"id\":\"msg\",\"type\":\"message\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"I am thinking...\",\"signature\":\"1234567890\"},{\"type\":\"text\",\"text\":\"Hello, World!\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":4,\"output_tokens\":30}}",
             new AnthropicParseContext(false, "anthropic", false)
         );
         var reasoning = Assert.IsType<GeneratedReasoning>(result.Content[0]);
@@ -2250,10 +2250,10 @@ internal static class AnthropicAssertions
     public static async Task ExtractTextAndUsage()
     {
         var handler = AnthropicParity.Ok(
-            "{\"id\":\"msg_1\",\"model\":\"claude-3-haiku-20240307\",\"content\":[{\"type\":\"text\",\"text\":\"Hello, World!\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":\"STOP\",\"usage\":{\"input_tokens\":10,\"output_tokens\":20}}"
+            "{\"id\":\"msg_1\",\"type\":\"message\",\"model\":\"claude-3-haiku-20240307\",\"content\":[{\"type\":\"text\",\"text\":\"Hello, World!\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":\"STOP\",\"usage\":{\"input_tokens\":10,\"output_tokens\":20}}"
         );
         handler.ResponseBody =
-            "{\"id\":\"msg_1\",\"model\":\"claude-3-haiku-20240307\",\"content\":[{\"type\":\"text\",\"text\":\"Hello, World!\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":\"STOP\",\"usage\":{\"input_tokens\":10,\"output_tokens\":20}}";
+            "{\"id\":\"msg_1\",\"type\":\"message\",\"model\":\"claude-3-haiku-20240307\",\"content\":[{\"type\":\"text\",\"text\":\"Hello, World!\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":\"STOP\",\"usage\":{\"input_tokens\":10,\"output_tokens\":20}}";
         var provider = AnthropicParity.Client(handler);
         var result = await AnthropicParity
             .Generate(provider, "claude-3-haiku-20240307")
