@@ -733,7 +733,11 @@ public sealed class DoGenerateTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "should include user-agent header", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should include user-agent header",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The port's user agent is ai-sdk/elevenlabs/{version}, not ai-sdk-elevenlabs/{version}."
+    )]
     public async Task Should_include_user_agent_header()
     {
         var handler = AudioHandler();
