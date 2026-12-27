@@ -740,6 +740,15 @@ internal static class Generation
                     }
                 }
 
+                // Downloads the files once: the callbacks and the step share the converted content.
+                var modelCallContent = await ConvertLanguageModelContentAsync(
+                        generated.Content,
+                        stepTools.ExecutionOptions,
+                        resolveFiles: true,
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false);
+
                 if (
                     options.OnLanguageModelCallEnd != null
                     || telemetryDispatcher.OnLanguageModelCallEnd != null
@@ -750,7 +759,7 @@ internal static class Generation
                         generated.ResponseModelId ?? current.ModelId,
                         generated.FinishReason,
                         generated.Usage,
-                        generated.Content,
+                        modelCallContent,
                         generated.ResponseId,
                         generated.ProviderMetadata,
                         TimeSpan.FromMilliseconds(responseTimeMs)
@@ -784,7 +793,7 @@ internal static class Generation
                 messages.AddRange(toolCallerAdditions);
                 var runningToolResults = new List<ToolModelMessage>();
                 var step = await FinishStepAsync(
-                        generated,
+                        generated.WithContent(modelCallContent),
                         stepTools.ExecutionOptions,
                         messages,
                         instructionCount,
@@ -3049,8 +3058,53 @@ internal static class Generation
         return JsonStrings.SerializeToElement(merged);
     }
 
+    // Maps to `convertLanguageModelContent`: approval requests carry their call, provider tool results take the input, `dynamic` and
+    // metadata of their call, and file URLs are downloaded. Converting converted content again changes nothing.
+    private static async Task<List<GeneratedContent>> ConvertLanguageModelContentAsync(
+        IReadOnlyList<GeneratedContent> content,
+        GenerateTextOptions options,
+        bool resolveFiles,
+        CancellationToken cancellationToken
+    )
+    {
+        var toolCalls = content
+            .OfType<GeneratedToolCall>()
+            .Select(call => ParseProviderExecutedInput(options, call))
+            .ToArray();
+        var converted = new List<GeneratedContent>(content.Count);
+        var nextToolCall = 0;
+        foreach (var part in content)
+        {
+            converted.Add(
+                part switch
+                {
+                    // A request that streamText decided as its call arrived carries its call already.
+                    GeneratedToolApprovalRequest { ToolCall: null } request =>
+                        ResolveApprovalRequest(request, toolCalls),
+                    GeneratedToolCall => toolCalls[nextToolCall++],
+                    GeneratedFileUrl remote when resolveFiles =>
+                        await ResolveGeneratedFileDataAsync(
+                                remote,
+                                options.ExperimentalDownload,
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false),
+                    // A provider's own result carries the input of the call it answers.
+                    GeneratedToolResult
+                    {
+                        ProviderExecuted: true,
+                        InputJson: null
+                    } providerResult => WithCallInput(providerResult, toolCalls, options.Tools),
+                    _ => part,
+                }
+            );
+        }
+
+        return converted;
+    }
+
     // Maps to the `tool-result` case of `convertLanguageModelContent`: the input and the tool metadata come from the call. A result
-    // without a call is a deferred one, and takes the metadata of its tool. `streamText` passes no tools, as upstream's stream does.
+    // without a call is a deferred one, takes the metadata of its tool and keeps its own `dynamic`.
     internal static GeneratedToolResult WithCallInput(
         GeneratedToolResult result,
         IReadOnlyList<GeneratedToolCall> toolCalls,
@@ -3082,7 +3136,7 @@ internal static class Generation
         {
             Error = result.Error,
             ProviderMetadata = result.ProviderMetadata,
-            Dynamic = result.Dynamic || matched?.Dynamic == true,
+            Dynamic = matched?.Dynamic ?? result.Dynamic,
             ToolMetadata = toolMetadata,
             ProviderExecuted = result.ProviderExecuted,
             Preliminary = result.Preliminary,
@@ -3118,7 +3172,7 @@ internal static class Generation
             ProviderExecuted = true,
             ProviderMetadata = result.ProviderMetadata,
             InputJson = input,
-            Dynamic = matched?.Dynamic ?? result.Dynamic,
+            Dynamic = result.Dynamic,
             Title = matched?.Title,
             ToolMetadata =
                 matched != null ? matched.ToolMetadata : FindTool(tools, result.ToolName)?.Metadata,
@@ -3210,27 +3264,16 @@ internal static class Generation
         var files = new List<GeneratedFile>();
         var reasoningParts = new List<string>();
         var reasoningMetadata = new List<JsonElement?>();
-        foreach (var part in generated.Content)
+        foreach (
+            var resolved in await ConvertLanguageModelContentAsync(
+                    generated.Content,
+                    options,
+                    resolveFiles,
+                    cancellationToken
+                )
+                .ConfigureAwait(false)
+        )
         {
-            var resolved = part switch
-            {
-                // A request that streamText decided as its call arrived carries its call already.
-                GeneratedToolApprovalRequest { ToolCall: null } request => ResolveApprovalRequest(
-                    request,
-                    generated.Content
-                ),
-                GeneratedToolCall toolCall => ParseProviderExecutedInput(options, toolCall),
-                GeneratedFileUrl remote when resolveFiles => await ResolveGeneratedFileDataAsync(
-                        remote,
-                        options.ExperimentalDownload,
-                        cancellationToken
-                    )
-                    .ConfigureAwait(false),
-                // A provider's own result carries the input of the call it answers.
-                GeneratedToolResult { ProviderExecuted: true, InputJson: null } providerResult =>
-                    WithCallInput(providerResult, toolCalls, options.Tools),
-                _ => part,
-            };
             content.Add(resolved);
             switch (resolved)
             {
@@ -3259,7 +3302,7 @@ internal static class Generation
         }
         // Upstream lists the provider's own results beside the client's; an error result is left out.
         var toolResults = new List<ExecutedTool>();
-        foreach (var part in generated.Content)
+        foreach (var part in content)
         {
             if (part is GeneratedToolResult { IsError: false } providerResult)
             {
