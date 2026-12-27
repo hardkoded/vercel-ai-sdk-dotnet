@@ -61,6 +61,25 @@ Executes the shell commands of a local call and returns their output. Maps to `e
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L269)
 
+<a id="Vercel_AI_OpenAI_OpenAIShellToolOptions_ExecuteStream_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIShellToolOptions_ExecuteStream"></a>
+
+### ExecuteStream
+
+
+```csharp
+public Func<OpenAIShellInput, ToolExecutionOptions, IAsyncEnumerable<OpenAIShellOutput>>? ExecuteStream { get; set; }
+```
+
+
+Like [Execute](#Vercel_AI_OpenAI_OpenAIShellToolOptions_Execute), but streams its outputs. `streamText` emits each one as a preliminary tool result, and the
+last one is the final result. When it is set, it is used instead of [Execute](#Vercel_AI_OpenAI_OpenAIShellToolOptions_Execute). Maps to an async-iterable
+`execute`.
+
+**Value:** [Func&lt;OpenAIShellInput, ToolExecutionOptions, IAsyncEnumerable&lt;OpenAIShellOutput&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L280)
+
 <a id="Vercel_AI_OpenAI_OpenAIShellToolOptions_NeedsApproval_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIShellToolOptions_NeedsApproval"></a>
 
@@ -76,7 +95,7 @@ When true, a call needs approval before it runs. Maps to `needsApproval: true`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L276)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L287)
 
 <a id="Vercel_AI_OpenAI_OpenAIShellToolOptions_NeedsApprovalFunction_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIShellToolOptions_NeedsApprovalFunction"></a>
@@ -93,4 +112,4 @@ Decides for each call whether it needs approval. Used instead of [NeedsApproval]
 
 **Value:** [Func&lt;OpenAIShellInput, ToolNeedsApprovalOptions, Task&lt;bool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L279)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L290)

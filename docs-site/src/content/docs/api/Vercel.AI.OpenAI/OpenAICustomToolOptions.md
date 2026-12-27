@@ -23,7 +23,7 @@ Options of [CustomTool(OpenAICustomToolOptions)](/api/Vercel.AI.OpenAI/OpenAIToo
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L350)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L394)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Whether the model can continue generating after calling this tool without waitin
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L365)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L409)
 
 <a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_Description_"></a>
 <a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_Description"></a>
@@ -59,7 +59,7 @@ Description of the tool.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L356)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L400)
 
 <a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_Execute_"></a>
 <a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_Execute"></a>
@@ -76,41 +76,44 @@ Runs a call with the raw string input and returns its output. Maps to `execute`.
 
 **Value:** [Func&lt;string, ToolExecutionOptions, Task&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L368)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L412)
 
-<a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_GrammarDefinition_"></a>
-<a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_GrammarDefinition"></a>
+<a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_ExecuteStream_"></a>
+<a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_ExecuteStream"></a>
 
-### GrammarDefinition
-
-
-```csharp
-public string? GrammarDefinition { get; set; }
-```
-
-
-Grammar definition, used with [GrammarSyntax](#Vercel_AI_OpenAI_OpenAICustomToolOptions_GrammarSyntax).
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L362)
-
-<a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_GrammarSyntax_"></a>
-<a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_GrammarSyntax"></a>
-
-### GrammarSyntax
+### ExecuteStream
 
 
 ```csharp
-public string? GrammarSyntax { get; set; }
+public Func<string, ToolExecutionOptions, IAsyncEnumerable<string>>? ExecuteStream { get; set; }
 ```
 
 
-Grammar syntax of the input: `regex` or `lark`. Without it the input is unconstrained text.
+Like [Execute](#Vercel_AI_OpenAI_OpenAICustomToolOptions_Execute), but streams its outputs. `streamText` emits each one as a preliminary tool result, and the
+last one is the final result. When it is set, it is used instead of [Execute](#Vercel_AI_OpenAI_OpenAICustomToolOptions_Execute). Maps to an async-iterable
+`execute`.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** [Func&lt;string, ToolExecutionOptions, IAsyncEnumerable&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L359)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L419)
+
+<a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_Format_"></a>
+<a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_Format"></a>
+
+### Format
+
+
+```csharp
+public OpenAIResponsesCustomToolFormat? Format { get; set; }
+```
+
+
+The format of the input: [Text()](/api/Vercel.AI.OpenAI/OpenAIResponsesCustomToolFormat/#Vercel_AI_OpenAI_OpenAIResponsesCustomToolFormat_Text) or
+[Grammar(string, string)](/api/Vercel.AI.OpenAI/OpenAIResponsesCustomToolFormat/#Vercel_AI_OpenAI_OpenAIResponsesCustomToolFormat_Grammar_System_String_System_String_). Without it the input is unconstrained text. Maps to `format`.
+
+**Value:** [OpenAIResponsesCustomToolFormat](/api/Vercel.AI.OpenAI/OpenAIResponsesCustomToolFormat/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L406)
 
 <a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_Name_"></a>
 <a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_Name"></a>
@@ -127,7 +130,7 @@ The tool name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L353)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L397)
 
 <a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_NeedsApproval_"></a>
 <a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_NeedsApproval"></a>
@@ -144,7 +147,7 @@ When true, a call needs approval before it runs. Maps to `needsApproval: true`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L371)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L422)
 
 <a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_NeedsApprovalFunction_"></a>
 <a id="Vercel_AI_OpenAI_OpenAICustomToolOptions_NeedsApprovalFunction"></a>
@@ -161,4 +164,4 @@ Decides for each call whether it needs approval. Used instead of [NeedsApproval]
 
 **Value:** [Func&lt;string, ToolNeedsApprovalOptions, Task&lt;bool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L374)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L425)

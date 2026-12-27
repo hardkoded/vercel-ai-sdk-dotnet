@@ -272,6 +272,17 @@ public sealed class OpenAIShellToolOptions
         Task<OpenAIShellOutput>
     >? Execute { get; set; }
 
+    /// <summary>
+    /// Like <see cref="Execute"/>, but streams its outputs. <c>streamText</c> emits each one as a preliminary tool result, and the
+    /// last one is the final result. When it is set, it is used instead of <see cref="Execute"/>. Maps to an async-iterable
+    /// <c>execute</c>.
+    /// </summary>
+    public Func<
+        OpenAIShellInput,
+        ToolExecutionOptions,
+        IAsyncEnumerable<OpenAIShellOutput>
+    >? ExecuteStream { get; set; }
+
     /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
     public bool NeedsApproval { get; set; }
 
@@ -292,6 +303,17 @@ public sealed class OpenAIApplyPatchToolOptions
         ToolExecutionOptions,
         Task<OpenAIApplyPatchOutput>
     >? Execute { get; set; }
+
+    /// <summary>
+    /// Like <see cref="Execute"/>, but streams its outputs. <c>streamText</c> emits each one as a preliminary tool result, and the
+    /// last one is the final result. When it is set, it is used instead of <see cref="Execute"/>. Maps to an async-iterable
+    /// <c>execute</c>.
+    /// </summary>
+    public Func<
+        OpenAIApplyPatchInput,
+        ToolExecutionOptions,
+        IAsyncEnumerable<OpenAIApplyPatchOutput>
+    >? ExecuteStream { get; set; }
 
     /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
     public bool NeedsApproval { get; set; }
@@ -314,6 +336,17 @@ public sealed class OpenAILocalShellToolOptions
         Task<OpenAILocalShellOutput>
     >? Execute { get; set; }
 
+    /// <summary>
+    /// Like <see cref="Execute"/>, but streams its outputs. <c>streamText</c> emits each one as a preliminary tool result, and the
+    /// last one is the final result. When it is set, it is used instead of <see cref="Execute"/>. Maps to an async-iterable
+    /// <c>execute</c>.
+    /// </summary>
+    public Func<
+        OpenAILocalShellInput,
+        ToolExecutionOptions,
+        IAsyncEnumerable<OpenAILocalShellOutput>
+    >? ExecuteStream { get; set; }
+
     /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
     public bool NeedsApproval { get; set; }
 
@@ -335,6 +368,17 @@ public sealed class OpenAIComputerToolOptions
         Task<OpenAIComputerOutput>
     >? Execute { get; set; }
 
+    /// <summary>
+    /// Like <see cref="Execute"/>, but streams its outputs. <c>streamText</c> emits each one as a preliminary tool result, and the
+    /// last one is the final result. When it is set, it is used instead of <see cref="Execute"/>. Maps to an async-iterable
+    /// <c>execute</c>.
+    /// </summary>
+    public Func<
+        OpenAIComputerInput,
+        ToolExecutionOptions,
+        IAsyncEnumerable<OpenAIComputerOutput>
+    >? ExecuteStream { get; set; }
+
     /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
     public bool NeedsApproval { get; set; }
 
@@ -355,17 +399,24 @@ public sealed class OpenAICustomToolOptions
     /// <summary>Description of the tool.</summary>
     public string? Description { get; set; }
 
-    /// <summary>Grammar syntax of the input: <c>regex</c> or <c>lark</c>. Without it the input is unconstrained text.</summary>
-    public string? GrammarSyntax { get; set; }
-
-    /// <summary>Grammar definition, used with <see cref="GrammarSyntax"/>.</summary>
-    public string? GrammarDefinition { get; set; }
+    /// <summary>
+    /// The format of the input: <see cref="OpenAIResponsesCustomToolFormat.Text"/> or
+    /// <see cref="OpenAIResponsesCustomToolFormat.Grammar"/>. Without it the input is unconstrained text. Maps to <c>format</c>.
+    /// </summary>
+    public OpenAIResponsesCustomToolFormat? Format { get; set; }
 
     /// <summary>Whether the model can continue generating after calling this tool without waiting for its result. Maps to <c>async</c>.</summary>
     public bool? Async { get; set; }
 
     /// <summary>Runs a call with the raw string input and returns its output. Maps to <c>execute</c>.</summary>
     public Func<string, ToolExecutionOptions, Task<string>>? Execute { get; set; }
+
+    /// <summary>
+    /// Like <see cref="Execute"/>, but streams its outputs. <c>streamText</c> emits each one as a preliminary tool result, and the
+    /// last one is the final result. When it is set, it is used instead of <see cref="Execute"/>. Maps to an async-iterable
+    /// <c>execute</c>.
+    /// </summary>
+    public Func<string, ToolExecutionOptions, IAsyncEnumerable<string>>? ExecuteStream { get; set; }
 
     /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
     public bool NeedsApproval { get; set; }
@@ -392,6 +443,17 @@ public sealed class OpenAIToolSearchToolOptions
         ToolExecutionOptions,
         Task<OpenAIToolSearchOutput>
     >? Execute { get; set; }
+
+    /// <summary>
+    /// Like <see cref="Execute"/>, but streams its outputs. <c>streamText</c> emits each one as a preliminary tool result, and the
+    /// last one is the final result. When it is set, it is used instead of <see cref="Execute"/>. Maps to an async-iterable
+    /// <c>execute</c>.
+    /// </summary>
+    public Func<
+        OpenAIToolSearchInput,
+        ToolExecutionOptions,
+        IAsyncEnumerable<OpenAIToolSearchOutput>
+    >? ExecuteStream { get; set; }
 
     /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
     public bool NeedsApproval { get; set; }
@@ -647,6 +709,7 @@ public static class OpenAITools
                 OpenAIToolSchemas.LocalShellOutput
             ),
             options?.Execute,
+            options?.ExecuteStream,
             options?.NeedsApproval ?? false,
             options?.NeedsApprovalFunction
         );
@@ -664,6 +727,7 @@ public static class OpenAITools
         return OpenAIClientTools.Build(
             tool,
             options?.Execute,
+            options?.ExecuteStream,
             options?.NeedsApproval ?? false,
             options?.NeedsApprovalFunction
         );
@@ -680,6 +744,7 @@ public static class OpenAITools
                 OpenAIToolSchemas.ComputerOutput
             ),
             options?.Execute,
+            options?.ExecuteStream,
             options?.NeedsApproval ?? false,
             options?.NeedsApprovalFunction
         );
@@ -825,6 +890,7 @@ public static class OpenAITools
         return OpenAIClientTools.Build(
             tool,
             options?.Execute,
+            options?.ExecuteStream,
             options?.NeedsApproval ?? false,
             options?.NeedsApprovalFunction
         );
@@ -840,14 +906,9 @@ public static class OpenAITools
 
         var args = new JsonObject();
         Set(args, "description", options.Description);
-        if (options.GrammarSyntax != null)
+        if (options.Format != null)
         {
-            args["format"] = new JsonObject
-            {
-                ["type"] = "grammar",
-                ["syntax"] = options.GrammarSyntax,
-                ["definition"] = options.GrammarDefinition,
-            };
+            args["format"] = options.Format.ToJson();
         }
 
         if (options.Async is { } isAsync)
@@ -864,6 +925,7 @@ public static class OpenAITools
         return OpenAIClientTools.Build(
             tool,
             options.Execute,
+            options.ExecuteStream,
             options.NeedsApproval,
             options.NeedsApprovalFunction
         );
@@ -890,6 +952,7 @@ public static class OpenAITools
         return OpenAIClientTools.Build(
             tool,
             options?.Execute,
+            options?.ExecuteStream,
             options?.NeedsApproval ?? false,
             options?.NeedsApprovalFunction
         );
@@ -914,6 +977,7 @@ public static class OpenAITools
         return OpenAIClientTools.Build(
             tool,
             options?.Execute,
+            options?.ExecuteStream,
             options?.NeedsApproval ?? false,
             options?.NeedsApprovalFunction
         );
