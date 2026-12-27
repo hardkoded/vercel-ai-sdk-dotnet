@@ -10,7 +10,10 @@ using Vercel.AI.Provider;
 
 namespace Vercel.AI.ProviderUtils;
 
-/// <summary>Sends JSON and SSE requests with the SDK retry policy.</summary>
+/// <summary>
+/// Sends JSON and SSE requests. Each request is sent once, as upstream's <c>postJsonToApi</c> does: the caller of the model retries
+/// (<c>generateText</c>, <c>embed</c>, and the other functions). Pass a <see cref="RetryPolicy"/> to retry here.
+/// </summary>
 public sealed class ProviderHttp
 {
     private readonly HttpClient _httpClient;
@@ -45,20 +48,13 @@ public sealed class ProviderHttp
         Task<HttpResponseMessage>
     >? Fetch { get; set; }
 
-    /// <summary>Creates a provider HTTP client.</summary>
+    /// <summary>Creates a provider HTTP client. A null <paramref name="retry"/> means no retries.</summary>
     public ProviderHttp(HttpClient httpClient, RetryPolicy? retry = null, TimeSpan? timeout = null)
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
-        _retry = retry ?? RetryPolicy.Default;
+        _retry = retry ?? new RetryPolicy { MaxRetries = 0 };
         _timeout = timeout;
     }
-
-    /// <summary>
-    /// The same client without its own retries. Language model calls use it, because <c>generateText</c> and <c>streamText</c> retry the
-    /// call themselves (<c>prepareRetries</c>) and upstream providers never retry.
-    /// </summary>
-    internal ProviderHttp WithoutRetries() =>
-        new(_httpClient, new RetryPolicy { MaxRetries = 0 }, _timeout) { Fetch = Fetch };
 
     /// <summary>The same client, with its retries and hooks, and a different <see cref="ParseErrorData"/>. Maps to a model passing its own <c>failedResponseHandler</c> to <c>postJsonToApi</c>.</summary>
     internal ProviderHttp WithErrorDataParser(Func<string, object?> parseErrorData) =>
@@ -66,20 +62,6 @@ public sealed class ProviderHttp
         {
             Fetch = Fetch,
             ParseErrorData = parseErrorData,
-            ErrorToMessage = ErrorToMessage,
-            IsRetryableStatus = IsRetryableStatus,
-            OnRequest = OnRequest,
-        };
-
-    /// <summary>
-    /// The same client without retries and with this client's hooks. Maps to a provider calling its configured <c>fetch</c>
-    /// directly, as <c>GoogleFiles</c> does for its resumable upload: one attempt, no status mapping.
-    /// </summary>
-    internal ProviderHttp WithoutRetriesKeepingHooks() =>
-        new(_httpClient, new RetryPolicy { MaxRetries = 0 }, _timeout)
-        {
-            Fetch = Fetch,
-            ParseErrorData = ParseErrorData,
             ErrorToMessage = ErrorToMessage,
             IsRetryableStatus = IsRetryableStatus,
             OnRequest = OnRequest,
@@ -272,7 +254,7 @@ public sealed class ProviderHttp
     }
 
     /// <summary>
-    /// Sends a request, with retries, and returns the raw bytes, headers, and media type. A null <paramref name="content"/> sends no body.
+    /// Sends a request and returns the raw bytes, headers, and media type. A null <paramref name="content"/> sends no body.
     /// With <paramref name="replayableBody"/> false the body is streamed to the request and never copied into a replay buffer
     /// (upstream's <c>postMultipartStreamToApi</c>). A stream cannot be rebuilt, so that send is not retried.
     /// </summary>

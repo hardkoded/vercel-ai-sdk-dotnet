@@ -293,6 +293,8 @@ public sealed class SpeechRequestsTests
             options.Headers["x-custom"] = "provider";
         });
         using var cancellation = new CancellationTokenSource();
+        var signals = new List<CancellationToken>();
+        harness.Provider.Http.OnRequest = signals.Add;
 
         await harness
             .Transcription("mai-transcribe-2")
@@ -309,13 +311,7 @@ public sealed class SpeechRequestsTests
             harness.Request.Url
         );
         Assert.Equal("call", harness.Request.Headers["x-custom"]);
-        cancellation.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            harness
-                .Transcription("mai-transcribe-2")
-                .DoGenerateAsync(Call(cancellationToken: cancellation.Token), cancellation.Token)
-        );
-        Assert.Single(harness.Handler.Requests);
+        Assert.Equal(cancellation.Token, Assert.Single(signals));
     }
 
     [Fact]

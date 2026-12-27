@@ -1,6 +1,6 @@
 ---
 title: "ProviderHttp"
-description: "Sends JSON and SSE requests with the SDK retry policy."
+description: "Sends JSON and SSE requests. Each request is sent once, as upstream's postJsonToApi does: the caller of the model retries (generateText, embed, and the other..."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,12 @@ public sealed class ProviderHttp
 ```
 
 
-Sends JSON and SSE requests with the SDK retry policy.
+Sends JSON and SSE requests. Each request is sent once, as upstream's `postJsonToApi` does: the caller of the model retries
+(`generateText`, `embed`, and the other functions). Pass a [RetryPolicy](/api/Vercel.AI.ProviderUtils/RetryPolicy/) to retry here.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L17)
 
 ## Constructors
 
@@ -38,7 +39,7 @@ public ProviderHttp(HttpClient httpClient, RetryPolicy? retry = null, TimeSpan? 
 ```
 
 
-Creates a provider HTTP client.
+Creates a provider HTTP client. A null `retry` means no retries.
 
 **Parameters**
 
@@ -48,7 +49,7 @@ Creates a provider HTTP client.
 | `retry` | [RetryPolicy](/api/Vercel.AI.ProviderUtils/RetryPolicy/) |  |
 | `timeout` | [TimeSpan?](https://learn.microsoft.com/dotnet/api/system.timespan) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L52)
 
 ## Methods
 
@@ -73,7 +74,7 @@ True for 408, 429, and 500–599.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L786)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L769)
 
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_MapStatus_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_MapStatus_System_Int32_System_String_"></a>
@@ -97,7 +98,7 @@ Maps an HTTP status onto the SDK exception hierarchy.
 
 **Returns:** [ApiException](/api/Vercel.AI.Provider/ApiException/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L656)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L639)
 
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_MapStatus_System_Int32_System_String_System_String_"></a>
 
@@ -121,7 +122,7 @@ Maps an HTTP status onto the SDK exception hierarchy with a provider-specific `m
 
 **Returns:** [ApiException](/api/Vercel.AI.Provider/ApiException/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L662)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L645)
 
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_OpenJsonLinesAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_OpenJsonLinesAsync_System_Net_Http_HttpMethod_System_Uri_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Nullable_System_Int32__System_Threading_CancellationToken_"></a>
@@ -151,7 +152,7 @@ A row above `maxLineBytes` UTF-8 bytes throws a [DownloadError](/api/Vercel.AI.U
 
 **Returns:** [Task&lt;IAsyncEnumerable&lt;JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L559)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L542)
 
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_OpenSseAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_OpenSseAsync_System_Uri_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -178,7 +179,7 @@ The returned sequence yields SSE data payloads as they arrive. Enumerate it once
 
 **Returns:** [Task&lt;IAsyncEnumerable&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L402)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L385)
 
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_OpenSseWithResourceAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_OpenSseWithResourceAsync_System_Uri_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -204,7 +205,7 @@ Like [OpenSseAsync(Uri, string, IReadOnlyDictionary&lt;string, string&gt;, Cance
 
 **Returns:** [Task&lt;(IAsyncEnumerable&lt;string&gt; Events, IDisposable Resource)&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L418)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L401)
 
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_SendBytesAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_SendBytesAsync_System_Net_Http_HttpMethod_System_Uri_System_Net_Http_HttpContent_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_System_Boolean_"></a>
@@ -232,7 +233,7 @@ Sends a request and returns the raw bytes.
 
 **Returns:** [Task&lt;byte\[\]&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L241)
 
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_SendJsonAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_SendJsonAsync_System_Net_Http_HttpMethod_System_Uri_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -259,7 +260,7 @@ Posts JSON and returns the parsed body.
 
 **Returns:** [Task&lt;JsonDocument&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L114)
 
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_SendJsonLinesAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_SendJsonLinesAsync_System_Net_Http_HttpMethod_System_Uri_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Nullable_System_Int32__System_Threading_CancellationToken_"></a>
@@ -288,7 +289,7 @@ A row above `maxLineBytes` UTF-8 bytes throws a [DownloadError](/api/Vercel.AI.U
 
 **Returns:** [IAsyncEnumerable&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L530)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L513)
 
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_SendJsonResponseAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_SendJsonResponseAsync_System_Net_Http_HttpMethod_System_Uri_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Collections_Generic_IReadOnlyList_System_String__System_Threading_CancellationToken_"></a>
@@ -317,7 +318,7 @@ Posts JSON and reads the response with [ReadJsonAsync(HttpResponseMessage, JsonN
 
 **Returns:** [Task&lt;JsonStreams.JsonBody&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L220)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L203)
 
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_SendJsonStringAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_SendJsonStringAsync_System_Net_Http_HttpMethod_System_Uri_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -344,7 +345,7 @@ Posts JSON and returns the response body text and headers.
 
 **Returns:** [Task&lt;ProviderTextResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L154)
 
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_SendSseAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderHttp_SendSseAsync_System_Uri_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -370,4 +371,4 @@ Posts JSON and yields SSE data payloads.
 
 **Returns:** [IAsyncEnumerable&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L383)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderHttp.cs#L366)

@@ -88,24 +88,6 @@ public sealed class ProviderBugRegressionTests
     }
 
     [Fact]
-    public async Task OpenAI_speech_retries_a_rate_limited_call()
-    {
-        var handler = new ScriptedHandler();
-        handler.Statuses.AddRange(new[] { HttpStatusCode.TooManyRequests, HttpStatusCode.OK });
-        var provider = OpenAIProvider.Create(
-            new OpenAIOptions { ApiKey = "test-api-key" },
-            handler
-        );
-
-        await new OpenAISpeechModel(provider, "tts-1").GenerateAsync(
-            new OpenAISpeechCall("hello"),
-            CancellationToken.None
-        );
-
-        Assert.Equal(2, handler.Calls);
-    }
-
-    [Fact]
     public async Task OpenAI_speech_maps_a_network_failure_to_an_api_connection_exception()
     {
         var provider = OpenAIProvider.Create(

@@ -473,6 +473,13 @@ public sealed class AiClient : IAiClient
         );
     }
 
+    // The facade's calls retry as the upstream functions they map to do: prepareRetries with its default maxRetries.
+    private static Task<T> WithRetriesAsync<T>(
+        Func<CancellationToken, Task<T>> call,
+        CancellationToken cancellationToken
+    ) =>
+        Vercel.AI.Operations.OperationRetry.ExecuteAsync(null, cancellationToken, null, call, null);
+
     private static async Task NotifyCallbackAsync(
         Func<Task> callback,
         CancellationToken cancellationToken
@@ -616,12 +623,16 @@ public sealed class AiClient : IAiClient
 
         Operations.Embed.ValidateEmbeddingDimensions(options.Dimensions);
         var model = ResolveModel.ResolveEmbeddingModel(options.Model, options.ModelId, _gateway);
-        return model.DoEmbedAsync(
-            options.Values,
-            options.ProviderOptions,
-            cancellationToken,
-            options.Dimensions,
-            options.Headers
+        return WithRetriesAsync(
+            token =>
+                model.DoEmbedAsync(
+                    options.Values,
+                    options.ProviderOptions,
+                    token,
+                    options.Dimensions,
+                    options.Headers
+                ),
+            cancellationToken
         );
     }
 
@@ -637,13 +648,17 @@ public sealed class AiClient : IAiClient
         }
 
         var model = ResolveModel.ResolveRerankingModel(options.Model, options.ModelId, _gateway);
-        return model.DoRerankAsync(
-            options.Query,
-            options.Documents,
-            options.TopN,
-            cancellationToken,
-            options.Headers,
-            options.ProviderOptions
+        return WithRetriesAsync(
+            token =>
+                model.DoRerankAsync(
+                    options.Query,
+                    options.Documents,
+                    options.TopN,
+                    token,
+                    options.Headers,
+                    options.ProviderOptions
+                ),
+            cancellationToken
         );
     }
 
@@ -659,20 +674,18 @@ public sealed class AiClient : IAiClient
         }
 
         var model = ResolveModel.ResolveImageModel(options.Model, options.ModelId, _gateway);
-        return model.DoGenerateAsync(
-            new ImageCallOptions(options.Prompt)
-            {
-                Count = options.Count,
-                Size = options.Size,
-                AspectRatio = options.AspectRatio,
-                Seed = options.Seed,
-                Files = options.Files,
-                Mask = options.Mask,
-                ProviderOptions = options.ProviderOptions,
-                Headers = options.Headers,
-            },
-            cancellationToken
-        );
+        var call = new ImageCallOptions(options.Prompt)
+        {
+            Count = options.Count,
+            Size = options.Size,
+            AspectRatio = options.AspectRatio,
+            Seed = options.Seed,
+            Files = options.Files,
+            Mask = options.Mask,
+            ProviderOptions = options.ProviderOptions,
+            Headers = options.Headers,
+        };
+        return WithRetriesAsync(token => model.DoGenerateAsync(call, token), cancellationToken);
     }
 
     /// <inheritdoc />
@@ -688,18 +701,18 @@ public sealed class AiClient : IAiClient
 
         var model = ResolveModel.ResolveSpeechModel(options.Model, options.ModelId, _gateway);
         using var scope = _telemetry?.Begin("generateSpeech", model.ModelId);
-        var result = await model
-            .DoGenerateAsync(
-                new SpeechCallOptions(options.Text)
-                {
-                    Voice = options.Voice,
-                    OutputFormat = options.OutputFormat,
-                    Instructions = options.Instructions,
-                    Speed = options.Speed,
-                    Language = options.Language,
-                    ProviderOptions = options.ProviderOptions,
-                    Headers = options.Headers,
-                },
+        var call = new SpeechCallOptions(options.Text)
+        {
+            Voice = options.Voice,
+            OutputFormat = options.OutputFormat,
+            Instructions = options.Instructions,
+            Speed = options.Speed,
+            Language = options.Language,
+            ProviderOptions = options.ProviderOptions,
+            Headers = options.Headers,
+        };
+        var result = await WithRetriesAsync(
+                token => model.DoGenerateAsync(call, token),
                 cancellationToken
             )
             .ConfigureAwait(false);
@@ -728,8 +741,10 @@ public sealed class AiClient : IAiClient
             _gateway
         );
         using var scope = _telemetry?.Begin("transcribe", model.ModelId);
-        var result = await model
-            .DoTranscribeAsync(options.Audio, cancellationToken)
+        var result = await WithRetriesAsync(
+                token => model.DoTranscribeAsync(options.Audio, token),
+                cancellationToken
+            )
             .ConfigureAwait(false);
         if (_telemetry != null && scope != null)
         {
@@ -750,7 +765,10 @@ public sealed class AiClient : IAiClient
             throw new AiSdkException("Translate requires a speech translation model.");
         }
 
-        return options.Model.DoTranslateAsync(options.Audio, cancellationToken);
+        return WithRetriesAsync(
+            token => options.Model.DoTranslateAsync(options.Audio, token),
+            cancellationToken
+        );
     }
 
     /// <inheritdoc />
@@ -765,10 +783,11 @@ public sealed class AiClient : IAiClient
         }
 
         var model = ResolveModel.ResolveVideoModel(options.Model, options.ModelId, _gateway);
-        return model.DoGenerateAsync(
-            new VideoCallOptions(options.Prompt) { DurationSeconds = options.DurationSeconds },
-            cancellationToken
-        );
+        var call = new VideoCallOptions(options.Prompt)
+        {
+            DurationSeconds = options.DurationSeconds,
+        };
+        return WithRetriesAsync(token => model.DoGenerateAsync(call, token), cancellationToken);
     }
 
     /// <inheritdoc />
@@ -784,8 +803,15 @@ public sealed class AiClient : IAiClient
 
         if (options.RubricModel != null)
         {
-            return await options
-                .RubricModel.DoEvaluateAsync(options.Rubric, options.Candidate, cancellationToken)
+            return await WithRetriesAsync(
+                    token =>
+                        options.RubricModel.DoEvaluateAsync(
+                            options.Rubric,
+                            options.Candidate,
+                            token
+                        ),
+                    cancellationToken
+                )
                 .ConfigureAwait(false);
         }
 

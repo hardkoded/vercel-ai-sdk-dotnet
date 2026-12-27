@@ -85,7 +85,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
-        _http = provider.Http.WithoutRetries();
+        _http = provider.Http;
         _providerName = provider.Name;
         _providerOptionsName = "openai";
         _url = () => ApiKeys.Combine(provider.Options.BaseUrl, "responses");
@@ -118,7 +118,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
         _requestModelId = deploymentId ?? throw new ArgumentNullException(nameof(deploymentId));
         ModelId = settings?.ModelId ?? deploymentId;
-        _http = provider.Http.WithoutRetries();
+        _http = provider.Http;
         _providerName = provider.Name;
         _providerOptionsName = "azure";
         _url = () => provider.AzureUri("responses", deploymentId);
