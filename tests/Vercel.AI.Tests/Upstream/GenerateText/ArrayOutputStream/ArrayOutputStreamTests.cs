@@ -269,6 +269,8 @@ public sealed class ArrayOutputStreamTests
 
         internal override string? SchemaDescription => inner.SchemaDescription;
 
+        public override string Name => inner.Name;
+
         public override JsonElement ParseCompleteOutput(string? text) =>
             inner.ParseCompleteOutput(text);
 

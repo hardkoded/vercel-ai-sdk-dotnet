@@ -5996,26 +5996,44 @@ public class StreamTextResult
     }
 
     /// <summary>
-    /// The elements of an array output as each one completes. Empty for any other output. The stream fails with a
-    /// type validation error when the model exceeds <c>maxItems</c>. Maps to <c>elementStream</c>.
+    /// The elements of an array output as each one completes. The stream fails with a type validation error when the
+    /// model exceeds <c>maxItems</c>. An output without an element transform, such as text, throws
+    /// <see cref="Vercel.AI.Operations.UnsupportedFunctionalityException"/> from this call. Maps to
+    /// <c>elementStream</c>.
     /// </summary>
     public IAsyncEnumerable<JsonElement> ElementStream(
         CancellationToken cancellationToken = default
     )
     {
-        _buffer.Claim();
-        return StopsWhenCancelledUnread(ReadElementStream(cancellationToken));
-    }
-
-    private async IAsyncEnumerable<JsonElement> ReadElementStream(
-        [EnumeratorCancellation] CancellationToken cancellationToken
-    )
-    {
         var transform = OutputSpecification?.CreateElementStreamTransform();
         if (transform == null)
         {
-            yield break;
+            var functionality = $"element streams in {OutputSpecification?.Name ?? "text"} mode";
+            throw new Vercel.AI.Operations.UnsupportedFunctionalityException(
+                functionality,
+                $"'{functionality}' functionality not supported."
+            );
         }
+
+        // A transform is stateful, so each further enumeration of the returned stream needs its own.
+        var first = transform;
+        _buffer.Claim();
+        return StopsWhenCancelledUnread(
+            ReadElementStream(
+                () =>
+                    Interlocked.Exchange(ref first, null)
+                    ?? OutputSpecification!.CreateElementStreamTransform()!,
+                cancellationToken
+            )
+        );
+    }
+
+    private async IAsyncEnumerable<JsonElement> ReadElementStream(
+        Func<Func<EnrichedStreamPart, IEnumerable<JsonElement>>> nextTransform,
+        [EnumeratorCancellation] CancellationToken cancellationToken
+    )
+    {
+        var transform = nextTransform();
 
         // A failure of the element transform ends the element stream, but not the generation: the stream is read to its end
         // first, so the producer finishes and the output reports its own error, as in upstream's pipeline.
@@ -6376,7 +6394,10 @@ public sealed class StreamTextSingleConsumerResult
         return _result.PartialOutputStream(cancellationToken);
     }
 
-    /// <summary>The elements of an array output as each one completes. Maps to <c>elementStream</c>.</summary>
+    /// <summary>
+    /// The elements of an array output as each one completes. An output without an element transform, such as text,
+    /// throws <see cref="Vercel.AI.Operations.UnsupportedFunctionalityException"/>. Maps to <c>elementStream</c>.
+    /// </summary>
     public IAsyncEnumerable<JsonElement> ElementStream(
         CancellationToken cancellationToken = default
     )

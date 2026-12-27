@@ -44,7 +44,26 @@ Whether the model is asked for JSON. Text output is not. An output that derives 
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1032)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1039)
+
+<a id="Vercel_AI_OutputSpec_Name_"></a>
+<a id="Vercel_AI_OutputSpec_Name"></a>
+
+### Name
+
+
+```csharp
+public virtual string Name { get; }
+```
+
+
+The name of the output mode: `text`, `object`, `array`, `choice` or `json`. Error
+messages use it. An output that derives from [OutputSpec](./) is named after its type unless it
+overrides this. Maps to `name`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1030)
 
 ## Methods
 
@@ -260,7 +279,7 @@ Creates a stateful function from a chunk to the elements that are new, or null f
 
 **Returns:** [Func&lt;EnrichedStreamPart, IEnumerable&lt;JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1055)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1062)
 
 <a id="Vercel_AI_OutputSpec_Json_"></a>
 <a id="Vercel_AI_OutputSpec_Json_System_String_System_String_"></a>
@@ -451,7 +470,7 @@ Parses the complete text into the output. Invalid JSON throws [JsonParseExceptio
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1035)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1042)
 
 <a id="Vercel_AI_OutputSpec_ParsePartialOutput_"></a>
 <a id="Vercel_AI_OutputSpec_ParsePartialOutput_System_String_"></a>
@@ -474,7 +493,7 @@ Parses the text so far into a partial output. Null means undefined: there is no 
 
 **Returns:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1041)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L1048)
 
 <a id="Vercel_AI_OutputSpec_Text_"></a>
 <a id="Vercel_AI_OutputSpec_Text"></a>

@@ -1022,6 +1022,13 @@ public abstract class OutputSpec
         );
     }
 
+    /// <summary>
+    /// The name of the output mode: <c>text</c>, <c>object</c>, <c>array</c>, <c>choice</c> or <c>json</c>. Error
+    /// messages use it. An output that derives from <see cref="OutputSpec"/> is named after its type unless it
+    /// overrides this. Maps to <c>name</c>.
+    /// </summary>
+    public virtual string Name => GetType().Name;
+
     internal virtual JsonElement? Schema => null;
 
     internal virtual string? SchemaName => null;
@@ -1068,6 +1075,8 @@ public abstract class OutputSpec
 
     private sealed class TextOutput : OutputSpec
     {
+        public override string Name => "text";
+
         public static readonly TextOutput Instance = new();
 
         // Maps to Output.text parseCompleteOutput: the text as is, without a schema.
@@ -1090,20 +1099,20 @@ public abstract class OutputSpec
         )
         {
             SchemaValue = schema;
-            Name = name;
+            SchemaName = name;
             Description = description;
             _transform = transform;
         }
 
         public JsonElement SchemaValue { get; }
 
-        public string? Name { get; }
+        public override string Name => "object";
 
         public string? Description { get; }
 
         internal override JsonElement? Schema => SchemaValue;
 
-        internal override string? SchemaName => Name;
+        internal override string? SchemaName { get; }
 
         internal override string? SchemaDescription => Description;
 
@@ -1161,19 +1170,19 @@ public abstract class OutputSpec
             _maxItems = maxItems;
             _transform = transform;
             SchemaValue = OutputStrategies.WrapArrayOutputSchema(elementSchema, minItems, maxItems);
-            Name = name;
+            SchemaName = name;
             Description = description;
         }
 
         public JsonElement SchemaValue { get; }
 
-        public string? Name { get; }
+        public override string Name => "array";
 
         public string? Description { get; }
 
         internal override JsonElement? Schema => SchemaValue;
 
-        internal override string? SchemaName => Name;
+        internal override string? SchemaName { get; }
 
         internal override string? SchemaDescription => Description;
 
@@ -1393,7 +1402,7 @@ public abstract class OutputSpec
         public ChoiceOutput(IReadOnlyList<string> options, string? name, string? description)
         {
             _options = options.ToArray();
-            Name = name;
+            SchemaName = name;
             Description = description;
             SchemaValue = JsonStrings.SerializeToElement(
                 new JsonObject
@@ -1420,13 +1429,13 @@ public abstract class OutputSpec
 
         public JsonElement SchemaValue { get; }
 
-        public string? Name { get; }
+        public override string Name => "choice";
 
         public string? Description { get; }
 
         internal override JsonElement? Schema => SchemaValue;
 
-        internal override string? SchemaName => Name;
+        internal override string? SchemaName { get; }
 
         internal override string? SchemaDescription => Description;
 
@@ -1490,15 +1499,15 @@ public abstract class OutputSpec
     {
         public JsonOutput(string? name, string? description)
         {
-            Name = name;
+            SchemaName = name;
             Description = description;
         }
 
-        public string? Name { get; }
+        public override string Name => "json";
 
         public string? Description { get; }
 
-        internal override string? SchemaName => Name;
+        internal override string? SchemaName { get; }
 
         internal override string? SchemaDescription => Description;
 
@@ -1547,6 +1556,8 @@ internal sealed class TypedOutput<TOutput>(
         serializerOptions ?? base.SerializerOptions;
 
     internal override JsonElement? Schema => inner.Schema;
+
+    public override string Name => inner.Name;
 
     internal override string? SchemaName => inner.SchemaName;
 
