@@ -8,6 +8,8 @@ Every provider options schema of the upstream packages has a typed class that de
 
 Provider responses are parsed as upstream parses them, with `SecureJson`: a `__proto__` key, or a `constructor` object with a `prototype` key, is rejected, and a repeated name takes its last value. A successful response that fails to parse throws `ApiException` with the message `Invalid JSON response`, the status code and the body. An error body that fails to parse is not read for a message or error data.
 
+A response timestamp that a provider sends as a Unix number never fails the call. A time outside the `DateTimeOffset` range gives a null timestamp, where upstream has an invalid `Date`.
+
 ## Wire protocols
 
 Native wire protocols have their own request mappers:

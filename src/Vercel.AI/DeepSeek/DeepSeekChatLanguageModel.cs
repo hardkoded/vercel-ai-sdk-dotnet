@@ -207,8 +207,8 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
         return
             element.TryGetProperty("created", out var value)
             && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt64(out var seconds)
-            ? DateTimeOffset.FromUnixTimeSeconds(seconds)
+            && value.TryGetDouble(out var seconds)
+            ? UnixTime.FromSeconds(seconds)
             : null;
     }
 

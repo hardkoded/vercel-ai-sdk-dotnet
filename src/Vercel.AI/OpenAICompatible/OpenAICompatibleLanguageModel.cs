@@ -427,7 +427,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             {
                 var id = AsString(root["id"]);
                 var model = AsString(root["model"]);
-                var created = ReadInt(root, "created");
+                var created = ReadDouble(root, "created");
                 if (created == 0)
                 {
                     created = null;
@@ -436,8 +436,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 if (!string.IsNullOrEmpty(id) || !string.IsNullOrEmpty(model) || created != null)
                 {
                     metadataSent = true;
-                    DateTimeOffset? timestamp =
-                        created == null ? null : DateTimeOffset.FromUnixTimeSeconds(created.Value);
+                    var timestamp = UnixTime.FromSeconds(created);
                     yield return new ResponseMetadataStreamPart(id, model, timestamp);
                 }
             }
@@ -1346,20 +1345,14 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         return string.IsNullOrEmpty(text) ? null : text;
     }
 
-    private static DateTimeOffset? ResponseTimestamp(JsonElement root)
-    {
-        if (
-            !root.TryGetProperty("created", out var created)
-            || created.ValueKind != JsonValueKind.Number
-            || !created.TryGetInt64(out var seconds)
-            || seconds == 0
-        )
-        {
-            return null;
-        }
-
-        return DateTimeOffset.FromUnixTimeSeconds(seconds);
-    }
+    // Some OpenAI-compatible providers use 0 as a placeholder timestamp.
+    private static DateTimeOffset? ResponseTimestamp(JsonElement root) =>
+        root.TryGetProperty("created", out var created)
+        && created.ValueKind == JsonValueKind.Number
+        && created.TryGetDouble(out var seconds)
+        && seconds != 0
+            ? UnixTime.FromSeconds(seconds)
+            : null;
 
     private static string? AsString(JsonNode? node)
     {
@@ -1370,6 +1363,9 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
 
         return null;
     }
+
+    private static double? ReadDouble(JsonObject obj, string name) =>
+        obj[name] is JsonValue value && value.TryGetValue<double>(out var number) ? number : null;
 
     private static int? ReadInt(JsonObject obj, string name)
     {

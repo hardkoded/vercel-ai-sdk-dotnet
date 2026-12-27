@@ -137,9 +137,9 @@ public sealed class XaiBatch : BatchResultsApiBase
         var metadata = new JsonObject { ["inputFileId"] = inputFileId };
         if (uploaded.Metadata.ExpiresAt is { } expiresAt)
         {
-            metadata["inputFileExpiresAt"] = DateTimeOffset
-                .FromUnixTimeMilliseconds(expiresAt * 1000)
-                .UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
+            // As upstream's toISOString, this throws for an Invalid Date.
+            metadata["inputFileExpiresAt"] = UnixTime.ToIsoString(expiresAt * 1000d)
+                ?? throw new ArgumentOutOfRangeException(nameof(expiresAt), "Invalid time value");
         }
 
         var started = Fill(
@@ -755,13 +755,7 @@ public sealed class XaiBatch : BatchResultsApiBase
             RawFinishReason = rawFinishReason,
             Usage = usage ?? new BatchModelUsage(),
             ResponseId = Str(response, "id"),
-            // Like an invalid JavaScript Date, a value outside DateTimeOffset's range gives no timestamp.
-            Timestamp =
-                Number(response, "created") is { } created
-                && created * 1000 >= -62135596800000
-                && created * 1000 <= 253402300799999
-                    ? DateTimeOffset.FromUnixTimeMilliseconds((long)(created * 1000)).UtcDateTime
-                    : null,
+            Timestamp = UnixTime.FromSeconds(Number(response, "created"))?.UtcDateTime,
             ModelId = Str(response, "model"),
         };
         if (costInUsdTicks != null || serviceTier != null)

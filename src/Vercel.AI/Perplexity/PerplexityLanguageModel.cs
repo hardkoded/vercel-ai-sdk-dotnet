@@ -108,7 +108,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
                 PerplexityAgent.ProviderMetadata(response.Usage),
                 raw,
                 response.Model,
-                DateTimeOffset.FromUnixTimeSeconds(response.CreatedAt),
+                UnixTime.FromSeconds(response.CreatedAt),
                 http.Headers
             );
         }
@@ -732,7 +732,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
                 new ResponseMetadataStreamPart(
                     response.Id,
                     response.Model,
-                    DateTimeOffset.FromUnixTimeSeconds(response.CreatedAt)
+                    UnixTime.FromSeconds(response.CreatedAt)
                 )
             );
         }

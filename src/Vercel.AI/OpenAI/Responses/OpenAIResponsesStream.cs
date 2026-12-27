@@ -118,7 +118,7 @@ internal sealed class OpenAIResponsesStream
                     new ResponseMetadataStreamPart(
                         _responseId,
                         created.Response.Model,
-                        OpenAIJson.UnixSeconds((long)created.Response.CreatedAt)
+                        OpenAIJson.UnixSeconds(created.Response.CreatedAt)
                     )
                 );
                 break;

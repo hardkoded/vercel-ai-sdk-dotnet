@@ -631,15 +631,9 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
             response.FileName ?? uploadedName,
             mediaType,
             response.Bytes,
-            ToDateTimeOffset(response.CreatedAt),
-            ToDateTimeOffset(response.ExpiresAt)
+            UnixTime.FromSeconds(response.CreatedAt),
+            UnixTime.FromSeconds(response.ExpiresAt)
         );
-
-    // Like an invalid JavaScript Date, a value outside DateTimeOffset's range gives no time.
-    private static DateTimeOffset? ToDateTimeOffset(long? seconds) =>
-        seconds is >= -62135596800 and <= 253402300799
-            ? DateTimeOffset.FromUnixTimeSeconds(seconds.Value)
-            : null;
 
     private sealed class MultipartPart
     {

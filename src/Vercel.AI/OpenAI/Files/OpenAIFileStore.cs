@@ -27,23 +27,28 @@ public sealed class OpenAIFileReference
 /// <summary>Metadata returned by the OpenAI Files API.</summary>
 public sealed class OpenAIFileMetadata
 {
+    private readonly double? _createdAt;
+    private readonly double? _expiresAt;
+
     internal OpenAIFileMetadata(
         string id,
         string? filename,
         string? purpose,
         int? bytes,
-        DateTimeOffset? createdAt,
+        double? createdAt,
         string? status,
-        DateTimeOffset? expiresAt
+        double? expiresAt
     )
     {
         Id = id;
         Filename = filename;
         Purpose = purpose;
         Bytes = bytes;
-        CreatedAt = createdAt;
+        _createdAt = createdAt;
+        CreatedAt = OpenAIJson.UnixSeconds(createdAt);
         Status = status;
-        ExpiresAt = expiresAt;
+        _expiresAt = expiresAt;
+        ExpiresAt = OpenAIJson.UnixSeconds(expiresAt);
     }
 
     /// <summary>File id.</summary>
@@ -58,13 +63,13 @@ public sealed class OpenAIFileMetadata
     /// <summary>Size in bytes.</summary>
     public int? Bytes { get; }
 
-    /// <summary>Creation time.</summary>
+    /// <summary>Creation time. Null when the response omits it or it is outside the <see cref="DateTimeOffset"/> range.</summary>
     public DateTimeOffset? CreatedAt { get; }
 
     /// <summary>Provider status.</summary>
     public string? Status { get; }
 
-    /// <summary>Expiry time. Null when the upload has none.</summary>
+    /// <summary>Expiry time. Null when the upload has none or it is outside the <see cref="DateTimeOffset"/> range.</summary>
     public DateTimeOffset? ExpiresAt { get; }
 
     /// <summary>Provider reference, <c>{ openai: id }</c>.</summary>
@@ -94,9 +99,9 @@ public sealed class OpenAIFileMetadata
                 inner["bytes"] = Bytes;
             }
 
-            if (CreatedAt != null)
+            if (_createdAt != null)
             {
-                inner["createdAt"] = CreatedAt.Value.ToUnixTimeSeconds();
+                inner["createdAt"] = _createdAt;
             }
 
             if (Status != null)
@@ -104,9 +109,9 @@ public sealed class OpenAIFileMetadata
                 inner["status"] = Status;
             }
 
-            if (ExpiresAt != null)
+            if (_expiresAt != null)
             {
-                inner["expiresAt"] = ExpiresAt.Value.ToUnixTimeSeconds();
+                inner["expiresAt"] = _expiresAt;
             }
 
             return JsonStrings.SerializeToElement(
@@ -618,25 +623,14 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
             && statusElement.ValueKind == JsonValueKind.String
                 ? statusElement.GetStringValue()
                 : null;
-        DateTimeOffset? expires = null;
-        if (
-            root.TryGetProperty("expires_at", out var expiresElement)
-            && expiresElement.ValueKind == JsonValueKind.Number
-            && expiresElement.TryGetInt64(out var expiresAt)
-            && expiresAt != 0
-        )
-        {
-            expires = DateTimeOffset.FromUnixTimeSeconds(expiresAt);
-        }
-
         return new OpenAIFileMetadata(
             id,
             filename,
             purpose,
             bytes,
-            OpenAIJson.UnixSeconds(OpenAIJson.Unix(root, "created_at")),
+            OpenAIJson.Unix(root, "created_at"),
             status,
-            expires
+            OpenAIJson.Unix(root, "expires_at")
         );
     }
 }

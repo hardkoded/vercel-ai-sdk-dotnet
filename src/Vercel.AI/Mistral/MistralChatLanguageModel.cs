@@ -269,9 +269,8 @@ public sealed class MistralChatLanguageModel : ILanguageModel
     private static DateTimeOffset? Created(JsonElement root) =>
         root.TryGetProperty("created", out var created)
         && created.ValueKind == JsonValueKind.Number
-        && created.TryGetInt64(out var seconds)
-        && seconds is >= -62135596800 and <= 253402300799
-            ? DateTimeOffset.FromUnixTimeSeconds(seconds)
+        && created.TryGetDouble(out var seconds)
+            ? UnixTime.FromSeconds(seconds)
             : null;
 
     private static TypeValidationException Invalid(string message, JsonElement value) =>

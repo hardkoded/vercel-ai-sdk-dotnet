@@ -1164,7 +1164,7 @@ internal static class PerplexityAgent
         return true;
     }
 
-    private static bool TryUnix(JsonElement element, string name, out long seconds)
+    private static bool TryUnix(JsonElement element, string name, out double seconds)
     {
         seconds = 0;
         if (
@@ -1175,12 +1175,7 @@ internal static class PerplexityAgent
             return false;
         }
 
-        if (property.TryGetInt64(out seconds))
-        {
-            return true;
-        }
-
-        seconds = (long)property.GetDouble();
+        seconds = property.GetDouble();
         return true;
     }
 
@@ -1536,7 +1531,7 @@ internal sealed class AgentResponse
 
     public string Status { get; set; } = string.Empty;
 
-    public long CreatedAt { get; set; }
+    public double CreatedAt { get; set; }
 
     public string? IncompleteReason { get; set; }
 
