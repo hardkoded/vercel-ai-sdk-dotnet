@@ -305,7 +305,7 @@ public sealed class DecisionLanguageModel : IDecisionCaller
             }
         }
 
-        using var schemaDocument = JsonStrings.ParseDocument(schema.StringifyJson());
+        var schemaDocument = schema.ToElement();
         var result = await _model
             .DoGenerateAsync(
                 new LanguageModelCallOptions
@@ -320,7 +320,7 @@ public sealed class DecisionLanguageModel : IDecisionCaller
                         new SystemModelMessage(SystemPrompt),
                         new UserModelMessage(content),
                     },
-                    JsonSchema = schemaDocument.RootElement.Clone(),
+                    JsonSchema = schemaDocument,
                     JsonSchemaName = "decision",
                     Headers = headers,
                     ProviderOptions = providerOptions,
@@ -445,7 +445,9 @@ public sealed class DecisionLanguageModel : IDecisionCaller
         {
             try
             {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
                 using var document = JsonStrings.ParseDocument(result.RawResponse);
+#pragma warning restore RS0030
                 body = document.RootElement.Clone();
             }
             catch (JsonException) { }

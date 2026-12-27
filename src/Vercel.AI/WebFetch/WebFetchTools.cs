@@ -348,7 +348,9 @@ public static class WebFetchTools
 
     private static JsonElement ParseSchema()
     {
+#pragma warning disable RS0030 // An SDK constant.
         using var document = JsonStrings.ParseDocument(InputSchema);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 
@@ -568,7 +570,9 @@ public static class WebFetchTools
 
         public static ToolModelOutput ToModelOutput(string outputJson)
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             var node = JsonStrings.ParseNode(outputJson)!.AsObject();
+#pragma warning restore RS0030
             if ((string?)node["type"] == "document")
             {
                 return new TextToolModelOutput(FormatDocument(node));

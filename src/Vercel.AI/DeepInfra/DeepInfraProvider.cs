@@ -78,8 +78,8 @@ public sealed class DeepInfraProvider : OpenAICompatibleProvider
             fixedUsage["total_tokens"] = total.GetInt32() + reasoning;
         }
 
-        using var document = JsonStrings.ParseDocument(fixedUsage.StringifyJson());
-        return document.RootElement.Clone();
+        var document = fixedUsage.ToElement();
+        return document;
     }
 
     private static OpenAICompatibleOptions Prepare(OpenAICompatibleOptions? options)

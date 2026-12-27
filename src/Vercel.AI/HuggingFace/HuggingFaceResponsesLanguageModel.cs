@@ -534,10 +534,11 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
                             && toolsElement.ValueKind == JsonValueKind.Array
                         )
                         {
-                            using var toolsDocument = JsonStrings.ParseDocument(
-                                new JsonObject { ["tools"] = toolsElement.ToNode() }.StringifyJson()
-                            );
-                            tools = toolsDocument.RootElement.Clone();
+                            var toolsDocument = new JsonObject
+                            {
+                                ["tools"] = toolsElement.ToNode(),
+                            }.ToElement();
+                            tools = toolsDocument;
                         }
 
                         AddToolCall(
@@ -684,10 +685,8 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
 
     private static JsonElement HuggingFaceMetadata(JsonObject values)
     {
-        using var document = JsonStrings.ParseDocument(
-            new JsonObject { ["huggingface"] = values }.StringifyJson()
-        );
-        return document.RootElement.Clone();
+        var document = new JsonObject { ["huggingface"] = values }.ToElement();
+        return document;
     }
 
     private static string? ReadString(JsonElement element, string name)

@@ -134,7 +134,9 @@ public static class MetaTools
 
     private static JsonElement Schema(string schema)
     {
+#pragma warning disable RS0030 // An SDK constant.
         using var document = JsonStrings.ParseDocument(schema);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 

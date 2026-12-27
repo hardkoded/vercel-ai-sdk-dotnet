@@ -88,12 +88,12 @@ public sealed class ByteDanceVideoModel : IVideoModel
     };
 
     // Upstream's byteDanceTaskResponseSchema.
-    private static readonly JsonNode TaskResponseSchema = JsonNode.Parse(
+    private static readonly JsonNode TaskResponseSchema = JsonStrings.ParseLiteral(
         """{"type":"object","properties":{"id":{"type":["string","null"]}}}"""
     )!;
 
     // Upstream's byteDanceStatusResponseSchema.
-    private static readonly JsonNode StatusResponseSchema = JsonNode.Parse(
+    private static readonly JsonNode StatusResponseSchema = JsonStrings.ParseLiteral(
         """
         {
           "type": "object",

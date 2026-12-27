@@ -98,9 +98,11 @@ public static class ToolApprovalResolution
         }
 
         // assume that the input has been validated and matches the tool's input schema
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(toolCall.ArgumentsJson) ? "{}" : toolCall.ArgumentsJson
         );
+#pragma warning restore RS0030
         var input = document.RootElement.Clone();
 
         // user-defined per-tool approval

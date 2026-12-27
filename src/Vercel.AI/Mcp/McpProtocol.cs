@@ -184,6 +184,7 @@ public static class CallToolResults
         {
             var text = structured.GetRawText();
             var isError = ReadError(result);
+#pragma warning disable RS0030 // JSON the SDK wrote.
             using (
                 var document = JsonDocument.Parse(
                     "{\"content\":[{\"type\":\"text\",\"text\":"
@@ -194,6 +195,7 @@ public static class CallToolResults
                         + (isError ? "true" : "false")
                         + "}"
                 )
+#pragma warning restore RS0030
             )
             {
                 return document.RootElement.Clone();
@@ -222,7 +224,9 @@ public static class CallToolResults
         }
 
         EnsureAcyclic(result, new HashSet<JsonNode>());
+#pragma warning disable RS0030 // JSON the SDK wrote.
         using (var document = JsonStrings.ParseDocument(result.StringifyJson()))
+#pragma warning restore RS0030
         {
             return Normalize(document.RootElement.Clone());
         }
@@ -309,10 +313,12 @@ public static class CallToolResults
             throw new AiSdkException("Call tool result must be a JSON object.");
         }
 
+#pragma warning disable RS0030 // Text that was already parsed and checked.
         using (
             var document = JsonStrings.ParseDocument(
                 raw.Substring(0, raw.Length - 1) + ",\"isError\":false}"
             )
+#pragma warning restore RS0030
         )
         {
             return document.RootElement.Clone();
@@ -829,8 +835,8 @@ public static class McpAppFingerprint
 
     private static JsonElement ParseElement(System.Text.Json.Nodes.JsonObject value)
     {
-        using var document = JsonStrings.ParseDocument(value.StringifyJson());
-        return document.RootElement.Clone();
+        var document = value.ToElement();
+        return document;
     }
 
     private static System.Text.Json.Nodes.JsonObject PermissionsToJson(

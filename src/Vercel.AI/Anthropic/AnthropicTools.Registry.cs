@@ -331,7 +331,9 @@ public static partial class AnthropicTools
 
     private static JsonElement Parse(string json)
     {
+#pragma warning disable RS0030 // An SDK constant.
         var node = JsonStrings.ParseNode(json)!.AsObject();
+#pragma warning restore RS0030
         var schema = new JsonObject { ["$schema"] = DraftSchema };
         foreach (var property in node.ToArray())
         {

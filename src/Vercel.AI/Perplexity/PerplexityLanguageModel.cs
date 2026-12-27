@@ -349,7 +349,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
                     ["name"] = tool.Name,
                     ["parameters"] =
                         tool.InputSchema.ValueKind == JsonValueKind.Undefined
-                            ? JsonNode.Parse("{}")
+                            ? JsonStrings.ParseLiteral("{}")
                             : tool.InputSchema.ToNode(),
                 };
                 if (!string.IsNullOrEmpty(tool.Description))

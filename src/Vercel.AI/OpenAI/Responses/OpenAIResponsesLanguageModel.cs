@@ -1342,12 +1342,14 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 + "The default OpenAI provider model uses the Responses API. If your custom baseURL targets a Chat Completions-compatible endpoint, use openai.chat('model-id') or createOpenAI(...).chat('model-id') instead. "
                 + "You can also use @ai-sdk/openai-compatible for OpenAI-compatible providers.",
             url,
+#pragma warning disable RS0030 // JSON the SDK wrote.
             JsonStrings.ParseNode(requestBodyJson)!,
+#pragma warning restore RS0030
             responseHeaders: responseHeaders,
             responseBody: value.StringifyJson(),
             cause: new ProviderUtils.TypeValidationException(
                 "Type validation failed: Value: " + value.StringifyJson() + ".",
-                JsonStrings.ParseDocument(value.StringifyJson()).RootElement.Clone()
+                value.ToElement()
             ),
             isRetryable: false,
             data: value.DeepClone()
@@ -3062,7 +3064,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         videoReadCallKinds.TryGetValue(tool.ToolCallId, out var callKind);
                         var videoValue =
                             tool.OutputType == "json"
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                                 ? JsonSerializer.Deserialize<JsonElement>(tool.OutputJson)
+#pragma warning restore RS0030
                                 : JsonStrings.SerializeToElement(
                                     new JsonObject
                                     {
@@ -3524,7 +3528,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? parsed;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             parsed = JsonStrings.ParseNode(argumentsJson);
+#pragma warning restore RS0030
         }
         catch (JsonException exception)
         {
@@ -3557,7 +3563,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? parsed;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             parsed = JsonStrings.ParseNode(outputJson);
+#pragma warning restore RS0030
         }
         catch (JsonException exception)
         {
@@ -3885,7 +3893,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     {
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             return JsonStrings.ParseNode(json) as JsonObject
+#pragma warning restore RS0030
                 ?? throw new AiSdkException("The " + what + " must be a JSON object.");
         }
         catch (JsonException exception)
@@ -3910,7 +3920,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? parsed;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             parsed = JsonStrings.ParseNode(argumentsJson);
+#pragma warning restore RS0030
         }
         catch (JsonException exception)
         {
@@ -3952,7 +3964,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? parsed;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             parsed = JsonStrings.ParseNode(outputJson);
+#pragma warning restore RS0030
         }
         catch (JsonException exception)
         {
@@ -3981,7 +3995,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? parsed;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             parsed = JsonStrings.ParseNode(argumentsJson);
+#pragma warning restore RS0030
         }
         catch (JsonException exception)
         {
@@ -4037,7 +4053,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? parsed;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             parsed = JsonStrings.ParseNode(outputJson);
+#pragma warning restore RS0030
         }
         catch (JsonException exception)
         {
@@ -4128,7 +4146,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonObject? programInput;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             programInput = JsonStrings.ParseNode(call.ArgumentsJson) as JsonObject;
+#pragma warning restore RS0030
         }
         catch (JsonException exception)
         {
@@ -4203,7 +4223,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonObject? output;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             output = JsonStrings.ParseNode(part.Output.OutputJson) as JsonObject;
+#pragma warning restore RS0030
         }
         catch (JsonException exception)
         {
@@ -4745,7 +4767,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     // The input of a custom tool call is text. A string input is sent as is and any other input as JSON.
     private static string CustomToolCallInput(string argumentsJson)
     {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         using var document = JsonStrings.ParseDocument(argumentsJson);
+#pragma warning restore RS0030
         return document.RootElement.ValueKind == JsonValueKind.String
             ? document.RootElement.GetStringValue()!
             : JsonStrings.Serialize(document.RootElement);
@@ -5164,9 +5188,11 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             }
             else if (output.OutputType == "json")
             {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                 input.Add(
                     ToVideoCallOutput(
                         JsonSerializer.Deserialize<JsonElement>(output.OutputJson),
+#pragma warning restore RS0030
                         null,
                         part.ToolCallId,
                         itemId,
@@ -5227,7 +5253,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             return false;
         }
 
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         using var document = JsonStrings.ParseDocument(output.OutputJson);
+#pragma warning restore RS0030
         return document.RootElement.ValueKind == JsonValueKind.Object
             && document.RootElement.TryGetProperty("type", out var type)
             && type.ValueKind == JsonValueKind.String
@@ -5237,7 +5265,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     // The tools of a tool search output: an object with a tools array of objects.
     private static JsonArray ToolSearchOutputTools(string outputJson)
     {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         var root = JsonStrings.ParseNode(outputJson);
+#pragma warning restore RS0030
         if (
             root is not JsonObject { } obj
             || obj["tools"] is not JsonArray tools
@@ -5353,7 +5383,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         JsonNode? root;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             root = JsonStrings.ParseNode(output.OutputJson);
+#pragma warning restore RS0030
         }
         catch (JsonException)
         {

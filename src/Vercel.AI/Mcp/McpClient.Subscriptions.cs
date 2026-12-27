@@ -82,7 +82,7 @@ public sealed partial class McpClient
                 ["io.modelcontextprotocol/clientInfo"] = CreateClientInfo(),
             },
         };
-        using var document = JsonStrings.ParseDocument(parameters.StringifyJson());
+        var document = parameters.ToElement();
         var entry = new SubscriptionEntry(
             this,
             transport,
@@ -90,9 +90,7 @@ public sealed partial class McpClient
             options?.CancellationToken ?? default,
             cancellationToken
         );
-        return await entry
-            .StartAsync(document.RootElement.Clone(), ackTimeout)
-            .ConfigureAwait(false);
+        return await entry.StartAsync(document, ackTimeout).ConfigureAwait(false);
     }
 
     private static int? ParseNumericId(JsonElement id)
@@ -462,15 +460,11 @@ public sealed partial class McpClient
             }
 
             var parameters = new JsonObject { ["requestId"] = _id, ["reason"] = reason };
-            using var document = JsonStrings.ParseDocument(parameters.StringifyJson());
+            var document = parameters.ToElement();
             try
             {
                 await _transport
-                    .NotifyAsync(
-                        "notifications/cancelled",
-                        document.RootElement.Clone(),
-                        CancellationToken.None
-                    )
+                    .NotifyAsync("notifications/cancelled", document, CancellationToken.None)
                     .ConfigureAwait(false);
             }
             catch (Exception error) when (error is not OutOfMemoryException)

@@ -154,10 +154,8 @@ internal static class AnthropicCitations
 
     private static JsonElement Wrap(JsonObject metadata)
     {
-        using var document = JsonStrings.ParseDocument(
-            new JsonObject { ["anthropic"] = metadata }.StringifyJson()
-        );
-        return document.RootElement.Clone();
+        var document = new JsonObject { ["anthropic"] = metadata }.ToElement();
+        return document;
     }
 
     /// <summary>Provider metadata with the raw citations under <c>anthropic.citations</c>.</summary>
@@ -169,20 +167,16 @@ internal static class AnthropicCitations
             array.Add(AnthropicJson.Node(citation));
         }
 
-        using var document = JsonStrings.ParseDocument(
-            new JsonObject
-            {
-                ["anthropic"] = new JsonObject { ["citations"] = array },
-            }.StringifyJson()
-        );
-        return document.RootElement.Clone();
+        var document = new JsonObject
+        {
+            ["anthropic"] = new JsonObject { ["citations"] = array },
+        }.ToElement();
+        return document;
     }
 
     private static JsonElement Metadata(JsonElement citation)
     {
-        using var document = JsonStrings.ParseDocument(
-            new JsonObject { ["anthropic"] = AnthropicJson.Node(citation) }.StringifyJson()
-        );
-        return document.RootElement.Clone();
+        var document = new JsonObject { ["anthropic"] = AnthropicJson.Node(citation) }.ToElement();
+        return document;
     }
 }

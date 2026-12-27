@@ -144,7 +144,9 @@ internal static class UIMessagesSchema
         var result = new List<UIMessage>();
         foreach (var message in messages.EnumerateArray())
         {
+#pragma warning disable RS0030 // JSON the SDK wrote.
             var node = (JsonObject)JsonNode.Parse(message.GetRawText(), null, DeepDocument)!;
+#pragma warning restore RS0030
             if (node["parts"] is JsonArray parts)
             {
                 foreach (var part in parts)

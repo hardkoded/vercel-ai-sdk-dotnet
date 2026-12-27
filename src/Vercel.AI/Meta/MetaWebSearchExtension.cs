@@ -69,7 +69,9 @@ internal static class MetaWebSearchExtension
             return null;
         }
 
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         using var document = JsonStrings.ParseDocument(part.Output.OutputJson);
+#pragma warning restore RS0030
         return document.RootElement.ToNode() as JsonObject;
     }
 

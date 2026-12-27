@@ -395,8 +395,8 @@ public static class OpenAICompatibleChat
 
     private static JsonElement ToElement(JsonObject obj)
     {
-        using var document = JsonStrings.ParseDocument(obj.StringifyJson());
-        return document.RootElement.Clone();
+        var document = obj.ToElement();
+        return document;
     }
 
     private static int? ReadInt(JsonElement element, string name)

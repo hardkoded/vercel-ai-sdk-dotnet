@@ -234,7 +234,9 @@ public static class PrepareToolSearch
     // Adds the string names of `output.value.tools`.
     private static void AddSearchMatches(string outputJson, List<string> names)
     {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         using var document = JsonStrings.ParseDocument(outputJson);
+#pragma warning restore RS0030
         if (
             document.RootElement.ValueKind != JsonValueKind.Object
             || !document.RootElement.TryGetProperty("tools", out var found)

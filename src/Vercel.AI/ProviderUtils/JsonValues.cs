@@ -31,14 +31,18 @@ public static class JsonValues
             return EmptyObject();
         }
 
+#pragma warning disable RS0030 // Text that was already parsed and checked.
         using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 
     /// <summary>An empty JSON object.</summary>
     public static JsonElement EmptyObject()
     {
+#pragma warning disable RS0030 // An SDK constant.
         using var document = JsonDocument.Parse("{}");
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 

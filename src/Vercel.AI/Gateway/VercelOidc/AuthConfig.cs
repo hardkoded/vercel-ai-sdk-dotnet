@@ -38,7 +38,9 @@ internal static class AuthConfigStore
                 return null;
             }
 
+#pragma warning disable RS0030 // Upstream's @vercel/oidc uses JSON.parse.
             if (JsonStrings.ParseNode(content) is not JsonObject json)
+#pragma warning restore RS0030
             {
                 return null;
             }

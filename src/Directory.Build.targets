@@ -1,0 +1,11 @@
+<Project>
+    <!-- Upstream's `ai-sdk/no-direct-json-parse` lint rule, which also covers `packages/*/src` only. -->
+    <ItemGroup>
+        <PackageReference
+            Include="Microsoft.CodeAnalysis.BannedApiAnalyzers"
+            Version="4.14.0"
+            PrivateAssets="all"
+        />
+        <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+    </ItemGroup>
+</Project>

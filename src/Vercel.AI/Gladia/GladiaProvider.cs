@@ -863,10 +863,12 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
             IReadOnlyList<ModelWarning> warnings
         )
         {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
             using (
                 var document = JsonStrings.ParseDocument(
                     string.IsNullOrWhiteSpace(body) ? "{}" : body
                 )
+#pragma warning restore RS0030
             )
             {
                 var root = document.RootElement;
@@ -933,7 +935,9 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                     }
                 }
 
+#pragma warning disable RS0030 // JSON the SDK wrote.
                 using (var wrapped = JsonDocument.Parse("{\"gladia\":" + root.GetRawText() + "}"))
+#pragma warning restore RS0030
                 {
                     return new GladiaTranscriptionResult(
                         text,

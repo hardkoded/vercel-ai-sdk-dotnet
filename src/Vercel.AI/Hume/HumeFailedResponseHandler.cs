@@ -10,7 +10,7 @@ namespace Vercel.AI.Hume;
 /// <summary>The error response handler of the Hume API. Maps to <c>humeFailedResponseHandler</c> in <c>hume-error.ts</c>.</summary>
 internal static class HumeFailedResponseHandler
 {
-    private static readonly JsonNode ErrorSchema = JsonNode.Parse(
+    private static readonly JsonNode ErrorSchema = JsonStrings.ParseLiteral(
         """{"type":"object","required":["error"],"properties":{"error":{"type":"object","required":["message","code"],"properties":{"message":{"type":"string"},"code":{"type":"number"}}}}}"""
     )!;
 

@@ -10,7 +10,7 @@ namespace Vercel.AI.Liquid;
 /// <summary>The error response of the Liquid API. Maps to <c>liquid-error.ts</c>.</summary>
 internal static class LiquidError
 {
-    private static readonly JsonNode ErrorSchema = JsonNode.Parse(
+    private static readonly JsonNode ErrorSchema = JsonStrings.ParseLiteral(
         """{"type":"object","required":["error"],"properties":{"error":{"type":"object","required":["message"],"properties":{"message":{"type":"string"},"code":{"type":["string","null"]}}}}}"""
     )!;
 

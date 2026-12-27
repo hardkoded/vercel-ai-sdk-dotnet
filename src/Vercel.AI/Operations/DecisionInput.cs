@@ -30,7 +30,9 @@ public sealed class DecisionInput
             throw new ArgumentNullException(nameof(text));
         }
 
+#pragma warning disable RS0030 // JSON the SDK wrote.
         using var document = JsonStrings.ParseDocument(JsonStrings.Serialize(text));
+#pragma warning restore RS0030
         return new DecisionInput(document.RootElement.Clone());
     }
 
@@ -55,7 +57,9 @@ public sealed class DecisionInput
     /// <summary>Parses JSON text into an input. The text must be a JSON string, object, or array.</summary>
     public static DecisionInput Parse(string json)
     {
+#pragma warning disable RS0030 // The caller's own JSON.
         using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
         return FromJson(document.RootElement);
     }
 

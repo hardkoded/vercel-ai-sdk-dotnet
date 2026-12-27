@@ -51,8 +51,8 @@ internal static class RedactGoogleToolCredentials
         {
             if (tools[index] is JsonObject tool && IsMcpServer(tool))
             {
-                using var document = JsonStrings.ParseDocument(tool.StringifyJson());
-                tools[index] = RedactHeaderValues(document.RootElement).ToNode();
+                var document = tool.ToElement();
+                tools[index] = RedactHeaderValues(document).ToNode();
             }
         }
 

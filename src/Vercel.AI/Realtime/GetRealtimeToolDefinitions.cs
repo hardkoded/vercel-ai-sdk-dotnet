@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI;
 
@@ -60,7 +61,7 @@ public static class RealtimeToolDefinitions
 
     private static JsonElement CreateEmptyParameters()
     {
-        using var document = JsonDocument.Parse("{}");
-        return document.RootElement.Clone();
+        var empty = JsonValues.EmptyObject();
+        return empty;
     }
 }

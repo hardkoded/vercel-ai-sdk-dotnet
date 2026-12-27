@@ -448,7 +448,9 @@ internal sealed class GoogleInteractionsStreamTransform
                     yield return new ToolResultStreamPart(
                         result.ToolCallId,
                         result.ToolName,
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                         JsonStrings.SerializeToElement(JsonStrings.ParseNode(result.ResultJson))
+#pragma warning restore RS0030
                     );
                     break;
                 case GeneratedCustom custom:

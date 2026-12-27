@@ -11,7 +11,7 @@ namespace Vercel.AI.Cohere;
 /// <summary>The error response of the Cohere API. Maps to <c>cohere-error.ts</c>.</summary>
 internal static class CohereError
 {
-    private static readonly JsonNode ErrorSchema = JsonNode.Parse(
+    private static readonly JsonNode ErrorSchema = JsonStrings.ParseLiteral(
         """{"type":"object","required":["message"],"properties":{"message":{"type":"string"}}}"""
     )!;
 

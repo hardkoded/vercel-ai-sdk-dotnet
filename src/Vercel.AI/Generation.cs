@@ -2995,8 +2995,8 @@ internal static class Generation
             return null;
         }
 
-        using var document = JsonStrings.ParseDocument(merged.StringifyJson());
-        return document.RootElement.Clone();
+        var document = merged.ToElement();
+        return document;
     }
 
     // Deep merge, as upstream mergeObjects: nested objects merge, other values from the step replace the call's.
@@ -3843,12 +3843,14 @@ internal static class Generation
                         break;
                     }
 
+#pragma warning disable RS0030 // JSON the SDK wrote.
                     using (
                         var approvalOptions = JsonStrings.ParseDocument(
                             JsonStrings.Serialize(
                                 new { openai = new { approvalId = response.ApprovalId } }
                             )
                         )
+#pragma warning restore RS0030
                     )
                     {
                         var denied = new ToolModelMessage(
@@ -4045,9 +4047,11 @@ internal static class Generation
         JsonNode? input;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             input = JsonStrings.ParseNode(
                 string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson
             );
+#pragma warning restore RS0030
         }
         catch (JsonException)
         {
@@ -4328,11 +4332,13 @@ internal static class Generation
                     {
                         if (part is AssistantToolCallPart call)
                         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                             using var input = JsonStrings.ParseDocument(
                                 string.IsNullOrWhiteSpace(call.ToolCall.ArgumentsJson)
                                     ? "{}"
                                     : call.ToolCall.ArgumentsJson
                             );
+#pragma warning restore RS0030
                             parts.Add(
                                 new ApprovalToolCallPart(
                                     call.ToolCall.ToolCallId,
@@ -4427,9 +4433,11 @@ internal static class Generation
             return null;
         }
 
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         using var input = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson
         );
+#pragma warning restore RS0030
         return options.ExperimentalToolApprovalSecret != null
             ? ToolApprovalSignatures.SignToolApproval(
                 options.ExperimentalToolApprovalSecret,
@@ -4491,9 +4499,11 @@ internal static class Generation
 
         if (tool.OnInputAvailable != null)
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             using var arguments = JsonStrings.ParseDocument(
                 string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson
             );
+#pragma warning restore RS0030
             await tool.OnInputAvailable(
                     new ToolInputAvailableOptions(
                         call.ToolCallId,
@@ -4813,7 +4823,9 @@ internal static class Generation
 
         try
         {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
             using var document = JsonStrings.ParseDocument(rawResponse);
+#pragma warning restore RS0030
             return document.RootElement.Clone();
         }
         catch (JsonException)

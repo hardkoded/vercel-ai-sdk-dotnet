@@ -45,8 +45,10 @@ public sealed class ToolValidationContext
 /// <summary>Validates tool context. Maps to <c>validateToolContext</c>.</summary>
 public static class ToolContexts
 {
+#pragma warning disable RS0030 // An SDK constant.
     private static readonly JsonElement NullElement = JsonDocument
         .Parse("null")
+#pragma warning restore RS0030
         .RootElement.Clone();
 
     /// <summary>

@@ -13,7 +13,7 @@ namespace Vercel.AI.Xai;
 internal static class XaiResponsesTools
 {
     /// <summary>Arguments of <c>xai.web_search</c>. Maps to <c>webSearchArgsSchema</c>.</summary>
-    internal static readonly JsonNode WebSearchArgsSchema = JsonNode.Parse(
+    internal static readonly JsonNode WebSearchArgsSchema = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "allowedDomains":{"type":"array","items":{"type":"string"},"maxItems":5},
@@ -24,7 +24,7 @@ internal static class XaiResponsesTools
     )!;
 
     /// <summary>Arguments of <c>xai.x_search</c>. Maps to <c>xSearchArgsSchema</c>.</summary>
-    internal static readonly JsonNode XSearchArgsSchema = JsonNode.Parse(
+    internal static readonly JsonNode XSearchArgsSchema = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "allowedXHandles":{"type":"array","items":{"type":"string"},"maxItems":20},
@@ -37,14 +37,14 @@ internal static class XaiResponsesTools
     )!;
 
     /// <summary>Arguments of <c>xai.image_generation</c>. Maps to <c>imageGenerationArgsSchema</c>.</summary>
-    internal static readonly JsonNode ImageGenerationArgsSchema = JsonNode.Parse(
+    internal static readonly JsonNode ImageGenerationArgsSchema = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{"action":{"type":"string","enum":["auto","generate","edit"]}}}
         """
     )!;
 
     /// <summary>Arguments of <c>xai.file_search</c>. Maps to <c>fileSearchArgsSchema</c>.</summary>
-    internal static readonly JsonNode FileSearchArgsSchema = JsonNode.Parse(
+    internal static readonly JsonNode FileSearchArgsSchema = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "vectorStoreIds":{"type":"array","items":{"type":"string"}},
@@ -54,7 +54,7 @@ internal static class XaiResponsesTools
     )!;
 
     /// <summary>Arguments of <c>xai.mcp</c>. Maps to <c>mcpServerArgsSchema</c>.</summary>
-    internal static readonly JsonNode McpServerArgsSchema = JsonNode.Parse(
+    internal static readonly JsonNode McpServerArgsSchema = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "serverUrl":{"type":"string"},
@@ -217,7 +217,9 @@ internal static class XaiResponsesTools
                 ? OpenAI.OpenAIJson.Parse("{}")
                 : tool.Args;
         return (JsonObject)
+#pragma warning disable RS0030 // JSON the SDK wrote.
             JsonStrings.ParseNode(JsonParsing.ValidateTypes(args, schema).GetRawText())!;
+#pragma warning restore RS0030
     }
 
     /// <summary>A wire tool of <paramref name="type"/>. Fields whose value is missing are left out.</summary>

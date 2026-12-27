@@ -10,7 +10,7 @@ namespace Vercel.AI.Mistral;
 /// <summary>The error response of the Mistral API. Maps to <c>mistral-error.ts</c>.</summary>
 internal static class MistralError
 {
-    private static readonly JsonNode ErrorSchema = JsonNode.Parse(
+    private static readonly JsonNode ErrorSchema = JsonStrings.ParseLiteral(
         """{"type":"object","required":["object","message","type","param","code"],"properties":{"object":{"const":"error"},"message":{"type":"string"},"type":{"type":"string"},"param":{"type":["string","null"]},"code":{"type":["string","null"]}}}"""
     )!;
 

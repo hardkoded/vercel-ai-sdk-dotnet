@@ -10,7 +10,7 @@ namespace Vercel.AI.Subquadratic;
 /// <summary>The error response of the Subquadratic Decisions API (<c>{ detail: { message, error_type } }</c>). Maps to <c>subquadratic-error.ts</c>.</summary>
 internal static class SubquadraticError
 {
-    private static readonly JsonNode ErrorSchema = JsonNode.Parse(
+    private static readonly JsonNode ErrorSchema = JsonStrings.ParseLiteral(
         """{"type":"object","required":["detail"],"properties":{"detail":{"type":"object","required":["message"],"properties":{"message":{"type":"string"},"error_type":{"type":["string","null"]}}}}}"""
     )!;
 

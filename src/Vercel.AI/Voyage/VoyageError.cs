@@ -11,7 +11,7 @@ namespace Vercel.AI.Voyage;
 /// <summary>The error response of the Voyage API. Maps to <c>voyage-error.ts</c>.</summary>
 internal static class VoyageError
 {
-    private static readonly JsonNode ErrorSchema = JsonNode.Parse(
+    private static readonly JsonNode ErrorSchema = JsonStrings.ParseLiteral(
         """{"type":"object","required":["detail"],"properties":{"detail":{"type":"string"}}}"""
     )!;
 

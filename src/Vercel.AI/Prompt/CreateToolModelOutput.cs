@@ -237,7 +237,9 @@ public static class ToolOutputs
     {
         if (!hasOutput || value is null)
         {
+#pragma warning disable RS0030 // An SDK constant.
             using var document = JsonDocument.Parse("null");
+#pragma warning restore RS0030
             return document.RootElement.Clone();
         }
 
@@ -293,7 +295,9 @@ public static class ToolOutputs
             float number => JsonValue.Create(number),
             double number => JsonValue.Create(number),
             decimal number => JsonValue.Create(number),
+#pragma warning disable RS0030 // JSON the SDK wrote.
             _ => JsonStrings.ParseNode(JsonStrings.Serialize(value, Serializer)),
+#pragma warning restore RS0030
         };
     }
 

@@ -484,7 +484,9 @@ public static class ToolCallParser
 
     private static JsonElement ParseJson(string text)
     {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         using var document = JsonStrings.ParseDocument(text);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 

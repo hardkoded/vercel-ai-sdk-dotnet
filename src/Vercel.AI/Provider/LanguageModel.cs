@@ -2293,7 +2293,9 @@ public class ToolModelMessage : ModelMessage
     )
     {
         var json = ProviderUtils.TypedJson.Serialize(result, serializerOptions);
+#pragma warning disable RS0030 // JSON the SDK wrote.
         using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
 
         // A value that serializes to a JSON string, such as an enum or a Guid, is text too.
         var isText = document.RootElement.ValueKind == JsonValueKind.String;
@@ -3061,7 +3063,9 @@ public class ToolModelMessage : ModelMessage
 
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             using var document = JsonStrings.ParseDocument(value!);
+#pragma warning restore RS0030
             return true;
         }
         catch (JsonException)
@@ -3328,7 +3332,9 @@ public sealed class LanguageModelGenerateResult
 
         try
         {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
             using var document = JsonStrings.ParseDocument(RawResponse);
+#pragma warning restore RS0030
             return ProviderUtils.TelemetryRedaction.RedactTelemetryValue(
                 document.RootElement.Clone(),
                 RedactRawResponse
@@ -4031,7 +4037,9 @@ public sealed class LanguageModelStreamRequest
     /// <summary>Creates request info from the JSON text that was sent.</summary>
     public static LanguageModelStreamRequest FromJson(string json)
     {
+#pragma warning disable RS0030 // JSON the SDK wrote.
         using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
         return new LanguageModelStreamRequest(document.RootElement.Clone());
     }
 

@@ -124,7 +124,9 @@ internal static class StringifyForTelemetry
                 node["toolName"] = call.ToolName;
                 node["input"] = call.ArgumentsJson is null
                     ? null
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                     : JsonStrings.ParseNode(call.ArgumentsJson);
+#pragma warning restore RS0030
                 break;
             case AssistantFilePart file:
                 if (file.FileName is not null)

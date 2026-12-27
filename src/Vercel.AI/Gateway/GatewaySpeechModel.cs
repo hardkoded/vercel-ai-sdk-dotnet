@@ -59,7 +59,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
                 node[pair.Key] = pair.Value.ToNode();
             }
 
-            providerOptions = JsonStrings.ParseDocument(node.StringifyJson()).RootElement.Clone();
+            providerOptions = node.ToElement();
         }
 
         var result = await DoGenerateAsync(
@@ -274,7 +274,9 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
         );
 
         var startFrameJson = startFrame.ToJson();
+#pragma warning disable RS0030 // JSON the SDK wrote.
         var startFrameBody = JsonStrings.ParseDocument(startFrameJson).RootElement.Clone();
+#pragma warning restore RS0030
         var session = new Session(call, authMethod);
         session.Start(
             new Uri(ToGatewaySpeechUrl(_provider.Options.BaseUrl, ModelId)),

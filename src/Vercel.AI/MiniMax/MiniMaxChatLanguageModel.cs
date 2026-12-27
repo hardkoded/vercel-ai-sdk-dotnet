@@ -168,7 +168,9 @@ public sealed class MiniMaxChatLanguageModel : AnthropicLanguageModel
                 : new Dictionary<string, JsonElement>(
                     options.ProviderOptions.ToDictionary(pair => pair.Key, pair => pair.Value)
                 );
+#pragma warning disable RS0030 // JSON the SDK wrote.
         using (var document = JsonStrings.ParseDocument(minimax.StringifyJson()))
+#pragma warning restore RS0030
         {
             providerOptions[MiniMaxProvider.ProviderId] = document.RootElement.Clone();
         }

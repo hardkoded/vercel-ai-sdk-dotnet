@@ -660,7 +660,9 @@ public static partial class UIMessageStreamConverter
     {
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             using var document = JsonStrings.ParseDocument(outputJson);
+#pragma warning restore RS0030
             return document.RootElement.ValueKind == JsonValueKind.String
                 ? document.RootElement.GetStringValue()!
                 : outputJson;
@@ -680,13 +682,17 @@ public static partial class UIMessageStreamConverter
 
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             var node = JsonStrings.ParseNode(json);
+#pragma warning restore RS0030
             if (node != null)
             {
                 return node;
             }
 
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
             return JsonStrings.SerializeToNode(document.RootElement)!;
         }
         catch (JsonException)

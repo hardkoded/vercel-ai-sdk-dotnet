@@ -90,8 +90,10 @@ public static class ToolSearch
             + " Returns up to "
             + limit
             + " matching tools. Matches become available on the next model step, after this execution finishes. Wait for their tool definitions before calling the discovered tools. If no tools match, try different keywords.";
+#pragma warning disable RS0030 // An SDK constant.
         using var schema = JsonStrings.ParseDocument(InputSchema);
         using var outputSchema = JsonStrings.ParseDocument(OutputSchema);
+#pragma warning restore RS0030
         var tool = Tool.Function(name, description, InputSchema, (_, _) =>
             throw new InvalidOperationException("toolSearch must be bound by an AI SDK generation.")
         );

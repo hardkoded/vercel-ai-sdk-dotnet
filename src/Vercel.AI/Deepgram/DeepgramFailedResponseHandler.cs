@@ -10,7 +10,7 @@ namespace Vercel.AI.Deepgram;
 /// <summary>The error response handler of the Deepgram API. Maps to <c>deepgramFailedResponseHandler</c> in <c>deepgram-error.ts</c>.</summary>
 internal static class DeepgramFailedResponseHandler
 {
-    private static readonly JsonNode ErrorSchema = JsonNode.Parse(
+    private static readonly JsonNode ErrorSchema = JsonStrings.ParseLiteral(
         """{"type":"object","required":["err_code","err_msg"],"properties":{"err_code":{"type":"string"},"err_msg":{"type":"string"},"request_id":{"type":"string"}}}"""
     )!;
 

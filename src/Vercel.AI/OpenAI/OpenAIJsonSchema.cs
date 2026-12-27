@@ -43,7 +43,7 @@ public static class OpenAIJsonSchema
     /// <summary>Returns a copy of <paramref name="schema"/> safe to send to OpenAI.</summary>
     public static OpenAIJsonSchemaResult Normalize(JsonElement schema)
     {
-        var clone = schema.ToNode() ?? JsonNode.Parse("{}")!;
+        var clone = schema.ToNode() ?? JsonStrings.ParseLiteral("{}")!;
         return NormalizeNode(clone);
     }
 

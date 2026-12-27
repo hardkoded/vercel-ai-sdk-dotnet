@@ -44,7 +44,7 @@ public static class GatewayTakoContents
     private static JsonElement BuildOutputSchema()
     {
         // Overrides the Search shape, which doesn't allow array columns or premium_class.
-        var cell = JsonNode.Parse(
+        var cell = JsonStrings.ParseLiteral(
             """
             { "type": [ "boolean", "number", "string", "null", "array" ], "items": { "type": "object" } }
             """
@@ -61,7 +61,7 @@ public static class GatewayTakoContents
                 ["additionalProperties"] = cell.DeepClone(),
             },
         };
-        properties["dataset"] = JsonNode.Parse(
+        properties["dataset"] = JsonStrings.ParseLiteral(
             """
             {
               "type": [ "object", "null" ],
@@ -88,7 +88,7 @@ public static class GatewayTakoContents
             }
             """
         );
-        properties["manifest"] = JsonNode.Parse(
+        properties["manifest"] = JsonStrings.ParseLiteral(
             """
             {
               "type": [ "array", "null" ],
@@ -113,8 +113,8 @@ public static class GatewayTakoContents
         properties["premium"] = new JsonObject { ["type"] = "boolean" };
         item["required"] = new JsonArray("source_url");
 
-        var response = JsonNode
-            .Parse(
+        var response = JsonStrings
+            .ParseLiteral(
                 """
                 {
                   "type": "object",
@@ -147,7 +147,7 @@ public static class GatewayTakoContents
             .AsObject();
         response["properties"]!["contents"]!["items"] = item;
 
-        var error = JsonNode.Parse(
+        var error = JsonStrings.ParseLiteral(
             """
             {
               "type": "object",
@@ -169,7 +169,9 @@ public static class GatewayTakoContents
 
     private static JsonElement Parse(string json)
     {
+#pragma warning disable RS0030 // An SDK constant.
         using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 }
@@ -606,7 +608,9 @@ internal sealed class TakoContentsOutputConverter : JsonConverter<TakoContentsOu
         {
             return new TakoContentsOutput
             {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
                 Response = JsonSerializer.Deserialize<TakoContentsResponse>(raw, options),
+#pragma warning restore RS0030
             };
         }
 
@@ -620,7 +624,9 @@ internal sealed class TakoContentsOutputConverter : JsonConverter<TakoContentsOu
         {
             return new TakoContentsOutput
             {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
                 Error = JsonSerializer.Deserialize<GatewayToolError>(raw, options),
+#pragma warning restore RS0030
             };
         }
 

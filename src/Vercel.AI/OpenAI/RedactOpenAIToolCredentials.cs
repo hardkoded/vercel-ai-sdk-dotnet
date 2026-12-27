@@ -119,10 +119,12 @@ internal static class RedactOpenAIToolCredentials
                 tool["type"]?.GetValueKind() == JsonValueKind.String
                     ? tool["type"]!.GetValue<string>()
                     : null;
-            using var document = JsonStrings.ParseDocument(tool.StringifyJson());
+            var document = tool.ToElement();
+#pragma warning disable RS0030 // JSON the SDK wrote.
             tools[index] = JsonStrings.ParseNode(
-                RedactOpenAIToolArgs(type, document.RootElement, true).GetRawText()
+                RedactOpenAIToolArgs(type, document, true).GetRawText()
             );
+#pragma warning restore RS0030
         }
 
         return JsonStrings.SerializeToElement(copy);

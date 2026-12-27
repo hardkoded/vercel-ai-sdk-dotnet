@@ -257,7 +257,9 @@ public static class GatewayTakoSearch
     // The validator that checks tool outputs does not follow $ref, so the shared definitions are inlined.
     private static (JsonElement Output, JsonElement Content) ParseWithReferences(string json)
     {
+#pragma warning disable RS0030 // An SDK constant.
         var root = JsonStrings.ParseNode(json)!.AsObject();
+#pragma warning restore RS0030
         var definitions = root["definitions"]!.AsObject();
         root.Remove("definitions");
         var resolved = new Dictionary<string, JsonNode>(StringComparer.Ordinal);
@@ -307,7 +309,9 @@ public static class GatewayTakoSearch
 
     private static JsonElement Parse(string json)
     {
+#pragma warning disable RS0030 // An SDK constant.
         using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 }
@@ -1225,7 +1229,9 @@ internal sealed class TakoSearchOutputConverter : JsonConverter<TakoSearchOutput
         {
             return new TakoSearchOutput
             {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
                 Response = JsonSerializer.Deserialize<TakoSearchResponse>(raw, options),
+#pragma warning restore RS0030
             };
         }
 
@@ -1239,7 +1245,9 @@ internal sealed class TakoSearchOutputConverter : JsonConverter<TakoSearchOutput
         {
             return new TakoSearchOutput
             {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
                 Error = JsonSerializer.Deserialize<GatewayToolError>(raw, options),
+#pragma warning restore RS0030
             };
         }
 

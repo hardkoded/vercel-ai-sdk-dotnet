@@ -106,8 +106,10 @@ public static class AmazonBedrockAnthropicRequests
     /// </summary>
     public static JsonObject Transform(JsonObject source, IReadOnlyList<string>? betas = null)
     {
+#pragma warning disable RS0030 // JSON the SDK wrote.
         var result = (JsonObject)(
             JsonStrings.ParseNode(source.StringifyJson()) ?? new JsonObject()
+#pragma warning restore RS0030
         );
         result.Remove("model");
         result.Remove("stream");

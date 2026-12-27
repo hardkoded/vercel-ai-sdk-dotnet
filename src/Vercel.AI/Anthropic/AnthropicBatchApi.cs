@@ -203,8 +203,10 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
                 error.ResponseBody,
                 error.ResponseHeaders,
                 error.Url,
+#pragma warning disable RS0030 // JSON the SDK wrote.
                 RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(
                     JsonStrings.SerializeToElement(JsonStrings.ParseNode(payload))
+#pragma warning restore RS0030
                 ),
                 error.IsRetryable
             );
@@ -355,8 +357,8 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
                 ["resultsUrl"] = Str(batch, "results_url"),
             },
         };
-        using var document = JsonStrings.ParseDocument(metadata.StringifyJson());
-        target.ProviderMetadata = document.RootElement.Clone();
+        var document = metadata.ToElement();
+        target.ProviderMetadata = document;
         return target;
     }
 
@@ -1385,7 +1387,9 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
 
     private static JsonElement Element(JsonNode node)
     {
+#pragma warning disable RS0030 // JSON the SDK wrote.
         using var document = JsonStrings.ParseDocument(Stringify(node));
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 

@@ -189,7 +189,9 @@ internal static class ConvertToGroqChatMessages
 
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             return JsonStrings.ParseNode(tool.OutputJson)?.StringifyJson(s_compactOptions)
+#pragma warning restore RS0030
                 ?? "null";
         }
         catch (JsonException)

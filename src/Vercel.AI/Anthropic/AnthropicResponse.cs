@@ -83,9 +83,11 @@ public static class AnthropicResponse
         LanguageModelStreamRequest? request = null
     )
     {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
         using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(json) ? "{}" : json
         );
+#pragma warning restore RS0030
         return Parse(document.RootElement, context, json, headers, request);
     }
 
@@ -1280,8 +1282,8 @@ public static class AnthropicResponse
 
     private static JsonElement ObjectElement(JsonNode node)
     {
-        using var document = JsonStrings.ParseDocument(node.StringifyJson());
-        return document.RootElement.Clone();
+        var document = node.ToElement();
+        return document;
     }
 
     private static Func<string> SequentialId()

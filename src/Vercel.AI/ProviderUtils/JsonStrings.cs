@@ -9,6 +9,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
+#pragma warning disable RS0030 // These are the lone-surrogate helpers that the secure parser and the SDK's own JSON use.
 namespace Vercel.AI.ProviderUtils;
 
 /// <summary>
@@ -78,6 +79,18 @@ internal static class JsonStrings
         using var document = JsonDocument.Parse(Readable(json));
         return document.RootElement.ToNode();
     }
+
+    /// <summary>A node the SDK built, as an element.</summary>
+    public static JsonElement ToElement(this JsonNode node)
+    {
+        using var document = ParseDocument(node.StringifyJson());
+        return document.RootElement.Clone();
+    }
+
+    /// <summary>
+    /// Parses a JSON constant written in the SDK's source. Never pass it data: <see cref="SecureJson"/> reads that.
+    /// </summary>
+    public static JsonNode? ParseLiteral(string json) => ParseNode(json);
 
     /// <summary><c>JsonNode.Parse</c> of an element, keeping lone surrogates in its string values.</summary>
     public static JsonNode? ToNode(this JsonElement element)

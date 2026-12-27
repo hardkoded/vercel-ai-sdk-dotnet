@@ -49,8 +49,10 @@ public sealed class McpTool
     /// <summary>The <c>_meta</c> of the tool. Maps to <c>_meta</c>.</summary>
     public IReadOnlyDictionary<string, JsonElement>? Meta { get; set; }
 
+#pragma warning disable RS0030 // An SDK constant.
     private static readonly JsonElement DefaultInputSchema = JsonDocument
         .Parse("{\"type\":\"object\"}")
+#pragma warning restore RS0030
         .RootElement.Clone();
 
     /// <summary>
@@ -923,7 +925,9 @@ public static class McpApps
 
     private static JsonElement Parse(string json)
     {
+#pragma warning disable RS0030 // An SDK constant.
         using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 }

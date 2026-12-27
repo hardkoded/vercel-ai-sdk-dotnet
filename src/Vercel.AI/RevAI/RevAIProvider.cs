@@ -305,9 +305,11 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                     cancellationToken
                 )
                 .ConfigureAwait(false);
+#pragma warning disable RS0030 // Text that was already parsed and checked.
             using var body = JsonStrings.ParseDocument(
                 string.IsNullOrWhiteSpace(result.Response.Body) ? "{}" : result.Response.Body
             );
+#pragma warning restore RS0030
             return new TranscriptionModelResult(
                 result.Text,
                 result
@@ -365,7 +367,9 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                     config[pair.Key] =
                         pair.Value == null
                             ? null
+#pragma warning disable RS0030 // JSON the SDK wrote.
                             : JsonStrings.ParseNode(pair.Value.StringifyJson());
+#pragma warning restore RS0030
                 }
             }
 
@@ -456,10 +460,12 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                     }
                 }
 
+#pragma warning disable RS0030 // Text that was already parsed and checked.
                 using (
                     var transcriptDocument = JsonStrings.ParseDocument(
                         string.IsNullOrWhiteSpace(transcriptBody) ? "{}" : transcriptBody
                     )
+#pragma warning restore RS0030
                 )
                 {
                     var parsed = ReadTranscript(transcriptDocument.RootElement);

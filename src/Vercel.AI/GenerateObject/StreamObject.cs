@@ -1335,10 +1335,12 @@ internal static class StreamObject
             T? materialized;
             try
             {
+#pragma warning disable RS0030 // JSON the SDK wrote.
                 materialized = JsonSerializer.Deserialize<T>(
                     element.GetRawText(),
                     serializerOptions
                 );
+#pragma warning restore RS0030
             }
             catch (Exception cause) when (cause is JsonException or NotSupportedException)
             {

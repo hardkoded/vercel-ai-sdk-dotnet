@@ -227,7 +227,9 @@ public static class GoogleTools
 
     private static JsonElement Schema(string json)
     {
+#pragma warning disable RS0030 // An SDK constant.
         using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 
@@ -243,8 +245,8 @@ public static class GoogleTools
             }
         }
 
-        using var document = JsonStrings.ParseDocument(args.StringifyJson());
-        return document.RootElement.Clone();
+        var document = args.ToElement();
+        return document;
     }
 }
 

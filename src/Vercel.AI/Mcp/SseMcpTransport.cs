@@ -335,8 +335,8 @@ public sealed class SseMcpTransport
                 ["method"] = method,
                 ["params"] = parameters.ToNode(),
             };
-            using var document = JsonStrings.ParseDocument(request.StringifyJson());
-            await SendAsync(document.RootElement, cancellationToken).ConfigureAwait(false);
+            var document = request.ToElement();
+            await SendAsync(document, cancellationToken).ConfigureAwait(false);
             using (cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken)))
             {
                 return await completion.Task.ConfigureAwait(false);
@@ -374,8 +374,8 @@ public sealed class SseMcpTransport
             ["method"] = method,
             ["params"] = parameters.ToNode(),
         };
-        using var document = JsonStrings.ParseDocument(notification.StringifyJson());
-        await SendAsync(document.RootElement, cancellationToken).ConfigureAwait(false);
+        var document = notification.ToElement();
+        await SendAsync(document, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Closes the event stream and fails pending calls.</summary>

@@ -338,7 +338,9 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                 last = parsed.RootElement.ToNode();
             }
 
+#pragma warning disable RS0030 // JSON the SDK wrote.
             using var document = JsonStrings.ParseDocument(last?.StringifyJson() ?? "{}");
+#pragma warning restore RS0030
             var root = document.RootElement;
             var candidate = FirstCandidate(root);
             groundingPerRequest.Add(
@@ -394,7 +396,9 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
             lastObject["usageMetadata"] = summed.ToNode();
         }
 
+#pragma warning disable RS0030 // JSON the SDK wrote.
         using var lastDocument = JsonStrings.ParseDocument(last?.StringifyJson() ?? "{}");
+#pragma warning restore RS0030
         context.ResponseHeaders = response.Headers;
         var result = GoogleResponse.Parse(lastDocument.RootElement, context);
         content.AddRange(result.Content);
@@ -973,7 +977,9 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                             )
                             {
                                 // The response of a server-side call carries the id of its own call.
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                                 using var response = JsonStrings.ParseDocument(serverResult.Output);
+#pragma warning restore RS0030
                                 yield return new ToolResultStreamPart(
                                     serverResult.ToolCallId,
                                     serverResult.ToolName,

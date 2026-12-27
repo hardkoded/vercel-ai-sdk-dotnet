@@ -296,20 +296,26 @@ internal static class OpenAIVideoRead
         + Execution
         + ",\"status\":{\"const\":\"completed\"},\"output\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"object\",\"properties\":{\"frames\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"timestampSeconds\":{\"type\":\"number\"},\"imageUrl\":{\"type\":\"string\"}},\"required\":[\"timestampSeconds\"]}},\"audio\":{\"type\":\"object\",\"properties\":{\"startSeconds\":{\"type\":\"number\"},\"audioUrl\":{\"type\":\"string\"}},\"required\":[\"startSeconds\"]}}}]}},\"required\":[\"type\"]}]}";
 
+#pragma warning disable RS0030 // An SDK constant.
     private static readonly JsonNode InputSchemaNode = JsonNode.Parse(InputSchema)!;
     private static readonly JsonNode OutputSchemaNode = JsonNode.Parse(OutputSchema)!;
+#pragma warning restore RS0030
 
     /// <summary>Validates a call input. Maps to <c>videoReadInputSchema</c>.</summary>
     /// <exception cref="Vercel.AI.ProviderUtils.TypeValidationException">The input is not a valid video read input.</exception>
     public static JsonObject ParseInput(string json) =>
         (JsonObject)
+#pragma warning disable RS0030 // JSON the SDK wrote.
             JsonStrings.ParseNode(
                 JsonParsing.ValidateTypes(SecureJson.Parse(json), InputSchemaNode).GetRawText()
             )!;
+#pragma warning restore RS0030
 
     /// <summary>Validates a result. Maps to <c>videoReadOutputSchema</c>.</summary>
     /// <exception cref="Vercel.AI.ProviderUtils.TypeValidationException">The value is not a valid video read output.</exception>
     public static JsonObject ParseOutput(JsonElement value) =>
         (JsonObject)
+#pragma warning disable RS0030 // JSON the SDK wrote.
             JsonStrings.ParseNode(JsonParsing.ValidateTypes(value, OutputSchemaNode).GetRawText())!;
+#pragma warning restore RS0030
 }

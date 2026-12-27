@@ -12,7 +12,7 @@ namespace Vercel.AI.OpenAI;
 /// <summary>Argument schemas of the OpenAI provider-defined tools. Maps to the <c>*ArgsSchema</c> exports of <c>packages/openai/src/tool</c>.</summary>
 internal static class OpenAIResponsesToolArgs
 {
-    private static readonly JsonNode CodeInterpreter = JsonNode.Parse(
+    private static readonly JsonNode CodeInterpreter = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "container":{"anyOf":[
@@ -32,7 +32,7 @@ internal static class OpenAIResponsesToolArgs
         """
     )!;
 
-    private static readonly JsonNode FileSearch = JsonNode.Parse(
+    private static readonly JsonNode FileSearch = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "vectorStoreIds":{"type":"array","items":{"type":"string"}},
@@ -43,7 +43,7 @@ internal static class OpenAIResponsesToolArgs
         """
     )!;
 
-    private static readonly JsonNode ImageGeneration = JsonNode.Parse(
+    private static readonly JsonNode ImageGeneration = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "action":{"enum":["generate","edit","auto"]},
@@ -81,7 +81,7 @@ internal static class OpenAIResponsesToolArgs
         TimeSpan.FromSeconds(1)
     );
 
-    private static readonly JsonNode Custom = JsonNode.Parse(
+    private static readonly JsonNode Custom = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "description":{"type":"string"},
@@ -96,7 +96,7 @@ internal static class OpenAIResponsesToolArgs
         """
     )!;
 
-    private static readonly JsonNode Mcp = JsonNode.Parse(
+    private static readonly JsonNode Mcp = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "serverLabel":{"type":"string"},
@@ -116,7 +116,7 @@ internal static class OpenAIResponsesToolArgs
         """
     )!;
 
-    private static readonly JsonNode Shell = JsonNode.Parse(
+    private static readonly JsonNode Shell = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "environment":{"anyOf":[
@@ -159,7 +159,7 @@ internal static class OpenAIResponsesToolArgs
         """
     )!;
 
-    private static readonly JsonNode ToolSearch = JsonNode.Parse(
+    private static readonly JsonNode ToolSearch = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "execution":{"enum":["server","client"]},
@@ -168,13 +168,13 @@ internal static class OpenAIResponsesToolArgs
         """
     )!;
 
-    private static readonly JsonNode VideoRead = JsonNode.Parse(
+    private static readonly JsonNode VideoRead = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{"execution":{"enum":["server","client"]}}}
         """
     )!;
 
-    private static readonly JsonNode UserLocation = JsonNode.Parse(
+    private static readonly JsonNode UserLocation = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "type":{"const":"approximate"},
@@ -183,7 +183,7 @@ internal static class OpenAIResponsesToolArgs
         """
     )!;
 
-    private static readonly JsonNode WebSearch = JsonNode.Parse(
+    private static readonly JsonNode WebSearch = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "externalWebAccess":{"type":"boolean"},
@@ -199,7 +199,7 @@ internal static class OpenAIResponsesToolArgs
         """
     )!;
 
-    private static readonly JsonNode WebSearchPreview = JsonNode.Parse(
+    private static readonly JsonNode WebSearchPreview = JsonStrings.ParseLiteral(
         """
         {"type":"object","properties":{
           "searchContextSize":{"enum":["low","medium","high"]},
@@ -230,10 +230,14 @@ internal static class OpenAIResponsesToolArgs
         // Upstream always passes an object. An undefined value stands for no arguments.
         var value =
             args.ValueKind == JsonValueKind.Undefined
+#pragma warning disable RS0030 // An SDK constant.
                 ? JsonSerializer.Deserialize<JsonElement>("{}")
+#pragma warning restore RS0030
                 : args;
         var validated = (JsonObject)
+#pragma warning disable RS0030 // JSON the SDK wrote.
             JsonStrings.ParseNode(JsonParsing.ValidateTypes(value, schema).GetRawText())!;
+#pragma warning restore RS0030
         switch (providerToolId)
         {
             case "openai.file_search":

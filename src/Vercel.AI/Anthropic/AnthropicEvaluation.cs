@@ -164,15 +164,17 @@ public sealed class AnthropicEvaluationModel : IRubricModel
             }
             if (!providerOptions.ContainsKey("anthropic"))
             {
+#pragma warning disable RS0030 // An SDK constant.
                 using var thinking = JsonDocument.Parse("{\"thinking\":{\"type\":\"disabled\"}}");
+#pragma warning restore RS0030
                 providerOptions["anthropic"] = thinking.RootElement.Clone();
             }
             else if (!HasThinking(call))
             {
                 var node = providerOptions["anthropic"].ToNode() as JsonObject ?? new JsonObject();
                 node["thinking"] = new JsonObject { ["type"] = "disabled" };
-                using var document = JsonStrings.ParseDocument(node.StringifyJson());
-                providerOptions["anthropic"] = document.RootElement.Clone();
+                var document = node.ToElement();
+                providerOptions["anthropic"] = document;
             }
 
             call.ProviderOptions = providerOptions;
@@ -281,8 +283,8 @@ public sealed class AnthropicEvaluationModel : IRubricModel
             ["required"] = required,
             ["additionalProperties"] = false,
         };
-        using var document = JsonStrings.ParseDocument(schema.StringifyJson());
-        return document.RootElement.Clone();
+        var document = schema.ToElement();
+        return document;
     }
 
     /// <summary>Maps encoded answers back to criteria labels and checks score and probability bounds.</summary>

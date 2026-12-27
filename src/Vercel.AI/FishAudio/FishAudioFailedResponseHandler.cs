@@ -11,7 +11,7 @@ namespace Vercel.AI.FishAudio;
 /// <summary>The error response handler of the Fish Audio API. Maps to <c>fishAudioFailedResponseHandler</c> in <c>fish-audio-error.ts</c>.</summary>
 internal static class FishAudioFailedResponseHandler
 {
-    private static readonly JsonNode ErrorSchema = JsonNode.Parse(
+    private static readonly JsonNode ErrorSchema = JsonStrings.ParseLiteral(
         """{"type":"object","properties":{"status":{"type":["number","null"]},"message":{"type":["string","null"]}}}"""
     )!;
 

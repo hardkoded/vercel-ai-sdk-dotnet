@@ -711,10 +711,12 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             }
 
             JsonElement providerMetadata;
+#pragma warning disable RS0030 // JSON the SDK wrote.
             using (
                 var document = JsonStrings.ParseDocument(
                     new JsonObject { [ProviderId] = metadata }.StringifyJson()
                 )
+#pragma warning restore RS0030
             )
             {
                 providerMetadata = document.RootElement.Clone();
@@ -1645,10 +1647,12 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                 return null;
             }
 
+#pragma warning disable RS0030 // JSON the SDK wrote.
             using (
                 var document = JsonStrings.ParseDocument(
                     new JsonObject { ["assemblyai"] = assemblyai }.StringifyJson()
                 )
+#pragma warning restore RS0030
             )
             {
                 return document.RootElement.Clone();

@@ -29,8 +29,8 @@ public static class McpTools
         }
 
         var wrapper = new JsonObject { ["tools"] = definitions.ToNode() };
-        using var document = JsonStrings.ParseDocument(wrapper.StringifyJson());
-        return CreateMcpTools(McpListToolsResult.FromJson(document.RootElement).Tools);
+        var document = wrapper.ToElement();
+        return CreateMcpTools(McpListToolsResult.FromJson(document).Tools);
     }
 
     /// <summary>
@@ -108,8 +108,8 @@ public static class McpTools
         tool.IsDynamic = inputSchema is null;
         tool.Title = title;
         tool.ToModelOutput = McpToModelOutput;
-        using var metadataDocument = JsonStrings.ParseDocument(metadata.StringifyJson());
-        tool.Metadata = McpApps.ToDictionary(metadataDocument.RootElement);
+        var metadataDocument = metadata.ToElement();
+        tool.Metadata = McpApps.ToDictionary(metadataDocument);
         tool.Meta = definition.Meta;
         return tool;
     }
@@ -179,7 +179,9 @@ public static class McpTools
         return null;
     }
 
+#pragma warning disable RS0030 // An SDK constant.
     private static readonly JsonElement JsonNull = JsonDocument.Parse("null").RootElement.Clone();
+#pragma warning restore RS0030
 
     /// <summary>Converts a tool output to the result sent to the model. Maps to <c>mcpToModelOutput</c>.</summary>
     internal static ToolModelOutput McpToModelOutput(ToolModelOutputCall call)
@@ -199,7 +201,9 @@ public static class McpTools
         JsonDocument document;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
         }
         catch (JsonException) when (call.Output is string plain)
         {
