@@ -45,10 +45,10 @@ public sealed class OpenAIFileMetadata
         Purpose = purpose;
         Bytes = bytes;
         _createdAt = createdAt;
-        CreatedAt = OpenAIJson.UnixSeconds(createdAt);
+        CreatedAt = UnixTime.FromSeconds(createdAt);
         Status = status;
         _expiresAt = expiresAt;
-        ExpiresAt = OpenAIJson.UnixSeconds(expiresAt);
+        ExpiresAt = UnixTime.FromSeconds(expiresAt);
     }
 
     /// <summary>File id.</summary>

@@ -40,7 +40,8 @@ public sealed class OpenAISkillUpload
         string? description,
         string? latestVersion,
         string? defaultVersion,
-        long? createdAt,
+        double? createdAt,
+        double? updatedAt,
         IReadOnlyList<OpenAICallWarning> warnings
     )
     {
@@ -50,6 +51,7 @@ public sealed class OpenAISkillUpload
         LatestVersion = latestVersion;
         DefaultVersion = defaultVersion;
         CreatedAt = createdAt;
+        UpdatedAt = updatedAt;
         Warnings = warnings;
     }
 
@@ -69,7 +71,10 @@ public sealed class OpenAISkillUpload
     public string? DefaultVersion { get; }
 
     /// <summary>Creation time as unix seconds.</summary>
-    public long? CreatedAt { get; }
+    public double? CreatedAt { get; }
+
+    /// <summary>Last update time as unix seconds.</summary>
+    public double? UpdatedAt { get; }
 
     /// <summary>Warnings produced while preparing the upload.</summary>
     public IReadOnlyList<OpenAICallWarning> Warnings { get; }
@@ -169,19 +174,14 @@ public sealed class OpenAISkillStore : ISkillStore
             && defaultElement.ValueKind == JsonValueKind.String
                 ? defaultElement.GetStringValue()
                 : null;
-        long? created =
-            root.TryGetProperty("created_at", out var createdElement)
-            && createdElement.ValueKind == JsonValueKind.Number
-            && createdElement.TryGetInt64(out var createdSeconds)
-                ? createdSeconds
-                : null;
         return new OpenAISkillUpload(
             id,
             name,
             description,
             latest,
             defaultVersion,
-            created,
+            OpenAIJson.Unix(root, "created_at"),
+            OpenAIJson.Unix(root, "updated_at"),
             warnings
         );
     }
