@@ -28,13 +28,18 @@ public static partial class UIMessageStreamResponses
             throw new ArgumentNullException(nameof(response));
         }
 
-        var built = CreateUIMessageStreamResponse(stream, init);
+        if (stream is null)
+        {
+            throw new ArgumentNullException(nameof(stream));
+        }
+
+        init ??= new UIMessageStreamResponseInit();
         return ServerResponseWriter.WriteAsync(
             response,
-            built.Body,
-            built.Status,
-            built.StatusText,
-            built.Headers,
+            CreateUIMessageStreamResponseBody(stream, init.KeepAliveMs, init.ConsumeSseStream),
+            init.Status ?? 200,
+            init.StatusText,
+            PrepareHeaders.Apply(init.Headers, UIMessageStreamResult.ProtocolHeaders),
             cancellationToken
         );
     }
