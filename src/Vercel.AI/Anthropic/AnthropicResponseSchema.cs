@@ -3,26 +3,33 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
 /// <summary>
-/// Structural check of an Anthropic Message body. Mirrors <c>anthropicResponseSchema</c>: required keys, value kinds, and the <c>type</c> discriminators, down to the nested result bodies.
+/// Schema of an Anthropic Message body and stream event. Mirrors <c>anthropicResponseSchema</c> and <c>anthropicChunkSchema</c>: required keys, value kinds, and the <c>type</c> discriminators, down to the nested result bodies.
+/// Like zod, a rule returns the value it accepted: an object keeps only the keys its schema names, in the order of the schema, unless it is loose.
 /// A rule receives <see langword="null"/> when the key is absent.
 /// </summary>
 internal static class AnthropicResponseSchema
 {
-    private delegate bool Rule(JsonElement? value);
+    private delegate bool Rule(JsonElement? value, out JsonNode? result);
 
-    private static readonly Rule String = value => value is { ValueKind: JsonValueKind.String };
+    private static readonly Rule String = Leaf(value =>
+        value is { ValueKind: JsonValueKind.String }
+    );
 
-    private static readonly Rule Number = value => value is { ValueKind: JsonValueKind.Number };
+    private static readonly Rule Number = Leaf(value =>
+        value is { ValueKind: JsonValueKind.Number }
+    );
 
-    private static readonly Rule Boolean = value =>
-        value is { ValueKind: JsonValueKind.True or JsonValueKind.False };
+    private static readonly Rule Boolean = Leaf(value =>
+        value is { ValueKind: JsonValueKind.True or JsonValueKind.False }
+    );
 
-    private static readonly Rule Any = _ => true;
+    private static readonly Rule Any = Leaf(_ => true);
 
     private static readonly Rule NullableString = Nullable(String);
 
@@ -126,7 +133,8 @@ internal static class AnthropicResponseSchema
         ("tools", Array(Record(Any)))
     );
 
-    private static readonly Rule CodeExecutionOutputs = Optional(
+    // .optional().default([])
+    private static readonly Rule CodeExecutionOutputs = DefaultEmptyArray(
         Array(Object(("type", Literal("code_execution_output")), ("file_id", String)))
     );
 
@@ -188,7 +196,7 @@ internal static class AnthropicResponseSchema
         ("cache_creation", Optional(Any))
     );
 
-    private static readonly Rule Usage = Object(
+    private static readonly Rule Usage = LooseObject(
         ("service_tier", NullishString),
         ("input_tokens", Number),
         ("output_tokens", Number),
@@ -242,7 +250,7 @@ internal static class AnthropicResponseSchema
     );
 
     /// <summary>Maps to anthropicMcpToolListingValidator.</summary>
-    public static bool IsMcpToolListing(JsonElement value) => McpToolListing(value);
+    public static bool IsMcpToolListing(JsonElement value) => McpToolListing(value, out _);
 
     private static readonly Rule ContentPart = Union(
         ("text", Object(("text", String), ("citations", Nullish(Array(Citation))))),
@@ -254,6 +262,7 @@ internal static class AnthropicResponseSchema
             Object(
                 ("id", String),
                 ("name", String),
+                ("input", Any),
                 ("caller", Optional(ToolCallCaller)),
                 ("toolset_name", NullishString)
             )
@@ -268,7 +277,10 @@ internal static class AnthropicResponseSchema
             )
         ),
         ("mcp_tool_listing", McpToolListing),
-        ("mcp_tool_use", Object(("id", String), ("name", String), ("server_name", String))),
+        (
+            "mcp_tool_use",
+            Object(("id", String), ("name", String), ("input", Any), ("server_name", String))
+        ),
         (
             "mcp_tool_result",
             Object(
@@ -472,7 +484,7 @@ internal static class AnthropicResponseSchema
         ("fallback", Object(("from", Object(("model", String))), ("to", Object(("model", String)))))
     );
 
-    // The content array is checked part by part, see IsValidContentPart.
+    // The content array is parsed part by part, see ParseContentPart.
     private static readonly Rule Message = Object(
         ("type", Literal("message")),
         ("id", NullishString),
@@ -489,14 +501,14 @@ internal static class AnthropicResponseSchema
         ("context_management", ContextManagement)
     );
 
-    private static readonly Rule ChunkMessageUsage = Object(
+    private static readonly Rule ChunkMessageUsage = LooseObject(
         ("service_tier", NullishString),
         ("input_tokens", Number),
         ("cache_creation_input_tokens", Nullish(Number)),
         ("cache_read_input_tokens", Nullish(Number))
     );
 
-    private static readonly Rule ChunkMessageDeltaUsage = Object(
+    private static readonly Rule ChunkMessageDeltaUsage = LooseObject(
         ("service_tier", NullishString),
         ("input_tokens", Nullish(Number)),
         ("output_tokens", Number),
@@ -506,11 +518,15 @@ internal static class AnthropicResponseSchema
         ("iterations", Nullish(Array(UsageIteration)))
     );
 
-    private static readonly Rule ChunkTextBlock = Object(("text", String));
+    private static readonly Rule ChunkTextBlock = Object(("type", String), ("text", String));
 
-    private static readonly Rule ChunkThinkingBlock = Object(("thinking", String));
+    private static readonly Rule ChunkThinkingBlock = Object(
+        ("type", String),
+        ("thinking", String)
+    );
 
     private static readonly Rule ChunkToolUseBlock = Object(
+        ("type", String),
         ("id", String),
         ("name", String),
         ("input", Optional(Record(Any))),
@@ -519,35 +535,32 @@ internal static class AnthropicResponseSchema
     );
 
     // A streamed content block is the content part of a Message with a thinner text, thinking and tool_use block.
-    private static readonly Rule ChunkContentBlock = value =>
-        value is { ValueKind: JsonValueKind.Object } element
-        && element.TryGetProperty("type", out var type)
-        && type.ValueKind == JsonValueKind.String
-        && type.GetStringValue() switch
+    private static readonly Rule ChunkContentBlock = Switch(type =>
+        type switch
         {
-            "text" => ChunkTextBlock(value),
-            "thinking" => ChunkThinkingBlock(value),
-            "tool_use" => ChunkToolUseBlock(value),
-            "container_upload" => false,
-            _ => ContentPart(value),
-        };
+            "text" => ChunkTextBlock,
+            "thinking" => ChunkThinkingBlock,
+            "tool_use" => ChunkToolUseBlock,
+            "container_upload" => null,
+            _ => ContentPart,
+        }
+    );
 
     private static readonly Rule MessageStartToolUse = Object(
+        ("type", String),
         ("id", String),
         ("name", String),
+        ("input", Any),
         ("caller", Optional(ToolCallCaller)),
         ("toolset_name", NullishString)
     );
 
     // Resumed responses may contain deferred tool calls and server tool results. Maps to anthropicToolResultSchemas().
-    private static readonly Rule MessageStartContentPart = value =>
-        value is { ValueKind: JsonValueKind.Object } element
-        && element.TryGetProperty("type", out var type)
-        && type.ValueKind == JsonValueKind.String
-        && type.GetStringValue() switch
+    private static readonly Rule MessageStartContentPart = Switch(type =>
+        type switch
         {
-            "tool_use" => MessageStartToolUse(value),
-            "mcp_tool_listing" => McpToolListing(value),
+            "tool_use" => MessageStartToolUse,
+            "mcp_tool_listing" => McpToolListing,
             "mcp_tool_result"
             or "web_fetch_tool_result"
             or "web_search_tool_result"
@@ -555,9 +568,10 @@ internal static class AnthropicResponseSchema
             or "bash_code_execution_tool_result"
             or "text_editor_code_execution_tool_result"
             or "tool_search_tool_result"
-            or "advisor_tool_result" => ContentPart(value),
-            _ => false,
-        };
+            or "advisor_tool_result" => ContentPart,
+            _ => null,
+        }
+    );
 
     private static readonly Rule Chunk = Union(
         (
@@ -639,75 +653,262 @@ internal static class AnthropicResponseSchema
         ("ping", Object())
     );
 
-    /// <summary>Checks a whole Message body: the message and every content part. Maps to <c>anthropicResponseSchema</c>.</summary>
-    public static bool IsValidResponse(JsonElement response) =>
-        Message(response)
-        && response.TryGetProperty("content", out var content)
-        && content.EnumerateArray().All(part => ContentPart(part));
+    /// <summary>Whether <c>anthropicResponseSchema</c> accepts a whole Message body.</summary>
+    public static bool IsValidResponse(JsonElement response) => ParseResponse(response) is not null;
+
+    /// <summary>Whether <c>anthropicChunkSchema</c> accepts a streamed event.</summary>
+    public static bool IsValidChunk(JsonElement chunk) => ParseChunk(chunk) is not null;
 
     /// <summary>
-    /// <see cref="IsValidResponse"/> as the schema of <see cref="ResponseHandlers.ParseJsonResponse{T}"/>: returns the body or throws.
+    /// Parses a whole Message body, the message and every content part, and returns what the schema keeps of it. Maps to <c>anthropicResponseSchema</c>.
+    /// </summary>
+    public static JsonElement? ParseResponse(JsonElement response)
+    {
+        if (!Message(response, out var message))
+        {
+            return null;
+        }
+
+        var content = new JsonArray();
+        foreach (var part in response.GetProperty("content").EnumerateArray())
+        {
+            if (!ContentPart(part, out var parsed))
+            {
+                return null;
+            }
+
+            content.Add(parsed);
+        }
+
+        message!["content"] = content;
+        return ToElement(message);
+    }
+
+    /// <summary>A parsed value as an element. Its raw text is that of <c>JSON.stringify</c>, which the tool results return.</summary>
+    public static JsonElement ToElement(JsonNode parsed)
+    {
+#pragma warning disable RS0030 // JSON the SDK wrote.
+        using var document = JsonStrings.ParseDocument(AnthropicJson.Compact(parsed));
+#pragma warning restore RS0030
+        return document.RootElement.Clone();
+    }
+
+    /// <summary>
+    /// <see cref="ParseResponse"/> as the schema of <see cref="ResponseHandlers.ParseJsonResponse{T}"/>: returns the parsed body or throws.
     /// </summary>
     public static JsonElement ValidateResponse(JsonElement response) =>
-        IsValidResponse(response)
-            ? response
-            : throw new InvalidDataException(
-                "The response is not a valid Anthropic Messages response."
-            );
+        ParseResponse(response)
+        ?? throw new InvalidDataException(
+            "The response is not a valid Anthropic Messages response."
+        );
 
-    /// <summary>Checks one streamed event. Maps to <c>anthropicChunkSchema</c>.</summary>
-    public static bool IsValidChunk(JsonElement chunk) => Chunk(chunk);
+    /// <summary>Parses one streamed event, or returns <see langword="null"/>. Maps to <c>anthropicChunkSchema</c>.</summary>
+    public static JsonObject? ParseChunk(JsonElement chunk) =>
+        Chunk(chunk, out var parsed) ? (JsonObject?)parsed : null;
 
-    /// <summary>Checks everything of a message except its content parts.</summary>
-    public static bool IsValidMessage(JsonElement message) => Message(message);
+    /// <summary>Parses everything of a message except its content parts, which it keeps as they are.</summary>
+    public static JsonObject? ParseMessage(JsonElement message) =>
+        Message(message, out var parsed) ? (JsonObject?)parsed : null;
 
-    /// <summary>Checks one content part against the discriminated union of known blocks.</summary>
-    public static bool IsValidContentPart(JsonElement part) => ContentPart(part);
+    /// <summary>Parses one content part with the discriminated union of known blocks, or returns <see langword="null"/>.</summary>
+    public static JsonNode? ParseContentPart(JsonElement part) =>
+        ContentPart(part, out var parsed) ? parsed : null;
 
-    private static Rule Optional(Rule rule) => value => value is null || rule(value);
+    private static Rule Leaf(Func<JsonElement?, bool> check) =>
+        (JsonElement? value, out JsonNode? result) =>
+        {
+            var valid = check(value);
+            result = valid ? value?.ToNode() : null;
+            return valid;
+        };
+
+    private static Rule Optional(Rule rule) =>
+        (JsonElement? value, out JsonNode? result) =>
+        {
+            result = null;
+            return value is null || rule(value, out result);
+        };
+
+    private static Rule DefaultEmptyArray(Rule rule) =>
+        (JsonElement? value, out JsonNode? result) =>
+        {
+            if (value is null)
+            {
+                result = new JsonArray();
+                return true;
+            }
+
+            return rule(value, out result);
+        };
 
     private static Rule Nullable(Rule rule) =>
-        value => value is { ValueKind: JsonValueKind.Null } || rule(value);
+        (JsonElement? value, out JsonNode? result) =>
+        {
+            result = null;
+            return value is { ValueKind: JsonValueKind.Null } || rule(value, out result);
+        };
 
-    private static Rule Nullish(Rule rule) =>
-        value => value is null || value.Value.ValueKind == JsonValueKind.Null || rule(value);
+    private static Rule Nullish(Rule rule) => Optional(Nullable(rule));
 
-    private static Rule Either(params Rule[] rules) => value => rules.Any(rule => rule(value));
+    // A zod union: the output is the one of the first rule that accepts the value.
+    private static Rule Either(params Rule[] rules) =>
+        (JsonElement? value, out JsonNode? result) =>
+        {
+            foreach (var rule in rules)
+            {
+                if (rule(value, out result))
+                {
+                    return true;
+                }
+            }
+
+            result = null;
+            return false;
+        };
 
     private static Rule Literal(string expected) =>
-        value =>
-            value is { ValueKind: JsonValueKind.String }
-            && value.Value.GetStringValue() == expected;
+        Leaf(value =>
+            value is { ValueKind: JsonValueKind.String } && value.Value.GetStringValue() == expected
+        );
 
     private static Rule Enum(params string[] allowed) =>
-        value =>
+        Leaf(value =>
             value is { ValueKind: JsonValueKind.String }
-            && allowed.Contains(value.Value.GetStringValue());
+            && allowed.Contains(value.Value.GetStringValue())
+        );
 
     private static Rule Array(Rule item) =>
-        value =>
-            value is { ValueKind: JsonValueKind.Array }
-            && value.Value.EnumerateArray().All(element => item(element));
+        (JsonElement? value, out JsonNode? result) =>
+        {
+            result = null;
+            if (value is not { ValueKind: JsonValueKind.Array } array)
+            {
+                return false;
+            }
+
+            var items = new JsonArray();
+            foreach (var element in array.EnumerateArray())
+            {
+                if (!item(element, out var parsed))
+                {
+                    return false;
+                }
+
+                items.Add(parsed);
+            }
+
+            result = items;
+            return true;
+        };
 
     private static Rule Record(Rule item) =>
-        value =>
-            value is { ValueKind: JsonValueKind.Object }
-            && value.Value.EnumerateObject().All(property => item(property.Value));
+        (JsonElement? value, out JsonNode? result) =>
+        {
+            result = null;
+            if (value is not { ValueKind: JsonValueKind.Object } element)
+            {
+                return false;
+            }
 
+            var record = new JsonObject();
+            foreach (var property in element.EnumerateObject())
+            {
+                if (!item(property.Value, out var parsed))
+                {
+                    return false;
+                }
+
+                record[property.Name] = parsed;
+            }
+
+            result = record;
+            return true;
+        };
+
+    /// <summary>A <c>z.object</c>: unknown keys are stripped.</summary>
     private static Rule Object(params (string Name, Rule Rule)[] properties) =>
-        value =>
-            value is { ValueKind: JsonValueKind.Object } element
-            && properties.All(property =>
-                property.Rule(element.TryGetProperty(property.Name, out var child) ? child : null)
-            );
+        Object(loose: false, properties);
 
-    /// <summary>A zod discriminated union on <c>type</c>. The variant rule also checks the other keys of the object.</summary>
-    private static Rule Union(params (string Type, Rule Rule)[] variants) =>
-        value =>
-            value is { ValueKind: JsonValueKind.Object } element
-            && element.TryGetProperty("type", out var type)
-            && type.ValueKind == JsonValueKind.String
-            && variants.FirstOrDefault(variant => variant.Type == type.GetStringValue())
-                is { Rule: { } rule }
-            && rule(value);
+    /// <summary>A <c>z.looseObject</c>: unknown keys are kept, after the named ones.</summary>
+    private static Rule LooseObject(params (string Name, Rule Rule)[] properties) =>
+        Object(loose: true, properties);
+
+    private static Rule Object(bool loose, (string Name, Rule Rule)[] properties) =>
+        (JsonElement? value, out JsonNode? result) =>
+        {
+            result = null;
+            if (value is not { ValueKind: JsonValueKind.Object } element)
+            {
+                return false;
+            }
+
+            var output = new JsonObject();
+            foreach (var (name, rule) in properties)
+            {
+                var present = element.TryGetProperty(name, out var child);
+                if (!rule(present ? child : null, out var parsed))
+                {
+                    return false;
+                }
+
+                // An absent key stays absent, unless the rule has a default.
+                if (present || parsed is not null)
+                {
+                    output[name] = parsed;
+                }
+            }
+
+            if (loose)
+            {
+                foreach (var property in element.EnumerateObject())
+                {
+                    if (!properties.Any(known => known.Name == property.Name))
+                    {
+                        output[property.Name] = property.Value.ToNode();
+                    }
+                }
+            }
+
+            result = output;
+            return true;
+        };
+
+    /// <summary>Picks the rule of an object by its <c>type</c>. The rule checks the other keys of the object.</summary>
+    private static Rule Switch(Func<string, Rule?> select) =>
+        (JsonElement? value, out JsonNode? result) =>
+        {
+            result = null;
+            return value is { ValueKind: JsonValueKind.Object } element
+                && element.TryGetProperty("type", out var type)
+                && type.ValueKind == JsonValueKind.String
+                && select(type.GetStringValue()!) is { } rule
+                && rule(value, out result);
+        };
+
+    /// <summary>A zod discriminated union on <c>type</c>, which every variant keeps as its first key.</summary>
+    private static Rule Union(params (string Type, Rule Rule)[] variants)
+    {
+        var select = Switch(type => variants.FirstOrDefault(variant => variant.Type == type).Rule);
+        return (JsonElement? value, out JsonNode? result) =>
+        {
+            if (!select(value, out result))
+            {
+                return false;
+            }
+
+            var variant = (JsonObject)result!;
+            if (!variant.ContainsKey("type"))
+            {
+                var keys = variant.ToList();
+                variant.Clear();
+                variant["type"] = value!.Value.GetProperty("type").ToNode();
+                foreach (var pair in keys)
+                {
+                    variant[pair.Key] = pair.Value;
+                }
+            }
+
+            return true;
+        };
+    }
 }

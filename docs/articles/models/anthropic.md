@@ -206,6 +206,10 @@ With `mcp-client-2026-09-15` or `mcp-client-2026-11-21`, Anthropic can return an
 
 To let Anthropic reuse the recorded tools on the next turn, keep the same connector beta and append `result.Response.Messages` to your conversation history. For `StreamTextAsync`, append the messages of its response. The example `GenerateTextAnthropicMcpToolListing` does this.
 
+## Unknown response fields
+
+The provider keeps only the fields of a response, stream event or batch result that it knows, so a field Anthropic adds later is not in the content or the provider metadata. `usage`, tool inputs and the tools of an MCP listing keep every key. To read a whole payload, use the response body of a generate call, or include the raw chunks of a stream.
+
 ## Typed provider options
 
 `AnthropicLanguageModelOptions` sets the Anthropic options as typed members. Assign it to the `ProviderOptions` of a call, a message or a message part as it is, and it throws `InvalidArgumentException` for a value Anthropic does not accept. It covers `Thread` (`AnthropicThread`: create, or continue from a `PreviousMessageId`), `SendReasoning`, `StructuredOutputMode`, `IncludePings`, `MidConversationSystemMessages`, `Thinking` (`AnthropicAdaptiveThinking`, `AnthropicEnabledThinking`, `AnthropicDisabledThinking`, `AnthropicBetweenToolsThinking` or `AnthropicBlockBindingThinking`), `DisableParallelToolUse`, `CacheControl`, `MetadataUserId`, `McpServers`, `Container`, `ToolStreaming`, `Effort`, `TaskBudget`, `Speed`, `ServiceTier`, `InferenceGeo`, `Fallbacks`, `AnthropicBeta`, `Safeguards`, `Compaction` and `ContextManagement` (`AnthropicClearToolUsesEdit`, `AnthropicClearThinkingEdit` and `AnthropicCompactEdit`).
