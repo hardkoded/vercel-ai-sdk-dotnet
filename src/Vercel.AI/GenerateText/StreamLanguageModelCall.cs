@@ -700,13 +700,11 @@ internal static class LanguageModelCallStreaming
                         );
                     }
 
-                    if (CollectContent && toolResult.Preliminary != true)
+                    // Preliminary results are content too (upstream includePreliminaryToolResults).
+                    if (CollectContent)
                     {
                         _modelCallContent.AddContent(
-                            Generation.WithCallInput(
-                                providerResult,
-                                _toolCallsByToolCallId.Values.ToArray()
-                            )
+                            StreamContentAccumulator.ToProviderToolResult(providerExecuted)
                         );
                     }
 

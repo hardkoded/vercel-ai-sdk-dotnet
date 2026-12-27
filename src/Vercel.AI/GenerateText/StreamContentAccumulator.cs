@@ -220,23 +220,22 @@ internal sealed class StreamContentAccumulator
 
         AddContent(
             result.ProviderExecuted
-                ? new GeneratedToolResult(
-                    result.ToolCallId,
-                    result.ToolName,
-                    result.OutputJson,
-                    result.IsError
-                )
-                {
-                    ProviderMetadata = result.ProviderMetadata,
-                    InputJson = result.InputJson,
-                    Dynamic = result.Dynamic,
-                    ToolMetadata = result.ToolMetadata,
-                    Preliminary = result.Preliminary,
-                }
+                ? ToProviderToolResult(result)
                 : Generation.ToGeneratedToolResult(result)
         );
         return null;
     }
+
+    // .NET-only: the port keeps ExecutedTool apart from GeneratedToolResult, where upstream has one tool-result part.
+    internal static GeneratedToolResult ToProviderToolResult(ExecutedTool result) =>
+        new(result.ToolCallId, result.ToolName, result.OutputJson, result.IsError)
+        {
+            ProviderMetadata = result.ProviderMetadata,
+            InputJson = result.InputJson,
+            Dynamic = result.Dynamic,
+            ToolMetadata = result.ToolMetadata,
+            Preliminary = result.Preliminary,
+        };
 
     private string? Add(GeneratedContent content)
     {

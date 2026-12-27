@@ -18,7 +18,17 @@ public sealed class TwoProviderExecutedToolCallsAndResultsTests
     )]
     public async Task Should_include_provider_executed_tool_calls_and_results_in_the_content()
     {
-        var result = await RunAsync();
+        LanguageModelCallEndEvent? callEnd = null;
+        var result = await RunAsync(e => callEnd = e);
+        // .NET addition: the model call end event gets the converted content, as upstream passes it.
+        Assert.All(callEnd!.Content.OfType<GeneratedToolResult>(), toolResult =>
+            Assert.Equal("{ \"value\": \"value\" }", toolResult.InputJson)
+        );
+        Assert.All(result.Content.OfType<GeneratedToolResult>(), toolResult =>
+        {
+            Assert.False(toolResult.Dynamic);
+            Assert.Equal("{ \"value\": \"value\" }", toolResult.InputJson);
+        });
         Assert.Equal(
             new[] { "tool-call", "tool-result", "tool-call", "tool-result" },
             result.Content.Select(part => part.Type).ToArray()
@@ -85,7 +95,9 @@ public sealed class TwoProviderExecutedToolCallsAndResultsTests
         Assert.Single(result.Steps);
     }
 
-    private static async Task<GenerateTextResult> RunAsync()
+    private static async Task<GenerateTextResult> RunAsync(
+        Action<LanguageModelCallEndEvent>? onCallEnd = null
+    )
     {
         using var args = JsonDocument.Parse("{}");
         var model = new TestLanguageModel
@@ -131,6 +143,11 @@ public sealed class TwoProviderExecutedToolCallsAndResultsTests
                     Tool.ProviderExecuted("test.web_search", "web_search", args.RootElement),
                 },
                 StopWhen = StopWhen.IsStepCount(4),
+                OnLanguageModelCallEnd = (e, _) =>
+                {
+                    onCallEnd?.Invoke(e);
+                    return Task.CompletedTask;
+                },
             }
         );
     }

@@ -72,6 +72,7 @@ public sealed class ToolCallPartsTests
         );
         Assert.Equal("{}", error.InputJson);
         Assert.True(error.ProviderExecuted);
+        Assert.False(error.Dynamic);
         Assert.Equal("call-1", error.ToolCallId);
         Assert.Equal("web_search", error.ToolName);
         var end = ModelCallEnd(result[2]);
