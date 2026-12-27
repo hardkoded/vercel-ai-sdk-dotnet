@@ -102,10 +102,17 @@ public sealed class ReadableStreamController<T>
         _stream.Close();
     }
 
-    /// <summary>Fails the stream. <paramref name="reason"/> may be <c>null</c>.</summary>
+    /// <summary>
+    /// Fails the stream and discards the chunks that are still queued. <paramref name="reason"/> may be <c>null</c>.
+    /// </summary>
     public void Error(object? reason)
     {
         _stream.Fail(reason);
+    }
+
+    internal void ErrorFromPipe(object? reason)
+    {
+        _stream.FailFromPipe(reason);
     }
 }
 
@@ -152,6 +159,19 @@ public sealed class ReadableStreamReader<T>
         }
     }
 
+    // For a stage that stands for upstream's pipeThrough, which errors its readable side as soon as the source fails,
+    // without a read. A stage calls this from its start callback.
+    internal void PipeErrorTo<TOut>(ReadableStreamController<TOut> destination)
+    {
+        _stream.WhenEnded(() =>
+        {
+            if (_stream.TryGetError(out var error))
+            {
+                destination.ErrorFromPipe(error);
+            }
+        });
+    }
+
     /// <summary>Releases the lock without cancelling.</summary>
     public void ReleaseLock()
     {
@@ -176,8 +196,9 @@ public class ReadableStream<T>
     private bool _closed;
     private bool _errored;
     private bool _cancelled;
-    private bool _hasError;
     private object? _error;
+    private bool _hasPipeError;
+    private object? _pipeError;
     private Action? _onEnded;
 
     /// <summary>Creates a stream. <paramref name="start"/> runs before the constructor returns.</summary>
@@ -237,7 +258,8 @@ public class ReadableStream<T>
     }
 
     /// <summary>
-    /// Cancels the stream. Throws when a reader holds the lock. <paramref name="reason"/> is passed to the source's cancel callback.
+    /// Cancels the stream and discards the chunks that are still queued. Throws when a reader holds the lock.
+    /// <paramref name="reason"/> is passed to the source's cancel callback.
     /// The task fails with the error of that callback. The stream is cancelled either way.
     /// The task of an errored stream fails with the error of the stream, and the callback does not run.
     /// </summary>
@@ -707,8 +729,8 @@ public class ReadableStream<T>
             }
 
             _errored = true;
-            _hasError = true;
             _error = reason;
+            _queue.Clear();
             waiters = DrainWaiters();
             onEnded = _onEnded;
             _onEnded = null;
@@ -718,8 +740,34 @@ public class ReadableStream<T>
         onEnded?.Invoke();
     }
 
+    // The error of the source of a pipe stage. A pull in flight may hold a chunk it has read, and pipeThrough writes such
+    // a chunk before it aborts, so the stage fails after that pull.
+    internal void FailFromPipe(object? reason)
+    {
+        lock (_gate)
+        {
+            if (_pulling)
+            {
+                _hasPipeError = true;
+                _pipeError = reason;
+                return;
+            }
+        }
+
+        Fail(reason);
+    }
+
+    internal bool TryGetError(out object? error)
+    {
+        lock (_gate)
+        {
+            error = _error;
+            return _errored;
+        }
+    }
+
     // Runs the callback when the stream fails, or closes with nothing left to read. At once when it already has.
-    private void WhenEnded(Action callback)
+    internal void WhenEnded(Action callback)
     {
         lock (_gate)
         {
@@ -787,12 +835,13 @@ public class ReadableStream<T>
                 throw _error as Exception ?? new UndefinedStreamError();
             }
 
-            if (_closed)
+            if (_closed && _queue.Count == 0)
             {
                 return;
             }
 
             _cancelled = true;
+            _queue.Clear();
             var waiters = DrainWaiters();
             Complete(waiters, StreamRead<T>.Complete());
             onCancel = _onCancel;
@@ -812,7 +861,7 @@ public class ReadableStream<T>
             return true;
         }
 
-        if (_hasError)
+        if (_errored)
         {
             read = StreamRead<T>.Fail(_error);
             return true;
@@ -900,9 +949,18 @@ public class ReadableStream<T>
                     _controller.Error(new OperationCanceledException());
                 }
 
+                bool failFromPipe;
+                object? pipeError;
                 lock (_gate)
                 {
                     _pulling = false;
+                    failFromPipe = _hasPipeError;
+                    pipeError = _pipeError;
+                }
+
+                if (failFromPipe)
+                {
+                    Fail(pipeError);
                 }
 
                 Pump();
@@ -1175,6 +1233,7 @@ public static class AsyncIterableStreams
     {
         var reader = source.GetReader();
         var outer = new ReadableStream<T>(
+            start: reader.PipeErrorTo,
             pull: async delegate(ReadableStreamController<T> controller)
             {
                 var read = await reader.ReadAsync().ConfigureAwait(false);

@@ -65,6 +65,7 @@ public static partial class UIMessageStreamResponses
     {
         var reader = frames.GetReader();
         return new ReadableStream<byte[]>(
+            start: reader.PipeErrorTo,
             pull: async controller =>
             {
                 var read = await reader.ReadAsync().ConfigureAwait(false);

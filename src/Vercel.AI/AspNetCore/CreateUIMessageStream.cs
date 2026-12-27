@@ -161,12 +161,14 @@ public static class UIMessageStreams
 
                 try
                 {
-                    // upstream reads the merged stream in a microtask, after the synchronous part of execute has written its chunks
+                    // upstream calls read() inside merge(), so a chunk enqueued right before an error reaches the pending read.
+                    // It writes the chunk in a microtask, after the synchronous part of execute has written its chunks.
+                    var pending = reader.ReadAsync();
                     await executeReturned.Task.ConfigureAwait(false);
 
                     while (true)
                     {
-                        var read = await reader.ReadAsync().ConfigureAwait(false);
+                        var read = await pending.ConfigureAwait(false);
                         if (read.Rejected)
                         {
                             throw read.Reason as Exception
@@ -181,6 +183,7 @@ public static class UIMessageStreams
                         }
 
                         SafeEnqueue(read.Value);
+                        pending = reader.ReadAsync();
                     }
                 }
                 finally

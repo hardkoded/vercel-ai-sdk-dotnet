@@ -51,6 +51,7 @@ public static class TextStreams
         var reader = stream.GetReader();
         var transformer = new ToTextStreamTransformer();
         return new ReadableStream<string>(
+            start: reader.PipeErrorTo,
             pull: async delegate(ReadableStreamController<string> controller)
             {
                 var chunks = new List<string>();
@@ -153,6 +154,7 @@ public static class TextStreams
     {
         var reader = stream.GetReader();
         return new ReadableStream<byte[]>(
+            start: reader.PipeErrorTo,
             pull: async delegate(ReadableStreamController<byte[]> controller)
             {
                 var read = await reader.ReadAsync().ConfigureAwait(false);
