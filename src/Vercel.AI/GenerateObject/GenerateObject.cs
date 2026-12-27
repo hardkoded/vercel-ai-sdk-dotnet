@@ -61,9 +61,6 @@ public sealed class GenerateObjectOptions<T>
     /// <summary>Explicit language model. Wins over <see cref="ModelId"/>.</summary>
     public ILanguageModel? Model { get; set; }
 
-    /// <summary>System prompt. <see cref="Instructions"/> wins when both are set.</summary>
-    public string? System { get; set; }
-
     /// <summary>Instructions supplied before the prompt.</summary>
     public Instructions? Instructions { get; set; }
 
@@ -148,18 +145,8 @@ public sealed class GenerateObjectOptions<T>
         Task<string?>
     >? RepairText { get; set; }
 
-    /// <summary>Deprecated alias of <see cref="RepairText"/>. Maps to <c>experimental_repairText</c>.</summary>
-    public Func<
-        GenerateObjectRepairContext,
-        CancellationToken,
-        Task<string?>
-    >? ExperimentalRepairText { get; set; }
-
     /// <summary>Telemetry configuration. Maps to <c>telemetry</c>.</summary>
     public TelemetryOptions? Telemetry { get; set; }
-
-    /// <summary>Deprecated alias of <see cref="Telemetry"/>. Maps to <c>experimental_telemetry</c>.</summary>
-    public TelemetryOptions? ExperimentalTelemetry { get; set; }
 
     /// <summary>Called before generation begins.</summary>
     public Func<GenerateObjectStartEvent, CancellationToken, Task>? OnStart { get; set; }

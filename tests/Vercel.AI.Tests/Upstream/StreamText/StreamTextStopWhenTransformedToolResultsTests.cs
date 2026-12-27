@@ -440,7 +440,7 @@ public sealed class StreamTextStopWhenTransformedToolResultsTests
         AssertToolResult(Assert.Single(finish.ToolResults));
         AssertToolResult(Assert.Single(finish.StaticToolResults));
         Assert.Empty(finish.ToolsContext);
-        AssertUsage(finish.TotalUsage, 6, 20, 0, 0, 10, 20);
+        AssertUsage(finish.Usage, 6, 20, 0, 0, 10, 20);
         AssertUsage(finish.Usage, 6, 20, 0, 0, 10, 20);
         Assert.Empty(finish.Warnings);
     }

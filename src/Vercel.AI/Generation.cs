@@ -60,18 +60,12 @@ internal static class Generation
         return messages;
     }
 
-    internal static Instructions? ResolveInstructions(GenerateTextOptions options)
-    {
-        return options.Instructions
-            ?? (options.System != null ? Instructions.From(options.System) : null);
-    }
-
     /// <summary>The leading system messages for the call's instructions. An empty string adds none.</summary>
     internal static IReadOnlyList<SystemModelMessage> InstructionMessages(
         GenerateTextOptions options
     )
     {
-        return InstructionMessages(ResolveInstructions(options));
+        return InstructionMessages(options.Instructions);
     }
 
     internal static IReadOnlyList<SystemModelMessage> InstructionMessages(
@@ -376,7 +370,7 @@ internal static class Generation
             WarnUnsupportedTimeouts(options, model);
             using var scope = telemetry?.Begin("generateText", model.ModelId);
             var messages = BuildPrompt(options);
-            var initialInstructions = ResolveInstructions(options);
+            var initialInstructions = options.Instructions;
             var instructions = initialInstructions;
             var instructionCount = InstructionMessages(instructions).Count;
             var initialMessages = messages.Skip(instructionCount).ToArray();
@@ -1551,7 +1545,7 @@ internal static class Generation
         {
             using var scope = telemetry?.Begin("streamText", model.ModelId);
             var messages = BuildPrompt(options);
-            var initialInstructions = ResolveInstructions(options);
+            var initialInstructions = options.Instructions;
             var instructions = initialInstructions;
             var instructionCount = InstructionMessages(instructions).Count;
             var initialMessages = messages.Skip(instructionCount).ToArray();

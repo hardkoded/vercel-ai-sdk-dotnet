@@ -1431,11 +1431,10 @@ public class OpenTelemetry : ITelemetry
                     new Dictionary<string, object?>
                     {
                         ["gen_ai.response.finish_reasons"] = FinishReasonAttribute(e.FinishReason),
-                        ["gen_ai.usage.input_tokens"] = e.TotalUsage.InputTokens,
-                        ["gen_ai.usage.output_tokens"] = e.TotalUsage.OutputTokens,
-                        ["gen_ai.usage.cache_read.input_tokens"] = e.TotalUsage.CacheReadTokens,
-                        ["gen_ai.usage.cache_creation.input_tokens"] =
-                            e.TotalUsage.CacheWriteTokens,
+                        ["gen_ai.usage.input_tokens"] = e.Usage.InputTokens,
+                        ["gen_ai.usage.output_tokens"] = e.Usage.OutputTokens,
+                        ["gen_ai.usage.cache_read.input_tokens"] = e.Usage.CacheReadTokens,
+                        ["gen_ai.usage.cache_creation.input_tokens"] = e.Usage.CacheWriteTokens,
                         ["gen_ai.output.messages"] = Out(() =>
                             Json(GenAiFormatMessages.FormatOutputContent(e.Content, e.FinishReason))
                         ),
@@ -1449,7 +1448,7 @@ public class OpenTelemetry : ITelemetry
                 _supplementalAttributes.Select(
                     state.Telemetry,
                     SupplementalGroup.Usage,
-                    DetailedUsageAttributes(e.TotalUsage)
+                    DetailedUsageAttributes(e.Usage)
                 )
             )
         );

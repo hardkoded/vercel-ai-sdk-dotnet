@@ -35,17 +35,9 @@ public sealed class LanguageModelCallOptionsInput
     public string? Reasoning { get; set; }
 }
 
-/// <summary>Validates language-model call options. <see cref="PrepareCallSettings"/> is the deprecated alias.</summary>
+/// <summary>Validates language-model call options.</summary>
 public static class LanguageModelCallPreparation
 {
-    /// <summary>Deprecated alias of <see cref="PrepareLanguageModelCallOptions"/>.</summary>
-    public static LanguageModelCallOptionsInput PrepareCallSettings(
-        LanguageModelCallOptionsInput options
-    )
-    {
-        return PrepareLanguageModelCallOptions(options);
-    }
-
     /// <summary>Validates <paramref name="options"/> and returns a copy of the normalized values.</summary>
     public static LanguageModelCallOptionsInput PrepareLanguageModelCallOptions(
         LanguageModelCallOptionsInput options

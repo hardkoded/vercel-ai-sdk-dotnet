@@ -50,7 +50,7 @@ public sealed class ToolCallRepairTests
         Assert.NotNull(call.InputSchema);
         Assert.Same(messages, call.Messages);
         Assert.Equal("test instructions", call.Instructions!.Text);
-        Assert.Equal("test instructions", call.System!.Text);
+        Assert.Equal("test instructions", call.Instructions!.Text);
         Assert.True(InvalidToolInputError.IsInstance(call.Error));
         Assert.Equal(default, call.CancellationToken);
 
@@ -91,7 +91,7 @@ public sealed class ToolCallRepairTests
         );
 
         Assert.Equal("test instructions", seen!.Instructions!.Text);
-        Assert.Equal("test instructions", seen.System!.Text);
+        Assert.Equal("test instructions", seen.Instructions!.Text);
         JsonAssert.Equal(result.Input, "{\"param1\":\"test\",\"param2\":42}");
     }
 

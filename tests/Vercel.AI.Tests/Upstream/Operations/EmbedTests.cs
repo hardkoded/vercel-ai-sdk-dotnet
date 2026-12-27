@@ -357,39 +357,6 @@ public sealed class EmbedTests
 
     [Fact]
     [UpstreamTest(
-        EmbedFile
-            + "::options.onStart::should accept deprecated experimental_telemetry as an alias for telemetry",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Accepts_the_experimental_telemetry_alias()
-    {
-        var called = false;
-        await Embed.EmbedAsync(
-            new EmbedRequest
-            {
-                Model = new EmbedFake(),
-                Value = "value",
-                ExperimentalTelemetry = new TelemetryOptions
-                {
-                    Integrations =
-                    [
-                        new TestTelemetry
-                        {
-                            OnStart = (_, _) =>
-                            {
-                                called = true;
-                                return Task.CompletedTask;
-                            },
-                        },
-                    ],
-                },
-            }
-        );
-        Assert.True(called);
-    }
-
-    [Fact]
-    [UpstreamTest(
         EmbedFile + "::options.onStart::should include model information",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -1533,39 +1500,6 @@ public sealed class EmbedTests
             }
         );
         Assert.Empty(telemetry!.RuntimeContext);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Many
-            + "::options.onStart::should accept deprecated experimental_telemetry as an alias for telemetry",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Accepts_experimental_telemetry_for_embed_many()
-    {
-        var called = false;
-        await EmbedMany.EmbedManyAsync(
-            new EmbedManyRequest
-            {
-                Model = new EmbedFake(),
-                Values = new[] { "a" },
-                ExperimentalTelemetry = new TelemetryOptions
-                {
-                    Integrations =
-                    [
-                        new TestTelemetry
-                        {
-                            OnStart = (_, _) =>
-                            {
-                                called = true;
-                                return Task.CompletedTask;
-                            },
-                        },
-                    ],
-                },
-            }
-        );
-        Assert.True(called);
     }
 
     [Fact]

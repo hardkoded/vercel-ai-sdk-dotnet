@@ -2749,7 +2749,7 @@ var first = await client.GenerateTextAsync(
     new GenerateTextOptions
     {
         Model = model,
-        System = "Keep replies brief.",
+        Instructions = "Keep replies brief.",
         Prompt = "Remember that my favorite color is cobalt blue.",
         ProviderOptions = new AnthropicLanguageModelOptions
         {

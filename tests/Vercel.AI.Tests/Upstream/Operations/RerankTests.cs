@@ -275,40 +275,6 @@ public sealed class RerankTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "options.onStart::should accept deprecated experimental_telemetry as an alias for telemetry",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Accepts_experimental_rerank_telemetry()
-    {
-        var called = false;
-        await Rerank.RerankAsync(
-            new RerankRequest
-            {
-                Model = new RerankFake(),
-                Documents = new object?[] { "a" },
-                Query = "q",
-                ExperimentalTelemetry = new TelemetryOptions
-                {
-                    Integrations =
-                    [
-                        new TestTelemetry
-                        {
-                            OnStart = (_, _) =>
-                            {
-                                called = true;
-                                return Task.CompletedTask;
-                            },
-                        },
-                    ],
-                },
-            }
-        );
-        Assert.True(called);
-    }
-
-    [Fact]
-    [UpstreamTest(
         Prefix + "options.onStart::should include model information",
         Coverage = UpstreamCoverage.Covered
     )]

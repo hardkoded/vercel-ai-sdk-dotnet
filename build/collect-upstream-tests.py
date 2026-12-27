@@ -667,7 +667,7 @@ TESTS_NOT_PORTED_V4_ONLY = {
 
 
 # Upstream cases for a deprecated alias of a renamed export. The port is v0, so a rename keeps no
-# alias (COMPATIBILITY.md, issues #3004 and #3058).
+# alias (COMPATIBILITY.md, issues #3004, #3058 and #3113).
 TESTS_NOT_PORTED_NO_DEPRECATED_ALIAS = {
     "packages/ai/src/transcribe/stream-transcribe.test.ts::experimental_streamTranscribe::should log a deprecation warning and delegate to streamTranscription",
     "packages/anthropic/src/anthropic-decision.test.ts::preserves the deprecated factory and direct model method",
@@ -711,6 +711,21 @@ TESTS_NOT_PORTED_NO_DEPRECATED_ALIAS = {
     "packages/ai/src/registry/decision-model.test.ts::decision registry::preserves deprecated factories when adapting a v3 provider",
     "packages/ai/src/registry/decision-model.test.ts::decision registry::preserves deprecated factory receivers when adapting video models",
     "packages/ai/src/telemetry/create-telemetry-dispatcher.test.ts::createTelemetryDispatcher::fans out step-end events to deprecated onStepFinish integrations",
+    "packages/ai/internal/index.test.ts::prepareCallSettings (deprecated alias)::should behave identically to prepareLanguageModelCallOptions",
+    "packages/ai/internal/index.test.ts::prepareCallSettings (deprecated alias)::should throw the same errors as prepareLanguageModelCallOptions",
+    "packages/ai/src/embed/embed.test.ts::options.onStart::should accept deprecated experimental_telemetry as an alias for telemetry",
+    "packages/ai/src/embed/embed-many.test.ts::options.onStart::should accept deprecated experimental_telemetry as an alias for telemetry",
+    "packages/ai/src/rerank/rerank.test.ts::rerank > options.onStart::should accept deprecated experimental_telemetry as an alias for telemetry",
+    "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.onStart::should accept deprecated experimental_telemetry as an alias for telemetry",
+    "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onStart::should accept deprecated experimental_telemetry as an alias for telemetry",
+    "packages/ai/src/generate-object/generate-object.test.ts::generateObject > callbacks > onStart::should accept deprecated experimental_telemetry as an alias for telemetry",
+    "packages/ai/src/generate-object/stream-object.test.ts::streamObject > callbacks > onStart::should accept deprecated experimental_telemetry as an alias for telemetry",
+    "packages/ai/src/generate-object/generate-object.test.ts::generateObject > output = \"object\" > options.repairText::should support the deprecated experimental_repairText option",
+    "packages/ai/src/generate-object/generate-object.test.ts::generateObject > output = \"object\" > options.repairText::should prefer repairText over experimental_repairText",
+    "packages/ai/src/generate-object/stream-object.test.ts::streamObject > options.repairText::should support the deprecated experimental_repairText option",
+    "packages/ai/src/generate-object/stream-object.test.ts::streamObject > options.repairText::should prefer repairText over experimental_repairText",
+    "packages/ai/src/prompt/standardize-prompt.test.ts::standardizePrompt::should fall back to system when instructions is not defined",
+    "packages/ai/src/prompt/standardize-prompt.test.ts::standardizePrompt::should prefer instructions over system",
 }
 
 

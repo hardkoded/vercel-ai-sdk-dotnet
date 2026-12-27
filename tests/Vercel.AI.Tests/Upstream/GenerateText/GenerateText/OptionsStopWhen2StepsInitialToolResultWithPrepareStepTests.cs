@@ -463,9 +463,9 @@ public sealed class OptionsStopWhen2StepsInitialToolResultWithPrepareStepTests
     public async Task Result_totalUsage_should_sum_token_usage()
     {
         var run = await RunAsync();
-        Assert.Equal(13, run.Result.TotalUsage.InputTokens);
-        Assert.Equal(15, run.Result.TotalUsage.OutputTokens);
-        Assert.Equal(28, run.Result.TotalUsage.TotalTokens);
+        Assert.Equal(13, run.Result.Usage.InputTokens);
+        Assert.Equal(15, run.Result.Usage.OutputTokens);
+        Assert.Equal(28, run.Result.Usage.TotalTokens);
     }
 
     [Fact]

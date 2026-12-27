@@ -109,37 +109,4 @@ public sealed class OptionsRepairTextTests
 
         Assert.Contains("No object generated: response did not match schema.", error.Message);
     }
-
-    [Fact]
-    [UpstreamTest(
-        Id + "should support the deprecated experimental_repairText option",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Should_support_the_deprecated_experimental_repairText_option()
-    {
-        var options = Options("{ \"content\": \"repaired\"");
-        options.ExperimentalRepairText = (context, _) =>
-            Task.FromResult<string?>(context.Text + " }");
-
-        var result = await Client().GenerateObjectAsync(options);
-
-        Assert.Equal("repaired", result.Object.Content);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Id + "should prefer repairText over experimental_repairText",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Should_prefer_repairText_over_experimental_repairText()
-    {
-        var options = Options("{ \"content\": \"repaired\"");
-        options.RepairText = (context, _) => Task.FromResult<string?>(context.Text + " }");
-        options.ExperimentalRepairText = (_, _) =>
-            throw new InvalidOperationException("deprecated alias should not be called");
-
-        var result = await Client().GenerateObjectAsync(options);
-
-        Assert.Equal("repaired", result.Object.Content);
-    }
 }

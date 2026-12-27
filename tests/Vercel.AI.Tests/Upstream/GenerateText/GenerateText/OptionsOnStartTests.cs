@@ -110,43 +110,6 @@ public sealed class OptionsOnStartTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should accept deprecated experimental_telemetry as an alias for telemetry",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Should_accept_deprecated_experimental_telemetry_as_an_alias_for_telemetry()
-    {
-        GenerateTextStartEvent? startEvent = null;
-
-        await ToolExecutionCallbackSupport
-            .Client()
-            .GenerateTextAsync(
-                new GenerateTextOptions
-                {
-                    Model = new TestLanguageModel
-                    {
-                        OnGenerate = _ => TestLanguageModel.Text("Hello!"),
-                    },
-                    Prompt = "test-input",
-                    ExperimentalTelemetry = new TelemetryOptions
-                    {
-                        IsEnabled = true,
-                        FunctionId = "deprecated-fn",
-                    },
-                    OnStart = (@event, _) =>
-                    {
-                        startEvent = @event;
-                        return Task.CompletedTask;
-                    },
-                }
-            );
-
-        Assert.NotNull(startEvent);
-        Assert.Null(typeof(GenerateTextStartEvent).GetProperty("IsEnabled"));
-        Assert.Null(typeof(GenerateTextStartEvent).GetProperty("FunctionId"));
-    }
-
-    [Fact]
-    [UpstreamTest(
         Prefix + "should send correct information with system and messages",
         Coverage = UpstreamCoverage.Covered
     )]

@@ -41,7 +41,6 @@ Errors, downloads, warnings, and helpers.
 | [DownloadResult](/api/Vercel.AI.Util/DownloadResult/) | Bytes and media type returned by Download.GetAsync. |
 | [EmptyResponseBodyError](/api/Vercel.AI.Util/EmptyResponseBodyError/) | A response had no body. Maps to EmptyResponseBodyError. |
 | [ErrorMarkerBag](/api/Vercel.AI.Util/ErrorMarkerBag/) | Plain marker bag used to recognize an error shape copied across packages. |
-| [EvaluationUnsupportedQuestionTypeError](/api/Vercel.AI.Util/EvaluationUnsupportedQuestionTypeError/) | Deprecated alias of DecisionUnsupportedQuestionTypeError. It carries the decision error marker. |
 | [ExtractionRefusalError](/api/Vercel.AI.Util/ExtractionRefusalError/) | An extraction model declined to extract one or more fields. |
 | [ExtractionUnsupportedFieldTypeError](/api/Vercel.AI.Util/ExtractionUnsupportedFieldTypeError/) | An extraction model does not support the type of a requested field. |
 | [FixJson](/api/Vercel.AI.Util/FixJson/) | Repairs truncated JSON by scanning once and closing open strings, literals, arrays, and objects. |
@@ -55,7 +54,7 @@ Errors, downloads, warnings, and helpers.
 | [InvalidToolInputError](/api/Vercel.AI.Util/InvalidToolInputError/) | The input of a tool call does not match the tool's input schema. Maps to InvalidToolInputError. |
 | [JsUndefined](/api/Vercel.AI.Util/JsUndefined/) | Sentinel for a JavaScript undefined value. Distinct from null. |
 | [LanguageModelCallOptionsInput](/api/Vercel.AI.Util/LanguageModelCallOptionsInput/) | Model call options validated by LanguageModelCallPreparation. |
-| [LanguageModelCallPreparation](/api/Vercel.AI.Util/LanguageModelCallPreparation/) | Validates language-model call options. PrepareCallSettings(LanguageModelCallOptionsInput) is the deprecated alias. |
+| [LanguageModelCallPreparation](/api/Vercel.AI.Util/LanguageModelCallPreparation/) | Validates language-model call options. |
 | [LoadAPIKeyError](/api/Vercel.AI.Util/LoadAPIKeyError/) | An API key could not be loaded. Maps to LoadAPIKeyError. |
 | [LoadSettingError](/api/Vercel.AI.Util/LoadSettingError/) | A setting could not be loaded. Maps to LoadSettingError. |
 | [LogWarnings](/api/Vercel.AI.Util/LogWarnings/) | Logs provider warnings. Set Logger to false to suppress them, or to a delegate to replace the default emitter. |
