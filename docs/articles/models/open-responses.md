@@ -67,7 +67,13 @@ var provider = OpenResponsesProvider.Create(
 
 `OpenResponsesLanguageModel.Serialize` keeps a static `SupportedUrls`. It throws `SerializationError` when `TransformRequestBody`, `SupportedUrlsProvider` or extensions are configured, because a function cannot cross a workflow boundary. `OpenResponsesLanguageModel.Deserialize(serialized, configure)` restores the model.
 
-The serialized config holds the resolved request headers, including the `Authorization` header with the API key, as upstream does. **Store it as a secret.** An API key or headers that resolve asynchronously cannot cross the boundary, so `Serialize` throws `SerializationError`. The restored model sends the serialized headers and reads no environment variable for the key. To use another key, set `ApiKey` in `configure`: it replaces the serialized `Authorization` header. `Headers` in `configure` replaces all serialized headers.
+The serialized config holds the resolved request headers, including the `Authorization` header with the API key, as upstream does. **Store it as a secret.** An API key or headers that resolve asynchronously cannot cross the boundary, so `Serialize` throws `SerializationError`. The restored model sends the serialized headers. In `configure`:
+
+- `ApiKey` replaces the serialized `Authorization` header.
+- `Headers` drops all serialized headers. Include the credentials in them, or set `ApiKey`.
+- A `BaseUrl` of another origin also drops all serialized headers, so saved credentials do not reach another server.
+
+When the config holds headers, the restored model reads no environment variable for the key, unless `configure` sets `ApiKeyEnvironmentVariable`. A config without headers, from an earlier version, reads it as a new model does.
 
 ## Citations, phases and response metadata
 

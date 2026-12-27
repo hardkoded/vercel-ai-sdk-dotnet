@@ -250,9 +250,10 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
     /// <summary>Restores a model from <see cref="Serialize"/>. Maps to <c>[WORKFLOW_DESERIALIZE]</c>.</summary>
     /// <param name="serialized">The serialized model id and config.</param>
     /// <param name="configure">
-    /// Sets what is not serialized, such as the ID generator. The restored model sends the serialized headers and reads
-    /// no environment variable for the key. <c>ApiKey</c> replaces the serialized <c>Authorization</c> header, and
-    /// <c>Headers</c> replaces all serialized headers.
+    /// Sets what is not serialized, such as the ID generator. The restored model sends the serialized headers.
+    /// <c>ApiKey</c> replaces the serialized <c>Authorization</c> header. <c>Headers</c>, or a <c>BaseUrl</c> of another
+    /// origin, drops all serialized headers. When the config holds headers, no environment variable is read for the key,
+    /// unless <c>ApiKeyEnvironmentVariable</c> is set here.
     /// </param>
     /// <param name="handler">HTTP handler. Pass one from tests.</param>
     public static OpenResponsesLanguageModel Deserialize(
@@ -299,16 +300,23 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             }
             : null;
 
+        // The serialized headers are the complete resolved set, so no environment variable adds to them.
         var headers = Headers(config);
-        var serializedHeaders = headers is null
-            ? null
-            : Resolvable<IReadOnlyDictionary<string, string?>>.From(headers);
-        options.Headers = serializedHeaders;
-        configure?.Invoke(options);
-        if (headers != null && ReferenceEquals(options.Headers, serializedHeaders))
+        if (headers != null)
         {
-            // The serialized headers are the complete resolved set, so nothing is added to them.
             options.ApiKeyEnvironmentVariable = string.Empty;
+        }
+
+        var serializedBaseUrl = options.BaseUrl;
+        configure?.Invoke(options);
+
+        // They hold credentials, so they are not sent to an origin that configure changed.
+        if (
+            headers != null
+            && options.Headers is null
+            && ProviderValues.IsSameOrigin(options.BaseUrl, serializedBaseUrl)
+        )
+        {
             if (headers.ContainsKey("user-agent"))
             {
                 options.UserAgentSuffix ??= string.Empty;
@@ -318,6 +326,8 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             {
                 headers.Remove("authorization");
             }
+
+            options.Headers = Resolvable<IReadOnlyDictionary<string, string?>>.From(headers);
         }
 
         return (OpenResponsesLanguageModel)
