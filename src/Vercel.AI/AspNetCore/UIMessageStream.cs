@@ -141,7 +141,7 @@ public static class UIMessageStreamExtensions
         return WriteEncodedAsync(
             response,
             // Wrapped again: disposing the unread keep-alive iterator does not reach the wrapper inside it.
-            UIMessageStreamResult.Encode(result.StopsWhenCancelledUnread(sse), cancellationToken),
+            UIMessageStreamResult.Encode(result.StopsWhenCancelledUnread(sse)),
             status,
             statusText,
             prepared,
@@ -291,40 +291,30 @@ public sealed partial class UIMessageStreamResult : IResult
     }
 
     /// <summary>Encodes an SSE chunk stream as UTF-8 bytes, one body chunk per SSE chunk.</summary>
-    internal static ReadableStream<byte[]> Encode(
-        IAsyncEnumerable<string> source,
-        CancellationToken cancellationToken
-    )
+    internal static ReadableStream<byte[]> Encode(IAsyncEnumerable<string> source)
     {
-        var enumerator = source.GetAsyncEnumerator(cancellationToken);
+        // From stops a read in flight and disposes the enumerator after it, because C# cannot dispose one that is moving.
+        var reader = ReadableStream<string>.From(source).GetReader();
         var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
         return new ReadableStream<byte[]>(
             pull: async controller =>
             {
-                try
+                var read = await reader.ReadAsync().ConfigureAwait(false);
+                if (read.Rejected)
                 {
-                    if (await enumerator.MoveNextAsync().ConfigureAwait(false))
-                    {
-                        controller.Enqueue(utf8.GetBytes(enumerator.Current));
-                        return;
-                    }
+                    controller.Error(read.Reason);
                 }
-                catch (Exception error) when (error is not OperationCanceledException)
+                else if (read.Done)
                 {
-                    await enumerator.DisposeAsync().ConfigureAwait(false);
-                    controller.Error(error);
-                    return;
+                    controller.Close();
                 }
-                catch (OperationCanceledException)
+                else
                 {
-                    await enumerator.DisposeAsync().ConfigureAwait(false);
-                    throw;
+                    controller.Enqueue(utf8.GetBytes(read.Value));
                 }
-
-                await enumerator.DisposeAsync().ConfigureAwait(false);
-                controller.Close();
             },
-            cancel: _ => PipedEnumerable.CancelAsync(enumerator)
+            // upstream pipeThrough(new TextEncoderStream()): the cancel reaches the source and its error is dropped
+            cancel: reason => reader.CancelFromPipeAsync(reason)
         );
     }
 

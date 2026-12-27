@@ -109,9 +109,31 @@ public sealed partial class UIMessageStreamResult
                 }
             }
 
-            await enumerator.DisposeAsync().ConfigureAwait(false);
-            Observe(pending);
+            try
+            {
+                await enumerator.DisposeAsync().ConfigureAwait(false);
+                Observe(pending);
+            }
+            catch (NotSupportedException) when (pending is { IsCompleted: false })
+            {
+                // C# cannot dispose an iterator that is moving: the disposal follows the read, however late it ends.
+                Observe(DisposeAfterReadAsync(pending, enumerator));
+            }
         }
+    }
+
+    private static async Task DisposeAfterReadAsync(Task read, IAsyncEnumerator<string> enumerator)
+    {
+        try
+        {
+            await read.ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            // Nobody reads this stream any more. The read only has to end before the disposal.
+        }
+
+        await enumerator.DisposeAsync().ConfigureAwait(false);
     }
 
     internal static void ValidateKeepAlive(int? keepAliveMs)
