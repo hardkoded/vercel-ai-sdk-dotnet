@@ -907,8 +907,8 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
         }
 
         var metadata = new JsonObject { ["openai"] = openai };
-        using var document = JsonStrings.ParseDocument(metadata.StringifyJson());
-        return document.RootElement.Clone();
+        var document = metadata.ToElement();
+        return document;
     }
 
     private static void Add(MultipartFormDataContent content, string name, string? value)

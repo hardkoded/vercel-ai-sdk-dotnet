@@ -81,7 +81,9 @@ public static class GatewayDeepSeekSearch
 
     private static JsonElement Parse(string json)
     {
+#pragma warning disable RS0030 // An SDK constant.
         using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 }
@@ -240,7 +242,9 @@ internal sealed class DeepSeekSearchOutputConverter : JsonConverter<DeepSeekSear
         {
             return new DeepSeekSearchOutput
             {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
                 Response = JsonSerializer.Deserialize<DeepSeekSearchResponse>(raw, options),
+#pragma warning restore RS0030
             };
         }
 
@@ -248,7 +252,9 @@ internal sealed class DeepSeekSearchOutputConverter : JsonConverter<DeepSeekSear
         {
             return new DeepSeekSearchOutput
             {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
                 Error = JsonSerializer.Deserialize<GatewayToolError>(raw, options),
+#pragma warning restore RS0030
             };
         }
 

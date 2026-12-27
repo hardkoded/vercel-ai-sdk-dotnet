@@ -264,7 +264,9 @@ internal static class OpenAIClientTools
 
     internal static JsonElement ParseSchema(string schema)
     {
+#pragma warning disable RS0030 // An SDK constant.
         using var document = JsonStrings.ParseDocument(schema);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 

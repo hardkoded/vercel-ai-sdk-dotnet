@@ -232,8 +232,8 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
 
             if (root["usage"] is JsonObject usageObject)
             {
-                using var usageDocument = JsonStrings.ParseDocument(usageObject.StringifyJson());
-                usageElement = usageDocument.RootElement.Clone();
+                var usageDocument = usageObject.ToElement();
+                usageElement = usageDocument;
             }
 
             var choice = root["choices"] is JsonArray { Count: > 0 } choices

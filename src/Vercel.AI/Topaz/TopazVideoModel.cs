@@ -1399,8 +1399,8 @@ public sealed class TopazVideoModel : IVideoModel
         }
         else if (operation is JsonNode node)
         {
-            using var document = JsonStrings.ParseDocument(node.StringifyJson());
-            element = document.RootElement.Clone();
+            var document = node.ToElement();
+            element = document;
         }
 
         if (

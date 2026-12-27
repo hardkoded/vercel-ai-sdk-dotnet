@@ -1403,8 +1403,8 @@ public static class AnthropicMessagesRequest
                     ? AnthropicJson.Node(tool.Args)
                     : new JsonObject(),
         };
-        using var document = JsonStrings.ParseDocument(node.StringifyJson());
-        return document.RootElement.Clone();
+        var document = node.ToElement();
+        return document;
     }
 
     private static IEnumerable<JsonElement> ProviderOptionTools(LanguageModelCallOptions options)
@@ -2173,8 +2173,8 @@ public static class AnthropicMessagesRequest
             }
         }
 
-        using var document = JsonStrings.ParseDocument(merged.StringifyJson());
-        return document.RootElement.Clone();
+        var document = merged.ToElement();
+        return document;
     }
 
     private static bool IsStrictTool(JsonElement tool) =>
@@ -2249,7 +2249,9 @@ public static class AnthropicMessagesRequest
 
     private static JsonElement Wrap(JsonElement anthropic)
     {
+#pragma warning disable RS0030 // JSON the SDK wrote.
         using var document = JsonDocument.Parse("{\"anthropic\":" + anthropic.GetRawText() + "}");
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 

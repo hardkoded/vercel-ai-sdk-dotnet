@@ -1422,7 +1422,9 @@ public static class GoogleMessages
 
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             return JsonStrings.ParseNode(output) ?? JsonValue.Create(output)!;
+#pragma warning restore RS0030
         }
         catch (JsonException)
         {
@@ -1447,7 +1449,9 @@ public static class GoogleMessages
     {
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             return JsonStrings.ParseNode(string.IsNullOrWhiteSpace(json) ? "{}" : json)
+#pragma warning restore RS0030
                 ?? new JsonObject();
         }
         catch (JsonException)

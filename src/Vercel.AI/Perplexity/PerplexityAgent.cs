@@ -1501,12 +1501,12 @@ internal static class PerplexityAgent
 
     private static JsonNode JsonNull()
     {
-        return JsonNode.Parse("null")!;
+        return JsonStrings.ParseLiteral("null")!;
     }
 
     private static JsonElement ToElement(JsonNode node)
     {
-        return JsonStrings.ParseDocument(node.StringifyJson()).RootElement.Clone();
+        return node.ToElement();
     }
 }
 

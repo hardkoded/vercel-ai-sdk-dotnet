@@ -919,8 +919,10 @@ public static class ModelMessageValidation
     {
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             using var leftDocument = JsonStrings.ParseDocument(left);
             using var rightDocument = JsonStrings.ParseDocument(right);
+#pragma warning restore RS0030
             return AreEqual(leftDocument.RootElement, rightDocument.RootElement);
         }
         catch (JsonException)

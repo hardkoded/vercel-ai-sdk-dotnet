@@ -41,9 +41,11 @@ public static class AnthropicContainer
                 continue;
             }
 
+#pragma warning disable RS0030 // JSON the SDK wrote.
             using var options = JsonDocument.Parse(
                 "{\"container\":{\"id\":" + JsonStrings.Serialize(id) + "}}"
             );
+#pragma warning restore RS0030
             return new PrepareStepUpdate
             {
                 ProviderOptions = new Dictionary<string, JsonElement>

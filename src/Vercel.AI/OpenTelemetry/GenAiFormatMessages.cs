@@ -397,7 +397,9 @@ internal static class GenAiFormatMessages
     {
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             return JsonStrings.ParseDocument(json).RootElement.Clone();
+#pragma warning restore RS0030
         }
         catch (JsonException)
         {

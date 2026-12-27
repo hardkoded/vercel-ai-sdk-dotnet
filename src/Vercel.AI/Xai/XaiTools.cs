@@ -280,7 +280,7 @@ public static class XaiTools
             }
         }
 
-        using var document = JsonStrings.ParseDocument(args.StringifyJson());
-        return document.RootElement.Clone();
+        var document = args.ToElement();
+        return document;
     }
 }

@@ -158,7 +158,9 @@ internal static class CitationJson
 
         if (metadata is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } element)
         {
+#pragma warning disable RS0030 // JSON the SDK wrote.
             json["providerMetadata"] = JsonNode.Parse(element.GetRawText(), null, DeepDocument);
+#pragma warning restore RS0030
         }
 
         return json;

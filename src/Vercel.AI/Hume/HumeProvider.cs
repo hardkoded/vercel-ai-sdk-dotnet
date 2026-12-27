@@ -419,7 +419,9 @@ public sealed class HumeProvider : OpenAICompatibleProvider
             };
             if (request.Context is { } context)
             {
+#pragma warning disable RS0030 // JSON the SDK wrote.
                 body["context"] = JsonStrings.ParseNode(context.StringifyJson());
+#pragma warning restore RS0030
             }
 
             var options = _provider.Options as HumeOptions;

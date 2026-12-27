@@ -146,11 +146,13 @@ internal static class InvokeToolCallbacksFromStream
                         );
                         ongoingToolCalls.Remove(toolCall.ToolCallId);
 
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                         using var arguments = JsonStrings.ParseDocument(
                             string.IsNullOrWhiteSpace(toolCall.ArgumentsJson)
                                 ? "{}"
                                 : toolCall.ArgumentsJson
                         );
+#pragma warning restore RS0030
                         await tool.OnInputAvailable(
                                 new ToolInputAvailableOptions(
                                     toolCall.ToolCallId,

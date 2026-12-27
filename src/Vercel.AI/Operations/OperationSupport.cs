@@ -908,7 +908,9 @@ public static class OperationJson
     /// <summary>Parses a JSON string.</summary>
     public static JsonElement Parse(string json)
     {
+#pragma warning disable RS0030 // The caller's own JSON.
         using (var document = JsonStrings.ParseDocument(json))
+#pragma warning restore RS0030
         {
             return document.RootElement.Clone();
         }

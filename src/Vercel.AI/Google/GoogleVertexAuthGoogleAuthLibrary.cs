@@ -106,7 +106,9 @@ public static class GoogleAuthLibrary
 #else
             json = await Task.Run(() => File.ReadAllText(keyFile)).ConfigureAwait(false);
 #endif
+#pragma warning disable RS0030 // The caller's credentials file. Upstream's google-auth-library uses JSON.parse.
             using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
             var type = document.RootElement.TryGetProperty("type", out var t)
                 ? t.GetStringValue()
                 : null;

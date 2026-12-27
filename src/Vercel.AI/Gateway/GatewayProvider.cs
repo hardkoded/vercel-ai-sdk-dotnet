@@ -862,10 +862,12 @@ public sealed class GatewayProvider
         try
         {
             // The body was serialized by the Gateway models, so it is read back with a depth limit that cannot reject it.
+#pragma warning disable RS0030 // JSON the SDK wrote.
             using var document = JsonStrings.ParseDocument(
                 requestBody,
                 new JsonDocumentOptions { MaxDepth = int.MaxValue }
             );
+#pragma warning restore RS0030
             return RedactGatewayRequestCredentials.WithGatewayRequestTelemetryRedaction(
                 document.RootElement.Clone()
             );
@@ -1057,10 +1059,12 @@ public sealed class GatewayLanguageModel : ILanguageModel
     private static LanguageModelStreamRequest Request(string json)
     {
         // The body was serialized by V4Json.CallOptions, so it is read back with a depth limit that cannot reject it.
+#pragma warning disable RS0030 // JSON the SDK wrote.
         using var document = JsonStrings.ParseDocument(
             json,
             new JsonDocumentOptions { MaxDepth = int.MaxValue }
         );
+#pragma warning restore RS0030
         var body = document.RootElement.Clone();
         return new LanguageModelStreamRequest(body)
         {

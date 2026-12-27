@@ -174,8 +174,8 @@ public sealed class BasetenProvider : OpenAICompatibleProvider
             && jsonSchema["schema"] is { } schemaNode
         )
         {
-            using var document = JsonStrings.ParseDocument(schemaNode.StringifyJson());
-            schema = document.RootElement.Clone();
+            var document = schemaNode.ToElement();
+            schema = document;
         }
 
         body.Remove("response_format");

@@ -30,7 +30,9 @@ internal static class ConvertToMistralConversationInputs
                 JsonNode? result = null;
                 if (part.OutputType == "json")
                 {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                     var value = JsonStrings.ParseNode(part.OutputJson);
+#pragma warning restore RS0030
                     if (value is JsonObject container && container["info"] is JsonObject info)
                     {
                         result = info.ContainsKey("result") ? info["result"] ?? info : info;
@@ -193,7 +195,9 @@ internal static class ConvertToMistralConversationInputs
         string? arguments = null;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             var input = JsonStrings.ParseNode(call.ArgumentsJson);
+#pragma warning restore RS0030
             if (
                 input is JsonObject container
                 && container["arguments"] is JsonValue value

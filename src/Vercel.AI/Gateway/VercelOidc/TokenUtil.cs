@@ -136,7 +136,9 @@ internal static class TokenUtil
 #else
         var text = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 #endif
+#pragma warning disable RS0030 // Upstream's @vercel/oidc uses JSON.parse.
         return AssertVercelOidcTokenResponse(JsonStrings.ParseNode(text));
+#pragma warning restore RS0030
     }
 
     /// <summary>Checks the shape of an OIDC token response.</summary>
@@ -174,7 +176,9 @@ internal static class TokenUtil
             );
         }
 
+#pragma warning disable RS0030 // Upstream's @vercel/oidc uses JSON.parse.
         var prj = JsonStrings.ParseNode(File.ReadAllText(prjPath)) as JsonObject;
+#pragma warning restore RS0030
         var projectId = StringProperty(prj, "projectId");
         var orgId = StringProperty(prj, "orgId");
         if (projectId is null && orgId is null)
@@ -218,7 +222,9 @@ internal static class TokenUtil
             return null;
         }
 
+#pragma warning disable RS0030 // Upstream's @vercel/oidc uses JSON.parse.
         return AssertVercelOidcTokenResponse(JsonStrings.ParseNode(File.ReadAllText(tokenPath)));
+#pragma warning restore RS0030
     }
 
     /// <summary>Decodes the payload segment of a JWT.</summary>
@@ -232,7 +238,9 @@ internal static class TokenUtil
 
         var base64 = tokenParts[1].Replace('-', '+').Replace('_', '/');
         var padded = base64.PadRight(base64.Length + ((4 - (base64.Length % 4)) % 4), '=');
+#pragma warning disable RS0030 // Upstream's @vercel/oidc uses JSON.parse.
         var json = JsonStrings.ParseNode(Encoding.UTF8.GetString(Convert.FromBase64String(padded)));
+#pragma warning restore RS0030
         if (json is not JsonObject obj)
         {
             throw new InvalidDataException("Invalid token payload.");

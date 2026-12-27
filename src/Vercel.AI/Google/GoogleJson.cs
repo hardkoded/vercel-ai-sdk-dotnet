@@ -41,7 +41,9 @@ public static class GoogleJson
             return new JsonObject();
         }
 
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         return JsonStrings.ParseNode(json) as JsonObject ?? new JsonObject();
+#pragma warning restore RS0030
     }
 
     /// <summary>Assigns a property when the value is present.</summary>

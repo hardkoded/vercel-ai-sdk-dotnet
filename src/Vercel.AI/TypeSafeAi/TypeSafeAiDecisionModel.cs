@@ -472,6 +472,7 @@ public class TypeSafeAiDecisionModel : IDecisionCaller
                 outputTokens = OptionalInteger(usage, "output_tokens");
             }
 
+#pragma warning disable RS0030 // JSON the SDK wrote.
             var metadata = JsonDocument
                 .Parse(
                     new JsonObject
@@ -483,6 +484,7 @@ public class TypeSafeAiDecisionModel : IDecisionCaller
                         },
                     }.StringifyJson()
                 )
+#pragma warning restore RS0030
                 .RootElement.Clone();
             return new DecisionModelResult(
                 answers,

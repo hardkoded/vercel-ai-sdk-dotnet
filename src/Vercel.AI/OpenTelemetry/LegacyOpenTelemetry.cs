@@ -490,7 +490,9 @@ public class LegacyOpenTelemetry : ITelemetry
 
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             return JsonStrings.ParseNode(json);
+#pragma warning restore RS0030
         }
         catch (JsonException)
         {
@@ -868,7 +870,9 @@ public class LegacyOpenTelemetry : ITelemetry
                         try
                         {
                             return JsonParsing.IsParsable(e.ObjectText)
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                                 ? JsonStrings.ParseNode(e.ObjectText)?.StringifyJson()
+#pragma warning restore RS0030
                                 : e.ObjectText;
                         }
                         catch (JsonException)

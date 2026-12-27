@@ -323,9 +323,11 @@ public sealed partial class Tool
         bool? strict = null
     )
     {
+#pragma warning disable RS0030 // The caller's own JSON.
         using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(jsonSchema) ? "{}" : jsonSchema
         );
+#pragma warning restore RS0030
         return new Tool(name, description, document.RootElement.Clone(), execute, strict);
     }
 }
@@ -858,7 +860,9 @@ public abstract class OutputSpec
         Func<JsonElement, JsonElement>? transform = null
     )
     {
+#pragma warning disable RS0030 // The caller's own JSON.
         using var document = JsonStrings.ParseDocument(jsonSchema);
+#pragma warning restore RS0030
         return new ObjectOutput(document.RootElement.Clone(), name, description, transform);
     }
 
@@ -941,7 +945,9 @@ public abstract class OutputSpec
         Func<JsonElement, JsonElement>? transform = null
     )
     {
+#pragma warning disable RS0030 // The caller's own JSON.
         using var document = JsonStrings.ParseDocument(elementJsonSchema);
+#pragma warning restore RS0030
         return new ArrayOutput(
             document.RootElement.Clone(),
             minItems,

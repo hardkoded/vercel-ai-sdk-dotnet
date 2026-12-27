@@ -84,7 +84,9 @@ internal abstract class ObjectOutputStrategy
     {
         if (schema != null)
         {
+#pragma warning disable RS0030 // The caller's own JSON.
             using var document = JsonStrings.ParseDocument(schema);
+#pragma warning restore RS0030
             return (document.RootElement.Clone(), serializerOptions);
         }
 

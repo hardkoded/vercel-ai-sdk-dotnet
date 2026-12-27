@@ -686,7 +686,9 @@ public static class JsonSchemaValidator
 
     private static JsonElement JsonElementFrom(JsonNode? node)
     {
+#pragma warning disable RS0030 // JSON the SDK wrote.
         using (var document = JsonStrings.ParseDocument(node?.StringifyJson() ?? "null"))
+#pragma warning restore RS0030
         {
             return document.RootElement.Clone();
         }

@@ -314,10 +314,9 @@ public sealed class HttpMcpTransport
                 ["method"] = method,
                 ["params"] = parameters.ToNode(),
             };
-            using var document = JsonStrings.ParseDocument(request.StringifyJson());
+            var document = request.ToElement();
             var state = new SendState { ToolParameterHeaders = headers };
-            await SendCoreAsync(document.RootElement, state, cancellationToken)
-                .ConfigureAwait(false);
+            await SendCoreAsync(document, state, cancellationToken).ConfigureAwait(false);
             if (!state.AwaitsStream && !completion.Task.IsCompleted)
             {
                 throw new MCPClientError(
@@ -350,8 +349,8 @@ public sealed class HttpMcpTransport
             ["method"] = method,
             ["params"] = parameters.ToNode(),
         };
-        using var document = JsonStrings.ParseDocument(notification.StringifyJson());
-        await SendAsync(document.RootElement, cancellationToken).ConfigureAwait(false);
+        var document = notification.ToElement();
+        await SendAsync(document, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<MCPClientError?> AttemptAsync(
@@ -637,6 +636,7 @@ public sealed class HttpMcpTransport
             if (!receivedResponse && !linked.IsCancellationRequested)
             {
                 var id = requestId.GetRawText();
+#pragma warning disable RS0030 // JSON the SDK wrote.
                 using var document = JsonDocument.Parse(
                     "{\"jsonrpc\":\"2.0\",\"id\":"
                         + id
@@ -647,6 +647,7 @@ public sealed class HttpMcpTransport
                         )
                         + "}}"
                 );
+#pragma warning restore RS0030
                 DispatchMessage(document.RootElement.Clone());
             }
 

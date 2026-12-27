@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.DeepSeek;
 
@@ -21,7 +22,7 @@ public static class DeepSeekTools
     /// <param name="name">Name the tool goes by in the call and its result.</param>
     public static Tool WebSearch(string name = "web_search")
     {
-        using var document = JsonDocument.Parse("{}");
-        return Tool.ProviderExecuted(WebSearchToolId, name, document.RootElement.Clone());
+        var empty = JsonValues.EmptyObject();
+        return Tool.ProviderExecuted(WebSearchToolId, name, empty);
     }
 }

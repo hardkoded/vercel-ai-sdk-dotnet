@@ -10,7 +10,7 @@ namespace Vercel.AI.Groq;
 /// <summary>The error response handler of the Groq API. Maps to <c>groqFailedResponseHandler</c> in <c>groq-error.ts</c>.</summary>
 internal static class GroqFailedResponseHandler
 {
-    private static readonly JsonNode ErrorSchema = JsonNode.Parse(
+    private static readonly JsonNode ErrorSchema = JsonStrings.ParseLiteral(
         """{"type":"object","required":["error"],"properties":{"error":{"type":"object","required":["message","type"],"properties":{"message":{"type":"string"},"type":{"type":"string"}}}}}"""
     )!;
 

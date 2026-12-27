@@ -199,7 +199,9 @@ public sealed partial class Tool
         var json = call.Output as string ?? "null";
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
             return document.RootElement.ValueKind == JsonValueKind.String
                 ? new TextToolModelOutput(document.RootElement.GetStringValue()!)
                 : new JsonToolModelOutput(document.RootElement.Clone());

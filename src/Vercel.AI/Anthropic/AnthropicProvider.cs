@@ -781,10 +781,12 @@ public class AnthropicLanguageModel : ILanguageModel
     // mutable object a TransformRequestBody may keep.
     private static JsonElement Snapshot(string json)
     {
+#pragma warning disable RS0030 // JSON the SDK wrote.
         using var document = JsonStrings.ParseDocument(
             json,
             new JsonDocumentOptions { MaxDepth = int.MaxValue }
         );
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 

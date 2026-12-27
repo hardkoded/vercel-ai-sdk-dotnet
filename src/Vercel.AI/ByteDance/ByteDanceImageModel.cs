@@ -25,7 +25,7 @@ public sealed class ByteDanceImageModel : IImageModel
     };
 
     // Upstream's byteDanceImageResponseSchema.
-    private static readonly JsonNode ResponseSchema = JsonNode.Parse(
+    private static readonly JsonNode ResponseSchema = JsonStrings.ParseLiteral(
         """
         {
           "type": "object",
@@ -52,7 +52,7 @@ public sealed class ByteDanceImageModel : IImageModel
     )!;
 
     // Upstream's byteDanceErrorSchema.
-    private static readonly JsonNode ErrorSchema = JsonNode.Parse(
+    private static readonly JsonNode ErrorSchema = JsonStrings.ParseLiteral(
         """
         {
           "type": "object",

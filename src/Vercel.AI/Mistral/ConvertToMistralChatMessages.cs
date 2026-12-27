@@ -175,7 +175,9 @@ internal static class ConvertToMistralChatMessages
     {
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             return JsonStrings.ParseNode(json)?.StringifyJson(CompactOptions) ?? "null";
+#pragma warning restore RS0030
         }
         catch (JsonException)
         {

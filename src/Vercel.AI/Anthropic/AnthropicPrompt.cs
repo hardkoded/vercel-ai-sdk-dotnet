@@ -2558,8 +2558,8 @@ public static class AnthropicPrompt
             }
         }
 
-        using var document = JsonStrings.ParseDocument(messages.StringifyJson());
-        return document.RootElement.Clone();
+        var document = messages.ToElement();
+        return document;
     }
 
     // The options the caller set win over the metadata that the call carried, per provider.
@@ -2598,7 +2598,9 @@ public static class AnthropicPrompt
         JsonNode value;
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             value = JsonStrings.ParseNode(tool.OutputJson) ?? JsonValue.Create(tool.OutputJson)!;
+#pragma warning restore RS0030
         }
         catch (JsonException)
         {

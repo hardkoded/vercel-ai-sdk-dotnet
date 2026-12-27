@@ -542,8 +542,10 @@ internal static class UIMessageJson
     private static JsonElement? Element(JsonObject json, string key) =>
         json.ContainsKey(key) ? ToElement(json[key]) : null;
 
+#pragma warning disable RS0030 // JSON the SDK wrote.
     private static JsonNode? ToNode(JsonElement element) =>
         JsonNode.Parse(element.GetRawText(), null, DeepDocument);
+#pragma warning restore RS0030
 
     private static JsonElement ToElement(JsonNode? node) =>
         node == null

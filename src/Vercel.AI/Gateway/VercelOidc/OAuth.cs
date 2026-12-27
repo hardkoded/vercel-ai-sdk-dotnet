@@ -91,7 +91,9 @@ internal static class OAuth
 #else
             var text = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 #endif
+#pragma warning disable RS0030 // Upstream's @vercel/oidc uses JSON.parse.
             var json = JsonStrings.ParseNode(text);
+#pragma warning restore RS0030
             if (!response.IsSuccessStatusCode)
             {
                 var message =
@@ -175,8 +177,10 @@ internal static class OAuth
 #else
             var text = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 #endif
+#pragma warning disable RS0030 // Upstream's @vercel/oidc uses JSON.parse.
             if (
                 JsonStrings.ParseNode(text) is not JsonObject metadata
+#pragma warning restore RS0030
                 || metadata["token_endpoint"] is not JsonValue endpoint
                 || !endpoint.TryGetValue<string>(out var tokenEndpoint)
             )

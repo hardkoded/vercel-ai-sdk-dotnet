@@ -805,10 +805,12 @@ internal static class LanguageModelCallStreaming
                 case RawStreamPart raw:
                     if (options.IncludeRawChunks)
                     {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
                         using (
                             var rawDocument = JsonStrings.ParseDocument(
                                 raw.RawJson.Length == 0 ? "null" : raw.RawJson
                             )
+#pragma warning restore RS0030
                         )
                         {
                             controller.Add(new RawPart(rawDocument.RootElement.Clone()));

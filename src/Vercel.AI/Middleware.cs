@@ -742,7 +742,9 @@ internal static class MiddlewareResults
             GeneratedToolResult result => new ToolResultStreamPart(
                 result.ToolCallId,
                 result.ToolName,
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                 JsonStrings.ParseDocument(result.ResultJson).RootElement.Clone()
+#pragma warning restore RS0030
             )
             {
                 IsError = result.IsError,
@@ -1002,12 +1004,14 @@ public sealed class DefaultSettingsMiddleware : LanguageModelMiddleware
         foreach (var property in overrides.EnumerateObject())
         {
             node[property.Name] = defaults.TryGetProperty(property.Name, out var existing)
+#pragma warning disable RS0030 // JSON the SDK wrote.
                 ? JsonStrings.ParseNode(MergeObjects(existing, property.Value).GetRawText())
+#pragma warning restore RS0030
                 : property.Value.ToNode();
         }
 
-        using var document = JsonStrings.ParseDocument(node.StringifyJson());
-        return document.RootElement.Clone();
+        var document = node.ToElement();
+        return document;
     }
 }
 

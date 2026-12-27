@@ -855,7 +855,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
             JsonElement message;
             try
             {
-                using var document = JsonStrings.ParseDocument(text);
+                using var document = SecureJson.ParseDocument(text);
                 message = document.RootElement.Clone();
             }
             catch (JsonException)

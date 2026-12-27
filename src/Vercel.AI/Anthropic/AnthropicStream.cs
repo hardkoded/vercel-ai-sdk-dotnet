@@ -1735,7 +1735,9 @@ public sealed class AnthropicStream
 
     private static JsonElement ParseElement(string json)
     {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
         using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 

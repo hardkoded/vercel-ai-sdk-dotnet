@@ -67,7 +67,9 @@ public sealed class XaiSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
+#pragma warning disable RS0030 // JSON the SDK wrote.
         var codec = JsonStrings.ParseNode(result.Request!.Body!)!["output_format"]![
+#pragma warning restore RS0030
             "codec"
         ]!.GetValue<string>();
         return new SpeechResult(

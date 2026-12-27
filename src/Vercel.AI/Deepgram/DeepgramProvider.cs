@@ -589,8 +589,8 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                     bag[pair.Key] = pair.Value.ToNode();
                 }
 
-                using var document = JsonStrings.ParseDocument(bag.StringifyJson());
-                request.ProviderOptions = OperationJson.ToDictionary(document.RootElement.Clone());
+                var document = bag.ToElement();
+                request.ProviderOptions = OperationJson.ToDictionary(document);
             }
 
             if (options.Headers is { } headers)
@@ -1174,10 +1174,8 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             AddNumber(deepgram, headers, "dg-pronunciations-applied", "pronunciationsApplied");
             AddText(deepgram, headers, "dg-pronunciation-warnings", "pronunciationWarnings");
             AddText(deepgram, headers, "dg-request-id", "requestId");
-            using var document = JsonStrings.ParseDocument(
-                new JsonObject { ["deepgram"] = deepgram }.StringifyJson()
-            );
-            return document.RootElement.Clone();
+            var document = new JsonObject { ["deepgram"] = deepgram }.ToElement();
+            return document;
         }
 
         private static void AddText(

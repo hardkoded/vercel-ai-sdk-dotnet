@@ -745,8 +745,10 @@ internal sealed class OpenAIResponsesStream
         );
     }
 
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
     private ToolResultStreamPart VideoToolResult(string callId, string itemId, string result) =>
         new(callId, ToCustomToolName("video_read"), JsonSerializer.Deserialize<JsonElement>(result))
+#pragma warning restore RS0030
         {
             ProviderMetadata = OpenAIJson.ProviderMetadata(
                 new JsonObject { ["itemId"] = itemId },
@@ -1019,9 +1021,11 @@ internal sealed class OpenAIResponsesStream
                     new ToolResultStreamPart(
                         shellOutput.CallId,
                         ToCustomToolName("shell"),
+#pragma warning disable RS0030 // JSON the SDK wrote.
                         JsonSerializer.Deserialize<JsonElement>(
                             OpenAIResponsesOutput.ShellCallOutputResult(shellOutput)
                         )
+#pragma warning restore RS0030
                     )
                 );
                 break;
@@ -1431,9 +1435,11 @@ internal sealed class OpenAIResponsesStream
                     new ToolResultStreamPart(
                         programOutput.CallId,
                         OpenAIResponsesLanguageModel.ProgrammaticToolName(_toolNameMapping),
+#pragma warning disable RS0030 // JSON the SDK wrote.
                         JsonSerializer.Deserialize<JsonElement>(
                             OpenAIResponsesOutput.ProgramOutputResult(programOutput)
                         )
+#pragma warning restore RS0030
                     )
                     {
                         ProviderMetadata = OpenAIResponsesOutput.ItemMetadata(
@@ -1473,9 +1479,11 @@ internal sealed class OpenAIResponsesStream
                     new ToolResultStreamPart(
                         mcpToolCallId,
                         mcpToolName,
+#pragma warning disable RS0030 // JSON the SDK wrote.
                         JsonSerializer.Deserialize<JsonElement>(
                             OpenAIResponsesOutput.McpCallResult(mcpCall)
                         )
+#pragma warning restore RS0030
                     )
                     {
                         ProviderMetadata = OpenAIResponsesOutput.ItemMetadata(
@@ -1515,7 +1523,9 @@ internal sealed class OpenAIResponsesStream
                     new ToolResultStreamPart(
                         ResolveOutputItemId(webSearch.Id, outputIndex),
                         WebSearchName(),
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                         JsonSerializer.Deserialize<JsonElement>(webSearchResult.Result)
+#pragma warning restore RS0030
                     )
                     {
                         IsError = webSearchResult.IsError,
@@ -1535,9 +1545,11 @@ internal sealed class OpenAIResponsesStream
                     new ToolResultStreamPart(
                         codeInterpreter.Id,
                         ToCustomToolName("code_interpreter"),
+#pragma warning disable RS0030 // JSON the SDK wrote.
                         JsonSerializer.Deserialize<JsonElement>(
                             OpenAIResponsesOutput.CodeInterpreterResult(codeInterpreter.Outputs)
                         )
+#pragma warning restore RS0030
                     )
                 );
                 break;
@@ -1546,9 +1558,11 @@ internal sealed class OpenAIResponsesStream
                     new ToolResultStreamPart(
                         imageGeneration.Id,
                         ToCustomToolName("image_generation"),
+#pragma warning disable RS0030 // JSON the SDK wrote.
                         JsonSerializer.Deserialize<JsonElement>(
                             OpenAIResponsesOutput.ImageGenerationResult(imageGeneration.Result)
                         )
+#pragma warning restore RS0030
                     )
                 );
                 break;
@@ -1557,12 +1571,14 @@ internal sealed class OpenAIResponsesStream
                     new ToolResultStreamPart(
                         fileSearch.Id,
                         ToCustomToolName("file_search"),
+#pragma warning disable RS0030 // JSON the SDK wrote.
                         JsonSerializer.Deserialize<JsonElement>(
                             OpenAIResponsesOutput.FileSearchResult(
                                 fileSearch.Queries,
                                 fileSearch.Results
                             )
                         )
+#pragma warning restore RS0030
                     )
                 );
                 foreach (

@@ -33,7 +33,9 @@ internal static class OpenAIJson
             case "error-json":
                 return new JsonObject
                 {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                     ["error"] = JsonStrings.ParseNode(output ?? "null"),
+#pragma warning restore RS0030
                 }.StringifyJson(ToolOutputOptions);
             case "execution-denied":
                 return output ?? "Tool call execution denied.";
@@ -64,13 +66,15 @@ internal static class OpenAIJson
 
     public static JsonElement Element(JsonNode node)
     {
-        using var document = JsonStrings.ParseDocument(node.StringifyJson());
-        return document.RootElement.Clone();
+        var document = node.ToElement();
+        return document;
     }
 
     public static JsonElement Parse(string json)
     {
+#pragma warning disable RS0030 // The caller's own JSON.
         using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 
@@ -379,8 +383,8 @@ internal static class OpenAIJson
             }
         }
 
-        using var document = JsonStrings.ParseDocument(projected.StringifyJson());
-        return document.RootElement.Clone();
+        var document = projected.ToElement();
+        return document;
     }
 
     private static JsonNode? ProjectDetails(JsonElement details, params string[] names)

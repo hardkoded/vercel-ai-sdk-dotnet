@@ -29,7 +29,9 @@ internal static class TypedJson
 
     public static T? Deserialize<T>(string json, JsonSerializerOptions? options)
     {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         return JsonSerializer.Deserialize<T>(json, options ?? JsonSchemas.TypeOptions);
+#pragma warning restore RS0030
     }
 
     // A tool output is JSON, or the plain text of an error or of a text result.
@@ -47,7 +49,9 @@ internal static class TypedJson
     {
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
             return document.RootElement.ValueKind is JsonValueKind.String or JsonValueKind.Null;
         }
         catch (JsonException)

@@ -111,7 +111,9 @@ public sealed class GoogleJsonAccumulator
 
     private JsonObject Snapshot()
     {
+#pragma warning disable RS0030 // JSON the SDK wrote.
         return JsonStrings.ParseNode(Write(_root)) as JsonObject ?? new JsonObject();
+#pragma warning restore RS0030
     }
 
     private string Apply(GooglePartialArgument arg)

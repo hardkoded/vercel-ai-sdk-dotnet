@@ -506,7 +506,7 @@ public static class OpenAIChatMessages
         }
         else if (toolCalls.Count > 0)
         {
-            json["content"] = text.Length == 0 ? JsonNode.Parse("null") : text;
+            json["content"] = text.Length == 0 ? JsonStrings.ParseLiteral("null") : text;
         }
         else
         {

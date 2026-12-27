@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
+#pragma warning disable RS0030 // The secure parser wraps the direct parser.
 namespace Vercel.AI.ProviderUtils;
 
 /// <summary>Parses JSON and rejects <c>__proto__</c> and <c>constructor.prototype</c> payload keys. Maps to <c>secure-json-parse.ts</c>.</summary>

@@ -860,8 +860,8 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 ["amazonBedrock"] = metadataPayload,
                 ["bedrock"] = metadataPayload.DeepClone(),
             };
-            using var metadataDocument = JsonStrings.ParseDocument(wrapper.StringifyJson());
-            providerMetadata = metadataDocument.RootElement.Clone();
+            var metadataDocument = wrapper.ToElement();
+            providerMetadata = metadataDocument;
         }
 
         yield return new FinishStreamPart(
@@ -934,8 +934,8 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             ["amazonBedrock"] = payload,
             ["bedrock"] = payload.DeepClone(),
         };
-        using var document = JsonStrings.ParseDocument(wrapper.StringifyJson());
-        return document.RootElement.Clone();
+        var document = wrapper.ToElement();
+        return document;
     }
 
     private static Vercel.AI.Prompt.ProviderStreamError CreateStreamError(
@@ -2457,8 +2457,8 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             ["amazonBedrock"] = payload,
             ["bedrock"] = payload.DeepClone(),
         };
-        using var document = JsonStrings.ParseDocument(metadata.StringifyJson());
-        JsonElement? providerMetadata = document.RootElement.Clone();
+        var document = metadata.ToElement();
+        JsonElement? providerMetadata = document;
 
         return new LanguageModelGenerateResult(
             content,

@@ -439,7 +439,9 @@ public sealed class OpenAIDecisionModel : IDecisionCaller
                         ? new JsonObject
                         {
                             ["type"] = "input_json",
+#pragma warning disable RS0030 // JSON the SDK wrote.
                             ["data"] = JsonStrings.ParseNode(serialized),
+#pragma warning restore RS0030
                         }
                         : new JsonObject { ["type"] = "input_text", ["text"] = serialized }
                 );

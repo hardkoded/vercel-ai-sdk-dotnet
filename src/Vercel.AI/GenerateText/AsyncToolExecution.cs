@@ -338,9 +338,11 @@ internal sealed class AsyncToolExecution
 
     private static JsonElement ParseInput(GeneratedToolCall call)
     {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         using var document = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson
         );
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 

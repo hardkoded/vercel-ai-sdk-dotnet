@@ -388,10 +388,12 @@ public sealed class AiClient : IAiClient
             T? value;
             try
             {
+#pragma warning disable RS0030 // JSON the SDK wrote.
                 value = JsonSerializer.Deserialize<T>(
                     generated.Output!.Value.GetRawText(),
                     serializerOptions
                 );
+#pragma warning restore RS0030
             }
             catch (Exception error) when (error is JsonException or NotSupportedException)
             {

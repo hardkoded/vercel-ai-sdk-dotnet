@@ -1178,9 +1178,11 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
         {
             try
             {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                 using var document = JsonStrings.ParseDocument(
                     result.Output.Length == 0 ? "null" : result.Output
                 );
+#pragma warning restore RS0030
                 return document.RootElement.Clone();
             }
             catch (JsonException)

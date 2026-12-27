@@ -440,8 +440,8 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
 
             if (root["usage"] is JsonObject usageObject)
             {
-                using var usageDocument = JsonStrings.ParseDocument(usageObject.StringifyJson());
-                usageElement = usageDocument.RootElement.Clone();
+                var usageDocument = usageObject.ToElement();
+                usageElement = usageDocument;
             }
 
             var choice = root["choices"] is JsonArray { Count: > 0 } choices
@@ -457,10 +457,8 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 && choice["usage"] is JsonObject choiceUsageObject
             )
             {
-                using var choiceUsageDocument = JsonStrings.ParseDocument(
-                    choiceUsageObject.StringifyJson()
-                );
-                choiceUsageElement = choiceUsageDocument.RootElement.Clone();
+                var choiceUsageDocument = choiceUsageObject.ToElement();
+                choiceUsageElement = choiceUsageDocument;
             }
 
             var finishText = AsString(choice["finish_reason"]);
@@ -495,10 +493,12 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             if (delta["content"] != null)
             {
                 JsonElement contentElement;
+#pragma warning disable RS0030 // JSON the SDK wrote.
                 using (
                     var contentDocument = JsonStrings.ParseDocument(
                         delta["content"]!.StringifyJson()
                     )
+#pragma warning restore RS0030
                 )
                 {
                     contentElement = contentDocument.RootElement.Clone();

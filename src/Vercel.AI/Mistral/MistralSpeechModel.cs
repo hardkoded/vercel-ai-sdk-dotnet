@@ -75,7 +75,9 @@ public sealed class MistralSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
+#pragma warning disable RS0030 // JSON the SDK wrote.
         var format = JsonStrings.ParseNode(result.Request!.Body!)![
+#pragma warning restore RS0030
             "response_format"
         ]!.GetValue<string>();
         return new SpeechResult(

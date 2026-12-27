@@ -71,13 +71,17 @@ internal static class AnthropicJson
 
     public static JsonElement Parse(string json)
     {
+#pragma warning disable RS0030 // The caller's own JSON.
         using var document = JsonStrings.ParseDocument(json);
+#pragma warning restore RS0030
         return document.RootElement.Clone();
     }
 
     public static JsonObject ParseObject(string json)
     {
+#pragma warning disable RS0030 // The caller's own JSON.
         return JsonStrings.ParseNode(json) as JsonObject ?? new JsonObject();
+#pragma warning restore RS0030
     }
 
     public static bool IsObject(JsonElement element)

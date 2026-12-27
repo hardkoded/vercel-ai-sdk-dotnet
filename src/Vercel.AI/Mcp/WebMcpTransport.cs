@@ -212,9 +212,8 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
             message["params"] = parameters.ToNode();
         }
 
-        using var document = JsonStrings.ParseDocument(message.StringifyJson());
-        var response = await SendCoreAsync(document.RootElement, cancellationToken)
-            .ConfigureAwait(false);
+        var document = message.ToElement();
+        var response = await SendCoreAsync(document, cancellationToken).ConfigureAwait(false);
         return response is { } value ? StdioMcpTransport.Unwrap(value) : default;
     }
 
@@ -352,8 +351,8 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
             request["error"] = failure;
         }
 
-        using var responseDocument = JsonStrings.ParseDocument(request.StringifyJson());
-        var response = responseDocument.RootElement.Clone();
+        var responseDocument = request.ToElement();
+        var response = responseDocument;
         OnMessage?.Invoke(response);
         return response;
     }
@@ -446,8 +445,8 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         }
         else
         {
-            using var empty = JsonDocument.Parse("{}");
-            input = empty.RootElement.Clone();
+            var empty = JsonValues.EmptyObject();
+            input = empty;
         }
 
         string text;

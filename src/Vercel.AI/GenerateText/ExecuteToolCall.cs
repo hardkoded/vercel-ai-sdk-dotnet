@@ -85,11 +85,13 @@ internal static class ToolCallExecution
             ExecutedTool executed;
             try
             {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
                 using var arguments = JsonStrings.ParseDocument(
                     string.IsNullOrWhiteSpace(toolCall.ArgumentsJson)
                         ? "{}"
                         : toolCall.ArgumentsJson
                 );
+#pragma warning restore RS0030
                 var input = arguments.RootElement.Clone();
                 var output = default(string);
 

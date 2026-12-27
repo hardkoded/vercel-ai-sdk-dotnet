@@ -586,7 +586,7 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
             }
         }
 
-        using var schemaDocument = JsonStrings.ParseDocument(schema.StringifyJson());
+        var schemaDocument = schema.ToElement();
         var result = await _model
             .DoGenerateAsync(
                 new LanguageModelCallOptions
@@ -601,7 +601,7 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
                         new SystemModelMessage(SystemPrompt),
                         new UserModelMessage(content),
                     },
-                    JsonSchema = schemaDocument.RootElement.Clone(),
+                    JsonSchema = schemaDocument,
                     JsonSchemaName = "extraction",
                     Headers = headers,
                     ProviderOptions = providerOptions,
@@ -616,7 +616,9 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
         {
             try
             {
+#pragma warning disable RS0030 // Text that was already parsed and checked.
                 using var document = JsonStrings.ParseDocument(result.RawResponse);
+#pragma warning restore RS0030
                 body = document.RootElement.Clone();
             }
             catch (JsonException) { }

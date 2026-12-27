@@ -210,9 +210,11 @@ internal static class ToResponseMessages
             return null;
         }
 
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         using var input = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(toolCall.ArgumentsJson) ? "{}" : toolCall.ArgumentsJson
         );
+#pragma warning restore RS0030
         return DeepEqual.IsDeepEqualData(schemaInput, input.RootElement) ? null : schemaInput;
     }
 
@@ -226,7 +228,9 @@ internal static class ToResponseMessages
 
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             using var document = JsonStrings.ParseDocument(call.ArgumentsJson);
+#pragma warning restore RS0030
             if (
                 document.RootElement.ValueKind
                 is JsonValueKind.Object
@@ -256,7 +260,9 @@ internal static class ToResponseMessages
     {
         try
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             using var document = JsonStrings.ParseDocument(result.ResultJson);
+#pragma warning restore RS0030
             if (document.RootElement.ValueKind == JsonValueKind.String)
             {
                 return document.RootElement.GetStringValue() ?? string.Empty;
@@ -297,9 +303,11 @@ internal static class ToResponseMessages
             );
         }
 
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         using var input = JsonStrings.ParseDocument(
             string.IsNullOrWhiteSpace(result.InputJson) ? "{}" : result.InputJson
         );
+#pragma warning restore RS0030
         var output = tool.ToModelOutput(
             new ToolModelOutputCall(result.ToolCallId, input.RootElement.Clone(), result.ResultJson)
         );
