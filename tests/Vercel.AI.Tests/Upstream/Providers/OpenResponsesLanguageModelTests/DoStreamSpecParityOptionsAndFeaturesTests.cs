@@ -263,7 +263,15 @@ public sealed class DoStreamSpecParityOptionsAndFeaturesTests
         var original = Model(
             new RequestCaptureHandler(),
             generateId: MockId(),
-            configure: options => options.SupportedUrls = supportedUrls
+            configure: options =>
+            {
+                options.ApiKey = null;
+                options.ApiKeyEnvironmentVariable = string.Empty;
+                options.Headers = Resolvable<IReadOnlyDictionary<string, string?>>.From(() =>
+                    new Dictionary<string, string?> { ["Authorization"] = "Bearer test-key" }
+                );
+                options.SupportedUrls = supportedUrls;
+            }
         );
         var serialized = original.Serialize();
         var roundTripped = new SerializedModelOptions(
@@ -278,11 +286,7 @@ public sealed class DoStreamSpecParityOptionsAndFeaturesTests
                 """{"id":"resp_wf_1","object":"response","created_at":0,"model":"test-model","status":"completed","output":[{"id":"msg_wf","type":"message","role":"assistant","status":"completed","content":[{"type":"output_text","text":"Cited","annotations":[{"type":"url_citation","start_index":0,"end_index":5,"url":"https://example.com","title":"Example"}]}]}],"usage":{"input_tokens":1,"output_tokens":1,"total_tokens":2}}""",
         };
 
-        var restored = OpenResponsesLanguageModel.Deserialize(
-            roundTripped,
-            options => options.ApiKey = "test-key",
-            capture
-        );
+        var restored = OpenResponsesLanguageModel.Deserialize(roundTripped, handler: capture);
 
         Assert.Equal(supportedUrls, restored.SupportedUrls);
 
@@ -296,6 +300,7 @@ public sealed class DoStreamSpecParityOptionsAndFeaturesTests
         Assert.Equal("https://example.com", source.Url);
         Assert.Equal("Example", source.Title);
         Assert.Equal("https://localhost:1234/v1/responses", capture.Requests[0].Uri!.AbsoluteUri);
+        Assert.Equal("Bearer test-key", capture.Requests[0].Headers["Authorization"]);
 
         var withCallbackSupportedUrls = Model(new RequestCaptureHandler(), configure: options =>
             options.SupportedUrlsProvider = () => supportedUrls

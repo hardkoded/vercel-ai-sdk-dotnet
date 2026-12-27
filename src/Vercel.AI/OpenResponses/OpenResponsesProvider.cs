@@ -192,6 +192,9 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
     /// Serializes the model id and config for a workflow boundary. Maps to <c>[WORKFLOW_SERIALIZE]</c>.
     /// Throws a <see cref="SerializationError"/> when extensions, a <c>TransformRequestBody</c> hook or a
     /// <c>SupportedUrlsProvider</c> are configured, because a function cannot cross the boundary.
+    /// The config holds the resolved request headers, including the <c>Authorization</c> header with the API key, as
+    /// upstream does. Store the result as a secret. An API key or headers that resolve asynchronously cannot cross the
+    /// boundary, so this throws a <see cref="SerializationError"/>.
     /// </summary>
     public SerializedModelOptions Serialize()
     {
@@ -217,9 +220,16 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             );
         }
 
+        var headers = HeadersAsync(null, CancellationToken.None);
+        if (!headers.IsCompleted)
+        {
+            throw new SerializationError("Cannot serialize asynchronous model options.");
+        }
+
         var config = new Dictionary<string, object?>
         {
             ["provider"] = Provider,
+            ["headers"] = headers.GetAwaiter().GetResult(),
             ["providerOptionsName"] = _provider.Name,
             ["url"] = RequestUri().ToString(),
             ["strictResponseInput"] = options.StrictResponseInput,
@@ -240,7 +250,10 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
     /// <summary>Restores a model from <see cref="Serialize"/>. Maps to <c>[WORKFLOW_DESERIALIZE]</c>.</summary>
     /// <param name="serialized">The serialized model id and config.</param>
     /// <param name="configure">
-    /// Sets what is not serialized, such as the API key, headers and the ID generator.
+    /// Sets what is not serialized, such as the ID generator. The restored model sends the serialized headers.
+    /// <c>ApiKey</c> replaces the serialized <c>Authorization</c> header. <c>Headers</c>, or a <c>BaseUrl</c> of another
+    /// origin, drops all serialized headers. When the config holds headers, no environment variable is read for the key,
+    /// unless <c>ApiKeyEnvironmentVariable</c> is set here.
     /// </param>
     /// <param name="handler">HTTP handler. Pass one from tests.</param>
     public static OpenResponsesLanguageModel Deserialize(
@@ -286,9 +299,63 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
                 _ => null,
             }
             : null;
+
+        // The serialized headers are the complete resolved set, so no environment variable adds to them.
+        var headers = Headers(config);
+        if (headers != null)
+        {
+            options.ApiKeyEnvironmentVariable = string.Empty;
+        }
+
+        var serializedBaseUrl = options.BaseUrl;
         configure?.Invoke(options);
+
+        // They hold credentials, so they are not sent to an origin that configure changed.
+        if (
+            headers != null
+            && options.Headers is null
+            && ProviderValues.IsSameOrigin(options.BaseUrl, serializedBaseUrl)
+        )
+        {
+            if (headers.ContainsKey("user-agent"))
+            {
+                options.UserAgentSuffix ??= string.Empty;
+            }
+
+            if (options.ApiKey != null)
+            {
+                headers.Remove("authorization");
+            }
+
+            options.Headers = Resolvable<IReadOnlyDictionary<string, string?>>.From(headers);
+        }
+
         return (OpenResponsesLanguageModel)
             OpenResponsesProvider.Create(options, handler).LanguageModel(serialized.ModelId);
+    }
+
+    private static Dictionary<string, string?>? Headers(IReadOnlyDictionary<string, object?> config)
+    {
+        if (!config.TryGetValue("headers", out var value))
+        {
+            return null;
+        }
+
+        IEnumerable<KeyValuePair<string, object?>>? pairs = value switch
+        {
+            JsonElement { ValueKind: JsonValueKind.Object } json => json.EnumerateObject()
+                .Select(property => new KeyValuePair<string, object?>(
+                    property.Name,
+                    property.Value
+                )),
+            IEnumerable<KeyValuePair<string, object?>> dictionary => dictionary,
+            _ => null,
+        };
+        return pairs?.ToDictionary(
+            pair => pair.Key,
+            pair => Text(pair.Value),
+            StringComparer.OrdinalIgnoreCase
+        );
     }
 
     private static string? Text(IReadOnlyDictionary<string, object?> config, string key) =>
@@ -328,7 +395,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
                 HttpMethod.Post,
                 uri,
                 body.StringifyJson(),
-                await HeadersAsync(options, cancellationToken).ConfigureAwait(false),
+                await HeadersAsync(options.Headers, cancellationToken).ConfigureAwait(false),
                 cancellationToken
             )
             .ConfigureAwait(false);
@@ -370,7 +437,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             .Http.OpenSseResponseAsync(
                 RequestUri(),
                 json,
-                await HeadersAsync(options, cancellationToken).ConfigureAwait(false),
+                await HeadersAsync(options.Headers, cancellationToken).ConfigureAwait(false),
                 cancellationToken
             )
             .ConfigureAwait(false);
@@ -1140,7 +1207,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
     }
 
     private async Task<Dictionary<string, string?>> HeadersAsync(
-        LanguageModelCallOptions options,
+        IReadOnlyDictionary<string, string?>? callHeaders,
         CancellationToken cancellationToken
     )
     {
@@ -1171,9 +1238,9 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
             headers[pair.Key] = pair.Value;
         }
 
-        if (options.Headers != null)
+        if (callHeaders != null)
         {
-            foreach (var pair in options.Headers)
+            foreach (var pair in callHeaders)
             {
                 headers[pair.Key] = pair.Value;
             }
