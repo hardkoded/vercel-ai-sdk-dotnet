@@ -173,7 +173,7 @@ public sealed class GroqChatLanguageModel : ILanguageModel
             null,
             response.Body,
             parsed.Model,
-            Created(parsed.Created),
+            UnixTime.FromSeconds(parsed.Created),
             response.Headers,
             null,
             LanguageModelStreamRequest.FromJson(body)
@@ -224,16 +224,6 @@ public sealed class GroqChatLanguageModel : ILanguageModel
             sse.Dispose();
             throw;
         }
-    }
-
-    private static DateTimeOffset? Created(double? created)
-    {
-        return
-            created is { } seconds
-            && !double.IsNaN(seconds)
-            && seconds is >= -62135596800 and <= 253402300799
-            ? DateTimeOffset.FromUnixTimeMilliseconds((long)(seconds * 1000))
-            : null;
     }
 
     private static JsonDocument ParseResponseBody(string body)
@@ -538,7 +528,7 @@ public sealed class GroqChatLanguageModel : ILanguageModel
                 yield return new ResponseMetadataStreamPart(
                     chunk.Id,
                     chunk.Model,
-                    Created(chunk.Created)
+                    UnixTime.FromSeconds(chunk.Created)
                 );
             }
 

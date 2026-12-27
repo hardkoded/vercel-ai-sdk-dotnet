@@ -508,12 +508,7 @@ public sealed class ScaleDownExtractionModel : IExtractionCaller
                     }
                 );
         // An out-of-range value leaves the timestamp unset, as an invalid Date does upstream.
-        DateTime? timestamp =
-            value.Created is { } created && Math.Abs(created) < 253402300799
-                ? new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMilliseconds(
-                    created * 1000
-                )
-                : null;
+        var timestamp = UnixTime.FromSeconds(value.Created)?.UtcDateTime;
         return new ExtractionModelResult(
             answers,
             warnings: warnings,

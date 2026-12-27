@@ -477,8 +477,8 @@ public sealed class DeepSeekResponsesLanguageModel : ILanguageModel
     {
         return
             OpenAIJson.Child(response, "created_at") is { ValueKind: JsonValueKind.Number } created
-            && created.TryGetInt64(out var seconds)
-            ? DateTimeOffset.FromUnixTimeSeconds(seconds)
+            && created.TryGetDouble(out var seconds)
+            ? UnixTime.FromSeconds(seconds)
             : null;
     }
 

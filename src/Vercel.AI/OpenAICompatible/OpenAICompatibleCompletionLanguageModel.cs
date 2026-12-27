@@ -223,14 +223,8 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
             if (!started)
             {
                 started = true;
-                var created = ReadInt(root, "created");
-                if (created == 0)
-                {
-                    created = null;
-                }
-
-                DateTimeOffset? timestamp =
-                    created == null ? null : DateTimeOffset.FromUnixTimeSeconds(created.Value);
+                var created = ReadDouble(root, "created");
+                var timestamp = created == 0 ? null : UnixTime.FromSeconds(created);
                 yield return new ResponseMetadataStreamPart(
                     AsString(root["id"]),
                     AsString(root["model"]),
@@ -563,20 +557,17 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
         return string.IsNullOrEmpty(text) ? null : text;
     }
 
-    private static DateTimeOffset? Timestamp(JsonElement root)
-    {
-        if (
-            !root.TryGetProperty("created", out var created)
-            || created.ValueKind != JsonValueKind.Number
-            || !created.TryGetInt64(out var seconds)
-            || seconds == 0
-        )
-        {
-            return null;
-        }
+    // Some OpenAI-compatible providers use 0 as a placeholder timestamp.
+    private static DateTimeOffset? Timestamp(JsonElement root) =>
+        root.TryGetProperty("created", out var created)
+        && created.ValueKind == JsonValueKind.Number
+        && created.TryGetDouble(out var seconds)
+        && seconds != 0
+            ? UnixTime.FromSeconds(seconds)
+            : null;
 
-        return DateTimeOffset.FromUnixTimeSeconds(seconds);
-    }
+    private static double? ReadDouble(JsonObject obj, string name) =>
+        obj[name] is JsonValue value && value.TryGetValue<double>(out var number) ? number : null;
 
     private static int? ReadInt(JsonObject obj, string name)
     {

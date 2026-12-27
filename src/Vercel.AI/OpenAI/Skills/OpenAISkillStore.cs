@@ -169,7 +169,12 @@ public sealed class OpenAISkillStore : ISkillStore
             && defaultElement.ValueKind == JsonValueKind.String
                 ? defaultElement.GetStringValue()
                 : null;
-        long? created = OpenAIJson.Unix(root, "created_at");
+        long? created =
+            root.TryGetProperty("created_at", out var createdElement)
+            && createdElement.ValueKind == JsonValueKind.Number
+            && createdElement.TryGetInt64(out var createdSeconds)
+                ? createdSeconds
+                : null;
         return new OpenAISkillUpload(
             id,
             name,

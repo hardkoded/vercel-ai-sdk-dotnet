@@ -509,19 +509,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
 
     private static string? Timestamp(JsonElement element, string name)
     {
-        // Outside DateTimeOffset's range, like an invalid JavaScript Date, there is no timestamp.
-        if (
-            Number(element, name) is not { } seconds
-            || seconds * 1000 < -62135596800000
-            || seconds * 1000 > 253402300799999
-        )
-        {
-            return null;
-        }
-
-        return DateTimeOffset
-            .FromUnixTimeMilliseconds((long)Math.Truncate(seconds * 1000))
-            .UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
+        return Number(element, name) is { } seconds ? UnixTime.ToIsoString(seconds * 1000) : null;
     }
 
     // Mirrors upstream's parseBatchProviderOptions: an Azure-named provider reads "azure" first, then falls back to "openai".
@@ -1224,12 +1212,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
             RawFinishReason = incompleteReason,
             Usage = ConvertUsage(body),
             ResponseId = Str(body, "id"),
-            Timestamp =
-                body.TryGetProperty("created_at", out var created)
-                && created.ValueKind == JsonValueKind.Number
-                && created.TryGetInt64(out var seconds)
-                    ? DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime
-                    : null,
+            Timestamp = UnixTime.FromSeconds(OpenAIJson.Unix(body, "created_at"))?.UtcDateTime,
             ModelId = Str(body, "model"),
             ProviderMetadata = OpenAIJson.ProviderMetadata(openai),
         };

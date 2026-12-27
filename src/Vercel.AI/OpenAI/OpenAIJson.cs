@@ -599,24 +599,17 @@ internal static class OpenAIJson
         }
     }
 
-    public static DateTimeOffset? UnixSeconds(long? seconds)
-    {
-        if (seconds == null || seconds.Value == 0)
-        {
-            return null;
-        }
+    public static DateTimeOffset? UnixSeconds(double? seconds) =>
+        seconds == 0 ? null : UnixTime.FromSeconds(seconds);
 
-        return DateTimeOffset.FromUnixTimeSeconds(seconds.Value);
-    }
-
-    public static long? Unix(JsonElement element, string name)
+    public static double? Unix(JsonElement element, string name)
     {
         if (!element.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Number)
         {
             return null;
         }
 
-        return value.TryGetInt64(out var seconds) ? seconds : null;
+        return value.TryGetDouble(out var seconds) ? seconds : null;
     }
 }
 

@@ -568,12 +568,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             }
         }
 
-        DateTimeOffset? timestamp = null;
-        var created = ReadInt(root, "created_at");
-        if (created is > 0)
-        {
-            timestamp = DateTimeOffset.FromUnixTimeSeconds(created.Value);
-        }
+        var timestamp = UnixTime.FromSeconds(ReadDouble(root, "created_at"));
 
         return new ParsedResponse(
             content,
@@ -772,6 +767,13 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
         return media;
     }
 
+    private static double? ReadDouble(JsonElement element, string name) =>
+        element.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.Number
+        && value.TryGetDouble(out var number)
+            ? number
+            : null;
+
     private static int? ReadInt(JsonElement element, string name)
     {
         if (
@@ -887,11 +889,11 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
                 case "response.created":
                     var created = chunk.GetProperty("response");
                     _responseId = ReadString(created, "id");
-                    var seconds = ReadInt(created, "created_at");
+                    var seconds = ReadDouble(created, "created_at");
                     yield return new ResponseMetadataStreamPart(
                         _responseId,
                         ReadString(created, "model"),
-                        seconds == null ? null : DateTimeOffset.FromUnixTimeSeconds(seconds.Value)
+                        UnixTime.FromSeconds(seconds)
                     );
                     break;
                 case "response.output_item.added":

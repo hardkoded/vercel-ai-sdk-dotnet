@@ -2074,7 +2074,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             OpenAIJson.ProviderMetadata(providerMetadata, providerOptionsName),
             raw,
             string.IsNullOrEmpty(responseModel) ? null : responseModel,
-            OpenAIJson.UnixSeconds(response.CreatedAt is { } createdAt ? (long)createdAt : null),
+            OpenAIJson.UnixSeconds(response.CreatedAt),
             headers,
             structuredOutputText
         );

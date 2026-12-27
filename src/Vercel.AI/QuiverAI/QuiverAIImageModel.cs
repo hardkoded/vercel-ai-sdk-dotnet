@@ -225,8 +225,7 @@ public sealed class QuiverAIImageModel : IImageModel
             && createdElement.ValueKind == JsonValueKind.Number
                 ? createdElement.GetInt64()
                 : 0;
-        var responseTimestamp =
-            created != 0 ? DateTimeOffset.FromUnixTimeSeconds(created) : timestamp;
+        var responseTimestamp = created != 0 ? UnixTime.FromSeconds(created) : timestamp;
         var providerMetadata = OperationJson.Parse(
             new JsonObject { ["quiverai"] = quiverai }.StringifyJson()
         );
@@ -237,7 +236,7 @@ public sealed class QuiverAIImageModel : IImageModel
             providerMetadata,
             new ProviderResponse(
                 response.Headers,
-                timestamp: responseTimestamp.UtcDateTime,
+                timestamp: responseTimestamp?.UtcDateTime,
                 modelId: ModelId
             ),
             mediaTypes: mediaTypes
