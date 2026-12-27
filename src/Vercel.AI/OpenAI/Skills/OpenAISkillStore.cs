@@ -150,7 +150,7 @@ public sealed class OpenAISkillStore : ISkillStore
             ApiKeys.Combine(_provider.Options.BaseUrl, "skills").AbsoluteUri,
             response.Headers,
             OpenAISkillsApi.OpenAISkillResponseSchema,
-            response.RequestBodyValues
+            response.RequestBodyValues?.Invoke()
         );
         return new OpenAISkillUpload(
             skill.Id,

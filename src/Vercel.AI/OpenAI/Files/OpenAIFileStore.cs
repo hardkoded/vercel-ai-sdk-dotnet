@@ -492,7 +492,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
                 ApiKeys.Combine(_provider.Options.BaseUrl, "files").AbsoluteUri,
                 response.Headers,
                 OpenAIFilesApi.OpenAIFilesResponseSchema,
-                response.RequestBodyValues
+                response.RequestBodyValues?.Invoke()
             )
         );
     }

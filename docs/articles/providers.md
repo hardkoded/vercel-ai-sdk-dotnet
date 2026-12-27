@@ -2258,7 +2258,7 @@ A tool result built from content parts (`new ToolModelMessage(toolCallId, toolNa
 
 ## xAI files
 
-`XaiProvider.Files()` returns an `XaiFiles` client for the Files API. It implements the operations `IFileStore`, so `UploadFile.UploadFileAsync` and `UploadFileAsync(UploadFileCall, ...)` take tagged upload data: `data` (bytes or base64), `text`, and `stream` with a `System.IO.Stream`, which the upload disposes. Stream data is sent as it is read, so the file is not held in memory, and the request has no `Content-Length`. Upload options are `XaiFilesOptions`, or `providerOptions.xai`: A response with a field of the wrong type throws an `ApiException` with the message `Invalid JSON response`. `XaiFileMetadata.Bytes` and `XaiFileResult.ByteSize` are `double?`, so a size is passed through as xAI sends it.
+`XaiProvider.Files()` returns an `XaiFiles` client for the Files API. It implements the operations `IFileStore`, so `UploadFile.UploadFileAsync` and `UploadFileAsync(UploadFileCall, ...)` take tagged upload data: `data` (bytes or base64), `text`, and `stream` with a `System.IO.Stream`, which the upload disposes. Stream data is sent as it is read, so the file is not held in memory, and the request has no `Content-Length`. Upload options are `XaiFilesOptions`, or `providerOptions.xai`:
 
 - **teamId** _string_: sent as `team_id`.
 - **expiresAfter** _integer_: seconds after upload before the file expires, from 3600 to 2592000. It is sent as `expires_after` before the file part, because xAI rejects it after the file. Leave it unset to keep the file until it is deleted.
@@ -2266,7 +2266,7 @@ A tool result built from content parts (`new ToolModelMessage(toolCallId, toolNa
 
 Invalid options throw `InvalidArgumentException` before any request. `UploadAsync(XaiFileUpload, ...)` sends the same request without the operation. It streams `XaiFileUpload.Stream` too, and disposes that stream when the request fails.
 
-Every file response is validated. An upload or metadata response must have a string `id`, a delete response must have a string `id` and a boolean `deleted`, and the other fields must have the expected type or be null. A response that does not throws `ApiException` (`Invalid JSON response`), whose inner exception says what failed. This also applies to the input file upload of an xAI batch.
+Every file response is validated. An upload or metadata response must have a string `id`, a delete response must have a string `id` and a boolean `deleted`, and the other fields must have the expected type or be null. A response that does not throws `ApiException` (`Invalid JSON response`), whose inner exception says what failed. This also applies to the input file upload of an xAI batch. A response with a field of the wrong type throws an `ApiException` with the message `Invalid JSON response`. `XaiFileMetadata.Bytes` and `XaiFileResult.ByteSize` are `double?`, so a size is passed through as xAI sends it.
 
 `XaiFileMetadata.CreatedAt` and `ExpiresAt` are the response numbers in unix seconds (`double?`), so a fraction or a very large value is kept. A `created_at` or `expires_at` outside the `DateTimeOffset` range leaves `CreatedAt` or `ExpiresAt` null, where upstream returns an invalid `Date`. The number stays in the metadata.
 

@@ -708,7 +708,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                 _url("images/edits").AbsoluteUri,
                 response.Headers,
                 OpenAIImageApi.OpenAIImageResponseSchema,
-                response.RequestBodyValues
+                response.RequestBodyValues?.Invoke()
             ),
             OpenAIJson.String(openai, "outputFormat"),
             warnings,
@@ -961,7 +961,10 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             return null;
         }
 
-        return usage.TryGetProperty(name, out var value) && value.TryGetInt32(out var number)
+        return
+            usage.TryGetProperty(name, out var value)
+            && value.ValueKind == JsonValueKind.Number
+            && value.TryGetInt32(out var number)
             ? number
             : null;
     }
@@ -980,6 +983,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         return
             details.ValueKind == JsonValueKind.Object
             && details.TryGetProperty(name, out var value)
+            && value.ValueKind == JsonValueKind.Number
             && value.TryGetInt32(out var number)
             ? number
             : null;
