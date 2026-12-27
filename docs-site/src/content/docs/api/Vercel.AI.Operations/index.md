@@ -19,6 +19,7 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [AudioChunkStream](/api/Vercel.AI.Operations/AudioChunkStream/) | Audio the model may take ownership of. Chunks are written with Write(byte[]) or Write(string) (base64) and read through GetReader(). |
 | [AudioFormat](/api/Vercel.AI.Operations/AudioFormat/) | The format of raw input audio. Maps to SharedV4AudioFormat. |
 | [Batch](/api/Vercel.AI.Operations/Batch/) | Batch operations. Maps to startBatch, getBatchStatus, getBatchResults, listBatches, and cancelBatch. |
+| [BatchCallOptions](/api/Vercel.AI.Operations/BatchCallOptions/) | Options every batch call takes. Maps to BatchCallOptions. |
 | [BatchCancelResult](/api/Vercel.AI.Operations/BatchCancelResult/) | Cancellation result. |
 | [BatchContentPart](/api/Vercel.AI.Operations/BatchContentPart/) | One content part inside a batch text result. |
 | [BatchError](/api/Vercel.AI.Operations/BatchError/) | An error of a batch item. Maps to BatchError. |
@@ -34,19 +35,18 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [BatchReference](/api/Vercel.AI.Operations/BatchReference/) | A version-2 batch reference. Upstream BatchReference. |
 | [BatchRequest](/api/Vercel.AI.Operations/BatchRequest/) | One request in a batch, discriminated by Type. Maps to BatchRequest. |
 | [BatchRequestCounts](/api/Vercel.AI.Operations/BatchRequestCounts/) | Request counts. |
-| [BatchRequestOptions](/api/Vercel.AI.Operations/BatchRequestOptions/) | Options for batch operations. |
 | [BatchRequestWarning](/api/Vercel.AI.Operations/BatchRequestWarning/) | A warning tied to a request. |
 | [BatchStartResult](/api/Vercel.AI.Operations/BatchStartResult/) | Start acknowledgement. |
 | [BatchStatus](/api/Vercel.AI.Operations/BatchStatus/) | The latest status of a batch. It is also upstream's Batch (BatchReference &amp; BatchStatus), so the start, list, and status results are all BatchReference values. |
 | [BatchTextGeneration](/api/Vercel.AI.Operations/BatchTextGeneration/) | A provider text generation inside a batch item. |
 | [BatchUsage](/api/Vercel.AI.Operations/BatchUsage/) | Usage returned to batch callers. |
+| [CancelBatchOptions](/api/Vercel.AI.Operations/CancelBatchOptions/) | Options for CancelBatchAsync(CancelBatchOptions, CancellationToken). Upstream CancelBatchOptions. |
 | [Decide](/api/Vercel.AI.Operations/Decide/) | Decides typed questions. Maps to experimental_decide. |
 | [DecideEvent](/api/Vercel.AI.Operations/DecideEvent/) | Lifecycle event for decide. |
 | [DecideRequest](/api/Vercel.AI.Operations/DecideRequest/) | Options for DecideAsync(DecideRequest, CancellationToken). |
 | [DecisionAnswer](/api/Vercel.AI.Operations/DecisionAnswer/) | One model answer. Numbers are returned unchanged. |
 | [DecisionBooleanCriteria](/api/Vercel.AI.Operations/DecisionBooleanCriteria/) | Optional descriptions of the true and false outcomes of a boolean question. A side that is never set is left out of the wire request. A side set to null is sent as null. |
 | [DecisionBox](/api/Vercel.AI.Operations/DecisionBox/) | Edges in [0, 1], measured from the image's top-left corner. |
-| [DecisionCaller](/api/Vercel.AI.Operations/DecisionCaller/) | Helpers for IDecisionCaller. |
 | [DecisionChoiceCriteria](/api/Vercel.AI.Operations/DecisionChoiceCriteria/) | Criteria of a choice question: a nonempty map of option names to descriptions. A null description means none. |
 | [DecisionCriteria](/api/Vercel.AI.Operations/DecisionCriteria/) | Criteria of a decision question. Maps to the criteria member of DecisionModelV4Question. |
 | [DecisionFilePart](/api/Vercel.AI.Operations/DecisionFilePart/) | A file part of decision state. A URL is downloaded before the model call. |
@@ -84,17 +84,6 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [EmbedRequest](/api/Vercel.AI.Operations/EmbedRequest/) | Options for EmbedAsync(EmbedRequest, CancellationToken). |
 | [EmbedResult](/api/Vercel.AI.Operations/EmbedResult/) | Result of EmbedAsync(EmbedRequest, CancellationToken). |
 | [EmbedStartEvent](/api/Vercel.AI.Operations/EmbedStartEvent/) | Start event for embed and embedMany. |
-| [Evaluate](/api/Vercel.AI.Operations/Evaluate/) | Deprecated alias of Decide. |
-| [EvaluateEvent](/api/Vercel.AI.Operations/EvaluateEvent/) | Deprecated alias of DecideEvent. |
-| [EvaluateModelEvent](/api/Vercel.AI.Operations/EvaluateModelEvent/) | Deprecated alias of DecisionModelEvent. |
-| [EvaluateRequest](/api/Vercel.AI.Operations/EvaluateRequest/) | Deprecated alias of DecideRequest. |
-| [EvaluateResult](/api/Vercel.AI.Operations/EvaluateResult/) | Deprecated alias of DecisionResult. |
-| [EvaluationAnswer](/api/Vercel.AI.Operations/EvaluationAnswer/) | Deprecated alias of DecisionAnswer. |
-| [EvaluationModelCall](/api/Vercel.AI.Operations/EvaluationModelCall/) | Deprecated alias of DecisionModelCall. |
-| [EvaluationModelResult](/api/Vercel.AI.Operations/EvaluationModelResult/) | Deprecated alias of DecisionModelResult. |
-| [EvaluationQuestion](/api/Vercel.AI.Operations/EvaluationQuestion/) | Deprecated alias of DecisionQuestion. |
-| [EvaluationRounding](/api/Vercel.AI.Operations/EvaluationRounding/) | Deprecated alias of DecisionRounding. |
-| [EvaluationUnsupportedQuestionTypeException](/api/Vercel.AI.Operations/EvaluationUnsupportedQuestionTypeException/) | Deprecated alias of DecisionUnsupportedQuestionTypeException. |
 | [Extract](/api/Vercel.AI.Operations/Extract/) | Extracts typed field values from one shared state. Maps to experimental_extract. |
 | [ExtractEndEvent](/api/Vercel.AI.Operations/ExtractEndEvent/) | Event passed to OnEnd for extraction operations. Maps to ExtractEndEvent. Called when the operation completes successfully. |
 | [ExtractionAnswer](/api/Vercel.AI.Operations/ExtractionAnswer/) | One model answer. Maps to ExtractionModelV4Answer. The value member is split by type: Text for text, date, time, and datetime, Number for number and duration, and TextItems or NumberItems for list. All are null when the state has no value for the field. |
@@ -125,6 +114,8 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [GenerateVideo](/api/Vercel.AI.Operations/GenerateVideo/) | Generates videos. Maps to experimental_generateVideo. |
 | [GenerateVideoRequest](/api/Vercel.AI.Operations/GenerateVideoRequest/) | Options shared by generate and start. |
 | [GenerateVideoResult](/api/Vercel.AI.Operations/GenerateVideoResult/) | Result of GenerateVideoAsync(GenerateVideoRequest, CancellationToken). |
+| [GetBatchResultsOptions](/api/Vercel.AI.Operations/GetBatchResultsOptions/) | Options for Batch.GetBatchResults. Upstream GetBatchResultsOptions. |
+| [GetBatchStatusOptions](/api/Vercel.AI.Operations/GetBatchStatusOptions/) | Options for GetBatchStatusAsync(GetBatchStatusOptions, CancellationToken). Upstream GetBatchStatusOptions. |
 | [GetVideoStatus](/api/Vercel.AI.Operations/GetVideoStatus/) | Reads video operation status. Maps to experimental_getVideoStatus. |
 | [GetVideoStatusRequest](/api/Vercel.AI.Operations/GetVideoStatusRequest/) | Options for GetVideoStatusAsync(GetVideoStatusRequest, CancellationToken). |
 | [GoogleMultimodalEmbedding](/api/Vercel.AI.Operations/GoogleMultimodalEmbedding/) | Gemini embedding caller used by EmbedMany. Splits multimodal google.content to the chunk that is about to be sent and posts embedContent or batchEmbedContents. |
@@ -137,6 +128,7 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [ImagePromptParts](/api/Vercel.AI.Operations/ImagePromptParts/) | Normalized image prompt fields. |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | Invalid caller argument. Maps to InvalidArgumentError. |
 | [InvalidResponseDataException](/api/Vercel.AI.Operations/InvalidResponseDataException/) | The provider response did not match the expected shape. |
+| [ListBatchesOptions](/api/Vercel.AI.Operations/ListBatchesOptions/) | Options for ListBatchesAsync(ListBatchesOptions, CancellationToken). Upstream ListBatchesOptions. |
 | [ListedBatch](/api/Vercel.AI.Operations/ListedBatch/) | One listed batch. |
 | [MediaTypeDetector](/api/Vercel.AI.Operations/MediaTypeDetector/) | Detects media types from file signatures. |
 | [ModelPartStream](/api/Vercel.AI.Operations/ModelPartStream/) | Model stream that stays open until Cancel() when Completes is false. |
@@ -263,9 +255,6 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [IDecisionCaller](/api/Vercel.AI.Operations/IDecisionCaller/) | Decision model used by Decide. |
 | [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/) | A provider that returns decision models. ProviderRegistry and CustomProvider resolve decision models through it. Maps to the optional decisionModel factory of a provider. |
 | [IEmbeddingCaller](/api/Vercel.AI.Operations/IEmbeddingCaller/) | Embedding model used by Embed and EmbedMany. |
-| [IEvaluationCaller](/api/Vercel.AI.Operations/IEvaluationCaller/) | Deprecated decision model contract. Implement IDecisionCaller instead. |
-| [IEvaluationDecisionCaller](/api/Vercel.AI.Operations/IEvaluationDecisionCaller/) | A decision model that also has the deprecated DoEvaluateAsync(EvaluationModelCall, CancellationToken). Returned by the deprecated EvaluationModel accessors of ProviderRegistry and CustomProvider. Both methods decide the same way. |
-| [IEvaluationProvider](/api/Vercel.AI.Operations/IEvaluationProvider/) | Deprecated provider factory for decision models. Implement IDecisionProvider instead. A provider that implements both is asked through IDecisionProvider only. |
 | [IExtractionCaller](/api/Vercel.AI.Operations/IExtractionCaller/) | Experimental extraction model used by ExtractAsync(ExtractRequest, CancellationToken). Maps to ExtractionModelV4. |
 | [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/) | A provider that returns extraction models. String model ids resolve through it. Maps to the optional extractionModel factory of a provider. |
 | [IFileStore](/api/Vercel.AI.Operations/IFileStore/) | Files API. |

@@ -590,7 +590,7 @@ public class BatchItemResult
     public int? ErrorStatusCode { get; set; }
 
     /// <summary>
-    /// The parsed output of a successful text item. Only set when <c>BatchRequestOptions.Output</c> is passed to
+    /// The parsed output of a successful text item. Only set when <c>GetBatchResultsOptions.Output</c> is passed to
     /// <c>GetBatchResults</c> and the text parsed. Maps to <c>output</c>.
     /// </summary>
     public JsonElement? Output { get; set; }
@@ -961,52 +961,29 @@ public static class BatchModels
     public static Func<IBatchProvider?>? Default { get; set; }
 }
 
-/// <summary>Options for batch operations.</summary>
-public sealed class BatchRequestOptions : OperationRequest
+/// <summary>Options every batch call takes. Maps to <c>BatchCallOptions</c>.</summary>
+public abstract class BatchCallOptions
 {
-    /// <summary>Batch API or a provider that exposes one. Null uses <see cref="BatchModels.Default"/>.</summary>
-    public ApiOrProvider<IBatchApi, IBatchProvider>? Provider { get; set; }
-
-    /// <summary>Batch reference.</summary>
-    public BatchReference? Batch { get; set; }
-
-    /// <summary>Requests to start.</summary>
-    public IReadOnlyList<BatchRequest>? Requests { get; set; }
-
-    /// <summary>Webhook URL.</summary>
-    public string? WebhookUrl { get; set; }
-
-    /// <summary>Page size.</summary>
-    public int? Limit { get; set; }
-
-    /// <summary>Page cursor.</summary>
-    public string? Cursor { get; set; }
-
-    /// <summary>
-    /// Tools used to parse the tool calls in results. They are not executed. A provider tool with
-    /// <see cref="Tool.SupportsDeferredResults"/> also accepts a tool result without a call. Maps to <c>tools</c>.
-    /// </summary>
-    public IReadOnlyList<Tool>? Tools { get; set; }
-
-    /// <summary>
-    /// Specification for structured data in the text responses. Its response format is sent with every text request
-    /// in the batch; image requests ignore it. Pass the same value to <c>GetBatchResults</c> to parse and
-    /// validate each result.
-    /// </summary>
-    public OutputSpec? Output { get; set; }
+    private protected BatchCallOptions() { }
 
     /// <summary>Total timeout in milliseconds.</summary>
     public int? TimeoutMs { get; set; }
 
-    /// <summary>Downloads file URLs inside results.</summary>
-    public Func<string, CancellationToken, Task<DownloadedMedia>>? Download { get; set; }
+    /// <summary>Cancels the call.</summary>
+    public CancellationToken CancellationToken { get; set; }
+
+    /// <summary>Exception thrown when <see cref="CancellationToken"/> is already cancelled.</summary>
+    public Exception? AbortReason { get; set; }
+
+    /// <summary>Extra HTTP headers.</summary>
+    public IReadOnlyDictionary<string, string>? Headers { get; set; }
 }
 
 /// <summary>
 /// Options for <see cref="Batch.StartBatchAsync"/>. Upstream <c>StartBatchOptions</c>. Starting a batch never retries,
 /// so there is no <c>MaxRetries</c>.
 /// </summary>
-public sealed class StartBatchOptions
+public sealed class StartBatchOptions : BatchCallOptions
 {
     /// <summary>Batch API or a provider that exposes one. Null uses <see cref="BatchModels.Default"/>.</summary>
     public ApiOrProvider<IBatchApi, IBatchProvider>? Provider { get; set; }
@@ -1026,35 +1003,73 @@ public sealed class StartBatchOptions
 
     /// <summary>URL the provider notifies when the batch reaches a terminal state.</summary>
     public string? WebhookUrl { get; set; }
+}
 
-    /// <summary>Total timeout in milliseconds.</summary>
-    public int? TimeoutMs { get; set; }
+/// <summary>Options for <see cref="Batch.CancelBatchAsync"/>. Upstream <c>CancelBatchOptions</c>.</summary>
+public sealed class CancelBatchOptions : BatchCallOptions
+{
+    /// <summary>Batch API or a provider that exposes one. Null uses <see cref="BatchModels.Default"/>.</summary>
+    public ApiOrProvider<IBatchApi, IBatchProvider>? Provider { get; set; }
 
-    /// <summary>Cancels the call.</summary>
-    public CancellationToken CancellationToken { get; set; }
+    /// <summary>Batch to cancel.</summary>
+    public BatchReference? Batch { get; set; }
 
-    /// <summary>Exception thrown when <see cref="CancellationToken"/> is already cancelled.</summary>
-    public Exception? AbortReason { get; set; }
+    /// <summary>Provider-specific options.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+}
 
-    /// <summary>Extra HTTP headers.</summary>
-    public IReadOnlyDictionary<string, string>? Headers { get; set; }
+/// <summary>Options for <see cref="Batch.ListBatchesAsync"/>. Upstream <c>ListBatchesOptions</c>.</summary>
+public sealed class ListBatchesOptions : BatchCallOptions
+{
+    /// <summary>Batch API or a provider that exposes one. Null uses <see cref="BatchModels.Default"/>.</summary>
+    public ApiOrProvider<IBatchApi, IBatchProvider>? Provider { get; set; }
 
-    internal BatchRequestOptions ToRequestOptions()
-    {
-        return new BatchRequestOptions
-        {
-            Provider = Provider,
-            Requests = Requests,
-            ProviderOptions = ProviderOptions,
-            Output = Output,
-            WebhookUrl = WebhookUrl,
-            TimeoutMs = TimeoutMs,
-            CancellationToken = CancellationToken,
-            AbortReason = AbortReason,
-            Headers = Headers,
-            MaxRetries = 0,
-        };
-    }
+    /// <summary>Provider-specific options.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    /// <summary>Page size.</summary>
+    public int? Limit { get; set; }
+
+    /// <summary>Page cursor.</summary>
+    public string? Cursor { get; set; }
+
+    /// <summary>Maximum retries after the first attempt. Default is 2.</summary>
+    public int? MaxRetries { get; set; }
+}
+
+/// <summary>Options for <see cref="Batch.GetBatchStatusAsync"/>. Upstream <c>GetBatchStatusOptions</c>.</summary>
+public class GetBatchStatusOptions : BatchCallOptions
+{
+    /// <summary>Batch API or a provider that exposes one. Null uses <see cref="BatchModels.Default"/>.</summary>
+    public ApiOrProvider<IBatchApi, IBatchProvider>? Provider { get; set; }
+
+    /// <summary>Batch reference.</summary>
+    public BatchReference? Batch { get; set; }
+
+    /// <summary>Provider-specific options.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    /// <summary>Maximum retries after the first attempt. Default is 2.</summary>
+    public int? MaxRetries { get; set; }
+}
+
+/// <summary>Options for <c>Batch.GetBatchResults</c>. Upstream <c>GetBatchResultsOptions</c>.</summary>
+public sealed class GetBatchResultsOptions : GetBatchStatusOptions
+{
+    /// <summary>
+    /// Tools used to parse the tool calls in results. They are not executed. A provider tool with
+    /// <see cref="Tool.SupportsDeferredResults"/> also accepts a tool result without a call. Maps to <c>tools</c>.
+    /// </summary>
+    public IReadOnlyList<Tool>? Tools { get; set; }
+
+    /// <summary>
+    /// The output specification that was passed to <see cref="Batch.StartBatchAsync"/>. When set, the text of each
+    /// successful item is parsed and validated with it.
+    /// </summary>
+    public OutputSpec? Output { get; set; }
+
+    /// <summary>Downloads file URLs inside results.</summary>
+    public Func<string, CancellationToken, Task<DownloadedMedia>>? Download { get; set; }
 }
 
 /// <summary>Batch operations. Maps to <c>startBatch</c>, <c>getBatchStatus</c>, <c>getBatchResults</c>, <c>listBatches</c>, and <c>cancelBatch</c>.</summary>
@@ -1062,12 +1077,17 @@ public static class Batch
 {
     /// <summary>Requests cancellation.</summary>
     public static async Task<BatchCancelResult> CancelBatchAsync(
-        BatchRequestOptions request,
+        CancelBatchOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        var api = Resolve(request);
-        ValidateReference(api, request.Batch);
+        if (options == null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+
+        var api = Resolve(options.Provider);
+        ValidateReference(api, options.Batch);
         if (!api.CanCancel)
         {
             throw new UnsupportedFunctionalityException(
@@ -1076,20 +1096,20 @@ public static class Batch
             );
         }
 
-        using var scope = Token(request, cancellationToken);
+        using var scope = Token(options, cancellationToken);
         var token = scope.Token;
-        return await api.DoCancelAsync(Call(api, request, token, request.Batch!.Id), token)
-            .ConfigureAwait(false);
+        var call = Call(api, options, options.ProviderOptions, token, options.Batch!.Id);
+        return await api.DoCancelAsync(call, token).ConfigureAwait(false);
     }
 
     /// <summary>Lists one page. <c>doListBatches</c> is invoked on the batch API instance.</summary>
     public static async Task<BatchListResult> ListBatchesAsync(
-        BatchRequestOptions request,
+        ListBatchesOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        request ??= new BatchRequestOptions();
-        var api = Resolve(request);
+        options ??= new ListBatchesOptions();
+        var api = Resolve(options.Provider);
         if (!api.CanList)
         {
             throw new UnsupportedFunctionalityException(
@@ -1098,15 +1118,22 @@ public static class Batch
             );
         }
 
-        using var scope = Token(request, cancellationToken);
+        using var scope = Token(options, cancellationToken);
         var token = scope.Token;
-        var call = Call(api, request, token, null);
-        call.Receiver = api;
+        var call = Call(
+            api,
+            options,
+            options.ProviderOptions,
+            token,
+            null,
+            limit: options.Limit,
+            cursor: options.Cursor
+        );
         var page = await OperationRetry
             .ExecuteAsync(
-                request.MaxRetries,
+                options.MaxRetries,
                 token,
-                request.AbortReason,
+                options.AbortReason,
                 ct => api.DoListAsync(call, ct),
                 null
             )
@@ -1133,13 +1160,11 @@ public static class Batch
             throw new ArgumentNullException(nameof(options));
         }
 
-        var request = options.ToRequestOptions();
-
-        var requests = request.Requests ?? Array.Empty<BatchRequest>();
+        var requests = options.Requests ?? Array.Empty<BatchRequest>();
         ValidateRequests(requests);
-        var api = Resolve(request);
+        var api = Resolve(options.Provider);
         ValidateModelIds(api, requests);
-        using var scope = Token(request, cancellationToken);
+        using var scope = Token(options, cancellationToken);
         var token = scope.Token;
         var normalized = new List<NormalizedBatchRequest>();
         var tools = new Dictionary<string, string>();
@@ -1170,7 +1195,7 @@ public static class Batch
                         item.Id,
                         item.Type,
                         item.Model,
-                        await TextOptionsAsync(item, prepared, request.Output, api, token)
+                        await TextOptionsAsync(item, prepared, options.Output, api, token)
                             .ConfigureAwait(false)
                     )
                 );
@@ -1196,11 +1221,19 @@ public static class Batch
                 );
             }
 
-            OperationRetry.ThrowIfAborted(token, request.AbortReason);
+            OperationRetry.ThrowIfAborted(token, options.AbortReason);
         }
 
-        var started = await api.DoStartAsync(Call(api, request, token, null, normalized), token)
-            .ConfigureAwait(false);
+        var call = Call(
+            api,
+            options,
+            options.ProviderOptions,
+            token,
+            null,
+            webhookUrl: options.WebhookUrl,
+            requests: normalized
+        );
+        var started = await api.DoStartAsync(call, token).ConfigureAwait(false);
         var models = new Dictionary<string, string>();
         foreach (var item in normalized)
         {
@@ -1256,25 +1289,34 @@ public static class Batch
 
     /// <summary>Reads the latest status.</summary>
     public static async Task<BatchStatus> GetBatchStatusAsync(
-        BatchRequestOptions request,
+        GetBatchStatusOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        var api = Resolve(request);
-        ValidateReference(api, request.Batch);
-        using var scope = Token(request, cancellationToken);
+        if (options == null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+
+        var api = Resolve(options.Provider);
+        ValidateReference(api, options.Batch);
+        using var scope = Token(options, cancellationToken);
         var token = scope.Token;
         var status = await OperationRetry
             .ExecuteAsync(
-                request.MaxRetries,
+                options.MaxRetries,
                 token,
-                request.AbortReason,
-                ct => api.DoGetStatusAsync(Call(api, request, token, request.Batch!.Id), ct),
+                options.AbortReason,
+                ct =>
+                    api.DoGetStatusAsync(
+                        Call(api, options, options.ProviderOptions, token, options.Batch!.Id),
+                        ct
+                    ),
                 null
             )
             .ConfigureAwait(false);
         status.Version = 2;
-        status.Id = request.Batch!.Id;
+        status.Id = options.Batch!.Id;
         status.Provider = api.Provider;
         return status;
     }
@@ -1284,38 +1326,47 @@ public static class Batch
     /// the caller asks for it. Use <see cref="GetAllBatchResultsAsync"/> to read every result into a list.
     /// </summary>
     public static IAsyncEnumerable<BatchItemResult> GetBatchResults(
-        BatchRequestOptions request,
+        GetBatchResultsOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        var api = Resolve(request);
-        ValidateReference(api, request.Batch);
-        var scope = Token(request, cancellationToken);
+        if (options == null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+
+        var api = Resolve(options.Provider);
+        ValidateReference(api, options.Batch);
+        var scope = Token(options, cancellationToken);
         var token = scope.Token;
         var opening = OperationRetry.ExecuteAsync(
-            request.MaxRetries,
+            options.MaxRetries,
             token,
-            request.AbortReason,
-            ct => api.DoGetResultsAsync(Call(api, request, ct, request.Batch!.Id), ct),
+            options.AbortReason,
+            ct =>
+                api.DoGetResultsAsync(
+                    Call(api, options, options.ProviderOptions, ct, options.Batch!.Id),
+                    ct
+                ),
             null
         );
-        return ReadResults(opening, request, request.Output, scope, token);
+        return ReadResults(opening, options, options.Output, scope, token);
     }
 
     /// <summary>
-    /// Like <see cref="GetBatchResults(BatchRequestOptions, CancellationToken)"/>, but parses each text result with
+    /// Like <see cref="GetBatchResults(GetBatchResultsOptions, CancellationToken)"/>, but parses each text result with
     /// <paramref name="output"/> and exposes it as <typeparamref name="TOutput"/>.
     /// </summary>
     public static async IAsyncEnumerable<BatchItemResult<TOutput>> GetBatchResults<TOutput>(
-        BatchRequestOptions request,
+        GetBatchResultsOptions options,
         OutputSpec<TOutput> output,
         [System.Runtime.CompilerServices.EnumeratorCancellation]
             CancellationToken cancellationToken = default
     )
     {
-        if (request == null)
+        if (options == null)
         {
-            throw new ArgumentNullException(nameof(request));
+            throw new ArgumentNullException(nameof(options));
         }
 
         if (output == null)
@@ -1323,27 +1374,31 @@ public static class Batch
             throw new ArgumentNullException(nameof(output));
         }
 
-        if (request.Output != null && !ReferenceEquals(request.Output, output))
+        if (options.Output != null && !ReferenceEquals(options.Output, output))
         {
             throw new ArgumentException(
-                "request.Output must be the same specification as output.",
+                "options.Output must be the same specification as output.",
                 nameof(output)
             );
         }
 
-        var api = Resolve(request);
-        ValidateReference(api, request.Batch);
-        var scope = Token(request, cancellationToken);
+        var api = Resolve(options.Provider);
+        ValidateReference(api, options.Batch);
+        var scope = Token(options, cancellationToken);
         var token = scope.Token;
         var opening = OperationRetry.ExecuteAsync(
-            request.MaxRetries,
+            options.MaxRetries,
             token,
-            request.AbortReason,
-            ct => api.DoGetResultsAsync(Call(api, request, ct, request.Batch!.Id), ct),
+            options.AbortReason,
+            ct =>
+                api.DoGetResultsAsync(
+                    Call(api, options, options.ProviderOptions, ct, options.Batch!.Id),
+                    ct
+                ),
             null
         );
         await foreach (
-            var item in ReadResults(opening, request, output, scope, token)
+            var item in ReadResults(opening, options, output, scope, token)
                 .WithCancellation(cancellationToken)
                 .ConfigureAwait(false)
         )
@@ -1354,13 +1409,13 @@ public static class Batch
 
     /// <summary>Reads every result of <see cref="GetBatchResults"/> into a list.</summary>
     public static async Task<IReadOnlyList<BatchItemResult>> GetAllBatchResultsAsync(
-        BatchRequestOptions request,
+        GetBatchResultsOptions options,
         CancellationToken cancellationToken = default
     )
     {
         var results = new List<BatchItemResult>();
         await foreach (
-            var result in GetBatchResults(request, cancellationToken).ConfigureAwait(false)
+            var result in GetBatchResults(options, cancellationToken).ConfigureAwait(false)
         )
         {
             results.Add(result);
@@ -1371,7 +1426,7 @@ public static class Batch
 
     private static async IAsyncEnumerable<BatchItemResult> ReadResults(
         Task<IAsyncEnumerable<BatchItem>> opening,
-        BatchRequestOptions request,
+        GetBatchResultsOptions options,
         OutputSpec? output,
         BatchTokenScope scope,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken
@@ -1384,7 +1439,7 @@ public static class Batch
                 var item in items.WithCancellation(cancellationToken).ConfigureAwait(false)
             )
             {
-                yield return await ConvertAsync(item, request, output, cancellationToken)
+                yield return await ConvertAsync(item, options, output, cancellationToken)
                     .ConfigureAwait(false);
             }
         }
@@ -1396,7 +1451,7 @@ public static class Batch
 
     private static async Task<BatchItemResult> ConvertAsync(
         BatchItem item,
-        BatchRequestOptions request,
+        GetBatchResultsOptions options,
         OutputSpec? output,
         CancellationToken cancellationToken
     )
@@ -1452,7 +1507,7 @@ public static class Batch
             var text = new List<string>();
             var toolCalls = await ParseToolCallsAsync(
                     item.Text.Content,
-                    request.Tools,
+                    options.Tools,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -1470,7 +1525,7 @@ public static class Batch
                 }
                 else if (part.Type == "tool-result")
                 {
-                    content.Add(ToToolResult(part, toolCalls, request.Tools));
+                    content.Add(ToToolResult(part, toolCalls, options.Tools));
                 }
                 else if (part.Type == "tool-approval-request")
                 {
@@ -1480,7 +1535,7 @@ public static class Batch
                 {
                     if (part.FileUrl != null)
                     {
-                        if (request.Download == null)
+                        if (options.Download == null)
                         {
                             throw new InvalidArgumentException(
                                 "download",
@@ -1489,7 +1544,7 @@ public static class Batch
                             );
                         }
 
-                        var downloaded = await request
+                        var downloaded = await options
                             .Download(part.FileUrl, cancellationToken)
                             .ConfigureAwait(false);
                         part.FileBytes = downloaded.Data;
@@ -1731,9 +1786,9 @@ public static class Batch
         }
     }
 
-    private static IBatchApi Resolve(BatchRequestOptions request)
+    private static IBatchApi Resolve(ApiOrProvider<IBatchApi, IBatchProvider>? provider)
     {
-        var selected = request.Provider
+        var selected = provider
             ?? (
                 BatchModels.Default?.Invoke() is IBatchProvider fallback
                     ? ApiOrProvider<IBatchApi, IBatchProvider>.FromProvider(fallback)
@@ -1765,14 +1820,14 @@ public static class Batch
     }
 
     private static BatchTokenScope Token(
-        BatchRequestOptions request,
+        BatchCallOptions options,
         CancellationToken cancellationToken
     )
     {
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
+        var token = options.CancellationToken.CanBeCanceled
+            ? options.CancellationToken
             : cancellationToken;
-        return request.TimeoutMs is int timeout
+        return options.TimeoutMs is int timeout
             ? new BatchTokenScope(token, timeout)
             : new BatchTokenScope(token);
     }
@@ -1806,20 +1861,24 @@ public static class Batch
 
     private static BatchOperationCall Call(
         IBatchApi api,
-        BatchRequestOptions request,
+        BatchCallOptions options,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
         CancellationToken cancellationToken,
         string? batchId,
+        int? limit = null,
+        string? cursor = null,
+        string? webhookUrl = null,
         IReadOnlyList<NormalizedBatchRequest>? requests = null
     )
     {
         return new BatchOperationCall(
             batchId,
-            OperationJson.ToDictionary(OperationJson.ToElement(request.ProviderOptions)),
-            OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent),
+            OperationJson.ToDictionary(OperationJson.ToElement(providerOptions)),
+            OperationHeaders.WithUserAgent(options.Headers, AiSdkVersion.UserAgent),
             cancellationToken,
-            request.Limit,
-            request.Cursor,
-            request.WebhookUrl,
+            limit,
+            cursor,
+            webhookUrl,
             requests
         )
         {

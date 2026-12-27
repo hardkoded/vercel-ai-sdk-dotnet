@@ -24,7 +24,7 @@ public sealed class BatchTests
     {
         var api = new BatchFake();
         var result = await Batch.CancelBatchAsync(
-            new BatchRequestOptions
+            new CancelBatchOptions
             {
                 Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(api),
                 Batch = new BatchReference(2, "batch-1", "test"),
@@ -44,7 +44,7 @@ public sealed class BatchTests
     {
         var error = await Assert.ThrowsAsync<UnsupportedFunctionalityException>(() =>
             Batch.CancelBatchAsync(
-                new BatchRequestOptions
+                new CancelBatchOptions
                 {
                     Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(
                         new BatchFake { CanCancel = false }
@@ -66,7 +66,7 @@ public sealed class BatchTests
     {
         var api = new BatchFake();
         await Batch.ListBatchesAsync(
-            new BatchRequestOptions
+            new ListBatchesOptions
             {
                 Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(api),
             }
@@ -83,7 +83,7 @@ public sealed class BatchTests
     {
         var api = new BatchFake();
         var page = await Batch.ListBatchesAsync(
-            new BatchRequestOptions
+            new ListBatchesOptions
             {
                 Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(api),
                 Limit = 2,
@@ -108,7 +108,7 @@ public sealed class BatchTests
     {
         var error = await Assert.ThrowsAsync<UnsupportedFunctionalityException>(() =>
             Batch.ListBatchesAsync(
-                new BatchRequestOptions
+                new ListBatchesOptions
                 {
                     Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(
                         new BatchFake { CanList = false }
@@ -478,7 +478,7 @@ public sealed class BatchTests
     {
         var api = new BatchFake();
         var status = await Batch.GetBatchStatusAsync(
-            new BatchRequestOptions
+            new GetBatchStatusOptions
             {
                 Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(api),
                 Batch = new BatchReference(2, "batch-1", "test"),
@@ -499,7 +499,7 @@ public sealed class BatchTests
     {
         var error = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
             Batch.GetBatchStatusAsync(
-                new BatchRequestOptions
+                new GetBatchStatusOptions
                 {
                     Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(new BatchFake()),
                     Batch = new BatchReference(2, "batch-1", "other"),
@@ -518,7 +518,7 @@ public sealed class BatchTests
     {
         var api = new BatchFake();
         var stream = Batch.GetBatchResults(
-            new BatchRequestOptions
+            new GetBatchResultsOptions
             {
                 Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(api),
                 Batch = new BatchReference(2, "batch-1", "test"),
@@ -547,7 +547,7 @@ public sealed class BatchTests
         };
         var results = await Read(
             Batch.GetBatchResults(
-                new BatchRequestOptions
+                new GetBatchResultsOptions
                 {
                     Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(api),
                     Batch = new BatchReference(2, "batch-1", "test"),
@@ -622,7 +622,7 @@ public sealed class BatchTests
         };
         var results = await Read(
             Batch.GetBatchResults(
-                new BatchRequestOptions
+                new GetBatchResultsOptions
                 {
                     Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(
                         new BatchFake { Items = new[] { item } }
@@ -662,7 +662,7 @@ public sealed class BatchTests
         };
         var results = await Read(
             Batch.GetBatchResults(
-                new BatchRequestOptions
+                new GetBatchResultsOptions
                 {
                     Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(
                         new BatchFake { Items = new[] { item } }
@@ -684,7 +684,7 @@ public sealed class BatchTests
     {
         var executed = 0;
         var results = await Batch.GetAllBatchResultsAsync(
-            new BatchRequestOptions
+            new GetBatchResultsOptions
             {
                 Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(
                     new BatchFake { Items = new[] { ToolItem(providerExecuted: false) } }
@@ -721,7 +721,7 @@ public sealed class BatchTests
         {
             var results = await Read(
                 Batch.GetBatchResults(
-                    new BatchRequestOptions
+                    new GetBatchResultsOptions
                     {
                         Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(
                             new BatchFake { Items = new[] { FileItem(type) } }
@@ -763,7 +763,7 @@ public sealed class BatchTests
             var started = new TaskCompletionSource<bool>();
             CancellationToken seen = default;
             var stream = Batch.GetBatchResults(
-                new BatchRequestOptions
+                new GetBatchResultsOptions
                 {
                     Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(
                         new BatchFake { Items = new[] { FileItem("file") } }
