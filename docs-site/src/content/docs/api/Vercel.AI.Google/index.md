@@ -157,7 +157,6 @@ Google Gemini and Vertex provider.
 | [GoogleToolCapabilities](/api/Vercel.AI.Google/GoogleToolCapabilities/) | Maps to the tools section of GoogleLanguageCapabilities. |
 | [GoogleToolContentPart](/api/Vercel.AI.Google/GoogleToolContentPart/) | One multimodal tool-result part. |
 | [GoogleToolPreparation](/api/Vercel.AI.Google/GoogleToolPreparation/) | Tools and toolConfig prepared for a generateContent request. |
-| [GoogleToolResult](/api/Vercel.AI.Google/GoogleToolResult/) | A provider-executed tool result. |
 | [GoogleToolResultAssistantPart](/api/Vercel.AI.Google/GoogleToolResultAssistantPart/) | A tool result inside an assistant turn. Maps to the assistant tool-result part. |
 | [GoogleToolResultPart](/api/Vercel.AI.Google/GoogleToolResultPart/) | One tool result. |
 | [GoogleTools](/api/Vercel.AI.Google/GoogleTools/) | Factories for the Google provider-defined tools. Each returns a Tool that Google runs. Maps to googleTools. The name is the name the model and the results use. It defaults to the tool's wire name. |

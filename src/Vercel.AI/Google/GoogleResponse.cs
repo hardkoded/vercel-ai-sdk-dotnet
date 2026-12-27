@@ -310,11 +310,14 @@ public static class GoogleResponse
                     ? outputValue.GetStringValue()
                     : string.Empty;
             content.Add(
-                new GoogleToolResult(
+                new GeneratedToolResult(
                     codeId ?? context.NextId(),
                     context.Tools.CustomName("code_execution"),
-                    GoogleJson.String(result, "outcome") ?? string.Empty,
-                    output ?? string.Empty
+                    new JsonObject
+                    {
+                        ["outcome"] = GoogleJson.String(result, "outcome") ?? string.Empty,
+                        ["output"] = output ?? string.Empty,
+                    }.StringifyJson()
                 )
             );
             return;
@@ -393,17 +396,16 @@ public static class GoogleResponse
             var toolType = GoogleJson.String(serverResult, "toolType") ?? string.Empty;
             // Each response carries the id of its own call, so parallel server-side calls keep distinct ids.
             var id = GoogleJson.String(serverResult, "id") ?? context.NextId();
-            var response = serverResult.TryGetProperty("response", out var responseValue)
-                ? responseValue.GetRawText()
-                : "{}";
+            var response =
+                serverResult.TryGetProperty("response", out var responseValue)
+                && responseValue.ValueKind != JsonValueKind.Null
+                    ? responseValue.GetRawText()
+                    : "{}";
             content.Add(
-                new GoogleToolResult(
-                    id,
-                    "server:" + toolType,
-                    string.Empty,
-                    response,
-                    ServerMetadata(part, context, id, toolType)
-                )
+                new GeneratedToolResult(id, "server:" + toolType, response)
+                {
+                    ProviderMetadata = ServerMetadata(part, context, id, toolType),
+                }
             );
             return;
         }
@@ -825,42 +827,6 @@ public sealed class GoogleToolCall : GeneratedToolCall
     {
         ProviderExecuted = providerExecuted;
     }
-}
-
-/// <summary>A provider-executed tool result.</summary>
-public sealed class GoogleToolResult : GeneratedContent
-{
-    /// <summary>Creates a tool result.</summary>
-    public GoogleToolResult(
-        string toolCallId,
-        string toolName,
-        string outcome,
-        string output,
-        JsonElement? providerMetadata = null
-    )
-        : base("tool-result")
-    {
-        ToolCallId = toolCallId;
-        ToolName = toolName;
-        Outcome = outcome;
-        Output = output ?? string.Empty;
-        ProviderMetadata = providerMetadata;
-    }
-
-    /// <summary>Matching tool-call id.</summary>
-    public string ToolCallId { get; }
-
-    /// <summary>Tool name.</summary>
-    public string ToolName { get; }
-
-    /// <summary>Code-execution outcome, when this result came from code execution.</summary>
-    public string Outcome { get; }
-
-    /// <summary>Result payload.</summary>
-    public string Output { get; }
-
-    /// <summary>Provider metadata.</summary>
-    public JsonElement? ProviderMetadata { get; }
 }
 
 /// <summary>A generated file. Files the model marks as thoughts are <see cref="GeneratedReasoningFile"/> instead.</summary>

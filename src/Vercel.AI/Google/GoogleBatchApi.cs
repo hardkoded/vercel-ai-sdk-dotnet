@@ -1139,15 +1139,18 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                     Dynamic = call.Dynamic,
                     ProviderMetadata = call.ProviderMetadata,
                 };
-            case GoogleToolResult toolResult:
-                return new BatchContentPart("tool-result")
-                {
-                    ToolCallId = toolResult.ToolCallId,
-                    ToolName = toolResult.ToolName,
-                    Output = ToolResultOutput(toolResult),
-                    ProviderExecuted = true,
-                    ProviderMetadata = toolResult.ProviderMetadata,
-                };
+            case GeneratedToolResult toolResult:
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
+                using (var output = JsonStrings.ParseDocument(toolResult.ResultJson))
+#pragma warning restore RS0030
+                    return new BatchContentPart("tool-result")
+                    {
+                        ToolCallId = toolResult.ToolCallId,
+                        ToolName = toolResult.ToolName,
+                        Output = output.RootElement.Clone(),
+                        ProviderExecuted = toolResult.ProviderExecuted,
+                        ProviderMetadata = toolResult.ProviderMetadata,
+                    };
             case GeneratedDocumentSource document:
                 return new BatchContentPart("source")
                 {
@@ -1169,32 +1172,6 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             default:
                 return new BatchContentPart(part.Type);
         }
-    }
-
-    // Code execution results are { outcome, output }. Server tool results are the server response.
-    private static JsonElement ToolResultOutput(GoogleToolResult result)
-    {
-        if (result.Outcome.Length == 0)
-        {
-            try
-            {
-#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
-                using var document = JsonStrings.ParseDocument(
-                    result.Output.Length == 0 ? "null" : result.Output
-                );
-#pragma warning restore RS0030
-                return document.RootElement.Clone();
-            }
-            catch (JsonException)
-            {
-                // Port-only: keep the row when a server tool returned text that is not JSON.
-                return JsonStrings.SerializeToElement(result.Output);
-            }
-        }
-
-        return JsonStrings.SerializeToElement(
-            new JsonObject { ["outcome"] = result.Outcome, ["output"] = result.Output }
-        );
     }
 
     // Upstream validates the result with its response schema. This checks the same fields.

@@ -110,20 +110,17 @@ public sealed class DoGenerateTests
         Assert.True(call.ProviderExecuted);
         Assert.Equal("test-id", call.ToolCallId);
         Assert.Equal("CodeExecutionTool", call.ToolName);
-        var ok = Assert.IsType<GoogleToolResult>(result.Content[1]);
-        Assert.Equal(
-            ("test-id", "CodeExecutionTool", "OUTCOME_OK", "ok\n"),
-            (ok.ToolCallId, ok.ToolName, ok.Outcome, ok.Output)
+        var ok = Assert.IsType<GeneratedToolResult>(result.Content[1]);
+        Assert.Equal(("test-id", "CodeExecutionTool"), (ok.ToolCallId, ok.ToolName));
+        GoogleTestSupport.JsonEqual(
+            GoogleTestSupport.Element(ok.ResultJson),
+            """{"outcome":"OUTCOME_OK","output":"ok\n"}"""
         );
-        var failed = Assert.IsType<GoogleToolResult>(result.Content[2]);
-        Assert.Equal(
-            (
-                "test-id",
-                "CodeExecutionTool",
-                "OUTCOME_FAILED",
-                "ZeroDivisionError: division by zero\n"
-            ),
-            (failed.ToolCallId, failed.ToolName, failed.Outcome, failed.Output)
+        var failed = Assert.IsType<GeneratedToolResult>(result.Content[2]);
+        Assert.Equal(("test-id", "CodeExecutionTool"), (failed.ToolCallId, failed.ToolName));
+        GoogleTestSupport.JsonEqual(
+            GoogleTestSupport.Element(failed.ResultJson),
+            """{"outcome":"OUTCOME_FAILED","output":"ZeroDivisionError: division by zero\n"}"""
         );
 
         var streamed = await GoogleTestSupport.Collect(
@@ -824,7 +821,7 @@ public sealed class DoGenerateTests
             expected,
             result.Content.OfType<GoogleToolCall>().Select(call => call.ToolCallId)
         );
-        var results = result.Content.OfType<GoogleToolResult>().ToList();
+        var results = result.Content.OfType<GeneratedToolResult>().ToList();
         Assert.Equal(expected, results.Select(r => r.ToolCallId));
         Assert.Equal(
             expected,
@@ -1436,10 +1433,11 @@ public sealed class DoGenerateTests
         );
         Assert.True(call.ProviderExecuted);
         Assert.Equal(("test-id", "code_execution"), (call.ToolCallId, call.ToolName));
-        var toolResult = Assert.IsType<GoogleToolResult>(result.Content[1]);
-        Assert.Equal(
-            ("test-id", "code_execution", "OUTCOME_OK", "2"),
-            (toolResult.ToolCallId, toolResult.ToolName, toolResult.Outcome, toolResult.Output)
+        var toolResult = Assert.IsType<GeneratedToolResult>(result.Content[1]);
+        Assert.Equal(("test-id", "code_execution"), (toolResult.ToolCallId, toolResult.ToolName));
+        GoogleTestSupport.JsonEqual(
+            GoogleTestSupport.Element(toolResult.ResultJson),
+            """{"outcome":"OUTCOME_OK","output":"2"}"""
         );
     }
 
@@ -1466,10 +1464,11 @@ public sealed class DoGenerateTests
         );
         Assert.True(call.ProviderExecuted);
         Assert.Equal(("test-id", "code_execution"), (call.ToolCallId, call.ToolName));
-        var toolResult = Assert.IsType<GoogleToolResult>(result.Content[1]);
-        Assert.Equal(
-            ("test-id", "code_execution", "OUTCOME_OK", string.Empty),
-            (toolResult.ToolCallId, toolResult.ToolName, toolResult.Outcome, toolResult.Output)
+        var toolResult = Assert.IsType<GeneratedToolResult>(result.Content[1]);
+        Assert.Equal(("test-id", "code_execution"), (toolResult.ToolCallId, toolResult.ToolName));
+        GoogleTestSupport.JsonEqual(
+            GoogleTestSupport.Element(toolResult.ResultJson),
+            """{"outcome":"OUTCOME_OK","output":""}"""
         );
     }
 

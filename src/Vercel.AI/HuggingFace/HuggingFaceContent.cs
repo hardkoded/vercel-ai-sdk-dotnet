@@ -45,25 +45,3 @@ public sealed class HuggingFaceToolCall : GeneratedToolCall
         Dynamic = providerExecuted;
     }
 }
-
-/// <summary>A tool result returned in the response output.</summary>
-public sealed class HuggingFaceToolResult : GeneratedContent
-{
-    /// <summary>Creates a tool result.</summary>
-    public HuggingFaceToolResult(string toolCallId, string toolName, JsonElement result)
-        : base("tool-result")
-    {
-        ToolCallId = toolCallId;
-        ToolName = toolName;
-        Result = result;
-    }
-
-    /// <summary>Matching tool call id.</summary>
-    public string ToolCallId { get; }
-
-    /// <summary>Tool name.</summary>
-    public string ToolName { get; }
-
-    /// <summary>Result value.</summary>
-    public JsonElement Result { get; }
-}

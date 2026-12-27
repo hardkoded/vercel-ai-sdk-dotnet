@@ -510,6 +510,8 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         var textId = (string?)null;
         var reasoningId = (string?)null;
         var block = 0;
+        // A code execution result can arrive in a later chunk than its code.
+        string? lastCodeExecutionToolCallId = null;
         // A clean end without the provider's completion signal is interrupted.
         FinishReason finish = FinishReason.Interrupted;
         string? rawFinish = null;
@@ -808,7 +810,13 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                         }
 
                         // The parts stream in order, so a function call closes the open text or reasoning block and the text that follows it starts a new one.
-                        foreach (var item in OrderedParts(candidates[0], callContext))
+                        foreach (
+                            var item in OrderedParts(
+                                candidates[0],
+                                callContext,
+                                ref lastCodeExecutionToolCallId
+                            )
+                        )
                         {
                             if (item is JsonElement functionCallPart)
                             {
@@ -968,46 +976,23 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                                     Dynamic = tool.Dynamic,
                                 };
                             }
-                            else if (
-                                generated is GoogleToolResult serverResult
-                                && serverResult.ToolName.StartsWith(
-                                    "server:",
-                                    StringComparison.Ordinal
-                                )
-                            )
+                            else if (generated is GeneratedToolResult toolResult)
                             {
-                                // The response of a server-side call carries the id of its own call.
+                                // A code execution result carries the id of the last executable code part,
+                                // and a server-side response the id of its own call.
 #pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
-                                using var response = JsonStrings.ParseDocument(serverResult.Output);
+                                using var response = JsonStrings.ParseDocument(
+                                    toolResult.ResultJson
+                                );
 #pragma warning restore RS0030
                                 yield return new ToolResultStreamPart(
-                                    serverResult.ToolCallId,
-                                    serverResult.ToolName,
+                                    toolResult.ToolCallId,
+                                    toolResult.ToolName,
                                     response.RootElement.Clone()
                                 )
                                 {
-                                    ProviderMetadata = serverResult.ProviderMetadata,
+                                    ProviderMetadata = toolResult.ProviderMetadata,
                                 };
-                            }
-                            else if (
-                                generated is GoogleToolResult codeResult
-                                && !codeResult.ToolName.StartsWith(
-                                    "server:",
-                                    StringComparison.Ordinal
-                                )
-                            )
-                            {
-                                // Code execution results correspond to the most recent executable code part.
-                                var resultJson = new JsonObject
-                                {
-                                    ["outcome"] = codeResult.Outcome,
-                                    ["output"] = codeResult.Output,
-                                };
-                                yield return new ToolResultStreamPart(
-                                    codeResult.ToolCallId,
-                                    codeResult.ToolName,
-                                    JsonStrings.SerializeToElement(resultJson)
-                                );
                             }
                             else if (generated is GoogleGeneratedFile file)
                             {
@@ -1367,7 +1352,11 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
     }
 
     // The parts of a chunk in order: a function call stays a raw part, the others are parsed to content.
-    private static List<object> OrderedParts(JsonElement candidate, GoogleParseContext context)
+    private static List<object> OrderedParts(
+        JsonElement candidate,
+        GoogleParseContext context,
+        ref string? lastCodeExecutionToolCallId
+    )
     {
         var ordered = new List<object>();
         if (
@@ -1379,7 +1368,6 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
             return ordered;
         }
 
-        string? codeId = null;
         foreach (var part in parts.EnumerateArray())
         {
             if (
@@ -1400,8 +1388,18 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                 continue;
             }
 
+            // A result with no code before it is dropped, as upstream's stream does.
+            if (
+                lastCodeExecutionToolCallId == null
+                && part.TryGetProperty("codeExecutionResult", out var codeResult)
+                && codeResult.ValueKind == JsonValueKind.Object
+            )
+            {
+                continue;
+            }
+
             var content = new List<GeneratedContent>();
-            GoogleResponse.AppendPart(content, part, context, ref codeId);
+            GoogleResponse.AppendPart(content, part, context, ref lastCodeExecutionToolCallId);
             ordered.AddRange(content);
             if (
                 part.TryGetProperty("functionCall", out var call)

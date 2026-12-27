@@ -96,12 +96,17 @@ internal static class DoStreamSupport
     public static async Task<List<LanguageModelStreamPart>> StreamAsync(
         RecordingHandler handler,
         string modelId = "gemini-pro",
-        LanguageModelCallOptions? options = null
+        LanguageModelCallOptions? options = null,
+        Func<string>? generateId = null
     )
     {
         var provider = GoogleTestSupport.Client(
             handler,
-            new GoogleOptions { ApiKey = "test-api-key", GenerateId = () => "test-id" }
+            new GoogleOptions
+            {
+                ApiKey = "test-api-key",
+                GenerateId = generateId ?? (() => "test-id"),
+            }
         );
         var result = await provider
             .LanguageModel(modelId)
