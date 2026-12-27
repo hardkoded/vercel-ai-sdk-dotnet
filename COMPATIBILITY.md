@@ -135,6 +135,10 @@ Not emitted yet, because the core stream does not surface them:
 - `source-document`
 - `file` (generated files are not a `StreamTextResult` part)
 
+## Numbers in JSON
+
+`JsonSchemas.Stringify`, which also writes the UI message stream frames, prints a number as `JSON.stringify` does: from its value as a double, not from its source text. `5.0` and `5e0` are written as `5`, `-0` as `0`, and a number out of range as `null`. An integer above 2^53 is rounded, so send a large ID as a string.
+
 ## Upstream behavior kept on purpose
 
 The port does these as upstream does, although they look wrong. Change one only after upstream does.

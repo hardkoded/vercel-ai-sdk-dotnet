@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Encodings.Web;
@@ -419,7 +420,11 @@ public static class JsonSchemas
         return EscapePattern(literal);
     }
 
-    /// <summary>Serializes a schema the way <c>JSON.stringify</c> does: no extra whitespace, insertion order.</summary>
+    /// <summary>
+    /// Serializes a value the way <c>JSON.stringify</c> does: no extra whitespace, insertion order, and each number as
+    /// JavaScript prints it. A number is a double there, so <c>5.0</c> is written as <c>5</c>, and an integer above
+    /// 2^53 is rounded.
+    /// </summary>
     public static string Stringify(JsonNode? node)
     {
         if (node is null)
@@ -427,7 +432,136 @@ public static class JsonSchemas
             return "null";
         }
 
-        return RelaxNonAscii(node.StringifyJson(Compact));
+        return RelaxNonAscii(RewriteNumbers(node.StringifyJson(Compact)));
+    }
+
+    // System.Text.Json writes a parsed number with its source text. JSON.stringify formats the parsed value.
+    private static string RewriteNumbers(string json)
+    {
+        StringBuilder? builder = null;
+        var copied = 0;
+        var inString = false;
+        for (var i = 0; i < json.Length; i++)
+        {
+            var character = json[i];
+            if (inString)
+            {
+                if (character == '\\')
+                {
+                    i++;
+                }
+                else if (character == '"')
+                {
+                    inString = false;
+                }
+
+                continue;
+            }
+
+            if (character == '"')
+            {
+                inString = true;
+                continue;
+            }
+
+            if (character != '-' && character is < '0' or > '9')
+            {
+                continue;
+            }
+
+            var end = i + 1;
+            var integer = true;
+            while (
+                end < json.Length
+                && json[end] is (>= '0' and <= '9') or '.' or 'e' or 'E' or '+' or '-'
+            )
+            {
+                integer &= json[end] is >= '0' and <= '9';
+                end++;
+            }
+
+            // An integer of at most 15 digits is exact as a double, so its text is already right. -0 is not.
+            var length = end - i;
+            if (!integer || length > 15 || (length == 2 && character == '-' && json[i + 1] == '0'))
+            {
+                builder ??= new StringBuilder(json.Length);
+                builder
+                    .Append(json, copied, i - copied)
+                    .Append(FormatNumber(json.Substring(i, length)));
+                copied = end;
+            }
+
+            i = end - 1;
+        }
+
+        return builder is null
+            ? json
+            : builder.Append(json, copied, json.Length - copied).ToString();
+    }
+
+    // Number::toString of ECMA-262, for the double that JSON.parse reads from a number.
+    private static string FormatNumber(string source)
+    {
+        // Out of range is Infinity, which JSON.stringify writes as null. .NET Framework reports it as a failure.
+        if (
+            !double.TryParse(
+                source,
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out var value
+            ) || double.IsInfinity(value)
+        )
+        {
+            return "null";
+        }
+
+        if (value == 0)
+        {
+            return "0";
+        }
+
+        // The shortest digits that read back as the value, and the place of the decimal point among them.
+        var text = Math.Abs(value).ToString("R", CultureInfo.InvariantCulture);
+        // .NET Framework does not always round-trip with "R".
+        if (double.Parse(text, CultureInfo.InvariantCulture) != Math.Abs(value))
+        {
+            text = Math.Abs(value).ToString("G17", CultureInfo.InvariantCulture);
+        }
+
+        var exponentStart = text.IndexOf('E');
+        var exponent =
+            exponentStart < 0
+                ? 0
+                : int.Parse(text.Substring(exponentStart + 1), CultureInfo.InvariantCulture);
+        var mantissa = exponentStart < 0 ? text : text.Substring(0, exponentStart);
+        var dot = mantissa.IndexOf('.');
+        var all = dot < 0 ? mantissa : mantissa.Remove(dot, 1);
+        var significant = all.TrimStart('0');
+        var point =
+            (dot < 0 ? mantissa.Length : dot) + exponent - (all.Length - significant.Length);
+        var digits = significant.TrimEnd('0');
+        var sign = value < 0 ? "-" : string.Empty;
+
+        if (digits.Length <= point && point <= 21)
+        {
+            return sign + digits + new string('0', point - digits.Length);
+        }
+
+        if (0 < point && point <= 21)
+        {
+            return sign + digits.Insert(point, ".");
+        }
+
+        if (-6 < point && point <= 0)
+        {
+            return sign + "0." + new string('0', -point) + digits;
+        }
+
+        var power = point - 1;
+        return sign
+            + (digits.Length == 1 ? digits : digits.Insert(1, "."))
+            + (power < 0 ? "e" : "e+")
+            + power.ToString(CultureInfo.InvariantCulture);
     }
 
     /// <summary>
