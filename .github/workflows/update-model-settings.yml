@@ -162,6 +162,8 @@ jobs:
           Regenerated from the upstream gateway model list by [\`update-model-settings.yml\`]($WORKFLOW_FILE_URL) ([this run]($WORKFLOW_RUN_URL)). Merging this PR is what surfaces newly-released gateway models as IDE autocomplete suggestions through the \`Gateway*ModelId\` constants.
 
           See the workflow file for details on cadence and scope.
+
+          GitHub does not start CI for a PR opened by a workflow. Close and reopen this PR to run the checks.
           EOF
           )
 
