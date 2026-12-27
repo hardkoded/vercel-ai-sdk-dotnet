@@ -103,7 +103,7 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
                 new TranscriptionModelCall(
                     audio.Data,
                     string.IsNullOrEmpty(audio.MediaType) ? "audio/wav" : audio.MediaType,
-                    OperationJson.ToDictionary(OperationJson.Parse("{}")),
+                    OperationJson.ToDictionary(JsonValues.EmptyObject()),
                     new Dictionary<string, string>(),
                     cancellationToken
                 ),

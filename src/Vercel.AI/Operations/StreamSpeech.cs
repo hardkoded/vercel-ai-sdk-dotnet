@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
@@ -603,7 +604,7 @@ public sealed class StreamSpeechResult
         {
             token.ThrowIfCancellationRequested();
             var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-            var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
+            var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
             var call = new SpeechModelStreamCall(
                 text,
                 request.Voice,
@@ -770,7 +771,7 @@ public sealed class StreamSpeechResult
                 _finished = true;
                 _usage.Resolve(part.Usage ?? new SpeechStreamUsage());
                 _responses.Resolve(new[] { CurrentResponse() });
-                _providerMetadata.Resolve(part.ProviderMetadata ?? OperationJson.Parse("{}"));
+                _providerMetadata.Resolve(part.ProviderMetadata ?? JsonValues.EmptyObject());
                 break;
         }
     }

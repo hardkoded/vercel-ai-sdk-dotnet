@@ -483,9 +483,7 @@ public sealed class KlingAIImageModel : IImageModel
         return new ImageModelResult(
             downloaded.Select(bytes => (object?)bytes).ToList(),
             warnings,
-            providerMetadata: OperationJson.Parse(
-                new JsonObject { ["klingai"] = metadata }.StringifyJson()
-            ),
+            providerMetadata: new JsonObject { ["klingai"] = metadata }.ToElement(),
             response: new ProviderResponse(
                 finalResponseHeaders,
                 timestamp: timestamp.UtcDateTime,

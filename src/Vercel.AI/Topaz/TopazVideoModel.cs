@@ -318,7 +318,7 @@ public sealed class TopazVideoModel : IVideoModel
             null,
             null,
             null,
-            OperationJson.ToDictionary(OperationJson.Parse("{}")),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -358,7 +358,7 @@ public sealed class TopazVideoModel : IVideoModel
             null,
             null,
             null,
-            OperationJson.ToDictionary(OperationJson.Parse("{}")),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             call.Headers,
             cancellationToken,
             operation: operation
@@ -527,9 +527,9 @@ public sealed class TopazVideoModel : IVideoModel
                 ["outputContainer"] = outputContainer,
             };
             return new VideoStartResult(
-                OperationJson.Parse(operation.StringifyJson()),
+                operation.ToElement(),
                 warnings,
-                providerMetadata: OperationJson.Parse(providerMetadata.StringifyJson()),
+                providerMetadata: providerMetadata.ToElement(),
                 response: new ProviderResponse(
                     created.Headers,
                     timestamp: timestamp.UtcDateTime,
@@ -654,9 +654,7 @@ public sealed class TopazVideoModel : IVideoModel
             return new VideoStatusResult(
                 "completed",
                 new[] { new VideoOutput("url", url, mediaType: mediaType) },
-                providerMetadata: OperationJson.Parse(
-                    new JsonObject { ["topaz"] = metadata }.StringifyJson()
-                ),
+                providerMetadata: new JsonObject { ["topaz"] = metadata }.ToElement(),
                 response: providerResponse
             );
         }
@@ -679,9 +677,7 @@ public sealed class TopazVideoModel : IVideoModel
                     + status
                     + (errorCode != null ? " (" + errorCode + ")" : string.Empty)
                     + (message != null ? ": " + message : "."),
-                providerMetadata: OperationJson.Parse(
-                    new JsonObject { ["topaz"] = metadata }.StringifyJson()
-                ),
+                providerMetadata: new JsonObject { ["topaz"] = metadata }.ToElement(),
                 response: providerResponse
             );
         }

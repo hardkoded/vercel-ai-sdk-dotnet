@@ -188,20 +188,18 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             tokens = usage.GetProperty("prompt_tokens").GetDouble();
             if (Option(usage, "cost") is { } cost)
             {
-                metadata = JsonValues.ParseOrEmpty(
-                    new JsonObject
+                metadata = new JsonObject
+                {
+                    [PerplexityProvider.ProviderId] = new JsonObject
                     {
-                        [PerplexityProvider.ProviderId] = new JsonObject
+                        ["cost"] = new JsonObject
                         {
-                            ["cost"] = new JsonObject
-                            {
-                                ["inputCost"] = Copy(cost, "input_cost"),
-                                ["totalCost"] = Copy(cost, "total_cost"),
-                                ["currency"] = Copy(cost, "currency"),
-                            },
+                            ["inputCost"] = Copy(cost, "input_cost"),
+                            ["totalCost"] = Copy(cost, "total_cost"),
+                            ["currency"] = Copy(cost, "currency"),
                         },
-                    }.StringifyJson()
-                );
+                    },
+                }.ToElement();
             }
         }
 

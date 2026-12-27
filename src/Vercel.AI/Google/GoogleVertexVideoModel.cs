@@ -145,9 +145,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
         }
 
         return new VideoStartResult(
-            OperationJson.Parse(
-                new JsonObject { ["operationName"] = operationName }.StringifyJson()
-            ),
+            new JsonObject { ["operationName"] = operationName }.ToElement(),
             warnings,
             response: Response(response, timestamp)
         );
@@ -485,7 +483,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
             "completed",
             videos,
             warnings: warnings,
-            providerMetadata: OperationJson.Parse(metadata.StringifyJson()),
+            providerMetadata: metadata.ToElement(),
             response: Response(response, timestamp)
         );
     }

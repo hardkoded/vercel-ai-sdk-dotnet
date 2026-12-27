@@ -204,7 +204,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             copy[property.Name] = options;
         }
 
-        return Task.FromResult<JsonElement?>(JsonValues.ParseOrEmpty(copy.StringifyJson()));
+        return Task.FromResult<JsonElement?>(copy.ToElement());
     }
 
     /// <inheritdoc />
@@ -252,7 +252,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             vectors,
             result.Tokens,
             response: result.Response is { Body: { } responseBody } info
-                ? new ProviderResponse(info.Headers, JsonValues.ParseOrEmpty(responseBody))
+                ? new ProviderResponse(info.Headers, SecureJson.Parse(responseBody))
                 : null
         );
     }

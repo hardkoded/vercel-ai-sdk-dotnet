@@ -621,7 +621,9 @@ internal static class OpenResponsesExtensionItems
                 return new ToolResultStreamPart(
                     toolResult.ToolCallId,
                     toolResult.ToolName,
-                    JsonValues.ParseOrEmpty(toolResult.ResultJson)
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
+                    JsonStrings.ParseDocument(toolResult.ResultJson).RootElement.Clone()
+#pragma warning restore RS0030
                 )
                 {
                     IsError = toolResult.IsError,

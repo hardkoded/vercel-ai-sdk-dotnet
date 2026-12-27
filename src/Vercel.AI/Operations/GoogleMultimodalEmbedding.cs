@@ -112,7 +112,7 @@ public sealed class GoogleMultimodalEmbedding : IEmbeddingCaller
             copy["google"] = google;
         }
 
-        return OperationJson.Parse(copy.StringifyJson());
+        return copy.ToElement();
     }
 
     /// <inheritdoc />

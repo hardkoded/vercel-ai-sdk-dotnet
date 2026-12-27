@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Vercel.AI.Prompt;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
@@ -591,7 +592,7 @@ public static class Decide
         var callId = (request.GenerateCallId ?? (() => "call-" + Guid.NewGuid().ToString("N")))();
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
         var context = request.RuntimeContext ?? new Dictionary<string, object?>();
-        var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
+        var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
         var telemetryDispatcher =
             DecideRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
                 request.Telemetry

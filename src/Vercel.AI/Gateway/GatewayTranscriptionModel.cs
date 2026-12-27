@@ -63,7 +63,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
                 new TranscriptionModelCall(
                     audio.Data,
                     string.IsNullOrEmpty(audio.MediaType) ? "audio/wav" : audio.MediaType,
-                    OperationJson.ToDictionary(OperationJson.Parse("{}")),
+                    OperationJson.ToDictionary(JsonValues.EmptyObject()),
                     new Dictionary<string, string>(),
                     cancellationToken
                 ),

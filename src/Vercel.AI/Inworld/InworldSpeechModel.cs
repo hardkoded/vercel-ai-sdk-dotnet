@@ -165,9 +165,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             ByteEncoding.FromBase64(audioContent.GetStringValue()!),
             warnings,
             metadata.Count > 0
-                ? JsonValues.ParseOrEmpty(
-                    new JsonObject { [ProviderOptionsKey] = metadata }.StringifyJson()
-                )
+                ? new JsonObject { [ProviderOptionsKey] = metadata }.ToElement()
                 : null,
             new ProviderResponse(
                 response.ResponseHeaders,
@@ -177,9 +175,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             ),
             new ProviderRequest(requestBody),
             processedCharactersCount is { } used
-                ? JsonValues.ParseOrEmpty(
-                    new JsonObject { ["characters"] = used.ToNode() }.StringifyJson()
-                )
+                ? new JsonObject { ["characters"] = used.ToNode() }.ToElement()
                 : null
         );
     }

@@ -407,12 +407,10 @@ public sealed class MetaImageModel : IImageModel
             data.Select(image => (object?)image.GetProperty("b64_json").GetStringValue()).ToArray(),
             warnings,
             usage,
-            OperationJson.Parse(
-                new JsonObject
-                {
-                    [MetaProvider.ProviderId] = new JsonObject { ["images"] = metadata },
-                }.StringifyJson()
-            ),
+            new JsonObject
+            {
+                [MetaProvider.ProviderId] = new JsonObject { ["images"] = metadata },
+            }.ToElement(),
             new ProviderResponse(response.Headers, timestamp: timestamp, modelId: ModelId)
         );
     }

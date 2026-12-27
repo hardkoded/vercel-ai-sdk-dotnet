@@ -610,7 +610,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             result.ProviderMetadata,
             new ProviderResponse(
                 result.Response.Headers,
-                OpenAIJson.Parse(result.Response.Body),
+                SecureJson.Parse(result.Response.Body),
                 timestamp: result.Response.Timestamp.UtcDateTime,
                 modelId: result.Response.ModelId
             ),

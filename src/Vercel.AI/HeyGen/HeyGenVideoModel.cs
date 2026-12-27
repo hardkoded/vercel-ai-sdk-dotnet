@@ -261,11 +261,9 @@ public sealed class HeyGenVideoModel : IVideoModel
             ["resolution"] = operation["resolution"]!.DeepClone(),
         };
         return new VideoStartResult(
-            OperationJson.Parse(ordered.StringifyJson()),
+            ordered.ToElement(),
             warnings,
-            OperationJson.Parse(
-                new JsonObject { ["heygen"] = ordered.DeepClone() }.StringifyJson()
-            ),
+            new JsonObject { ["heygen"] = ordered.DeepClone() }.ToElement(),
             Response(response, timestamp)
         );
     }
@@ -329,9 +327,7 @@ public sealed class HeyGenVideoModel : IVideoModel
         }
 
         var providerResponse = Response(response, timestamp);
-        var providerMetadata = OperationJson.Parse(
-            new JsonObject { ["heygen"] = metadata }.StringifyJson()
-        );
+        var providerMetadata = new JsonObject { ["heygen"] = metadata }.ToElement();
         if (status is "pending" or "processing")
         {
             return new VideoStatusResult(
@@ -365,15 +361,10 @@ public sealed class HeyGenVideoModel : IVideoModel
             "completed",
             new[] { new VideoOutput("url", videoUrl, mediaType: "video/mp4") },
             warnings: Array.Empty<OperationWarning>(),
-            providerMetadata: OperationJson.Parse(
-                new JsonObject
-                {
-                    ["heygen"] = new JsonObject
-                    {
-                        ["videos"] = new JsonArray(metadata.DeepClone()),
-                    },
-                }.StringifyJson()
-            ),
+            providerMetadata: new JsonObject
+            {
+                ["heygen"] = new JsonObject { ["videos"] = new JsonArray(metadata.DeepClone()) },
+            }.ToElement(),
             response: providerResponse
         );
     }

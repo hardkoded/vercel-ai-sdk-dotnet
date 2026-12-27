@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Gateway;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Prompt;
@@ -1998,10 +1999,11 @@ public static class Batch
                 api.Provider.Split('.')[0]
             )
             .ConfigureAwait(false);
-        var prompt = OperationJson
-            .Parse(V4Json.CallOptions(new LanguageModelCallOptions { Prompt = converted }))
-            .GetProperty("prompt")
-            .Clone();
+        var callOptions = V4Json.CallOptions(new LanguageModelCallOptions { Prompt = converted });
+#pragma warning disable RS0030 // JSON the SDK wrote.
+        using var document = JsonStrings.ParseDocument(callOptions);
+#pragma warning restore RS0030
+        var prompt = document.RootElement.GetProperty("prompt").Clone();
         var options = new Dictionary<string, object?>
         {
             ["prompt"] = prompt,
@@ -2027,9 +2029,10 @@ public static class Batch
             options["toolChoice"] =
                 request.ToolChoice == null
                     ? null
-                    : OperationJson.Parse(
-                        "{\"type\":" + JsonStrings.Serialize(request.ToolChoice) + "}"
-                    );
+                    : new JsonObject
+                    {
+                        ["type"] = JsonStrings.Node(request.ToolChoice),
+                    }.ToElement();
         }
 
         return OperationJson.Serialize(options);
@@ -2110,7 +2113,7 @@ public static class Batch
                 ["files"] = parts.Files,
                 ["mask"] = parts.Mask,
                 ["providerOptions"] = OperationJson.ToElement(request.ProviderOptions)
-                    ?? OperationJson.Parse("{}"),
+                    ?? JsonValues.EmptyObject(),
             }
         );
     }

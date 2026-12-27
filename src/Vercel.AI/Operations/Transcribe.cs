@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Operations;
 
@@ -970,7 +971,7 @@ public sealed class StreamTranscriptionResult
         try
         {
             var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-            var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
+            var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
             var startEvent = new StreamTranscriptionStartEvent(
                 _callId,
                 model.Provider,
@@ -1219,7 +1220,7 @@ public sealed class StreamTranscriptionResult
                 _language.Resolve(part.Language);
                 _duration.Resolve(part.DurationInSeconds);
                 _responses.Resolve(new[] { CurrentResponse() });
-                _metadata.Resolve(part.ProviderMetadata ?? OperationJson.Parse("{}"));
+                _metadata.Resolve(part.ProviderMetadata ?? JsonValues.EmptyObject());
                 break;
         }
     }
@@ -1287,7 +1288,7 @@ public static class Transcribe
             ? request.CancellationToken
             : cancellationToken;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-        var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
+        var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
         var callId = (request.GenerateCallId ?? (() => "call-" + Guid.NewGuid().ToString("N")))();
         var telemetry = TelemetryDispatcher.Create(request.Telemetry);
@@ -1470,7 +1471,7 @@ public static class Transcribe
                 result.DurationInSeconds,
                 result.Warnings,
                 new[] { result.Response },
-                result.ProviderMetadata ?? OperationJson.Parse("{}"),
+                result.ProviderMetadata ?? JsonValues.EmptyObject(),
                 result.Words
             );
         }

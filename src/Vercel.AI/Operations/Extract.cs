@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
@@ -135,7 +136,7 @@ public static class Extract
             : cancellationToken;
         var callId = (request.GenerateCallId ?? (() => "call-" + Guid.NewGuid().ToString("N")))();
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
-        var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
+        var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
         var telemetryDispatcher = RestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
             request.Telemetry
         );

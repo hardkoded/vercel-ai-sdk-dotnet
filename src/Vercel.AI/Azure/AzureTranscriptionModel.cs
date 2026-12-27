@@ -92,7 +92,7 @@ public sealed class AzureTranscriptionModel : ITranscriptionModel, ITranscriptio
         var call = new TranscriptionModelCall(
             audio.Data,
             string.IsNullOrEmpty(audio.MediaType) ? "audio/wav" : audio.MediaType,
-            OperationJson.ToDictionary(OpenAIJson.Parse("{}")),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -160,7 +160,7 @@ public sealed class AzureTranscriptionModel : ITranscriptionModel, ITranscriptio
             openai.ProviderMetadata,
             new ProviderResponse(
                 openai.Response.Headers,
-                OpenAIJson.Parse(openai.Response.Body),
+                SecureJson.Parse(openai.Response.Body),
                 timestamp: openai.Response.Timestamp.UtcDateTime,
                 modelId: openai.Response.ModelId
             ),

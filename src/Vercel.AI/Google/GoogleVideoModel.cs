@@ -138,7 +138,7 @@ public sealed class GoogleVideoModel : IVideoModel
 
         var operation = new JsonObject { ["operationName"] = operationName };
         return new VideoStartResult(
-            OperationJson.Parse(operation.StringifyJson()),
+            operation.ToElement(),
             warnings,
             response: Response(response, timestamp)
         );
@@ -470,7 +470,7 @@ public sealed class GoogleVideoModel : IVideoModel
             "completed",
             videos,
             warnings: warnings,
-            providerMetadata: OperationJson.Parse(metadata.StringifyJson()),
+            providerMetadata: metadata.ToElement(),
             response: Response(response, currentDate)
         );
     }

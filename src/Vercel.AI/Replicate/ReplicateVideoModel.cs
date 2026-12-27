@@ -147,7 +147,7 @@ public sealed class ReplicateVideoModel : IVideoModel
             ["getUrl"] = prediction.GetProperty("urls").GetProperty("get").GetStringValue(),
         };
         return new VideoStartResult(
-            OperationJson.Parse(operation.StringifyJson()),
+            operation.ToElement(),
             warnings,
             response: Response(response, timestamp)
         );
@@ -224,9 +224,10 @@ public sealed class ReplicateVideoModel : IVideoModel
                 "completed",
                 [new VideoOutput("url", output, mediaType: "video/mp4")],
                 warnings: [],
-                providerMetadata: OperationJson.Parse(
-                    new JsonObject { [ReplicateProvider.ProviderId] = metadata }.StringifyJson()
-                ),
+                providerMetadata: new JsonObject
+                {
+                    [ReplicateProvider.ProviderId] = metadata,
+                }.ToElement(),
                 response: Response(response, timestamp)
             );
         }

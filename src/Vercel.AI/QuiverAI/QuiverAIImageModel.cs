@@ -226,9 +226,7 @@ public sealed class QuiverAIImageModel : IImageModel
                 ? createdElement.GetInt64()
                 : 0;
         var responseTimestamp = created != 0 ? UnixTime.FromSeconds(created) : timestamp;
-        var providerMetadata = OperationJson.Parse(
-            new JsonObject { ["quiverai"] = quiverai }.StringifyJson()
-        );
+        var providerMetadata = new JsonObject { ["quiverai"] = quiverai }.ToElement();
         return new ImageModelResult(
             images,
             warnings,

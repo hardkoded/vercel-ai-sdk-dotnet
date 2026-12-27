@@ -149,15 +149,10 @@ public sealed class InworldTranscriptionModel : ITranscriptionModel, ITranscript
         JsonElement? metadata = null;
         if (Option(transcription, "voiceProfile") is { } voiceProfile)
         {
-            metadata = JsonValues.ParseOrEmpty(
-                new JsonObject
-                {
-                    [ProviderOptionsKey] = new JsonObject
-                    {
-                        ["voiceProfile"] = voiceProfile.ToNode(),
-                    },
-                }.StringifyJson()
-            );
+            metadata = new JsonObject
+            {
+                [ProviderOptionsKey] = new JsonObject { ["voiceProfile"] = voiceProfile.ToNode() },
+            }.ToElement();
         }
 
         return new TranscriptionModelResult(
@@ -174,7 +169,7 @@ public sealed class InworldTranscriptionModel : ITranscriptionModel, ITranscript
                 modelId: responseModelId ?? ModelId
             ),
             usage: durationInSeconds is { } seconds
-                ? JsonValues.ParseOrEmpty(new JsonObject { ["seconds"] = seconds }.StringifyJson())
+                ? new JsonObject { ["seconds"] = seconds }.ToElement()
                 : null
         );
     }

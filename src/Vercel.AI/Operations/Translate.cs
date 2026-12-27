@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Operations;
 
@@ -328,7 +329,7 @@ public sealed class StreamTranslateResult
         try
         {
             var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-            var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
+            var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
             var start = await _model
                 .DoStreamAsync(
                     new TranslationStreamCall(
@@ -458,7 +459,7 @@ public sealed class StreamTranslateResult
                 _duration.Resolve(part.DurationInSeconds);
                 _usage.Resolve(part.Usage);
                 _responsePromise.Resolve(CurrentResponse());
-                _metadata.Resolve(part.ProviderMetadata ?? OperationJson.Parse("{}"));
+                _metadata.Resolve(part.ProviderMetadata ?? JsonValues.EmptyObject());
                 break;
             default:
                 throw new InvalidOperationException("Unsupported part type: " + part.Type);
