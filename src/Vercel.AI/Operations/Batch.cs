@@ -1003,6 +1003,9 @@ public sealed class StartBatchOptions : BatchCallOptions
 
     /// <summary>URL the provider notifies when the batch reaches a terminal state.</summary>
     public string? WebhookUrl { get; set; }
+
+    // Upstream destructures the options on entry, so a change made while the batch starts has no effect.
+    internal StartBatchOptions Snapshot() => (StartBatchOptions)MemberwiseClone();
 }
 
 /// <summary>Options for <see cref="Batch.CancelBatchAsync"/>. Upstream <c>CancelBatchOptions</c>.</summary>
@@ -1160,6 +1163,7 @@ public static class Batch
             throw new ArgumentNullException(nameof(options));
         }
 
+        options = options.Snapshot();
         var requests = options.Requests ?? Array.Empty<BatchRequest>();
         ValidateRequests(requests);
         var api = Resolve(options.Provider);
