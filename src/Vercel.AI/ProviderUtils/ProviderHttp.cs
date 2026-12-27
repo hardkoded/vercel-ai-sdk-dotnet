@@ -160,11 +160,6 @@ public sealed class ProviderHttp
             );
         }
 
-        if (string.IsNullOrWhiteSpace(body))
-        {
-            return JsonDocument.Parse("{}");
-        }
-
         return ResponseHandlers.ParseJsonResponseDocument(
             body,
             (int)response.StatusCode,

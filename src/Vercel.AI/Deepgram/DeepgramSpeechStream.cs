@@ -1019,7 +1019,7 @@ internal static class DeepgramSpeechStream
             }
             catch (JsonException error)
             {
-                throw new AiSdkException("Deepgram speech stream received invalid JSON.", error);
+                throw new JsonParseException(text, error);
             }
 
             if (

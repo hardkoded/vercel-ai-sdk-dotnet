@@ -462,10 +462,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
-            response,
-            emptyIsObject: true
-        );
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         return Parse(document.RootElement, prepared.Warnings, response.Body, response.Headers);
     }
 

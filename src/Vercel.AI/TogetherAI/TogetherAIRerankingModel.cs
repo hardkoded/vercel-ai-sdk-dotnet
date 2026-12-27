@@ -97,10 +97,7 @@ public sealed class TogetherAIRerankingModel : IRerankingModel, Operations.IRera
         var response = await _provider
             .PostJsonAsync(_provider.RerankUri(), body.StringifyJson(), headers, cancellationToken)
             .ConfigureAwait(false);
-        using var parsed = ResponseHandlers.ParseJsonResponseDocument(
-            response,
-            emptyIsObject: true
-        );
+        using var parsed = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = parsed.RootElement;
         var ranking = new List<Operations.RerankModelRank>();
         if (

@@ -1555,10 +1555,7 @@ public sealed class GatewayImageModel : IImageModel
                     )
                     .ConfigureAwait(false);
                 responseHeaders = response.Headers;
-                document = ResponseHandlers.ParseJsonResponseDocument(
-                    response,
-                    emptyIsObject: true
-                );
+                document = ResponseHandlers.ParseJsonResponseDocument(response);
                 root = document.RootElement;
             }
         }

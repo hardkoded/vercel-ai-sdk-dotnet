@@ -455,11 +455,6 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
     {
         var json = response.Body;
         var content = new List<GeneratedContent>();
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return new ParsedResponse(content, ConvertUsage(null), null, null, null, null);
-        }
-
         using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
         if (

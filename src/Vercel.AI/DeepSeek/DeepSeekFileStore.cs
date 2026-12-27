@@ -132,10 +132,7 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
         var response = await _provider
             .PostMultipartAsync(uri, form, headers, cancellationToken)
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
-            response,
-            emptyIsObject: true
-        );
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
         if (!root.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String)
         {

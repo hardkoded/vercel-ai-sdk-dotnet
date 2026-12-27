@@ -138,9 +138,7 @@ public sealed class GatewayExtractionModel : IExtractionCaller
         var answers = new Dictionary<string, ExtractionAnswer>();
         try
         {
-            using var document = SecureJson.ParseDocument(
-                string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
-            );
+            using var document = SecureJson.ParseDocument(response.Body);
             root = document.RootElement.Clone();
             foreach (var answer in root.GetProperty("answers").EnumerateObject())
             {

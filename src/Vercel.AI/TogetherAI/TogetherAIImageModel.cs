@@ -241,7 +241,7 @@ public sealed class TogetherAIImageModel : IImageModel, IImageCallOptionsModel
         ImageResponseInfo response
     )
     {
-        using var document = ResponseHandlers.ParseJsonResponseDocument(body, emptyIsObject: true);
+        using var document = ResponseHandlers.ParseJsonResponseDocument(body);
         var images = new List<GeneratedImage>();
         if (
             document.RootElement.TryGetProperty("data", out var data)
