@@ -18,30 +18,9 @@ public static partial class UIMessageStreamResponses
     private static ReadableStream<T> CreateSseTransformer<T>(
         ReadableStream<JsonObject> stream,
         Func<string, T> encode
-    )
-    {
-        var reader = stream.GetReader();
-        return new ReadableStream<T>(
-            start: reader.PipeErrorTo,
-            pull: async controller =>
-            {
-                var read = await reader.ReadAsync().ConfigureAwait(false);
-                if (read.Rejected)
-                {
-                    controller.Error(read.Reason);
-                    return;
-                }
-
-                if (read.Done)
-                {
-                    controller.Enqueue(encode("data: [DONE]\n\n"));
-                    controller.Close();
-                    return;
-                }
-
-                controller.Enqueue(encode("data: " + JsonSchemas.Stringify(read.Value) + "\n\n"));
-            },
-            cancel: reason => reader.CancelFromPipeAsync(reason)
+    ) =>
+        stream.PipeThrough<T>(
+            (chunk, write) => write(encode("data: " + JsonSchemas.Stringify(chunk) + "\n\n")),
+            write => write(encode("data: [DONE]\n\n"))
         );
-    }
 }

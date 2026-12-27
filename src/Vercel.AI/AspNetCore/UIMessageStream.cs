@@ -301,29 +301,12 @@ public sealed partial class UIMessageStreamResult : IResult
     /// <summary>Encodes an SSE chunk stream as UTF-8 bytes, one body chunk per SSE chunk.</summary>
     internal static ReadableStream<byte[]> Encode(IAsyncEnumerable<string> source)
     {
-        // From stops a read in flight and disposes the enumerator after it, because C# cannot dispose one that is moving.
-        var reader = ReadableStream<string>.From(source).GetReader();
         var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
-        return new ReadableStream<byte[]>(
-            pull: async controller =>
-            {
-                var read = await reader.ReadAsync().ConfigureAwait(false);
-                if (read.Rejected)
-                {
-                    controller.Error(read.Reason);
-                }
-                else if (read.Done)
-                {
-                    controller.Close();
-                }
-                else
-                {
-                    controller.Enqueue(utf8.GetBytes(read.Value));
-                }
-            },
-            // upstream pipeThrough(new TextEncoderStream()): the cancel reaches the source and its error is dropped
-            cancel: reason => reader.CancelFromPipeAsync(reason)
-        );
+        // From stops a read in flight and disposes the enumerator after it, because C# cannot dispose one that is moving.
+        // upstream pipeThrough(new TextEncoderStream())
+        return ReadableStream<string>
+            .From(source)
+            .PipeThrough<byte[]>((chunk, write) => write(utf8.GetBytes(chunk)));
     }
 
     /// <summary>Writes protocol headers for an AI SDK UI message response.</summary>

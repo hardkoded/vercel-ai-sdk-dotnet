@@ -332,7 +332,11 @@ public static class UIMessageStreams
         var onEnd = options.OnEnd;
 
         var source = new AsyncIterableStream<JsonObject>(stream);
-        return ReadableStream<JsonObject>.From(
+        var ended = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        ended.Task.Observe();
+        var finished = ReadableStream<JsonObject>.From(
             UIMessageStreamConverter.HandleUIMessageStreamFinish(
                 source,
                 generateId(),
@@ -346,13 +350,28 @@ public static class UIMessageStreams
                     {
                         return outcome;
                     }
-                }
+                },
+                ended
             ),
             reason =>
             {
                 // upstream pipes this stream, so a failing cancel of the source is dropped
                 source.CancelFromWrapper(reason).Observe();
                 return Task.CompletedTask;
+            }
+        );
+
+        // upstream returns a piped stream, which reads ahead and so sees an error without a read. Its cancel waits for
+        // onEnd, fails with its error, and drops the error of the source.
+        return finished.PipeThrough<JsonObject>(
+            static (chunk, write) => write(chunk),
+            cancel: async (reader, reason) =>
+            {
+                await reader.CancelFromPipeAsync(reason).ConfigureAwait(false);
+                if (onEnd is not null)
+                {
+                    await ended.Task.ConfigureAwait(false);
+                }
             }
         );
     }
