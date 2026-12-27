@@ -40,7 +40,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
         _clock = clock;
 
         // The API ignores retries upstream: a failed request is reported, not repeated, so `n` requests stay `n` requests.
-        _http = new ProviderHttp(provider.SharedHttpClient, new RetryPolicy { MaxRetries = 0 });
+        _http = new ProviderHttp(provider.SharedHttpClient);
     }
 
     /// <inheritdoc />

@@ -168,7 +168,7 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
         // Calls are not retried here: `generateText` and `streamText` retry them.
-        _http = provider.Http.WithoutRetriesKeepingHooks();
+        _http = provider.Http;
     }
 
     /// <inheritdoc />

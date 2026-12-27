@@ -3220,13 +3220,21 @@ A failed response throws the error of the failed handler. A handler that throws 
 
 `PostMultipartStreamToApiAsync` sends a list of `MultipartStreamFieldPart` and `MultipartStreamFilePart` parts in order as a streamed `multipart/form-data` body, so a `Stream` file part is never buffered. A file part always sends a `filename` (`blob` by default) and a media type (`application/octet-stream` by default); CR, LF, quotes, and backslashes in names are escaped. An error reports the part names, the field values, and `<file:name>` for a file, never the content. When the request fails or is abandoned, the pending read is cancelled and every source `Stream` that was not finished is disposed.
 
+### Retries
+
+A provider model sends each request once, as upstream's providers do. A direct `DoGenerateAsync`, `DoStreamAsync`, `DoEmbedAsync` or other model call makes one attempt, and the `ApiException` it throws says in `IsRetryable` whether another attempt may succeed. The functions that call a model retry it: `generateText`, `streamText`, `embed`, `embedMany`, `generateImage`, `generateSpeech`, `transcribe`, `rerank`, `decide`, `extract`, `generateVideo` and the batch reads retry `maxRetries` times (2 by default), so `MaxRetries` limits the number of requests. `AiClient` retries with the default.
+
+A call with no such function, such as a file or skill upload or a realtime client secret, is sent once.
+
+`ProviderHttp` sends once too. Pass a policy to retry in the client: `new ProviderHttp(httpClient, RetryPolicy.Default)`.
+
 ### Text output capture
 
 `TextOutputCapture` (`Vercel.AI.ProviderUtils`, upstream `createTextOutputCapture`) keeps a prefix of a text stream while it counts everything appended. `new TextOutputCapture(maxLength)` throws `InvalidArgumentError` (parameter `maxOutputLength`) unless `maxLength` is a positive safe integer (1 up to 2^53 - 1). `Append(chunk)` adds text. `Text` holds at most the first `maxLength` UTF-16 code units, so a cut can fall inside a surrogate pair, as with `String.length` upstream. `Length` counts every code unit appended, including the discarded ones. The retained prefix is copied, so appending a large chunk does not keep it alive. Upstream takes a JavaScript number, so `1.5`, `NaN`, and `Infinity` are possible there. The C# parameter is a `long`.
 
 ## Embedding dimensions
 
-`Embed.EmbedAsync`, `EmbedMany.EmbedManyAsync`, and `AiClient.EmbedAsync` / `EmbedManyAsync` take an optional `Dimensions` setting. It requests an output vector size and must be a positive integer. Any other value throws an `InvalidArgumentException` for parameter `dimensions` before the model runs. `EmbedMany` sends the same value to every chunk and every retry, and the start events and the `OnEmbedStart` telemetry callback carry it. `AiClient` calls the model once and does not retry or raise those events. Provider options are not changed.
+`Embed.EmbedAsync`, `EmbedMany.EmbedManyAsync`, and `AiClient.EmbedAsync` / `EmbedManyAsync` take an optional `Dimensions` setting. It requests an output vector size and must be a positive integer. Any other value throws an `InvalidArgumentException` for parameter `dimensions` before the model runs. `EmbedMany` sends the same value to every chunk and every retry, and the start events and the `OnEmbedStart` telemetry callback carry it. `AiClient` retries a retryable error with the default `maxRetries` of 2, but takes no `MaxRetries` setting and does not raise those events. Provider options are not changed.
 
 A provider option for the same setting wins over `Dimensions`. When both are unset, the field is left out of the request.
 

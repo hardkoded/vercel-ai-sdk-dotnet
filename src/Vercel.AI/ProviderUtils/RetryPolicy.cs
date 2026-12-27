@@ -7,6 +7,7 @@ namespace Vercel.AI.ProviderUtils;
 /// <summary>
 /// Retry policy aligned with the AI SDK defaults: 2 retries, 500–5000ms backoff, 25% jitter.
 /// Retryable statuses are 408, 429, and 500–599. <c>Retry-After</c> is honored up to 60 seconds.
+/// <see cref="ProviderHttp"/> retries only when it is given a policy.
 /// </summary>
 public sealed class RetryPolicy
 {

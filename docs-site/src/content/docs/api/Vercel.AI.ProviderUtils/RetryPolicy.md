@@ -21,10 +21,11 @@ public sealed class RetryPolicy
 
 Retry policy aligned with the AI SDK defaults: 2 retries, 500–5000ms backoff, 25% jitter.
 Retryable statuses are 408, 429, and 500–599. `Retry-After` is honored up to 60 seconds.
+[ProviderHttp](/api/Vercel.AI.ProviderUtils/ProviderHttp/) retries only when it is given a policy.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L12)
 
 ## Properties
 
@@ -43,7 +44,7 @@ SDK default policy.
 
 **Value:** [RetryPolicy](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L27)
 
 <a id="Vercel_AI_ProviderUtils_RetryPolicy_InitialDelay_"></a>
 <a id="Vercel_AI_ProviderUtils_RetryPolicy_InitialDelay"></a>
@@ -60,7 +61,7 @@ Initial delay.
 
 **Value:** [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L18)
 
 <a id="Vercel_AI_ProviderUtils_RetryPolicy_Jitter_"></a>
 <a id="Vercel_AI_ProviderUtils_RetryPolicy_Jitter"></a>
@@ -77,7 +78,7 @@ Jitter fraction applied to the delay. `0.25` is 25%.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L24)
 
 <a id="Vercel_AI_ProviderUtils_RetryPolicy_MaxDelay_"></a>
 <a id="Vercel_AI_ProviderUtils_RetryPolicy_MaxDelay"></a>
@@ -94,7 +95,7 @@ Maximum delay.
 
 **Value:** [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L21)
 
 <a id="Vercel_AI_ProviderUtils_RetryPolicy_MaxRetries_"></a>
 <a id="Vercel_AI_ProviderUtils_RetryPolicy_MaxRetries"></a>
@@ -111,7 +112,7 @@ Maximum retries after the first attempt.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L15)
 
 ## Methods
 
@@ -137,4 +138,4 @@ Computes the delay before the next attempt. `attempt` is zero-based.
 
 **Returns:** [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/RetryPolicy.cs#L30)

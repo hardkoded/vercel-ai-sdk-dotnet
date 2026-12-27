@@ -82,8 +82,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
         var fileBytes = ConvertInlineFileDataToBytes(call.Data);
 
         // Upstream calls its configured fetch directly: one attempt and no status mapping.
-        var http = _provider.Http.WithoutRetriesKeepingHooks();
-        http.ParseErrorData = GoogleError.ParseErrorData;
+        var http = _provider.Http.WithErrorDataParser(GoogleError.ParseErrorData);
         async Task<Dictionary<string, string?>> GetHeaders()
         {
             var headers = await _provider.HeadersAsync(cancellationToken).ConfigureAwait(false);
