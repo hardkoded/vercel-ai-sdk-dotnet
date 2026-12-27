@@ -179,7 +179,8 @@ public sealed class RealtimeLifecycleRecoveryAndBoundedResourcesTests : IDisposa
     {
         var errors = new List<Exception>();
         var model = LiveModel();
-        var session = Create(model, errors: errors);
+        var clock = new ManualClock();
+        var session = Create(model, errors: errors, clock: clock);
         await Ready(session);
         await Emit(
             new
@@ -226,13 +227,15 @@ public sealed class RealtimeLifecycleRecoveryAndBoundedResourcesTests : IDisposa
         _ = closed.ContinueWith(_ => settled = true, TaskScheduler.Default);
         process?.Invoke(samples);
         pending.SetResult(true);
-        await Task.Delay(900);
+        await Flush();
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(999));
+        await Flush();
         Assert.False(settled);
         Assert.Equal(sentCount, _browser.Socket.Sent.Count);
         Assert.Equal(1, serializeCount);
         if (completion == "timeout")
         {
-            await Task.Delay(300);
+            await clock.AdvanceAsync(TimeSpan.FromMilliseconds(1));
         }
 
         text.SetResult(
@@ -270,12 +273,12 @@ public sealed class RealtimeLifecycleRecoveryAndBoundedResourcesTests : IDisposa
     {
         var model = LiveModel();
         var errors = new List<Exception>();
-        // Upstream advances fake timers by the 15 second default; the close timer is shortened so the wait is real.
+        var clock = new ManualClock();
         var session = Create(
             model,
             new RealtimeSessionApi { Websocket = "wss://relay.test" },
             errors,
-            closeTimeoutMs: 1_500
+            clock: clock
         );
         await Ready(session);
         if (failure == "serialize")
@@ -308,7 +311,7 @@ public sealed class RealtimeLifecycleRecoveryAndBoundedResourcesTests : IDisposa
         Assert.True(settled);
         Assert.Equal(7, session.Snapshot.Session!.Usage!.Seconds);
         Assert.Equal(RealtimeFinalization.Confirmed, session.Snapshot.Session.Finalization);
-        await Task.Delay(1_700);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(15_000));
         Assert.Equal(1, _browser.Socket.CloseCount);
     }
 
@@ -617,7 +620,7 @@ public sealed class RealtimeLifecycleRecoveryAndBoundedResourcesTests : IDisposa
         List<Exception>? errors = null,
         List<RealtimeModelV4ServerEvent>? events = null,
         int? maxEvents = null,
-        int? closeTimeoutMs = null
+        ManualClock? clock = null
     )
     {
         var session = new Session(
@@ -627,7 +630,6 @@ public sealed class RealtimeLifecycleRecoveryAndBoundedResourcesTests : IDisposa
             )
             {
                 MaxEvents = maxEvents,
-                CloseTimeoutMs = closeTimeoutMs,
                 OnError = errors == null ? null : errors.Add,
                 OnEvent =
                     events == null
@@ -642,6 +644,7 @@ public sealed class RealtimeLifecycleRecoveryAndBoundedResourcesTests : IDisposa
                 HttpClient = _browser.CreateHttpClient(),
                 AudioEnvironment = _browser.Environment,
                 CreateWebSocket = _browser.CreateWebSocket,
+                ScheduleTimeout = clock == null ? null : clock.Schedule,
             }
         );
         _sessions.Add(session);
