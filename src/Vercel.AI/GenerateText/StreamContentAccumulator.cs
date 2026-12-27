@@ -229,6 +229,8 @@ internal sealed class StreamContentAccumulator
                 {
                     ProviderMetadata = result.ProviderMetadata,
                     InputJson = result.InputJson,
+                    Dynamic = result.Dynamic,
+                    ToolMetadata = result.ToolMetadata,
                     Preliminary = result.Preliminary,
                 }
                 : Generation.ToGeneratedToolResult(result)
