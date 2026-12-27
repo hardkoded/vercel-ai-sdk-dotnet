@@ -1173,26 +1173,23 @@ public sealed class DoStreamTests
             """{"candidates":[{"content":{"parts":[{"codeExecutionResult":{"outcome":"OUTCOME_OK","output":"hello\n"}}]},"finishReason":"STOP"}]}"""
         );
 
-        // Ids differ, unlike upstream's constant mock, so the result must reuse the id of its call.
-        var id = 0;
         var events = await DoStreamSupport.StreamAsync(
             handler,
             "gemini-2.0-pro",
-            CodeExecutionOptions(),
-            () => $"test-id-{id++}"
+            CodeExecutionOptions()
         );
 
         var call = Assert.Single(events.OfType<ToolCallStreamPart>());
         Assert.Equal("""{"language":"PYTHON","code":"print(\"hello\")"}""", call.ArgumentsJson);
         Assert.True(call.ProviderExecuted);
-        Assert.StartsWith("test-id", call.ToolCallId);
+        Assert.Equal("test-id", call.ToolCallId);
         Assert.Equal("code_execution", call.ToolName);
         var result = Assert.Single(events.OfType<ToolResultStreamPart>());
         GoogleTestSupport.JsonEqual(
             result.Result,
             """{"outcome":"OUTCOME_OK","output":"hello\n"}"""
         );
-        Assert.Equal(call.ToolCallId, result.ToolCallId);
+        Assert.Equal("test-id", result.ToolCallId);
         Assert.Equal("code_execution", result.ToolName);
     }
 
@@ -1208,13 +1205,10 @@ public sealed class DoStreamTests
             """{"candidates":[{"content":{"parts":[{"codeExecutionResult":{"outcome":"OUTCOME_OK"}}]},"finishReason":"STOP"}]}"""
         );
 
-        // Ids differ, unlike upstream's constant mock, so the result must reuse the id of its call.
-        var id = 0;
         var events = await DoStreamSupport.StreamAsync(
             handler,
             "gemini-2.0-pro",
-            CodeExecutionOptions(),
-            () => $"test-id-{id++}"
+            CodeExecutionOptions()
         );
 
         var call = Assert.Single(events.OfType<ToolCallStreamPart>());
@@ -1223,11 +1217,11 @@ public sealed class DoStreamTests
             call.ArgumentsJson
         );
         Assert.True(call.ProviderExecuted);
-        Assert.StartsWith("test-id", call.ToolCallId);
+        Assert.Equal("test-id", call.ToolCallId);
         Assert.Equal("code_execution", call.ToolName);
         var result = Assert.Single(events.OfType<ToolResultStreamPart>());
         GoogleTestSupport.JsonEqual(result.Result, """{"outcome":"OUTCOME_OK","output":""}""");
-        Assert.Equal(call.ToolCallId, result.ToolCallId);
+        Assert.Equal("test-id", result.ToolCallId);
         Assert.Equal("code_execution", result.ToolName);
     }
 
