@@ -110,7 +110,7 @@ public static partial class UIMessageStreamConverter
         }
 
         return ToUIMessageStreamWithDefaultTools(
-            new AsyncIterableStream<TextStreamPart>(stream),
+            new AsyncIterableStream<TextStreamPart>(stream) { Pipes = true },
             options,
             null,
             cancellationToken

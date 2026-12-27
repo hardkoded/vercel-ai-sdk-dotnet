@@ -43,7 +43,7 @@ public static partial class UIMessageStreamResponses
             Consume(consumeSseStream, copy); // no await (do not block the response)
         }
 
-        return Encode(frames, encoding, awaitCancel: consumeSseStream is null);
+        return Encode(frames, encoding);
     }
 
     private static void Consume(
@@ -69,13 +69,7 @@ public static partial class UIMessageStreamResponses
         }
     }
 
-    // A tee branch ends its cancel only when the other branch is cancelled too, so a response with a copy does not wait
-    // for it. A cancel of upstream's pipeThrough does not wait for the source either.
-    private static ReadableStream<byte[]> Encode(
-        ReadableStream<string> frames,
-        Encoding encoding,
-        bool awaitCancel
-    )
+    private static ReadableStream<byte[]> Encode(ReadableStream<string> frames, Encoding encoding)
     {
         var reader = frames.GetReader();
         return new ReadableStream<byte[]>(
@@ -96,11 +90,7 @@ public static partial class UIMessageStreamResponses
 
                 controller.Enqueue(encoding.GetBytes(read.Value));
             },
-            cancel: reason =>
-            {
-                var cancel = reader.CancelFromPipeAsync(reason);
-                return awaitCancel ? cancel : Task.CompletedTask;
-            }
+            cancel: reason => reader.CancelFromPipeAsync(reason)
         );
     }
 }
