@@ -38,10 +38,8 @@ public sealed class MetaResponsesLanguageModel : ILanguageModel
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
         _baseUrl = provider.Options.BaseUrl;
         _provider = provider;
-        // Maps to `failedResponseHandler: metaFailedResponseHandler`. Calls are not retried here: `generateText` and
-        // `streamText` retry them.
-        var http = provider.Http.WithoutRetriesKeepingHooks();
-        http.ParseErrorData = MetaError.ParseErrorData;
+        // Maps to `failedResponseHandler: metaFailedResponseHandler`. A copy, so the provider's other calls keep theirs.
+        var http = provider.Http.WithErrorDataParser(MetaError.ParseErrorData);
         var openResponses = new OpenResponsesProvider(
             provider.HttpClient,
             new OpenResponsesOptions

@@ -160,12 +160,15 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
     };
 
     private readonly OpenResponsesProvider _provider;
+    private readonly ProviderHttp _http;
 
     /// <summary>Creates a model.</summary>
     public OpenResponsesLanguageModel(OpenResponsesProvider provider, string modelId)
     {
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
+        // Calls are not retried here: `generateText` and `streamText` retry them.
+        _http = provider.Http.WithoutRetriesKeepingHooks();
     }
 
     /// <inheritdoc />
@@ -390,8 +393,8 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
         var warnings = prepared.Warnings;
         var body = Transform(prepared.Body, options, warnings);
         var uri = RequestUri();
-        var http = await _provider
-            .Http.SendJsonStringAsync(
+        var http = await _http
+            .SendJsonStringAsync(
                 HttpMethod.Post,
                 uri,
                 body.StringifyJson(),
@@ -433,8 +436,8 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
 
         var body = Transform(prepared.Body, options, warnings);
         var json = body.StringifyJson();
-        var sse = await _provider
-            .Http.OpenSseResponseAsync(
+        var sse = await _http
+            .OpenSseResponseAsync(
                 RequestUri(),
                 json,
                 await HeadersAsync(options.Headers, cancellationToken).ConfigureAwait(false),
