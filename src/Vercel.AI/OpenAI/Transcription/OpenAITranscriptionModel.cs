@@ -1270,7 +1270,7 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             JsonElement root;
             try
             {
-                using var document = JsonStrings.ParseDocument(text);
+                using var document = SecureJson.ParseDocument(text);
                 root = document.RootElement.Clone();
             }
             catch (JsonException)

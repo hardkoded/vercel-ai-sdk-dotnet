@@ -970,7 +970,7 @@ public static class AmazonBedrockMessages
 
         try
         {
-            var node = JsonStrings.ParseNode(argumentsJson);
+            var node = SecureJson.ParseNode(argumentsJson);
             if (node is JsonObject)
             {
                 return node;

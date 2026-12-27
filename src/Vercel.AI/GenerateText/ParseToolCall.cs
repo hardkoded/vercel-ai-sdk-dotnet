@@ -354,7 +354,7 @@ public static class ToolCallParser
         JsonElement input;
         try
         {
-            input = ParseJson(string.IsNullOrWhiteSpace(text) ? "{}" : text);
+            input = SecureJson.Parse(string.IsNullOrWhiteSpace(text) ? "{}" : text);
         }
         catch (JsonException exception)
         {
@@ -402,7 +402,7 @@ public static class ToolCallParser
         JsonElement input;
         try
         {
-            input = ParseJson(string.IsNullOrWhiteSpace(text) ? "{}" : text);
+            input = SecureJson.Parse(string.IsNullOrWhiteSpace(text) ? "{}" : text);
         }
         catch (JsonException exception)
         {
@@ -491,7 +491,7 @@ public static class ToolCallParser
     {
         try
         {
-            return ParseJson(text);
+            return SecureJson.Parse(text);
         }
         catch (JsonException)
         {
