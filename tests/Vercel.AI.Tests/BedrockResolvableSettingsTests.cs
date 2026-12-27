@@ -12,7 +12,7 @@ namespace Vercel.AI.Tests;
 public sealed class BedrockResolvableSettingsTests : BedrockEndpointEnvironment
 {
     private const string AnthropicBody =
-        "{\"content\":[],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}";
+        "{\"type\":\"message\",\"content\":[],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}";
 
     [Fact]
     public void Region_falls_back_to_the_environment_then_the_default()
