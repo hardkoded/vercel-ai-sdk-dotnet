@@ -93,7 +93,7 @@ public sealed class AlibabaVideoModel : IVideoModel
     );
 
     // Upstream's alibabaVideoCreateTaskSchema.
-    private static readonly JsonNode CreateTaskSchema = JsonStrings.ParseLiteral(
+    private static readonly JsonNode AlibabaVideoCreateTaskSchema = JsonStrings.ParseLiteral(
         """
         {
           "type": "object",
@@ -113,7 +113,7 @@ public sealed class AlibabaVideoModel : IVideoModel
     )!;
 
     // Upstream's alibabaVideoTaskStatusSchema.
-    private static readonly JsonNode TaskStatusSchema = JsonStrings.ParseLiteral(
+    private static readonly JsonNode AlibabaVideoTaskStatusSchema = JsonStrings.ParseLiteral(
         """
         {
           "type": "object",
@@ -270,7 +270,7 @@ public sealed class AlibabaVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        var createResponse = ParseResponse(response, CreateTaskSchema, body);
+        var createResponse = ParseResponse(response, AlibabaVideoCreateTaskSchema, body);
         var taskId = String(Property(createResponse, "output"), "task_id");
         if (string.IsNullOrEmpty(taskId))
         {
@@ -331,7 +331,11 @@ public sealed class AlibabaVideoModel : IVideoModel
             modelId: ModelId
         );
 
-        var statusResponse = ParseResponse(response, TaskStatusSchema, new JsonObject());
+        var statusResponse = ParseResponse(
+            response,
+            AlibabaVideoTaskStatusSchema,
+            new JsonObject()
+        );
         var taskStatus = String(Property(statusResponse, "output"), "task_status");
 
         if (taskStatus == "SUCCEEDED")
