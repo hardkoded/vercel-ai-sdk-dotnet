@@ -331,7 +331,7 @@ public sealed class AlibabaVideoModel : IVideoModel
             modelId: ModelId
         );
 
-        var statusResponse = ParseResponse(response, TaskStatusSchema);
+        var statusResponse = ParseResponse(response, TaskStatusSchema, new JsonObject());
         var taskStatus = String(Property(statusResponse, "output"), "task_status");
 
         if (taskStatus == "SUCCEEDED")
@@ -384,7 +384,7 @@ public sealed class AlibabaVideoModel : IVideoModel
     private static JsonElement ParseResponse(
         ProviderExchangeResult response,
         JsonNode schema,
-        JsonObject? requestBodyValues = null
+        JsonObject requestBodyValues
     )
     {
         return ResponseHandlers.ParseJsonResponse(
