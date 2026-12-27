@@ -490,6 +490,8 @@ The minimum content length for a cache block is 1,024 tokens. Alibaba allows 4 c
 
 The model generates one video per call (`MaxVideosPerCall` is 1) and supports `DoStartAsync` and `DoStatusAsync`. `DoStartAsync` posts to `/api/v1/services/aigc/video-generation/video-synthesis` with the `X-DashScope-Async: enable` header and returns an operation with the `taskId`. `DoStatusAsync` reads `/api/v1/tasks/{taskId}` and returns `pending`, `completed` (one `url` video, `video/mp4`, or `video/quicktime` when the task reports a `mov` output format), or `error` (for `FAILED` or `CANCELED`). The provider metadata under `alibaba` holds `taskId`, `videoUrl`, `lastFrameUrl` (when the task returns one), `actualPrompt`, and `usage` (`duration`, `outputVideoDuration`, `resolution`, `size`, and, for wan3, `inputVideoDuration`, `fps`, and `ratio`).
 
+Both calls check the response against the fields upstream documents. A response that does not match, such as an `output` without a string `task_id` and `task_status` or a `request_id` that is not a string, throws an `ApiException` with the message `Invalid JSON response`. An absent or `null` `output` is valid: `DoStartAsync` then fails with `No task_id returned from Alibaba API`, and `DoStatusAsync` returns `pending`.
+
 Alibaba supports three modes: text-to-video, image-to-video (first frame), and reference-to-video. The model id decides the request protocol:
 
 - wan2.6 and earlier send `parameters.size` (`1280x720` becomes `1280*720`) for text-to-video and reference-to-video, `input.img_url` for image-to-video, and `input.reference_urls` for reference-to-video. Use `character1`, `character2`, and so on in the prompt. Image-to-video maps the resolution to a `720P` or `1080P` tier.

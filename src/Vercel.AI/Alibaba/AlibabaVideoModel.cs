@@ -92,8 +92,68 @@ public sealed class AlibabaVideoModel : IVideoModel
         TimeSpan.FromSeconds(1)
     );
 
-    private static readonly string[] CreateTaskFields = ["output", "request_id"];
-    private static readonly string[] CreateTaskOutputFields = ["task_status", "task_id"];
+    // Upstream's alibabaVideoCreateTaskSchema.
+    private static readonly JsonNode AlibabaVideoCreateTaskSchema = JsonStrings.ParseLiteral(
+        """
+        {
+          "type": "object",
+          "properties": {
+            "output": {
+              "type": ["object", "null"],
+              "required": ["task_status", "task_id"],
+              "properties": {
+                "task_status": { "type": "string" },
+                "task_id": { "type": "string" }
+              }
+            },
+            "request_id": { "type": ["string", "null"] }
+          }
+        }
+        """
+    )!;
+
+    // Upstream's alibabaVideoTaskStatusSchema.
+    private static readonly JsonNode AlibabaVideoTaskStatusSchema = JsonStrings.ParseLiteral(
+        """
+        {
+          "type": "object",
+          "properties": {
+            "output": {
+              "type": ["object", "null"],
+              "required": ["task_id", "task_status"],
+              "properties": {
+                "task_id": { "type": "string" },
+                "task_status": { "type": "string" },
+                "video_url": { "type": ["string", "null"] },
+                "last_frame_url": { "type": ["string", "null"] },
+                "output_format": { "type": ["string", "null"] },
+                "submit_time": { "type": ["string", "null"] },
+                "scheduled_time": { "type": ["string", "null"] },
+                "end_time": { "type": ["string", "null"] },
+                "orig_prompt": { "type": ["string", "null"] },
+                "actual_prompt": { "type": ["string", "null"] },
+                "code": { "type": ["string", "null"] },
+                "message": { "type": ["string", "null"] }
+              }
+            },
+            "usage": {
+              "type": ["object", "null"],
+              "properties": {
+                "duration": { "type": ["number", "null"] },
+                "output_video_duration": { "type": ["number", "null"] },
+                "input_video_duration": { "type": ["number", "null"] },
+                "fps": { "type": ["number", "null"] },
+                "SR": { "type": ["number", "null"] },
+                "size": { "type": ["string", "null"] },
+                "ratio": { "type": ["string", "null"] },
+                "output_format": { "type": ["string", "null"] }
+              }
+            },
+            "request_id": { "type": ["string", "null"] }
+          }
+        }
+        """
+    )!;
 
     private readonly AlibabaVideoModelConfig _config;
 
@@ -210,13 +270,13 @@ public sealed class AlibabaVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement;
-        var taskId = String(Property(root, "output"), "task_id");
+        var createResponse = ParseResponse(response, AlibabaVideoCreateTaskSchema, body);
+        var taskId = String(Property(createResponse, "output"), "task_id");
         if (string.IsNullOrEmpty(taskId))
         {
             throw new AiSdkException(
-                "No task_id returned from Alibaba API. Response: " + KnownFields(root)
+                "No task_id returned from Alibaba API. Response: "
+                    + JsonSchemas.Stringify(createResponse.ToNode())
             );
         }
 
@@ -271,8 +331,11 @@ public sealed class AlibabaVideoModel : IVideoModel
             modelId: ModelId
         );
 
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var statusResponse = document.RootElement;
+        var statusResponse = ParseResponse(
+            response,
+            AlibabaVideoTaskStatusSchema,
+            new JsonObject()
+        );
         var taskStatus = String(Property(statusResponse, "output"), "task_status");
 
         if (taskStatus == "SUCCEEDED")
@@ -318,6 +381,26 @@ public sealed class AlibabaVideoModel : IVideoModel
             statusCode,
             message ?? JsonValues.ExtractErrorMessage(body, statusCode),
             body
+        );
+    }
+
+    // Returns the documented fields only, as upstream's zod objects do.
+    private static JsonElement ParseResponse(
+        ProviderExchangeResult response,
+        JsonNode schema,
+        JsonObject requestBodyValues
+    )
+    {
+        return ResponseHandlers.ParseJsonResponse(
+            response.Body,
+            response.StatusCode,
+            response.Url,
+            response.Headers,
+            value =>
+                JsonSchemaValidator.TryApply(value, schema, out var projected, out var error)
+                    ? projected
+                    : throw new InvalidDataException(error),
+            requestBodyValues
         );
     }
 
@@ -587,35 +670,6 @@ public sealed class AlibabaVideoModel : IVideoModel
         return Property(element, name) is { ValueKind: JsonValueKind.String } value
             ? value.GetStringValue()
             : null;
-    }
-
-    // JSON.stringify of the parsed create-task response: only the fields of its schema.
-    private static string KnownFields(JsonElement root)
-    {
-        var known = Pick(root, CreateTaskFields);
-        if (known["output"] is JsonObject)
-        {
-            known["output"] = Pick(Property(root, "output"), CreateTaskOutputFields);
-        }
-
-        return JsonSchemas.Stringify(known);
-    }
-
-    private static JsonObject Pick(JsonElement element, string[] names)
-    {
-        var picked = new JsonObject();
-        foreach (var name in names)
-        {
-            if (
-                element.ValueKind == JsonValueKind.Object
-                && element.TryGetProperty(name, out var value)
-            )
-            {
-                picked[name] = value.ToNode();
-            }
-        }
-
-        return picked;
     }
 
     private static void CopyUsage(JsonElement usage, string source, JsonObject target, string name)
