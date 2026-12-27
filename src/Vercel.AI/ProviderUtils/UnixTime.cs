@@ -20,10 +20,11 @@ internal static class UnixTime
 
     // Null stands for upstream's Invalid Date, and also for a date outside DateTimeOffset's range.
     public static DateTimeOffset? FromSeconds(double? seconds) =>
-        seconds * 1000 is { } milliseconds
+        seconds is { } value
+        && Math.Truncate(value * 1000) is var milliseconds
         && milliseconds >= MinMilliseconds
         && milliseconds <= MaxMilliseconds
-            ? DateTimeOffset.FromUnixTimeMilliseconds((long)Math.Truncate(milliseconds))
+            ? DateTimeOffset.FromUnixTimeMilliseconds((long)milliseconds)
             : null;
 
     // Date.prototype.toISOString. Null where JavaScript has an Invalid Date.
