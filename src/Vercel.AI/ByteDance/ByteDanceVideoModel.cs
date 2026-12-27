@@ -230,7 +230,9 @@ public sealed class ByteDanceVideoModel : IVideoModel
                     await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
                     call.Headers
                 ),
-                cancellationToken
+                cancellationToken,
+                errorResponseHandler: ByteDanceError.FailedResponseHandler,
+                requestBodyValues: body
             )
             .ConfigureAwait(false);
         var created = ParseResponse(response, url.AbsoluteUri, TaskResponseSchema, body);
@@ -290,7 +292,8 @@ public sealed class ByteDanceVideoModel : IVideoModel
                 headers,
                 cancellationToken,
                 ProviderExchange.DownloadClient(_provider.Options),
-                ProviderExchange.UserAgentOnly(headers)
+                ProviderExchange.UserAgentOnly(headers),
+                errorResponseHandler: ByteDanceError.FailedResponseHandler
             )
             .ConfigureAwait(false);
         var root = ParseResponse(response, url, StatusResponseSchema);
@@ -396,15 +399,8 @@ public sealed class ByteDanceVideoModel : IVideoModel
         List<OperationWarning> warnings
     )
     {
-        var options =
-            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
-            && call.ProviderOptionsElement.TryGetProperty(
-                ByteDanceProvider.ProviderId,
-                out var bytedance
-            )
-            && bytedance.ValueKind == JsonValueKind.Object
-                ? bytedance
-                : default;
+        // Undefined when there are none, so every lookup below finds nothing.
+        var options = ByteDanceVideoModelOptions.Parse(call.ProviderOptionsElement) ?? default;
 
         // Polling runs through doStart and doStatus, so the old provider poll options do nothing.
         foreach (var setting in new[] { "pollIntervalMs", "pollTimeoutMs" })

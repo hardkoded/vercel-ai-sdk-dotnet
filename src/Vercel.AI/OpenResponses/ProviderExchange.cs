@@ -172,7 +172,8 @@ internal static class ProviderExchange
         Func<int, string, ApiException>? failedResponseHandler = null,
         long? maxPendingBodyBytes = null,
         long? maxBytes = null,
-        CancellationToken? bodyCancellationToken = null
+        CancellationToken? bodyCancellationToken = null,
+        ResponseHandler<Exception>? errorResponseHandler = null
     )
     {
         // Once the response headers are in, the body is read under this token. Without it the same token as the request.
@@ -238,6 +239,12 @@ internal static class ProviderExchange
 
                     if (!response.IsSuccessStatusCode)
                     {
+                        if (errorResponseHandler != null)
+                        {
+                            throw await errorResponseHandler(response, url, null, bodyToken)
+                                .ConfigureAwait(false);
+                        }
+
                         var errorBody = string.Empty;
                         try
                         {
