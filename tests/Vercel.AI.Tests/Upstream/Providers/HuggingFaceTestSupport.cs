@@ -73,10 +73,10 @@ internal static class HuggingFaceTestSupport
         string result
     )
     {
-        var part = Assert.IsType<HuggingFaceToolResult>(content);
+        var part = Assert.IsType<GeneratedToolResult>(content);
         Assert.Equal(toolCallId, part.ToolCallId);
         Assert.Equal(toolName, part.ToolName);
-        JsonAssert.Equal(part.Result, result);
+        JsonAssert.Equal(JsonNode.Parse(part.ResultJson), result);
     }
 
     internal static void AssertMetadata(LanguageModelStreamPart part, string id, string modelId)

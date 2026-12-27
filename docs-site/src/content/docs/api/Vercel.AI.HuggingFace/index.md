@@ -22,4 +22,3 @@ Public types in the `Vercel.AI.HuggingFace` namespace.
 | [HuggingFaceServiceCollectionExtensions](/api/Vercel.AI.HuggingFace/HuggingFaceServiceCollectionExtensions/) | Registers HuggingFaceProvider. |
 | [HuggingFaceText](/api/Vercel.AI.HuggingFace/HuggingFaceText/) | Generated text that carries the Responses output item id. |
 | [HuggingFaceToolCall](/api/Vercel.AI.HuggingFace/HuggingFaceToolCall/) | A tool call that Hugging Face ran itself, such as an MCP call. |
-| [HuggingFaceToolResult](/api/Vercel.AI.HuggingFace/HuggingFaceToolResult/) | A tool result returned in the response output. |
