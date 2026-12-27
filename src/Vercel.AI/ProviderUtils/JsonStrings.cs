@@ -136,7 +136,10 @@ internal static class JsonStrings
         }
     }
 
-    /// <summary><c>JSON.stringify</c> of a node, keeping lone surrogates that <see cref="JsonNode.ToJsonString"/> loses or rejects.</summary>
+    /// <summary>
+    /// <c>JSON.stringify</c> of a node: numbers and object keys as <see cref="AsJavaScript"/> writes them, keeping lone
+    /// surrogates that <see cref="JsonNode.ToJsonString"/> loses or rejects.
+    /// </summary>
     public static string StringifyJson(this JsonNode node, JsonSerializerOptions? options = null)
     {
         try
@@ -144,7 +147,7 @@ internal static class JsonStrings
             var json = node.ToJsonString(options);
             if (!MayHaveReplaced(json))
             {
-                return json;
+                return AsJavaScript(json);
             }
         }
         catch (InvalidOperationException)
@@ -160,10 +163,13 @@ internal static class JsonStrings
             options.TypeInfoResolver ??= JsonSerializerOptions.Default.TypeInfoResolver;
         }
 
-        return Rebuild(node)!.ToJsonString(options);
+        return AsJavaScript(Rebuild(node)!.ToJsonString(options));
     }
 
-    /// <summary><see cref="JsonSerializer.Serialize{TValue}(TValue, JsonSerializerOptions)"/>, keeping lone surrogates.</summary>
+    /// <summary>
+    /// <c>JSON.stringify</c> of a value: <see cref="JsonSerializer.Serialize{TValue}(TValue, JsonSerializerOptions)"/>
+    /// with numbers and object keys as <see cref="AsJavaScript"/> writes them, keeping lone surrogates.
+    /// </summary>
     public static string Serialize<T>(T value, JsonSerializerOptions? options = null)
     {
         try
@@ -171,7 +177,7 @@ internal static class JsonStrings
             var json = JsonSerializer.Serialize(value, options);
             if (!MayHaveReplaced(json))
             {
-                return json;
+                return AsJavaScript(json);
             }
         }
         catch (Exception error) when (error is InvalidOperationException or JsonException)
@@ -179,7 +185,7 @@ internal static class JsonStrings
             // An escape of a lone surrogate that System.Text.Json cannot decode. Any other error is thrown again below.
         }
 
-        return SerializeKeeping(value, options);
+        return AsJavaScript(SerializeKeeping(value, options));
     }
 
     /// <summary><see cref="JsonSerializer.SerializeToElement{TValue}(TValue, JsonSerializerOptions)"/>, keeping lone surrogates.</summary>
@@ -258,6 +264,328 @@ internal static class JsonStrings
         }
 
         Node(value)!.WriteTo(writer);
+    }
+
+    /// <summary>
+    /// Rewrites valid JSON text as <c>JSON.stringify</c> writes it. System.Text.Json writes a parsed number with its
+    /// source text, and object keys in insertion order. JSON.stringify formats the parsed value, and JavaScript lists
+    /// keys that are array indexes first. An integer that a <see cref="long"/> or <see cref="ulong"/> holds stays exact,
+    /// as .NET callers pass IDs that way, unless <paramref name="roundIntegers"/> is set.
+    /// </summary>
+    public static string AsJavaScript(string json, bool roundIntegers = false)
+    {
+        if (!DiffersInJavaScript(json, roundIntegers))
+        {
+            return json;
+        }
+
+        var builder = new StringBuilder(json.Length);
+        var index = 0;
+        AppendValue(builder, json, ref index, roundIntegers);
+        return builder.Append(json, index, json.Length - index).ToString();
+    }
+
+    // Whether a number is not written as JavaScript writes it, or a name starts with a digit.
+    private static bool DiffersInJavaScript(string json, bool roundIntegers)
+    {
+        for (var index = 0; index < json.Length; index++)
+        {
+            var character = json[index];
+            if (character == '"')
+            {
+                var end = StringEnd(json, index);
+                if (json[index + 1] is >= '0' and <= '9' && IsName(json, end))
+                {
+                    return true;
+                }
+
+                index = end - 1;
+            }
+            else if (character == '-' || character is >= '0' and <= '9')
+            {
+                var end = NumberEnd(json, index);
+                if (!IsAsJavaScript(json, index, end, roundIntegers))
+                {
+                    return true;
+                }
+
+                index = end - 1;
+            }
+        }
+
+        return false;
+    }
+
+    // Appends the value at index, with the whitespace before it, and leaves index after it.
+    private static void AppendValue(
+        StringBuilder builder,
+        string json,
+        ref int index,
+        bool roundIntegers
+    )
+    {
+        AppendWhitespace(builder, json, ref index);
+        var start = index;
+        switch (json[index])
+        {
+            case '{':
+                AppendObject(builder, json, ref index, roundIntegers);
+                break;
+            case '[':
+                builder.Append(json[index++]);
+                AppendWhitespace(builder, json, ref index);
+                while (json[index] != ']')
+                {
+                    AppendValue(builder, json, ref index, roundIntegers);
+                    AppendWhitespace(builder, json, ref index);
+                    if (json[index] == ',')
+                    {
+                        builder.Append(json[index++]);
+                    }
+                }
+
+                builder.Append(json[index++]);
+                break;
+            case '"':
+                index = StringEnd(json, index);
+                builder.Append(json, start, index - start);
+                break;
+            case '-':
+            case >= '0' and <= '9':
+                index = NumberEnd(json, index);
+                if (IsAsJavaScript(json, start, index, roundIntegers))
+                {
+                    builder.Append(json, start, index - start);
+                }
+                else
+                {
+                    builder.Append(FormatNumber(json.Substring(start, index - start)));
+                }
+
+                break;
+            default:
+                // true, false or null.
+                while (index < json.Length && json[index] is >= 'a' and <= 'z')
+                {
+                    builder.Append(json[index++]);
+                }
+
+                break;
+        }
+    }
+
+    private static void AppendObject(
+        StringBuilder builder,
+        string json,
+        ref int index,
+        bool roundIntegers
+    )
+    {
+        builder.Append(json[index++]);
+
+        // Where each member is in the builder, from its name to the end of its value.
+        var members = new List<(int Start, int Length, uint? ArrayIndex)>();
+        AppendWhitespace(builder, json, ref index);
+        while (json[index] != '}')
+        {
+            var start = builder.Length;
+            var nameEnd = StringEnd(json, index);
+            var arrayIndex = ArrayIndex(json.Substring(index + 1, nameEnd - index - 2));
+            builder.Append(json, index, nameEnd - index);
+            index = nameEnd;
+            AppendWhitespace(builder, json, ref index);
+            builder.Append(json[index++]); // ':'
+            AppendValue(builder, json, ref index, roundIntegers);
+            members.Add((start, builder.Length - start, arrayIndex));
+            AppendWhitespace(builder, json, ref index);
+            if (json[index] == ',')
+            {
+                builder.Append(json[index++]);
+                AppendWhitespace(builder, json, ref index);
+            }
+        }
+
+        Reorder(builder, members);
+        builder.Append(json[index++]);
+    }
+
+    // Puts the members whose name is an array index first, ascending. What is between two members stays in place.
+    private static void Reorder(
+        StringBuilder builder,
+        List<(int Start, int Length, uint? ArrayIndex)> members
+    )
+    {
+        // OrderBy is stable, so the other names keep their insertion order.
+        var ordered = members
+            .OrderBy(member => member.ArrayIndex is null)
+            .ThenBy(member => member.ArrayIndex)
+            .ToList();
+        if (ordered.SequenceEqual(members))
+        {
+            return;
+        }
+
+        var first = members[0].Start;
+        var text = builder.ToString(first, builder.Length - first);
+        builder.Length = first;
+        for (var i = 0; i < members.Count; i++)
+        {
+            builder.Append(text, ordered[i].Start - first, ordered[i].Length);
+            var end = members[i].Start + members[i].Length;
+            var next = i + 1 < members.Count ? members[i + 1].Start : first + text.Length;
+            builder.Append(text, end - first, next - end);
+        }
+    }
+
+    // An array index of ECMA-262: the canonical text of an integer below 2^32 - 1.
+    private static uint? ArrayIndex(string name) =>
+        uint.TryParse(name, NumberStyles.None, CultureInfo.InvariantCulture, out var value)
+        && value != uint.MaxValue
+        && (name.Length == 1 || name[0] != '0')
+            ? value
+            : null;
+
+    private static void AppendWhitespace(StringBuilder builder, string json, ref int index)
+    {
+        while (index < json.Length && json[index] is ' ' or '\t' or '\r' or '\n')
+        {
+            builder.Append(json[index++]);
+        }
+    }
+
+    // The index after the closing quote of the string that opens at start.
+    private static int StringEnd(string json, int start)
+    {
+        var index = start + 1;
+        while (json[index] != '"')
+        {
+            index += json[index] == '\\' ? 2 : 1;
+        }
+
+        return index + 1;
+    }
+
+    private static bool IsName(string json, int end)
+    {
+        while (end < json.Length && json[end] is ' ' or '\t' or '\r' or '\n')
+        {
+            end++;
+        }
+
+        return end < json.Length && json[end] == ':';
+    }
+
+    private static int NumberEnd(string json, int start)
+    {
+        var end = start + 1;
+        while (
+            end < json.Length && json[end] is (>= '0' and <= '9') or '.' or 'e' or 'E' or '+' or '-'
+        )
+        {
+            end++;
+        }
+
+        return end;
+    }
+
+    // Whether the text of a number can stay. An integer of at most 15 digits is exact as a double. -0 is written as 0.
+    private static bool IsAsJavaScript(string json, int start, int end, bool roundIntegers)
+    {
+        if (end - start == 2 && json[start] == '-' && json[start + 1] == '0')
+        {
+            return false;
+        }
+
+        for (var index = start + 1; index < end; index++)
+        {
+            if (json[index] is < '0' or > '9')
+            {
+                return false;
+            }
+        }
+
+        if (end - start <= 15)
+        {
+            return true;
+        }
+
+        if (roundIntegers)
+        {
+            return false;
+        }
+
+        var text = json.Substring(start, end - start);
+        return long.TryParse(
+                text,
+                NumberStyles.AllowLeadingSign,
+                CultureInfo.InvariantCulture,
+                out _
+            ) || ulong.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _);
+    }
+
+    // Number::toString of ECMA-262, for the double that JSON.parse reads from a number.
+    private static string FormatNumber(string source)
+    {
+        // Out of range is Infinity, which JSON.stringify writes as null. .NET Framework reports it as a failure.
+        if (
+            !double.TryParse(
+                source,
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out var value
+            ) || double.IsInfinity(value)
+        )
+        {
+            return "null";
+        }
+
+        if (value == 0)
+        {
+            return "0";
+        }
+
+        // The shortest digits that read back as the value, and the place of the decimal point among them.
+        var text = Math.Abs(value).ToString("R", CultureInfo.InvariantCulture);
+        // .NET Framework does not always round-trip with "R".
+        if (double.Parse(text, CultureInfo.InvariantCulture) != Math.Abs(value))
+        {
+            text = Math.Abs(value).ToString("G17", CultureInfo.InvariantCulture);
+        }
+
+        var exponentStart = text.IndexOf('E');
+        var exponent =
+            exponentStart < 0
+                ? 0
+                : int.Parse(text.Substring(exponentStart + 1), CultureInfo.InvariantCulture);
+        var mantissa = exponentStart < 0 ? text : text.Substring(0, exponentStart);
+        var dot = mantissa.IndexOf('.');
+        var all = dot < 0 ? mantissa : mantissa.Remove(dot, 1);
+        var significant = all.TrimStart('0');
+        var point =
+            (dot < 0 ? mantissa.Length : dot) + exponent - (all.Length - significant.Length);
+        var digits = significant.TrimEnd('0');
+        var sign = value < 0 ? "-" : string.Empty;
+
+        if (digits.Length <= point && point <= 21)
+        {
+            return sign + digits + new string('0', point - digits.Length);
+        }
+
+        if (0 < point && point <= 21)
+        {
+            return sign + digits.Insert(point, ".");
+        }
+
+        if (-6 < point && point <= 0)
+        {
+            return sign + "0." + new string('0', -point) + digits;
+        }
+
+        var power = point - 1;
+        return sign
+            + (digits.Length == 1 ? digits : digits.Insert(1, "."))
+            + (power < 0 ? "e" : "e+")
+            + power.ToString(CultureInfo.InvariantCulture);
     }
 
     // System.Text.Json writes U+FFFD, raw or as an escape, for a lone surrogate. A real U+FFFD also matches: the slow

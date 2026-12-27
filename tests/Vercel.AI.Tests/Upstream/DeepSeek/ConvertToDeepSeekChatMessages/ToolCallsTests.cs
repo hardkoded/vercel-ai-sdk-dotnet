@@ -24,7 +24,8 @@ public sealed class ToolCallsTests
             "deepseek-chat",
             [
                 Assistant(Call("quux", "thwomp", """{"foo":"bar123"}""")),
-                ToolJson("quux", "thwomp", """{"oof":"321rab"}"""),
+                // JSON.stringify writes a number from its value and lists an array index key first.
+                ToolJson("quux", "thwomp", """{"oof":"321rab","n":5.0,"2":1e1}"""),
             ]
         );
 
@@ -33,7 +34,7 @@ public sealed class ToolCallsTests
             """
             [{"content":"","role":"assistant",
               "tool_calls":[{"function":{"arguments":"{\"foo\":\"bar123\"}","name":"thwomp"},"id":"quux","type":"function"}]},
-             {"content":"{\"oof\":\"321rab\"}","role":"tool","tool_call_id":"quux"}]
+             {"content":"{\"2\":10,\"oof\":\"321rab\",\"n\":5}","role":"tool","tool_call_id":"quux"}]
             """
         );
         Assert.Empty(result.Warnings);
