@@ -51,22 +51,14 @@ public static partial class UIMessageStreamResponses
         ReadableStream<string> stream
     )
     {
-        try
-        {
-            var task = consumeSseStream(stream);
-            if (task is not null)
-            {
-                // The response does not wait for the consumer. A failing consumer must not break it.
-                _ = task.ContinueWith(
-                    static completed => _ = completed.Exception,
-                    TaskContinuationOptions.OnlyOnFaulted
-                );
-            }
-        }
-        catch (Exception)
-        {
-            // A consumer that throws synchronously must not break the response either.
-        }
+        // A synchronous throw reaches the caller, as upstream does.
+        var task = consumeSseStream(stream);
+
+        // The response does not wait for the task, so a faulted one does not reach the caller.
+        _ = task?.ContinueWith(
+            static completed => _ = completed.Exception,
+            TaskContinuationOptions.OnlyOnFaulted
+        );
     }
 
     private static ReadableStream<byte[]> Encode(ReadableStream<string> frames, Encoding encoding)
