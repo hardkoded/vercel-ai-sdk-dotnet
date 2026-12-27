@@ -174,6 +174,17 @@ public sealed class OpenAIVideoReadToolOptions
         Task<OpenAIVideoReadOutput>
     >? Execute { get; set; }
 
+    /// <summary>
+    /// Like <see cref="Execute"/>, but streams its outputs. <c>streamText</c> emits each one as a preliminary tool result, and the
+    /// last one is the final result. When it is set, it is used instead of <see cref="Execute"/>. Maps to an async-iterable
+    /// <c>execute</c>.
+    /// </summary>
+    public Func<
+        OpenAIVideoReadInput,
+        ToolExecutionOptions,
+        IAsyncEnumerable<OpenAIVideoReadOutput>
+    >? ExecuteStream { get; set; }
+
     /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
     public bool NeedsApproval { get; set; }
 

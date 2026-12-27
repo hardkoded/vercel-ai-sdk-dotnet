@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -271,6 +272,7 @@ internal static class OpenAIClientTools
     internal static Tool Build<TInput, TOutput>(
         Tool tool,
         Func<TInput, ToolExecutionOptions, Task<TOutput>>? execute,
+        Func<TInput, ToolExecutionOptions, IAsyncEnumerable<TOutput>>? executeStream,
         bool needsApproval,
         Func<TInput, ToolNeedsApprovalOptions, Task<bool>>? needsApprovalFunction
     )
@@ -283,6 +285,11 @@ internal static class OpenAIClientTools
                     .ConfigureAwait(false);
                 return JsonStrings.Serialize(output, Json);
             };
+        }
+
+        if (executeStream != null)
+        {
+            tool.ExecuteStream = (input, options) => SerializeEach(executeStream, input, options);
         }
 
         // A string result reaches the model as text, as upstream's `createToolModelOutput` sends it.
@@ -299,6 +306,23 @@ internal static class OpenAIClientTools
         }
 
         return tool;
+    }
+
+    private static async IAsyncEnumerable<string> SerializeEach<TInput, TOutput>(
+        Func<TInput, ToolExecutionOptions, IAsyncEnumerable<TOutput>> executeStream,
+        JsonElement input,
+        ToolExecutionOptions options,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default
+    )
+    {
+        await foreach (
+            var output in executeStream(Deserialize<TInput>(input), options)
+                .WithCancellation(cancellationToken)
+                .ConfigureAwait(false)
+        )
+        {
+            yield return JsonStrings.Serialize(output, Json);
+        }
     }
 
     private static T Deserialize<T>(JsonElement input) =>

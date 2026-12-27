@@ -44,6 +44,25 @@ Fulfills the calls of client execution. Maps to `execute`.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIVideoRead.cs#L171)
 
+<a id="Vercel_AI_OpenAI_OpenAIVideoReadToolOptions_ExecuteStream_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIVideoReadToolOptions_ExecuteStream"></a>
+
+### ExecuteStream
+
+
+```csharp
+public Func<OpenAIVideoReadInput, ToolExecutionOptions, IAsyncEnumerable<OpenAIVideoReadOutput>>? ExecuteStream { get; set; }
+```
+
+
+Like [Execute](#Vercel_AI_OpenAI_OpenAIVideoReadToolOptions_Execute), but streams its outputs. `streamText` emits each one as a preliminary tool result, and the
+last one is the final result. When it is set, it is used instead of [Execute](#Vercel_AI_OpenAI_OpenAIVideoReadToolOptions_Execute). Maps to an async-iterable
+`execute`.
+
+**Value:** [Func&lt;OpenAIVideoReadInput, ToolExecutionOptions, IAsyncEnumerable&lt;OpenAIVideoReadOutput&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIVideoRead.cs#L182)
+
 <a id="Vercel_AI_OpenAI_OpenAIVideoReadToolOptions_Execution_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIVideoReadToolOptions_Execution"></a>
 
@@ -77,7 +96,7 @@ When true, a call needs approval before it runs. Maps to `needsApproval: true`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIVideoRead.cs#L178)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIVideoRead.cs#L189)
 
 <a id="Vercel_AI_OpenAI_OpenAIVideoReadToolOptions_NeedsApprovalFunction_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIVideoReadToolOptions_NeedsApprovalFunction"></a>
@@ -94,4 +113,4 @@ Decides for each call whether it needs approval. Used instead of [NeedsApproval]
 
 **Value:** [Func&lt;OpenAIVideoReadInput, ToolNeedsApprovalOptions, Task&lt;bool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIVideoRead.cs#L181)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIVideoRead.cs#L192)

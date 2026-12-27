@@ -42,8 +42,7 @@ public sealed class ResponsesDoGenerateCustomToolTests
             {
                 Name = "write_sql",
                 Description = "Write a SQL query.",
-                GrammarSyntax = "regex",
-                GrammarDefinition = "SELECT .+",
+                Format = OpenAIResponsesCustomToolFormat.Grammar("regex", "SELECT .+"),
             }
         );
         return new[] { tool.ToModelTool("write_sql") };

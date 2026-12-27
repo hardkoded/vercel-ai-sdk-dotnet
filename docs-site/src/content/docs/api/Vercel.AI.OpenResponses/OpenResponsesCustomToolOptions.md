@@ -61,6 +61,25 @@ Runs a call with the raw string input and returns its output. Maps to `execute`.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L40)
 
+<a id="Vercel_AI_OpenResponses_OpenResponsesCustomToolOptions_ExecuteStream_"></a>
+<a id="Vercel_AI_OpenResponses_OpenResponsesCustomToolOptions_ExecuteStream"></a>
+
+### ExecuteStream
+
+
+```csharp
+public Func<string, ToolExecutionOptions, IAsyncEnumerable<string>>? ExecuteStream { get; set; }
+```
+
+
+Like [Execute](#Vercel_AI_OpenResponses_OpenResponsesCustomToolOptions_Execute), but streams its outputs. `streamText` emits each one as a preliminary tool result, and the
+last one is the final result. When it is set, it is used instead of [Execute](#Vercel_AI_OpenResponses_OpenResponsesCustomToolOptions_Execute). Maps to an async-iterable
+`execute`.
+
+**Value:** [Func&lt;string, ToolExecutionOptions, IAsyncEnumerable&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L47)
+
 <a id="Vercel_AI_OpenResponses_OpenResponsesCustomToolOptions_Format_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesCustomToolOptions_Format"></a>
 
@@ -110,7 +129,7 @@ When true, a call needs approval before it runs. Maps to `needsApproval: true`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L50)
 
 <a id="Vercel_AI_OpenResponses_OpenResponsesCustomToolOptions_NeedsApprovalFunction_"></a>
 <a id="Vercel_AI_OpenResponses_OpenResponsesCustomToolOptions_NeedsApprovalFunction"></a>
@@ -127,4 +146,4 @@ Decides for each call whether it needs approval. Used instead of [NeedsApproval]
 
 **Value:** [Func&lt;string, ToolNeedsApprovalOptions, Task&lt;bool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenResponses/OpenResponsesTools.cs#L53)

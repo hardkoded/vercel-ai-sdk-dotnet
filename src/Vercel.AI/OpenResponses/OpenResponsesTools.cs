@@ -39,6 +39,13 @@ public sealed class OpenResponsesCustomToolOptions
     /// <summary>Runs a call with the raw string input and returns its output. Maps to <c>execute</c>.</summary>
     public Func<string, ToolExecutionOptions, Task<string>>? Execute { get; set; }
 
+    /// <summary>
+    /// Like <see cref="Execute"/>, but streams its outputs. <c>streamText</c> emits each one as a preliminary tool result, and the
+    /// last one is the final result. When it is set, it is used instead of <see cref="Execute"/>. Maps to an async-iterable
+    /// <c>execute</c>.
+    /// </summary>
+    public Func<string, ToolExecutionOptions, IAsyncEnumerable<string>>? ExecuteStream { get; set; }
+
     /// <summary>When true, a call needs approval before it runs. Maps to <c>needsApproval: true</c>.</summary>
     public bool NeedsApproval { get; set; }
 
@@ -99,6 +106,7 @@ public sealed class OpenResponsesTools
         return OpenAIClientTools.Build(
             tool,
             options.Execute,
+            options.ExecuteStream,
             options.NeedsApproval,
             options.NeedsApprovalFunction
         );

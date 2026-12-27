@@ -32,8 +32,7 @@ var customTool = await Ai.GenerateTextAsync(
                 {
                     Name = "write_sql",
                     Description = "Write a SQL SELECT query to answer the user question.",
-                    GrammarSyntax = "regex",
-                    GrammarDefinition = "SELECT .+",
+                    Format = OpenAIResponsesCustomToolFormat.Grammar("regex", "SELECT .+"),
                 }
             ),
         },
@@ -65,8 +64,7 @@ var customToolStream = Ai.StreamTextAsync(
                 {
                     Name = "write_sql",
                     Description = "Write a SQL SELECT query to answer the user question.",
-                    GrammarSyntax = "regex",
-                    GrammarDefinition = "SELECT .+",
+                    Format = OpenAIResponsesCustomToolFormat.Grammar("regex", "SELECT .+"),
                 }
             ),
         },

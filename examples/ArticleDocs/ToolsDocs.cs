@@ -319,8 +319,7 @@ internal static class ToolsDocs
             {
                 Name = "write_sql",
                 Description = "Write a SQL SELECT query to answer the user question.",
-                GrammarSyntax = "regex",
-                GrammarDefinition = "SELECT .+",
+                Format = OpenAIResponsesCustomToolFormat.Grammar("regex", "SELECT .+"),
                 Execute = (sql, options) => Task.FromResult($"Ran: {sql}"),
             }
         );
