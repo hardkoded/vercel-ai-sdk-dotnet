@@ -203,8 +203,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: update-models
     if: always() && github.repository_owner == 'hardkoded'
-    permissions:
-      pull-requests: read
     steps:
       - name: Check for opened PRs
         id: check-prs
