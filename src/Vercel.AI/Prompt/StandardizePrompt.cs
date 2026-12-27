@@ -150,10 +150,7 @@ public sealed class StandardizePromptInput
     /// <summary>When true, system messages may appear in <see cref="Prompt"/> or <see cref="Messages"/>.</summary>
     public bool AllowSystemInMessages { get; set; }
 
-    /// <summary>Legacy system string. Used when <see cref="Instructions"/> is null.</summary>
-    public string? System { get; set; }
-
-    /// <summary>Instructions. They win over <see cref="System"/>.</summary>
+    /// <summary>System instructions. Maps to <c>instructions</c>.</summary>
     public Instructions? Instructions { get; set; }
 
     /// <summary>A user string or a message list. Cannot be combined with <see cref="Messages"/>.</summary>
@@ -186,8 +183,7 @@ public static class Prompts
             );
         }
 
-        var instructions = input.Instructions
-            ?? (input.System != null ? Instructions.From(input.System) : null);
+        var instructions = input.Instructions;
 
         IReadOnlyList<ModelMessage> messages;
         if (input.Prompt?.Text is { } text)

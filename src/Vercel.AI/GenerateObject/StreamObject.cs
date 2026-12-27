@@ -139,18 +139,8 @@ public sealed class StreamObjectOptions<T>
         Task<string?>
     >? RepairText { get; set; }
 
-    /// <summary>Deprecated alias of <see cref="RepairText"/>. Maps to <c>experimental_repairText</c>.</summary>
-    public Func<
-        GenerateObjectRepairContext,
-        CancellationToken,
-        Task<string?>
-    >? ExperimentalRepairText { get; set; }
-
     /// <summary>Telemetry configuration. Maps to <c>telemetry</c>.</summary>
     public TelemetryOptions? Telemetry { get; set; }
-
-    /// <summary>Deprecated alias of <see cref="Telemetry"/>. Maps to <c>experimental_telemetry</c>.</summary>
-    public TelemetryOptions? ExperimentalTelemetry { get; set; }
 
     /// <summary>Called when the streamObject operation begins, before the LLM call is made.</summary>
     public Func<GenerateObjectStartEvent, CancellationToken, Task>? OnStart { get; set; }
@@ -854,8 +844,7 @@ internal static class StreamObject
                 )
                 {
                     OperationId = "ai.streamObject",
-                    System = options.Instructions
-                        ?? (options.System != null ? Instructions.From(options.System) : null),
+                    System = options.Instructions,
                     MaxOutputTokens = options.MaxOutputTokens,
                     Temperature = options.Temperature,
                     TopP = options.TopP,
@@ -890,7 +879,6 @@ internal static class StreamObject
             var callOptions = new StreamLanguageModelCallOptions
             {
                 Model = model,
-                System = options.System,
                 Instructions = options.Instructions,
                 Prompt = options.Prompt,
                 Messages = options.Messages,
@@ -1215,7 +1203,7 @@ internal static class StreamObject
                                     .ParseAndValidateObjectResultWithRepairAsync(
                                         accumulatedText.ToString(),
                                         outputStrategy,
-                                        options.RepairText ?? options.ExperimentalRepairText,
+                                        options.RepairText,
                                         fullResponse,
                                         usage,
                                         finishReason.Value,

@@ -97,7 +97,7 @@ public sealed class OptionsOnEndTests
         Assert.Empty(result.RuntimeContext);
         Assert.Empty(result.ToolsContext);
         Assert.Equal(TestUsage.TotalTokens, result.Usage.TotalTokens);
-        Assert.Equal(TestUsage.TotalTokens, result.TotalUsage.TotalTokens);
+        Assert.Equal(TestUsage.TotalTokens, result.Usage.TotalTokens);
 
         Assert.Equal(3, result.Content.Count);
         Assert.Equal("Hello, World!", Assert.IsType<GeneratedText>(result.Content[0]).Text);

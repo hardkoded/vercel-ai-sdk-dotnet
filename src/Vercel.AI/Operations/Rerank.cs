@@ -527,20 +527,11 @@ public sealed class RerankRequest : OperationRequest
     /// <summary>Called before the model.</summary>
     public Func<RerankStartEvent, Task>? OnStart { get; set; }
 
-    /// <summary>Deprecated alias of <see cref="OnStart"/>.</summary>
-    public Func<RerankStartEvent, Task>? ExperimentalOnStart { get; set; }
-
     /// <summary>Called after the model.</summary>
     public Func<RerankEndEvent, Task>? OnEnd { get; set; }
 
-    /// <summary>Deprecated alias of <see cref="OnEnd"/>.</summary>
-    public Func<RerankEndEvent, Task>? ExperimentalOnEnd { get; set; }
-
     /// <summary>Telemetry callbacks.</summary>
     public TelemetryOptions? Telemetry { get; set; }
-
-    /// <summary>Deprecated alias of <see cref="Telemetry"/>.</summary>
-    public TelemetryOptions? ExperimentalTelemetry { get; set; }
 }
 
 /// <summary>Reranks documents. Maps to <c>rerank</c>.</summary>
@@ -561,12 +552,12 @@ public static class Rerank
             ?? throw new InvalidArgumentException("model", null, "model is required");
         var documents = request.Documents ?? Array.Empty<object?>();
         var callId = (request.GenerateCallId ?? Embed.DefaultCallId)();
-        var telemetry = request.Telemetry ?? request.ExperimentalTelemetry;
+        var telemetry = request.Telemetry;
         var telemetryDispatcher =
             RerankRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(telemetry);
         var context = request.RuntimeContext ?? Embed.EmptyContext;
-        var onStart = request.OnStart ?? request.ExperimentalOnStart;
-        var onEnd = request.OnEnd ?? request.ExperimentalOnEnd;
+        var onStart = request.OnStart;
+        var onEnd = request.OnEnd;
         var now = request.Now ?? (() => DateTime.UtcNow);
         var token = request.CancellationToken.CanBeCanceled
             ? request.CancellationToken

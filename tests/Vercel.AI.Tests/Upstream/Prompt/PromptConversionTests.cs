@@ -164,38 +164,6 @@ public sealed class StandardizePromptTests
         Assert.Equal("INSTRUCTIONS 2", list[1].Content);
         Assert.Equal("Hello, world!", UserText(result.Messages[0]));
     }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/ai/src/prompt/standardize-prompt.test.ts::standardizePrompt::should fall back to system when instructions is not defined",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Falls_back_to_system()
-    {
-        var result = Prompts.StandardizePrompt(
-            new StandardizePromptInput { System = "SYSTEM", Prompt = "Hello, world!" }
-        );
-        Assert.Equal("SYSTEM", result.Instructions!.Text);
-        Assert.Equal("Hello, world!", UserText(result.Messages[0]));
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/ai/src/prompt/standardize-prompt.test.ts::standardizePrompt::should prefer instructions over system",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Prefers_instructions_over_system()
-    {
-        var result = Prompts.StandardizePrompt(
-            new StandardizePromptInput
-            {
-                Instructions = "INSTRUCTIONS",
-                System = "SYSTEM",
-                Prompt = "Hello, world!",
-            }
-        );
-        Assert.Equal("INSTRUCTIONS", result.Instructions!.Text);
-    }
 }
 
 public sealed class PrepareToolChoiceTests

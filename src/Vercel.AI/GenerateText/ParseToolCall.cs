@@ -118,9 +118,6 @@ public sealed class ToolCallRepairContext
     /// <summary>The instructions given to the model.</summary>
     public Instructions? Instructions { get; }
 
-    /// <summary>Same as <see cref="Instructions"/>. Deprecated upstream; use <see cref="Instructions"/>.</summary>
-    public Instructions? System => Instructions;
-
     /// <summary>Cancels the repair. Maps to <c>abortSignal</c>.</summary>
     public CancellationToken CancellationToken { get; }
 }

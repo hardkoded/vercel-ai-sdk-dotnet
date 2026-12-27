@@ -1215,7 +1215,7 @@ public class LegacyOpenTelemetry : ITelemetry
                             e.FinalStep.ProviderMetadata
                         ),
                     },
-                    UsageAttributes(e.TotalUsage)
+                    UsageAttributes(e.Usage)
                 )
             )
         );

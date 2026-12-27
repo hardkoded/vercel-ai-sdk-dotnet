@@ -486,7 +486,7 @@ public sealed class StreamTextTransformBaseTransformationTests
         Assert.False(toolResult.Dynamic);
         Assert.Equal(toolResult, Assert.Single(received.StaticToolResults));
         Assert.Empty(received.DynamicToolResults);
-        foreach (var usage in new[] { received.Usage, received.TotalUsage })
+        foreach (var usage in new[] { received.Usage })
         {
             Assert.Equal(3, usage.InputTokens);
             Assert.Equal(10, usage.OutputTokens);

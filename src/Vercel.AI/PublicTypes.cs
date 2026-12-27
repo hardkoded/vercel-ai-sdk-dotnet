@@ -1753,9 +1753,6 @@ public class GenerateTextOptions
     /// <summary>Telemetry configuration. Maps to <c>telemetry</c>.</summary>
     public TelemetryOptions? Telemetry { get; set; }
 
-    /// <summary>Deprecated alias of <see cref="Telemetry"/>. Maps to <c>experimental_telemetry</c>.</summary>
-    public TelemetryOptions? ExperimentalTelemetry { get; set; }
-
     /// <summary>
     /// What to retain in the step results. By default request bodies, request messages and response bodies are excluded. Maps to <c>include</c>.
     /// </summary>
@@ -1804,9 +1801,6 @@ public class GenerateTextOptions
 
     /// <summary>Explicit language model. Wins over <see cref="ModelId"/>.</summary>
     public ILanguageModel? Model { get; set; }
-
-    /// <summary>System prompt. <see cref="Instructions"/> wins when both are set.</summary>
-    public string? System { get; set; }
 
     /// <summary>System prompt: a string, one <see cref="SystemModelMessage"/>, or an array of them. Maps to <c>instructions</c>.</summary>
     public Instructions? Instructions { get; set; }
@@ -2728,9 +2722,6 @@ public class GenerateTextResult : IOperationEndEvent
 
     /// <summary>Runtime context from the final step. Maps to <c>runtimeContext</c>.</summary>
     public IReadOnlyDictionary<string, object?> RuntimeContext => FinalStep.RuntimeContext;
-
-    /// <summary>Usage summed across steps. Maps to the deprecated <c>totalUsage</c>; same as <see cref="Usage"/>.</summary>
-    public LanguageModelUsage TotalUsage => Usage;
 
     /// <summary>Static tool calls from every step. Maps to <c>staticToolCalls</c>.</summary>
     public IReadOnlyList<GeneratedToolCall> StaticToolCalls =>

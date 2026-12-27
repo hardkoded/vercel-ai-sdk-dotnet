@@ -71,7 +71,7 @@ Cancels the repair. Maps to `abortSignal`.
 
 **Value:** [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L125)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L122)
 
 <a id="Vercel_AI_GenerateText_ToolCallRepairContext_Error_"></a>
 <a id="Vercel_AI_GenerateText_ToolCallRepairContext_Error"></a>
@@ -140,23 +140,6 @@ The messages of the current generation step.
 **Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L116)
-
-<a id="Vercel_AI_GenerateText_ToolCallRepairContext_System_"></a>
-<a id="Vercel_AI_GenerateText_ToolCallRepairContext_System"></a>
-
-### System
-
-
-```csharp
-public Instructions? System { get; }
-```
-
-
-Same as [Instructions](#Vercel_AI_GenerateText_ToolCallRepairContext_Instructions). Deprecated upstream; use [Instructions](#Vercel_AI_GenerateText_ToolCallRepairContext_Instructions).
-
-**Value:** [Instructions](/api/Vercel.AI.Prompt/Instructions/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ParseToolCall.cs#L122)
 
 <a id="Vercel_AI_GenerateText_ToolCallRepairContext_ToolCall_"></a>
 <a id="Vercel_AI_GenerateText_ToolCallRepairContext_ToolCall"></a>

@@ -138,7 +138,7 @@ public sealed class OptionsOnEndTests
         AssertToolCall(Assert.Single(result.ToolCalls));
         AssertToolResult(Assert.Single(result.ToolResults));
         Assert.Empty(result.ToolsContext);
-        AssertUsage(result.TotalUsage);
+        AssertUsage(result.Usage);
         AssertUsage(result.Usage);
         Assert.Empty(result.Warnings);
     }
@@ -222,7 +222,7 @@ public sealed class OptionsOnEndTests
         Assert.Empty(result.ToolCalls);
         Assert.Empty(result.ToolResults);
         Assert.Empty(result.ToolsContext);
-        AssertUsage(result.TotalUsage);
+        AssertUsage(result.Usage);
         AssertUsage(result.Usage);
         Assert.Empty(result.Warnings);
     }
@@ -291,7 +291,7 @@ public sealed class OptionsOnEndTests
         Assert.Empty(result.ToolCalls);
         Assert.Empty(result.ToolResults);
         Assert.Empty(result.ToolsContext);
-        AssertUsage(result.TotalUsage);
+        AssertUsage(result.Usage);
         AssertUsage(result.Usage);
         Assert.Empty(result.Warnings);
     }

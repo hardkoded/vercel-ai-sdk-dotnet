@@ -353,20 +353,19 @@ internal sealed class TelemetryDispatcher
     /// <summary>Creates the dispatcher of a text generation call.</summary>
     internal static TelemetryDispatcher Create(GenerateTextOptions options)
     {
-        return options.TelemetrySnapshot
-            ?? Create(options.Telemetry ?? options.ExperimentalTelemetry);
+        return options.TelemetrySnapshot ?? Create(options.Telemetry);
     }
 
     /// <summary>Creates the dispatcher of an object generation call.</summary>
     internal static TelemetryDispatcher Create<T>(GenerateObjectOptions<T> options)
     {
-        return Create(options.Telemetry ?? options.ExperimentalTelemetry);
+        return Create(options.Telemetry);
     }
 
     /// <summary>Creates the dispatcher of an object streaming call.</summary>
     internal static TelemetryDispatcher Create<T>(StreamObjectOptions<T> options)
     {
-        return Create(options.Telemetry ?? options.ExperimentalTelemetry);
+        return Create(options.Telemetry);
     }
 
     /// <summary>Creates the dispatcher of a call. Maps to <c>createTelemetryDispatcher</c>.</summary>

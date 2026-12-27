@@ -359,7 +359,6 @@ public sealed class Agent : IAgent
             {
                 Model = prepared.Model,
                 ModelId = prepared.ModelId,
-                System = prepared.System,
                 Instructions = prepared.Instructions,
                 Prompt = prepared.Prompt,
                 Messages = prepared.Messages,
@@ -421,7 +420,6 @@ public sealed class Agent : IAgent
                 ),
                 OnEnd = MergeCallbacks(Options.OnEnd, callbacks.OnEnd ?? prepared.OnEnd),
                 Telemetry = prepared.Telemetry,
-                ExperimentalTelemetry = prepared.ExperimentalTelemetry,
                 Include = prepared.Include is { } include
                     ? new StreamTextInclude
                     {

@@ -38,11 +38,8 @@ public class BatchRequest
     /// <summary>Prompt messages. File parts with URLs the batch API supports stay URLs, the rest are downloaded.</summary>
     public IReadOnlyList<ModelMessage>? Messages { get; set; }
 
-    /// <summary>Instructions of a text request. They win over <see cref="System"/>.</summary>
+    /// <summary>Instructions of a text request.</summary>
     public Instructions? Instructions { get; set; }
-
-    /// <summary>Legacy system string of a text request.</summary>
-    public string? System { get; set; }
 
     /// <summary>Image prompt.</summary>
     public ImagePrompt? ImagePrompt { get; set; }
@@ -1893,7 +1890,6 @@ public static class Batch
         var standardized = Prompts.StandardizePrompt(
             new StandardizePromptInput
             {
-                System = request.System,
                 Instructions = request.Instructions,
                 Prompt =
                     request.Messages == null ? (PromptInput)(request.Prompt ?? string.Empty) : null,

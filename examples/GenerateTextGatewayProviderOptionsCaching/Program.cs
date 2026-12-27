@@ -28,7 +28,7 @@ async Task<GenerateTextResult> GenerateWithCachedPrefix(string question) =>
         {
             ModelId = "anthropic/claude-haiku-4.5",
             MaxOutputTokens = 80,
-            System = stablePrefix,
+            Instructions = stablePrefix,
             Prompt = question,
             ProviderOptions = new GatewayProviderOptions { Caching = GatewayCaching.Auto },
         }

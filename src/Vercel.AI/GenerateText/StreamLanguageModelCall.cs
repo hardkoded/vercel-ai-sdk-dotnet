@@ -241,9 +241,7 @@ internal static class LanguageModelCallStreaming
 
         var messages = options.PromptMessages?.ToList() ?? Generation.BuildPrompt(options);
         var instructions =
-            options.PromptMessages != null
-                ? options.PromptInstructions
-                : Generation.ResolveInstructions(options);
+            options.PromptMessages != null ? options.PromptInstructions : options.Instructions;
         var instructionCount = Generation.InstructionMessages(instructions).Count;
 
         var callOptions = Generation.CallOptions(

@@ -450,20 +450,11 @@ public sealed class EmbedRequest : OperationRequest
     /// <summary>Called before the model.</summary>
     public Func<EmbedStartEvent, Task>? OnStart { get; set; }
 
-    /// <summary>Deprecated alias of <see cref="OnStart"/>.</summary>
-    public Func<EmbedStartEvent, Task>? ExperimentalOnStart { get; set; }
-
     /// <summary>Called after the model.</summary>
     public Func<EmbedEndEvent, Task>? OnEnd { get; set; }
 
-    /// <summary>Deprecated alias of <see cref="OnEnd"/>.</summary>
-    public Func<EmbedEndEvent, Task>? ExperimentalOnEnd { get; set; }
-
     /// <summary>Telemetry integration callbacks.</summary>
     public TelemetryOptions? Telemetry { get; set; }
-
-    /// <summary>Deprecated alias of <see cref="Telemetry"/>.</summary>
-    public TelemetryOptions? ExperimentalTelemetry { get; set; }
 }
 
 /// <summary>Options for <see cref="EmbedMany.EmbedManyAsync"/>.</summary>
@@ -484,20 +475,11 @@ public sealed class EmbedManyRequest : OperationRequest
     /// <summary>Called before the model.</summary>
     public Func<EmbedStartEvent, Task>? OnStart { get; set; }
 
-    /// <summary>Deprecated alias of <see cref="OnStart"/>.</summary>
-    public Func<EmbedStartEvent, Task>? ExperimentalOnStart { get; set; }
-
     /// <summary>Called after every chunk returns.</summary>
     public Func<EmbedEndEvent, Task>? OnEnd { get; set; }
 
-    /// <summary>Deprecated alias of <see cref="OnEnd"/>.</summary>
-    public Func<EmbedEndEvent, Task>? ExperimentalOnEnd { get; set; }
-
     /// <summary>Telemetry integration callbacks.</summary>
     public TelemetryOptions? Telemetry { get; set; }
-
-    /// <summary>Deprecated alias of <see cref="Telemetry"/>.</summary>
-    public TelemetryOptions? ExperimentalTelemetry { get; set; }
 }
 
 /// <summary>Embeds one value. Maps to <c>embed</c>.</summary>
@@ -523,12 +505,12 @@ public static class Embed
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
         var callId = (request.GenerateCallId ?? DefaultCallId)();
-        var telemetry = request.Telemetry ?? request.ExperimentalTelemetry;
+        var telemetry = request.Telemetry;
         var telemetryDispatcher =
             EmbedRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(telemetry);
         var context = request.RuntimeContext ?? EmptyContext;
-        var onStart = request.OnStart ?? request.ExperimentalOnStart;
-        var onEnd = request.OnEnd ?? request.ExperimentalOnEnd;
+        var onStart = request.OnStart;
+        var onEnd = request.OnEnd;
         var start = new EmbedStartEvent(
             callId,
             "ai.embed",
@@ -737,12 +719,12 @@ public static class EmbedMany
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
         var callId = (request.GenerateCallId ?? Embed.DefaultCallId)();
-        var telemetry = request.Telemetry ?? request.ExperimentalTelemetry;
+        var telemetry = request.Telemetry;
         var telemetryDispatcher =
             EmbedRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(telemetry);
         var context = request.RuntimeContext ?? Embed.EmptyContext;
-        var onStart = request.OnStart ?? request.ExperimentalOnStart;
-        var onEnd = request.OnEnd ?? request.ExperimentalOnEnd;
+        var onStart = request.OnStart;
+        var onEnd = request.OnEnd;
         var values = request.Values ?? Array.Empty<string>();
         var start = new EmbedStartEvent(
             callId,

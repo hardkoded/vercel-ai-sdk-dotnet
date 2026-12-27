@@ -233,12 +233,7 @@ public sealed class AiClient : IAiClient
                 )
                 {
                     OperationId = "ai.generateObject",
-                    System = options.Instructions
-                        ?? (
-                            options.System != null
-                                ? Vercel.AI.Prompt.Instructions.From(options.System)
-                                : null
-                        ),
+                    System = options.Instructions,
                     MaxOutputTokens = options.MaxOutputTokens,
                     Temperature = options.Temperature,
                     TopP = options.TopP,
@@ -284,7 +279,6 @@ public sealed class AiClient : IAiClient
             {
                 Model = options.Model,
                 ModelId = options.ModelId,
-                System = options.System,
                 Instructions = options.Instructions,
                 Prompt = options.Prompt,
                 Messages = options.Messages,
@@ -319,8 +313,7 @@ public sealed class AiClient : IAiClient
                 ProviderOptions = options.ProviderOptions,
                 // generateObject always returns the response body.
                 Include = new GenerateTextInclude { RequestBody = true, ResponseBody = true },
-                RepairOutput = (options.RepairText ?? options.ExperimentalRepairText)
-                    is { } repairText
+                RepairOutput = options.RepairText is { } repairText
                     ? (text, error, token) =>
                         repairText(new GenerateObjectRepairContext(text, error), token)
                     : null,
@@ -799,7 +792,7 @@ public sealed class AiClient : IAiClient
                 {
                     Model = options.Model,
                     ModelId = options.ModelId,
-                    System =
+                    Instructions =
                         "Score the candidate against the rubric. Reply with JSON {\"score\": number, \"reason\": string}.",
                     Prompt = "Rubric:\n" + options.Rubric + "\n\nCandidate:\n" + options.Candidate,
                     Output = OutputSpec.Object(

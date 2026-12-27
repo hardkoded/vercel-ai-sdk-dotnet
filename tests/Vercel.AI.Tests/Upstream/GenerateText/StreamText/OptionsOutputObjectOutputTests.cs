@@ -360,7 +360,7 @@ public sealed class OptionsOutputObjectOutputTests
         Assert.Empty(finished.DynamicToolResults);
         Assert.Empty(finished.StaticToolCalls);
         Assert.Empty(finished.StaticToolResults);
-        Assert.Equal(13, finished.TotalUsage.TotalTokens);
+        Assert.Equal(13, finished.Usage.TotalTokens);
         Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.Model, finished.StoppedBy);
         Assert.Equal("test", finished.Provider);
         Assert.Equal(finished.Response.ModelId, finished.ModelId);

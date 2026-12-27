@@ -105,7 +105,7 @@ A stream that ends without a finish part after it produced output keeps the part
 
 When `DoStreamAsync` fails before returning a provider stream, `StreamTextAsync` emits an `ErrorPart`, calls `OnError`, and completes its text and full-part streams without throwing from enumeration. If no earlier step completed, `Text` rejects with `NoOutputGeneratedException` and the message `No output generated. Check the stream for errors.` An `ErrorStreamPart` received during a provider stream also calls `OnError`; a following finish part still completes the step and calls `OnEnd`.
 
-The `GenerateTextResult` that `OnEnd` receives also exposes `CallId`, `StepNumber`, `Provider`, `ToolsContext`, `RuntimeContext`, `RawFinishReason`, `TotalUsage` (same as `Usage`), and the `StaticToolCalls`, `DynamicToolCalls`, `StaticToolResults`, and `DynamicToolResults` of every step. Each `StepResult` carries `CallId`, `StepNumber`, `ToolsContext`, `RuntimeContext`, and the same static/dynamic splits.
+The `GenerateTextResult` that `OnEnd` receives also exposes `CallId`, `StepNumber`, `Provider`, `ToolsContext`, `RuntimeContext`, `RawFinishReason`, `Usage`, and the `StaticToolCalls`, `DynamicToolCalls`, `StaticToolResults`, and `DynamicToolResults` of every step. Each `StepResult` carries `CallId`, `StepNumber`, `ToolsContext`, `RuntimeContext`, and the same static/dynamic splits.
 
 ## Cancel a stream
 
