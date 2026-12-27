@@ -1794,6 +1794,7 @@ public sealed partial class DoStreamTests
         var handler = AnthropicParity.Ok();
         handler.Status = (HttpStatusCode)529;
         handler.ResponseBody = Body;
+        handler.ContentType = "text/plain";
         var provider = AnthropicProvider.Create(
             new AnthropicOptions { ApiKey = "test-api-key" },
             handler
@@ -1829,11 +1830,8 @@ public sealed partial class DoStreamTests
         );
         Assert.Equal(529, exception.StatusCode);
         Assert.Equal(Body, exception.ResponseBody);
-        Assert.Equal(
-            Body.Length.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            exception.ResponseHeaders!["content-length"]
-        );
-        Assert.StartsWith("application/json", exception.ResponseHeaders["content-type"]);
+        Assert.Equal("90", exception.ResponseHeaders!["content-length"]);
+        Assert.StartsWith("text/plain", exception.ResponseHeaders["content-type"]);
         Assert.True(exception.IsRetryable);
     }
 }

@@ -330,6 +330,7 @@ internal static class ProviderExchange
                     )
                     {
                         StatusCode = (int)response.StatusCode,
+                        RequestBodyValues = static () => RequestBodies.FromJson(null),
                     };
                 }
             }
@@ -415,6 +416,7 @@ internal static class ProviderExchange
         {
             StatusCode = response.Status,
             Url = url,
+            RequestBodyValues = static () => RequestBodies.FromJson(null),
         };
     }
 

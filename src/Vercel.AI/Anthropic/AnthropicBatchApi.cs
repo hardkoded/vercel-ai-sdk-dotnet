@@ -392,10 +392,20 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
         CancellationToken cancellationToken
     )
     {
-        using var document = await _provider
-            .Http.SendJsonAsync(method, uri, body, headers, cancellationToken)
+        var response = await _provider
+            .Http.SendJsonStringAsync(method, uri, body, headers, cancellationToken)
             .ConfigureAwait(false);
-        return Validate(document.RootElement.Clone());
+        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
+        try
+        {
+            return Validate(document.RootElement.Clone());
+        }
+        catch (ApiException error)
+        {
+            // Upstream's response handler keeps requestBodyValues on a schema failure.
+            error.SetRequestBodyValues(response.RequestBodyValues?.Invoke());
+            throw;
+        }
     }
 
     private async Task<JsonElement> RetrieveBatchAsync(

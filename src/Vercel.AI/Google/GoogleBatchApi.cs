@@ -229,7 +229,11 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                     ["X-Goog-Upload-Command"] = "upload, finalize",
                 },
                 cancellationToken,
-                requestBodyValues: inputBytes
+                requestBodyValues: new Dictionary<string, object?>
+                {
+                    ["byteLength"] = inputBytes.Length,
+                    ["mediaType"] = "application/jsonl",
+                }
             )
             .ConfigureAwait(false);
         JsonElement file;
