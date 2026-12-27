@@ -310,6 +310,7 @@ public class OpenAICompatibleProvider : ProviderBase
             }
 
             var error = ProviderHttp.MapStatus((int)response.StatusCode, body);
+            error.SetRequestBodyValues(RequestBodies.FromJson(json));
             var message = Options.SelectErrorMessage?.Invoke(body)
                 ?? OpenAICompatibleChat.ReadErrorMessage(body);
             if (!string.IsNullOrEmpty(message) && message != error.Message)
@@ -331,9 +332,10 @@ public class OpenAICompatibleProvider : ProviderBase
         CancellationToken cancellationToken
     )
     {
+        var bodyValues = await RequestBodies.CaptureAsync(content).ConfigureAwait(false);
         using var request = new HttpRequestMessage(HttpMethod.Post, uri) { Content = content };
         ApplyHeaders(request, headers);
-        return await ReadTextAsync(request, cancellationToken).ConfigureAwait(false);
+        return await ReadTextAsync(request, bodyValues, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Downloads raw bytes.</summary>
@@ -345,7 +347,11 @@ public class OpenAICompatibleProvider : ProviderBase
     {
         var request = new HttpRequestMessage(HttpMethod.Get, uri);
         ApplyHeaders(request, headers);
-        return ReadBinaryAsync(request, cancellationToken);
+        return ReadBinaryAsync(
+            request,
+            static () => RequestBodies.FromJson(null),
+            cancellationToken
+        );
     }
 
     /// <summary>Posts JSON and returns the raw response bytes.</summary>
@@ -361,11 +367,13 @@ public class OpenAICompatibleProvider : ProviderBase
             Content = ProviderHttp.CreateStringContent(json ?? string.Empty),
         };
         ApplyHeaders(request, headers);
-        return await ReadBinaryAsync(request, cancellationToken).ConfigureAwait(false);
+        return await ReadBinaryAsync(request, () => RequestBodies.FromJson(json), cancellationToken)
+            .ConfigureAwait(false);
     }
 
     private async Task<OpenAICompatibleBinaryResponse> ReadBinaryAsync(
         HttpRequestMessage request,
+        Func<object?> bodyValues,
         CancellationToken cancellationToken
     )
     {
@@ -409,6 +417,7 @@ public class OpenAICompatibleProvider : ProviderBase
         {
             var body = Encoding.UTF8.GetString(bytes);
             var error = ProviderHttp.MapStatus(status, body);
+            error.SetRequestBodyValues(bodyValues());
             var message = Options.SelectErrorMessage?.Invoke(body)
                 ?? OpenAICompatibleChat.ReadErrorMessage(body);
             if (!string.IsNullOrEmpty(message) && message != error.Message)
@@ -424,6 +433,7 @@ public class OpenAICompatibleProvider : ProviderBase
 
     private async Task<ProviderTextResponse> ReadTextAsync(
         HttpRequestMessage request,
+        Func<object?> bodyValues,
         CancellationToken cancellationToken
     )
     {
@@ -466,6 +476,7 @@ public class OpenAICompatibleProvider : ProviderBase
         if (!success)
         {
             var error = ProviderHttp.MapStatus(status, body);
+            error.SetRequestBodyValues(bodyValues());
             var message = Options.SelectErrorMessage?.Invoke(body)
                 ?? OpenAICompatibleChat.ReadErrorMessage(body);
             if (!string.IsNullOrEmpty(message) && message != error.Message)
@@ -480,6 +491,7 @@ public class OpenAICompatibleProvider : ProviderBase
         {
             StatusCode = status,
             Url = ownedRequest.RequestUri?.ToString() ?? string.Empty,
+            RequestBodyValues = bodyValues,
         };
     }
 

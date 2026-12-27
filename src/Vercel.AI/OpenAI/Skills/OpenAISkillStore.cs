@@ -134,8 +134,8 @@ public sealed class OpenAISkillStore : ISkillStore
             content.Add(bytes, "files[]", file.Path);
         }
 
-        var raw = await _provider
-            .Http.SendBytesAsync(
+        var response = await _provider
+            .Http.SendBinaryAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "skills"),
                 content,
@@ -146,9 +146,11 @@ public sealed class OpenAISkillStore : ISkillStore
             )
             .ConfigureAwait(false);
         using var document = ResponseHandlers.ParseJsonResponseDocument(
-            Encoding.UTF8.GetString(raw),
+            Encoding.UTF8.GetString(response.Body),
             200,
-            ApiKeys.Combine(_provider.Options.BaseUrl, "skills").ToString()
+            ApiKeys.Combine(_provider.Options.BaseUrl, "skills").ToString(),
+            response.Headers,
+            response.RequestBodyValues
         );
         var root = document.RootElement;
         var id = root.TryGetProperty("id", out var idElement)

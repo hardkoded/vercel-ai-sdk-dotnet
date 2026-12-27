@@ -211,7 +211,9 @@ public static class OpenAICompatibleChat
                 exception.StatusCode,
                 message,
                 exception.ResponseBody,
-                exception.ResponseHeaders
+                exception.ResponseHeaders,
+                exception.Url,
+                exception.RequestBodyValues
             ),
             exception.ResponseBody
         );

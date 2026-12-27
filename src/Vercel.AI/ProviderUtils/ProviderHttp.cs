@@ -30,6 +30,12 @@ public sealed class ProviderHttp
     internal Func<int, bool>? IsRetryableStatus { get; set; }
 
     /// <summary>
+    /// Attaches the provider's telemetry view to a JSON request body before an error keeps it as <see cref="ApiException.RequestBodyValues"/>.
+    /// Maps to a provider passing <c>withTelemetryRedaction</c> args to <c>postJsonToApi</c>. Null keeps the parsed body.
+    /// </summary>
+    internal Func<JsonElement, object>? AnnotateRequestBody { get; init; }
+
+    /// <summary>
     /// Test hook, called once per attempt with the caller's token, before the request is sent. HttpClient hands the message
     /// handler a linked token it disposes when headers arrive, so a test cannot see the caller's token from the handler.
     /// .NET-only: stands in for upstream's check of <c>init.signal</c> on each fetch call.
@@ -58,6 +64,16 @@ public sealed class ProviderHttp
 
     /// <summary>The same client, with its retries and hooks, and a different <see cref="ParseErrorData"/>. Maps to a model passing its own <c>failedResponseHandler</c> to <c>postJsonToApi</c>.</summary>
     internal ProviderHttp WithErrorDataParser(Func<string, object?> parseErrorData) =>
+        With(parseErrorData, AnnotateRequestBody);
+
+    /// <summary>The same client with a different <see cref="AnnotateRequestBody"/>, for one model of a provider that shares its client.</summary>
+    internal ProviderHttp WithRequestBodyAnnotation(Func<JsonElement, object> annotate) =>
+        With(ParseErrorData, annotate);
+
+    private ProviderHttp With(
+        Func<string, object?>? parseErrorData,
+        Func<JsonElement, object>? annotate
+    ) =>
         new(_httpClient, _retry, _timeout)
         {
             Fetch = Fetch,
@@ -65,7 +81,17 @@ public sealed class ProviderHttp
             ErrorToMessage = ErrorToMessage,
             IsRetryableStatus = IsRetryableStatus,
             OnRequest = OnRequest,
+            AnnotateRequestBody = annotate,
         };
+
+    // Maps to the `body.values` of postJsonToApi, and to the `{}` of getFromApi for a request without a body.
+    private object RequestBodyValues(string? jsonBody)
+    {
+        var values = RequestBodies.FromJson(jsonBody);
+        return values is JsonElement element && jsonBody is not null
+            ? AnnotateRequestBody?.Invoke(element) ?? values
+            : values;
+    }
 
     /// <summary>
     /// A <see cref="FetchFunction"/> that sends through this client's <see cref="HttpClient"/>, timeout, and test seams, with no retries.
@@ -138,7 +164,8 @@ public sealed class ProviderHttp
                 ErrorMessage((int)response.StatusCode, body),
                 body,
                 CopyHeaders(response),
-                RequestUrl(uri)
+                RequestUrl(uri),
+                RequestBodyValues(jsonBody)
             );
         }
 
@@ -146,7 +173,8 @@ public sealed class ProviderHttp
             body,
             (int)response.StatusCode,
             RequestUrl(uri),
-            CopyHeaders(response)
+            CopyHeaders(response),
+            () => RequestBodyValues(jsonBody)
         );
     }
 
@@ -180,7 +208,8 @@ public sealed class ProviderHttp
                     ErrorMessage((int)response.StatusCode, body),
                     body,
                     CopyHeaders(response),
-                    RequestUrl(uri)
+                    RequestUrl(uri),
+                    RequestBodyValues(jsonBody)
                 );
             }
 
@@ -188,6 +217,7 @@ public sealed class ProviderHttp
             {
                 StatusCode = (int)response.StatusCode,
                 Url = RequestUrl(uri),
+                RequestBodyValues = () => RequestBodyValues(jsonBody),
             };
         }
         finally
@@ -228,7 +258,8 @@ public sealed class ProviderHttp
                 ErrorMessage((int)response.StatusCode, body),
                 body,
                 CopyHeaders(response),
-                RequestUrl(uri)
+                RequestUrl(uri),
+                RequestBodyValues(jsonBody)
             );
         }
 
@@ -264,9 +295,14 @@ public sealed class ProviderHttp
         HttpContent? content,
         IReadOnlyDictionary<string, string?>? headers,
         CancellationToken cancellationToken,
-        bool replayableBody = true
+        bool replayableBody = true,
+        object? requestBodyValues = null
     )
     {
+        var bodyValues = requestBodyValues is { } given
+            ? () => given
+            : await RequestBodies.CaptureAsync(content).ConfigureAwait(false);
+
         // A retry needs a fresh body, so keep the bytes and rebuild the content for each attempt.
         Func<HttpContent>? rebuild = null;
         var maxRetries = replayableBody || content is null ? _retry.MaxRetries : 0;
@@ -309,7 +345,8 @@ public sealed class ProviderHttp
                 ErrorMessage((int)response.StatusCode, text),
                 text,
                 CopyHeaders(response),
-                RequestUrl(uri)
+                RequestUrl(uri),
+                bodyValues()
             );
         }
 
@@ -317,7 +354,10 @@ public sealed class ProviderHttp
             bytes,
             CopyHeaders(response),
             response.Content.Headers.ContentType?.MediaType
-        );
+        )
+        {
+            RequestBodyValues = bodyValues,
+        };
     }
 
     /// <summary>
@@ -345,7 +385,8 @@ public sealed class ProviderHttp
                     ErrorMessage((int)response.StatusCode, text),
                     text,
                     CopyHeaders(response),
-                    RequestUrl(uri)
+                    RequestUrl(uri),
+                    RequestBodyValues(null)
                 );
             }
 
@@ -466,7 +507,8 @@ public sealed class ProviderHttp
                     ErrorMessage((int)response.StatusCode, body),
                     body,
                     CopyHeaders(response),
-                    RequestUrl(uri)
+                    RequestUrl(uri),
+                    RequestBodyValues(jsonBody)
                 );
             }
 
@@ -579,7 +621,8 @@ public sealed class ProviderHttp
                     ErrorMessage((int)response.StatusCode, body),
                     body,
                     CopyHeaders(response),
-                    RequestUrl(uri)
+                    RequestUrl(uri),
+                    RequestBodyValues(jsonBody)
                 );
             }
 
@@ -652,7 +695,8 @@ public sealed class ProviderHttp
         string message,
         string? body,
         IReadOnlyDictionary<string, string>? responseHeaders,
-        string? url = null
+        string? url,
+        object? requestBodyValues
     )
     {
         var exception = MapStatusWithHeaders(
@@ -661,6 +705,7 @@ public sealed class ProviderHttp
             body,
             responseHeaders,
             url,
+            requestBodyValues,
             isRetryable: IsRetryableStatus?.Invoke(statusCode)
         );
         if (ParseErrorData is not null && !string.IsNullOrWhiteSpace(body))
@@ -675,6 +720,22 @@ public sealed class ProviderHttp
     {
         return ErrorToMessage?.Invoke(statusCode, body)
             ?? JsonValues.ExtractErrorMessage(body, statusCode);
+    }
+
+    /// <summary>A copy of <paramref name="error"/> with a provider's <paramref name="message"/>, for a model that reads it from the body.</summary>
+    internal static ApiException WithMessage(ApiException error, string message)
+    {
+        var copy = MapStatusWithHeaders(
+            error.StatusCode,
+            message,
+            error.ResponseBody,
+            error.ResponseHeaders,
+            error.Url,
+            error.RequestBodyValues,
+            error.IsRetryable
+        );
+        copy.SetErrorData(error.ErrorData);
+        return copy;
     }
 
     /// <summary>Like the public overloads, and keeps <paramref name="responseHeaders"/> on the exception.</summary>
@@ -760,7 +821,7 @@ public sealed class ProviderHttp
         string mediaType = "application/json"
     )
     {
-        var content = new StringContent(body ?? string.Empty, Encoding.UTF8);
+        var content = new JsonBodyContent(body ?? string.Empty);
         content.Headers.ContentType = new MediaTypeHeaderValue(mediaType);
         return content;
     }
@@ -1010,6 +1071,9 @@ public sealed class ProviderTextResponse
 
     /// <summary>URL of the request, for the error of a body that is not JSON.</summary>
     internal string Url { get; init; } = string.Empty;
+
+    /// <summary>Request body values of the call, for the error of a body that is not JSON. Read only when that error is built.</summary>
+    internal Func<object?>? RequestBodyValues { get; init; }
 }
 
 /// <summary>An open SSE response: the data payloads, the response headers, and the response to release.</summary>
@@ -1085,6 +1149,9 @@ internal sealed class ProviderBinaryResponse
     public IReadOnlyDictionary<string, string> Headers { get; }
 
     public string? MediaType { get; }
+
+    /// <summary>Request body values of the call, for the error of a body that cannot be read. Read only when that error is built.</summary>
+    internal Func<object?>? RequestBodyValues { get; init; }
 }
 
 internal sealed class ProviderStreamResponse

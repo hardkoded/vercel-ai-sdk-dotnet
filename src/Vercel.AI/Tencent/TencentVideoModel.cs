@@ -331,7 +331,7 @@ public sealed class TencentVideoModel : IVideoModel
         catch (ApiException exception)
             when (TencentTokenHubError.ReadErrorMessage(exception.ResponseBody) is { } message)
         {
-            throw ProviderHttp.MapStatus(exception.StatusCode, message, exception.ResponseBody);
+            throw ProviderHttp.WithMessage(exception, message);
         }
     }
 }

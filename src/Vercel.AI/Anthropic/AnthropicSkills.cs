@@ -123,12 +123,14 @@ public sealed class AnthropicSkills
         var headers = WithBeta(await _headers(cancellationToken).ConfigureAwait(false));
         var createUri = new Uri(ApiKeys.Combine(_baseUrl(), "skills").AbsoluteUri);
         var created = await _http
-            .SendBytesAsync(HttpMethod.Post, createUri, form, headers, cancellationToken)
+            .SendBinaryAsync(HttpMethod.Post, createUri, form, headers, cancellationToken)
             .ConfigureAwait(false);
         using var document = ResponseHandlers.ParseJsonResponseDocument(
-            System.Text.Encoding.UTF8.GetString(created),
+            System.Text.Encoding.UTF8.GetString(created.Body),
             200,
-            createUri.ToString()
+            createUri.ToString(),
+            created.Headers,
+            created.RequestBodyValues
         );
         var root = document.RootElement;
         var id = AnthropicJson.String(root, "id") ?? string.Empty;

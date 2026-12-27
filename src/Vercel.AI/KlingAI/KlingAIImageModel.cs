@@ -289,7 +289,7 @@ public sealed class KlingAIImageModel : IImageModel
         catch (ApiException exception)
             when (KlingAIError.ErrorMessage(exception.ResponseBody) is { } message)
         {
-            throw ProviderHttp.MapStatus(exception.StatusCode, message, exception.ResponseBody);
+            throw ProviderHttp.WithMessage(exception, message);
         }
 
         var createResponse = KlingAIV4Tasks.ParseCreateTaskResponse(created.Body);

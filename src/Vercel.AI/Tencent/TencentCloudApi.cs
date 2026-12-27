@@ -241,12 +241,7 @@ public static class TencentCloudApi
         }
         catch (ApiException exception) when (ReadError(exception.ResponseBody) is { } error)
         {
-            throw ProviderHttp.MapStatusWithHeaders(
-                exception.StatusCode,
-                error,
-                exception.ResponseBody,
-                exception.ResponseHeaders
-            );
+            throw ProviderHttp.WithMessage(exception, error);
         }
 
         return ReadResponse(exchange, url, body);

@@ -206,7 +206,9 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
         using var parsed = ResponseHandlers.ParseJsonResponseDocument(
             text,
             (int)response.StatusCode,
-            request.RequestUri!.ToString()
+            request.RequestUri!.ToString(),
+            null,
+            () => RequestBodies.FromJson(json)
         );
         var root = parsed.RootElement;
         var ranking = new List<Operations.RerankModelRank>();

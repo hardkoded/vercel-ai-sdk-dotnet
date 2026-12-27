@@ -40,6 +40,9 @@ internal sealed class ProviderExchangeResult
 
     /// <summary>URL of the request, for the error of a body that is not JSON.</summary>
     public string Url { get; init; } = string.Empty;
+
+    /// <summary>Request body values of the call, for the error of a body that is not JSON. Read only when that error is built.</summary>
+    public Func<object?>? RequestBodyValues { get; init; }
 }
 
 /// <summary>Sends one provider request and keeps the response headers.</summary>
@@ -100,6 +103,10 @@ internal static class ProviderExchange
         {
             Apply(request, headers);
             request.Content = content;
+            var bodyValues = requestBodyValues is { } given
+                ? () => given
+                : await RequestBodies.CaptureAsync(content).ConfigureAwait(false);
+
             HttpResponseMessage response;
             try
             {
@@ -124,26 +131,33 @@ internal static class ProviderExchange
                 var body = Encoding.UTF8.GetString(bytes);
                 if (!response.IsSuccessStatusCode)
                 {
+                    var errorBodyValues = bodyValues();
                     if (errorResponseHandler != null)
                     {
-                        throw await errorResponseHandler(
+                        var error = await errorResponseHandler(
                                 response,
                                 uri.AbsoluteUri,
-                                requestBodyValues,
+                                errorBodyValues,
                                 cancellationToken
                             )
                             .ConfigureAwait(false);
+                        (error as ApiException)?.SetRequestBodyValues(errorBodyValues);
+                        throw error;
                     }
 
-                    throw failedResponseHandler != null
-                        ? failedResponseHandler((int)response.StatusCode, body)
-                        : ProviderHttp.MapStatus((int)response.StatusCode, body);
+                    var failure =
+                        failedResponseHandler != null
+                            ? failedResponseHandler((int)response.StatusCode, body)
+                            : ProviderHttp.MapStatus((int)response.StatusCode, body);
+                    failure.SetRequestBodyValues(errorBodyValues);
+                    throw failure;
                 }
 
                 return new ProviderExchangeResult(body, bytes, Copy(response))
                 {
                     StatusCode = (int)response.StatusCode,
                     Url = uri.ToString(),
+                    RequestBodyValues = bodyValues,
                 };
             }
             finally
@@ -257,15 +271,22 @@ internal static class ProviderExchange
                             // An oversized error body is dropped. The status is the error.
                         }
 
-                        throw failedResponseHandler != null
-                            ? failedResponseHandler((int)response.StatusCode, errorBody)
-                            : ProviderHttp.MapStatusWithHeaders(
-                                (int)response.StatusCode,
-                                JsonValues.ExtractErrorMessage(errorBody, (int)response.StatusCode),
-                                errorBody,
-                                null,
-                                url
-                            );
+                        var failure =
+                            failedResponseHandler != null
+                                ? failedResponseHandler((int)response.StatusCode, errorBody)
+                                : ProviderHttp.MapStatusWithHeaders(
+                                    (int)response.StatusCode,
+                                    JsonValues.ExtractErrorMessage(
+                                        errorBody,
+                                        (int)response.StatusCode
+                                    ),
+                                    errorBody,
+                                    null,
+                                    url
+                                );
+                        // A GET reports an empty body, as getFromApi does.
+                        failure.SetRequestBodyValues(RequestBodies.FromJson(null));
+                        throw failure;
                     }
 
                     // A 202 body is bounded like upstream's readPendingBody.
@@ -361,13 +382,15 @@ internal static class ProviderExchange
                 bytes.LongLength > MaxErrorBodyBytes
                     ? string.Empty
                     : Encoding.UTF8.GetString(bytes);
-            throw ProviderHttp.MapStatusWithHeaders(
+            var failure = ProviderHttp.MapStatusWithHeaders(
                 response.Status,
                 JsonValues.ExtractErrorMessage(errorBody, response.Status),
                 errorBody,
                 null,
                 url
             );
+            failure.SetRequestBodyValues(RequestBodies.FromJson(null));
+            throw failure;
         }
 
         if (bytes.LongLength > Vercel.AI.Util.Download.DefaultMaxBytes)
@@ -418,7 +441,7 @@ internal static class ProviderExchange
     /// <summary>JSON content whose media type is <c>application/json</c> without a charset parameter.</summary>
     public static StringContent Json(string json)
     {
-        var content = new StringContent(json ?? string.Empty, Encoding.UTF8);
+        var content = new JsonBodyContent(json ?? string.Empty);
         content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
         return content;
     }

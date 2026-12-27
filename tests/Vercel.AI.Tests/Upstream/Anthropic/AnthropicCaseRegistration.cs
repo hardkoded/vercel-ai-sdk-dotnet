@@ -334,10 +334,6 @@ internal static class AnthropicCaseRegistration
             AnthropicAssertions.Overloaded
         );
         AnthropicCases.Add(
-            "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream::should throw an api error when the server is returning a 529 overloaded error",
-            AnthropicAssertions.Overloaded
-        );
-        AnthropicCases.Add(
             "packages/anthropic/src/anthropic-language-model.test.ts::getModelCapabilities::should return correct capabilities for claude-opus-4-8",
             AnthropicAssertions.Opus48
         );

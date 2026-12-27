@@ -228,7 +228,8 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                     ["X-Goog-Upload-Offset"] = "0",
                     ["X-Goog-Upload-Command"] = "upload, finalize",
                 },
-                cancellationToken
+                cancellationToken,
+                requestBodyValues: inputBytes
             )
             .ConfigureAwait(false);
         JsonElement file;
@@ -237,7 +238,8 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                 Encoding.UTF8.GetString(uploaded.Body),
                 200,
                 uploadUrl,
-                uploaded.Headers
+                uploaded.Headers,
+                uploaded.RequestBodyValues
             )
         )
         {

@@ -92,7 +92,19 @@ public class ApiException : AiSdkException
     public string? Url { get; init; }
 
     /// <summary>Request body values the call was made with. Set by the response handlers.</summary>
-    public object? RequestBodyValues { get; init; }
+    public object? RequestBodyValues
+    {
+        get => _requestBodyValues;
+        init => _requestBodyValues = value;
+    }
+
+    private object? _requestBodyValues;
+
+    /// <summary>Sets <see cref="RequestBodyValues"/> on an exception a response handler already built, when it carries none.</summary>
+    internal void SetRequestBodyValues(object? requestBodyValues)
+    {
+        _requestBodyValues ??= requestBodyValues;
+    }
 
     /// <summary>Response headers, when the handler had them.</summary>
     public IReadOnlyDictionary<string, string>? ResponseHeaders { get; init; }

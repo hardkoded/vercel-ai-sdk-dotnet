@@ -165,7 +165,7 @@ public sealed class GatewayVideoModel : IVideoModel
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            throw GatewayProvider.MapFailure(exception, headers, body);
+            throw GatewayProvider.MapFailure(exception, headers);
         }
     }
 
@@ -663,7 +663,7 @@ public sealed class GatewayVideoModel : IVideoModel
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            throw GatewayProvider.MapFailure(exception, headers, body);
+            throw GatewayProvider.MapFailure(exception, headers);
         }
     }
 }

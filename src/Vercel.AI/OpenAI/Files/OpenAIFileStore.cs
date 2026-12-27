@@ -475,8 +475,8 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         bool replayableBody = true
     )
     {
-        var bytes = await _provider
-            .Http.SendBytesAsync(
+        var response = await _provider
+            .Http.SendBinaryAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "files"),
                 content,
@@ -486,9 +486,11 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
             )
             .ConfigureAwait(false);
         using var document = ResponseHandlers.ParseJsonResponseDocument(
-            Encoding.UTF8.GetString(bytes),
+            Encoding.UTF8.GetString(response.Body),
             200,
-            ApiKeys.Combine(_provider.Options.BaseUrl, "files").ToString()
+            ApiKeys.Combine(_provider.Options.BaseUrl, "files").ToString(),
+            response.Headers,
+            response.RequestBodyValues
         );
         return Read(document.RootElement);
     }

@@ -126,7 +126,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
         }
         catch (Exception exception) when (!IsCancellation(exception))
         {
-            throw GatewayProvider.MapFailure(exception, headers, json);
+            throw GatewayProvider.MapFailure(exception, headers);
         }
     }
 

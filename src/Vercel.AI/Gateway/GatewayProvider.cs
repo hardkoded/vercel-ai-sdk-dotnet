@@ -83,7 +83,11 @@ public sealed class GatewayProvider
     {
         Options = options ?? new GatewayOptions();
         _attachVercelOidcHeader = IsDefaultGatewayOrigin(Options.BaseUrl);
-        Http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)));
+        Http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)))
+        {
+            AnnotateRequestBody =
+                RedactGatewayRequestCredentials.WithGatewayRequestTelemetryRedaction,
+        };
     }
 
     /// <summary>Options.</summary>
@@ -819,38 +823,10 @@ public sealed class GatewayProvider
 
     internal static Exception MapFailure(
         Exception exception,
-        IReadOnlyDictionary<string, string?>? headers,
-        string? requestBody = null
+        IReadOnlyDictionary<string, string?>? headers
     )
     {
-        return GatewayErrors.AsGatewayError(
-            WithRequestBody(exception, requestBody),
-            GatewayErrors.ParseAuthMethod(headers)
-        );
-    }
-
-    /// <summary>
-    /// Keeps the request body on a failed API call as <c>requestBodyValues</c>, annotated so telemetry copies hide
-    /// <c>providerOptions.gateway.byok</c>. Maps to the body <c>postJsonToApi</c> stores on its <c>APICallError</c>.
-    /// </summary>
-    internal static Exception WithRequestBody(Exception exception, string? requestBody)
-    {
-        if (requestBody is null || exception is not ApiException { RequestBodyValues: null } api)
-        {
-            return exception;
-        }
-
-        return RequestBodyValues(requestBody) is TelemetryRedactedValue annotated
-            ? ProviderHttp.MapStatusWithHeaders(
-                api.StatusCode,
-                api.Message,
-                api.ResponseBody,
-                api.ResponseHeaders,
-                api.Url,
-                annotated,
-                api.IsRetryable
-            )
-            : exception;
+        return GatewayErrors.AsGatewayError(exception, GatewayErrors.ParseAuthMethod(headers));
     }
 
     /// <summary>
@@ -859,23 +835,10 @@ public sealed class GatewayProvider
     /// </summary>
     internal static object RequestBodyValues(string requestBody)
     {
-        try
-        {
-            // The body was serialized by the Gateway models, so it is read back with a depth limit that cannot reject it.
-#pragma warning disable RS0030 // JSON the SDK wrote.
-            using var document = JsonStrings.ParseDocument(
-                requestBody,
-                new JsonDocumentOptions { MaxDepth = int.MaxValue }
-            );
-#pragma warning restore RS0030
-            return RedactGatewayRequestCredentials.WithGatewayRequestTelemetryRedaction(
-                document.RootElement.Clone()
-            );
-        }
-        catch (JsonException)
-        {
-            return requestBody;
-        }
+        var values = RequestBodies.FromJson(requestBody);
+        return values is JsonElement element
+            ? RedactGatewayRequestCredentials.WithGatewayRequestTelemetryRedaction(element)
+            : values;
     }
 
     internal Uri Route(string path)
@@ -1051,7 +1014,7 @@ public sealed class GatewayLanguageModel : ILanguageModel
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            throw GatewayProvider.MapFailure(exception, headers, json);
+            throw GatewayProvider.MapFailure(exception, headers);
         }
     }
 
@@ -1105,7 +1068,7 @@ public sealed class GatewayLanguageModel : ILanguageModel
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            throw GatewayProvider.MapFailure(exception, headers, json);
+            throw GatewayProvider.MapFailure(exception, headers);
         }
 
         Func<JsonElement, JsonElement>? redactBody;
@@ -1290,15 +1253,15 @@ public sealed class GatewayEmbeddingModel : IEmbeddingModel
         }
         catch (ApiException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
         catch (ApiTimeoutException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
         catch (ApiConnectionException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
 
         using (var document = ResponseHandlers.ParseJsonResponseDocument(response))
@@ -1565,15 +1528,15 @@ public sealed class GatewayImageModel : IImageModel
         }
         catch (ApiException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
         catch (ApiTimeoutException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
         catch (ApiConnectionException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
         catch (Exception exception)
             when (streamingImageDecoding

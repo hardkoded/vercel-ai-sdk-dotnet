@@ -185,7 +185,9 @@ public sealed class AmazonBedrockEmbeddingModel : IEmbeddingModel
         using var document = ResponseHandlers.ParseJsonResponseDocument(
             text,
             (int)response.StatusCode,
-            request.RequestUri!.ToString()
+            request.RequestUri!.ToString(),
+            null,
+            () => RequestBodies.FromJson(json)
         );
         var root = document.RootElement;
         var vectors = new List<float[]>();

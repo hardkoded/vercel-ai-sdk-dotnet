@@ -42,6 +42,7 @@ internal static class TopazApi
             Url = url,
             IsRetryable = exception.IsRetryable,
             ResponseHeaders = exception.ResponseHeaders,
+            RequestBodyValues = exception.RequestBodyValues,
         };
     }
 

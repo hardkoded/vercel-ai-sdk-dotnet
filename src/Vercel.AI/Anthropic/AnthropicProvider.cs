@@ -151,7 +151,11 @@ public class AnthropicProvider
             );
         }
 
-        Http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)));
+        Http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)))
+        {
+            AnnotateRequestBody = static body =>
+                RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(body),
+        };
     }
 
     /// <summary>Options.</summary>
@@ -712,23 +716,15 @@ public class AnthropicLanguageModel : ILanguageModel
         var snapshot = Snapshot(body);
         var headers = await CreateHeadersAsync(prepared, options, body, cancellationToken)
             .ConfigureAwait(false);
-        ProviderTextResponse response;
-        try
-        {
-            response = await _provider
-                .Http.SendJsonStringAsync(
-                    HttpMethod.Post,
-                    _provider.RequestUri(ModelId, false),
-                    body,
-                    headers,
-                    cancellationToken
-                )
-                .ConfigureAwait(false);
-        }
-        catch (ApiException error) when (error.RequestBodyValues is null)
-        {
-            throw WithRequestBodyValues(error, snapshot);
-        }
+        var response = await _provider
+            .Http.SendJsonStringAsync(
+                HttpMethod.Post,
+                _provider.RequestUri(ModelId, false),
+                body,
+                headers,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
 
         var context = new AnthropicParseContext(
             prepared.UsesJsonResponseTool,
@@ -765,18 +761,6 @@ public class AnthropicLanguageModel : ILanguageModel
         );
     }
 
-    // Maps to the request body that postJsonToApi keeps in APICallError.requestBodyValues, annotated with the Anthropic telemetry view.
-    private static ApiException WithRequestBodyValues(ApiException error, JsonElement body) =>
-        ProviderHttp.MapStatusWithHeaders(
-            error.StatusCode,
-            error.Message,
-            error.ResponseBody,
-            error.ResponseHeaders,
-            error.Url,
-            RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(body),
-            error.IsRetryable
-        );
-
     // The serialized request is the one snapshot of what was sent: the redaction and the error body come from it, not from the
     // mutable object a TransformRequestBody may keep.
     private static JsonElement Snapshot(string json)
@@ -809,22 +793,14 @@ public class AnthropicLanguageModel : ILanguageModel
         var snapshot = Snapshot(body);
         var headers = await CreateHeadersAsync(prepared, options, body, cancellationToken)
             .ConfigureAwait(false);
-        ProviderSseResponse sse;
-        try
-        {
-            sse = await _provider
-                .Http.OpenSseResponseAsync(
-                    _provider.RequestUri(ModelId, true),
-                    body,
-                    headers,
-                    cancellationToken
-                )
-                .ConfigureAwait(false);
-        }
-        catch (ApiException error) when (error.RequestBodyValues is null)
-        {
-            throw WithRequestBodyValues(error, snapshot);
-        }
+        var sse = await _provider
+            .Http.OpenSseResponseAsync(
+                _provider.RequestUri(ModelId, true),
+                body,
+                headers,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
 
         try
         {

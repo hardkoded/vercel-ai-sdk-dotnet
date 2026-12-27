@@ -287,7 +287,8 @@ public sealed class AmazonBedrockImageModel : IImageModel
             text,
             (int)response.StatusCode,
             request.RequestUri!.ToString(),
-            responseHeaders
+            responseHeaders,
+            () => RequestBodies.FromJson(json)
         );
         var root = document.RootElement;
         var status =

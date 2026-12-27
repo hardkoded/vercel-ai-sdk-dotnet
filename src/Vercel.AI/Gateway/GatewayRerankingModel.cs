@@ -127,15 +127,15 @@ public sealed class GatewayRerankingModel : IRerankingModel, IRerankCaller
         }
         catch (ApiException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
         catch (ApiTimeoutException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
         catch (ApiConnectionException exception)
         {
-            throw GatewayProvider.MapFailure(exception, requestHeaders, body.StringifyJson());
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
 
         JsonElement root;

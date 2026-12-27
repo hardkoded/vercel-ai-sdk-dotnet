@@ -406,7 +406,7 @@ public sealed class HeyGenVideoModel : IVideoModel
         catch (ApiException exception)
             when (HeyGenError.ErrorMessage(exception.ResponseBody) is { } message)
         {
-            throw ProviderHttp.MapStatus(exception.StatusCode, message, exception.ResponseBody);
+            throw ProviderHttp.WithMessage(exception, message);
         }
     }
 
