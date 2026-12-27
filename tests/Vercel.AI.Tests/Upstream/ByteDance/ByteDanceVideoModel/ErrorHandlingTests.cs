@@ -121,6 +121,11 @@ public sealed class ErrorHandlingTests
         ",\"duration\":12345678901234567890,\"usage\":{\"completion_tokens\":9007199254740991}",
         "{\"id\":\"test-task-id-123\",\"status\":\"expired\",\"duration\":12345678901234567000,\"usage\":{\"completion_tokens\":9007199254740991}}"
     )]
+    // It writes the escape of a control character in lowercase hex.
+    [InlineData(
+        ",\"model\":\"\\u000B\\u001B\\u001F\\n\\\\u001B\"",
+        "{\"id\":\"test-task-id-123\",\"model\":\"\\u000b\\u001b\\u001f\\n\\\\u001B\",\"status\":\"expired\"}"
+    )]
     [UpstreamTest(
         Prefix + "should return an expired error with $name",
         Coverage = UpstreamCoverage.Covered

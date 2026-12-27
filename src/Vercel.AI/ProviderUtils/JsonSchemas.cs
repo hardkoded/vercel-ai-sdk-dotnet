@@ -566,7 +566,8 @@ public static class JsonSchemas
 
     /// <summary>
     /// Turns <c>\u</c> escapes above ASCII back into characters. System.Text.Json writes emoji as surrogate escapes
-    /// even when the encoder allows them, and JSON.stringify leaves those characters in place.
+    /// even when the encoder allows them, and JSON.stringify leaves those characters in place. The escapes that stay
+    /// get lowercase hex, as JSON.stringify writes them.
     /// </summary>
     private static string RelaxNonAscii(string json)
     {
@@ -597,14 +598,21 @@ public static class JsonSchemas
                     continue;
                 }
 
-                // A lone surrogate stays an escape, as JSON.stringify writes it.
                 // DEL (0x7f) is the one ASCII character the encoder escapes and JSON.stringify does not.
                 if (code >= 0x7F && !char.IsSurrogate((char)code))
                 {
                     builder.Append((char)code);
-                    i += 5;
-                    continue;
                 }
+                else
+                {
+                    // A control character or a lone surrogate stays an escape. JSON.stringify writes it in lowercase hex.
+                    builder
+                        .Append("\\u")
+                        .Append(code.ToString("x4", CultureInfo.InvariantCulture));
+                }
+
+                i += 5;
+                continue;
             }
 
             // An escaped backslash: the "u" after it is text.
