@@ -536,15 +536,13 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
             JsonElement? metadata = null;
             if (Option(root, "language") is { } displayLanguage)
             {
-                metadata = JsonValues.ParseOrEmpty(
-                    new JsonObject
+                metadata = new JsonObject
+                {
+                    [ProviderOptionsKey] = new JsonObject
                     {
-                        [ProviderOptionsKey] = new JsonObject
-                        {
-                            ["language"] = displayLanguage.GetStringValue(),
-                        },
-                    }.StringifyJson()
-                );
+                        ["language"] = displayLanguage.GetStringValue(),
+                    },
+                }.ToElement();
             }
 
             return new TranscriptionModelResult(

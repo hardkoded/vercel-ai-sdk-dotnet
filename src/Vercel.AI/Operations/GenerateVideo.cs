@@ -631,7 +631,7 @@ public static class GenerateVideo
             ? request.CancellationToken
             : cancellationToken;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-        var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
+        var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
         var inputs = Normalize(request.Prompt, request.FrameImages, request.InputReferences);
         var maxPerCall = request.MaxVideosPerCall
             ?? await model.ResolveMaxVideosPerCallAsync(token).ConfigureAwait(false)
@@ -748,7 +748,7 @@ public static class GenerateVideo
             videos,
             warnings,
             responses,
-            OperationJson.Parse(metadata.StringifyJson()),
+            metadata.ToElement(),
             uploadedVideos
         );
     }
@@ -983,7 +983,7 @@ public static class GenerateVideo
                                     null,
                                     null,
                                     null,
-                                    OperationJson.ToDictionary(OperationJson.Parse("{}")),
+                                    OperationJson.ToDictionary(JsonValues.EmptyObject()),
                                     call.Headers,
                                     ct,
                                     operation: started.Operation
@@ -1023,7 +1023,7 @@ public static class GenerateVideo
                                     null,
                                     null,
                                     null,
-                                    OperationJson.ToDictionary(OperationJson.Parse("{}")),
+                                    OperationJson.ToDictionary(JsonValues.EmptyObject()),
                                     call.Headers,
                                     ct,
                                     operation: started.Operation
@@ -1076,7 +1076,7 @@ public static class GenerateVideo
                 return new VideoModelResult(
                     status.Videos,
                     warnings,
-                    metadata == null ? null : OperationJson.Parse(metadata.StringifyJson()),
+                    metadata == null ? null : metadata.ToElement(),
                     status.Response
                 );
             }
@@ -1387,7 +1387,7 @@ public static class StartVideo
             inputs.FrameImages,
             inputs.InputReferences,
             request.GenerateAudio,
-            OperationJson.ToDictionary(request.ProviderOptionsElement ?? OperationJson.Parse("{}")),
+            OperationJson.ToDictionary(request.ProviderOptionsElement ?? JsonValues.EmptyObject()),
             headers,
             token,
             request.WebhookUrl
@@ -1458,7 +1458,7 @@ public static class GetVideoStatus
                             null,
                             null,
                             null,
-                            OperationJson.ToDictionary(OperationJson.Parse("{}")),
+                            OperationJson.ToDictionary(JsonValues.EmptyObject()),
                             headers,
                             ct,
                             operation: request.Operation

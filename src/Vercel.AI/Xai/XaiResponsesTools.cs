@@ -213,9 +213,7 @@ internal static class XaiResponsesTools
     private static JsonObject Validate(LanguageModelTool tool, JsonNode schema)
     {
         var args =
-            tool.Args.ValueKind == JsonValueKind.Undefined
-                ? OpenAI.OpenAIJson.Parse("{}")
-                : tool.Args;
+            tool.Args.ValueKind == JsonValueKind.Undefined ? JsonValues.EmptyObject() : tool.Args;
         return (JsonObject)
 #pragma warning disable RS0030 // JSON the SDK wrote.
             JsonStrings.ParseNode(JsonParsing.ValidateTypes(args, schema).GetRawText())!;

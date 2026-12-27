@@ -81,7 +81,7 @@ public sealed class ProdiaVideoModel : IVideoModel
             null,
             null,
             null,
-            OperationJson.ToDictionary(OperationJson.Parse("{}")),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             new Dictionary<string, string>(),
             cancellationToken
         );
@@ -188,7 +188,7 @@ public sealed class ProdiaVideoModel : IVideoModel
         };
         return new VideoModelResult(
             new[] { new VideoOutput("binary", data: video, mediaType: videoMediaType) },
-            providerMetadata: OperationJson.Parse(metadata.StringifyJson()),
+            providerMetadata: metadata.ToElement(),
             response: new ProviderResponse(
                 headers,
                 timestamp: timestamp.UtcDateTime,

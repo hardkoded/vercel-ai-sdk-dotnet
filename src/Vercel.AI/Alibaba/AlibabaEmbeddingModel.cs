@@ -229,15 +229,13 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 
         JsonElement? providerMetadata =
             sparseEmbeddings.Count > 0
-                ? JsonValues.ParseOrEmpty(
-                    new JsonObject
+                ? new JsonObject
+                {
+                    [AlibabaProvider.ProviderId] = new JsonObject
                     {
-                        [AlibabaProvider.ProviderId] = new JsonObject
-                        {
-                            ["sparseEmbeddings"] = sparseEmbeddings,
-                        },
-                    }.StringifyJson()
-                )
+                        ["sparseEmbeddings"] = sparseEmbeddings,
+                    },
+                }.ToElement()
                 : null;
 
         return new EmbeddingModelResponse(

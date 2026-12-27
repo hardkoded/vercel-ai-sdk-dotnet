@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Operations;
 
@@ -407,7 +408,7 @@ public static class GenerateSpeech
             ? request.CancellationToken
             : cancellationToken;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-        var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
+        var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
         var callId = (request.GenerateCallId ?? Embed.DefaultCallId)();
         var telemetry = TelemetryDispatcher.Create(request.Telemetry);
@@ -496,7 +497,7 @@ public static class GenerateSpeech
                 audio,
                 result.Warnings,
                 new[] { result.Response },
-                result.ProviderMetadata ?? OperationJson.Parse("{}")
+                result.ProviderMetadata ?? JsonValues.EmptyObject()
             );
         }
         catch (Exception error)

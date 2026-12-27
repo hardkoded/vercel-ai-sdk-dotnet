@@ -998,7 +998,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                 result.ProviderMetadata,
                 new ProviderResponse(
                     result.Response.Headers,
-                    OperationJson.Parse(result.Response.Body),
+                    SecureJson.Parse(result.Response.Body),
                     timestamp: result.Response.Timestamp.UtcDateTime,
                     modelId: ModelId
                 )

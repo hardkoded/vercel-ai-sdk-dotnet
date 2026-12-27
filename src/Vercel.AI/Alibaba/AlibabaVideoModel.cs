@@ -281,7 +281,7 @@ public sealed class AlibabaVideoModel : IVideoModel
         }
 
         return new VideoStartResult(
-            OperationJson.Parse(new JsonObject { ["taskId"] = taskId }.StringifyJson()),
+            new JsonObject { ["taskId"] = taskId }.ToElement(),
             warnings,
             response: new ProviderResponse(
                 response.Headers,
@@ -1100,9 +1100,7 @@ public sealed class AlibabaVideoModel : IVideoModel
                 ),
             ],
             warnings: warnings,
-            providerMetadata: OperationJson.Parse(
-                new JsonObject { ["alibaba"] = alibaba }.StringifyJson()
-            ),
+            providerMetadata: new JsonObject { ["alibaba"] = alibaba }.ToElement(),
             response: response
         );
     }

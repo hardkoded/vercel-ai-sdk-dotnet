@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Prompt;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
@@ -52,7 +53,7 @@ internal sealed class RestrictedTelemetryDispatcher
             source.Reasoning,
             source.MaxRetries,
             null,
-            OperationJson.ToDictionary(OperationJson.Parse("{}")),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             source.RecordInputs,
             source.RecordOutputs,
             source.FunctionId

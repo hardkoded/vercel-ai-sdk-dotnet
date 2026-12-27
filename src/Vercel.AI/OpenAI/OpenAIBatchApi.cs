@@ -640,7 +640,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                             Str(tool, "name") ?? string.Empty,
                             tool.TryGetProperty("args", out var args)
                                 ? args.Clone()
-                                : OpenAIJson.Parse("{}")
+                                : JsonValues.EmptyObject()
                         )
                     );
                     continue;
@@ -660,7 +660,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                         Str(tool, "description"),
                         tool.TryGetProperty("inputSchema", out var schema)
                             ? schema.Clone()
-                            : OpenAIJson.Parse("{}"),
+                            : JsonValues.EmptyObject(),
                         OpenAIJson.Child(tool, "strict")?.GetBoolean()
                     )
                     {

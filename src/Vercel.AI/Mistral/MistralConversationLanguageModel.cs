@@ -846,7 +846,7 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
                             new ToolResultStreamPart(
                                 doneResult.ToolCallId,
                                 doneResult.ToolName,
-                                JsonValues.ParseOrEmpty(doneResult.ResultJson)
+                                SecureJson.Parse(doneResult.ResultJson)
                             )
                             {
                                 ProviderMetadata = doneResult.ProviderMetadata,

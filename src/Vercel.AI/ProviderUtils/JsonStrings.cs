@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -90,7 +91,11 @@ internal static class JsonStrings
     /// <summary>
     /// Parses a JSON constant written in the SDK's source. Never pass it data: <see cref="SecureJson"/> reads that.
     /// </summary>
-    public static JsonNode? ParseLiteral(string json) => ParseNode(json);
+    public static JsonNode? ParseLiteral(
+#if NET
+        [ConstantExpected]
+#endif
+        string json) => ParseNode(json);
 
     /// <summary><c>JsonNode.Parse</c> of an element, keeping lone surrogates in its string values.</summary>
     public static JsonNode? ToNode(this JsonElement element)

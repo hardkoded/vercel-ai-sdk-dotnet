@@ -936,7 +936,7 @@ public static class OperationJson
             node[pair.Key] = pair.Value.ToNode();
         }
 
-        return Parse(node.StringifyJson());
+        return node.ToElement();
     }
 
     private static bool HoldsSurrogateEscape(JsonElement value) =>
@@ -981,7 +981,10 @@ public static class OperationJson
     /// <summary>Serializes a value.</summary>
     public static JsonElement Serialize<T>(T value)
     {
-        return Parse(JsonStrings.Serialize(value));
+#pragma warning disable RS0030 // JSON the SDK wrote.
+        using var document = JsonStrings.ParseDocument(JsonStrings.Serialize(value));
+#pragma warning restore RS0030
+        return document.RootElement.Clone();
     }
 
     /// <summary>Reads a property or returns null.</summary>

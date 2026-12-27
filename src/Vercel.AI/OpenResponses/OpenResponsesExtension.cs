@@ -601,6 +601,19 @@ internal static class OpenResponsesExtensionItems
         return result;
     }
 
+    private static JsonElement ToolResultElement(string resultJson)
+    {
+        if (string.IsNullOrWhiteSpace(resultJson))
+        {
+            return JsonValues.EmptyObject();
+        }
+
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
+        using var document = JsonStrings.ParseDocument(resultJson);
+#pragma warning restore RS0030
+        return document.RootElement.Clone();
+    }
+
     /// <summary>Converts decoded extension content to a stream part.</summary>
     public static LanguageModelStreamPart ToStreamPart(GeneratedContent part)
     {
@@ -621,7 +634,7 @@ internal static class OpenResponsesExtensionItems
                 return new ToolResultStreamPart(
                     toolResult.ToolCallId,
                     toolResult.ToolName,
-                    JsonValues.ParseOrEmpty(toolResult.ResultJson)
+                    ToolResultElement(toolResult.ResultJson)
                 )
                 {
                     IsError = toolResult.IsError,

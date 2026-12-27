@@ -210,7 +210,7 @@ public sealed class TencentVideoModel : IVideoModel
 
         var operation = new JsonObject { ["taskId"] = taskId };
         return new VideoStartResult(
-            OperationJson.Parse(operation.StringifyJson()),
+            operation.ToElement(),
             warnings,
             response: new ProviderResponse(
                 responseHeaders,

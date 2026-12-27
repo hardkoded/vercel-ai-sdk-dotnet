@@ -242,13 +242,11 @@ public sealed class ByteDanceVideoModel : IVideoModel
             throw new AiSdkException("No task ID returned from API");
         }
 
-        var operation = OperationJson.Parse(
-            new JsonObject
-            {
-                ["taskId"] = taskId,
-                ["resolvedInputs"] = resolvedInputs,
-            }.StringifyJson()
-        );
+        var operation = new JsonObject
+        {
+            ["taskId"] = taskId,
+            ["resolvedInputs"] = resolvedInputs,
+        }.ToElement();
         return new VideoStartResult(operation, warnings, response: Response(response, timestamp));
     }
 
@@ -359,9 +357,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
                             : "video/mp4"
                     ),
                 },
-                providerMetadata: OperationJson.Parse(
-                    new JsonObject { ["bytedance"] = metadata }.StringifyJson()
-                ),
+                providerMetadata: new JsonObject { ["bytedance"] = metadata }.ToElement(),
                 response: Response(response, timestamp)
             );
         }

@@ -152,9 +152,7 @@ public sealed class ProdiaLanguageModel : ILanguageModel
             FinishReason.Stop,
             new LanguageModelUsage(null, null, null),
             warnings: warnings,
-            providerMetadata: OperationJson.Parse(
-                new JsonObject { ["prodia"] = ProdiaApi.Metadata(job) }.StringifyJson()
-            ),
+            providerMetadata: new JsonObject { ["prodia"] = ProdiaApi.Metadata(job) }.ToElement(),
             responseModelId: ModelId,
             responseTimestamp: timestamp,
             responseHeaders: headers

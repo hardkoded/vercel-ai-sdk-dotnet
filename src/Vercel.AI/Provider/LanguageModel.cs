@@ -273,10 +273,12 @@ public class GeneratedToolCall : GeneratedContent
     public TInput? GetInput<TInput>(JsonSerializerOptions? serializerOptions = null)
     {
         // A provider may send nothing for a call without arguments.
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         return ProviderUtils.TypedJson.Deserialize<TInput>(
             string.IsNullOrWhiteSpace(ArgumentsJson) ? "{}" : ArgumentsJson,
             serializerOptions
         );
+#pragma warning restore RS0030
     }
 
     /// <summary>Provider id for this call.</summary>
@@ -2326,14 +2328,18 @@ public class ToolModelMessage : ModelMessage
 
         if (OutputType is not ("text" or "error-text"))
         {
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
             return ProviderUtils.TypedJson.Deserialize<TResult>(OutputJson, serializerOptions);
+#pragma warning restore RS0030
         }
 
         // The text is the string value, so the converters of the options read it too.
+#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
         return ProviderUtils.TypedJson.Deserialize<TResult>(
             JsonStrings.Serialize(OutputJson),
             serializerOptions
         );
+#pragma warning restore RS0030
     }
 
     /// <summary>

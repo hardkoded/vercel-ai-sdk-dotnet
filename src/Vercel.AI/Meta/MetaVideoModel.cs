@@ -421,14 +421,12 @@ public sealed class MetaVideoModel : IVideoModel
         int referenceVideoCount,
         bool hasPreviousVideo
     ) =>
-        OperationJson.Parse(
-            new JsonObject
-            {
-                ["videoId"] = videoId,
-                ["referenceVideoCount"] = referenceVideoCount,
-                ["hasPreviousVideo"] = hasPreviousVideo,
-            }.StringifyJson()
-        );
+        new JsonObject
+        {
+            ["videoId"] = videoId,
+            ["referenceVideoCount"] = referenceVideoCount,
+            ["hasPreviousVideo"] = hasPreviousVideo,
+        }.ToElement();
 
     // Maps to validateTypes with metaVideoOperationSchema.
     private static (string VideoId, int ReferenceVideoCount, bool HasPreviousVideo) ReadOperation(
@@ -456,7 +454,7 @@ public sealed class MetaVideoModel : IVideoModel
     }
 
     private static JsonElement MetaMetadata(MetaVideoJobMetadata metadata) =>
-        OperationJson.Parse(new JsonObject { ["meta"] = metadata.ToJsonObject() }.StringifyJson());
+        new JsonObject { ["meta"] = metadata.ToJsonObject() }.ToElement();
 
     private (
         JsonObject Body,

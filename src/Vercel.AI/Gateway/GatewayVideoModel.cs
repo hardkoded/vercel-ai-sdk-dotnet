@@ -86,7 +86,7 @@ public sealed class GatewayVideoModel : IVideoModel
             null,
             null,
             null,
-            OperationJson.ToDictionary(OperationJson.Parse("{}")),
+            OperationJson.ToDictionary(JsonValues.EmptyObject()),
             new Dictionary<string, string>(),
             cancellationToken
         );

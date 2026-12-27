@@ -220,7 +220,7 @@ public sealed class KlingAIVideoModel : IVideoModel
 
         var operation = new JsonObject { ["taskId"] = taskId, ["endpointPath"] = endpointPath };
         return new VideoStartResult(
-            OperationJson.Parse(operation.StringifyJson()),
+            operation.ToElement(),
             warnings,
             response: Response(response, timestamp)
         );
@@ -355,7 +355,7 @@ public sealed class KlingAIVideoModel : IVideoModel
             ["apiVersion"] = "v4",
         };
         return new VideoStartResult(
-            OperationJson.Parse(operation.StringifyJson()),
+            operation.ToElement(),
             warnings,
             response: Response(response, timestamp)
         );
@@ -908,7 +908,7 @@ public sealed class KlingAIVideoModel : IVideoModel
         return new VideoStatusResult(
             "completed",
             outputs,
-            providerMetadata: OperationJson.Parse(providerMetadata.StringifyJson()),
+            providerMetadata: providerMetadata.ToElement(),
             response: Response(response, timestamp)
         );
     }

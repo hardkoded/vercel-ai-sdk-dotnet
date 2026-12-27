@@ -156,7 +156,7 @@ public sealed class XaiVideoModel : IVideoModel
             throw new ApiException("xAI video upload request failed.", exception.StatusCode, null)
             {
                 Url = endpoint.AbsoluteUri,
-                RequestBodyValues = OperationJson.Parse(redacted.StringifyJson()),
+                RequestBodyValues = redacted.ToElement(),
                 IsRetryable = exception.IsRetryable,
             };
         }
@@ -174,7 +174,7 @@ public sealed class XaiVideoModel : IVideoModel
         }
 
         return new VideoStartResult(
-            OperationJson.Parse(operation.StringifyJson()),
+            operation.ToElement(),
             warnings,
             response: Response(response, timestamp)
         );
@@ -355,9 +355,7 @@ public sealed class XaiVideoModel : IVideoModel
                 "completed",
                 videos,
                 warnings: [],
-                providerMetadata: OperationJson.Parse(
-                    new JsonObject { ["xai"] = metadata }.StringifyJson()
-                ),
+                providerMetadata: new JsonObject { ["xai"] = metadata }.ToElement(),
                 response: Response(response, timestamp)
             );
         }

@@ -269,9 +269,7 @@ public sealed class XaiImageModel : IImageModel
         return new ImageModelResult(
             images,
             warnings,
-            providerMetadata: OperationJson.Parse(
-                new JsonObject { [XaiProvider.ProviderId] = metadata }.StringifyJson()
-            ),
+            providerMetadata: new JsonObject { [XaiProvider.ProviderId] = metadata }.ToElement(),
             response: new ProviderResponse(response.Headers, timestamp: timestamp, modelId: ModelId)
         );
     }

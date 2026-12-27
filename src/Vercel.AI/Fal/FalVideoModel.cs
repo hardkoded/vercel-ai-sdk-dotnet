@@ -120,7 +120,7 @@ public sealed class FalVideoModel : IVideoModel
 
         var operation = new JsonObject { ["responseUrl"] = responseUrl, ["submitUrl"] = submitUrl };
         return new VideoStartResult(
-            OperationJson.Parse(operation.StringifyJson()),
+            operation.ToElement(),
             warnings,
             response: new ProviderResponse(null, timestamp: timestamp.UtcDateTime, modelId: ModelId)
         );
@@ -359,9 +359,7 @@ public sealed class FalVideoModel : IVideoModel
                     ),
                 ],
                 warnings: [],
-                providerMetadata: OperationJson.Parse(
-                    new JsonObject { [FalProvider.ProviderId] = fal }.StringifyJson()
-                ),
+                providerMetadata: new JsonObject { [FalProvider.ProviderId] = fal }.ToElement(),
                 response: new ProviderResponse(
                     response.Headers,
                     timestamp: timestamp.UtcDateTime,

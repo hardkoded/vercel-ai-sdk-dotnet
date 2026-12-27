@@ -70,14 +70,6 @@ internal static class OpenAIJson
         return document;
     }
 
-    public static JsonElement Parse(string json)
-    {
-#pragma warning disable RS0030 // The caller's own JSON.
-        using var document = JsonStrings.ParseDocument(json);
-#pragma warning restore RS0030
-        return document.RootElement.Clone();
-    }
-
     public static JsonElement? Provider(IReadOnlyDictionary<string, JsonElement>? providerOptions)
     {
         if (providerOptions != null && providerOptions.TryGetValue("openai", out var value))

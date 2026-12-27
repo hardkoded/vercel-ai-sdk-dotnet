@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI;
 
@@ -864,7 +865,7 @@ internal static class FilterTelemetryEventHelper
         }
 
         return state.Json != null
-            ? DecisionState.FromJson(OperationJson.Parse("{}"))
+            ? DecisionState.FromJson(JsonValues.EmptyObject())
             : DecisionState.From(string.Empty);
     }
 

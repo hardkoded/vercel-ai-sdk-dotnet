@@ -190,9 +190,7 @@ public sealed class XaiSpeechModel : ISpeechModel
         return new SpeechModelResult(
             audio,
             warnings,
-            OperationJson.Parse(
-                new JsonObject { [XaiProvider.ProviderId] = metadata }.StringifyJson()
-            ),
+            new JsonObject { [XaiProvider.ProviderId] = metadata }.ToElement(),
             new ProviderResponse(response.Headers, raw, timestamp: timestamp, modelId: ModelId),
             new ProviderRequest(requestJson)
         );

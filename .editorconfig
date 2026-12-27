@@ -28,6 +28,10 @@ dotnet_diagnostic.IDE0073.severity = warning
 # CSharpier owns formatting. IDE0055 (formatting rule) would fight its layout.
 dotnet_diagnostic.IDE0055.severity = none
 
+# JsonStrings.ParseLiteral parses without the checks of SecureJson, so it takes SDK constants only.
+[src/**.cs]
+dotnet_diagnostic.CA1857.severity = error
+
 # xUnit forbids ConfigureAwait inside test methods. Library code still uses it.
 [tests/**.cs]
 dotnet_diagnostic.xUnit1030.severity = none

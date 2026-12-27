@@ -411,7 +411,7 @@ public static class GenerateImage
             ? request.CancellationToken
             : cancellationToken;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-        var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
+        var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
         var maxPerCall = request.MaxImagesPerCall
             ?? await model.ResolveMaxImagesPerCallAsync(token).ConfigureAwait(false)
             ?? 1;
@@ -492,7 +492,7 @@ public static class GenerateImage
             calls,
             warnings,
             responses,
-            OperationJson.Parse(metadata.StringifyJson()),
+            metadata.ToElement(),
             usage
         );
     }
@@ -681,7 +681,7 @@ public static class GenerateImage
             }
         }
 
-        return collected.Count == 0 ? null : OperationJson.Parse(collected.StringifyJson());
+        return collected.Count == 0 ? null : collected.ToElement();
     }
 
     private static void MergeMetadata(JsonObject target, JsonElement? source)
