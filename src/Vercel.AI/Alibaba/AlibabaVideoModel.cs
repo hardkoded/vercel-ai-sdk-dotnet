@@ -93,6 +93,7 @@ public sealed class AlibabaVideoModel : IVideoModel
     );
 
     private static readonly string[] CreateTaskFields = ["output", "request_id"];
+    private static readonly string[] CreateTaskOutputFields = ["task_status", "task_id"];
 
     private readonly AlibabaVideoModelConfig _config;
 
@@ -591,16 +592,30 @@ public sealed class AlibabaVideoModel : IVideoModel
     // JSON.stringify of the parsed create-task response: only the fields of its schema.
     private static string KnownFields(JsonElement root)
     {
-        var known = new JsonObject();
-        foreach (var name in CreateTaskFields)
+        var known = Pick(root, CreateTaskFields);
+        if (known["output"] is JsonObject)
         {
-            if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty(name, out var value))
+            known["output"] = Pick(Property(root, "output"), CreateTaskOutputFields);
+        }
+
+        return JsonSchemas.Stringify(known);
+    }
+
+    private static JsonObject Pick(JsonElement element, string[] names)
+    {
+        var picked = new JsonObject();
+        foreach (var name in names)
+        {
+            if (
+                element.ValueKind == JsonValueKind.Object
+                && element.TryGetProperty(name, out var value)
+            )
             {
-                known[name] = value.ToNode();
+                picked[name] = value.ToNode();
             }
         }
 
-        return known.StringifyJson();
+        return picked;
     }
 
     private static void CopyUsage(JsonElement usage, string source, JsonObject target, string name)
