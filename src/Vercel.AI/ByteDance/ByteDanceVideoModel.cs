@@ -367,7 +367,9 @@ public sealed class ByteDanceVideoModel : IVideoModel
         if (status is "failed" or "expired" or "cancelled" or "canceled")
         {
             var error = root.TryGetProperty("error", out var errorElement) ? errorElement : default;
-            var details = String(error, "message") ?? String(error, "code") ?? root.GetRawText();
+            var details = String(error, "message")
+                ?? String(error, "code")
+                ?? JsonSchemas.Stringify(root.ToNode());
             return new VideoStatusResult(
                 "error",
                 error: "Video generation " + status + ". Task ID: " + taskId + ". " + details,

@@ -464,7 +464,8 @@ public static class JsonSchemas
                 }
 
                 // A lone surrogate stays an escape, as JSON.stringify writes it.
-                if (code >= 0x80 && !char.IsSurrogate((char)code))
+                // DEL (0x7f) is the one ASCII character the encoder escapes and JSON.stringify does not.
+                if (code >= 0x7F && !char.IsSurrogate((char)code))
                 {
                     builder.Append((char)code);
                     i += 5;

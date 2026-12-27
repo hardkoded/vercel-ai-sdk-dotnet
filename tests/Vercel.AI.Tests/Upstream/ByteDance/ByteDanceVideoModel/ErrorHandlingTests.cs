@@ -95,6 +95,11 @@ public sealed class ErrorHandlingTests
         "The task has expired."
     )]
     [InlineData("", "{\"id\":\"test-task-id-123\",\"status\":\"expired\"}")]
+    // The fallback is JSON.stringify of the response: no escapes for these characters.
+    [InlineData(
+        ",\"model\":\"\\u00e9 \\u0026 <\\ud83d\\ude00> \\u007f\"",
+        "{\"id\":\"test-task-id-123\",\"model\":\"\u00e9 & <\U0001F600> \u007f\",\"status\":\"expired\"}"
+    )]
     [UpstreamTest(
         Prefix + "should return an expired error with $name",
         Coverage = UpstreamCoverage.Covered
