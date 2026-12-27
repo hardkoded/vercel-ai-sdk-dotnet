@@ -44,9 +44,6 @@ public sealed class StreamObjectOptions<T>
     /// <summary>The type of the output. Default: <see cref="StreamObjectOutput.Object"/>.</summary>
     public StreamObjectOutput Output { get; set; } = StreamObjectOutput.Object;
 
-    /// <summary>System prompt. <see cref="Instructions"/> wins when both are set.</summary>
-    public string? System { get; set; }
-
     /// <summary>Instructions supplied before the prompt.</summary>
     public Instructions? Instructions { get; set; }
 

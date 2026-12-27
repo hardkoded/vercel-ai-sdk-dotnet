@@ -61,9 +61,6 @@ public sealed class GenerateObjectOptions<T>
     /// <summary>Explicit language model. Wins over <see cref="ModelId"/>.</summary>
     public ILanguageModel? Model { get; set; }
 
-    /// <summary>System prompt. <see cref="Instructions"/> wins when both are set.</summary>
-    public string? System { get; set; }
-
     /// <summary>Instructions supplied before the prompt.</summary>
     public Instructions? Instructions { get; set; }
 
