@@ -54,7 +54,7 @@ public sealed class XaiFileMetadata
     public XaiFileMetadata(
         string? fileName,
         string? purpose,
-        long? bytes,
+        double? bytes,
         double? createdAt,
         string? status,
         double? expiresAt
@@ -75,7 +75,7 @@ public sealed class XaiFileMetadata
     public string? Purpose { get; }
 
     /// <summary><c>bytes</c> from the response.</summary>
-    public long? Bytes { get; }
+    public double? Bytes { get; }
 
     /// <summary><c>created_at</c> from the response, in unix seconds.</summary>
     public double? CreatedAt { get; }
@@ -96,7 +96,7 @@ public sealed class XaiFileResult
         XaiFileMetadata metadata,
         string? fileName,
         string? mediaType,
-        long? byteSize,
+        double? byteSize,
         DateTimeOffset? createdAt,
         DateTimeOffset? expiresAt
     )
@@ -127,7 +127,7 @@ public sealed class XaiFileResult
     public string? MediaType { get; }
 
     /// <summary>Size in bytes, when the response includes it.</summary>
-    public long? ByteSize { get; }
+    public double? ByteSize { get; }
 
     /// <summary>Creation time. Null when the response omits it or it is outside the <see cref="DateTimeOffset"/> range.</summary>
     public DateTimeOffset? CreatedAt { get; }
@@ -296,7 +296,11 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         var xai = new JsonObject();
         ProviderOptionsJson.Set(xai, "filename", metadata.FileName);
         ProviderOptionsJson.Set(xai, "purpose", metadata.Purpose);
-        ProviderOptionsJson.Set(xai, "bytes", metadata.Bytes);
+        ProviderOptionsJson.Set(
+            xai,
+            "bytes",
+            metadata.Bytes is { } bytes ? ProviderOptionsJson.Number(bytes) : null
+        );
         ProviderOptionsJson.Set(
             xai,
             "createdAt",

@@ -588,9 +588,15 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         return Read(
-            document.RootElement,
+            ResponseHandlers.ParseJsonResponse(
+                response.Body,
+                response.StatusCode,
+                response.Url,
+                response.Headers,
+                OpenAIImageApi.OpenAIImageResponseSchema,
+                response.RequestBodyValues?.Invoke()
+            ),
             OpenAIJson.String(openai, "outputFormat"),
             warnings,
             timestamp,
@@ -695,11 +701,15 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = OpenAIJson.ParseResponse(
-            System.Text.Encoding.UTF8.GetString(response.Body)
-        );
         return Read(
-            document.RootElement,
+            ResponseHandlers.ParseJsonResponse(
+                System.Text.Encoding.UTF8.GetString(response.Body),
+                200,
+                _url("images/edits").AbsoluteUri,
+                response.Headers,
+                OpenAIImageApi.OpenAIImageResponseSchema,
+                response.RequestBodyValues
+            ),
             OpenAIJson.String(openai, "outputFormat"),
             warnings,
             timestamp,
@@ -814,72 +824,54 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             : null
         );
         var metadataImages = new JsonArray();
-        var count =
-            root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array
-                ? data.GetArrayLength()
-                : 0;
+        var data = root.GetProperty("data");
+        var count = data.GetArrayLength();
         int? imageTokens = Nested(root, "image_tokens");
         int? textTokens = Nested(root, "text_tokens");
-        if (data.ValueKind == JsonValueKind.Array)
+        var index = 0;
+        foreach (var item in data.EnumerateArray())
         {
-            var index = 0;
-            foreach (var item in data.EnumerateArray())
+            images.Add(
+                new GeneratedImage(
+                    resolvedMediaType,
+                    Convert.FromBase64String(item.GetProperty("b64_json").GetStringValue()!),
+                    null
+                )
+            );
+
+            var entry = new JsonObject();
+            if (
+                item.TryGetProperty("revised_prompt", out var revised)
+                && revised.ValueKind == JsonValueKind.String
+            )
             {
-                if (
-                    item.TryGetProperty("b64_json", out var b64)
-                    && b64.ValueKind == JsonValueKind.String
-                )
-                {
-                    images.Add(
-                        new GeneratedImage(
-                            resolvedMediaType,
-                            Convert.FromBase64String(b64.GetStringValue() ?? string.Empty),
-                            null
-                        )
-                    );
-                }
-                else if (
-                    item.TryGetProperty("url", out var url)
-                    && url.ValueKind == JsonValueKind.String
-                )
-                {
-                    images.Add(new GeneratedImage(resolvedMediaType, null, url.GetStringValue()));
-                }
-
-                var entry = new JsonObject();
-                if (
-                    item.TryGetProperty("revised_prompt", out var revised)
-                    && revised.ValueKind == JsonValueKind.String
-                )
-                {
-                    entry["revisedPrompt"] = revised.GetStringValue();
-                }
-
-                // response.created ?? undefined: null is left out, a fraction is kept
-                if (OpenAIJson.Unix(root, "created") is { } created)
-                {
-                    entry["created"] = ProviderOptionsJson.Number(created);
-                }
-
-                CopyString(root, "size", entry, "size");
-                CopyString(root, "quality", entry, "quality");
-                CopyString(root, "background", entry, "background");
-                CopyString(root, "output_format", entry, "outputFormat");
-                AddSvgUsage(root, entry);
-
-                if (imageTokens != null)
-                {
-                    entry["imageTokens"] = Share(imageTokens.Value, index, count);
-                }
-
-                if (textTokens != null)
-                {
-                    entry["textTokens"] = Share(textTokens.Value, index, count);
-                }
-
-                metadataImages.Add(entry);
-                index++;
+                entry["revisedPrompt"] = revised.GetStringValue();
             }
+
+            // response.created ?? undefined: null is left out, a fraction is kept
+            if (OpenAIJson.Unix(root, "created") is { } created)
+            {
+                entry["created"] = ProviderOptionsJson.Number(created);
+            }
+
+            CopyString(root, "size", entry, "size");
+            CopyString(root, "quality", entry, "quality");
+            CopyString(root, "background", entry, "background");
+            CopyString(root, "output_format", entry, "outputFormat");
+            AddSvgUsage(root, entry);
+
+            if (imageTokens != null)
+            {
+                entry["imageTokens"] = Share(imageTokens.Value, index, count);
+            }
+
+            if (textTokens != null)
+            {
+                entry["textTokens"] = Share(textTokens.Value, index, count);
+            }
+
+            metadataImages.Add(entry);
+            index++;
         }
 
         int? input = Token(root, "input_tokens");
@@ -978,6 +970,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
     {
         if (
             !root.TryGetProperty("usage", out var usage)
+            || usage.ValueKind != JsonValueKind.Object
             || !usage.TryGetProperty("input_tokens_details", out var details)
         )
         {

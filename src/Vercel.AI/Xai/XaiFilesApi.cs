@@ -11,7 +11,7 @@ namespace Vercel.AI.Xai;
 /// <summary>A validated file response. Optional fields are null when the response did not return them.</summary>
 internal sealed record XaiFilesResponse(
     string Id,
-    long? Bytes,
+    double? Bytes,
     double? CreatedAt,
     double? ExpiresAt,
     string? FileName,
@@ -28,97 +28,26 @@ internal static class XaiFilesApi
     /// <summary>Maps to <c>xaiFilesResponseSchema</c>.</summary>
     public static XaiFilesResponse XaiFilesResponseSchema(JsonElement value)
     {
-        var id = RequiredString(value, "id");
-        _ = OptionalString(value, "object");
+        ZodFields.Object(value, "response");
+        var id = ZodFields.String(value, "id");
+        _ = ZodFields.NullishString(value, "object");
         return new XaiFilesResponse(
             id,
-            OptionalNumber(value, "bytes"),
-            OptionalTime(value, "created_at"),
-            OptionalTime(value, "expires_at"),
-            OptionalString(value, "filename"),
-            OptionalString(value, "purpose"),
-            OptionalString(value, "status")
+            ZodFields.NullishNumber(value, "bytes"),
+            ZodFields.NullishNumber(value, "created_at"),
+            ZodFields.NullishNumber(value, "expires_at"),
+            ZodFields.NullishString(value, "filename"),
+            ZodFields.NullishString(value, "purpose"),
+            ZodFields.NullishString(value, "status")
         );
     }
 
     /// <summary>Maps to <c>xaiFileDeleteResponseSchema</c>.</summary>
     public static XaiFileDeleteResponse XaiFileDeleteResponseSchema(JsonElement value)
     {
-        var id = RequiredString(value, "id");
-        _ = OptionalString(value, "object");
-        return
-            value.TryGetProperty("deleted", out var deleted)
-            && deleted.ValueKind is JsonValueKind.True or JsonValueKind.False
-            ? new XaiFileDeleteResponse(id, deleted.GetBoolean())
-            : throw Expected("deleted", "boolean");
+        ZodFields.Object(value, "response");
+        var id = ZodFields.String(value, "id");
+        _ = ZodFields.NullishString(value, "object");
+        return new XaiFileDeleteResponse(id, ZodFields.Boolean(value, "deleted"));
     }
-
-    private static string RequiredString(JsonElement value, string name) =>
-        value.ValueKind == JsonValueKind.Object
-        && value.TryGetProperty(name, out var property)
-        && property.ValueKind == JsonValueKind.String
-            ? property.GetStringValue()!
-            : throw Expected(name, "string");
-
-    // nullish: the field may be missing or null
-    private static string? OptionalString(JsonElement value, string name)
-    {
-        if (!value.TryGetProperty(name, out var property))
-        {
-            return null;
-        }
-
-        return property.ValueKind switch
-        {
-            JsonValueKind.Null => null,
-            JsonValueKind.String => property.GetStringValue(),
-            _ => throw Expected(name, "string"),
-        };
-    }
-
-    private static long? OptionalNumber(JsonElement value, string name)
-    {
-        if (!value.TryGetProperty(name, out var property))
-        {
-            return null;
-        }
-
-        if (property.ValueKind == JsonValueKind.Null)
-        {
-            return null;
-        }
-
-        // decimal compares the bounds exactly, where double rounds; a fraction is truncated
-        return
-            property.ValueKind == JsonValueKind.Number
-            && property.TryGetDecimal(out var number)
-            && number >= long.MinValue
-            && number <= long.MaxValue
-            ? (long)number
-            : throw Expected(name, "number");
-    }
-
-    // z.number(): any finite number, also a fraction or one beyond the long range
-    private static double? OptionalTime(JsonElement value, string name)
-    {
-        if (!value.TryGetProperty(name, out var property))
-        {
-            return null;
-        }
-
-        if (property.ValueKind == JsonValueKind.Null)
-        {
-            return null;
-        }
-
-        return
-            property.ValueKind == JsonValueKind.Number
-            && property.TryGetDouble(out var number)
-            && !double.IsInfinity(number)
-            ? number
-            : throw Expected(name, "number");
-    }
-
-    private static InvalidDataException Expected(string name, string type) =>
-        new("Expected " + type + " at \"" + name + "\".");
 }

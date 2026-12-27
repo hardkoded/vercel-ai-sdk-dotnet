@@ -104,7 +104,7 @@ public sealed class ProviderBugRegressionTests
     }
 
     [Fact]
-    public async Task OpenAI_image_edit_reports_invalid_json_as_a_json_parse_exception()
+    public async Task OpenAI_image_edit_reports_invalid_json_as_an_api_error()
     {
         var handler = new RawHandler("not json");
         var provider = OpenAIProvider.Create(
@@ -116,12 +116,14 @@ public sealed class ProviderBugRegressionTests
             Files = new[] { new OpenAIImageFile(new byte[] { 1 }, "image/png", "a.png") },
         };
 
-        await Assert.ThrowsAsync<JsonParseException>(() =>
+        var error = await Assert.ThrowsAsync<ApiException>(() =>
             new OpenAIImageModel(provider, "gpt-image-1").GenerateAsync(
                 call,
                 CancellationToken.None
             )
         );
+        Assert.Equal("Invalid JSON response", error.Message);
+        Assert.IsType<JsonParseException>(error.InnerException);
     }
 
     private sealed class ThrowingHandler : HttpMessageHandler
