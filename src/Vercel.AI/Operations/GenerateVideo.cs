@@ -9,6 +9,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
 
@@ -627,9 +628,11 @@ public static class GenerateVideo
 
         var model = request.Model
             ?? throw new InvalidArgumentException("model", null, "model is required");
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
-            : cancellationToken;
+        using var cancellation = MergeAbortSignals.Merge(
+            request.CancellationToken,
+            cancellationToken
+        );
+        var token = cancellation.Token;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
         var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
         var inputs = Normalize(request.Prompt, request.FrameImages, request.InputReferences);
@@ -1348,9 +1351,11 @@ public static class StartVideo
             );
         }
 
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
-            : cancellationToken;
+        using var cancellation = MergeAbortSignals.Merge(
+            request.CancellationToken,
+            cancellationToken
+        );
+        var token = cancellation.Token;
         var limit = request.MaxVideosPerCall
             ?? await model.ResolveMaxVideosPerCallAsync(token).ConfigureAwait(false);
         if (limit != null && request.N > limit.Value)
@@ -1435,9 +1440,11 @@ public static class GetVideoStatus
             );
         }
 
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
-            : cancellationToken;
+        using var cancellation = MergeAbortSignals.Merge(
+            request.CancellationToken,
+            cancellationToken
+        );
+        var token = cancellation.Token;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
         return await OperationRetry
             .ExecuteAsync(

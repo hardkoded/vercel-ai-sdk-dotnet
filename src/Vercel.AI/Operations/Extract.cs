@@ -131,9 +131,11 @@ public static class Extract
             }
         }
 
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
-            : cancellationToken;
+        using var cancellation = MergeAbortSignals.Merge(
+            request.CancellationToken,
+            cancellationToken
+        );
+        var token = cancellation.Token;
         var callId = (request.GenerateCallId ?? (() => "call-" + Guid.NewGuid().ToString("N")))();
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
         var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
 
@@ -559,9 +560,11 @@ public static class Rerank
         var onStart = request.OnStart;
         var onEnd = request.OnEnd;
         var now = request.Now ?? (() => DateTime.UtcNow);
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
-            : cancellationToken;
+        using var cancellation = MergeAbortSignals.Merge(
+            request.CancellationToken,
+            cancellationToken
+        );
+        var token = cancellation.Token;
         if (documents.Count == 0)
         {
             var emptyRetries = request.MaxRetries ?? 2;

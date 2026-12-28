@@ -586,9 +586,12 @@ public sealed class StreamSpeechResult
     private async Task PumpAsync(
         StreamSpeechRequest request,
         SpeechTextStream text,
-        CancellationToken userToken
+        CancellationToken cancellationToken
     )
     {
+        // Like the one upstream abortSignal, either token aborts the call.
+        using var caller = MergeAbortSignals.Merge(request.CancellationToken, cancellationToken);
+        var userToken = caller.Token;
         // Merged so cancelling the output stream also aborts a pending doStream.
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(userToken, _pipe.Token);
         var token = linked.Token;
@@ -931,10 +934,7 @@ public static class StreamSpeech
         }
 
         var text = new SpeechTextStream(ToTextStream(request));
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
-            : cancellationToken;
-        return new StreamSpeechResult(streaming, request, text, token);
+        return new StreamSpeechResult(streaming, request, text, cancellationToken);
     }
 
     private static IAsyncEnumerable<SpeechTextPart> ToTextStream(StreamSpeechRequest request)
