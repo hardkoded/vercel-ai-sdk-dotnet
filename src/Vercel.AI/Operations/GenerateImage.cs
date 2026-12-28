@@ -415,28 +415,35 @@ public static class GenerateImage
         var token = cancellation.Token;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
         var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
-        var maxPerCall = request.MaxImagesPerCall
-            ?? await model.ResolveMaxImagesPerCallAsync(token).ConfigureAwait(false)
-            ?? 1;
-        if (maxPerCall < 1)
-        {
-            maxPerCall = 1;
-        }
-
-        var counts = CallCounts(request.N, maxPerCall);
-        var groups = await Task.WhenAll(
-                counts
-                    .Select(count =>
-                        GenerateCallAsync(model, request, count, headers, providerOptions, token)
-                    )
-                    .ToArray()
+        var results = await GenerateCallsAsync(
+                model,
+                request.N,
+                request.MaxImagesPerCall,
+                request.MaxRetries,
+                request.AbortReason,
+                (count, ct) =>
+                {
+                    var parts = NormalizePrompt(request.Prompt, request.Text);
+                    return model.DoGenerateAsync(
+                        new ImageModelCall(
+                            parts.Prompt,
+                            parts.Files,
+                            parts.Mask,
+                            count,
+                            request.Size,
+                            request.AspectRatio,
+                            request.Seed,
+                            OperationJson.ToDictionary(providerOptions),
+                            headers,
+                            ct
+                        ),
+                        ct
+                    );
+                },
+                result => result.Images.Count == 0 && result.IsRetryable != false,
+                token
             )
             .ConfigureAwait(false);
-        var results = new List<ImageModelResult>();
-        foreach (var group in groups)
-        {
-            results.AddRange(group);
-        }
 
         var images = new List<GeneratedImage>();
         var calls = new List<ImageCallResult>();
@@ -515,45 +522,128 @@ public static class GenerateImage
         );
     }
 
-    private static async Task<IReadOnlyList<ImageModelResult>> GenerateCallAsync(
+    /// <summary>
+    /// Splits <paramref name="n"/> by <c>maxImagesPerCall</c>, runs the calls in parallel and retries each one that fails
+    /// or returns no images. Returns every result, empty ones included, in call order. The loop of <c>generateImage</c>,
+    /// shared with <see cref="AiClient.GenerateImageAsync"/>.
+    /// </summary>
+    internal static async Task<List<T>> GenerateCallsAsync<T>(
         IImageModel model,
-        GenerateImageRequest request,
-        int count,
-        IReadOnlyDictionary<string, string> headers,
-        JsonElement providerOptions,
+        int n,
+        int? maxImagesPerCall,
+        int? maxRetries,
+        Exception? abortReason,
+        Func<int, CancellationToken, Task<T>> doGenerate,
+        Func<T, bool> isRetryableNoImage,
         CancellationToken cancellationToken
     )
     {
-        var collected = new List<ImageModelResult>();
+        // Upstream's prepareRetries validates this before the split, so it also fails when there is no call.
+        OperationRetry.ResolveMaxRetries(maxRetries);
+        var maxPerCall = maxImagesPerCall
+            ?? await model.ResolveMaxImagesPerCallAsync(cancellationToken).ConfigureAwait(false)
+            ?? 1;
+        if (maxPerCall < 1)
+        {
+            maxPerCall = 1;
+        }
+
+        var groups = await Task.WhenAll(
+                CallCounts(n, maxPerCall)
+                    .Select(count =>
+                        GenerateCallAsync(
+                            maxRetries,
+                            abortReason,
+                            ct => doGenerate(count, ct),
+                            isRetryableNoImage,
+                            cancellationToken
+                        )
+                    )
+                    .ToArray()
+            )
+            .ConfigureAwait(false);
+        return groups.SelectMany(group => group).ToList();
+    }
+
+    /// <summary>
+    /// Collects the call results of <see cref="AiClient.GenerateImageAsync"/> as <c>generateImage</c> does: logs the
+    /// warnings, throws when no call produced an image, and combines the images, warnings, usage and provider metadata.
+    /// A single result is returned as the model created it.
+    /// </summary>
+    internal static ImageGenerationResult CombineResults(
+        IImageModel model,
+        IReadOnlyList<ImageGenerationResult> results
+    )
+    {
+        var calls = results.Select(ImageModelBridge.ToModelResult).ToList();
+        WarningLog.Write(
+            calls.SelectMany(call => call.Warnings).ToList(),
+            model.Provider,
+            model.ModelId
+        );
+        if (results.All(result => result.Images.Count == 0))
+        {
+            throw new NoImageGeneratedException(
+                calls
+                    .Select(call => new ImageCallResult(
+                        Array.Empty<GeneratedImage>(),
+                        call.ProviderMetadata,
+                        call.Response,
+                        call.Warnings,
+                        call.Usage
+                    ))
+                    .ToList(),
+                calls.Select(call => call.Response).ToList()
+            );
+        }
+
+        if (results.Count == 1)
+        {
+            return results[0];
+        }
+
+        var metadata = new JsonObject();
+        ImageModelUsage? usage = null;
+        foreach (var result in results)
+        {
+            if (result.Usage != null)
+            {
+                usage = ImageModelUsage.Add(usage ?? new ImageModelUsage(), result.Usage);
+            }
+
+            MergeMetadata(metadata, result.ProviderMetadata);
+        }
+
+        return new ImageGenerationResult(
+            results.SelectMany(result => result.Images).ToList(),
+            results.SelectMany(result => result.CallWarnings).ToList(),
+            results.First(result => result.Images.Count > 0).Response,
+            usage,
+            metadata.Count == 0 ? null : metadata.ToElement()
+        );
+    }
+
+    private static async Task<IReadOnlyList<T>> GenerateCallAsync<T>(
+        int? maxRetries,
+        Exception? abortReason,
+        Func<CancellationToken, Task<T>> doGenerate,
+        Func<T, bool> isRetryableNoImage,
+        CancellationToken cancellationToken
+    )
+    {
+        var collected = new List<T>();
         try
         {
             await OperationRetry
                 .ExecuteAsync(
-                    request.MaxRetries,
+                    maxRetries,
                     cancellationToken,
-                    request.AbortReason,
+                    abortReason,
                     async ct =>
                     {
-                        var parts = NormalizePrompt(request.Prompt, request.Text);
-                        var result = await model
-                            .DoGenerateAsync(
-                                new ImageModelCall(
-                                    parts.Prompt,
-                                    parts.Files,
-                                    parts.Mask,
-                                    count,
-                                    request.Size,
-                                    request.AspectRatio,
-                                    request.Seed,
-                                    OperationJson.ToDictionary(providerOptions),
-                                    headers,
-                                    ct
-                                ),
-                                ct
-                            )
-                            .ConfigureAwait(false);
+                        var result = await doGenerate(ct).ConfigureAwait(false);
                         collected.Add(result);
-                        if (result.Images.Count == 0 && result.IsRetryable != false)
+                        if (isRetryableNoImage(result))
                         {
                             throw new RetryableNoImageException();
                         }
