@@ -86,7 +86,10 @@ public sealed class OpenResponsesIntegrationTests
 
         var source = Assert.Single(first.Sources);
         Assert.Equal("source_1", source.Id);
-        Assert.Equal("https://example.com/documentation", source.Url);
+        Assert.Equal(
+            "https://example.com/documentation",
+            Assert.IsType<GeneratedSource>(source).Url
+        );
         Assert.Equal("Extension documentation", source.Title);
         Assert.NotNull(source.ProviderMetadata);
 

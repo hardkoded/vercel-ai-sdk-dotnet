@@ -210,7 +210,10 @@ public sealed class OptionsOnEndTests
         Assert.Empty(result.RuntimeContext);
         Assert.Equal(2, result.Sources.Count);
         Assert.Equal("123", result.Sources[0].Id);
-        Assert.Equal("https://example.com/2", result.Sources[1].Url);
+        Assert.Equal(
+            "https://example.com/2",
+            Assert.IsType<GeneratedSource>(result.Sources[1]).Url
+        );
         Assert.Empty(result.StaticToolCalls);
         Assert.Empty(result.StaticToolResults);
         Assert.Equal(0, result.StepNumber);

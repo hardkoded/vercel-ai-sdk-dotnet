@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.AspNetCore;
@@ -143,5 +144,91 @@ public sealed class ResultToUIMessageStreamTests
             """
         );
         Assert.True(JsonNode.DeepEquals(expected, chunks), chunks.ToJsonString());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/stream-text.test.ts::streamText > result.toUIMessageStream::should send document source content when sendSources is true",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_document_source_content_when_sendSources_is_true()
+    {
+        var model = new TestLanguageModel
+        {
+            StreamParts = new LanguageModelStreamPart[]
+            {
+                new DocumentSourceStreamPart(
+                    "doc-123",
+                    "application/pdf",
+                    "Document Example",
+                    "example.pdf",
+                    JsonSerializer.SerializeToElement(
+                        new { provider = new { custom = "doc-value" } }
+                    )
+                ),
+                new TextStartStreamPart("1"),
+                new TextDeltaStreamPart("1", "Hello from document!"),
+                new TextEndStreamPart("1"),
+                new DocumentSourceStreamPart(
+                    "doc-456",
+                    "text/plain",
+                    "Text Document",
+                    providerMetadata: JsonSerializer.SerializeToElement(
+                        new { provider = new { custom = "doc-value2" } }
+                    )
+                ),
+                new FinishStreamPart(FinishReason.Stop, new LanguageModelUsage(3, 10, 13), "stop"),
+            },
+        };
+        var result = new AiClient(
+            GatewayProvider.Create(new GatewayOptions { ApiKey = "test" })
+        ).StreamTextAsync(new StreamTextOptions { Model = model, Prompt = "test-input" });
+
+        using var body = new MemoryStream();
+        await UIMessageStreamResult.WriteAsync(result, body, sendSources: true);
+
+        var chunks = Encoding
+            .UTF8.GetString(body.ToArray())
+            .Split("\n\n", StringSplitOptions.RemoveEmptyEntries)
+            .Select(frame => frame["data: ".Length..])
+            .Where(data => data != "[DONE]")
+            .Select(data => JsonNode.Parse(data))
+            .ToArray();
+        var expected = JsonNode.Parse(
+            """
+            [
+              { "type": "start" },
+              { "type": "start-step" },
+              {
+                "filename": "example.pdf",
+                "mediaType": "application/pdf",
+                "providerMetadata": { "provider": { "custom": "doc-value" } },
+                "sourceId": "doc-123",
+                "title": "Document Example",
+                "type": "source-document"
+              },
+              { "id": "1", "type": "text-start" },
+              { "delta": "Hello from document!", "id": "1", "type": "text-delta" },
+              { "id": "1", "type": "text-end" },
+              {
+                "mediaType": "text/plain",
+                "providerMetadata": { "provider": { "custom": "doc-value2" } },
+                "sourceId": "doc-456",
+                "title": "Text Document",
+                "type": "source-document"
+              },
+              { "type": "finish-step" },
+              { "finishReason": "stop", "type": "finish" }
+            ]
+            """
+        );
+        var actual = new JsonArray(chunks);
+        Assert.True(JsonNode.DeepEquals(expected, actual), actual.ToJsonString());
+
+        // Not in the upstream test: result.sources holds document sources too (issue #3246).
+        Assert.Equal(
+            new[] { "doc-123", "doc-456" },
+            (await result.Sources).Cast<GeneratedDocumentSource>().Select(source => source.Id)
+        );
     }
 }

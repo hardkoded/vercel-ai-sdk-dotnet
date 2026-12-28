@@ -475,7 +475,7 @@ public sealed class StepResult
         IReadOnlyList<ExecutedTool> toolResults,
         FinishReason finishReason,
         LanguageModelUsage usage,
-        IReadOnlyList<GeneratedSource> sources,
+        IReadOnlyList<Source> sources,
         JsonElement? providerMetadata = null,
         IReadOnlyList<CallWarning>? warnings = null,
         IReadOnlyList<GeneratedFile>? files = null,
@@ -502,7 +502,7 @@ public sealed class StepResult
         ToolResults = toolResults ?? Array.Empty<ExecutedTool>();
         FinishReason = finishReason;
         Usage = usage ?? LanguageModelUsage.Empty;
-        Sources = sources ?? Array.Empty<GeneratedSource>();
+        Sources = sources ?? Array.Empty<Source>();
         ProviderMetadata = providerMetadata;
         Warnings = warnings ?? Array.Empty<CallWarning>();
         Files = files ?? Array.Empty<GeneratedFile>();
@@ -616,7 +616,7 @@ public sealed class StepResult
     public LanguageModelUsage Usage { get; }
 
     /// <summary>Sources cited in this step.</summary>
-    public IReadOnlyList<GeneratedSource> Sources { get; }
+    public IReadOnlyList<Source> Sources { get; }
 
     /// <summary>Provider metadata for this step, including cost and native-tool counts when the provider sent them.</summary>
     public JsonElement? ProviderMetadata { get; }
@@ -2664,7 +2664,7 @@ public class GenerateTextResult : IOperationEndEvent
         FinishReason finishReason,
         LanguageModelUsage usage,
         JsonElement? output,
-        IReadOnlyList<GeneratedSource> sources,
+        IReadOnlyList<Source> sources,
         JsonElement? providerMetadata = null
     )
     {
@@ -2674,7 +2674,7 @@ public class GenerateTextResult : IOperationEndEvent
         FinishReason = finishReason;
         Usage = usage ?? LanguageModelUsage.Empty;
         Output = output;
-        Sources = sources ?? Array.Empty<GeneratedSource>();
+        Sources = sources ?? Array.Empty<Source>();
         ProviderMetadata = providerMetadata;
         var calls = new List<GeneratedToolCall>();
         var results = new List<ExecutedTool>();
@@ -2809,7 +2809,7 @@ public class GenerateTextResult : IOperationEndEvent
     public IReadOnlyList<ExecutedTool> ToolResults { get; }
 
     /// <summary>Sources from every step.</summary>
-    public IReadOnlyList<GeneratedSource> Sources { get; }
+    public IReadOnlyList<Source> Sources { get; }
 
     /// <summary>Provider metadata from the last step. Deprecated upstream: use <c>FinalStep.ProviderMetadata</c>.</summary>
     public JsonElement? ProviderMetadata { get; }
