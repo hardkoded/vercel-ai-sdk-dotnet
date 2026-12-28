@@ -131,7 +131,7 @@ public sealed class SingleToolWithPreliminaryResultsTests
     [UpstreamTest(
         Prefix + "keeps concurrent and late readers intact when one iterator exits early",
         Note = "`first.locked` is a ReadableStream property with no IAsyncEnumerable form.",
-        Commit = "7309a128ddb74a5a4506331ce6a1b88b55e369c4"
+        Commit = "81bdf5a5a52144b91c7fec22a37e00631d6c8805"
     )]
     public async Task Keeps_concurrent_and_late_readers_intact_when_one_iterator_exits_early()
     {
@@ -156,7 +156,7 @@ public sealed class SingleToolWithPreliminaryResultsTests
         Prefix
             + "keeps concurrent and late readers intact when a UI message stream iterator exits early",
         Note = "`first.locked` is a ReadableStream property with no IAsyncEnumerable form.",
-        Commit = "7309a128ddb74a5a4506331ce6a1b88b55e369c4"
+        Commit = "81bdf5a5a52144b91c7fec22a37e00631d6c8805"
     )]
     public async Task Keeps_concurrent_and_late_readers_intact_when_a_ui_message_stream_iterator_exits_early()
     {
