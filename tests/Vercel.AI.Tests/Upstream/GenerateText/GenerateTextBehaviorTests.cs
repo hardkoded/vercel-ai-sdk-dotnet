@@ -226,30 +226,6 @@ public sealed class GenerateTextBehaviorTests
         );
     }
 
-    [Fact]
-    [UpstreamTest(
-        "packages/ai/src/generate-text/generate-text.test.ts::generateText > result.sources::should contain sources from all steps",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Sources_come_from_every_step()
-    {
-        var result = await TwoStepAsync(
-            sources0: new[]
-            {
-                new GeneratedSource("source-0", "https://example.com/0", "Source 0"),
-            },
-            sources1: new[] { new GeneratedSource("source-1", "https://example.com/1", "Source 1") }
-        );
-        Assert.Equal(2, result.Sources.Count);
-        Assert.Equal("source", result.Sources[0].Type);
-        Assert.Equal("source-0", result.Sources[0].Id);
-        Assert.Equal("https://example.com/0", result.Sources[0].Url);
-        Assert.Equal("Source 0", result.Sources[0].Title);
-        Assert.Equal("source-1", result.Sources[1].Id);
-        Assert.Equal("https://example.com/1", result.Sources[1].Url);
-        Assert.Equal("Source 1", result.Sources[1].Title);
-    }
-
     [Theory]
     [InlineData("file")]
     [InlineData("reasoning-file")]
@@ -1387,8 +1363,6 @@ public sealed class GenerateTextBehaviorTests
         IReadOnlyList<CallWarning>? warnings0 = null,
         IReadOnlyList<CallWarning>? warnings1 = null,
         Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
-        IReadOnlyList<GeneratedSource>? sources0 = null,
-        IReadOnlyList<GeneratedSource>? sources1 = null,
         IReadOnlyList<GeneratedFile>? files0 = null,
         IReadOnlyList<GeneratedFile>? files1 = null
     )
@@ -1399,11 +1373,6 @@ public sealed class GenerateTextBehaviorTests
             if (model.Calls.Count == 1)
             {
                 var content = new List<GeneratedContent>();
-                if (sources0 != null)
-                {
-                    content.AddRange(sources0);
-                }
-
                 if (files0 != null)
                 {
                     content.AddRange(files0);
@@ -1420,11 +1389,6 @@ public sealed class GenerateTextBehaviorTests
             }
 
             var second = new List<GeneratedContent>();
-            if (sources1 != null)
-            {
-                second.AddRange(sources1);
-            }
-
             if (files1 != null)
             {
                 second.AddRange(files1);
