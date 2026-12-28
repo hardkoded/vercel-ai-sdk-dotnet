@@ -495,6 +495,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
         )
         {
             Url = MaiUri("/images/edits").ToString(),
+            RequestBodyValues = () => RequestBodies.FromJson(fields.StringifyJson()),
         };
     }
 

@@ -159,13 +159,14 @@ public static class ResponseHandlers
         ProviderTextResponse response,
         Func<JsonElement, T> schema
     ) =>
-        ParseJsonResponse(
-            response.Body,
-            response.StatusCode,
-            response.Url,
-            response.Headers,
-            schema,
-            response.RequestBodyValues?.Invoke()
+        RequestBodies.Read(response.RequestBodyValues, () =>
+            ParseJsonResponse(
+                response.Body,
+                response.StatusCode,
+                response.Url,
+                response.Headers,
+                schema
+            )
         );
 
     /// <summary><see cref="ParseJsonResponse{T}(string, int, string, IReadOnlyDictionary{string, string}, Func{JsonElement, T}, object, bool)"/> for a response.</summary>
@@ -173,13 +174,14 @@ public static class ResponseHandlers
         ProviderExchangeResult response,
         Func<JsonElement, T> schema
     ) =>
-        ParseJsonResponse(
-            response.Body,
-            response.StatusCode,
-            response.Url,
-            response.Headers,
-            schema,
-            response.RequestBodyValues?.Invoke()
+        RequestBodies.Read(response.RequestBodyValues, () =>
+            ParseJsonResponse(
+                response.Body,
+                response.StatusCode,
+                response.Url,
+                response.Headers,
+                schema
+            )
         );
 
     /// <summary>

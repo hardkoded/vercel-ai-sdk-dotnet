@@ -536,7 +536,6 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
     }
 
     // Maps to heyGenDecisionResponseSchema. A response that does not fit it is an API call error.
-    // Maps to heyGenDecisionResponseSchema.
     private static ParsedResponse ParseResponse(JsonElement root)
     {
         InvalidDataException Malformed(string reason)
