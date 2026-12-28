@@ -2889,6 +2889,9 @@ public abstract class TextStreamPart
     public string Type { get; }
 }
 
+/// <summary>A model part whose type the SDK does not know. <c>streamText</c> rejects it, as upstream does.</summary>
+internal sealed class UnknownPart(string type) : TextStreamPart(type);
+
 /// <summary>The full stream started. It is the first part of the stream.</summary>
 public sealed class StartPart : TextStreamPart
 {

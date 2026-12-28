@@ -206,16 +206,13 @@ public static class V4Json
         using var document = SecureJson.ParseDocument(json);
         var root = document.RootElement;
         var part = ParseStreamPart(root);
-        if (part != null)
-        {
-            // Upstream passes each chunk through unchanged, so keep the fields the typed part does not model.
-            part.Chunk = root.Clone();
-        }
 
+        // Upstream passes each chunk through unchanged, so keep the fields the typed part does not model.
+        part.Chunk = root.Clone();
         return part;
     }
 
-    private static LanguageModelStreamPart? ParseStreamPart(JsonElement root)
+    private static LanguageModelStreamPart ParseStreamPart(JsonElement root)
     {
         var type = root.TryGetProperty("type", out var typeElement)
             ? typeElement.GetStringValue()
@@ -343,7 +340,7 @@ public static class V4Json
                         : null
                 );
             default:
-                return null;
+                return new UnknownStreamPart(type ?? "undefined");
         }
     }
 

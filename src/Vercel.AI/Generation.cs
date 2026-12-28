@@ -2438,6 +2438,10 @@ internal static class Generation
                                 // Stream start parts do not count as the first chunk: the step starts with the first part that follows.
                                 warnings = start.Warnings;
                                 break;
+                            case UnknownPart unknown:
+                                throw new InvalidOperationException(
+                                    "Unknown chunk type: " + unknown.Type
+                                );
                         }
 
                         void RecordProviderResult(ExecutedTool result)
