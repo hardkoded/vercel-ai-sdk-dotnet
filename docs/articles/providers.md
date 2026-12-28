@@ -2467,6 +2467,12 @@ A failed response (`status: "failed"` or an `error` object) throws an `ApiExcept
 
 Breaking change: `GatewayConfig.HeadersAsync` is removed. Set `Headers` instead. A synchronous factory such as `Headers = () => dictionary` must become `Headers = _ => Task.FromResult(dictionary)`. Upstream's `Resolvable` also accepts a plain value or a promise. The port accepts only the async function form.
 
+## Gateway language models
+
+A Gateway `DoGenerateAsync` result holds every part the Gateway returns, with its `ProviderMetadata`: text with `Citations`, reasoning, custom parts, tool calls and results (with `Dynamic`, and `Preliminary` on results), tool approval requests, URL and document sources, and files. The result also has `ProviderMetadata`, `StructuredOutputText`, the full `Usage` token details and `Raw`, the provider's `RawFinishReason`, and the HTTP `ResponseHeaders` and `RawResponse`.
+
+A file the Gateway returns by URL is a `GeneratedFileUrl`, and a reasoning file by URL is a `GeneratedReasoningFileUrl`. `GenerateText` downloads both, so step content holds a `GeneratedFile` or `GeneratedReasoningFile` with its bytes. `GeneratedFile.ProviderMetadata` carries the metadata of a file part.
+
 ## Gateway transcription
 
 `GatewayProvider.TranscriptionModel(id)` posts `{ audio, mediaType, providerOptions }` to `{base}/transcription-model` with the `ai-transcription-model-specification-version: 4` and `ai-model-id` headers. The response carries `text`, `segments`, `words`, `language`, `durationInSeconds`, `warnings`, `usage`, and `providerMetadata`. `TranscribeResult.Words` is the Gateway's `words` when it sends them, and an empty list stays an empty list. The Gateway adapter does not forward the shared `TimestampGranularities`, so a non-empty list adds an `unsupported` warning on `timestampGranularities` and leaves the request body as it is. For `xai/` and `spacexai/` models, `providerOptions.xai.diarize` or `providerOptions.spacexai.diarize` adds an `unsupported` warning on `providerOptions.xai.diarize` when the response has no `speaker` anywhere. Gateway error responses map to the `Gateway*Error` types.

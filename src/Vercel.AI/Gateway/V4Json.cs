@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.GenerateText;
+using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
@@ -177,9 +179,9 @@ public static class V4Json
             }
         }
 
-        var raw = root.TryGetProperty("finishReason", out var finish)
+        var (reason, rawReason) = root.TryGetProperty("finishReason", out var finish)
             ? ReadFinishReason(finish)
-            : null;
+            : (null, null);
         var usage = ReadUsage(root);
         var id =
             root.TryGetProperty("response", out var response)
@@ -188,11 +190,13 @@ public static class V4Json
                 : null;
         return new LanguageModelGenerateResult(
             content,
-            FinishReasons.Parse(raw),
+            ParseUnifiedFinishReason(reason),
             usage,
-            raw,
+            rawReason,
             ReadWarnings(root),
-            responseId: id
+            responseId: id,
+            providerMetadata: ReadProviderMetadata(root),
+            structuredOutputText: ReadString(root, "structuredOutputText")
         );
     }
 
@@ -263,10 +267,14 @@ public static class V4Json
                 );
             case "finish":
             case "finish-step":
-                var raw = root.TryGetProperty("finishReason", out var finish)
-                    ? ReadFinishReason(finish) ?? "stop"
-                    : "stop";
-                return new FinishStreamPart(FinishReasons.Parse(raw), ReadUsage(root), raw);
+                var (reason, rawReason) = root.TryGetProperty("finishReason", out var finish)
+                    ? ReadFinishReason(finish)
+                    : (null, null);
+                return new FinishStreamPart(
+                    ParseUnifiedFinishReason(reason ?? "stop"),
+                    ReadUsage(root),
+                    rawReason
+                );
             case "error":
                 return ParseError(root);
             case "stream-start":
@@ -575,28 +583,37 @@ public static class V4Json
         }
     }
 
+    // Reads a LanguageModelV4Content part. Upstream passes the part through, and core drops a type it does not know.
     private static GeneratedContent? Content(JsonElement part)
     {
-        var type = part.TryGetProperty("type", out var typeElement)
-            ? typeElement.GetStringValue()
-            : null;
-        switch (type)
+        switch (ReadString(part, "type"))
         {
             case "text":
-                return new GeneratedText(part.GetProperty("text").GetStringValue() ?? string.Empty);
+                return new GeneratedText(
+                    part.GetProperty("text").GetStringValue() ?? string.Empty,
+                    ReadCitations(part),
+                    ReadProviderMetadata(part)
+                );
             case "reasoning":
                 return new GeneratedReasoning(
-                    part.GetProperty("text").GetStringValue() ?? string.Empty
+                    part.GetProperty("text").GetStringValue() ?? string.Empty,
+                    ReadProviderMetadata(part)
+                );
+            case "custom":
+                return new GeneratedCustom(
+                    ReadString(part, "kind") ?? string.Empty,
+                    ReadProviderMetadata(part)
                 );
             case "tool-call":
-                var args = ReadToolInput(part);
                 return new GeneratedToolCall(
                     part.GetProperty("toolCallId").GetStringValue() ?? "call",
                     part.GetProperty("toolName").GetStringValue() ?? string.Empty,
-                    args
+                    ReadToolInput(part),
+                    ReadProviderMetadata(part)
                 )
                 {
                     ProviderExecuted = ReadFlag(part, "providerExecuted"),
+                    Dynamic = ReadFlag(part, "dynamic"),
                 };
             case "tool-result":
                 return new GeneratedToolResult(
@@ -607,48 +624,110 @@ public static class V4Json
                 )
                 {
                     ProviderExecuted = true,
+                    Dynamic = ReadFlag(part, "dynamic"),
+                    Preliminary =
+                        part.TryGetProperty("preliminary", out var preliminary)
+                        && preliminary.ValueKind is JsonValueKind.True or JsonValueKind.False
+                            ? preliminary.GetBoolean()
+                            : null,
+                    ProviderMetadata = ReadProviderMetadata(part),
+                };
+            case "tool-approval-request":
+                return new GeneratedToolApprovalRequest(
+                    ReadString(part, "approvalId") ?? string.Empty,
+                    ReadString(part, "toolCallId") ?? string.Empty
+                )
+                {
+                    ProviderMetadata = ReadProviderMetadata(part),
                 };
             case "source":
-                return new GeneratedSource(
-                    part.TryGetProperty("id", out var id)
-                        ? id.GetStringValue() ?? string.Empty
-                        : string.Empty,
-                    part.TryGetProperty("url", out var url)
-                        ? url.GetStringValue() ?? string.Empty
-                        : string.Empty,
-                    part.TryGetProperty("title", out var title) ? title.GetStringValue() : null
-                );
+                return Source(part);
             case "file":
-                var mediaType = part.TryGetProperty("mediaType", out var media)
-                    ? media.GetStringValue() ?? "application/octet-stream"
-                    : "application/octet-stream";
-                var data = part.TryGetProperty("data", out var dataElement)
-                    ? dataElement.GetStringValue()
-                    : null;
-                return new GeneratedFile(
-                    data is null ? Array.Empty<byte>() : Convert.FromBase64String(data),
-                    mediaType
-                );
+            {
+                var mediaType = ReadString(part, "mediaType") ?? "application/octet-stream";
+                var (base64, url) = ReadFileData(part);
+                return url is null
+                    ? new GeneratedFile(base64!, mediaType)
+                    {
+                        ProviderMetadata = ReadProviderMetadata(part),
+                    }
+                    : new GeneratedFileUrl(url, mediaType)
+                    {
+                        ProviderMetadata = ReadProviderMetadata(part),
+                    };
+            }
+
             case "reasoning-file":
-                var reasoningMediaType = part.TryGetProperty("mediaType", out var reasoningMedia)
-                    ? reasoningMedia.GetStringValue() ?? "application/octet-stream"
-                    : "application/octet-stream";
-                var reasoningData = part.TryGetProperty("data", out var reasoningDataElement)
-                    ? reasoningDataElement.GetStringValue()
-                    : null;
-                return new GeneratedReasoningFile(
-                    reasoningData is null
-                        ? Array.Empty<byte>()
-                        : Convert.FromBase64String(reasoningData),
-                    reasoningMediaType,
-                    part.TryGetProperty("providerMetadata", out var reasoningMetadata)
-                    && reasoningMetadata.ValueKind == JsonValueKind.Object
-                        ? reasoningMetadata.Clone()
-                        : null
-                );
+            {
+                var mediaType = ReadString(part, "mediaType") ?? "application/octet-stream";
+                var (base64, url) = ReadFileData(part);
+                return url is null
+                    ? new GeneratedReasoningFile(
+                        Convert.FromBase64String(base64!),
+                        mediaType,
+                        ReadProviderMetadata(part)
+                    )
+                    : new GeneratedReasoningFileUrl(url, mediaType, ReadProviderMetadata(part));
+            }
+
             default:
                 return null;
         }
+    }
+
+    private static GeneratedContent Source(JsonElement part)
+    {
+        var id = ReadString(part, "id") ?? string.Empty;
+        return ReadString(part, "sourceType") == "document"
+            ? new GeneratedDocumentSource(
+                id,
+                ReadString(part, "mediaType") ?? string.Empty,
+                ReadString(part, "title") ?? string.Empty,
+                ReadString(part, "filename"),
+                ReadProviderMetadata(part)
+            )
+            : new GeneratedSource(
+                id,
+                ReadString(part, "url") ?? string.Empty,
+                ReadString(part, "title"),
+                ReadProviderMetadata(part)
+            );
+    }
+
+    private static List<Citation>? ReadCitations(JsonElement part)
+    {
+        return
+            part.TryGetProperty("citations", out var citations)
+            && citations.ValueKind == JsonValueKind.Array
+            ? CitationJson.FromJson((JsonArray)citations.ToNode()!)
+            : null;
+    }
+
+    private static JsonElement? ReadProviderMetadata(JsonElement element)
+    {
+        return
+            element.TryGetProperty("providerMetadata", out var metadata)
+            && metadata.ValueKind == JsonValueKind.Object
+            ? metadata.Clone()
+            : null;
+    }
+
+    // The data of a V4 file is { type: 'data', data: base64 } or { type: 'url', url }.
+    private static (string? Base64, Uri? Url) ReadFileData(JsonElement part)
+    {
+        if (part.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object)
+        {
+            switch (ReadString(data, "type"))
+            {
+                case "data" when ReadString(data, "data") is { } base64:
+                    return (base64, null);
+                case "url"
+                    when Uri.TryCreate(ReadString(data, "url"), UriKind.Absolute, out var url):
+                    return (null, url);
+            }
+        }
+
+        throw new InvalidResponseDataException(part.Clone(), "Invalid Gateway file data.");
     }
 
     private static string ReadDelta(JsonElement root)
@@ -673,39 +752,50 @@ public static class V4Json
             return LanguageModelUsage.Empty;
         }
 
-        int? input = ReadTokenCount(usage, "inputTokens");
-        int? output = ReadTokenCount(usage, "outputTokens");
-        int? total = ReadTokenCount(usage, "totalTokens");
-        return new LanguageModelUsage(input, output, total);
+        return new LanguageModelUsage(
+            ReadTokenCount(usage, "inputTokens"),
+            ReadTokenCount(usage, "outputTokens"),
+            ReadTokenCount(usage, "totalTokens"),
+            cacheReadTokens: ReadTokenDetail(usage, "inputTokens", "cacheRead"),
+            cacheWriteTokens: ReadTokenDetail(usage, "inputTokens", "cacheWrite"),
+            reasoningTokens: ReadTokenDetail(usage, "outputTokens", "reasoning"),
+            raw: usage.TryGetProperty("raw", out var raw) && raw.ValueKind == JsonValueKind.Object
+                ? raw.Clone()
+                : null,
+            noCacheInputTokens: ReadTokenDetail(usage, "inputTokens", "noCache"),
+            textTokens: ReadTokenDetail(usage, "outputTokens", "text")
+        );
+    }
+
+    private static int? ReadTokenDetail(JsonElement usage, string name, string detail)
+    {
+        return
+            usage.TryGetProperty(name, out var counts) && counts.ValueKind == JsonValueKind.Object
+            ? ReadTokenCount(counts, detail)
+            : null;
     }
 
     /// <summary>Reads a finish reason that is either a string or <c>{ unified, raw }</c>.</summary>
-    private static string? ReadFinishReason(JsonElement finish)
+    private static (string? Unified, string? Raw) ReadFinishReason(JsonElement finish)
     {
         if (finish.ValueKind == JsonValueKind.String)
         {
-            return finish.GetStringValue();
+            var value = finish.GetStringValue();
+            return (value, value);
         }
 
         if (finish.ValueKind != JsonValueKind.Object)
         {
-            return null;
+            return (null, null);
         }
 
-        if (
-            finish.TryGetProperty("unified", out var unified)
-            && unified.ValueKind == JsonValueKind.String
-        )
-        {
-            return unified.GetStringValue();
-        }
+        var raw = ReadString(finish, "raw");
+        return (ReadString(finish, "unified") ?? raw, raw);
+    }
 
-        if (finish.TryGetProperty("raw", out var raw) && raw.ValueKind == JsonValueKind.String)
-        {
-            return raw.GetStringValue();
-        }
-
-        return null;
+    private static FinishReason ParseUnifiedFinishReason(string? reason)
+    {
+        return reason == "interrupted" ? FinishReason.Interrupted : FinishReasons.Parse(reason);
     }
 
     /// <summary>Reads a token count that is either a number or <c>{ total }</c>.</summary>

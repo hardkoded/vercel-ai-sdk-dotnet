@@ -589,9 +589,15 @@ internal static class LanguageModelCallStreaming
                 case FileStreamPart filePart:
                     var file = filePart.Url is null
                         ? new GeneratedFile(filePart.Data!, filePart.MediaType)
+                        {
+                            ProviderMetadata = filePart.ProviderMetadata,
+                        }
                         : await Generation
                             .ResolveGeneratedFileDataAsync(
-                                new GeneratedFileUrl(filePart.Url, filePart.MediaType),
+                                new GeneratedFileUrl(filePart.Url, filePart.MediaType)
+                                {
+                                    ProviderMetadata = filePart.ProviderMetadata,
+                                },
                                 options.ExperimentalDownload,
                                 cancellationToken
                             )
@@ -620,12 +626,6 @@ internal static class LanguageModelCallStreaming
                         reasoningFilePart.ProviderMetadata
                     );
                     _modelCallContent.AddContent(generatedReasoningFile);
-                    // The port has no URL-backed reasoning file content, so the raw content holds the downloaded one.
-                    if (reasoningFilePart.Url is not null)
-                    {
-                        _rawModelCallContent.AddContent(generatedReasoningFile);
-                    }
-
                     controller.Add(
                         new ReasoningFilePart(reasoningFile, reasoningFilePart.ProviderMetadata)
                     );

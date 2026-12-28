@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Prompt;
 using Vercel.AI.ProviderUtils;
 
@@ -352,6 +353,9 @@ public sealed class GeneratedToolApprovalRequest : GeneratedContent
 
     /// <summary>HMAC-SHA256 signature that binds this request to its tool call, when an approval secret is set.</summary>
     public string? Signature { get; init; }
+
+    /// <summary>Provider metadata of the request, keyed by provider name.</summary>
+    public JsonElement? ProviderMetadata { get; init; }
 }
 
 /// <summary>
@@ -665,6 +669,9 @@ public class GeneratedFile : GeneratedContent
 
     /// <summary>IANA media type.</summary>
     public string MediaType { get; }
+
+    /// <summary>Provider metadata for this file, keyed by provider name.</summary>
+    public JsonElement? ProviderMetadata { get; init; }
 
     /// <summary>
     /// File decoded as a UTF-8 string. Useful for text-based files such as SVGs. Decoded on first read and cached.
@@ -1932,6 +1939,16 @@ public class AssistantModelMessage : ModelMessage
                             null,
                             reasoningFile.Data,
                             MetadataToOptions(reasoningFile.ProviderMetadata)
+                        )
+                    );
+                    break;
+                case GeneratedReasoningFileUrl reasoningFileUrl:
+                    parts.Add(
+                        new AssistantReasoningFilePart(
+                            reasoningFileUrl.MediaType,
+                            reasoningFileUrl.Url.ToString(),
+                            null,
+                            MetadataToOptions(reasoningFileUrl.ProviderMetadata)
                         )
                     );
                     break;
@@ -3232,6 +3249,18 @@ public sealed class LanguageModelGenerateResult
         return copy;
     }
 
+    // Sets what the HTTP response added around the parsed result.
+    internal LanguageModelGenerateResult WithResponse(
+        string rawResponse,
+        IReadOnlyDictionary<string, string> responseHeaders
+    )
+    {
+        var copy = (LanguageModelGenerateResult)MemberwiseClone();
+        copy.RawResponse = rawResponse;
+        copy.ResponseHeaders = responseHeaders;
+        return copy;
+    }
+
     internal LanguageModelGenerateResult WithRequest(LanguageModelStreamRequest? request)
     {
         return new LanguageModelGenerateResult(
@@ -3359,7 +3388,7 @@ public sealed class LanguageModelGenerateResult
     public DateTimeOffset? ResponseTimestamp { get; }
 
     /// <summary>HTTP response headers.</summary>
-    public IReadOnlyDictionary<string, string> ResponseHeaders { get; }
+    public IReadOnlyDictionary<string, string> ResponseHeaders { get; private set; }
 
     /// <summary>Concatenated text parts.</summary>
     public string Text
@@ -3573,6 +3602,9 @@ public sealed class ToolApprovalRequestStreamPart : LanguageModelStreamPart
 
     /// <summary>Id of the tool call that needs approval.</summary>
     public string ToolCallId { get; }
+
+    /// <summary>Provider metadata of the request, keyed by provider name.</summary>
+    public JsonElement? ProviderMetadata { get; init; }
 }
 
 /// <summary>Marks the start of streamed tool input.</summary>

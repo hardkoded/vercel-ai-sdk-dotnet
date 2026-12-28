@@ -330,12 +330,21 @@ internal sealed class RawLanguageModelContentAccumulator
                 AddContent(
                     p.Url is null
                         ? new GeneratedFile(p.Data!, p.MediaType)
+                        {
+                            ProviderMetadata = p.ProviderMetadata,
+                        }
                         : new GeneratedFileUrl(p.Url, p.MediaType)
+                        {
+                            ProviderMetadata = p.ProviderMetadata,
+                        }
                 );
                 break;
-            // A URL-backed reasoning file has no content type here: streamLanguageModelCall adds the downloaded one.
-            case ReasoningFileStreamPart { Url: null } p:
-                AddContent(new GeneratedReasoningFile(p.Data!, p.MediaType, p.ProviderMetadata));
+            case ReasoningFileStreamPart p:
+                AddContent(
+                    p.Url is null
+                        ? new GeneratedReasoningFile(p.Data!, p.MediaType, p.ProviderMetadata)
+                        : new GeneratedReasoningFileUrl(p.Url, p.MediaType, p.ProviderMetadata)
+                );
                 break;
             case ToolCallStreamPart p:
                 AddContent(
@@ -352,7 +361,12 @@ internal sealed class RawLanguageModelContentAccumulator
                 );
                 break;
             case ToolApprovalRequestStreamPart p:
-                AddContent(new GeneratedToolApprovalRequest(p.ApprovalId, p.ToolCallId));
+                AddContent(
+                    new GeneratedToolApprovalRequest(p.ApprovalId, p.ToolCallId)
+                    {
+                        ProviderMetadata = p.ProviderMetadata,
+                    }
+                );
                 break;
             case ToolResultStreamPart p:
                 AddContent(

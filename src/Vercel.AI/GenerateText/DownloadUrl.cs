@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
@@ -23,6 +24,38 @@ public sealed class GeneratedFileUrl : GeneratedContent
 
     /// <summary>IANA media type.</summary>
     public string MediaType { get; }
+
+    /// <summary>Provider metadata for this file, keyed by provider name.</summary>
+    public JsonElement? ProviderMetadata { get; init; }
+}
+
+/// <summary>
+/// A reasoning file that still points at a URL. Maps to a V4 <c>reasoning-file</c> part with URL data. Generation downloads it
+/// into a <see cref="GeneratedReasoningFile"/>.
+/// </summary>
+public sealed class GeneratedReasoningFileUrl : GeneratedContent
+{
+    /// <summary>Creates a URL-backed reasoning file.</summary>
+    public GeneratedReasoningFileUrl(
+        Uri url,
+        string mediaType,
+        JsonElement? providerMetadata = null
+    )
+        : base("reasoning-file")
+    {
+        Url = url ?? throw new ArgumentNullException(nameof(url));
+        MediaType = mediaType ?? string.Empty;
+        ProviderMetadata = providerMetadata;
+    }
+
+    /// <summary>File URL.</summary>
+    public Uri Url { get; }
+
+    /// <summary>IANA media type.</summary>
+    public string MediaType { get; }
+
+    /// <summary>Provider metadata for this file, keyed by provider name.</summary>
+    public JsonElement? ProviderMetadata { get; }
 }
 
 /// <summary>A download failed or the URL is not safe to fetch. Maps to <c>DownloadError</c>.</summary>

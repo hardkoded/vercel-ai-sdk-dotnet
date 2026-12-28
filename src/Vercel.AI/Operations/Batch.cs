@@ -1739,7 +1739,10 @@ public static class Batch
             case "reasoning":
                 return new GeneratedReasoning(part.Text ?? string.Empty, part.ProviderMetadata);
             case "file":
-                return new GeneratedFile(part.FileBytes ?? [], part.MediaType ?? string.Empty);
+                return new GeneratedFile(part.FileBytes ?? [], part.MediaType ?? string.Empty)
+                {
+                    ProviderMetadata = part.ProviderMetadata,
+                };
             case "reasoning-file":
                 return new GeneratedReasoningFile(
                     part.FileBytes ?? [],

@@ -386,6 +386,17 @@ internal sealed class StreamTextEventProcessor
                             .ConfigureAwait(false)
                     );
                     break;
+                case GeneratedReasoningFileUrl remote:
+                    content.Add(
+                        await Generation
+                            .ResolveGeneratedReasoningFileAsync(
+                                remote,
+                                _options.ExperimentalDownload,
+                                Token
+                            )
+                            .ConfigureAwait(false)
+                    );
+                    break;
                 case GeneratedContent other:
                     content.Add(other);
                     break;
