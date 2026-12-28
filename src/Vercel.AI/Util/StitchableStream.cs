@@ -16,6 +16,7 @@ public sealed class StitchableStream<T>
     private Task<StreamRead<T>> _ahead;
     private bool _closed;
     private bool _cancelled;
+    private bool _terminated;
 
     /// <summary>Creates an empty stitchable stream.</summary>
     public StitchableStream()
@@ -109,6 +110,7 @@ public sealed class StitchableStream<T>
             }
 
             _closed = true;
+            _terminated = true;
             _wait.TrySetResult(true);
             inners = new List<Inner>(_inners);
             _inners.Clear();
@@ -133,6 +135,19 @@ public sealed class StitchableStream<T>
         var read = await _ahead.ConfigureAwait(false);
         if (!read.HasValue)
         {
+            return;
+        }
+
+        // A read from an onCancel callback comes before Terminate closes the stream. The held chunk is dropped already.
+        bool terminated;
+        lock (_gate)
+        {
+            terminated = _terminated;
+        }
+
+        if (terminated)
+        {
+            controller.Close();
             return;
         }
 
