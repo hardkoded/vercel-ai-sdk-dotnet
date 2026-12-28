@@ -516,6 +516,20 @@ internal static class DeepgramStreamingTranscription
             _connection?.Close(1000);
         }
 
+        // Upstream ends the stream and cleans up in one synchronous step, so a reader never sees the end before the
+        // socket is closed. Here a reader can run on another thread, so the queue completes last.
+        private void CleanupThenComplete(Exception? error)
+        {
+            try
+            {
+                Cleanup();
+            }
+            finally
+            {
+                Queue.Complete(error);
+            }
+        }
+
         private bool TryFinish()
         {
             lock (_gate)
@@ -537,8 +551,7 @@ internal static class DeepgramStreamingTranscription
                 return;
             }
 
-            Queue.Complete(error);
-            Cleanup();
+            CleanupThenComplete(error);
         }
 
         private void Finish()
@@ -567,8 +580,7 @@ internal static class DeepgramStreamingTranscription
                         : null,
                 }
             );
-            Queue.Complete(null);
-            Cleanup();
+            CleanupThenComplete(null);
         }
 
         private bool IsFinished

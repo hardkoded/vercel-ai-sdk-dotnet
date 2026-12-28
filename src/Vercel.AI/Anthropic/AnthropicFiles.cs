@@ -244,21 +244,13 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
-            System.Text.Encoding.UTF8.GetString(response.Body),
-            200,
-            ApiKeys.Combine(_baseUrl(), "files/" + PathSegments.Encode(id)).ToString(),
-            response.Headers,
-            response.RequestBodyValues
+        var root = ParseResponse(
+            response,
+            ApiKeys.Combine(_baseUrl(), "files/" + PathSegments.Encode(id)),
+            AnthropicFilesApi.DeleteFileResponseSchema
         );
         return new AnthropicFileDeleteResult(
-            new Dictionary<string, string>
-            {
-                ["anthropic"] = AnthropicJson.String(document.RootElement, "id")
-                    ?? throw new InvalidOperationException(
-                        "Anthropic delete response is missing 'id'."
-                    ),
-            },
+            new Dictionary<string, string> { ["anthropic"] = ZodFields.String(root, "id") },
             true
         );
     }
@@ -296,21 +288,29 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
         string? uploadedMediaType
     )
     {
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
-            System.Text.Encoding.UTF8.GetString(response.Body),
-            200,
-            uri.ToString(),
-            response.Headers,
-            response.RequestBodyValues
-        );
-        var root = document.RootElement;
+        var root = ParseResponse(response, uri, AnthropicFilesApi.UploadFileResponseSchema);
         return new AnthropicUploadedFile(
-            AnthropicJson.String(root, "id") ?? string.Empty,
+            ZodFields.String(root, "id"),
             AnthropicJson.String(root, "filename") ?? uploadedName,
-            root.Clone(),
+            root,
             uploadedMediaType
         );
     }
+
+    private static JsonElement ParseResponse(
+        ProviderBinaryResponse response,
+        Uri uri,
+        Func<JsonElement, JsonElement> schema
+    ) =>
+        response.Read(() =>
+            ResponseHandlers.ParseJsonResponse(
+                Encoding.UTF8.GetString(response.Body),
+                200,
+                uri.ToString(),
+                response.Headers,
+                schema
+            )
+        );
 
     // Provider headers, then the beta default, then the per-call headers, as upstream's combineHeaders does.
     private async Task<Dictionary<string, string?>> GetHeadersAsync(
