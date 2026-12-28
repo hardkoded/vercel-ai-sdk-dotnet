@@ -507,70 +507,32 @@ public sealed class SseMcpTransport
         {
             using (response)
             using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
-            using (
-                var reader = new StreamReader(
-                    stream,
-                    Encoding.UTF8,
-                    detectEncodingFromByteOrderMarks: true,
-                    bufferSize: 1024,
-                    leaveOpen: true
-                )
-            )
             {
-                string? eventName = null;
-                var data = new StringBuilder();
-                var hasData = false;
-                while (true)
+                await foreach (
+                    var message in EventSourceParserStream
+                        .ReadAsync(stream, cancellationToken: token)
+                        .ConfigureAwait(false)
+                )
                 {
-                    var line = await CancellableReads
-                        .ReadLineAsync(reader, token)
-                        .ConfigureAwait(false);
-                    if (line is null)
-                    {
-                        if (token.IsCancellationRequested)
-                        {
-                            return;
-                        }
-
-                        if (_connected)
-                        {
-                            _connected = false;
-                            throw new MCPClientError(
-                                "MCP SSE Transport Error: Connection closed unexpectedly"
-                            );
-                        }
-
-                        throw new MCPClientError(
-                            "MCP SSE Transport Error: Connection closed before endpoint event was received"
-                        );
-                    }
-
-                    if (line.Length == 0)
-                    {
-                        if (hasData)
-                        {
-                            Dispatch(eventName, data.ToString(), ready, cts);
-                        }
-
-                        eventName = null;
-                        data.Clear();
-                        hasData = false;
-                    }
-                    else if (line.StartsWith("event:", StringComparison.Ordinal))
-                    {
-                        eventName = FieldValue(line, 6);
-                    }
-                    else if (line.StartsWith("data:", StringComparison.Ordinal))
-                    {
-                        if (hasData)
-                        {
-                            data.Append('\n');
-                        }
-
-                        data.Append(FieldValue(line, 5));
-                        hasData = true;
-                    }
+                    Dispatch(message.Event, message.Data, ready, cts);
                 }
+
+                if (token.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                if (_connected)
+                {
+                    _connected = false;
+                    throw new MCPClientError(
+                        "MCP SSE Transport Error: Connection closed unexpectedly"
+                    );
+                }
+
+                throw new MCPClientError(
+                    "MCP SSE Transport Error: Connection closed before endpoint event was received"
+                );
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
@@ -582,13 +544,6 @@ public sealed class SseMcpTransport
             ready.TrySetException(error);
             FailPending(error);
         }
-    }
-
-    private static string FieldValue(string line, int prefixLength)
-    {
-        return line.Length > prefixLength && line[prefixLength] == ' '
-            ? line.Substring(prefixLength + 1)
-            : line.Substring(prefixLength);
     }
 
     private void Dispatch(

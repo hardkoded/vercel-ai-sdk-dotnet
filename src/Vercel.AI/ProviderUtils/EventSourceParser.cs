@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace Vercel.AI.ProviderUtils;
@@ -376,5 +377,47 @@ public sealed class EventSourceParser
         }
 
         return chunk;
+    }
+}
+
+/// <summary>
+/// Reads the events of a response body. Maps to piping the body through <c>TextDecoderStream</c> and
+/// <c>EventSourceParserStream</c> of <c>eventsource-parser</c>.
+/// </summary>
+internal static class EventSourceParserStream
+{
+    internal static async IAsyncEnumerable<EventSourceMessage> ReadAsync(
+        Stream stream,
+        int? maxBufferSize = null,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default
+    )
+    {
+        var parser = new EventSourceParser(maxBufferSize);
+        var events = new Queue<EventSourceMessage>();
+        // Not a StreamReader: it waits for more bytes after a read that fills its buffer,
+        // which holds back the last event of a stream that stays open.
+        var decoder = Encoding.UTF8.GetDecoder();
+        var bytes = new byte[4096];
+        var chars = new char[Encoding.UTF8.GetMaxCharCount(bytes.Length)];
+        while (true)
+        {
+            // A cancelled token still reaches the next read, so that the stream sees the cancel,
+            // as it sees `reader.cancel()` upstream.
+            var count = await CancellableReads
+                .ReadAsync(stream, bytes, cancellationToken)
+                .ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (count == 0)
+            {
+                yield break;
+            }
+
+            var length = decoder.GetChars(bytes, 0, count, chars, 0);
+            parser.Feed(new string(chars, 0, length), events.Enqueue);
+            while (events.Count > 0)
+            {
+                yield return events.Dequeue();
+            }
+        }
     }
 }

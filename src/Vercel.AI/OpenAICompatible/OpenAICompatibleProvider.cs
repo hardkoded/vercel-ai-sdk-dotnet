@@ -1434,7 +1434,7 @@ public sealed class OpenAICompatibleSseResponse : IDisposable
     /// <summary>Response headers.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
 
-    /// <summary>Reads SSE <c>data</c> payloads until <c>[DONE]</c>.</summary>
+    /// <summary>Reads SSE <c>data</c> payloads to the end of the stream. <c>[DONE]</c> is ignored.</summary>
     public async IAsyncEnumerable<string> ReadAsync(
         [EnumeratorCancellation] CancellationToken cancellationToken = default
     )

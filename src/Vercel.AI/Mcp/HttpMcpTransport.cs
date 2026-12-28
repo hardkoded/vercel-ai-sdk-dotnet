@@ -585,45 +585,48 @@ public sealed class HttpMcpTransport
             using (response)
             using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
             {
-                await ReadEventsAsync(stream, linked.Token, (eventName, data, eventId) =>
+                await foreach (
+                    var message in EventSourceParserStream
+                        .ReadAsync(stream, cancellationToken: linked.Token)
+                        .ConfigureAwait(false)
+                )
+                {
+                    if (!IsMessageEvent(message.Event) || linked.IsCancellationRequested)
                     {
-                        if (!IsMessageEvent(eventName) || linked.IsCancellationRequested)
-                        {
-                            return;
-                        }
+                        continue;
+                    }
 
-                        JsonElement jsonRpcMessage;
-                        try
-                        {
-                            jsonRpcMessage = JsonRpcMessages.Parse(data);
-                        }
-                        catch (Exception error) when (!(error is OperationCanceledException))
-                        {
-                            OnError?.Invoke(
-                                new MCPClientError(
-                                    "MCP HTTP Transport Error: Failed to parse message",
-                                    cause: error
-                                )
-                            );
-                            return;
-                        }
-
-                        var isReply =
-                            (
-                                jsonRpcMessage.TryGetProperty("result", out _)
-                                || jsonRpcMessage.TryGetProperty("error", out _)
+                    JsonElement jsonRpcMessage;
+                    try
+                    {
+                        jsonRpcMessage = JsonRpcMessages.Parse(message.Data);
+                    }
+                    catch (Exception error) when (!(error is OperationCanceledException))
+                    {
+                        OnError?.Invoke(
+                            new MCPClientError(
+                                "MCP HTTP Transport Error: Failed to parse message",
+                                cause: error
                             )
-                            && jsonRpcMessage.TryGetProperty("id", out var id)
-                            && id.GetRawText() == requestId.GetRawText();
-                        DispatchMessage(jsonRpcMessage);
-                        if (isReply)
-                        {
-                            receivedResponse = true;
-                            // The reply ends the request. Release the response even if the server keeps the stream open.
-                            linked.Cancel();
-                        }
-                    })
-                    .ConfigureAwait(false);
+                        );
+                        continue;
+                    }
+
+                    var isReply =
+                        (
+                            jsonRpcMessage.TryGetProperty("result", out _)
+                            || jsonRpcMessage.TryGetProperty("error", out _)
+                        )
+                        && jsonRpcMessage.TryGetProperty("id", out var id)
+                        && id.GetRawText() == requestId.GetRawText();
+                    DispatchMessage(jsonRpcMessage);
+                    if (isReply)
+                    {
+                        receivedResponse = true;
+                        // The reply ends the request. Release the response even if the server keeps the stream open.
+                        linked.Cancel();
+                    }
+                }
             }
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested) { }
@@ -774,73 +777,6 @@ public sealed class HttpMcpTransport
         catch (Exception error) when (!(error is OperationCanceledException))
         {
             return null;
-        }
-    }
-
-    private static string FieldValue(string line, int prefixLength)
-    {
-        return line.Length > prefixLength && line[prefixLength] == ' '
-            ? line.Substring(prefixLength + 1)
-            : line.Substring(prefixLength);
-    }
-
-    /// <summary>Reads SSE events until the stream ends. A trailing event without a blank line is dropped, like the SSE spec says.</summary>
-    private static async Task ReadEventsAsync(
-        Stream stream,
-        CancellationToken cancellationToken,
-        Action<string?, string, string?> onEvent
-    )
-    {
-        using var reader = new StreamReader(
-            stream,
-            Encoding.UTF8,
-            detectEncodingFromByteOrderMarks: true,
-            bufferSize: 1024,
-            leaveOpen: true
-        );
-        string? eventName = null;
-        string? eventId = null;
-        var data = new StringBuilder();
-        var hasData = false;
-        while (true)
-        {
-            var line = await CancellableReads
-                .ReadLineAsync(reader, cancellationToken)
-                .ConfigureAwait(false);
-            if (line is null)
-            {
-                return;
-            }
-
-            if (line.Length == 0)
-            {
-                if (hasData)
-                {
-                    onEvent(eventName, data.ToString(), eventId);
-                }
-
-                eventName = null;
-                data.Clear();
-                hasData = false;
-            }
-            else if (line.StartsWith("event:", StringComparison.Ordinal))
-            {
-                eventName = FieldValue(line, 6);
-            }
-            else if (line.StartsWith("id:", StringComparison.Ordinal))
-            {
-                eventId = FieldValue(line, 3);
-            }
-            else if (line.StartsWith("data:", StringComparison.Ordinal))
-            {
-                if (hasData)
-                {
-                    data.Append('\n');
-                }
-
-                data.Append(FieldValue(line, 5));
-                hasData = true;
-            }
         }
     }
 
@@ -1196,37 +1132,40 @@ public sealed class HttpMcpTransport
                         .ConfigureAwait(false)
                 )
                 {
-                    await ReadEventsAsync(stream, token, (eventName, data, id) =>
+                    await foreach (
+                        var message in EventSourceParserStream
+                            .ReadAsync(stream, cancellationToken: token)
+                            .ConfigureAwait(false)
+                    )
+                    {
+                        if (!string.IsNullOrEmpty(message.Id))
                         {
-                            if (!string.IsNullOrEmpty(id))
-                            {
-                                _lastInboundEventId = id;
-                            }
+                            _lastInboundEventId = message.Id;
+                        }
 
-                            if (!IsMessageEvent(eventName))
-                            {
-                                return;
-                            }
+                        if (!IsMessageEvent(message.Event))
+                        {
+                            continue;
+                        }
 
-                            JsonElement jsonRpcMessage;
-                            try
-                            {
-                                jsonRpcMessage = JsonRpcMessages.Parse(data);
-                            }
-                            catch (Exception error) when (!(error is OperationCanceledException))
-                            {
-                                OnError?.Invoke(
-                                    new MCPClientError(
-                                        "MCP HTTP Transport Error: Failed to parse message",
-                                        cause: error
-                                    )
-                                );
-                                return;
-                            }
+                        JsonElement jsonRpcMessage;
+                        try
+                        {
+                            jsonRpcMessage = JsonRpcMessages.Parse(message.Data);
+                        }
+                        catch (Exception error) when (!(error is OperationCanceledException))
+                        {
+                            OnError?.Invoke(
+                                new MCPClientError(
+                                    "MCP HTTP Transport Error: Failed to parse message",
+                                    cause: error
+                                )
+                            );
+                            continue;
+                        }
 
-                            DispatchMessage(jsonRpcMessage);
-                        })
-                        .ConfigureAwait(false);
+                        DispatchMessage(jsonRpcMessage);
+                    }
                 }
             }
             finally

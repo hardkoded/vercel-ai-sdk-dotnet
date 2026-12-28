@@ -1,6 +1,6 @@
 ---
 title: "SseParser"
-description: "Reads Server-Sent Events data: lines."
+description: "Reads the data of Server-Sent Events with EventSourceParser."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public static class SseParser
 ```
 
 
-Reads Server-Sent Events `data:` lines.
+Reads the `data` of Server-Sent Events with [EventSourceParser](/api/Vercel.AI.ProviderUtils/EventSourceParser/).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SseParser.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/SseParser.cs#L8)
 
 ## Methods
 
@@ -38,8 +38,10 @@ public static IAsyncEnumerable<string> ReadDataAsync(Stream stream, Cancellation
 ```
 
 
-Yields event data. A `data: [DONE]` line ends the stream.
+Yields event data. An event whose data is `[DONE]` is ignored, as upstream's
+`parseJsonEventStream` does.
 Multi-line data fields are joined with newlines.
+As upstream does, an event that no blank line ends before the stream does is dropped.
 An event larger than `maxEventSize` characters fails the stream with a
 [ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) of type `max-buffer-size-exceeded`.
 

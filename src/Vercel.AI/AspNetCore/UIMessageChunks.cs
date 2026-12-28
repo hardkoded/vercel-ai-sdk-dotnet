@@ -90,7 +90,10 @@ public static class UIMessageChunks
         return value.ToNode()!.AsObject();
     }
 
-    /// <summary>Parses <c>data:</c> SSE frames into chunks. <c>data: [DONE]</c> ends the stream.</summary>
+    /// <summary>
+    /// Parses Server-Sent Events into chunks. <c>data: [DONE]</c> is ignored, and an event that no
+    /// blank line ends is dropped.
+    /// </summary>
     /// <param name="sse">SSE payload.</param>
     public static IReadOnlyList<JsonObject> ParseSse(string sse)
     {
@@ -100,40 +103,16 @@ public static class UIMessageChunks
         }
 
         var chunks = new List<JsonObject>();
-        var events = sse.Split(new[] { "\n\n" }, StringSplitOptions.None);
-        foreach (var evt in events)
+        new EventSourceParser().Feed(sse, message =>
         {
-            if (evt.Length == 0)
+            if (message.Data == "[DONE]")
             {
-                continue;
+                return;
             }
 
-            string? data = null;
-            foreach (var line in evt.Split('\n'))
-            {
-                if (!line.StartsWith("data:", StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                var payload = line.Substring("data:".Length).TrimStart();
-                if (payload == "[DONE]")
-                {
-                    return chunks;
-                }
-
-                data = data == null ? payload : data + "\n" + payload;
-            }
-
-            if (data == null)
-            {
-                continue;
-            }
-
-            using var document = SecureJson.ParseDocument(data);
+            using var document = SecureJson.ParseDocument(message.Data);
             chunks.Add(Parse(document.RootElement));
-        }
-
+        });
         return chunks;
     }
 
