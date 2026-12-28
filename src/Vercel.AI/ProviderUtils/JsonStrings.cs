@@ -277,8 +277,9 @@ internal static class JsonStrings
 
     /// <summary>
     /// Rewrites valid JSON text as <c>JSON.stringify</c> writes it. System.Text.Json writes a parsed number with its
-    /// source text, and object keys in insertion order. JSON.stringify formats the parsed value, and JavaScript lists
-    /// keys that are array indexes first. An integer that a <see cref="long"/> or <see cref="ulong"/> holds stays exact,
+    /// source text, object keys in insertion order, and <c>\u</c> escapes in uppercase hex, also for characters that
+    /// JSON.stringify leaves as they are. JSON.stringify formats the parsed value, escapes only control characters and
+    /// lone surrogates besides <c>"</c> and <c>\</c>, and JavaScript lists keys that are array indexes first. An integer that a <see cref="long"/> or <see cref="ulong"/> holds stays exact,
     /// as .NET callers pass IDs that way, unless <paramref name="roundIntegers"/> is set.
     /// </summary>
     public static string AsJavaScript(string json, bool roundIntegers = false)
@@ -294,7 +295,7 @@ internal static class JsonStrings
         return builder.Append(json, index, json.Length - index).ToString();
     }
 
-    // Whether a number is not written as JavaScript writes it, or a name starts with a digit.
+    // Whether a string has a \u escape, a number is not written as JavaScript writes it, or a name starts with a digit.
     private static bool DiffersInJavaScript(string json, bool roundIntegers)
     {
         for (var index = 0; index < json.Length; index++)
@@ -304,7 +305,10 @@ internal static class JsonStrings
             {
                 var end = StringEnd(json, index);
                 // An escape can spell a digit.
-                if (json[index + 1] is (>= '0' and <= '9') or '\\' && IsName(json, end))
+                if (
+                    HasUnicodeEscape(json, index, end)
+                    || (json[index + 1] is (>= '0' and <= '9') or '\\' && IsName(json, end))
+                )
                 {
                     return true;
                 }
@@ -358,7 +362,7 @@ internal static class JsonStrings
                 break;
             case '"':
                 index = StringEnd(json, index);
-                builder.Append(json, start, index - start);
+                AppendString(builder, json, start, index);
                 break;
             case '-':
             case >= '0' and <= '9':
@@ -409,7 +413,7 @@ internal static class JsonStrings
             var arrayIndex = ArrayIndex(
                 name.IndexOf('\\') < 0 ? name.Substring(1, name.Length - 2) : Unescape(name)
             );
-            builder.Append(json, index, nameEnd - index);
+            AppendString(builder, json, index, nameEnd);
             index = nameEnd;
             AppendWhitespace(builder, json, ref index);
             builder.Append(json[index++]); // ':'
@@ -469,6 +473,35 @@ internal static class JsonStrings
         {
             builder.Append(json[index++]);
         }
+    }
+
+    // Appends the string literal from start to end with the escapes of JSON.stringify.
+    private static void AppendString(StringBuilder builder, string json, int start, int end)
+    {
+        if (HasUnicodeEscape(json, start, end))
+        {
+            AppendJsonString(builder, Unescape(json.Substring(start, end - start)));
+            return;
+        }
+
+        builder.Append(json, start, end - start);
+    }
+
+    private static bool HasUnicodeEscape(string json, int start, int end)
+    {
+        for (var index = start + 1; index < end - 1; index++)
+        {
+            if (json[index] == '\\')
+            {
+                // The character after a backslash is part of the same escape: \\u is a backslash and a "u".
+                if (json[++index] == 'u')
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // The index after the closing quote of the string that opens at start.

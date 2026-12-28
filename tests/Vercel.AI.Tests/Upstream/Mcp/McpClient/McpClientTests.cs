@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using Vercel.AI.Mcp;
 using Vercel.AI.Prompt;
@@ -12,6 +13,12 @@ namespace Vercel.AI.Tests.Upstream.Mcp.McpClient;
 /// <summary>Port of <c>mcp-client.test.ts</c> &gt; <c>MCPClient</c>.</summary>
 public sealed class McpClientTests
 {
+    // Writes a quote in a string as JSON.stringify does.
+    private static readonly JsonSerializerOptions RelaxedEscaping = new()
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
     private const string ImageData =
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==";
 
@@ -518,7 +525,7 @@ public sealed class McpClientTests
 
         using var expected = JsonDocument.Parse(
             "{\"content\":[{\"type\":\"text\",\"text\":"
-                + JsonSerializer.Serialize(structuredContent)
+                + JsonSerializer.Serialize(structuredContent, RelaxedEscaping)
                 + "}],\"structuredContent\":"
                 + structuredContent
                 + ",\"isError\":false}"

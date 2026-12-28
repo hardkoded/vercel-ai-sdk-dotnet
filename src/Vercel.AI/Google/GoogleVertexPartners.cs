@@ -298,7 +298,7 @@ public sealed class GoogleVertexAnthropicProvider : AnthropicProvider
             labels.WriteKeepingSurrogates(writer);
         }
 
-        return Encoding.UTF8.GetString(stream.ToArray());
+        return JsonStrings.AsJavaScript(Encoding.UTF8.GetString(stream.ToArray()));
     }
 
     /// <summary>Generated bearer token, then configured headers, call headers, and beta flags.</summary>
