@@ -193,11 +193,12 @@ internal sealed class StreamTextRetry
                         error.Error == null
                             ? new ErrorPart(error.Message) { Error = failure }
                             : error;
-                    // onError gets the wrapped error. The part on the stream and the handled set keep the raw one.
+                    // onError gets the wrapped error. The part on the stream, telemetry and the handled set keep the raw one.
                     var result = await _errors
                         .NotifyAsync(
                             error,
                             GatewayErrorWrappers.WrapGatewayError(failure),
+                            failure,
                             cancellationToken
                         )
                         .ConfigureAwait(false);
@@ -418,11 +419,18 @@ internal sealed class StreamTextErrorHandling
     public async Task<StreamTextOnErrorResult?> NotifyAsync(
         ErrorPart part,
         Exception error,
+        Exception telemetryError,
         CancellationToken cancellationToken
     )
     {
         await NotifyChunkAsync(_options, part, cancellationToken).ConfigureAwait(false);
-        return await InvokeOnErrorAsync(_options, error, cancellationToken, swallow: true)
+        return await InvokeOnErrorAsync(
+                _options,
+                error,
+                cancellationToken,
+                swallow: true,
+                telemetryError: telemetryError
+            )
             .ConfigureAwait(false);
     }
 
