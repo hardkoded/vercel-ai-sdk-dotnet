@@ -27,6 +27,12 @@ public sealed class ProviderHttp
     /// <summary>Provider hook that parses the failed response body into <see cref="ApiException.ErrorData"/>. Maps to the parsed <c>data</c> of a provider's <c>failedResponseHandler</c>. Null keeps no data.</summary>
     internal Func<string, object?>? ParseErrorData { get; set; }
 
+    /// <summary>
+    /// A model's own handler of a failed <see cref="SendJsonStringAsync"/> response, which then builds the exception from the whole response.
+    /// Maps to the <c>failedResponseHandler</c> of <c>postJsonToApi</c>. Null uses the hooks above.
+    /// </summary>
+    private ResponseHandler<Exception>? FailedResponseHandler { get; init; }
+
     /// <summary>Provider hook that decides whether a failed status is retryable. Maps to a provider's <c>isRetryable</c> in its <c>failedResponseHandler</c>. Null uses <see cref="IsRetryable(int)"/>.</summary>
     internal Func<int, bool>? IsRetryableStatus { get; set; }
 
@@ -67,13 +73,19 @@ public sealed class ProviderHttp
     internal ProviderHttp WithErrorDataParser(Func<string, object?> parseErrorData) =>
         With(parseErrorData, AnnotateRequestBody);
 
+    /// <summary>The same client with a different <see cref="FailedResponseHandler"/>, for one model of a provider that shares its client.</summary>
+    internal ProviderHttp WithFailedResponseHandler(
+        ResponseHandler<Exception> failedResponseHandler
+    ) => With(ParseErrorData, AnnotateRequestBody, failedResponseHandler);
+
     /// <summary>The same client with a different <see cref="AnnotateRequestBody"/>, for one model of a provider that shares its client.</summary>
     internal ProviderHttp WithRequestBodyAnnotation(Func<JsonElement, object> annotate) =>
         With(ParseErrorData, annotate);
 
     private ProviderHttp With(
         Func<string, object?>? parseErrorData,
-        Func<JsonElement, object>? annotate
+        Func<JsonElement, object>? annotate,
+        ResponseHandler<Exception>? failedResponseHandler = null
     ) =>
         new(_httpClient, _retry, _timeout)
         {
@@ -83,6 +95,7 @@ public sealed class ProviderHttp
             IsRetryableStatus = IsRetryableStatus,
             OnRequest = OnRequest,
             AnnotateRequestBody = annotate,
+            FailedResponseHandler = failedResponseHandler ?? FailedResponseHandler,
         };
 
     // Maps to the `body.values` of postJsonToApi, and to the `{}` of getFromApi for a request without a body.
@@ -201,6 +214,20 @@ public sealed class ProviderHttp
                 cancellationToken
             )
             .ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode && FailedResponseHandler is not null)
+        {
+            using (response)
+            {
+                throw await FailedResponseHandler(
+                        response,
+                        RequestUrl(uri),
+                        RequestBodyValues(jsonBody),
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false);
+            }
+        }
+
         try
         {
             var body = await ReadBodyAsync(

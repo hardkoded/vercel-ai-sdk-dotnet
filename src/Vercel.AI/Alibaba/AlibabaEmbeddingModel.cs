@@ -17,6 +17,21 @@ namespace Vercel.AI.Alibaba;
 /// </summary>
 public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 {
+    // Upstream's errorSchema of alibabaEmbeddingFailedResponseHandler.
+    private static readonly JsonNode AlibabaEmbeddingErrorSchema = JsonStrings.ParseLiteral(
+        """
+        {
+          "type": "object",
+          "required": ["message"],
+          "properties": {
+            "code": { "type": ["string", "null"] },
+            "message": { "type": "string" },
+            "request_id": { "type": ["string", "null"] }
+          }
+        }
+        """
+    )!;
+
     /// <summary>Creates an embedding model.</summary>
     public AlibabaEmbeddingModel(string modelId, AlibabaConfig config)
     {
@@ -185,7 +200,7 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                 ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken,
-                AlibabaEmbeddingFailedResponseHandler
+                errorResponseHandler: AlibabaEmbeddingFailedResponseHandler
             )
             .ConfigureAwait(false);
 
@@ -247,32 +262,25 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
         );
     }
 
-    // Maps to alibabaEmbeddingFailedResponseHandler: the error body is {code, message, request_id}.
-    private static ApiException AlibabaEmbeddingFailedResponseHandler(int statusCode, string body)
+    // Maps to alibabaEmbeddingFailedResponseHandler. The status still picks the exception type of the port.
+    private static async Task<Exception> AlibabaEmbeddingFailedResponseHandler(
+        HttpResponseMessage response,
+        string url,
+        object? requestBodyValues,
+        CancellationToken cancellationToken
+    )
     {
-        return ProviderHttp.MapStatus(statusCode, ErrorToMessage(statusCode, body), body);
-    }
-
-    private static string ErrorToMessage(int statusCode, string body)
-    {
-        try
-        {
-            using var document = SecureJson.ParseDocument(body);
-            if (
-                document.RootElement.ValueKind == JsonValueKind.Object
-                && document.RootElement.TryGetProperty("message", out var message)
-                && message.ValueKind == JsonValueKind.String
+        var error = await ResponseHandlers
+            .CreateJsonErrorResponseAsync(
+                response,
+                url,
+                requestBodyValues,
+                AlibabaEmbeddingErrorSchema,
+                data => data.GetProperty("message").GetStringValue()!,
+                cancellationToken
             )
-            {
-                return message.GetStringValue()!;
-            }
-        }
-        catch (JsonException)
-        {
-            // Falls through to the shared extraction.
-        }
-
-        return JsonValues.ExtractErrorMessage(body, statusCode);
+            .ConfigureAwait(false);
+        return ProviderHttp.WithMessage(error, error.Message);
     }
 
     private static double[] ReadVector(JsonElement embedding)
