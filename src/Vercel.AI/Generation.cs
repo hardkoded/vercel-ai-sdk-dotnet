@@ -766,6 +766,21 @@ internal static class Generation
                     )
                     {
                         CallId = callId,
+                        Performance = new ModelCallPerformance
+                        {
+                            ResponseTimeMs = responseTimeMs,
+                            EffectiveOutputTokensPerSecond = TokenRates.CalculateTokensPerSecond(
+                                generated.Usage.OutputTokens,
+                                responseTimeMs
+                            ),
+                            EffectiveTotalTokensPerSecond = TokenRates.CalculateTokensPerSecond(
+                                TokenCounts.SumTokenCounts(
+                                    generated.Usage.InputTokens,
+                                    generated.Usage.OutputTokens
+                                ),
+                                responseTimeMs
+                            ),
+                        },
                         Request = RequestOrigin.GetRequestOrigin(modelResponse.Request?.Url)
                             is { } origin
                             ? new LanguageModelStreamRequest { Url = origin }
@@ -789,7 +804,12 @@ internal static class Generation
                     }
                 }
 
-                EnforceToolChoice(callOptions.ToolChoice, generated, current);
+                EnforceToolChoice(
+                    callOptions.ToolChoice,
+                    generated,
+                    modelResponse.Content,
+                    current
+                );
                 messages.AddRange(toolCallerAdditions);
                 var runningToolResults = new List<ToolModelMessage>();
                 var step = await FinishStepAsync(
@@ -3969,13 +3989,15 @@ internal static class Generation
     private static void EnforceToolChoice(
         ToolChoice? toolChoice,
         LanguageModelGenerateResult generated,
+        IReadOnlyList<GeneratedContent> rawContent,
         ILanguageModel model
     )
     {
         var violation = ToolChoiceViolation(
             toolChoice,
             generated.FinishReason,
-            generated.Content,
+            generated.Content.OfType<GeneratedToolCall>(),
+            rawContent,
             model.Provider,
             model.ModelId
         );
@@ -3989,6 +4011,7 @@ internal static class Generation
     internal static ToolChoiceViolationException? ToolChoiceViolation(
         ToolChoice? toolChoice,
         FinishReason finishReason,
+        IEnumerable<GeneratedToolCall> toolCalls,
         IReadOnlyList<GeneratedContent> content,
         string provider,
         string modelId
@@ -4001,7 +4024,7 @@ internal static class Generation
 
         if (toolChoice.Type == "none")
         {
-            return content.Any(part => part is GeneratedToolCall)
+            return toolCalls.Any()
                 ? new ToolChoiceViolationException(
                     "Model response contained a tool call even though tool choice was none.",
                     toolChoice,
@@ -4018,18 +4041,11 @@ internal static class Generation
             return null;
         }
 
-        var calls = new List<GeneratedToolCall>();
-        foreach (var part in content)
-        {
-            if (part is GeneratedToolCall call)
-            {
-                calls.Add(call);
-            }
-        }
+        var calls = toolCalls.ToArray();
 
         if (toolChoice.Type == "required")
         {
-            return calls.Count == 0
+            return calls.Length == 0
                 ? new ToolChoiceViolationException(
                     "Model response did not contain a tool call even though tool choice was required.",
                     toolChoice,

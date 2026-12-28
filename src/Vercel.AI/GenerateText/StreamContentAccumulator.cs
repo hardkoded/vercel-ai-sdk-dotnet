@@ -326,8 +326,65 @@ internal sealed class RawLanguageModelContentAccumulator
             case ReasoningEndStreamPart p:
                 _blocks.Update(true, BlockPhase.End, p.Id, p.ProviderMetadata);
                 break;
+            case FileStreamPart p:
+                AddContent(
+                    p.Url is null
+                        ? new GeneratedFile(p.Data!, p.MediaType)
+                        : new GeneratedFileUrl(p.Url, p.MediaType)
+                );
+                break;
+            // A URL-backed reasoning file has no content type here: streamLanguageModelCall adds the downloaded one.
+            case ReasoningFileStreamPart { Url: null } p:
+                AddContent(new GeneratedReasoningFile(p.Data!, p.MediaType, p.ProviderMetadata));
+                break;
+            case ToolCallStreamPart p:
+                AddContent(
+                    new GeneratedToolCall(
+                        p.ToolCallId,
+                        p.ToolName,
+                        p.ArgumentsJson,
+                        p.ProviderMetadata
+                    )
+                    {
+                        ProviderExecuted = p.ProviderExecuted,
+                        Dynamic = p.Dynamic,
+                    }
+                );
+                break;
+            case ToolApprovalRequestStreamPart p:
+                AddContent(new GeneratedToolApprovalRequest(p.ApprovalId, p.ToolCallId));
+                break;
+            case ToolResultStreamPart p:
+                AddContent(
+                    new GeneratedToolResult(
+                        p.ToolCallId,
+                        p.ToolName,
+                        p.Result.GetRawText(),
+                        p.IsError
+                    )
+                    {
+                        ProviderMetadata = p.ProviderMetadata,
+                        Dynamic = p.Dynamic ?? false,
+                        Preliminary = p.Preliminary,
+                    }
+                );
+                break;
+            case CustomStreamPart p:
+                AddContent(new GeneratedCustom(p.Kind, p.ProviderMetadata));
+                break;
             case SourceStreamPart p:
                 AddContent(new GeneratedSource(p.Id, p.Url, p.Title, p.ProviderMetadata));
+                break;
+            case DocumentSourceStreamPart p:
+                AddContent(
+                    new GeneratedDocumentSource(
+                        p.Id,
+                        p.MediaType,
+                        p.Title,
+                        p.Filename,
+                        p.ProviderMetadata
+                    )
+                );
                 break;
         }
     }

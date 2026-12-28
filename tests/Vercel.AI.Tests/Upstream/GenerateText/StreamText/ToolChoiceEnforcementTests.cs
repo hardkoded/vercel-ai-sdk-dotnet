@@ -13,7 +13,7 @@ using Vercel.AI.Testing;
 namespace Vercel.AI.Tests.Upstream.GenerateText.StreamText;
 
 /// <summary>
-/// Port of <c>stream-text.test.ts</c> &gt; <c>streamText &gt; result.stream &gt; tool choice enforcement</c>, the interrupted finish reason.
+/// Port of <c>stream-text.test.ts</c> &gt; <c>streamText &gt; result.stream &gt; tool choice enforcement</c>.
 /// </summary>
 public sealed class ToolChoiceEnforcementTests
 {
@@ -36,6 +36,17 @@ public sealed class ToolChoiceEnforcementTests
 
     private static AiClient Client() =>
         new(GatewayProvider.Create(new GatewayOptions { ApiKey = "test" }));
+
+    private const string ValueSchema =
+        "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}}}";
+
+    private static LanguageModelStreamPart[] NoToolCallParts() =>
+        [
+            new TextStartStreamPart("1"),
+            new TextDeltaStreamPart("1", "No tool call."),
+            new TextEndStreamPart("1"),
+            new FinishStreamPart(FinishReason.Stop, new LanguageModelUsage(3, 10, 13), "stop"),
+        ];
 
     [Theory]
     [MemberData(nameof(NoneToolChoiceCases))]
@@ -430,5 +441,194 @@ public sealed class ToolChoiceEnforcementTests
             chunk!["type"]!.GetValue<string>() == "finish"
             && chunk["finishReason"]!.GetValue<string>() == "interrupted"
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should surface an error when a required tool choice produces no tool call",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_surface_an_error_when_a_required_tool_choice_produces_no_tool_call()
+    {
+        var errors = new List<Exception>();
+        var model = new TestLanguageModel
+        {
+            StreamParts = new LanguageModelStreamPart[]
+            {
+                new ReasoningStartStreamPart("1"),
+                new ReasoningDeltaStreamPart("1", "I will not call the tool."),
+                new ReasoningEndStreamPart("1"),
+                new TextStartStreamPart("2"),
+                new TextDeltaStreamPart("2", "No tool call."),
+                new TextEndStreamPart("2"),
+                new FinishStreamPart(FinishReason.Stop, new LanguageModelUsage(3, 10, 13), "stop"),
+            },
+        };
+
+        var result = Client()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "test-input",
+                    Tools = new[] { Tool.Function("tool1", null, ValueSchema, null) },
+                    ToolChoice = ToolChoice.Required,
+                    OnError = (error, _) =>
+                    {
+                        errors.Add(error);
+                        return Task.CompletedTask;
+                    },
+                }
+            );
+
+        await foreach (var _ in result.Stream()) { }
+
+        var violation = Assert.IsType<ToolChoiceViolationException>(Assert.Single(errors));
+        Assert.Equal("AI_ToolChoiceViolationError", violation.Name);
+        Assert.Equal(
+            "Model response did not contain a tool call even though tool choice was required.",
+            violation.Message
+        );
+        Assert.Equal("required", violation.ToolChoice.Type);
+        Assert.Equal(FinishReason.Stop, violation.FinishReason);
+        Assert.Equal("test", violation.Provider);
+        Assert.Equal("test", violation.ModelId);
+        Assert.Collection(
+            violation.Content,
+            part =>
+                Assert.Equal(
+                    "I will not call the tool.",
+                    Assert.IsType<GeneratedReasoning>(part).Text
+                ),
+            part => Assert.Equal("No tool call.", Assert.IsType<GeneratedText>(part).Text)
+        );
+        Assert.Equal(FinishReason.Error, await result.FinishReason);
+        var usage = await result.Usage;
+        Assert.Equal(3, usage.InputTokens);
+        Assert.Equal(10, usage.OutputTokens);
+        Assert.Equal(13, usage.TotalTokens);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should surface an error when a different tool is called instead of the required tool",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_surface_an_error_when_a_different_tool_is_called_instead_of_the_required_tool()
+    {
+        var errors = new List<Exception>();
+        var executed = false;
+        var model = new TestLanguageModel
+        {
+            StreamParts = new LanguageModelStreamPart[]
+            {
+                new ToolCallStreamPart("call-1", "tool2", "{ \"value\": \"value\" }"),
+                new FinishStreamPart(
+                    FinishReason.ToolCalls,
+                    new LanguageModelUsage(3, 10, 13),
+                    "tool_calls"
+                ),
+            },
+        };
+
+        var result = Client()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "test-input",
+                    Tools = new[]
+                    {
+                        Tool.Function("tool1", null, ValueSchema, null),
+                        Tool.Function("tool2", null, ValueSchema, (_, _) =>
+                        {
+                            executed = true;
+                            return Task.FromResult("result");
+                        }),
+                    },
+                    ToolChoice = ToolChoice.Tool("tool1"),
+                    OnError = (error, _) =>
+                    {
+                        errors.Add(error);
+                        return Task.CompletedTask;
+                    },
+                }
+            );
+
+        await foreach (var _ in result.Stream()) { }
+
+        var violation = Assert.IsType<ToolChoiceViolationException>(Assert.Single(errors));
+        Assert.Equal("AI_ToolChoiceViolationError", violation.Name);
+        Assert.Equal(
+            "Model response did not contain a call to the required tool 'tool1'.",
+            violation.Message
+        );
+        Assert.Equal("tool1", Assert.IsType<ToolChoice.NamedChoice>(violation.ToolChoice).ToolName);
+        Assert.Equal(FinishReason.ToolCalls, violation.FinishReason);
+        var call = Assert.IsType<GeneratedToolCall>(Assert.Single(violation.Content));
+        Assert.Equal("call-1", call.ToolCallId);
+        Assert.Equal("tool2", call.ToolName);
+        Assert.Equal("{ \"value\": \"value\" }", call.ArgumentsJson);
+        Assert.Equal(FinishReason.Error, await result.FinishReason);
+        Assert.False(executed);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should enforce the tool choice returned by prepareStep",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_enforce_the_tool_choice_returned_by_prepareStep()
+    {
+        var errors = new List<Exception>();
+        var result = Client()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = new TestLanguageModel { StreamParts = NoToolCallParts() },
+                    Prompt = "test-input",
+                    Tools = new[] { Tool.Function("tool1", null, ValueSchema, null) },
+                    ToolChoice = ToolChoice.Auto,
+                    PrepareStep = _ => new PrepareStepUpdate { ToolChoice = ToolChoice.Required },
+                    OnError = (error, _) =>
+                    {
+                        errors.Add(error);
+                        return Task.CompletedTask;
+                    },
+                }
+            );
+
+        await foreach (var _ in result.Stream()) { }
+
+        var violation = Assert.IsType<ToolChoiceViolationException>(Assert.Single(errors));
+        Assert.Equal("AI_ToolChoiceViolationError", violation.Name);
+        Assert.Equal("required", violation.ToolChoice.Type);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should not retry a tool choice violation",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_not_retry_a_tool_choice_violation()
+    {
+        var model = new TestLanguageModel { StreamParts = NoToolCallParts() };
+        var result = Client()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "test-input",
+                    Tools = new[] { Tool.Function("tool1", null, ValueSchema, null) },
+                    ToolChoice = ToolChoice.Required,
+                    StreamRetries = 1,
+                    OnError = (_, _) => Task.CompletedTask,
+                }
+            );
+
+        await foreach (var _ in result.Stream()) { }
+
+        Assert.Single(model.Calls);
     }
 }
