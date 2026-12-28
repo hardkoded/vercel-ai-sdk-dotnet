@@ -138,7 +138,7 @@ public static class UIMessageStreamExtensions
             keepAliveMs,
             cancellationToken
         );
-        return WriteEncodedAsync(
+        return ServerResponseWriter.WriteAsync(
             response,
             // Wrapped again: disposing the unread keep-alive iterator does not reach the wrapper inside it.
             UIMessageStreamResult.Encode(result.StopsWhenCancelledUnread(sse)),
@@ -147,37 +147,6 @@ public static class UIMessageStreamExtensions
             prepared,
             cancellationToken
         );
-    }
-
-    private static async Task WriteEncodedAsync(
-        ServerResponse response,
-        ReadableStream<byte[]> encoded,
-        int? status,
-        string? statusText,
-        HeaderCollection headers,
-        CancellationToken cancellationToken
-    )
-    {
-        try
-        {
-            await ServerResponseWriter
-                .WriteAsync(response, encoded, status, statusText, headers, cancellationToken)
-                .ConfigureAwait(false);
-        }
-        catch
-        {
-            // The writer released its reader but does not cancel the stream. Release the SSE enumerator and any pending read.
-            try
-            {
-                await encoded.CancelAsync().ConfigureAwait(false);
-            }
-            catch (Exception)
-            {
-                // The write failure is the one to report. An errored stream fails its cancel with that same error.
-            }
-
-            throw;
-        }
     }
 }
 

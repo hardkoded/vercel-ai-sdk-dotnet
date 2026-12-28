@@ -9,6 +9,7 @@ namespace Vercel.AI.Util;
 /// <summary>
 /// Byte sink with status, headers, and optional write backpressure.
 /// Mirrors the subset of Node <c>ServerResponse</c> used by the text-stream helpers.
+/// Call <see cref="Destroy"/> when the client disconnects.
 /// </summary>
 public sealed class ServerResponse
 {
@@ -18,6 +19,7 @@ public sealed class ServerResponse
         TaskCreationOptions.RunContinuationsAsynchronously
     );
     private bool _hold;
+    private bool _destroyed;
 
     /// <summary>Creates an empty response.</summary>
     public ServerResponse()
@@ -43,6 +45,21 @@ public sealed class ServerResponse
 
     /// <summary>Whether <see cref="End"/> has run.</summary>
     public bool Ended { get; private set; }
+
+    /// <summary>Whether <see cref="Destroy"/> has run. Maps to Node <c>destroyed</c>.</summary>
+    public bool Destroyed
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _destroyed;
+            }
+        }
+    }
+
+    /// <summary>Raised once, when <see cref="Destroy"/> runs. Maps to the Node <c>close</c> event of a destroyed response.</summary>
+    public event EventHandler? Closed;
 
     /// <summary>How many times <see cref="SimulateDrain"/> ran.</summary>
     public int DrainCount { get; private set; }
@@ -177,7 +194,7 @@ public sealed class ServerResponse
     {
         lock (_gate)
         {
-            if (!_hold)
+            if (!_hold || _destroyed)
             {
                 return Task.CompletedTask;
             }
@@ -200,7 +217,32 @@ public sealed class ServerResponse
         _ended.TrySetResult(true);
     }
 
-    /// <summary>Completes when <see cref="End"/> runs.</summary>
+    /// <summary>
+    /// Marks the client connection as gone, for example from <c>HttpContext.RequestAborted</c>. A pending
+    /// <see cref="WaitForDrainAsync"/> completes, and <see cref="ServerResponseWriter.WriteAsync"/> cancels its stream
+    /// and writes no more chunks. Maps to Node <c>destroy</c>.
+    /// </summary>
+    public void Destroy()
+    {
+        TaskCompletionSource<bool>? drain;
+        lock (_gate)
+        {
+            if (_destroyed)
+            {
+                return;
+            }
+
+            _destroyed = true;
+            drain = _drain;
+            _drain = null;
+        }
+
+        // Before the drain wait ends, so the writer sees a cancelled stream when it resumes.
+        Closed?.Invoke(this, EventArgs.Empty);
+        drain?.TrySetResult(true);
+    }
+
+    /// <summary>Completes when <see cref="End"/> runs. A writer does not end a <see cref="Destroyed"/> response.</summary>
     public Task WaitForEndAsync()
     {
         return _ended.Task;
@@ -226,6 +268,9 @@ public static class ServerResponseWriter
     /// Sets status and headers, then writes <paramref name="stream"/>.
     /// A false write waits for <see cref="ServerResponse.SimulateDrain"/>.
     /// The response is ended even when reading the stream fails.
+    /// When the client disconnects (<see cref="ServerResponse.Destroy"/>) before the stream has been fully written,
+    /// the stream is cancelled, no further chunks are written, and the response is not ended.
+    /// The stream is also cancelled when writing to the response fails.
     /// </summary>
     public static async Task WriteAsync(
         ServerResponse? response,
@@ -248,8 +293,28 @@ public static class ServerResponseWriter
 
         response.WriteHead(status ?? 200, statusText);
         var reader = stream.GetReader();
+
+        // Detect client disconnects. A destroy after End is not one.
+        void HandleClose(object? sender, EventArgs args)
+        {
+            if (response.Ended)
+            {
+                return;
+            }
+
+            // Cancelling the reader completes a pending read with done.
+            _ = CancelQuietlyAsync(reader, new IOException("Client disconnected."));
+        }
+
+        response.Closed += HandleClose;
         try
         {
+            // The response may have been destroyed before the handler was added.
+            if (response.Destroyed)
+            {
+                HandleClose(response, EventArgs.Empty);
+            }
+
             while (true)
             {
                 var read = await reader.ReadAsync().ConfigureAwait(false);
@@ -264,28 +329,63 @@ public static class ServerResponseWriter
                     throw new UndefinedStreamError();
                 }
 
-                if (read.Done)
+                if (read.Done || response.Destroyed)
                 {
                     break;
                 }
 
-                var canContinue = response.Write(read.Value);
-                var flush = response.Flush;
-                if (flush != null)
+                try
                 {
-                    flush(response);
-                }
+                    var canContinue = response.Write(read.Value);
+                    var flush = response.Flush;
+                    if (flush != null)
+                    {
+                        flush(response);
+                    }
 
-                if (!canContinue)
+                    if (!canContinue)
+                    {
+                        await response.WaitForDrainAsync(cancellationToken).ConfigureAwait(false);
+                    }
+                }
+                catch (Exception exception)
                 {
-                    await response.WaitForDrainAsync(cancellationToken).ConfigureAwait(false);
+                    // In Node a failed write destroys the response, which cancels the stream. Here the write throws.
+                    _ = CancelQuietlyAsync(reader, exception);
+                    throw;
                 }
             }
         }
         finally
         {
+            response.Closed -= HandleClose;
+            if (response.Destroyed)
+            {
+                // Release the stream. A destroyed response cannot be ended.
+                _ = CancelQuietlyAsync(reader, null);
+            }
+            else
+            {
+                response.End();
+            }
+
             reader.ReleaseLock();
-            response.End();
+        }
+    }
+
+    // Not awaited by the writer: the cancel of a tee branch ends only when the other branch is cancelled too.
+    private static async Task CancelQuietlyAsync(
+        ReadableStreamReader<byte[]> reader,
+        object? reason
+    )
+    {
+        try
+        {
+            await reader.CancelAsync(reason).ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            // An errored stream fails its cancel with that error, which the read already reported.
         }
     }
 }
