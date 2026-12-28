@@ -19,158 +19,57 @@ internal static class StringifyForTelemetry
 {
     /// <summary>
     /// Serializes prompt content for OpenTelemetry tracing, with file data as base64 strings or URLs. Maps to <c>stringifyForTelemetry</c>.
+    /// Each message is written as it is in <c>LanguageModelV4Prompt</c>, except for the data of its file parts.
     /// </summary>
     public static string StringifyForTelemetryPrompt(IReadOnlyList<ModelMessage> prompt)
     {
         var array = new JsonArray();
-        foreach (var message in ToolModelMessage.Flatten(prompt))
+        foreach (var message in prompt)
         {
-            array.Add(PromptMessageNode(message));
+            var node = Gateway.V4Json.Message(message);
+            if (node["content"] is JsonArray content)
+            {
+                foreach (var part in content.OfType<JsonObject>())
+                {
+                    if (part["type"]?.GetValue<string>() == "file")
+                    {
+                        SerializePromptFileData(part);
+                    }
+                }
+            }
+
+            array.Add(node);
         }
 
         return array.StringifyJson();
     }
 
-    private static JsonObject PromptMessageNode(ModelMessage message)
+    // Unwraps { type, [type]: value } to the value, as serializeFileData does. The properties keep the order of upstream's tests.
+    private static void SerializePromptFileData(JsonObject part)
     {
-        var node = new JsonObject { ["role"] = message.Role };
-        switch (message)
+        var data = (JsonObject)part["data"]!;
+        var type = data["type"]!.GetValue<string>();
+        var value = data[type];
+        data.Remove(type);
+        var mediaType = part["mediaType"];
+        var fileName = part["filename"];
+        var providerOptions = part["providerOptions"];
+        part.Remove("data");
+        part.Remove("mediaType");
+        part.Remove("filename");
+        part.Remove("providerOptions");
+
+        if (fileName is not null)
         {
-            case SystemModelMessage system:
-                node["content"] = system.Content;
-                SetProviderOptions(node, system.ProviderOptions);
-                break;
-            case UserModelMessage user:
-                var userParts = new JsonArray();
-                foreach (var part in user.Content)
-                {
-                    userParts.Add(UserPartNode(part));
-                }
-
-                node["content"] = userParts;
-                SetProviderOptions(node, user.ProviderOptions);
-                break;
-            case AssistantModelMessage assistant:
-                var assistantParts = new JsonArray();
-                foreach (var part in assistant.Parts)
-                {
-                    assistantParts.Add(AssistantPartNode(part));
-                }
-
-                node["content"] = assistantParts;
-                SetProviderOptions(node, assistant.ProviderOptions);
-                break;
-            case ToolModelMessage tool:
-                node["content"] = new JsonArray
-                {
-                    Gateway.V4Json.ToolResultPart(tool.ToolCallId, tool.ToolName, tool),
-                };
-                break;
-            case ToolApprovalResponseModelMessage approval:
-                node["content"] = new JsonArray
-                {
-                    Gateway.V4Json.ToolApprovalResponsePart(approval),
-                };
-                break;
+            part["filename"] = fileName;
         }
 
-        return node;
-    }
-
-    private static JsonObject UserPartNode(UserContentPart part)
-    {
-        switch (part)
+        part["data"] = value;
+        part["mediaType"] = mediaType;
+        if (providerOptions is not null)
         {
-            case TextContentPart text:
-                var textNode = new JsonObject { ["type"] = "text", ["text"] = text.Text };
-                SetProviderOptions(textNode, text.ProviderOptions);
-                return textNode;
-            case FileContentPart file:
-                var fileNode = new JsonObject { ["type"] = "file" };
-                if (file.FileName is not null)
-                {
-                    fileNode["filename"] = file.FileName;
-                }
-
-                fileNode["data"] =
-                    file.Url is not null ? file.Url
-                    : file.Data is not null ? Convert.ToBase64String(file.Data)
-                    : file.Base64 is not null ? file.Base64
-                    : file.ProviderReference is not null ? StringMap(file.ProviderReference)
-                    : file.Text;
-                fileNode["mediaType"] = file.MediaType;
-                SetProviderOptions(fileNode, file.ProviderOptions);
-                return fileNode;
-            default:
-                return new JsonObject { ["type"] = part.Type };
+            part["providerOptions"] = providerOptions;
         }
-    }
-
-    private static JsonObject AssistantPartNode(AssistantContentPart part)
-    {
-        var node = new JsonObject { ["type"] = part.Type };
-        switch (part)
-        {
-            case AssistantTextPart text:
-                node["text"] = text.Text;
-                break;
-            case AssistantReasoningPart reasoning:
-                node["text"] = reasoning.Text;
-                break;
-            case AssistantToolCallPart { ToolCall: var call }:
-                node["toolCallId"] = call.ToolCallId;
-                node["toolName"] = call.ToolName;
-                node["input"] = call.ArgumentsJson is null
-                    ? null
-#pragma warning disable RS0030 // Tool JSON held as a string. Upstream passes it as a value.
-                    : JsonStrings.ParseNode(call.ArgumentsJson);
-#pragma warning restore RS0030
-                break;
-            case AssistantFilePart file:
-                if (file.FileName is not null)
-                {
-                    node["filename"] = file.FileName;
-                }
-
-                node["data"] = file.Url
-                    ?? file.Base64
-                    ?? (file.Data is null ? null : Convert.ToBase64String(file.Data));
-                node["mediaType"] = file.MediaType;
-                break;
-        }
-
-        SetProviderOptions(node, part.ProviderOptions);
-        return node;
-    }
-
-    private static JsonObject StringMap(IReadOnlyDictionary<string, string> map)
-    {
-        var node = new JsonObject();
-        foreach (var pair in map)
-        {
-            node[pair.Key] = pair.Value;
-        }
-
-        return node;
-    }
-
-    private static void SetProviderOptions(
-        JsonObject node,
-        IReadOnlyDictionary<string, JsonElement>? providerOptions
-    )
-    {
-        if (providerOptions is null)
-        {
-            return;
-        }
-
-        var options = new JsonObject();
-        foreach (var pair in providerOptions)
-        {
-            options[pair.Key] = pair.Value.ToNode();
-        }
-
-        node["providerOptions"] = options;
     }
 
     /// <summary>Serializes decision files like prompt files. Maps to <c>stringifyDecisionStateForTelemetry</c>.</summary>
