@@ -531,6 +531,28 @@ public sealed class ResultStreamTests
     }
 
     [Fact]
+    [UpstreamTest(
+        Prefix + "should send files with providerMetadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_files_with_providerMetadata()
+    {
+        var parts = await ReadAsync(Run(FilesAndProviderMetadataModel()));
+
+        var files = parts.OfType<FilePart>().ToList();
+        Assert.Equal(2, files.Count);
+        Assert.Equal("Hello World"u8.ToArray(), files[0].File.Data);
+        Assert.Equal("text/plain", files[0].File.MediaType);
+        Assert.Equal(
+            "{\"testProvider\":{\"signature\":\"sig-1\"}}",
+            files[0].ProviderMetadata!.Value.GetRawText()
+        );
+        Assert.Equal("QkFVRw==", files[1].File.Base64);
+        Assert.Equal("image/jpeg", files[1].File.MediaType);
+        Assert.Null(files[1].ProviderMetadata);
+    }
+
+    [Fact]
     [UpstreamTest(Prefix + "should send custom parts", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_send_custom_parts()
     {
@@ -666,6 +688,24 @@ public sealed class ResultStreamTests
                 new TextDeltaStreamPart("1", "world!"),
                 new TextDeltaStreamPart("1", ""),
                 new TextEndStreamPart("1"),
+                new FinishStreamPart(FinishReason.Stop, TestUsage, "stop"),
+            },
+        };
+
+    internal static TestLanguageModel FilesAndProviderMetadataModel() =>
+        new("mock-model-id")
+        {
+            StreamParts = new LanguageModelStreamPart[]
+            {
+                new FileStreamPart(
+                    "Hello World"u8.ToArray(),
+                    "text/plain",
+                    Metadata("{\"testProvider\":{\"signature\":\"sig-1\"}}")
+                ),
+                new TextStartStreamPart("1"),
+                new TextDeltaStreamPart("1", "Hello!"),
+                new TextEndStreamPart("1"),
+                new FileStreamPart(Convert.FromBase64String("QkFVRw=="), "image/jpeg"),
                 new FinishStreamPart(FinishReason.Stop, TestUsage, "stop"),
             },
         };

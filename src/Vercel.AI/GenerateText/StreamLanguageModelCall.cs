@@ -588,10 +588,18 @@ internal static class LanguageModelCallStreaming
 
                 case FileStreamPart filePart:
                     var file = filePart.Url is null
-                        ? new GeneratedFile(filePart.Data!, filePart.MediaType)
+                        ? new GeneratedFile(
+                            filePart.Data!,
+                            filePart.MediaType,
+                            filePart.ProviderMetadata
+                        )
                         : await Generation
                             .ResolveGeneratedFileDataAsync(
-                                new GeneratedFileUrl(filePart.Url, filePart.MediaType),
+                                new GeneratedFileUrl(
+                                    filePart.Url,
+                                    filePart.MediaType,
+                                    filePart.ProviderMetadata
+                                ),
                                 options.ExperimentalDownload,
                                 cancellationToken
                             )

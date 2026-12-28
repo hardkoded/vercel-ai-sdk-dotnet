@@ -627,7 +627,11 @@ public static class V4Json
                     : null;
                 return new GeneratedFile(
                     data is null ? Array.Empty<byte>() : Convert.FromBase64String(data),
-                    mediaType
+                    mediaType,
+                    part.TryGetProperty("providerMetadata", out var fileMetadata)
+                    && fileMetadata.ValueKind == JsonValueKind.Object
+                        ? fileMetadata.Clone()
+                        : null
                 );
             case "reasoning-file":
                 var reasoningMediaType = part.TryGetProperty("mediaType", out var reasoningMedia)

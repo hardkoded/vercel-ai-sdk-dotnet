@@ -834,10 +834,7 @@ public sealed class GoogleGeneratedFile : GeneratedFile
 {
     /// <summary>Creates a file.</summary>
     public GoogleGeneratedFile(byte[] data, string mediaType, JsonElement? providerMetadata)
-        : base(data, mediaType)
-    {
-        ProviderMetadata = providerMetadata;
-    }
+        : base(data, mediaType, providerMetadata) { }
 
     /// <summary>Creates a file the provider returned as a URL. <see cref="GeneratedFile.Data"/> is empty and <see cref="Url"/> holds the location.</summary>
     public GoogleGeneratedFile(Uri url, string mediaType, JsonElement? providerMetadata)
@@ -848,7 +845,4 @@ public sealed class GoogleGeneratedFile : GeneratedFile
 
     /// <summary>The file URL, or null when the file is inline.</summary>
     public Uri? Url { get; }
-
-    /// <summary>Provider metadata.</summary>
-    public JsonElement? ProviderMetadata { get; }
 }

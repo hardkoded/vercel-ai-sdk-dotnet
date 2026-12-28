@@ -767,7 +767,11 @@ internal static class MiddlewareResults
                 document.Filename,
                 document.ProviderMetadata
             ),
-            GeneratedFile file => new FileStreamPart(file.Data, file.MediaType),
+            GeneratedFile file => new FileStreamPart(
+                file.Data,
+                file.MediaType,
+                file.ProviderMetadata
+            ),
             GeneratedReasoningFile file => new ReasoningFileStreamPart(
                 file.Data,
                 file.MediaType,

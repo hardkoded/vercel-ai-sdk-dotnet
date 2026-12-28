@@ -152,7 +152,14 @@ internal static class ToResponseMessages
                     );
                     break;
                 case GeneratedFile file:
-                    content.Add(new AssistantFilePart(file.MediaType, null, file.Data));
+                    content.Add(
+                        new AssistantFilePart(
+                            file.MediaType,
+                            null,
+                            file.Data,
+                            providerOptions: Generation.ToProviderOptions(file.ProviderMetadata)
+                        )
+                    );
                     break;
                 case GeneratedToolResult { ProviderExecuted: true } providerResult:
                     // The provider ran the tool, so the next step replays the result in the same assistant message.

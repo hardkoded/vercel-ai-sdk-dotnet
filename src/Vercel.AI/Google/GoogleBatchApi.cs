@@ -1183,6 +1183,20 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                     Title = source.Title,
                     ProviderMetadata = source.ProviderMetadata,
                 };
+            case GeneratedFile file:
+                return new BatchContentPart("file")
+                {
+                    MediaType = file.MediaType,
+                    FileBytes = file.Data,
+                    ProviderMetadata = file.ProviderMetadata,
+                };
+            case GeneratedReasoningFile reasoningFile:
+                return new BatchContentPart("reasoning-file")
+                {
+                    MediaType = reasoningFile.MediaType,
+                    FileBytes = reasoningFile.Data,
+                    ProviderMetadata = reasoningFile.ProviderMetadata,
+                };
             default:
                 return new BatchContentPart(part.Type);
         }

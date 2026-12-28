@@ -329,8 +329,8 @@ internal sealed class RawLanguageModelContentAccumulator
             case FileStreamPart p:
                 AddContent(
                     p.Url is null
-                        ? new GeneratedFile(p.Data!, p.MediaType)
-                        : new GeneratedFileUrl(p.Url, p.MediaType)
+                        ? new GeneratedFile(p.Data!, p.MediaType, p.ProviderMetadata)
+                        : new GeneratedFileUrl(p.Url, p.MediaType, p.ProviderMetadata)
                 );
                 break;
             // A URL-backed reasoning file has no content type here: streamLanguageModelCall adds the downloaded one.

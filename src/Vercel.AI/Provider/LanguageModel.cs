@@ -639,19 +639,21 @@ public sealed class GeneratedCustom : GeneratedContent
 public class GeneratedFile : GeneratedContent
 {
     /// <summary>Creates file content from bytes. Maps to <c>new DefaultGeneratedFile({ data: Uint8Array })</c>.</summary>
-    public GeneratedFile(byte[] data, string mediaType)
+    public GeneratedFile(byte[] data, string mediaType, JsonElement? providerMetadata = null)
         : base("file")
     {
         _data = data ?? throw new ArgumentNullException(nameof(data));
         MediaType = mediaType;
+        ProviderMetadata = providerMetadata;
     }
 
     /// <summary>Creates file content from a base64 string. Maps to <c>new DefaultGeneratedFile({ data: string })</c>.</summary>
-    public GeneratedFile(string base64, string mediaType)
+    public GeneratedFile(string base64, string mediaType, JsonElement? providerMetadata = null)
         : base("file")
     {
         _base64 = base64 ?? throw new ArgumentNullException(nameof(base64));
         MediaType = mediaType;
+        ProviderMetadata = providerMetadata;
     }
 
     private byte[]? _data;
@@ -671,6 +673,9 @@ public class GeneratedFile : GeneratedContent
     /// Maps to <c>DefaultGeneratedFile.text</c>.
     /// </summary>
     public string Text => field ??= Encoding.UTF8.GetString(Data);
+
+    /// <summary>Provider metadata for this file, keyed by provider name. Maps to <c>providerMetadata</c>.</summary>
+    public JsonElement? ProviderMetadata { get; }
 }
 
 /// <summary>A file the model produced as part of its reasoning. Maps to the <c>reasoning-file</c> content part.</summary>

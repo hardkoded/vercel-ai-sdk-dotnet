@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
@@ -11,11 +12,12 @@ namespace Vercel.AI.GenerateText;
 public sealed class GeneratedFileUrl : GeneratedContent
 {
     /// <summary>Creates a URL-backed file.</summary>
-    public GeneratedFileUrl(Uri url, string mediaType)
+    public GeneratedFileUrl(Uri url, string mediaType, JsonElement? providerMetadata = null)
         : base("file")
     {
         Url = url ?? throw new ArgumentNullException(nameof(url));
         MediaType = mediaType ?? string.Empty;
+        ProviderMetadata = providerMetadata;
     }
 
     /// <summary>File URL.</summary>
@@ -23,6 +25,9 @@ public sealed class GeneratedFileUrl : GeneratedContent
 
     /// <summary>IANA media type.</summary>
     public string MediaType { get; }
+
+    /// <summary>Provider metadata, kept on the downloaded <see cref="GeneratedFile"/>.</summary>
+    public JsonElement? ProviderMetadata { get; }
 }
 
 /// <summary>A download failed or the URL is not safe to fetch. Maps to <c>DownloadError</c>.</summary>

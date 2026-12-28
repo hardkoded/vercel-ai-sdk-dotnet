@@ -3232,7 +3232,7 @@ internal static class Generation
             var downloaded = await Download
                 .GetAsync(remote.Url, null, cancellationToken)
                 .ConfigureAwait(false);
-            return new GeneratedFile(downloaded.Data, remote.MediaType);
+            return new GeneratedFile(downloaded.Data, remote.MediaType, remote.ProviderMetadata);
         }
 
         var results = await download(
@@ -3253,7 +3253,7 @@ internal static class Generation
             );
         }
 
-        return new GeneratedFile(result.Data, remote.MediaType);
+        return new GeneratedFile(result.Data, remote.MediaType, remote.ProviderMetadata);
     }
 
     private static async Task<StepResult> FinishStepAsync(

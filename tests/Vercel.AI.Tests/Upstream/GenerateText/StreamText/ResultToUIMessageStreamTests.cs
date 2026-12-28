@@ -10,7 +10,7 @@ using Vercel.AI.Testing;
 
 namespace Vercel.AI.Tests.Upstream.GenerateText.StreamText;
 
-/// <summary>Port of <c>stream-text.test.ts</c> &gt; <c>streamText &gt; result.toUIMessageStream</c>. Only the test below is ported.</summary>
+/// <summary>Port of <c>stream-text.test.ts</c> &gt; <c>streamText &gt; result.toUIMessageStream</c>. Only the tests below are ported.</summary>
 public sealed class ResultToUIMessageStreamTests
 {
     [Fact]
@@ -71,5 +71,42 @@ public sealed class ResultToUIMessageStreamTests
             """
         );
         Assert.True(JsonNode.DeepEquals(expected, chunk), chunk!.ToJsonString());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/stream-text.test.ts::streamText > result.toUIMessageStream::should send file content with providerMetadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_file_content_with_providerMetadata()
+    {
+        var result = ResultStreamTests.Run(ResultStreamTests.FilesAndProviderMetadataModel());
+
+        var chunks = await SingleProviderExecutedToolCallAndResultTests.ReadUiChunks(result);
+
+        var files = new JsonArray(
+            chunks
+                .Where(item => item!["type"]!.GetValue<string>() == "file")
+                .Select(item => item!.DeepClone())
+                .ToArray()
+        );
+        var expected = JsonNode.Parse(
+            """
+            [
+              {
+                "mediaType": "text/plain",
+                "providerMetadata": { "testProvider": { "signature": "sig-1" } },
+                "type": "file",
+                "url": "data:text/plain;base64,SGVsbG8gV29ybGQ="
+              },
+              {
+                "mediaType": "image/jpeg",
+                "type": "file",
+                "url": "data:image/jpeg;base64,QkFVRw=="
+              }
+            ]
+            """
+        );
+        Assert.True(JsonNode.DeepEquals(expected, files), files.ToJsonString());
     }
 }
