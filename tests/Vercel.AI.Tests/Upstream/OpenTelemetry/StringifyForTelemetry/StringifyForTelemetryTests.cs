@@ -153,6 +153,7 @@ public sealed class StringifyForTelemetryTests
                 "call_1",
                 "viewFiles",
                 [
+                    FileContentPart.FromBase64("image/png", "iVBOR///"),
                     new FileContentPart("image/jpeg", "https://example.com/image.jpg", null, null),
                     FileContentPart.FromText("text/plain", "hello"),
                 ]
@@ -160,7 +161,7 @@ public sealed class StringifyForTelemetryTests
         ]);
 
         Assert.Equal(
-            """[{"role":"tool","content":[{"type":"tool-result","toolCallId":"call_1","toolName":"viewFiles","output":{"type":"content","value":[{"type":"file","mediaType":"image/jpeg","data":{"type":"url","url":"https://example.com/image.jpg"}},{"type":"file","mediaType":"text/plain","data":{"type":"text","text":"hello"}}]}}]}]""",
+            """[{"role":"tool","content":[{"type":"tool-result","toolCallId":"call_1","toolName":"viewFiles","output":{"type":"content","value":[{"type":"file","mediaType":"image/png","data":{"type":"data","data":"iVBOR///"}},{"type":"file","mediaType":"image/jpeg","data":{"type":"url","url":"https://example.com/image.jpg"}},{"type":"file","mediaType":"text/plain","data":{"type":"text","text":"hello"}}]}}]}]""",
             result
         );
     }
