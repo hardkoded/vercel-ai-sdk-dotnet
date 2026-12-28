@@ -70,11 +70,10 @@ internal static class MoonshotChatMessages
         var messages = new JsonArray();
         var warnings = new List<CallWarning>();
         bool? dynamicTools = modelId == null ? null : MoonshotModelCatalog.DynamicTools(modelId);
-        var flat = ToolModelMessage.Flatten(prompt);
 
-        for (var index = 0; index < flat.Count; index++)
+        for (var index = 0; index < prompt.Count; index++)
         {
-            var message = flat[index];
+            var message = prompt[index];
             var options = MoonshotChatOptions.ParseMessageProviderOptions(
                 ProviderOptionsOf(message),
                 providerOptionsName
@@ -155,7 +154,7 @@ internal static class MoonshotChatMessages
                 case AssistantModelMessage assistant:
                     if (options?.Partial == true)
                     {
-                        if (index != flat.Count - 1)
+                        if (index != prompt.Count - 1)
                         {
                             throw new InvalidPromptException(
                                 "Moonshot AI Partial Mode requires the partial assistant message to be the final message."
@@ -172,7 +171,8 @@ internal static class MoonshotChatMessages
 
                     messages.Add(ConvertAssistant(assistant, options));
                     break;
-                case ToolModelMessage tool:
+                case ToolModelMessage:
+                case ToolApprovalResponseModelMessage:
                     if (options?.Name != null)
                     {
                         warnings.Add(
@@ -180,19 +180,29 @@ internal static class MoonshotChatMessages
                         );
                     }
 
-                    messages.Add(
-                        new JsonObject
-                        {
-                            ["role"] = "tool",
-                            ["tool_call_id"] = tool.ToolCallId,
-                            ["content"] = tool.OutputType switch
+                    // Approval responses are not sent.
+                    if (message is not ToolModelMessage tool)
+                    {
+                        break;
+                    }
+
+                    foreach (var result in tool.Results)
+                    {
+                        messages.Add(
+                            new JsonObject
                             {
-                                "execution-denied" => tool.ExecutionDeniedReason
-                                    ?? "Tool call execution denied.",
-                                _ => tool.OutputJson,
-                            },
-                        }
-                    );
+                                ["role"] = "tool",
+                                ["tool_call_id"] = result.ToolCallId,
+                                ["content"] = result.OutputType switch
+                                {
+                                    "execution-denied" => result.ExecutionDeniedReason
+                                        ?? "Tool call execution denied.",
+                                    _ => result.OutputJson,
+                                },
+                            }
+                        );
+                    }
+
                     break;
                 default:
                     throw new AiSdkException("Unsupported role: " + message?.Role + ".");
@@ -212,6 +222,7 @@ internal static class MoonshotChatMessages
             UserModelMessage user => user.ProviderOptions,
             AssistantModelMessage assistant => assistant.ProviderOptions,
             ToolModelMessage tool => tool.MessageProviderOptions,
+            ToolApprovalResponseModelMessage approval => approval.MessageProviderOptions,
             _ => null,
         };
     }

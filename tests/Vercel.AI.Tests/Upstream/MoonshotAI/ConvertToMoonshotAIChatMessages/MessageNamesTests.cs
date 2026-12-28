@@ -73,6 +73,28 @@ public sealed class MessageNamesTests
         var warning = Assert.Single(result.Warnings);
         Assert.Equal("unsupported", warning.Type);
         Assert.Equal("message name on tool messages", warning.Feature);
+
+        // One warning for a tool message with several results and an approval response, which is not sent.
+        var grouped = Convert(
+            new ModelMessage[]
+            {
+                new ToolModelMessage([
+                    new ToolModelMessage("call-1", "weather", "sunny", false),
+                    new ToolModelMessage("call-2", "weather", "rainy", false),
+                ])
+                {
+                    ApprovalResponses = [new ToolApprovalResponseModelMessage("approval-1", true)],
+                    MessageProviderOptions = Options(
+                        "{\"moonshotai\":{\"name\":\"weather_tool\"}}"
+                    ),
+                },
+            }
+        );
+        Equal(
+            grouped.Messages,
+            "[{\"role\":\"tool\",\"tool_call_id\":\"call-1\",\"content\":\"sunny\"},{\"role\":\"tool\",\"tool_call_id\":\"call-2\",\"content\":\"rainy\"}]"
+        );
+        Assert.Single(grouped.Warnings);
     }
 
     [Fact]

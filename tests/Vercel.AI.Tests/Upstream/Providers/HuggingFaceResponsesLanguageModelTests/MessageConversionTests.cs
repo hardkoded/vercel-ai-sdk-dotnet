@@ -177,5 +177,53 @@ public sealed class MessageConversionTests
         var warning = Assert.Single(result.Warnings);
         Assert.Equal("unsupported", warning.Type);
         Assert.Equal("tool messages", warning.Message);
+
+        // One warning per tool message, as upstream: not one per result or approval response.
+        ToolModelMessage Grouped() =>
+            new(
+                new[]
+                {
+                    new ToolModelMessage("a", "test", "\"a\"", false),
+                    new ToolModelMessage("b", "test", "\"b\"", false),
+                }
+            )
+            {
+                ApprovalResponses =
+                [
+                    new ToolApprovalResponseModelMessage(
+                        "approval-1",
+                        true,
+                        providerExecuted: true
+                    ),
+                ],
+            };
+
+        var grouped = await Responses(new RequestCaptureHandler())
+            .DoGenerateAsync(
+                new LanguageModelCallOptions
+                {
+                    Prompt =
+                    [
+                        Grouped(),
+                        new UserModelMessage("next"),
+                        new ToolModelMessage([
+                            new ToolApprovalResponseModelMessage(
+                                "approval-2",
+                                true,
+                                providerExecuted: true
+                            ),
+                        ]),
+                        new UserModelMessage("next"),
+                        // The shape the prompt conversion gives a tool message with an approval response.
+                        new ToolApprovalResponseModelMessage("approval-3", true, null, true),
+                        Grouped(),
+                    ],
+                },
+                CancellationToken.None
+            );
+        Assert.Equal(
+            ["tool messages", "tool messages", "tool messages"],
+            grouped.Warnings.Select(item => item.Message)
+        );
     }
 }
