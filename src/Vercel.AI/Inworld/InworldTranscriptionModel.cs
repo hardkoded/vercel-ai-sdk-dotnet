@@ -114,7 +114,7 @@ public sealed class InworldTranscriptionModel : ITranscriptionModel, ITranscript
             .PostJsonToApiAsync(
                 ApiKeys.Combine(_provider.Options.BaseUrl, "/stt/v1/transcribe").ToString(),
                 body,
-                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                ResponseHandlers.CreateSchemaResponseHandler(ParseTranscriptionResponse),
                 InworldFailedResponseHandler.Instance,
                 await _provider.HeadersAsync(call.Headers, cancellationToken).ConfigureAwait(false),
                 cancellationToken,
@@ -181,6 +181,48 @@ public sealed class InworldTranscriptionModel : ITranscriptionModel, ITranscript
     )
     {
         return Task.FromResult<TranscriptionStreamStart?>(null);
+    }
+
+    // Maps to inworldTranscriptionResponseSchema.
+    private static bool ParseTranscriptionResponse(JsonElement value)
+    {
+        ZodFields.Object(value, "response");
+        if (ZodFields.NullishObject(value, "transcription") is { } transcription)
+        {
+            ZodFields.NullishString(transcription, "transcript");
+            ZodFields.NullishBoolean(transcription, "isFinal");
+            ZodFields.NullishArray(transcription, "wordTimestamps", static (word, name) =>
+            {
+                ZodFields.Object(word, name);
+                ZodFields.NullishString(word, "word");
+                ZodFields.NullishNumber(word, "confidence");
+                ZodFields.NullishNumber(word, "startTimeMs");
+                ZodFields.NullishNumber(word, "endTimeMs");
+                ZodFields.NullishNumber(word, "speaker");
+            });
+            if (ZodFields.NullishObject(transcription, "voiceProfile") is { } profile)
+            {
+                foreach (var label in new[] { "age", "gender", "emotion", "vocalStyle", "accent" })
+                {
+                    ZodFields.NullishArray(profile, label, ParseVoiceProfileLabel);
+                }
+            }
+        }
+
+        if (ZodFields.NullishObject(value, "usage") is { } usage)
+        {
+            ZodFields.NullishNumber(usage, "transcribedAudioMs");
+            ZodFields.NullishString(usage, "modelId");
+        }
+
+        return true;
+    }
+
+    private static void ParseVoiceProfileLabel(JsonElement label, string name)
+    {
+        ZodFields.Object(label, name);
+        ZodFields.NullishString(label, "label");
+        ZodFields.NullishNumber(label, "confidence");
     }
 
     private JsonObject GetArgs(TranscriptionModelCall call)

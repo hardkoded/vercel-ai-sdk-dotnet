@@ -26,7 +26,7 @@ public sealed class AsyncModelsFluxKontextTests
         var capture = new RequestCaptureHandler { ResponseBody = "PNG" };
         capture.Bodies.Enqueue("{\"request_id\":\"req-1\"}");
         capture.Bodies.Enqueue(
-            "{\"status\":\"Ready\",\"result\":{\"sample\":\"https://images.example/sample.png\"}}"
+            "{\"id\":\"req-1\",\"status\":\"Ready\",\"result\":{\"sample\":\"https://images.example/sample.png\"}}"
         );
         var result = await Image(capture, Kontext)
             .DoGenerateAsync(new ImageCallOptions("edit"), CancellationToken.None);
@@ -44,7 +44,10 @@ public sealed class AsyncModelsFluxKontextTests
     )]
     public async Task A_failed_poll_throws()
     {
-        var capture = new RequestCaptureHandler { ResponseBody = "{\"status\":\"Error\"}" };
+        var capture = new RequestCaptureHandler
+        {
+            ResponseBody = "{\"id\":\"req-1\",\"status\":\"Error\",\"result\":null}",
+        };
         capture.Bodies.Enqueue("{\"request_id\":\"req-1\"}");
         var error = await Assert.ThrowsAsync<AiSdkException>(() =>
             Image(capture, Kontext)
@@ -62,7 +65,7 @@ public sealed class AsyncModelsFluxKontextTests
     {
         var capture = new RequestCaptureHandler
         {
-            ResponseBody = "{\"status\":\"Ready\",\"result\":{}}",
+            ResponseBody = "{\"id\":\"req-1\",\"status\":\"Ready\",\"result\":{}}",
         };
         capture.Bodies.Enqueue("{\"request_id\":\"req-1\"}");
         var error = await Assert.ThrowsAsync<AiSdkException>(() =>
@@ -79,7 +82,10 @@ public sealed class AsyncModelsFluxKontextTests
     )]
     public async Task Polling_stops_at_the_timeout()
     {
-        var capture = new RequestCaptureHandler { ResponseBody = "{\"status\":\"Pending\"}" };
+        var capture = new RequestCaptureHandler
+        {
+            ResponseBody = "{\"id\":\"req-1\",\"status\":\"Pending\",\"result\":null}",
+        };
         capture.Bodies.Enqueue("{\"request_id\":\"req-1\"}");
         var model = Image(capture, Kontext);
         model.PollTimeout = TimeSpan.FromMilliseconds(1);

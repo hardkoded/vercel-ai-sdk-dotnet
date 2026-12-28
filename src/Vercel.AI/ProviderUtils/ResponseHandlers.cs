@@ -334,6 +334,33 @@ public static class ResponseHandlers
         };
     }
 
+    /// <summary>
+    /// <see cref="CreateJsonResponseHandler{T}"/> for a schema that reads the <see cref="JsonElement"/>.
+    /// <paramref name="schema"/> throws <see cref="InvalidDataException"/> for a value it rejects. .NET-only.
+    /// </summary>
+    internal static ResponseHandler<JsonResponseHandlerResult<T>> CreateSchemaResponseHandler<T>(
+        Func<JsonElement, T> schema
+    ) =>
+        async (response, url, requestBodyValues, cancellationToken) =>
+        {
+            var read = await CreateJsonResponseHandler<bool>(_ => true)(
+                response,
+                url,
+                requestBodyValues,
+                cancellationToken
+            )
+                .ConfigureAwait(false);
+            var value = ParseJsonResponse(
+                read.RawValue.GetRawText(),
+                (int)response.StatusCode,
+                url,
+                read.ResponseHeaders,
+                schema,
+                requestBodyValues
+            );
+            return new JsonResponseHandlerResult<T>(value, read.RawValue, read.ResponseHeaders);
+        };
+
     /// <summary>Reads the body as bytes. Maps to <c>createBinaryResponseHandler</c>.</summary>
     /// <exception cref="ApiException">The response has no body.</exception>
     /// <exception cref="Util.DownloadError">The body is larger than <see cref="Util.Download.DefaultMaxBytes"/>.</exception>

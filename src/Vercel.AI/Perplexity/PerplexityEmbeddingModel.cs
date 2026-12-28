@@ -168,8 +168,7 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement;
+        var root = ResponseHandlers.ParseJsonResponse(response, ReadResponse);
         var embeddings = new List<double[]>();
         foreach (var item in root.GetProperty("data").EnumerateArray())
         {
@@ -236,5 +235,28 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
     private static JsonNode? Copy(JsonElement element, string name)
     {
         return Option(element, name) is { } value ? value.ToNode() : null;
+    }
+
+    // Maps to perplexityEmbeddingResponseSchema.
+    private static JsonElement ReadResponse(JsonElement root)
+    {
+        ZodFields.Object(root, "response");
+        ZodFields.Array(root, "data", static (item, name) =>
+        {
+            ZodFields.Object(item, name);
+            ZodFields.String(item, "embedding");
+        });
+        if (ZodFields.NullishObject(root, "usage") is { } usage)
+        {
+            ZodFields.Number(usage, "prompt_tokens");
+            if (ZodFields.NullishObject(usage, "cost") is { } cost)
+            {
+                ZodFields.NullishNumber(cost, "input_cost");
+                ZodFields.NullishNumber(cost, "total_cost");
+                ZodFields.NullishString(cost, "currency");
+            }
+        }
+
+        return root.Clone();
     }
 }

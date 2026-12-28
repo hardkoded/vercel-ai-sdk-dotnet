@@ -199,11 +199,8 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
         var submitted = await _provider
             .PostJsonAsync(RequestUri(), body.StringifyJson(), headers, cancellationToken)
             .ConfigureAwait(false);
-        using var submit = ResponseHandlers.ParseJsonResponseDocument(submitted);
-        var requestId = submit.RootElement.TryGetProperty("request_id", out var idElement)
-            ? idElement.GetStringValue()
-            : null;
-        var pollBody = new JsonObject { ["id"] = requestId ?? string.Empty };
+        var requestId = ResponseHandlers.ParseJsonResponse(submitted, ReadSubmitResponse);
+        var pollBody = new JsonObject { ["id"] = requestId };
         var started = DateTime.UtcNow;
         while (true)
         {
@@ -261,26 +258,31 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
         }
     }
 
-    // Maps to the `result` of `asyncPollResponseSchema`: an object or null, whose `sample` is an optional string.
-    private static (string? Status, string? Sample) ReadPollResponse(JsonElement root)
+    // Maps to asyncSubmitResponseSchema.
+    private static string ReadSubmitResponse(JsonElement root)
     {
-        var status = root.TryGetProperty("status", out var statusElement)
-            ? statusElement.GetStringValue()
-            : null;
-        string? sample = null;
-        if (root.TryGetProperty("result", out var result) && result.ValueKind != JsonValueKind.Null)
-        {
-            if (result.ValueKind != JsonValueKind.Object)
-            {
-                throw new InvalidDataException("result must be an object or null.");
-            }
+        ZodFields.Object(root, "response");
+        return ZodFields.String(root, "request_id");
+    }
 
-            if (result.TryGetProperty("sample", out var sampleElement))
+    // Maps to asyncPollResponseSchema: `result` is an object or null, and is required.
+    private static (string Status, string? Sample) ReadPollResponse(JsonElement root)
+    {
+        ZodFields.Object(root, "response");
+        ZodFields.String(root, "id");
+        var status = ZodFields.String(root, "status");
+        if (!root.TryGetProperty("result", out var result))
+        {
+            throw ZodFields.Expected("result", "object or null");
+        }
+
+        string? sample = null;
+        if (result.ValueKind != JsonValueKind.Null)
+        {
+            ZodFields.Object(result, "result");
+            if (result.TryGetProperty("sample", out _))
             {
-                sample =
-                    sampleElement.ValueKind == JsonValueKind.String
-                        ? sampleElement.GetStringValue()
-                        : throw new InvalidDataException("result.sample must be a string.");
+                sample = ZodFields.String(result, "sample");
             }
         }
 

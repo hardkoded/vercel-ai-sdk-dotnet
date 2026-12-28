@@ -57,6 +57,7 @@ public sealed class PostTencentCloudApiTests
             body,
             headers,
             1794120000,
+            static response => Vercel.AI.ProviderUtils.ZodFields.String(response, "TaskId"),
             CancellationToken.None
         );
     }

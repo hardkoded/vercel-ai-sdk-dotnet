@@ -618,4 +618,76 @@ internal static class TencentTokenHubVideo
             tencentOptions
         );
     }
+
+    // Maps to tokenHubKlingCreateResponseSchema.
+    internal static void ValidateCreateResponse(JsonElement value)
+    {
+        ValidateEnvelope(value);
+        if (ZodFields.NullishObject(value, "data") is { } data)
+        {
+            ZodFields.NullishString(data, "id");
+            ZodFields.NullishString(data, "status");
+        }
+    }
+
+    // Maps to tokenHubKlingStatusResponseSchema. `data` is an array of tasks or one task.
+    internal static void ValidateStatusResponse(JsonElement value)
+    {
+        ValidateEnvelope(value);
+        if (value.TryGetProperty("data", out var data) && data.ValueKind != JsonValueKind.Null)
+        {
+            if (data.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var task in data.EnumerateArray())
+                {
+                    ValidateTask(task);
+                }
+            }
+            else
+            {
+                ValidateTask(data);
+            }
+        }
+
+        if (ZodFields.NullishObject(value, "tokenhub_usage") is { } usage)
+        {
+            ZodFields.NullishNumber(usage, "total_tokens");
+        }
+    }
+
+    private static void ValidateEnvelope(JsonElement value)
+    {
+        ZodFields.Object(value, "response");
+        ValidateNumberOrString(value, "code");
+        ZodFields.NullishString(value, "message");
+        ZodFields.NullishString(value, "request_id");
+    }
+
+    private static void ValidateTask(JsonElement task)
+    {
+        ZodFields.Object(task, "data");
+        ZodFields.NullishString(task, "id");
+        ZodFields.NullishString(task, "status");
+        ZodFields.NullishString(task, "message");
+        ZodFields.NullishArray(task, "outputs", static (output, name) =>
+        {
+            ZodFields.Object(output, name);
+            ZodFields.NullishString(output, "type");
+            ZodFields.NullishString(output, "id");
+            ZodFields.NullishString(output, "url");
+            ValidateNumberOrString(output, "duration");
+        });
+    }
+
+    private static void ValidateNumberOrString(JsonElement value, string name)
+    {
+        if (
+            value.TryGetProperty(name, out var property)
+            && property.ValueKind
+                is not (JsonValueKind.Null or JsonValueKind.Number or JsonValueKind.String)
+        )
+        {
+            throw ZodFields.Expected(name, "number or string");
+        }
+    }
 }

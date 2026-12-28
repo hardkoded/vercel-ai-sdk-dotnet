@@ -184,11 +184,20 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = response.Read(() => ParseDocument(response.Body));
-        var root = document.RootElement.Clone();
         string? modelId = null;
         OperationUsage? usage = null;
-        var parsed = response.Read(() => ParseAnswers(root, response.Body, out modelId, out usage));
+        List<ParsedAnswer> parsed = [];
+        JsonNode? searchResultsNode = null;
+        JsonNode? fetchedResultsNode = null;
+        JsonObject? toolCalls = null;
+        var root = response.Read(() => ResponseHandlers.ParseJsonResponse(response, value =>
+            {
+                parsed = ParseAnswers(value, out modelId, out usage);
+                searchResultsNode = ValidateEvidence(value, "search_results", true);
+                fetchedResultsNode = ValidateEvidence(value, "fetched_results", false);
+                toolCalls = ToolCalls(value);
+                return value.Clone();
+            }));
         if (
             parsed.Count != call.Questions.Count
             || parsed.Any(answer => !call.Questions.ContainsKey(answer.Name))
@@ -276,33 +285,17 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
         }
 
         var perplexityMetadata = new JsonObject();
-        if (
-            root.TryGetProperty("search_results", out var searchResults)
-            && searchResults.ValueKind != JsonValueKind.Null
-        )
+        if (searchResultsNode != null)
         {
-            perplexityMetadata["searchResults"] = ValidateEvidence(
-                searchResults,
-                "search_results",
-                true,
-                response.Body
-            );
+            perplexityMetadata["searchResults"] = searchResultsNode;
         }
 
-        if (
-            root.TryGetProperty("fetched_results", out var fetchedResults)
-            && fetchedResults.ValueKind != JsonValueKind.Null
-        )
+        if (fetchedResultsNode != null)
         {
-            perplexityMetadata["fetchedResults"] = ValidateEvidence(
-                fetchedResults,
-                "fetched_results",
-                false,
-                response.Body
-            );
+            perplexityMetadata["fetchedResults"] = fetchedResultsNode;
         }
 
-        if (response.Read(() => ToolCalls(root, response.Body)) is { } toolCalls)
+        if (toolCalls != null)
         {
             perplexityMetadata["toolCalls"] = toolCalls;
         }
@@ -394,13 +387,13 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
         return (mode, maxStaleness);
     }
 
-    private static JsonNode? ValidateEvidence(
-        JsonElement element,
-        string name,
-        bool search,
-        string body
-    )
+    private static JsonNode? ValidateEvidence(JsonElement root, string name, bool search)
     {
+        if (!root.TryGetProperty(name, out var element) || element.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
         bool Text(JsonElement item, string property, bool nullable)
         {
             if (!item.TryGetProperty(property, out var value))
@@ -433,13 +426,13 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
 
         if (!valid)
         {
-            throw new ApiException("Type validation failed: " + name + " is malformed.", 200, body);
+            throw new InvalidDataException(name + " is malformed.");
         }
 
         return element.ToNode();
     }
 
-    private static JsonObject? ToolCalls(JsonElement root, string body)
+    private static JsonObject? ToolCalls(JsonElement root)
     {
         if (
             !root.TryGetProperty("usage", out var usage)
@@ -453,11 +446,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
 
         if (details.ValueKind != JsonValueKind.Object)
         {
-            throw new ApiException(
-                "Type validation failed: tool_calls_details must be an object.",
-                200,
-                body
-            );
+            throw new InvalidDataException("tool_calls_details must be an object.");
         }
 
         var result = new JsonObject();
@@ -465,11 +454,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
         {
             if (tool.Value.ValueKind != JsonValueKind.Object)
             {
-                throw new ApiException(
-                    "Type validation failed: tool_calls_details entries must be objects.",
-                    200,
-                    body
-                );
+                throw new InvalidDataException("tool_calls_details entries must be objects.");
             }
 
             JsonNode? invocation = null;
@@ -480,11 +465,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
             {
                 if (count.ValueKind != JsonValueKind.Number)
                 {
-                    throw new ApiException(
-                        "Type validation failed: invocation must be a number.",
-                        200,
-                        body
-                    );
+                    throw new InvalidDataException("invocation must be a number.");
                 }
 
                 invocation = count.ToNode();
@@ -575,28 +556,15 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
         return native;
     }
 
-    private static JsonDocument ParseDocument(string body)
-    {
-        try
-        {
-            return SecureJson.ParseDocument(body);
-        }
-        catch (JsonException exception)
-        {
-            throw new ApiException("Invalid JSON response", 200, body, exception);
-        }
-    }
-
     private static List<ParsedAnswer> ParseAnswers(
         JsonElement root,
-        string body,
         out string? modelId,
         out OperationUsage? usage
     )
     {
-        ApiException Malformed(string reason)
+        InvalidDataException Malformed(string reason)
         {
-            return new ApiException("Type validation failed: " + reason, 200, body);
+            return new InvalidDataException(reason);
         }
 
         double Probability(JsonElement element, string what)

@@ -122,26 +122,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             .PostJsonToApiAsync(
                 ApiKeys.Combine(_provider.Options.BaseUrl, "/tts/v1/voice").ToString(),
                 body,
-                async (message, url, requestBodyValues, token) =>
-                {
-                    var read = await ResponseHandlers
-                        .CreateJsonResponseHandler<bool>(_ => true)(
-                            message,
-                            url,
-                            requestBodyValues,
-                            token
-                        )
-                        .ConfigureAwait(false);
-                    ResponseHandlers.ParseJsonResponse(
-                        read.RawValue.GetRawText(),
-                        (int)message.StatusCode,
-                        url,
-                        read.ResponseHeaders,
-                        ParseSpeechResponse,
-                        requestBodyValues
-                    );
-                    return read;
-                },
+                ResponseHandlers.CreateSchemaResponseHandler(ParseSpeechResponse),
                 InworldFailedResponseHandler.Instance,
                 await _provider.HeadersAsync(call.Headers, cancellationToken).ConfigureAwait(false),
                 cancellationToken,
@@ -149,7 +130,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             )
             .ConfigureAwait(false);
         var root = response.RawValue;
-        var audioContent = ParseSpeechResponse(root);
+        var audioContent = response.Value;
         var usage = Option(root, "usage");
         var processedCharactersCount = Option(usage, "processedCharactersCount")
             is { ValueKind: JsonValueKind.Number } count
@@ -192,13 +173,64 @@ public sealed class InworldSpeechModel : ISpeechModel
         );
     }
 
-    // Maps to the audioContent of inworldSpeechResponseSchema.
-    private static string ParseSpeechResponse(JsonElement value) =>
-        value.ValueKind == JsonValueKind.Object
-        && value.TryGetProperty("audioContent", out var audioContent)
-        && audioContent.ValueKind == JsonValueKind.String
-            ? audioContent.GetStringValue()!
-            : throw new InvalidDataException("Expected a string at \"audioContent\".");
+    // Maps to inworldSpeechResponseSchema.
+    private static string ParseSpeechResponse(JsonElement value)
+    {
+        ZodFields.Object(value, "response");
+        var audioContent = ZodFields.String(value, "audioContent");
+        if (ZodFields.NullishObject(value, "usage") is { } usage)
+        {
+            ZodFields.NullishNumber(usage, "processedCharactersCount");
+            ZodFields.NullishString(usage, "modelId");
+        }
+
+        if (ZodFields.NullishObject(value, "timestampInfo") is { } timestampInfo)
+        {
+            if (ZodFields.NullishObject(timestampInfo, "wordAlignment") is { } words)
+            {
+                ZodFields.NullishArray(words, "words", ZodFields.StringItem);
+                ZodFields.NullishArray(words, "wordStartTimeSeconds", ZodFields.NumberItem);
+                ZodFields.NullishArray(words, "wordEndTimeSeconds", ZodFields.NumberItem);
+                ZodFields.NullishArray(words, "phoneticDetails", ParsePhoneticDetail);
+            }
+
+            if (ZodFields.NullishObject(timestampInfo, "characterAlignment") is { } characters)
+            {
+                ZodFields.NullishArray(characters, "characters", ZodFields.StringItem);
+                ZodFields.NullishArray(
+                    characters,
+                    "characterStartTimeSeconds",
+                    ZodFields.NumberItem
+                );
+                ZodFields.NullishArray(characters, "characterEndTimeSeconds", ZodFields.NumberItem);
+            }
+
+            if (ZodFields.NullishObject(timestampInfo, "lipsyncAlignment") is { } lipsync)
+            {
+                ZodFields.NullishArray(lipsync, "visemes", ZodFields.StringItem);
+                ZodFields.NullishArray(lipsync, "visemeStartTimeSeconds", ZodFields.NumberItem);
+                ZodFields.NullishArray(lipsync, "visemeEndTimeSeconds", ZodFields.NumberItem);
+            }
+        }
+
+        ZodFields.NullishString(value, "reasoningInstruction");
+        return audioContent;
+    }
+
+    private static void ParsePhoneticDetail(JsonElement detail, string name)
+    {
+        ZodFields.Object(detail, name);
+        ZodFields.NullishNumber(detail, "wordIndex");
+        ZodFields.NullishArray(detail, "phones", static (phone, phones) =>
+        {
+            ZodFields.Object(phone, phones);
+            ZodFields.NullishString(phone, "phoneSymbol");
+            ZodFields.NullishNumber(phone, "startTimeSeconds");
+            ZodFields.NullishNumber(phone, "durationSeconds");
+            ZodFields.NullishString(phone, "visemeSymbol");
+        });
+        ZodFields.NullishBoolean(detail, "isPartial");
+    }
 
     internal static InworldProvider Create(
         SerializedModelOptions serialized,

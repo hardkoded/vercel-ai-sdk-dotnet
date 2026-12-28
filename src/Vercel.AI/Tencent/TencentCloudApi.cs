@@ -170,6 +170,7 @@ public static class TencentCloudApi
         System.Text.Json.Nodes.JsonObject body,
         IReadOnlyDictionary<string, string?>? headers,
         long timestamp,
+        Action<JsonElement> responseSchema,
         CancellationToken cancellationToken
     )
     {
@@ -244,78 +245,73 @@ public static class TencentCloudApi
             throw ProviderHttp.WithMessage(exception, error);
         }
 
-        return ReadResponse(exchange, url, body);
+        return ReadResponse(exchange, url, body, responseSchema);
     }
 
+    // Upstream createTencentCloudResponseHandler: the envelope, then `Response.Error`, then the response schema.
     private static TencentCloudResponse ReadResponse(
         ProviderExchangeResult exchange,
         string url,
-        System.Text.Json.Nodes.JsonObject requestBody
+        System.Text.Json.Nodes.JsonObject requestBody,
+        Action<JsonElement> responseSchema
     )
     {
-        JsonElement response;
+        var envelope = ResponseHandlers.ParseJsonResponse(
+            exchange.Body,
+            exchange.StatusCode,
+            url,
+            exchange.Headers,
+            ReadEnvelope,
+            requestBody
+        );
+        var response = envelope.GetProperty("Response");
+        if (ZodFields.NullishObject(response, "Error") is { } error)
+        {
+            var code = ZodFields.String(error, "Code");
+            var failure = ProviderHttp.MapStatusWithHeaders(
+                GetTencentCloudErrorStatusCode(code),
+                code + ": " + ZodFields.String(error, "Message"),
+                exchange.Body,
+                exchange.Headers,
+                url,
+                requestBody
+            );
+            failure.SetErrorData(envelope);
+            throw failure;
+        }
+
         try
         {
-            using var document = SecureJson.ParseDocument(exchange.Body);
-            if (
-                document.RootElement.ValueKind != JsonValueKind.Object
-                || !document.RootElement.TryGetProperty("Response", out var inner)
-                || inner.ValueKind != JsonValueKind.Object
-            )
-            {
-                throw Invalid(exchange, url, requestBody);
-            }
-
-            response = inner.Clone();
+            responseSchema(response);
         }
-        catch (JsonException)
+        catch (InvalidDataException cause)
         {
-            throw Invalid(exchange, url, requestBody);
-        }
-
-        if (
-            response.TryGetProperty("Error", out var error)
-            && error.ValueKind == JsonValueKind.Object
-        )
-        {
-            var code =
-                error.TryGetProperty("Code", out var codeValue)
-                && codeValue.ValueKind == JsonValueKind.String
-                    ? codeValue.GetStringValue()
-                    : null;
-            var message =
-                error.TryGetProperty("Message", out var messageValue)
-                && messageValue.ValueKind == JsonValueKind.String
-                    ? messageValue.GetStringValue()
-                    : null;
-            if (code == null || message == null)
-            {
-                throw Invalid(exchange, url, requestBody);
-            }
-
-            throw ProviderHttp.MapStatusWithHeaders(
-                GetTencentCloudErrorStatusCode(code),
-                code + ": " + message,
+            throw ResponseHandlers.InvalidJsonResponse(
                 exchange.Body,
-                exchange.Headers
+                exchange.StatusCode,
+                url,
+                exchange.Headers,
+                requestBody,
+                new TypeValidationException(response, cause, null)
             );
         }
 
         return new TencentCloudResponse(response, exchange.Headers);
     }
 
-    private static ApiException Invalid(
-        ProviderExchangeResult exchange,
-        string url,
-        System.Text.Json.Nodes.JsonObject requestBody
-    )
+    // Maps to tencentCloudEnvelopeSchema.
+    private static JsonElement ReadEnvelope(JsonElement root)
     {
-        return new ApiException("Invalid JSON response", 200, exchange.Body)
+        ZodFields.Object(root, "response");
+        var response = ZodFields.RequiredObject(root, "Response");
+        if (ZodFields.NullishObject(response, "Error") is { } error)
         {
-            Url = url,
-            RequestBodyValues = requestBody,
-            ResponseHeaders = exchange.Headers,
-        };
+            ZodFields.String(error, "Code");
+            ZodFields.String(error, "Message");
+        }
+
+        ZodFields.NullishString(response, "RequestId");
+        return root.Clone();
     }
 
     // A failed HTTP response carries { Response: { Error: { Code, Message } } }.

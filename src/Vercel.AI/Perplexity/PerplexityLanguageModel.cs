@@ -63,16 +63,26 @@ public sealed class PerplexityLanguageModel : ILanguageModel
             {
                 document = SecureJson.ParseDocument(string.IsNullOrWhiteSpace(raw) ? "null" : raw);
             }
-            catch (JsonException)
+            catch (JsonException error)
             {
-                throw new ApiException("Invalid JSON response", 200, raw);
+                throw ResponseHandlers.InvalidJsonResponse(
+                    http,
+                    new JsonParseException(raw, error)
+                );
             }
 
             using (document)
             {
                 if (!PerplexityAgent.TryReadResponse(document.RootElement, out var response))
                 {
-                    throw new ApiException("Invalid JSON response", 200, raw);
+                    throw ResponseHandlers.InvalidJsonResponse(
+                        http,
+                        new TypeValidationException(
+                            document.RootElement.Clone(),
+                            new InvalidDataException("The response is not a response object."),
+                            null
+                        )
+                    );
                 }
 
                 if (

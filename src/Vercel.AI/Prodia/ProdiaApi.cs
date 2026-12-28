@@ -131,11 +131,67 @@ internal static class ProdiaApi
         {
             if (part.ContentDisposition.Contains("name=\"job\""))
             {
-                return JsonParsing.Parse(Encoding.UTF8.GetString(part.Body));
+                var job = JsonParsing.Parse(Encoding.UTF8.GetString(part.Body));
+                try
+                {
+                    ValidateJobResult(job);
+                }
+                catch (InvalidDataException error)
+                {
+                    throw new TypeValidationException(job, error, null);
+                }
+
+                return job;
             }
         }
 
         throw new InvalidResponseDataException(null, "Prodia multipart response missing job part");
+    }
+
+    // Maps to prodiaJobResultSchema. Its optional fields reject null.
+    private static void ValidateJobResult(JsonElement job)
+    {
+        ZodFields.Object(job, "job");
+        ZodFields.String(job, "id");
+        foreach (var name in new[] { "created_at", "updated_at", "expires_at" })
+        {
+            if (job.TryGetProperty(name, out _))
+            {
+                ZodFields.String(job, name);
+            }
+        }
+
+        if (job.TryGetProperty("state", out _))
+        {
+            ZodFields.String(ZodFields.RequiredObject(job, "state"), "current");
+        }
+
+        if (job.TryGetProperty("config", out _))
+        {
+            var config = ZodFields.RequiredObject(job, "config");
+            if (config.TryGetProperty("seed", out _))
+            {
+                ZodFields.Number(config, "seed");
+            }
+        }
+
+        if (job.TryGetProperty("metrics", out _))
+        {
+            var metrics = ZodFields.RequiredObject(job, "metrics");
+            foreach (var name in new[] { "elapsed", "ips" })
+            {
+                if (metrics.TryGetProperty(name, out _))
+                {
+                    ZodFields.Number(metrics, name);
+                }
+            }
+        }
+
+        if (ZodFields.NullishObject(job, "price") is { } price)
+        {
+            ZodFields.String(price, "product");
+            ZodFields.Number(price, "dollars");
+        }
     }
 
     /// <summary>Job id, seed, timing, timestamps, and price from a job result.</summary>

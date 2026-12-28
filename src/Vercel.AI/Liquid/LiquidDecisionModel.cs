@@ -185,7 +185,7 @@ public sealed class DecisionLiquidModel : IDecisionCaller
             .PostJsonToApiAsync(
                 ApiKeys.Combine(_provider.Options.BaseUrl, "decisions/v1/systemone").ToString(),
                 body,
-                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                ResponseHandlers.CreateSchemaResponseHandler(ParseResponse),
                 LiquidError.LiquidFailedResponseHandler,
                 ProviderExchange.Merge(
                     await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
@@ -197,9 +197,7 @@ public sealed class DecisionLiquidModel : IDecisionCaller
             .ConfigureAwait(false);
 
         var root = response.RawValue;
-        var rawBody = root.GetRawText();
-
-        var data = RequestBodies.Read(() => body, () => ParseResponse(root, rawBody));
+        var data = response.Value;
         if (
             data.Answers.Count != call.Questions.Count
             || call.Questions.Keys.Any(id => !data.Answers.Any(answer => answer.Name == id))
@@ -538,11 +536,11 @@ public sealed class DecisionLiquidModel : IDecisionCaller
     }
 
     // Maps to liquidDecisionResponseSchema. A response that does not fit it is an API call error.
-    private static ParsedResponse ParseResponse(JsonElement root, string body)
+    private static ParsedResponse ParseResponse(JsonElement root)
     {
-        ApiException Malformed(string reason)
+        InvalidDataException Malformed(string reason)
         {
-            return new ApiException("Type validation failed: " + reason, 200, body);
+            return new InvalidDataException(reason);
         }
 
         string? Text(JsonElement parent, string property)

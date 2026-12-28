@@ -1328,7 +1328,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                     response.StatusCode,
                     url.AbsoluteUri,
                     response.Headers,
-                    ParseTranscriptStatusResponse,
+                    ParseTranscriptionResponse,
                     response.RequestBodyValues?.Invoke()
                 );
                 switch (ReadString(transcript, "status"))
@@ -1358,7 +1358,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             ReadString(value, "upload_url")
             ?? throw new InvalidDataException("The response has no upload_url.");
 
-        // Maps to assemblyaiSubmitResponseSchema, and to the id and status of assemblyaiTranscriptionResponseSchema.
+        // Maps to assemblyaiSubmitResponseSchema.
         private static JsonElement ParseTranscriptStatusResponse(JsonElement value)
         {
             if (
@@ -1372,6 +1372,57 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             }
 
             return value;
+        }
+
+        // Maps to assemblyaiTranscriptionResponseSchema.
+        private static JsonElement ParseTranscriptionResponse(JsonElement value)
+        {
+            ParseTranscriptStatusResponse(value);
+            ZodFields.NullishString(value, "text");
+            ZodFields.NullishString(value, "language_code");
+            ZodFields.NullishString(value, "speech_model_used");
+            ZodFields.NullishArray(value, "words", ParseWord);
+            ZodFields.NullishArray(value, "utterances", static (utterance, name) =>
+            {
+                ParseWord(utterance, name);
+                ZodFields.NullishArray(utterance, "words", ParseWord);
+            });
+            ZodFields.NullishArray(value, "sentiment_analysis_results", static (result, name) =>
+            {
+                ZodFields.Object(result, name);
+                ZodFields.String(result, "text");
+                ZodFields.NullishNumber(result, "start");
+                ZodFields.NullishNumber(result, "end");
+                ZodFields.String(result, "sentiment");
+                ZodFields.NullishNumber(result, "confidence");
+                ZodFields.NullishString(result, "speaker");
+            });
+            ZodFields.NullishArray(value, "entities", static (entity, name) =>
+            {
+                ZodFields.Object(entity, name);
+                ZodFields.String(entity, "entity_type");
+                ZodFields.String(entity, "text");
+                ZodFields.NullishNumber(entity, "start");
+                ZodFields.NullishNumber(entity, "end");
+            });
+            ZodFields.NullishObject(value, "content_safety_labels");
+            ZodFields.NullishObject(value, "iab_categories_result");
+            ZodFields.NullishObject(value, "auto_highlights_result");
+            ZodFields.NullishNumber(value, "audio_duration");
+            ZodFields.NullishString(value, "error");
+            return value;
+        }
+
+        // Maps to assemblyaiWordSchema.
+        private static void ParseWord(JsonElement word, string name)
+        {
+            ZodFields.Object(word, name);
+            ZodFields.Number(word, "start");
+            ZodFields.Number(word, "end");
+            ZodFields.String(word, "text");
+            ZodFields.NullishNumber(word, "confidence");
+            ZodFields.NullishString(word, "speaker");
+            ZodFields.NullishString(word, "channel");
         }
 
         private JsonObject Body(

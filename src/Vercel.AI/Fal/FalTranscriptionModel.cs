@@ -93,8 +93,7 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var result = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = result.RootElement;
+        var root = ResponseHandlers.ParseJsonResponse(response, ReadTranscriptionResponse);
         var segments = new List<TranscriptSegment>();
         double? duration = null;
         if (
@@ -171,6 +170,21 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
         }
 
         throw new InvalidDataException("Fal queue response is invalid.");
+    }
+
+    // Maps to falTranscriptionResponseSchema.
+    private static JsonElement ReadTranscriptionResponse(JsonElement root)
+    {
+        ZodFields.Object(root, "response");
+        ZodFields.String(root, "text");
+        ZodFields.NullishArray(root, "chunks", static (chunk, name) =>
+        {
+            ZodFields.Object(chunk, name);
+            ZodFields.String(chunk, "text");
+            ZodFields.NullishArray(chunk, "timestamp", ZodFields.NumberItem);
+        });
+        ZodFields.NullishArray(root, "inferred_languages", ZodFields.StringItem);
+        return root.Clone();
     }
 
     // The defaults below apply only when providerOptions.fal is set.
