@@ -108,7 +108,7 @@ public sealed class UploadFileModelResult
         ProviderFileReference providerReference,
         string? mediaType = null,
         string? filename = null,
-        long? byteSize = null,
+        double? byteSize = null,
         DateTime? createdAt = null,
         DateTime? expiresAt = null,
         JsonElement? providerMetadata = null,
@@ -135,7 +135,7 @@ public sealed class UploadFileModelResult
     public string? Filename { get; }
 
     /// <summary>Byte size.</summary>
-    public long? ByteSize { get; }
+    public double? ByteSize { get; }
 
     /// <summary>Creation time.</summary>
     public DateTime? CreatedAt { get; }
@@ -175,7 +175,7 @@ public sealed class UploadFileResult
         ProviderFileReference providerReference,
         string? mediaType,
         string? filename,
-        long? byteSize,
+        double? byteSize,
         DateTime? createdAt,
         DateTime? expiresAt,
         JsonElement? providerMetadata,
@@ -202,7 +202,7 @@ public sealed class UploadFileResult
     public string? Filename { get; }
 
     /// <summary>Byte size.</summary>
-    public long? ByteSize { get; }
+    public double? ByteSize { get; }
 
     /// <summary>Creation time.</summary>
     public DateTime? CreatedAt { get; }

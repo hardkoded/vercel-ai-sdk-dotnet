@@ -1209,13 +1209,7 @@ public sealed class OpenAIMediaTests
     )]
     public async Task UploadsSkillFiles()
     {
-        var capture = new OpenAICapture
-        {
-            ResponseBytes = System.Text.Encoding.UTF8.GetBytes(
-                "{\"id\":\"skill_1\",\"name\":\"test\"}"
-            ),
-            ResponseMediaType = "application/json",
-        };
+        var capture = SkillFixture();
         await new OpenAISkillStore(OpenAITestSupport.Provider(capture)).UploadAsync(
             new[]
             {
@@ -1261,11 +1255,7 @@ public sealed class OpenAIMediaTests
     )]
     public async Task OmitsSkillWarnings()
     {
-        var capture = new OpenAICapture
-        {
-            ResponseBytes = System.Text.Encoding.UTF8.GetBytes("{\"id\":\"skill_1\"}"),
-            ResponseMediaType = "application/json",
-        };
+        var capture = SkillFixture();
         var result = await new OpenAISkillStore(OpenAITestSupport.Provider(capture)).UploadAsync(
             new[] { new OpenAISkillFile("SKILL.md", new byte[] { 1 }, "text/markdown") },
             null,

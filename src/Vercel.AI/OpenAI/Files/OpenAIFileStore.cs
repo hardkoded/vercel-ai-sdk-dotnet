@@ -34,7 +34,7 @@ public sealed class OpenAIFileMetadata
         string id,
         string? filename,
         string? purpose,
-        int? bytes,
+        double? bytes,
         double? createdAt,
         string? status,
         double? expiresAt
@@ -61,7 +61,7 @@ public sealed class OpenAIFileMetadata
     public string? Purpose { get; }
 
     /// <summary>Size in bytes.</summary>
-    public int? Bytes { get; }
+    public double? Bytes { get; }
 
     /// <summary>Creation time. Null when the response omits it or it is outside the <see cref="DateTimeOffset"/> range.</summary>
     public DateTimeOffset? CreatedAt { get; }
@@ -94,9 +94,9 @@ public sealed class OpenAIFileMetadata
                 inner["purpose"] = Purpose;
             }
 
-            if (Bytes != null)
+            if (Bytes is { } bytes)
             {
-                inner["bytes"] = Bytes;
+                inner["bytes"] = ProviderOptionsJson.Number(bytes);
             }
 
             if (_createdAt != null)
@@ -485,14 +485,16 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
                 replayableBody
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
-            Encoding.UTF8.GetString(response.Body),
-            200,
-            ApiKeys.Combine(_provider.Options.BaseUrl, "files").ToString(),
-            response.Headers,
-            response.RequestBodyValues
+        return Read(
+            ResponseHandlers.ParseJsonResponse(
+                Encoding.UTF8.GetString(response.Body),
+                200,
+                ApiKeys.Combine(_provider.Options.BaseUrl, "files").AbsoluteUri,
+                response.Headers,
+                OpenAIFilesApi.OpenAIFilesResponseSchema,
+                response.RequestBodyValues?.Invoke()
+            )
         );
-        return Read(document.RootElement);
     }
 
     /// <summary>Reads file metadata.</summary>
@@ -502,8 +504,8 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     )
     {
         var id = RequireId(file);
-        using var document = await _provider
-            .Http.SendJsonAsync(
+        var response = await _provider
+            .Http.SendJsonStringAsync(
                 HttpMethod.Get,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "files/" + PathSegments.Encode(id)),
                 null,
@@ -513,7 +515,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return Read(document.RootElement);
+        return Read(Validate(response, OpenAIFilesApi.OpenAIFilesResponseSchema));
     }
 
     /// <summary>
@@ -563,8 +565,8 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     )
     {
         var id = RequireId(file);
-        using var document = await _provider
-            .Http.SendJsonAsync(
+        var response = await _provider
+            .Http.SendJsonStringAsync(
                 HttpMethod.Delete,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "files/" + PathSegments.Encode(id)),
                 null,
@@ -574,18 +576,10 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var root = document.RootElement;
-        var deletedId =
-            root.TryGetProperty("id", out var idElement)
-            && idElement.ValueKind == JsonValueKind.String
-                ? idElement.GetStringValue()!
-                : id;
-        var deleted =
-            root.TryGetProperty("deleted", out var deletedElement)
-            && deletedElement.ValueKind == JsonValueKind.True;
+        var deleted = Validate(response, OpenAIFilesApi.OpenAIFileDeleteResponseSchema);
         return new OpenAIFileDeleteResult(
-            new Dictionary<string, string> { ["openai"] = deletedId },
-            deleted
+            new Dictionary<string, string> { ["openai"] = deleted.Id },
+            deleted.Deleted
         );
     }
 
@@ -600,39 +594,24 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         return file.OpenAI!;
     }
 
-    private static OpenAIFileMetadata Read(JsonElement root)
-    {
-        var id = root.TryGetProperty("id", out var idElement)
-            ? idElement.GetStringValue() ?? string.Empty
-            : string.Empty;
-        var filename =
-            root.TryGetProperty("filename", out var filenameElement)
-            && filenameElement.ValueKind == JsonValueKind.String
-                ? filenameElement.GetStringValue()
-                : null;
-        var purpose =
-            root.TryGetProperty("purpose", out var purposeElement)
-            && purposeElement.ValueKind == JsonValueKind.String
-                ? purposeElement.GetStringValue()
-                : null;
-        int? bytes =
-            root.TryGetProperty("bytes", out var bytesElement)
-            && bytesElement.TryGetInt32(out var size)
-                ? size
-                : null;
-        var status =
-            root.TryGetProperty("status", out var statusElement)
-            && statusElement.ValueKind == JsonValueKind.String
-                ? statusElement.GetStringValue()
-                : null;
-        return new OpenAIFileMetadata(
-            id,
-            filename,
-            purpose,
-            bytes,
-            OpenAIJson.Unix(root, "created_at"),
-            status,
-            OpenAIJson.Unix(root, "expires_at")
+    private static T Validate<T>(ProviderTextResponse response, Func<JsonElement, T> schema) =>
+        ResponseHandlers.ParseJsonResponse(
+            response.Body,
+            response.StatusCode,
+            response.Url,
+            response.Headers,
+            schema,
+            response.RequestBodyValues?.Invoke()
         );
-    }
+
+    private static OpenAIFileMetadata Read(OpenAIFilesResponse response) =>
+        new(
+            response.Id,
+            response.Filename,
+            response.Purpose,
+            response.Bytes,
+            response.CreatedAt,
+            response.Status,
+            response.ExpiresAt
+        );
 }

@@ -4,7 +4,6 @@
 
 using System.Net.Http.Headers;
 using System.Text;
-using System.Text.Json;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -145,45 +144,22 @@ public sealed class OpenAISkillStore : ISkillStore
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(
+        var skill = ResponseHandlers.ParseJsonResponse(
             Encoding.UTF8.GetString(response.Body),
             200,
-            ApiKeys.Combine(_provider.Options.BaseUrl, "skills").ToString(),
+            ApiKeys.Combine(_provider.Options.BaseUrl, "skills").AbsoluteUri,
             response.Headers,
-            response.RequestBodyValues
+            OpenAISkillsApi.OpenAISkillResponseSchema,
+            response.RequestBodyValues?.Invoke()
         );
-        var root = document.RootElement;
-        var id = root.TryGetProperty("id", out var idElement)
-            ? idElement.GetStringValue() ?? string.Empty
-            : string.Empty;
-        var name =
-            root.TryGetProperty("name", out var nameElement)
-            && nameElement.ValueKind == JsonValueKind.String
-                ? nameElement.GetStringValue()
-                : null;
-        var description =
-            root.TryGetProperty("description", out var descriptionElement)
-            && descriptionElement.ValueKind == JsonValueKind.String
-                ? descriptionElement.GetStringValue()
-                : null;
-        var latest =
-            root.TryGetProperty("latest_version", out var latestElement)
-            && latestElement.ValueKind == JsonValueKind.String
-                ? latestElement.GetStringValue()
-                : null;
-        var defaultVersion =
-            root.TryGetProperty("default_version", out var defaultElement)
-            && defaultElement.ValueKind == JsonValueKind.String
-                ? defaultElement.GetStringValue()
-                : null;
         return new OpenAISkillUpload(
-            id,
-            name,
-            description,
-            latest,
-            defaultVersion,
-            OpenAIJson.Unix(root, "created_at"),
-            OpenAIJson.Unix(root, "updated_at"),
+            skill.Id,
+            skill.Name,
+            skill.Description,
+            skill.LatestVersion,
+            skill.DefaultVersion,
+            skill.CreatedAt,
+            skill.UpdatedAt,
             warnings
         );
     }
