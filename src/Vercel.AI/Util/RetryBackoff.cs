@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Globalization;
+using Vercel.AI.Gateway;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
@@ -262,15 +263,9 @@ public sealed class RetryWithExponentialBackoffRespectingRetryHeaders
 
     private static IReadOnlyDictionary<string, string>? GetHeaders(object error)
     {
-        var api = error as ApiException;
-        if (api != null)
+        if (error is ApiException api)
         {
             return api.ResponseHeaders;
-        }
-
-        if (error is ApiException apiException)
-        {
-            return apiException.ResponseHeaders;
         }
 
         if (error is RetryableCallException call)
@@ -278,19 +273,7 @@ public sealed class RetryWithExponentialBackoffRespectingRetryHeaders
             return call.ResponseHeaders;
         }
 
-        var gateway = error as GatewayError;
-        if (gateway != null && gateway.Cause is ApiException cause)
-        {
-            return cause.ResponseHeaders;
-        }
-
-        var exception = error as Exception;
-        if (exception != null && exception.InnerException is ApiException inner)
-        {
-            return inner.ResponseHeaders;
-        }
-
-        return null;
+        return error is GatewayError { Cause: ApiException cause } ? cause.ResponseHeaders : null;
     }
 
     private static string? GetHeader(IReadOnlyDictionary<string, string> headers, string name)
