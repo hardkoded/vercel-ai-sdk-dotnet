@@ -843,6 +843,34 @@ public sealed class ValueHelperTests
 
     [Fact]
     [UpstreamTest(
+        "packages/provider-utils/src/uint8-utils.test.ts::convertBase64ToUint8Array::decodes every byte value at its position",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Base64_decodes_every_byte_value_at_its_position()
+    {
+        var bytes = new byte[100_000];
+        for (var index = 0; index < bytes.Length; index++)
+        {
+            bytes[index] = (byte)(index % 256);
+        }
+
+        var base64 = ByteEncoding.ToBase64(bytes);
+
+        Assert.Equal(bytes, ByteEncoding.FromBase64(base64));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/provider-utils/src/uint8-utils.test.ts::convertBase64ToUint8Array::rejects characters outside the base64 alphabet",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Base64_rejects_characters_outside_the_alphabet()
+    {
+        Assert.Throws<FormatException>(() => ByteEncoding.FromBase64("SGVs*G8="));
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/provider-utils/src/uint8-utils.test.ts::convertToBase64::returns base64 strings unchanged",
         Coverage = UpstreamCoverage.Covered
     )]

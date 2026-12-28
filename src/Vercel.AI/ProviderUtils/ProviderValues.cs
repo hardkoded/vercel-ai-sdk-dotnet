@@ -511,8 +511,6 @@ public static class ProviderValues
 /// <summary>Base64 conversions for inline file bytes.</summary>
 public static class ByteEncoding
 {
-    private static readonly char[] AsciiWhitespace = ['\t', '\n', '\f', '\r', ' '];
-
     /// <summary>Encodes bytes as standard base64.</summary>
     public static string ToBase64(byte[] bytes)
     {
@@ -525,7 +523,7 @@ public static class ByteEncoding
     }
 
     /// <summary>
-    /// Decodes standard or base64url text, with or without padding, ignoring ASCII whitespace. An empty string
+    /// Decodes standard or base64url text, with complete or no padding, ignoring ASCII whitespace. An empty string
     /// decodes to an empty array. Maps to <c>convertBase64ToUint8Array</c>.
     /// </summary>
     public static byte[] FromBase64(string text)
@@ -540,22 +538,35 @@ public static class ByteEncoding
             return Array.Empty<byte>();
         }
 
-        var normalized = text.Replace('-', '+').Replace('_', '/');
-        if (normalized.IndexOfAny(AsciiWhitespace) >= 0)
+        // Room for the text and up to three added padding characters.
+        var normalized = new char[text.Length + 3];
+        var length = 0;
+        foreach (var c in text)
         {
-            // `atob` drops whitespace before it looks at the length.
-            normalized = string.Concat(
-                normalized.Split(AsciiWhitespace, StringSplitOptions.RemoveEmptyEntries)
-            );
+            // `atob` drops ASCII whitespace before it looks at the length.
+            if (c is '\t' or '\n' or '\f' or '\r' or ' ')
+            {
+                continue;
+            }
+
+            normalized[length++] = c switch
+            {
+                '-' => '+',
+                '_' => '/',
+                _ => c,
+            };
         }
 
-        var padding = normalized.Length % 4;
-        if (padding != 0)
+        // `atob` adds no padding to text that already has some, so "Zg=" is rejected.
+        if (length > 0 && normalized[length - 1] != '=')
         {
-            normalized = normalized + new string('=', 4 - padding);
+            while (length % 4 != 0)
+            {
+                normalized[length++] = '=';
+            }
         }
 
-        return Convert.FromBase64String(normalized);
+        return Convert.FromBase64CharArray(normalized, 0, length);
     }
 
     /// <summary>Returns base64 text unchanged, or encodes bytes.</summary>
