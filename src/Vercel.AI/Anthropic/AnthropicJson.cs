@@ -203,7 +203,9 @@ internal static class AnthropicJson
             element.WriteKeepingSurrogates(writer);
         }
 
-        return UnescapeSurrogatePairs(System.Text.Encoding.UTF8.GetString(stream.ToArray()));
+        return JsonStrings.AsJavaScript(
+            UnescapeSurrogatePairs(System.Text.Encoding.UTF8.GetString(stream.ToArray()))
+        );
     }
 
     // The encoder of System.Text.Json always escapes characters outside the basic plane, such as emoji.

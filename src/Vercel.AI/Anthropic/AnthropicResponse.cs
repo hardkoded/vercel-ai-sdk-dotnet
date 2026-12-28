@@ -700,7 +700,9 @@ public static class AnthropicResponse
         var id = AnthropicJson.String(part, "tool_use_id") ?? string.Empty;
         mcpNames.TryGetValue(id, out var call);
 
-        var result = part.TryGetProperty("content", out var body) ? body.GetRawText() : "null";
+        var result = part.TryGetProperty("content", out var body)
+            ? AnthropicJson.Compact(body)
+            : "null";
         content.Add(
             new GeneratedToolResult(
                 id,
@@ -881,7 +883,7 @@ public static class AnthropicResponse
         if (AnthropicJson.String(part, "type") != "code_execution_tool_result")
         {
             // code execution 20250825: the result is passed through.
-            content.Add(new GeneratedToolResult(id, name, body.GetRawText(), false));
+            content.Add(new GeneratedToolResult(id, name, AnthropicJson.Compact(body), false));
             return;
         }
 
