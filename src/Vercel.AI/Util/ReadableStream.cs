@@ -483,7 +483,8 @@ public class ReadableStream<T>
                     }
                     catch (Exception error)
                     {
-                        // the pipe cancels its source with the error of the transform
+                        // The pipe cancels its source with the error of the transform, at once: it does not wait for abort.
+                        var cancelled = reader.CancelFromPipeAsync(error);
                         try
                         {
                             if (abort is not null)
@@ -498,7 +499,7 @@ public class ReadableStream<T>
                             destination.Error(abortError);
                         }
 
-                        await reader.CancelFromPipeAsync(error).ConfigureAwait(false);
+                        await cancelled.ConfigureAwait(false);
                         return;
                     }
 
