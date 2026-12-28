@@ -485,25 +485,27 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return sse.ToStreamResult(
-            StreamAsync(options, prepared, sse.Events, cancellationToken),
-            json
-        );
+        return sse.ToStreamResult(StreamAsync(options, prepared, sse, cancellationToken), json);
     }
 
     private async IAsyncEnumerable<LanguageModelStreamPart> StreamAsync(
         LanguageModelCallOptions options,
         OpenAIChatPreparedRequest prepared,
-        IAsyncEnumerable<string> events,
+        ProviderSseResponse sse,
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
-        var enumerator = events.GetAsyncEnumerator(cancellationToken);
+        var enumerator = sse.Events.GetAsyncEnumerator(cancellationToken);
         try
         {
             var checkedStream = await OpenAIStreamError
-                .ThrowIfErrorBeforeOutputAsync(enumerator, ErrorFrame, data =>
-                    !IsJsonObject(data) || IsOutputChunk(data)
+                .ThrowIfErrorBeforeOutputAsync(
+                    enumerator,
+                    ErrorFrame,
+                    data => !IsJsonObject(data) || IsOutputChunk(data),
+                    url: sse.Url,
+                    requestBodyValues: sse.RequestBodyValues,
+                    responseHeaders: sse.Headers
                 )
                 .ConfigureAwait(false);
             yield return new StreamStartStreamPart(ToCallWarnings(prepared.Warnings));

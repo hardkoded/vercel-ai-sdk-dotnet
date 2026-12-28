@@ -250,7 +250,9 @@ public sealed class HeyGenVideoModel : IVideoModel
 
         if (string.IsNullOrEmpty(videoId))
         {
-            throw new ApiException("Invalid JSON response", 200, response.Body);
+            var error = new ApiException("Invalid JSON response", 200, response.Body);
+            error.SetRequestBodyValues(response.RequestBodyValues?.Invoke());
+            throw error;
         }
 
         operation["videoId"] = videoId;

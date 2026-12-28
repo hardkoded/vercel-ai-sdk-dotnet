@@ -428,7 +428,10 @@ public class OpenAICompatibleProvider : ProviderBase
             throw error;
         }
 
-        return new OpenAICompatibleBinaryResponse(bytes, copied, status);
+        return new OpenAICompatibleBinaryResponse(bytes, copied, status)
+        {
+            RequestBodyValues = bodyValues,
+        };
     }
 
     private async Task<ProviderTextResponse> ReadTextAsync(
@@ -1350,6 +1353,9 @@ public sealed class OpenAICompatibleBinaryResponse
 
     /// <summary>HTTP status code.</summary>
     public int StatusCode { get; }
+
+    /// <summary>Request body values of the call, for an error about the bytes. Read only when that error is built.</summary>
+    internal Func<object?>? RequestBodyValues { get; init; }
 }
 
 /// <summary>An open SSE response. The caller disposes it.</summary>

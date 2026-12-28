@@ -288,6 +288,13 @@ public sealed class FalVideoModel : IVideoModel
 
     private VideoStatusResult BuildResult(ProviderExchangeResult response, DateTimeOffset timestamp)
     {
+        static ApiException Invalid(ProviderExchangeResult invalid)
+        {
+            var error = new ApiException("Invalid JSON response", invalid.StatusCode, invalid.Body);
+            error.SetRequestBodyValues(invalid.RequestBodyValues?.Invoke());
+            return error;
+        }
+
         JsonDocument document;
         try
         {
@@ -295,7 +302,7 @@ public sealed class FalVideoModel : IVideoModel
         }
         catch (JsonException)
         {
-            throw new ApiException("Invalid JSON response", response.StatusCode, response.Body);
+            throw Invalid(response);
         }
 
         using (document)
@@ -303,7 +310,7 @@ public sealed class FalVideoModel : IVideoModel
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {
-                throw new ApiException("Invalid JSON response", response.StatusCode, response.Body);
+                throw Invalid(response);
             }
 
             var hasVideo =
@@ -430,7 +437,13 @@ public sealed class FalVideoModel : IVideoModel
         }
         catch (JsonException)
         {
-            throw new ApiException("Invalid JSON response", response.StatusCode, response.Body);
+            var error = new ApiException(
+                "Invalid JSON response",
+                response.StatusCode,
+                response.Body
+            );
+            error.SetRequestBodyValues(response.RequestBodyValues?.Invoke());
+            throw error;
         }
 
         if (string.IsNullOrEmpty(responseUrl))

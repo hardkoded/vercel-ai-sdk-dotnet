@@ -258,29 +258,38 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
             page = document.RootElement.Clone();
         }
 
-        if (
-            !page.TryGetProperty("data", out var data)
-            || data.ValueKind != JsonValueKind.Array
-            || !page.TryGetProperty("has_more", out var hasMore)
-            || (hasMore.ValueKind != JsonValueKind.True && hasMore.ValueKind != JsonValueKind.False)
-            || (
-                page.TryGetProperty("last_id", out var lastIdValue)
-                && lastIdValue.ValueKind != JsonValueKind.Null
-                && lastIdValue.ValueKind != JsonValueKind.String
+        return RequestBodies.Read(RequestBodies.NoBody, () =>
+        {
+            if (
+                !page.TryGetProperty("data", out var data)
+                || data.ValueKind != JsonValueKind.Array
+                || !page.TryGetProperty("has_more", out var hasMore)
+                || (
+                    hasMore.ValueKind != JsonValueKind.True
+                    && hasMore.ValueKind != JsonValueKind.False
+                )
+                || (
+                    page.TryGetProperty("last_id", out var lastIdValue)
+                    && lastIdValue.ValueKind != JsonValueKind.Null
+                    && lastIdValue.ValueKind != JsonValueKind.String
+                )
             )
-        )
-        {
-            throw new ApiException("Invalid JSON response", 200, page.GetRawText());
-        }
+            {
+                throw new ApiException("Invalid JSON response", 200, page.GetRawText());
+            }
 
-        var batches = new List<ListedBatch>();
-        foreach (var batch in data.EnumerateArray())
-        {
-            batches.Add(Fill(new ListedBatch { Id = Str(Validate(batch), "id")! }, batch));
-        }
+            var batches = new List<ListedBatch>();
+            foreach (var batch in data.EnumerateArray())
+            {
+                batches.Add(Fill(new ListedBatch { Id = Str(Validate(batch), "id")! }, batch));
+            }
 
-        var lastId = Str(page, "last_id");
-        return new BatchListResult(batches, hasMore.GetBoolean() && lastId != null ? lastId : null);
+            var lastId = Str(page, "last_id");
+            return new BatchListResult(
+                batches,
+                hasMore.GetBoolean() && lastId != null ? lastId : null
+            );
+        });
     }
 
     // Upstream's batch response schema.
@@ -396,16 +405,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
             .Http.SendJsonStringAsync(method, uri, body, headers, cancellationToken)
             .ConfigureAwait(false);
         using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        try
-        {
-            return Validate(document.RootElement.Clone());
-        }
-        catch (ApiException error)
-        {
-            // Upstream's response handler keeps requestBodyValues on a schema failure.
-            error.SetRequestBodyValues(response.RequestBodyValues?.Invoke());
-            throw;
-        }
+        return response.Read(() => Validate(document.RootElement.Clone()));
     }
 
     private async Task<JsonElement> RetrieveBatchAsync(

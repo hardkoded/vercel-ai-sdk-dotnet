@@ -115,7 +115,12 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
                 )
                 .ConfigureAwait(false);
             return new ImageGenerationResult(
-                ReadImages(edited, editUri, DeepInfraEditResponseSchema),
+                ReadImages(
+                    edited,
+                    editUri,
+                    DeepInfraEditResponseSchema,
+                    edited.RequestBodyValues?.Invoke()
+                ),
                 warnings,
                 new ImageResponseInfo(timestamp, ModelId, edited.Headers)
             );

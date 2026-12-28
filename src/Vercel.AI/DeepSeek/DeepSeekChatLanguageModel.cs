@@ -123,34 +123,37 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        JsonDocument document;
-        try
+        return http.Read(() =>
         {
-            document = SecureJson.ParseDocument(http.Body);
-        }
-        catch (JsonException)
-        {
-            throw new ApiException("Invalid JSON response", 200, http.Body);
-        }
-
-        using (document)
-        {
-            var root = document.RootElement;
-            if (!DeepSeekChatApiTypes.IsValidResponse(root))
+            JsonDocument document;
+            try
             {
-                throw new ApiException(
-                    "Invalid JSON response",
-                    200,
-                    http.Body,
-                    new TypeValidationException(
-                        "Type validation failed: Value: " + http.Body + ".",
-                        root.Clone()
-                    )
-                );
+                document = SecureJson.ParseDocument(http.Body);
+            }
+            catch (JsonException)
+            {
+                throw new ApiException("Invalid JSON response", 200, http.Body);
             }
 
-            return Parse(root, args, json, warnings, http.Body, http.Headers);
-        }
+            using (document)
+            {
+                var root = document.RootElement;
+                if (!DeepSeekChatApiTypes.IsValidResponse(root))
+                {
+                    throw new ApiException(
+                        "Invalid JSON response",
+                        200,
+                        http.Body,
+                        new TypeValidationException(
+                            "Type validation failed: Value: " + http.Body + ".",
+                            root.Clone()
+                        )
+                    );
+                }
+
+                return Parse(root, args, json, warnings, http.Body, http.Headers);
+            }
+        });
     }
 
     /// <inheritdoc />

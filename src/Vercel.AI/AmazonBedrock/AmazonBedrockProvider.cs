@@ -386,7 +386,9 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             .ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            throw AmazonBedrockErrors.Create((int)response.StatusCode, text);
+            var error = AmazonBedrockErrors.Create((int)response.StatusCode, text);
+            error.SetRequestBodyValues(RequestBodies.FromJson(bodyObject.StringifyJson()));
+            throw error;
         }
 
         var headers = CopyHeaders(response);
@@ -405,7 +407,10 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 (int)response.StatusCode,
                 text,
                 new TypeValidationException(invalid, document.RootElement.Clone())
-            );
+            )
+            {
+                RequestBodyValues = RequestBodies.FromJson(bodyObject.StringifyJson()),
+            };
         }
 
         return Parse(document.RootElement, warnings, headers, usesJsonTool, usesJsonInstruction);
@@ -446,15 +451,27 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 var errorText = await CancellableReads
                     .ReadAsStringAsync(response.Content, cancellationToken)
                     .ConfigureAwait(false);
-                throw AmazonBedrockErrors.Create((int)response.StatusCode, errorText);
+                var error = AmazonBedrockErrors.Create((int)response.StatusCode, errorText);
+                error.SetRequestBodyValues(RequestBodies.FromJson(requestBody));
+                throw error;
             }
 
-            var (headers, chunks) = await StreamResponseHandler(
-                    response,
-                    AmazonBedrockStreamSchema.Validate,
-                    cancellationToken
-                )
-                .ConfigureAwait(false);
+            IReadOnlyDictionary<string, string> headers;
+            IAsyncEnumerable<AmazonBedrockStreamChunk> chunks;
+            try
+            {
+                (headers, chunks) = await StreamResponseHandler(
+                        response,
+                        AmazonBedrockStreamSchema.Validate,
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false);
+            }
+            catch (ApiException error)
+            {
+                error.SetRequestBodyValues(RequestBodies.FromJson(requestBody));
+                throw;
+            }
             return new LanguageModelStreamResult(
                 new ReleasingAsyncEnumerable<LanguageModelStreamPart>(
                     StreamAsync(

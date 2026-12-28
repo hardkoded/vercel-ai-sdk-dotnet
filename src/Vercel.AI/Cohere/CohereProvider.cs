@@ -350,56 +350,62 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                 _provider.Http.ToFetchFunction()
             )
             .ConfigureAwait(false);
-        var responseBody = response.RawValue.GetRawText();
-        var root = response.RawValue;
-        if (
-            !root.TryGetProperty("embeddings", out var embeddings)
-            || embeddings.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array)
-        )
-        {
-            throw new ApiException("Invalid JSON response", 200, responseBody);
-        }
-
-        var vectorsElement = embeddings;
-        var found =
-            embeddings.ValueKind == JsonValueKind.Object
-                ? embeddings.TryGetProperty(embeddingType, out vectorsElement)
-                : embeddingType == "float";
-        if (!found)
-        {
-            throw new ApiException("Invalid JSON response", 200, responseBody);
-        }
-
-        // Integer and packed binary formats are returned as-is, not scaled or unpacked.
-        var vectors = new List<float[]>();
-        foreach (var embedding in vectorsElement.EnumerateArray())
-        {
-            var vector = new float[embedding.GetArrayLength()];
-            var index = 0;
-            foreach (var number in embedding.EnumerateArray())
+        return RequestBodies.Read(
+            () => body,
+            () =>
             {
-                if (number.ValueKind != JsonValueKind.Number)
+                var responseBody = response.RawValue.GetRawText();
+                var root = response.RawValue;
+                if (
+                    !root.TryGetProperty("embeddings", out var embeddings)
+                    || embeddings.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array)
+                )
                 {
                     throw new ApiException("Invalid JSON response", 200, responseBody);
                 }
 
-                vector[index++] = number.GetSingle();
+                var vectorsElement = embeddings;
+                var found =
+                    embeddings.ValueKind == JsonValueKind.Object
+                        ? embeddings.TryGetProperty(embeddingType, out vectorsElement)
+                        : embeddingType == "float";
+                if (!found)
+                {
+                    throw new ApiException("Invalid JSON response", 200, responseBody);
+                }
+
+                // Integer and packed binary formats are returned as-is, not scaled or unpacked.
+                var vectors = new List<float[]>();
+                foreach (var embedding in vectorsElement.EnumerateArray())
+                {
+                    var vector = new float[embedding.GetArrayLength()];
+                    var index = 0;
+                    foreach (var number in embedding.EnumerateArray())
+                    {
+                        if (number.ValueKind != JsonValueKind.Number)
+                        {
+                            throw new ApiException("Invalid JSON response", 200, responseBody);
+                        }
+
+                        vector[index++] = number.GetSingle();
+                    }
+
+                    vectors.Add(vector);
+                }
+
+                // Image inputs are billed in image tokens. Embed v3.0 models bill images per image and
+                // report no tokens for them.
+                int? tokens =
+                    root.TryGetProperty("meta", out var meta)
+                    && meta.TryGetProperty("billed_units", out var billed)
+                        ? TokenCount(billed, "input_tokens") + TokenCount(billed, "image_tokens")
+                        : null;
+                return new EmbeddingResult(
+                    vectors,
+                    tokens,
+                    response: new EmbeddingResponseInfo(response.ResponseHeaders, responseBody)
+                );
             }
-
-            vectors.Add(vector);
-        }
-
-        // Image inputs are billed in image tokens. Embed v3.0 models bill images per image and
-        // report no tokens for them.
-        int? tokens =
-            root.TryGetProperty("meta", out var meta)
-            && meta.TryGetProperty("billed_units", out var billed)
-                ? TokenCount(billed, "input_tokens") + TokenCount(billed, "image_tokens")
-                : null;
-        return new EmbeddingResult(
-            vectors,
-            tokens,
-            response: new EmbeddingResponseInfo(response.ResponseHeaders, responseBody)
         );
     }
 

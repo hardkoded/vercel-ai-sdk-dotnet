@@ -166,6 +166,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
 
         var headers = await HeadersAsync(call, cancellationToken).ConfigureAwait(false);
         JsonElement upload;
+        Func<object?>? uploadBodyValues;
         using (var content = new MultipartFormDataContent())
         {
             var fileContent = new ByteArrayContent(Encoding.UTF8.GetBytes(file.ToString()));
@@ -194,10 +195,13 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                 response.RequestBodyValues
             );
             upload = document.RootElement.Clone();
+            uploadBodyValues = response.RequestBodyValues;
         }
 
-        var inputFileId = Str(upload, "id")
-            ?? throw new ApiException("Invalid JSON response", 200, upload.GetRawText());
+        var inputFileId = RequestBodies.Read(uploadBodyValues, () =>
+            Str(upload, "id")
+            ?? throw new ApiException("Invalid JSON response", 200, upload.GetRawText())
+        );
         var body = new JsonObject
         {
             ["input_file_id"] = inputFileId,
@@ -305,26 +309,38 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
             page = document.RootElement.Clone();
         }
 
-        if (
-            !page.TryGetProperty("data", out var data)
-            || data.ValueKind != JsonValueKind.Array
-            || !page.TryGetProperty("has_more", out var hasMore)
-            || (hasMore.ValueKind != JsonValueKind.True && hasMore.ValueKind != JsonValueKind.False)
-        )
+        return RequestBodies.Read(RequestBodies.NoBody, () =>
         {
-            throw new ApiException("Invalid JSON response", 200, page.GetRawText());
-        }
+            if (
+                !page.TryGetProperty("data", out var data)
+                || data.ValueKind != JsonValueKind.Array
+                || !page.TryGetProperty("has_more", out var hasMore)
+                || (
+                    hasMore.ValueKind != JsonValueKind.True
+                    && hasMore.ValueKind != JsonValueKind.False
+                )
+            )
+            {
+                throw new ApiException("Invalid JSON response", 200, page.GetRawText());
+            }
 
-        var batches = new List<ListedBatch>();
-        foreach (var batch in data.EnumerateArray())
-        {
-            batches.Add(
-                FillWithFileMetadata(new ListedBatch { Id = Str(Validate(batch), "id")! }, batch)
+            var batches = new List<ListedBatch>();
+            foreach (var batch in data.EnumerateArray())
+            {
+                batches.Add(
+                    FillWithFileMetadata(
+                        new ListedBatch { Id = Str(Validate(batch), "id")! },
+                        batch
+                    )
+                );
+            }
+
+            var lastId = Str(page, "last_id");
+            return new BatchListResult(
+                batches,
+                hasMore.GetBoolean() && lastId != null ? lastId : null
             );
-        }
-
-        var lastId = Str(page, "last_id");
-        return new BatchListResult(batches, hasMore.GetBoolean() && lastId != null ? lastId : null);
+        });
     }
 
     /// <inheritdoc />
@@ -433,7 +449,8 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
         using var document = await _provider
             .Http.SendJsonAsync(method, url, body, headers, cancellationToken)
             .ConfigureAwait(false);
-        return Validate(document.RootElement.Clone());
+        var batch = document.RootElement.Clone();
+        return RequestBodies.Read(() => RequestBodies.FromJson(body), () => Validate(batch));
     }
 
     // Upstream's batch response schema requires a string id and status.

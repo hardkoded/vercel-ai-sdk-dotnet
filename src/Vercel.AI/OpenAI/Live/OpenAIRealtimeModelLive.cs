@@ -158,7 +158,7 @@ public sealed class OpenAIRealtimeModelLive
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return ReadWebRTCSession(response.Body);
+        return response.Read(() => ReadWebRTCSession(response.Body));
     }
 
     /// <summary>Parses a raw provider event into normalized events. Maps to <c>parseServerEvent</c>.</summary>

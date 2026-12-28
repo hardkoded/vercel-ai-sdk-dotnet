@@ -294,7 +294,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
                 errorResponseHandler: ByteDanceError.FailedResponseHandler
             )
             .ConfigureAwait(false);
-        var root = ParseResponse(response, url, StatusResponseSchema);
+        var root = ParseResponse(response, url, StatusResponseSchema, new JsonObject());
         var status = String(root, "status");
         if (status == "succeeded")
         {

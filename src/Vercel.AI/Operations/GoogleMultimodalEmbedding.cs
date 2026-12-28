@@ -176,10 +176,13 @@ public sealed class GoogleMultimodalEmbedding : IEmbeddingCaller
                         headers[header.Key.ToLowerInvariant()] = string.Join(",", header.Value);
                     }
 
-                    throw new RetryableCallException(
-                        "Google embedding request failed.",
+                    throw ProviderHttp.MapStatusWithHeaders(
                         (int)response.StatusCode,
-                        headers
+                        JsonValues.ExtractErrorMessage(payload, (int)response.StatusCode),
+                        payload,
+                        headers,
+                        request.RequestUri!.ToString(),
+                        RequestBodies.FromJson(body.StringifyJson())
                     );
                 }
 

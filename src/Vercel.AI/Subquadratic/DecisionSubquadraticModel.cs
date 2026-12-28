@@ -133,7 +133,7 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
         var root = response.RawValue;
         var rawBody = root.GetRawText();
 
-        var data = ParseResponse(root, rawBody);
+        var data = RequestBodies.Read(() => body, () => ParseResponse(root, rawBody));
         if (
             data.Answers.Count != call.Questions.Count
             || call.Questions.Keys.Any(id => !data.Answers.Any(answer => answer.Name == id))

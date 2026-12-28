@@ -240,9 +240,9 @@ public sealed class GoogleDecisionModel : IDecisionCaller
             )
             .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
-        using var document = ParseDocument(response.Body);
+        using var document = response.Read(() => ParseDocument(response.Body));
         var root = document.RootElement.Clone();
-        var parsed = ParseResponse(root, response.Body);
+        var parsed = response.Read(() => ParseResponse(root, response.Body));
 
         var blocked =
             parsed.PromptFeedback != null

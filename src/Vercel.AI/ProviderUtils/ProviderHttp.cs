@@ -7,6 +7,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.ProviderUtils;
 
@@ -154,8 +155,12 @@ public sealed class ProviderHttp
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var body = await CancellableReads
-            .ReadAsStringAsync(response.Content, cancellationToken)
+        var body = await ReadBodyAsync(
+                response,
+                CancellableReads.ReadAsStringAsync(response.Content, cancellationToken),
+                uri,
+                () => RequestBodyValues(jsonBody)
+            )
             .ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
@@ -198,8 +203,12 @@ public sealed class ProviderHttp
             .ConfigureAwait(false);
         try
         {
-            var body = await CancellableReads
-                .ReadAsStringAsync(response.Content, cancellationToken)
+            var body = await ReadBodyAsync(
+                    response,
+                    CancellableReads.ReadAsStringAsync(response.Content, cancellationToken),
+                    uri,
+                    () => RequestBodyValues(jsonBody)
+                )
                 .ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
@@ -263,9 +272,66 @@ public sealed class ProviderHttp
             );
         }
 
-        return await JsonStreams
-            .ReadJsonAsync(response, null, cancellationToken, experimentalBinaryFields)
-            .ConfigureAwait(false);
+        try
+        {
+            return await JsonStreams
+                .ReadJsonAsync(response, null, cancellationToken, experimentalBinaryFields)
+                .ConfigureAwait(false);
+        }
+        catch (JsonParseException error)
+        {
+            throw new ApiException(
+                "Invalid JSON response",
+                (int)response.StatusCode,
+                error.Text,
+                error
+            )
+            {
+                Url = RequestUrl(uri),
+                ResponseHeaders = CopyHeaders(response),
+                RequestBodyValues = RequestBodyValues(jsonBody),
+            };
+        }
+        catch (Exception error) when (error is not ApiException && !AbortErrors.IsAbortError(error))
+        {
+            throw new ApiException(
+                "Failed to process successful response",
+                (int)response.StatusCode,
+                null,
+                error
+            )
+            {
+                Url = RequestUrl(uri),
+                ResponseHeaders = CopyHeaders(response),
+                RequestBodyValues = RequestBodyValues(jsonBody),
+                IsRetryable = ResponseHandlers.IsReadFailure(error),
+            };
+        }
+    }
+
+    // Upstream's postToApi wraps a failure to read a successful body. A failed status keeps the read error as it is.
+    private async Task<T> ReadBodyAsync<T>(
+        HttpResponseMessage response,
+        Task<T> read,
+        Uri uri,
+        Func<object?> requestBodyValues
+    )
+    {
+        try
+        {
+            return await read.ConfigureAwait(false);
+        }
+        catch (Exception error)
+            when (response.IsSuccessStatusCode && ResponseHandlers.IsReadFailure(error))
+        {
+            throw ResponseHandlers.ReadFailure(
+                error,
+                (int)response.StatusCode,
+                RequestUrl(uri),
+                requestBodyValues(),
+                CopyHeaders(response)
+            );
+        }
     }
 
     /// <summary>Sends a request and returns the raw bytes.</summary>
@@ -334,8 +400,12 @@ public sealed class ProviderHttp
                 maxRetries
             )
             .ConfigureAwait(false);
-        var bytes = await CancellableReads
-            .ReadAsByteArrayAsync(response.Content, cancellationToken)
+        var bytes = await ReadBodyAsync(
+                response,
+                CancellableReads.ReadAsByteArrayAsync(response.Content, cancellationToken),
+                uri,
+                bodyValues
+            )
             .ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
@@ -513,11 +583,25 @@ public sealed class ProviderHttp
             }
 
             var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+            var responseHeaders = CopyHeaders(response);
+            var url = RequestUrl(uri);
+            Func<object?> bodyValues = () => RequestBodyValues(jsonBody);
             return new ProviderSseResponse(
-                ReadSseAsync(response, stream, cancellationToken, maxEventSize),
+                ResponseHandlers.WrapResponseBodyStream(
+                    ReadSseAsync(response, stream, cancellationToken, maxEventSize),
+                    (int)response.StatusCode,
+                    url,
+                    bodyValues,
+                    responseHeaders,
+                    cancellationToken
+                ),
                 response,
-                CopyHeaders(response)
-            );
+                responseHeaders
+            )
+            {
+                Url = url,
+                RequestBodyValues = bodyValues,
+            };
         }
         catch
         {
@@ -1074,6 +1158,9 @@ public sealed class ProviderTextResponse
 
     /// <summary>Request body values of the call, for the error of a body that is not JSON. Read only when that error is built.</summary>
     internal Func<object?>? RequestBodyValues { get; init; }
+
+    /// <summary>Runs <paramref name="read"/>, and gives an <see cref="ApiException"/> it throws the request body values.</summary>
+    internal T Read<T>(Func<T> read) => RequestBodies.Read(RequestBodyValues, read);
 }
 
 /// <summary>An open SSE response: the data payloads, the response headers, and the response to release.</summary>
@@ -1095,6 +1182,12 @@ internal sealed class ProviderSseResponse
     public IDisposable Resource { get; }
 
     public IReadOnlyDictionary<string, string> Headers { get; }
+
+    /// <summary>URL of the request, for an error found in the events.</summary>
+    internal string Url { get; init; } = string.Empty;
+
+    /// <summary>Request body values of the call, for an error found in the events. Read only when that error is built.</summary>
+    internal Func<object?>? RequestBodyValues { get; init; }
 
     /// <summary>
     /// Wraps the parts read from this response into a stream result with the request body and the response headers.
@@ -1152,6 +1245,9 @@ internal sealed class ProviderBinaryResponse
 
     /// <summary>Request body values of the call, for the error of a body that cannot be read. Read only when that error is built.</summary>
     internal Func<object?>? RequestBodyValues { get; init; }
+
+    /// <summary>Runs <paramref name="read"/>, and gives an <see cref="ApiException"/> it throws the request body values.</summary>
+    internal T Read<T>(Func<T> read) => RequestBodies.Read(RequestBodyValues, read);
 }
 
 internal sealed class ProviderStreamResponse

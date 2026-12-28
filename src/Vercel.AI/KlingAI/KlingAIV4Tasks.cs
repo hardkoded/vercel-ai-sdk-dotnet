@@ -374,7 +374,7 @@ internal static class KlingAIV4Tasks
             throw ProviderHttp.WithMessage(exception, message);
         }
 
-        var value = ParseTaskQueryResponse(response.Body);
+        var value = response.Read(() => ParseTaskQueryResponse(response.Body));
         var task = value.Data?.FirstOrDefault(item => item.Id == taskId);
         return new KlingAIV4TaskQueryResult(value, task, response.Headers);
     }

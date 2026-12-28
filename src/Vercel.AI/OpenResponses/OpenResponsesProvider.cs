@@ -402,20 +402,23 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        JsonDocument document;
-        try
+        return http.Read(() =>
         {
-            document = SecureJson.ParseDocument(http.Body);
-        }
-        catch (JsonException exception)
-        {
-            throw new ApiException("Invalid JSON response", 200, http.Body, exception);
-        }
+            JsonDocument document;
+            try
+            {
+                document = SecureJson.ParseDocument(http.Body);
+            }
+            catch (JsonException exception)
+            {
+                throw new ApiException("Invalid JSON response", 200, http.Body, exception);
+            }
 
-        using (document)
-        {
-            return Parse(document.RootElement, body, prepared, uri, http);
-        }
+            using (document)
+            {
+                return Parse(document.RootElement, body, prepared, uri, http);
+            }
+        });
     }
 
     /// <inheritdoc />
