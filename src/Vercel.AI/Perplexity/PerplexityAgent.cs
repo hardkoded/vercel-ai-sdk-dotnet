@@ -336,7 +336,7 @@ internal static class PerplexityAgent
             && totalElement.ValueKind == JsonValueKind.Number
         )
         {
-            total = ReadIntValue(totalElement);
+            total = totalElement.GetDouble();
         }
         var cacheRead = 0d;
         var cacheWrite = 0d;
@@ -351,14 +351,14 @@ internal static class PerplexityAgent
                 && cacheReadElement.ValueKind == JsonValueKind.Number
             )
             {
-                cacheRead = ReadIntValue(cacheReadElement);
+                cacheRead = cacheReadElement.GetDouble();
             }
             else if (
                 inputDetails.TryGetProperty("cached_tokens", out var cached)
                 && cached.ValueKind == JsonValueKind.Number
             )
             {
-                cacheRead = ReadIntValue(cached);
+                cacheRead = cached.GetDouble();
             }
 
             if (
@@ -369,7 +369,7 @@ internal static class PerplexityAgent
                 && cacheWriteElement.ValueKind == JsonValueKind.Number
             )
             {
-                cacheWrite = ReadIntValue(cacheWriteElement);
+                cacheWrite = cacheWriteElement.GetDouble();
             }
         }
 
@@ -380,7 +380,7 @@ internal static class PerplexityAgent
             && reasoningElement.ValueKind == JsonValueKind.Number
         )
         {
-            reasoning = ReadIntValue(reasoningElement);
+            reasoning = reasoningElement.GetDouble();
         }
 
         return new LanguageModelUsage(
@@ -1185,9 +1185,9 @@ internal static class PerplexityAgent
             && property.ValueKind == JsonValueKind.Number;
     }
 
-    private static int ReadInt(JsonElement element, string name)
+    private static double ReadInt(JsonElement element, string name)
     {
-        return element.TryGetProperty(name, out var property) ? ReadIntValue(property) : 0;
+        return element.TryGetProperty(name, out var property) ? property.GetDouble() : 0;
     }
 
     private static int ReadIntValue(JsonElement value)

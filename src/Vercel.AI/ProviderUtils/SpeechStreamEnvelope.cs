@@ -829,18 +829,10 @@ public static class SpeechStreamEnvelope
 
     private static double? GetCount(JsonElement value, string name)
     {
-        if (
-            !value.TryGetProperty(name, out var property)
-            || property.ValueKind != JsonValueKind.Number
-        )
-        {
-            return null;
-        }
-
-        // Integer-valued numbers written as 1.0 or 3e0 count; fractional and out-of-range values do not.
-        var number = property.GetDouble();
-        return number == Math.Floor(number) && number >= int.MinValue && number <= int.MaxValue
-            ? (int)number
+        return
+            value.TryGetProperty(name, out var property)
+            && property.ValueKind == JsonValueKind.Number
+            ? property.GetDouble()
             : null;
     }
 

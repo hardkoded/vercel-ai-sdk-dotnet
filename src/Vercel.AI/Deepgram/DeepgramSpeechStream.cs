@@ -1200,7 +1200,7 @@ internal static class DeepgramSpeechStream
                     Usage = new SpeechStreamUsage
                     {
                         InputCharacters = billable is { } characters
-                            ? (int)Math.Min(characters, int.MaxValue)
+                            ? characters
                             : Volatile.Read(ref _sentCharacters),
                         Raw = JsonStrings.SerializeToElement(raws),
                     },

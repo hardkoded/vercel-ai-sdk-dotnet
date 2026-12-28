@@ -757,7 +757,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                     out var characters
                 )
                 && !double.IsNaN(characters)
-                    ? new AudioUsage(characters: (int)Math.Min(characters, int.MaxValue))
+                    ? new AudioUsage(characters: characters)
                     : null
             );
         }

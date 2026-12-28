@@ -2459,7 +2459,7 @@ public class OpenTelemetry : ITelemetry
                     state.Telemetry,
                     new Dictionary<string, object?>
                     {
-                        ["gen_ai.usage.input_tokens"] = e.Usage.Tokens,
+                        ["gen_ai.usage.input_tokens"] = TelemetryAttributes.Count(e.Usage.Tokens),
                     }
                 ),
                 _supplementalAttributes.Select(

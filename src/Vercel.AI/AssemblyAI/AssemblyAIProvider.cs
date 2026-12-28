@@ -727,9 +727,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                 mediaType,
                 warnings,
                 json,
-                billedCharacters is { } characters
-                    ? new AudioUsage(characters: (int)Math.Min(characters, int.MaxValue))
-                    : null,
+                billedCharacters is { } characters ? new AudioUsage(characters: characters) : null,
                 providerMetadata,
                 new AssemblyAISpeechResponse(timestamp, ModelId, response.Headers)
             );

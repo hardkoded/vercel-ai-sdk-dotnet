@@ -1314,7 +1314,10 @@ public class LegacyOpenTelemetry : ITelemetry
                         {
                             ["ai.embedding"] = Out(() => Json(e.Embedding.One)),
                         },
-                    new Dictionary<string, object?> { ["ai.usage.tokens"] = e.Usage.Tokens }
+                    new Dictionary<string, object?>
+                    {
+                        ["ai.usage.tokens"] = TelemetryAttributes.Count(e.Usage.Tokens),
+                    }
                 )
             )
         );
@@ -1367,7 +1370,7 @@ public class LegacyOpenTelemetry : ITelemetry
                 new Dictionary<string, object?>
                 {
                     ["ai.embeddings"] = Out(() => e.Embeddings.Select(Json).ToArray()),
-                    ["ai.usage.tokens"] = e.Usage.Tokens,
+                    ["ai.usage.tokens"] = TelemetryAttributes.Count(e.Usage.Tokens),
                 }
             )
         );
