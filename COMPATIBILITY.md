@@ -148,9 +148,13 @@ Not emitted yet, because the core stream does not surface them:
 - `source-document`
 - `file` (generated files are not a `StreamTextResult` part)
 
-## Numbers and key order in JSON
+## Numbers, strings and key order in JSON
 
 The port's `JSON.stringify` (request bodies, tool results and tool arguments it serializes, `JsonSchemas.Stringify` and the UI message stream frames) writes JSON as JavaScript does. A number is written from its value, not from its source text: `5.0` and `5e0` are written as `5`, `-0` as `0`, and `1E-07` as `1e-7`. Object keys that are array indexes (`"0"`, `"2"`, `"10"`) come first, in ascending order, then the other keys in insertion order.
+
+A string escapes only `"`, `\`, control characters and lone surrogates, and a `\u` escape has lowercase hex (`\u001b`). Characters such as `é`, `'`, `<` and emoji are written as they are.
+
+Tool approval signatures and tool fingerprints hash this text. A signature or a fingerprint baseline that an earlier version of this port made for a value with such a character (for example an apostrophe in a tool description) no longer matches: ask for the approval again, and take a new baseline.
 
 One difference is deliberate. In request bodies, tool results and tool arguments, an integer that a .NET `long` or `ulong` holds stays exact. Upstream rounds an integer above 2^53, because a JavaScript number cannot hold it, but .NET callers pass IDs this way (for example a KlingAI `element_id`). `JsonSchemas.Stringify` and the UI message stream frames round it as upstream does, so send a large ID there as a string.
 

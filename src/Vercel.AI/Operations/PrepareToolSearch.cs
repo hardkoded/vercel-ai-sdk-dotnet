@@ -360,7 +360,7 @@ public static class PrepareToolSearch
             writer.WriteEndObject();
         }
 
-        return System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        return JsonStrings.AsJavaScript(System.Text.Encoding.UTF8.GetString(stream.ToArray()));
     }
 
     // Splits camel case, then keeps letters and numbers.
