@@ -471,7 +471,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                 .PostFormDataToApiAsync(
                     ApiKeys.Combine(_provider.Options.BaseUrl, "/v2/upload").ToString(),
                     form,
-                    ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                    ResponseHandlers.CreateSchemaResponseHandler(ParseUploadResponse),
                     GladiaFailedResponseHandler.Instance,
                     headers,
                     cancellationToken,
@@ -479,22 +479,6 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                 )
                 .ConfigureAwait(false);
             {
-                var uploaded = upload.RawValue;
-                var audioUrl = ReadString(uploaded, "audio_url");
-                if (string.IsNullOrEmpty(audioUrl))
-                {
-                    var text = ReadString(uploaded, "text") ?? string.Empty;
-                    return new GladiaTranscriptionResult(
-                        text,
-                        Array.Empty<GladiaTranscriptionSegment>(),
-                        null,
-                        null,
-                        uploaded.Clone(),
-                        warnings,
-                        new GladiaTranscriptionResponse(started, ModelId, upload.ResponseHeaders)
-                    );
-                }
-
                 var body = args;
                 if (request?.Body != null)
                 {
@@ -504,13 +488,13 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                     }
                 }
 
-                body["audio_url"] = audioUrl;
+                body["audio_url"] = upload.Value;
 
                 var initiated = await PostToApi
                     .PostJsonToApiAsync(
                         ApiKeys.Combine(_provider.Options.BaseUrl, "/v2/pre-recorded").ToString(),
                         body,
-                        ResponseHandlers.CreateJsonResponseHandler(ParseInitializeResponse),
+                        ResponseHandlers.CreateSchemaResponseHandler(ParseInitializeResponse),
                         GladiaFailedResponseHandler.Instance,
                         headers,
                         cancellationToken,
@@ -531,13 +515,51 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
             }
         }
 
+        // Maps to gladiaUploadResponseSchema.
+        private static string ParseUploadResponse(JsonElement value)
+        {
+            ZodFields.Object(value, "response");
+            return ZodFields.String(value, "audio_url");
+        }
+
         // Maps to gladiaTranscriptionInitializeResponseSchema.
-        private static string ParseInitializeResponse(object? value) =>
-            value is IReadOnlyDictionary<string, object?> fields
-            && fields.TryGetValue("result_url", out var resultUrl)
-            && resultUrl is string text
-                ? text
-                : throw new InvalidDataException("Expected a string at \"result_url\".");
+        private static string ParseInitializeResponse(JsonElement value)
+        {
+            ZodFields.Object(value, "response");
+            return ZodFields.String(value, "result_url");
+        }
+
+        // Maps to gladiaTranscriptionResultResponseSchema.
+        private static bool ParseResultResponse(JsonElement value)
+        {
+            ZodFields.Object(value, "response");
+            if (
+                ZodFields.String(value, "status")
+                is not ("queued" or "processing" or "done" or "error")
+            )
+            {
+                throw ZodFields.Expected("status", "queued | processing | done | error");
+            }
+
+            ZodFields.NullishNumber(value, "error_code");
+            if (ZodFields.NullishObject(value, "result") is { } result)
+            {
+                var metadata = ZodFields.RequiredObject(result, "metadata");
+                ZodFields.Number(metadata, "audio_duration");
+                var transcription = ZodFields.RequiredObject(result, "transcription");
+                ZodFields.String(transcription, "full_transcript");
+                ZodFields.Array(transcription, "languages", ZodFields.StringItem);
+                ZodFields.Array(transcription, "utterances", static (utterance, name) =>
+                {
+                    ZodFields.Object(utterance, name);
+                    ZodFields.Number(utterance, "start");
+                    ZodFields.Number(utterance, "end");
+                    ZodFields.String(utterance, "text");
+                });
+            }
+
+            return true;
+        }
 
         private (JsonObject Body, List<ModelWarning> Warnings) GetArgs(
             GladiaTranscriptionRequest? request
@@ -1017,7 +1039,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                 var polled = await GetFromApi
                     .GetFromApiAsync(
                         target.ToString(),
-                        ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                        ResponseHandlers.CreateSchemaResponseHandler(ParseResultResponse),
                         GladiaFailedResponseHandler.Instance,
                         callHeaders,
                         cancellationToken,
@@ -1056,11 +1078,16 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                         );
                     }
 
-                    if (
-                        string.Equals(status, "done", StringComparison.Ordinal)
-                        || string.IsNullOrEmpty(status)
-                    )
+                    if (string.Equals(status, "done", StringComparison.Ordinal))
                     {
+                        if (ZodFields.NullishObject(root, "result") is null)
+                        {
+                            throw new AiSdkError(
+                                "TranscriptionResultEmpty",
+                                "Transcription result is empty"
+                            );
+                        }
+
                         return response;
                     }
                 }

@@ -453,6 +453,8 @@ public sealed class ProviderHttp
             response.Content.Headers.ContentType?.MediaType
         )
         {
+            StatusCode = (int)response.StatusCode,
+            Url = RequestUrl(uri),
             RequestBodyValues = bodyValues,
         };
     }
@@ -1286,6 +1288,12 @@ internal sealed class ProviderBinaryResponse
     public IReadOnlyDictionary<string, string> Headers { get; }
 
     public string? MediaType { get; }
+
+    /// <summary>HTTP status code of the response.</summary>
+    internal int StatusCode { get; init; } = 200;
+
+    /// <summary>URL of the request, for the error of a body that cannot be read.</summary>
+    internal string Url { get; init; } = string.Empty;
 
     /// <summary>Request body values of the call, for the error of a body that cannot be read. Read only when that error is built.</summary>
     internal Func<object?>? RequestBodyValues { get; init; }

@@ -17,6 +17,11 @@ namespace Vercel.AI.Xai;
 /// </summary>
 public sealed class XaiVideoModel : IVideoModel
 {
+    // Maps to xaiVideoStatusResponseSchema.
+    private static readonly JsonNode StatusResponseSchema = JsonStrings.ParseLiteral(
+        """{"type":"object","properties":{"status":{"type":["string","null"]},"video":{"type":["object","null"],"properties":{"url":{"type":["string","null"]},"duration":{"type":["number","null"]},"respect_moderation":{"type":["boolean","null"]},"file_output":{"type":["object","null"],"required":["file_id","filename"],"properties":{"file_id":{"type":"string"},"filename":{"type":"string"},"expires_at":{"type":["number","null"]},"public_url":{"type":["string","null"]},"public_url_error":{"type":["string","null"]},"public_url_expires_at":{"type":["number","null"]}}},"storage_error":{"type":["string","null"]}}},"model":{"type":["string","null"]},"usage":{"type":["object","null"],"properties":{"cost_in_usd_ticks":{"type":["number","null"]}}},"progress":{"type":["number","null"]},"error":{"type":["object","null"],"properties":{"code":{"type":["string","null"]},"message":{"type":["string","null"]}}}}}"""
+    )!;
+
     private const string Grok15 = "grok-imagine-video-1.5";
 
     // Generous bound for a `{status, progress}` payload of ~50 bytes.
@@ -131,6 +136,7 @@ public sealed class XaiVideoModel : IVideoModel
         );
 
         ProviderExchangeResult response;
+        JsonElement created;
         try
         {
             response = await ProviderExchange
@@ -146,6 +152,7 @@ public sealed class XaiVideoModel : IVideoModel
                     cancellationToken
                 )
                 .ConfigureAwait(false);
+            created = ResponseHandlers.ParseJsonResponse(response, ValidateCreateResponse);
         }
         catch (ApiException exception) when (xaiOptions?.OutputUploadUrl != null)
         {
@@ -161,10 +168,7 @@ public sealed class XaiVideoModel : IVideoModel
             };
         }
 
-        var requestId = String(
-            ResponseHandlers.ParseJsonResponse(response, ValidateCreateResponse),
-            "request_id"
-        );
+        var requestId = String(created, "request_id");
         if (string.IsNullOrEmpty(requestId))
         {
             throw new AiSdkException("No request_id returned from xAI API.");
@@ -211,6 +215,7 @@ public sealed class XaiVideoModel : IVideoModel
         var baseUrl = _provider.Options.BaseUrl;
         var url = ApiKeys.Combine(baseUrl, "/videos/" + PathSegments.Encode(requestId!));
         ProviderExchangeResult response;
+        StatusResponse status;
         try
         {
             var headers = ProviderExchange.Merge(
@@ -231,6 +236,7 @@ public sealed class XaiVideoModel : IVideoModel
                     maxPendingBodyBytes: MaxPendingBodyBytes
                 )
                 .ConfigureAwait(false);
+            status = response.Read(() => ReadStatus(response));
         }
         catch (ApiException exception) when (hasUploadUrl)
         {
@@ -245,7 +251,6 @@ public sealed class XaiVideoModel : IVideoModel
             };
         }
 
-        var status = response.Read(() => ReadStatus(response));
         if (status.Status == "expired")
         {
             return new VideoStatusResult(
@@ -522,21 +527,15 @@ public sealed class XaiVideoModel : IVideoModel
 
         try
         {
-            using var document = SecureJson.ParseDocument(response.Body);
-            if (document.RootElement.ValueKind != JsonValueKind.Object)
-            {
-                throw new JsonException("The status response is not an object.");
-            }
-
-            return StatusResponse.From(document.RootElement);
+            return RequestBodies.Read(RequestBodies.NoBody, () =>
+                ResponseHandlers.ParseJsonResponse(response, root =>
+                    StatusResponse.From(JsonResponseSchema.Validate(root, StatusResponseSchema))
+                )
+            );
         }
-        catch (JsonException) when (pending)
+        catch (ApiException) when (pending)
         {
             return new StatusResponse { Status = "pending" };
-        }
-        catch (JsonException)
-        {
-            throw new ApiException("Invalid JSON response", response.StatusCode, response.Body);
         }
     }
 

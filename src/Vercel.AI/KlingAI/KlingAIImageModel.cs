@@ -293,7 +293,7 @@ public sealed class KlingAIImageModel : IImageModel
         }
 
         var createResponse = created.Read(() =>
-            KlingAIV4Tasks.ParseCreateTaskResponse(created.Body)
+            ResponseHandlers.ParseJsonResponse(created, KlingAIV4Tasks.ParseCreateTaskResponse)
         );
         if (createResponse.Code != 0)
         {

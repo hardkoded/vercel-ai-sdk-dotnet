@@ -160,6 +160,7 @@ public sealed class GatewayDecisionModel : IDecisionCaller
                 );
             }
 
+            GatewayWarningSchema.Validate(value);
             return value;
         }
 

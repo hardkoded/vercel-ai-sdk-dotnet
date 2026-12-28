@@ -125,25 +125,13 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
             .ConfigureAwait(false);
         return http.Read(() =>
         {
-            JsonDocument document;
-            try
-            {
-                document = SecureJson.ParseDocument(http.Body);
-            }
-            catch (JsonException)
-            {
-                throw new ApiException("Invalid JSON response", 200, http.Body);
-            }
-
-            using (document)
+            using (var document = ResponseHandlers.ParseJsonResponseDocument(http))
             {
                 var root = document.RootElement;
                 if (!DeepSeekChatApiTypes.IsValidResponse(root))
                 {
-                    throw new ApiException(
-                        "Invalid JSON response",
-                        200,
-                        http.Body,
+                    throw ResponseHandlers.InvalidJsonResponse(
+                        http,
                         new TypeValidationException(
                             "Type validation failed: Value: " + http.Body + ".",
                             root.Clone()

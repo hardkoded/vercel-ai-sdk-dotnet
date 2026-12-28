@@ -152,6 +152,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
         {
             ZodFields.Object(value, "response");
             ZodFields.String(value, "text");
+            GatewayWarningSchema.Validate(value);
             segments = ReadSegments(value, "segments") ?? [];
             words = ReadSegments(value, "words");
             return value;

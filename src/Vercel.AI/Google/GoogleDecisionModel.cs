@@ -240,9 +240,12 @@ public sealed class GoogleDecisionModel : IDecisionCaller
             )
             .ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
-        using var document = response.Read(() => ParseDocument(response.Body));
-        var root = document.RootElement.Clone();
-        var parsed = response.Read(() => ParseResponse(root, response.Body));
+        ParsedResponse parsed = null!;
+        var root = ResponseHandlers.ParseJsonResponse(response, value =>
+        {
+            parsed = ParseResponse(value);
+            return value;
+        });
 
         var blocked =
             parsed.PromptFeedback != null
@@ -417,18 +420,6 @@ public sealed class GoogleDecisionModel : IDecisionCaller
             && value.TryGetDouble(out var count)
             ? count
             : null;
-    }
-
-    private static JsonDocument ParseDocument(string body)
-    {
-        try
-        {
-            return SecureJson.ParseDocument(body);
-        }
-        catch (JsonException exception)
-        {
-            throw new ApiException("Invalid JSON response", 200, body, exception);
-        }
     }
 
     private static string ToText(DecisionInput input)
@@ -679,11 +670,11 @@ public sealed class GoogleDecisionModel : IDecisionCaller
         };
     }
 
-    private static ParsedResponse ParseResponse(JsonElement root, string body)
+    private static ParsedResponse ParseResponse(JsonElement root)
     {
-        ApiException Malformed(string reason)
+        InvalidDataException Malformed(string reason)
         {
-            return new ApiException("Type validation failed: " + reason, 200, body);
+            return new InvalidDataException(reason);
         }
 
         double Probability(JsonElement element, string property)

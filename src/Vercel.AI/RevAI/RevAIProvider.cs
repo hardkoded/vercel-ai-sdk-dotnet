@@ -398,7 +398,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 .PostFormDataToApiAsync(
                     ApiKeys.Combine(_provider.Options.BaseUrl, "/speechtotext/v1/jobs").ToString(),
                     form,
-                    ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                    ResponseHandlers.CreateSchemaResponseHandler(ParseJobResponse),
                     RevAIFailedResponseHandler.Instance,
                     headers,
                     cancellationToken,
@@ -406,59 +406,49 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 )
                 .ConfigureAwait(false);
             {
-                var job = submission.RawValue;
-                var status = ReadString(job, "status");
-                if (string.Equals(status, "failed", StringComparison.Ordinal))
+                var job = submission.Value;
+                if (string.Equals(ReadString(job, "status"), "failed", StringComparison.Ordinal))
                 {
-                    throw new AiSdkException("Transcription job failed.");
+                    throw new AiSdkError(
+                        "TranscriptionJobSubmissionFailed",
+                        "Failed to submit transcription job to Rev.ai"
+                    );
                 }
 
                 var language = ReadString(job, "language");
-                var transcriptBody = submission.RawValue.GetRawText();
-                var transcriptHeaders = submission.ResponseHeaders;
-                if (!HasMonologues(job))
+                var jobId = ReadString(job, "id") ?? string.Empty;
+                if (
+                    !string.Equals(
+                        ReadString(job, "status"),
+                        "transcribed",
+                        StringComparison.Ordinal
+                    )
+                )
                 {
-                    var jobId = ReadString(job, "id");
-                    if (!string.IsNullOrEmpty(jobId))
-                    {
-                        if (string.Equals(status, "in_progress", StringComparison.Ordinal))
-                        {
-                            job = await PollAsync(
-                                    jobId,
-                                    headers,
-                                    request?.PollTimeoutMs,
-                                    cancellationToken
-                                )
-                                .ConfigureAwait(false);
-                            status = ReadString(job, "status");
-                            if (string.Equals(status, "failed", StringComparison.Ordinal))
-                            {
-                                throw new AiSdkException("Transcription job failed.");
-                            }
-                        }
-
-                        var transcript = await GetFromApi
-                            .GetFromApiAsync(
-                                ApiKeys
-                                    .Combine(
-                                        _provider.Options.BaseUrl,
-                                        "/speechtotext/v1/jobs/"
-                                            + PathSegments.Encode(jobId)
-                                            + "/transcript"
-                                    )
-                                    .ToString(),
-                                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
-                                RevAIFailedResponseHandler.Instance,
-                                headers,
-                                cancellationToken,
-                                _provider._http.ToFetchFunction(),
-                                validateUrl: false
-                            )
-                            .ConfigureAwait(false);
-                        transcriptBody = transcript.RawValue.GetRawText();
-                        transcriptHeaders = transcript.ResponseHeaders;
-                    }
+                    await PollAsync(jobId, headers, request?.PollTimeoutMs, cancellationToken)
+                        .ConfigureAwait(false);
                 }
+
+                var transcript = await GetFromApi
+                    .GetFromApiAsync(
+                        ApiKeys
+                            .Combine(
+                                _provider.Options.BaseUrl,
+                                "/speechtotext/v1/jobs/"
+                                    + PathSegments.Encode(jobId)
+                                    + "/transcript"
+                            )
+                            .ToString(),
+                        ResponseHandlers.CreateSchemaResponseHandler(ParseTranscriptionResponse),
+                        RevAIFailedResponseHandler.Instance,
+                        headers,
+                        cancellationToken,
+                        _provider._http.ToFetchFunction(),
+                        validateUrl: false
+                    )
+                    .ConfigureAwait(false);
+                var transcriptBody = transcript.RawValue.GetRawText();
+                var transcriptHeaders = transcript.ResponseHeaders;
 
 #pragma warning disable RS0030 // Text that was already parsed and checked.
                 using (
@@ -485,7 +475,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
             }
         }
 
-        private async Task<JsonElement> PollAsync(
+        private async Task PollAsync(
             string jobId,
             IReadOnlyDictionary<string, string?> headers,
             int? pollTimeoutMs,
@@ -501,7 +491,10 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
             {
                 if (Now() - started > timeout)
                 {
-                    throw new AiSdkException("Transcription job polling timed out.");
+                    throw new AiSdkError(
+                        "TranscriptionJobPollingTimedOut",
+                        "Transcription job polling timed out"
+                    );
                 }
 
                 var statusResponse = await GetFromApi
@@ -512,7 +505,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                                 "/speechtotext/v1/jobs/" + PathSegments.Encode(jobId)
                             )
                             .ToString(),
-                        ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                        ResponseHandlers.CreateSchemaResponseHandler(ParseJobResponse),
                         RevAIFailedResponseHandler.Instance,
                         headers,
                         cancellationToken,
@@ -520,13 +513,15 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                         validateUrl: false
                     )
                     .ConfigureAwait(false);
-                var status = ReadString(statusResponse.RawValue, "status");
-                if (
-                    string.Equals(status, "transcribed", StringComparison.Ordinal)
-                    || string.Equals(status, "failed", StringComparison.Ordinal)
-                )
+                var status = ReadString(statusResponse.Value, "status");
+                if (string.Equals(status, "failed", StringComparison.Ordinal))
                 {
-                    return statusResponse.RawValue.Clone();
+                    throw new AiSdkError("TranscriptionJobFailed", "Transcription job failed");
+                }
+
+                if (string.Equals(status, "transcribed", StringComparison.Ordinal))
+                {
+                    return;
                 }
 
                 if (options?.PollDelay != null)
@@ -538,6 +533,35 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                     await Task.Delay(1000, cancellationToken).ConfigureAwait(false);
                 }
             }
+        }
+
+        // Maps to revaiTranscriptionJobResponseSchema.
+        private static JsonElement ParseJobResponse(JsonElement value)
+        {
+            ZodFields.Object(value, "response");
+            ZodFields.NullishString(value, "id");
+            ZodFields.NullishString(value, "status");
+            ZodFields.NullishString(value, "language");
+            return value.Clone();
+        }
+
+        // Maps to revaiTranscriptionResponseSchema.
+        private static bool ParseTranscriptionResponse(JsonElement value)
+        {
+            ZodFields.Object(value, "response");
+            ZodFields.NullishArray(value, "monologues", static (monologue, name) =>
+            {
+                ZodFields.Object(monologue, name);
+                ZodFields.NullishArray(monologue, "elements", static (element, elements) =>
+                {
+                    ZodFields.Object(element, elements);
+                    ZodFields.NullishString(element, "type");
+                    ZodFields.NullishString(element, "value");
+                    ZodFields.NullishNumber(element, "ts");
+                    ZodFields.NullishNumber(element, "end_ts");
+                });
+            });
+            return true;
         }
 
         private async Task<Dictionary<string, string?>> HeadersAsync(
@@ -552,13 +576,6 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
             ProviderExchange.AddUserAgent(headers, "revai");
             return headers;
         }
-    }
-
-    private static bool HasMonologues(JsonElement element)
-    {
-        return element.ValueKind == JsonValueKind.Object
-            && element.TryGetProperty("monologues", out var monologues)
-            && monologues.ValueKind == JsonValueKind.Array;
     }
 
     private static string? ReadString(JsonElement element, string name)
@@ -585,18 +602,6 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
             || monologues.ValueKind != JsonValueKind.Array
         )
         {
-            if (
-                root.TryGetProperty("text", out var plain)
-                && plain.ValueKind == JsonValueKind.String
-            )
-            {
-                return new TranscriptRead(
-                    plain.GetStringValue() ?? string.Empty,
-                    segments,
-                    duration
-                );
-            }
-
             return new TranscriptRead(string.Empty, segments, duration);
         }
 
@@ -641,6 +646,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
 
                 if (
                     element.TryGetProperty("end_ts", out var endValue)
+                    && endValue.ValueKind == JsonValueKind.Number
                     && endValue.TryGetDouble(out var end)
                     && end > duration
                 )
@@ -651,6 +657,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 if (
                     !startedSegment
                     && element.TryGetProperty("ts", out var startValue)
+                    && startValue.ValueKind == JsonValueKind.Number
                     && startValue.TryGetDouble(out var start)
                 )
                 {
@@ -661,6 +668,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 if (
                     startedSegment
                     && element.TryGetProperty("end_ts", out var endTs)
+                    && endTs.ValueKind == JsonValueKind.Number
                     && endTs.TryGetDouble(out var segmentEnd)
                 )
                 {

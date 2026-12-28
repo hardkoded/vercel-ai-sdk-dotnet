@@ -63,6 +63,82 @@ internal static class ZodFields
         return property;
     }
 
+    public static JsonElement RequiredObject(JsonElement value, string name)
+    {
+        if (!value.TryGetProperty(name, out var property))
+        {
+            throw Expected(name, "object");
+        }
+
+        Object(property, name);
+        return property;
+    }
+
+    // z.array(item): item gets each element
+    public static void Array(JsonElement value, string name, Action<JsonElement, string> item)
+    {
+        if (!value.TryGetProperty(name, out var property))
+        {
+            throw Expected(name, "array");
+        }
+
+        Items(property, name, item);
+    }
+
+    public static void NullishArray(
+        JsonElement value,
+        string name,
+        Action<JsonElement, string> item
+    )
+    {
+        if (Present(value, name, out var property))
+        {
+            Items(property, name, item);
+        }
+    }
+
+    public static void StringItem(JsonElement item, string name)
+    {
+        if (item.ValueKind != JsonValueKind.String)
+        {
+            throw Expected(name, "string");
+        }
+    }
+
+    public static void NumberItem(JsonElement item, string name) => Finite(item, name);
+
+    public static void NullishBoolean(JsonElement value, string name)
+    {
+        if (
+            Present(value, name, out var property)
+            && property.ValueKind is not (JsonValueKind.True or JsonValueKind.False)
+        )
+        {
+            throw Expected(name, "boolean");
+        }
+    }
+
+    /// <summary>The <c>id</c>, <c>created</c> and <c>model</c> fields that the OpenAI-shaped response schemas share.</summary>
+    public static void ResponseMetadata(JsonElement value)
+    {
+        NullishString(value, "id");
+        NullishNumber(value, "created");
+        NullishString(value, "model");
+    }
+
+    private static void Items(JsonElement array, string name, Action<JsonElement, string> item)
+    {
+        if (array.ValueKind != JsonValueKind.Array)
+        {
+            throw Expected(name, "array");
+        }
+
+        foreach (var element in array.EnumerateArray())
+        {
+            item(element, name);
+        }
+    }
+
     public static InvalidDataException Expected(string name, string type) =>
         new("Expected " + type + " at \"" + name + "\".");
 

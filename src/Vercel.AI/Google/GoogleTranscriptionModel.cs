@@ -113,8 +113,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement;
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateResponse);
         var text = string.Empty;
         var segments = new List<TranscriptSegment>();
         if (root.TryGetProperty("steps", out var steps) && steps.ValueKind == JsonValueKind.Array)
@@ -319,6 +318,51 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         }
 
         return body;
+    }
+
+    // Maps to googleInteractionsTranscriptionResponseSchema.
+    private static JsonElement ValidateResponse(JsonElement value)
+    {
+        ZodFields.Object(value, "response");
+        ZodFields.NullishString(value, "status");
+        ZodFields.NullishObject(value, "usage");
+        foreach (var step in NullishItems(value, "steps"))
+        {
+            ZodFields.NullishString(step, "type");
+            foreach (var part in NullishItems(step, "content"))
+            {
+                ZodFields.NullishString(part, "type");
+                ZodFields.NullishString(part, "text");
+                foreach (var annotation in NullishItems(part, "annotations"))
+                {
+                    ZodFields.NullishString(annotation, "type");
+                    ZodFields.NullishString(annotation, "text");
+                    ZodFields.NullishString(annotation, "speaker");
+                    ZodFields.NullishString(annotation, "start_offset");
+                    ZodFields.NullishString(annotation, "end_offset");
+                }
+            }
+        }
+
+        return value;
+    }
+
+    private static List<JsonElement> NullishItems(JsonElement value, string name)
+    {
+        if (!value.TryGetProperty(name, out var items) || items.ValueKind == JsonValueKind.Null)
+        {
+            return [];
+        }
+
+        if (
+            items.ValueKind != JsonValueKind.Array
+            || items.EnumerateArray().Any(item => item.ValueKind != JsonValueKind.Object)
+        )
+        {
+            throw ZodFields.Expected(name, "array");
+        }
+
+        return [.. items.EnumerateArray()];
     }
 
     /// <summary>Builds Google's <c>AudioTranscriptionConfig</c> from provider options, or null when none are set.</summary>

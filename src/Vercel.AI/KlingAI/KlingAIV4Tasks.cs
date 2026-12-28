@@ -257,76 +257,60 @@ internal static class KlingAIV4Tasks
     internal static bool IsKlingAbortError(Exception error) => error is OperationCanceledException;
 
     /// <summary>Parses the task creation response. Maps to <c>klingaiV4CreateTaskSchema</c>.</summary>
-    internal static KlingAIV4CreateTaskResponse ParseCreateTaskResponse(string body)
+    internal static KlingAIV4CreateTaskResponse ParseCreateTaskResponse(JsonElement root)
     {
-        try
+        var code = RequiredCode(root);
+        var message = RequiredString(root, "message");
+        string? taskId = null;
+        if (root.TryGetProperty("data", out var data) && data.ValueKind != JsonValueKind.Null)
         {
-            using var document = SecureJson.ParseDocument(body);
-            var root = document.RootElement;
-            var code = RequiredCode(root, body);
-            var message = RequiredString(root, "message", body);
-            string? taskId = null;
-            if (root.TryGetProperty("data", out var data) && data.ValueKind != JsonValueKind.Null)
+            if (data.ValueKind != JsonValueKind.Object)
             {
-                if (data.ValueKind != JsonValueKind.Object)
-                {
-                    throw Invalid(body);
-                }
-
-                taskId = RequiredString(data, "id", body);
-                OptionalString(data, "status", body);
-                OptionalString(data, "external_id", body);
+                throw Invalid();
             }
 
-            OptionalString(root, "request_id", body);
-            return new KlingAIV4CreateTaskResponse
-            {
-                Code = code,
-                Message = message,
-                TaskId = taskId,
-            };
+            taskId = RequiredString(data, "id");
+            OptionalString(data, "status");
+            OptionalNumber(data, "create_time");
+            OptionalNumber(data, "update_time");
+            OptionalString(data, "external_id");
         }
-        catch (JsonException)
+
+        OptionalString(root, "request_id");
+        return new KlingAIV4CreateTaskResponse
         {
-            throw Invalid(body);
-        }
+            Code = code,
+            Message = message,
+            TaskId = taskId,
+        };
     }
 
     /// <summary>Parses the <c>GET /tasks</c> response. Maps to <c>klingaiV4TaskQuerySchema</c>.</summary>
-    internal static KlingAIV4TaskQueryResponse ParseTaskQueryResponse(string body)
+    internal static KlingAIV4TaskQueryResponse ParseTaskQueryResponse(JsonElement root)
     {
-        try
+        var code = RequiredCode(root);
+        var message = RequiredString(root, "message");
+        List<KlingAIV4TaskItem>? tasks = null;
+        if (root.TryGetProperty("data", out var data) && data.ValueKind != JsonValueKind.Null)
         {
-            using var document = SecureJson.ParseDocument(body);
-            var root = document.RootElement;
-            var code = RequiredCode(root, body);
-            var message = RequiredString(root, "message", body);
-            List<KlingAIV4TaskItem>? tasks = null;
-            if (root.TryGetProperty("data", out var data) && data.ValueKind != JsonValueKind.Null)
+            if (data.ValueKind != JsonValueKind.Array)
             {
-                if (data.ValueKind != JsonValueKind.Array)
-                {
-                    throw Invalid(body);
-                }
-
-                tasks = [];
-                foreach (var item in data.EnumerateArray())
-                {
-                    tasks.Add(ParseTask(item, body));
-                }
+                throw Invalid();
             }
 
-            return new KlingAIV4TaskQueryResponse
+            tasks = [];
+            foreach (var item in data.EnumerateArray())
             {
-                Code = code,
-                Message = message,
-                Data = tasks,
-            };
+                tasks.Add(ParseTask(item));
+            }
         }
-        catch (JsonException)
+
+        return new KlingAIV4TaskQueryResponse
         {
-            throw Invalid(body);
-        }
+            Code = code,
+            Message = message,
+            Data = tasks,
+        };
     }
 
     /// <summary>
@@ -374,35 +358,37 @@ internal static class KlingAIV4Tasks
             throw ProviderHttp.WithMessage(exception, message);
         }
 
-        var value = response.Read(() => ParseTaskQueryResponse(response.Body));
+        var value = RequestBodies.Read(RequestBodies.NoBody, () =>
+            ResponseHandlers.ParseJsonResponse(response, ParseTaskQueryResponse)
+        );
         var task = value.Data?.FirstOrDefault(item => item.Id == taskId);
         return new KlingAIV4TaskQueryResult(value, task, response.Headers);
     }
 
-    private static KlingAIV4TaskItem ParseTask(JsonElement item, string body)
+    private static KlingAIV4TaskItem ParseTask(JsonElement item)
     {
         if (item.ValueKind != JsonValueKind.Object)
         {
-            throw Invalid(body);
+            throw Invalid();
         }
 
         List<KlingAIV4TaskOutput>? outputs = null;
-        if (NullableArray(item, "outputs", body) is { } outputArray)
+        if (NullableArray(item, "outputs") is { } outputArray)
         {
             outputs = [];
             foreach (var output in outputArray.EnumerateArray())
             {
-                RequireObject(output, body);
+                RequireObject(output);
                 outputs.Add(
                     new KlingAIV4TaskOutput
                     {
-                        Type = RequiredString(output, "type", body),
-                        Id = OptionalString(output, "id", body),
-                        Url = OptionalString(output, "url", body),
-                        WatermarkUrl = OptionalString(output, "watermark_url", body),
-                        Duration = OptionalString(output, "duration", body),
-                        GroupId = OptionalString(output, "group_id", body),
-                        ExpiresAt = OptionalNumber(output, "expires_at", body),
+                        Type = RequiredString(output, "type"),
+                        Id = OptionalString(output, "id"),
+                        Url = OptionalString(output, "url"),
+                        WatermarkUrl = OptionalString(output, "watermark_url"),
+                        Duration = OptionalString(output, "duration"),
+                        GroupId = OptionalString(output, "group_id"),
+                        ExpiresAt = OptionalNumber(output, "expires_at"),
                     }
                 );
             }
@@ -414,41 +400,45 @@ internal static class KlingAIV4Tasks
             && usageElement.ValueKind != JsonValueKind.Null
         )
         {
-            RequireObject(usageElement, body);
+            RequireObject(usageElement);
             usage = new KlingAIV4TaskUsage
             {
-                InputDuration = OptionalString(usageElement, "input_duration", body),
-                OutputDuration = OptionalString(usageElement, "output_duration", body),
+                InputDuration = OptionalString(usageElement, "input_duration"),
+                OutputDuration = OptionalString(usageElement, "output_duration"),
             };
         }
 
         List<KlingAIV4TaskBilling>? billing = null;
-        if (NullableArray(item, "billing", body) is { } billingArray)
+        if (NullableArray(item, "billing") is { } billingArray)
         {
             billing = [];
             foreach (var entry in billingArray.EnumerateArray())
             {
-                RequireObject(entry, body);
+                RequireObject(entry);
                 billing.Add(
                     new KlingAIV4TaskBilling
                     {
-                        ChargeType = OptionalString(entry, "charge_type", body),
-                        CashType = OptionalString(entry, "cash_type", body),
-                        Amount = OptionalString(entry, "amount", body),
-                        Currency = OptionalString(entry, "currency", body),
-                        PackageType = OptionalString(entry, "package_type", body),
-                        ListPrice = OptionalString(entry, "list_price", body),
-                        ListPriceOriginal = OptionalString(entry, "list_price_original", body),
+                        ChargeType = OptionalString(entry, "charge_type"),
+                        CashType = OptionalString(entry, "cash_type"),
+                        Amount = OptionalString(entry, "amount"),
+                        Currency = OptionalString(entry, "currency"),
+                        PackageType = OptionalString(entry, "package_type"),
+                        ListPrice = OptionalString(entry, "list_price"),
+                        ListPriceOriginal = OptionalString(entry, "list_price_original"),
                     }
                 );
             }
         }
 
+        OptionalNumber(item, "create_time");
+        OptionalNumber(item, "update_time");
+        OptionalString(item, "external_id");
+
         return new KlingAIV4TaskItem
         {
-            Id = RequiredString(item, "id", body),
-            Status = RequiredString(item, "status", body),
-            Message = OptionalString(item, "message", body),
+            Id = RequiredString(item, "id"),
+            Status = RequiredString(item, "status"),
+            Message = OptionalString(item, "message"),
             Outputs = outputs,
             Usage = usage,
             Billing = billing,
@@ -485,64 +475,62 @@ internal static class KlingAIV4Tasks
         }
     }
 
-    private static ApiException Invalid(string body) => new("Invalid JSON response", 200, body);
+    private static InvalidDataException Invalid() => new("Invalid KlingAI task response.");
 
-    private static void RequireObject(JsonElement element, string body)
+    private static void RequireObject(JsonElement element)
     {
         if (element.ValueKind != JsonValueKind.Object)
         {
-            throw Invalid(body);
+            throw Invalid();
         }
     }
 
-    private static int RequiredCode(JsonElement root, string body)
+    private static int RequiredCode(JsonElement root)
     {
-        RequireObject(root, body);
+        RequireObject(root);
         return
             root.TryGetProperty("code", out var code)
             && code.ValueKind == JsonValueKind.Number
             && code.TryGetInt32(out var value)
             ? value
-            : throw Invalid(body);
+            : throw Invalid();
     }
 
-    private static string RequiredString(JsonElement element, string name, string body)
+    private static string RequiredString(JsonElement element, string name)
     {
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
             ? value.GetStringValue()!
-            : throw Invalid(body);
+            : throw Invalid();
     }
 
-    private static string? OptionalString(JsonElement element, string name, string body)
+    private static string? OptionalString(JsonElement element, string name)
     {
         if (!element.TryGetProperty(name, out var value) || value.ValueKind == JsonValueKind.Null)
         {
             return null;
         }
 
-        return value.ValueKind == JsonValueKind.String
-            ? value.GetStringValue()
-            : throw Invalid(body);
+        return value.ValueKind == JsonValueKind.String ? value.GetStringValue() : throw Invalid();
     }
 
-    private static double? OptionalNumber(JsonElement element, string name, string body)
+    private static double? OptionalNumber(JsonElement element, string name)
     {
         if (!element.TryGetProperty(name, out var value) || value.ValueKind == JsonValueKind.Null)
         {
             return null;
         }
 
-        return value.ValueKind == JsonValueKind.Number ? value.GetDouble() : throw Invalid(body);
+        return value.ValueKind == JsonValueKind.Number ? value.GetDouble() : throw Invalid();
     }
 
-    private static JsonElement? NullableArray(JsonElement element, string name, string body)
+    private static JsonElement? NullableArray(JsonElement element, string name)
     {
         if (!element.TryGetProperty(name, out var value) || value.ValueKind == JsonValueKind.Null)
         {
             return null;
         }
 
-        return value.ValueKind == JsonValueKind.Array ? value : throw Invalid(body);
+        return value.ValueKind == JsonValueKind.Array ? value : throw Invalid();
     }
 }

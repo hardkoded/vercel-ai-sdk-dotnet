@@ -145,7 +145,11 @@ public sealed class TencentVideoModel : IVideoModel
                 )
                 .ConfigureAwait(false);
             var root = exchange.Read(() =>
-                TencentTokenHubError.ReadResponse(exchange, url.AbsoluteUri)
+                TencentTokenHubError.ReadResponse(
+                    exchange,
+                    url.AbsoluteUri,
+                    TencentTokenHubVideo.ValidateCreateResponse
+                )
             );
             string? id = null;
             if (
@@ -195,21 +199,11 @@ public sealed class TencentVideoModel : IVideoModel
                     body,
                     ProviderExchange.Merge(_provider.CreateVodHeaders(), call.Headers),
                     currentDate.ToUnixTimeSeconds(),
+                    TencentVodVideo.ValidateCreateTaskResponse,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            if (
-                !result.Value.TryGetProperty("TaskId", out var taskIdValue)
-                || taskIdValue.ValueKind != JsonValueKind.String
-            )
-            {
-                throw new ApiException("Invalid JSON response", 200, result.Value.StringifyJson())
-                {
-                    RequestBodyValues = body,
-                };
-            }
-
-            taskId = taskIdValue.GetStringValue()!;
+            taskId = result.Value.GetProperty("TaskId").GetStringValue()!;
             responseHeaders = result.Headers;
         }
 
@@ -261,7 +255,11 @@ public sealed class TencentVideoModel : IVideoModel
                 )
                 .ConfigureAwait(false);
             var root = exchange.Read(() =>
-                TencentTokenHubError.ReadResponse(exchange, url.AbsoluteUri)
+                TencentTokenHubError.ReadResponse(
+                    exchange,
+                    url.AbsoluteUri,
+                    TencentTokenHubVideo.ValidateStatusResponse
+                )
             );
             return TencentTokenHubVideo.InterpretTokenHubKlingStatus(
                 root,
@@ -287,6 +285,7 @@ public sealed class TencentVideoModel : IVideoModel
                 new JsonObject { ["TaskId"] = taskId, ["SubAppId"] = credentials.SubAppId },
                 ProviderExchange.Merge(_provider.CreateVodHeaders(), call.Headers),
                 currentDate.ToUnixTimeSeconds(),
+                TencentVodVideo.ValidateTaskDetailResponse,
                 cancellationToken
             )
             .ConfigureAwait(false);

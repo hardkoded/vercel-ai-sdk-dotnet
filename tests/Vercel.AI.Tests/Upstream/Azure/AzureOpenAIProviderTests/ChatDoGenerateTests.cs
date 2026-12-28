@@ -14,7 +14,7 @@ namespace Vercel.AI.Tests.Upstream.Azure.AzureOpenAIProviderTests;
 public sealed class ChatDoGenerateTests
 {
     private const string ChatResponse =
-        "{\"choices\":[{\"message\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":1,\"total_tokens\":2}}";
+        "{\"choices\":[{\"index\":0,\"message\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":1,\"total_tokens\":2}}";
 
     [Fact]
     [UpstreamTest(

@@ -402,4 +402,79 @@ internal static class TencentVodVideo
             ? value.GetDouble()
             : null;
     }
+
+    // Maps to vodCreateTaskResponseSchema.
+    internal static void ValidateCreateTaskResponse(JsonElement value)
+    {
+        ZodFields.String(value, "TaskId");
+        ZodFields.NullishString(value, "RequestId");
+    }
+
+    // Maps to vodDescribeTaskDetailResponseSchema.
+    internal static void ValidateTaskDetailResponse(JsonElement value)
+    {
+        ZodFields.NullishString(value, "TaskType");
+        ZodFields.NullishString(value, "Status");
+        ZodFields.NullishString(value, "RequestId");
+        if (ZodFields.NullishObject(value, "AigcVideoTask") is not { } task)
+        {
+            return;
+        }
+
+        ZodFields.NullishString(task, "TaskId");
+        ZodFields.NullishString(task, "Status");
+        ZodFields.NullishNumber(task, "ErrCode");
+        ZodFields.NullishString(task, "ErrCodeExt");
+        ZodFields.NullishString(task, "Message");
+        ZodFields.NullishNumber(task, "Progress");
+        if (
+            ZodFields.NullishObject(task, "Input") is { } input
+            && ZodFields.NullishObject(input, "OutputConfig") is { } outputConfig
+        )
+        {
+            ZodFields.NullishString(outputConfig, "Resolution");
+        }
+
+        if (ZodFields.NullishObject(task, "Output") is not { } output)
+        {
+            return;
+        }
+
+        ZodFields.NullishArray(output, "FileInfos", static (file, name) =>
+        {
+            ZodFields.Object(file, name);
+            ZodFields.NullishString(file, "FileUrl");
+            ZodFields.NullishString(file, "FileType");
+            ZodFields.NullishString(file, "FileId");
+            ZodFields.NullishString(file, "UsageType");
+            if (ZodFields.NullishObject(file, "MetaData") is { } metadata)
+            {
+                ZodFields.NullishNumber(metadata, "Duration");
+            }
+        });
+        if (ZodFields.NullishObject(output, "Usage") is { } usage)
+        {
+            foreach (
+                var name in new[]
+                {
+                    "InputTokens",
+                    "ThoughtTokens",
+                    "InputImageCount",
+                    "InputSeconds",
+                    "OutputSeconds",
+                    "TotalSeconds",
+                }
+            )
+            {
+                ZodFields.NullishNumber(usage, name);
+            }
+
+            ZodFields.NullishArray(usage, "SpecificationUsages", static (specification, name) =>
+            {
+                ZodFields.Object(specification, name);
+                ZodFields.NullishString(specification, "Specification");
+                ZodFields.NullishString(specification, "Category");
+            });
+        }
+    }
 }

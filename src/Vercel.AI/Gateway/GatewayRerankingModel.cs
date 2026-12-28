@@ -175,6 +175,7 @@ public sealed class GatewayRerankingModel : IRerankingModel, IRerankCaller
                 );
             }
 
+            GatewayWarningSchema.Validate(value);
             return value;
         }
 

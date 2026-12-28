@@ -24,6 +24,21 @@ public sealed class XaiBatch : BatchResultsApiBase
     private const string BatchName = "ai-sdk-text-batch";
     private const int ResultsPageSize = 1000;
 
+    // Maps to xaiBatchResponseSchema.
+    private static readonly JsonNode BatchResponseSchema = JsonStrings.ParseLiteral(
+        """{"type":"object","required":["batch_id"],"properties":{"batch_id":{"type":"string"},"name":{"type":["string","null"]},"create_time":{"type":["string","null"]},"expire_time":{"type":["string","null"]},"cancel_time":{"type":["string","null"]},"cancel_by_xai_message":{"type":["string","null"]},"state":{"type":["object","null"],"properties":{"num_requests":{"type":["number","null"]},"num_pending":{"type":["number","null"]},"num_success":{"type":["number","null"]},"num_error":{"type":["number","null"]},"num_cancelled":{"type":["number","null"]}}}}}"""
+    )!;
+
+    // Maps to xaiBatchListResponseSchema.
+    private static readonly JsonNode ListResponseSchema = JsonStrings.ParseLiteral(
+        """{"type":"object","required":["batches"],"properties":{"batches":{"type":"array","items":{"type":"object","required":["batch_id"],"properties":{"batch_id":{"type":"string"},"name":{"type":["string","null"]},"create_time":{"type":["string","null"]},"expire_time":{"type":["string","null"]},"cancel_time":{"type":["string","null"]},"cancel_by_xai_message":{"type":["string","null"]},"state":{"type":["object","null"],"properties":{"num_requests":{"type":["number","null"]},"num_pending":{"type":["number","null"]},"num_success":{"type":["number","null"]},"num_error":{"type":["number","null"]},"num_cancelled":{"type":["number","null"]}}}}}},"pagination_token":{"type":["string","null"]}}}"""
+    )!;
+
+    // Maps to xaiBatchResultsPageSchema.
+    private static readonly JsonNode ResultsPageSchema = JsonStrings.ParseLiteral(
+        """{"type":"object","required":["results"],"properties":{"results":{"type":"array","items":{"type":"object","required":["batch_request_id"],"properties":{"batch_request_id":{"type":"string"},"batch_result":{"type":["object","null"],"properties":{"response":{"type":["object","null"]},"error":{"type":["object","null"],"properties":{"code":{"type":["string","number","null"]},"message":{"type":["string","null"]}}}}},"error_message":{"type":["string","null"]}}}},"pagination_token":{"type":["string","null"]}}}"""
+    )!;
+
     private readonly XaiProvider _provider;
 
     internal XaiBatch(XaiProvider provider)
@@ -202,23 +217,14 @@ public sealed class XaiBatch : BatchResultsApiBase
             url = new Uri(url.AbsoluteUri + "?" + string.Join("&", query));
         }
 
-        var page = await GetJsonAsync(url, call, cancellationToken).ConfigureAwait(false);
+        var page = await GetJsonAsync(url, call, ListResponseSchema, cancellationToken)
+            .ConfigureAwait(false);
         return RequestBodies.Read(RequestBodies.NoBody, () =>
         {
-            if (
-                !page.TryGetProperty("batches", out var data)
-                || data.ValueKind != JsonValueKind.Array
-            )
-            {
-                throw new ApiException("Invalid JSON response", 200, page.GetRawText());
-            }
-
             var batches = new List<ListedBatch>();
-            foreach (var batch in data.EnumerateArray())
+            foreach (var batch in page.GetProperty("batches").EnumerateArray())
             {
-                batches.Add(
-                    Fill(new ListedBatch { Id = Str(ValidateBatch(batch), "batch_id")! }, batch)
-                );
+                batches.Add(Fill(new ListedBatch { Id = Str(batch, "batch_id")! }, batch));
             }
 
             return new BatchListResult(batches, Str(page, "pagination_token"));
@@ -338,17 +344,6 @@ public sealed class XaiBatch : BatchResultsApiBase
         return (int)seconds;
     }
 
-    // Upstream's batch response schema requires a string batch_id.
-    private static JsonElement ValidateBatch(JsonElement batch)
-    {
-        if (Str(batch, "batch_id") == null)
-        {
-            throw new ApiException("Invalid JSON response", 200, batch.GetRawText());
-        }
-
-        return batch;
-    }
-
     private Uri Url(string path) => ApiKeys.Combine(_provider.Options.BaseUrl, path);
 
     private Task<Dictionary<string, string?>> HeadersAsync(
@@ -379,12 +374,13 @@ public sealed class XaiBatch : BatchResultsApiBase
                 XaiError.FailedResponseHandler
             )
             .ConfigureAwait(false);
-        return response.Read(() => Validate(response.Body));
+        return ParseResponse(response, BatchResponseSchema);
     }
 
     private async Task<JsonElement> GetJsonAsync(
         Uri url,
         BatchOperationCall call,
+        JsonNode schema,
         CancellationToken cancellationToken
     )
     {
@@ -399,7 +395,7 @@ public sealed class XaiBatch : BatchResultsApiBase
                 XaiError.FailedResponseHandler
             )
             .ConfigureAwait(false);
-        return response.Read(() => ParseJson(response.Body));
+        return ParseResponse(response, schema);
     }
 
     private async Task<JsonElement> RetrieveBatchAsync(
@@ -407,32 +403,23 @@ public sealed class XaiBatch : BatchResultsApiBase
         CancellationToken cancellationToken
     )
     {
-        var batch = await GetJsonAsync(
+        return await GetJsonAsync(
                 Url("/batches/" + Uri.EscapeDataString(call.BatchId ?? string.Empty)),
                 call,
+                BatchResponseSchema,
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return RequestBodies.Read(RequestBodies.NoBody, () => ValidateBatch(batch));
     }
 
-    private static JsonElement Validate(string body)
-    {
-        return ValidateBatch(ParseJson(body));
-    }
-
-    private static JsonElement ParseJson(string body)
-    {
-        try
-        {
-            using var document = SecureJson.ParseDocument(body);
-            return document.RootElement.Clone();
-        }
-        catch (JsonException)
-        {
-            throw new ApiException("Invalid JSON response", 200, body);
-        }
-    }
+    private static JsonElement ParseResponse(ProviderExchangeResult response, JsonNode schema) =>
+        RequestBodies.Read(RequestBodies.NoBody, () =>
+            response.Read(() =>
+                ResponseHandlers.ParseJsonResponse(response, value =>
+                    JsonResponseSchema.Validate(value, schema)
+                )
+            )
+        );
 
     private async IAsyncEnumerable<BatchItem> IterateBatchResults(
         BatchOperationCall call,
@@ -456,21 +443,11 @@ public sealed class XaiBatch : BatchResultsApiBase
                             + query
                     ),
                     call,
+                    ResultsPageSchema,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            if (
-                !page.TryGetProperty("results", out var results)
-                || results.ValueKind != JsonValueKind.Array
-                || results.EnumerateArray().Any(result => !IsValidResult(result))
-            )
-            {
-                var error = new ApiException("Invalid JSON response", 200, page.GetRawText());
-                error.SetRequestBodyValues(RequestBodies.NoBody());
-                throw error;
-            }
-
-            foreach (var result in results.EnumerateArray())
+            foreach (var result in page.GetProperty("results").EnumerateArray())
             {
                 yield return await ConvertBatchResultAsync(result, call, cancellationToken)
                     .ConfigureAwait(false);
@@ -1074,36 +1051,6 @@ public sealed class XaiBatch : BatchResultsApiBase
             Str(file, "Base64") ?? Str(file, "Data") ?? string.Empty,
             mediaType
         );
-    }
-
-    private static bool IsValidResult(JsonElement result)
-    {
-        return result.ValueKind == JsonValueKind.Object
-            && Str(result, "batch_request_id") != null
-            && IsNullishString(result, "error_message")
-            && (
-                !result.TryGetProperty("batch_result", out var batchResult)
-                || batchResult.ValueKind == JsonValueKind.Null
-                || (
-                    batchResult.ValueKind == JsonValueKind.Object
-                    && IsNullishObject(batchResult, "response")
-                    && (
-                        !batchResult.TryGetProperty("error", out var error)
-                        || error.ValueKind == JsonValueKind.Null
-                        || (
-                            error.ValueKind == JsonValueKind.Object
-                            && IsNullishString(error, "message")
-                            && (
-                                !error.TryGetProperty("code", out var code)
-                                || code.ValueKind
-                                    is JsonValueKind.Null
-                                        or JsonValueKind.String
-                                        or JsonValueKind.Number
-                            )
-                        )
-                    )
-                )
-            );
     }
 
     private static bool IsNullishString(JsonElement element, string name)

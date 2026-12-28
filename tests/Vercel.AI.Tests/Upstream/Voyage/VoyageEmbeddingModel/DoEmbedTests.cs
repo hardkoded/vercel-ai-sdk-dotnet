@@ -27,7 +27,7 @@ public sealed class DoEmbedTests
     )
     {
         var capture = new EmbeddingCapture(
-            "{\"data\":[{\"embedding\":[0.1],\"index\":0},{\"embedding\":[0.2],\"index\":1}],\"usage\":{\"total_tokens\":12}}"
+            "{\"data\":[{\"embedding\":[0.1],\"index\":0},{\"embedding\":[0.2],\"index\":1}],\"model\":\"voyage-3.5\",\"usage\":{\"total_tokens\":12}}"
         );
         var provider = VoyageProvider.Create(
             new OpenAICompatibleOptions { ApiKey = "test-api-key" },

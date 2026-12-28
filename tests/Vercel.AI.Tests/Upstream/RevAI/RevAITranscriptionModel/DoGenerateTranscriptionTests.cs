@@ -275,7 +275,9 @@ public sealed class DoGenerateTranscriptionTests
         var options = new RevAIOptions { Clock = () => now };
         if (pollTimeoutMs == null)
         {
-            await Assert.ThrowsAsync<AiSdkException>(() => Run(handler, request, options));
+            await Assert.ThrowsAsync<Vercel.AI.Util.AiSdkError>(() =>
+                Run(handler, request, options)
+            );
         }
         else
         {

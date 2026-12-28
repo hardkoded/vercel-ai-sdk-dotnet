@@ -236,33 +236,24 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                 }
             )
             .ConfigureAwait(false);
-        JsonElement file;
-        using (
-            var document = ResponseHandlers.ParseJsonResponseDocument(
-                Encoding.UTF8.GetString(uploaded.Body),
-                200,
-                uploadUrl,
-                uploaded.Headers,
-                uploaded.RequestBodyValues
-            )
-        )
-        {
-            file = document.RootElement.Clone();
-        }
-
-        if (
-            !file.TryGetProperty("file", out var fileInfo)
-            || Str(fileInfo, "name") is not { } fileName
-        )
-        {
-            var error = new ApiException(
-                "Invalid JSON response",
-                200,
-                Encoding.UTF8.GetString(uploaded.Body)
-            );
-            error.SetRequestBodyValues(uploaded.RequestBodyValues?.Invoke());
-            throw error;
-        }
+        // Maps to googleFileUploadResponseSchema.
+        var fileInfo = ResponseHandlers.ParseJsonResponse(
+            Encoding.UTF8.GetString(uploaded.Body),
+            200,
+            uploadUrl.ToString(),
+            uploaded.Headers,
+            value =>
+            {
+                ZodFields.Object(value, "response");
+                var uploadedFile = value.TryGetProperty("file", out var found) ? found : default;
+                ZodFields.Object(uploadedFile, "file");
+                ZodFields.String(uploadedFile, "name");
+                ZodFields.NullishString(uploadedFile, "expirationTime");
+                return uploadedFile;
+            },
+            uploaded.RequestBodyValues?.Invoke()
+        );
+        var fileName = Str(fileInfo, "name")!;
 
         var fileOperation = await SendOperationAsync(
                 HttpMethod.Post,
@@ -338,15 +329,16 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
         }
 
         var headers = await BatchHeadersAsync(call, cancellationToken).ConfigureAwait(false);
-        JsonElement page;
-        using (
-            var document = await _provider
-                .Http.SendJsonAsync(HttpMethod.Get, new Uri(url), null, headers, cancellationToken)
-                .ConfigureAwait(false)
-        )
-        {
-            page = document.RootElement.Clone();
-        }
+        var response = await _provider
+            .Http.SendJsonStringAsync(
+                HttpMethod.Get,
+                new Uri(url),
+                null,
+                headers,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        var page = ResponseHandlers.ParseJsonResponse(response, ValidateList);
 
         var batches = new List<ListedBatch>();
         if (
@@ -356,12 +348,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
         {
             foreach (var operation in operations.EnumerateArray())
             {
-                var listed = new ListedBatch
-                {
-                    Id = RequestBodies.Read(RequestBodies.NoBody, () =>
-                        ValidateOperation(operation)
-                    ),
-                };
+                var listed = new ListedBatch { Id = Str(operation, "name")! };
                 batches.Add(ConvertStatus(operation, listed));
             }
         }
@@ -770,19 +757,91 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
         CancellationToken cancellationToken
     )
     {
-        using var document = await _provider
-            .Http.SendJsonAsync(method, uri, body, headers, cancellationToken)
+        var response = await _provider
+            .Http.SendJsonStringAsync(method, uri, body, headers, cancellationToken)
             .ConfigureAwait(false);
-        var operation = document.RootElement.Clone();
-        RequestBodies.Read(() => RequestBodies.FromJson(body), () => ValidateOperation(operation));
+        return ResponseHandlers.ParseJsonResponse(response, ValidateOperation);
+    }
+
+    // Maps to googleBatchOperationSchema.
+    private static JsonElement ValidateOperation(JsonElement operation)
+    {
+        ZodFields.Object(operation, "operation");
+        ZodFields.String(operation, "name");
+        if (ZodFields.NullishObject(operation, "metadata") is { } metadata)
+        {
+            ZodFields.NullishString(metadata, "state");
+            ZodFields.NullishString(metadata, "createTime");
+            if (ZodFields.NullishObject(metadata, "batchStats") is { } stats)
+            {
+                NullishCount(stats, "requestCount");
+                NullishCount(stats, "successfulRequestCount");
+                NullishCount(stats, "failedRequestCount");
+                NullishCount(stats, "pendingRequestCount");
+            }
+
+            if (ZodFields.NullishObject(metadata, "output") is { } output)
+            {
+                ValidateOutput(output);
+            }
+        }
+
+        ZodFields.NullishBoolean(operation, "done");
+        ValidateStatus(operation);
+        if (ZodFields.NullishObject(operation, "response") is { } response)
+        {
+            ValidateOutput(response);
+        }
+
         return operation;
     }
 
-    // Upstream's googleBatchOperationSchema requires a string name.
-    private static string ValidateOperation(JsonElement operation)
+    // Maps to googleBatchOutputSchema.
+    private static void ValidateOutput(JsonElement output)
     {
-        return Str(operation, "name")
-            ?? throw new ApiException("Invalid JSON response", 200, operation.GetRawText());
+        ZodFields.NullishString(output, "responsesFile");
+        if (ZodFields.NullishObject(output, "inlinedResponses") is { } inlined)
+        {
+            ZodFields.Array(inlined, "inlinedResponses", (item, name) =>
+            {
+                ZodFields.Object(item, name);
+                ZodFields.String(ZodFields.RequiredObject(item, "metadata"), "key");
+                ValidateStatus(item);
+            });
+        }
+    }
+
+    // Maps to the nullish googleRpcStatusSchema of an `error` field.
+    private static void ValidateStatus(JsonElement parent)
+    {
+        if (ZodFields.NullishObject(parent, "error") is { } error)
+        {
+            NullishCount(error, "code");
+            ZodFields.NullishString(error, "message");
+            ZodFields.NullishString(error, "status");
+        }
+    }
+
+    // z.union([z.string(), z.number()]).nullish()
+    private static void NullishCount(JsonElement value, string name)
+    {
+        if (
+            value.TryGetProperty(name, out var property)
+            && property.ValueKind
+                is not (JsonValueKind.Null or JsonValueKind.String or JsonValueKind.Number)
+        )
+        {
+            throw ZodFields.Expected(name, "string or number");
+        }
+    }
+
+    private static JsonElement ValidateList(JsonElement page)
+    {
+        ZodFields.Object(page, "response");
+        ZodFields.NullishArray(page, "operations", (operation, _) => ValidateOperation(operation));
+        ZodFields.NullishString(page, "nextPageToken");
+
+        return page;
     }
 
     private static BatchStartResult Fill(JsonElement operation, List<BatchRequestWarning> warnings)

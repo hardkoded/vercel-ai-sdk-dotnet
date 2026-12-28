@@ -405,7 +405,7 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
                 .PostJsonToApiAsync(
                     ApiKeys.Combine(_provider.Options.BaseUrl, "/embeddings").ToString(),
                     body,
-                    ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                    ResponseHandlers.CreateSchemaResponseHandler(ParseEmbeddingResponse),
                     VoyageError.VoyageFailedResponseHandler,
                     headers,
                     cancellationToken,
@@ -453,6 +453,7 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
                 var tokens = 0d;
                 if (
                     root.TryGetProperty("usage", out var usage)
+                    && usage.ValueKind == JsonValueKind.Object
                     && usage.TryGetProperty("total_tokens", out var total)
                     && total.TryGetDouble(out var count)
                 )
@@ -467,6 +468,25 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
                     root.Clone()
                 );
             }
+        }
+
+        // Maps to voyageEmbeddingResponseSchema.
+        private static bool ParseEmbeddingResponse(JsonElement value)
+        {
+            ZodFields.Object(value, "response");
+            ZodFields.Array(value, "data", static (item, name) =>
+            {
+                ZodFields.Object(item, name);
+                ZodFields.Array(item, "embedding", ZodFields.NumberItem);
+                ZodFields.Number(item, "index");
+            });
+            ZodFields.String(value, "model");
+            if (ZodFields.NullishObject(value, "usage") is { } usage)
+            {
+                ZodFields.Number(usage, "total_tokens");
+            }
+
+            return true;
         }
 
         private static float[] ReadVector(JsonElement embedding)
@@ -596,6 +616,19 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
             );
         }
 
+        // Maps to voyageRerankingResponseSchema.
+        private static bool ParseRerankingResponse(JsonElement value)
+        {
+            ZodFields.Object(value, "response");
+            ZodFields.Array(value, "data", static (item, name) =>
+            {
+                ZodFields.Object(item, name);
+                ZodFields.Number(item, "index");
+                ZodFields.Number(item, "relevance_score");
+            });
+            return true;
+        }
+
         // Maps to voyageRerankingModelOptionsSchema: { returnDocuments?: boolean, truncation?: boolean }.
         private static (bool? ReturnDocuments, bool? Truncation) ParseRerankingOptions(
             IReadOnlyDictionary<string, JsonElement>? providerOptions
@@ -706,7 +739,7 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
                 .PostJsonToApiAsync(
                     ApiKeys.Combine(_provider.Options.BaseUrl, "/rerank").ToString(),
                     body,
-                    ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                    ResponseHandlers.CreateSchemaResponseHandler(ParseRerankingResponse),
                     VoyageError.VoyageFailedResponseHandler,
                     headers,
                     cancellationToken,

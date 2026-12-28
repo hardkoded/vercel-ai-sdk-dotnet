@@ -56,54 +56,36 @@ internal static class TencentTokenHubError
     /// TokenHub's Kling endpoints follow the Kling envelope, where a non-zero <c>code</c> marks a failed request even when the HTTP status is 2xx.
     /// Throws when it does. Upstream <c>createTencentTokenHubResponseHandler</c>.
     /// </summary>
-    internal static JsonElement ReadResponse(ProviderExchangeResult response, string url)
+    internal static JsonElement ReadResponse(
+        ProviderExchangeResult response,
+        string url,
+        Action<JsonElement> schema
+    )
     {
-        JsonElement root;
-        try
-        {
-            using var document = SecureJson.ParseDocument(response.Body);
-            root = document.RootElement.Clone();
-        }
-        catch (JsonException)
-        {
-            throw new ApiException("Invalid JSON response", 200, response.Body)
+        var root = ResponseHandlers.ParseJsonResponse(
+            response.Body,
+            response.StatusCode,
+            url,
+            response.Headers,
+            value =>
             {
-                Url = url,
-                ResponseHeaders = response.Headers,
-            };
-        }
-
-        if (root.ValueKind != JsonValueKind.Object)
-        {
-            throw new ApiException("Invalid JSON response", 200, response.Body)
-            {
-                Url = url,
-                ResponseHeaders = response.Headers,
-            };
-        }
+                schema(value);
+                return value.Clone();
+            }
+        );
 
         if (root.TryGetProperty("code", out var code) && code.ValueKind != JsonValueKind.Null)
         {
-            var failed = code.ValueKind switch
-            {
-                JsonValueKind.Number => code.GetDouble() != 0,
-                JsonValueKind.String => code.GetStringValue() != "0",
-                _ => throw new ApiException("Invalid JSON response", 200, response.Body)
-                {
-                    Url = url,
-                    ResponseHeaders = response.Headers,
-                },
-            };
+            var failed =
+                code.ValueKind == JsonValueKind.Number
+                    ? code.GetDouble() != 0
+                    : code.GetStringValue() != "0";
             if (failed)
             {
-                var message =
-                    root.TryGetProperty("message", out var value)
-                    && value.ValueKind == JsonValueKind.String
-                        ? value.GetStringValue()
-                        : null;
+                var message = ZodFields.NullishString(root, "message");
                 throw new ApiException(
                     message ?? "TokenHub request failed with code " + code.ToString(),
-                    200,
+                    response.StatusCode,
                     response.Body
                 )
                 {

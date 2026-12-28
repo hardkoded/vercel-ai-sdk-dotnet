@@ -209,15 +209,15 @@ internal sealed class AzureSpeechTranscriptionModel
             )
             .ConfigureAwait(false);
         var body = Encoding.UTF8.GetString(response.Body);
-        using var document = response.Read(() => OpenAIJson.ParseResponse(body));
-        var root = document.RootElement;
-        var error = ProviderOptionShape.Validate(root, ResponseShape, false, "combinedPhrases");
-        if (error != null)
-        {
-            var failure = new ApiException("Invalid JSON response: " + error, 200, body);
-            failure.SetRequestBodyValues(response.RequestBodyValues?.Invoke());
-            throw failure;
-        }
+        var root = response.Read(() =>
+            ResponseHandlers.ParseJsonResponse(
+                body,
+                response.StatusCode,
+                response.Url,
+                response.Headers,
+                ReadResponse
+            )
+        );
 
         var phrases =
             root.TryGetProperty("phrases", out var phraseItems)
@@ -313,6 +313,13 @@ internal sealed class AzureSpeechTranscriptionModel
             ),
             words.Count > 0 ? words : null
         );
+    }
+
+    // Maps to responseSchema.
+    private static JsonElement ReadResponse(JsonElement root)
+    {
+        var error = ProviderOptionShape.Validate(root, ResponseShape, false, "combinedPhrases");
+        return error == null ? root.Clone() : throw new InvalidDataException(error);
     }
 
     private static (double Start, double End)? Timing(JsonElement element)

@@ -442,7 +442,7 @@ public sealed class BedrockMantleRouteTests
     public async Task Uses_a_bearer_token_when_an_api_key_is_provided()
     {
         var handler = new BedrockRecordingHandler(
-            "{\"choices\":[{\"message\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}"
+            "{\"choices\":[{\"index\":0,\"message\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}"
         );
         var provider = BedrockMantleProvider.Create(
             new BedrockMantleOptions { Region = "us-east-1", ApiKey = "test-api-key" },
@@ -469,7 +469,7 @@ public sealed class BedrockMantleRouteTests
     public async Task Signs_with_the_bedrock_mantle_service()
     {
         var handler = new BedrockRecordingHandler(
-            "{\"choices\":[{\"message\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}"
+            "{\"choices\":[{\"index\":0,\"message\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}"
         );
         var provider = BedrockMantleProvider.Create(
             new BedrockMantleOptions
@@ -664,7 +664,7 @@ public sealed class BedrockMantleRouteTests
     }
 
     private const string ChatResponse =
-        "{\"choices\":[{\"message\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}";
+        "{\"choices\":[{\"index\":0,\"message\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}";
 
     private static BedrockMantleOptions SignedOptions()
     {
