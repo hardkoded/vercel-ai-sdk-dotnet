@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
@@ -753,7 +754,10 @@ internal static class MiddlewareResults
             GeneratedToolApprovalRequest request => new ToolApprovalRequestStreamPart(
                 request.ApprovalId,
                 request.ToolCallId
-            ),
+            )
+            {
+                ProviderMetadata = request.ProviderMetadata,
+            },
             GeneratedSource source => new SourceStreamPart(
                 source.Id,
                 source.Url,
@@ -767,7 +771,21 @@ internal static class MiddlewareResults
                 document.Filename,
                 document.ProviderMetadata
             ),
-            GeneratedFile file => new FileStreamPart(file.Data, file.MediaType),
+            GeneratedFile file => new FileStreamPart(
+                file.Data,
+                file.MediaType,
+                file.ProviderMetadata
+            ),
+            GeneratedFileUrl file => new FileStreamPart(
+                file.Url,
+                file.MediaType,
+                file.ProviderMetadata
+            ),
+            GeneratedReasoningFileUrl file => new ReasoningFileStreamPart(
+                file.Url,
+                file.MediaType,
+                file.ProviderMetadata
+            ),
             GeneratedReasoningFile file => new ReasoningFileStreamPart(
                 file.Data,
                 file.MediaType,

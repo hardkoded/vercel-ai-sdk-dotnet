@@ -851,7 +851,4 @@ public sealed class GoogleGeneratedFile : GeneratedFile
 
     /// <summary>The file URL, or null when the file is inline.</summary>
     public Uri? Url { get; }
-
-    /// <summary>Provider metadata.</summary>
-    public JsonElement? ProviderMetadata { get; }
 }

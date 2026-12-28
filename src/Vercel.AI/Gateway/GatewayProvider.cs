@@ -1001,8 +1001,8 @@ public sealed class GatewayLanguageModel : ILanguageModel
         var json = V4Json.CallOptions(options);
         try
         {
-            using var document = await _provider
-                .Http.SendJsonAsync(
+            var response = await _provider
+                .Http.SendJsonStringAsync(
                     HttpMethod.Post,
                     _provider.Route("language-model"),
                     json,
@@ -1010,7 +1010,17 @@ public sealed class GatewayLanguageModel : ILanguageModel
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            return V4Json.ParseGenerate(document.RootElement).WithRequest(Request(json));
+            using var document = ResponseHandlers.ParseJsonResponseDocument(
+                response.Body,
+                response.StatusCode,
+                response.Url,
+                response.Headers,
+                response.RequestBodyValues
+            );
+            return V4Json
+                .ParseGenerate(document.RootElement)
+                .WithResponse(response.Body, response.Headers)
+                .WithRequest(Request(json));
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

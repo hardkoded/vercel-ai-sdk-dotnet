@@ -3109,6 +3109,13 @@ internal static class Generation
                                 cancellationToken
                             )
                             .ConfigureAwait(false),
+                    GeneratedReasoningFileUrl remote when resolveFiles =>
+                        await ResolveGeneratedReasoningFileAsync(
+                                remote,
+                                options.ExperimentalDownload,
+                                cancellationToken
+                            )
+                            .ConfigureAwait(false),
                     // A provider's own result carries the input of the call it answers.
                     GeneratedToolResult
                     {
@@ -3218,6 +3225,22 @@ internal static class Generation
         return options;
     }
 
+    // The reasoning-file case of convertLanguageModelContent: the same download, kept as a reasoning file.
+    internal static async Task<GeneratedReasoningFile> ResolveGeneratedReasoningFileAsync(
+        GeneratedReasoningFileUrl remote,
+        Func<IReadOnlyList<DownloadRequestItem>, Task<IReadOnlyList<DownloadResult>>>? download,
+        CancellationToken cancellationToken
+    )
+    {
+        var file = await ResolveGeneratedFileDataAsync(
+                new GeneratedFileUrl(remote.Url, remote.MediaType),
+                download,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return new GeneratedReasoningFile(file.Data, file.MediaType, remote.ProviderMetadata);
+    }
+
     // Maps to resolveGeneratedFileData. A generated file has no model to pass the URL through to, so a null result from a custom
     // download function cannot be honored.
     internal static async Task<GeneratedFile> ResolveGeneratedFileDataAsync(
@@ -3232,7 +3255,10 @@ internal static class Generation
             var downloaded = await Download
                 .GetAsync(remote.Url, null, cancellationToken)
                 .ConfigureAwait(false);
-            return new GeneratedFile(downloaded.Data, remote.MediaType);
+            return new GeneratedFile(downloaded.Data, remote.MediaType)
+            {
+                ProviderMetadata = remote.ProviderMetadata,
+            };
         }
 
         var results = await download(
@@ -3253,7 +3279,10 @@ internal static class Generation
             );
         }
 
-        return new GeneratedFile(result.Data, remote.MediaType);
+        return new GeneratedFile(result.Data, remote.MediaType)
+        {
+            ProviderMetadata = remote.ProviderMetadata,
+        };
     }
 
     private static async Task<StepResult> FinishStepAsync(
