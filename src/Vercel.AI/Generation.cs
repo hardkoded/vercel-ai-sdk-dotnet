@@ -3314,7 +3314,7 @@ internal static class Generation
         var toolExecutionMs = new Dictionary<string, double>(StringComparer.Ordinal);
         var toolCalls = new List<GeneratedToolCall>();
         var content = new List<GeneratedContent>();
-        var sources = new List<GeneratedSource>();
+        var sources = new List<Source>();
         var files = new List<GeneratedFile>();
         var reasoningParts = new List<string>();
         var reasoningMetadata = new List<JsonElement?>();
@@ -3336,7 +3336,7 @@ internal static class Generation
                     break;
                 case GeneratedToolResult:
                     break;
-                case GeneratedSource source:
+                case Source source:
                     sources.Add(source);
                     break;
                 case GeneratedReasoning generatedReasoning:
@@ -4952,11 +4952,11 @@ internal static class Generation
                     Array.Empty<ExecutedTool>(),
                     FinishReason.Other,
                     LanguageModelUsage.Empty,
-                    Array.Empty<GeneratedSource>()
+                    Array.Empty<Source>()
                 )
                 : steps[steps.Count - 1];
         var usage = LanguageModelUsage.Null;
-        var sources = new List<GeneratedSource>();
+        var sources = new List<Source>();
         foreach (var step in steps)
         {
             usage = LanguageModelUsage.Add(usage, step.Usage);
@@ -6310,7 +6310,7 @@ public class StreamTextResult
     public Task<IReadOnlyList<GeneratedContent>> Reasoning { get; }
 
     /// <summary>Sources from every step. Completes when the stream finishes. Maps to <c>sources</c>.</summary>
-    public Task<IReadOnlyList<GeneratedSource>> Sources { get; }
+    public Task<IReadOnlyList<Source>> Sources { get; }
 
     /// <summary>Tool calls from every step. Completes when the stream finishes. Maps to <c>toolCalls</c>.</summary>
     public Task<IReadOnlyList<GeneratedToolCall>> ToolCalls { get; }

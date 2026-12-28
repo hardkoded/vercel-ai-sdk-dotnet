@@ -191,7 +191,7 @@ public sealed class CitationsTests
         AssertCitationsEqual(Cited, callEndText.Citations);
         var sources = Assert.Single(await result.Sources);
         Assert.Equal(RetrievedSource.Id, sources.Id);
-        Assert.Equal(RetrievedSource.Url, sources.Url);
+        Assert.Equal(RetrievedSource.Url, Assert.IsType<GeneratedSource>(sources).Url);
 
         var validated = await Ai.ValidateUIMessagesAsync(
             new ValidateUIMessagesOptions { Messages = new[] { finalMessage } }
