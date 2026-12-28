@@ -276,6 +276,17 @@ public sealed class StreamTextModelOutputTimeoutBoundariesTests
             },
         };
 
+        // Both timers run on real threads, so the clock moves only after the model output was handled.
+        var callbackStarted = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        Task SlowCallback(CancellationToken token)
+        {
+            var done = clock.DelayAsync(100, null, token);
+            callbackStarted.TrySetResult();
+            return done;
+        }
+
         var result = Client()
             .StreamTextAsync(
                 new StreamTextOptions
@@ -284,14 +295,15 @@ public sealed class StreamTextModelOutputTimeoutBoundariesTests
                     Prompt = "test",
                     Timeout = new TimeoutConfiguration { FirstChunkMs = 50, ChunkMs = 50 },
                     ScheduleTimeout = clock.Schedule,
-                    OnError = (_, token) => clock.DelayAsync(100, null, token),
-                    OnStepEnd = (_, token) => clock.DelayAsync(100, null, token),
+                    OnError = (_, token) => SlowCallback(token),
+                    OnStepEnd = (_, token) => SlowCallback(token),
                 }
             );
         try
         {
             var consuming = Consume(result);
-            await clock.AdvanceAsync(250);
+            await callbackStarted.Task.WaitAsync(SettleTimeout);
+            await clock.AdvanceUntilAsync(consuming, SettleTimeout);
             await consuming.WaitAsync(SettleTimeout);
         }
         catch (AiSdkException) when (terminal == "error")
