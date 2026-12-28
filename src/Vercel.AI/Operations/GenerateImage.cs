@@ -538,6 +538,8 @@ public static class GenerateImage
         CancellationToken cancellationToken
     )
     {
+        // Upstream's prepareRetries validates this before the split, so it also fails when there is no call.
+        OperationRetry.ResolveMaxRetries(maxRetries);
         var maxPerCall = maxImagesPerCall
             ?? await model.ResolveMaxImagesPerCallAsync(cancellationToken).ConfigureAwait(false)
             ?? 1;

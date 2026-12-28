@@ -689,7 +689,17 @@ public sealed class AiClient : IAiClient
         }
 
         var model = ResolveModel.ResolveImageModel(options.Model, options.ModelId, _gateway);
-        var headers = Generation.WithUserAgentHeader(options.Headers);
+        // Read once, so a caller that reuses the options does not change a retry of this request.
+        var request = new ImageCallOptions(options.Prompt)
+        {
+            Size = options.Size,
+            AspectRatio = options.AspectRatio,
+            Seed = options.Seed,
+            Files = options.Files,
+            Mask = options.Mask,
+            ProviderOptions = options.ProviderOptions,
+            Headers = Generation.WithUserAgentHeader(options.Headers),
+        };
         var results = await Vercel
             .AI.Operations.GenerateImage.GenerateCallsAsync(
                 model,
@@ -699,16 +709,16 @@ public sealed class AiClient : IAiClient
                 null,
                 (count, token) =>
                     model.DoGenerateAsync(
-                        new ImageCallOptions(options.Prompt)
+                        new ImageCallOptions(request.Prompt)
                         {
                             Count = count,
-                            Size = options.Size,
-                            AspectRatio = options.AspectRatio,
-                            Seed = options.Seed,
-                            Files = options.Files,
-                            Mask = options.Mask,
-                            ProviderOptions = options.ProviderOptions,
-                            Headers = headers,
+                            Size = request.Size,
+                            AspectRatio = request.AspectRatio,
+                            Seed = request.Seed,
+                            Files = request.Files,
+                            Mask = request.Mask,
+                            ProviderOptions = request.ProviderOptions,
+                            Headers = request.Headers,
                         },
                         token
                     ),
