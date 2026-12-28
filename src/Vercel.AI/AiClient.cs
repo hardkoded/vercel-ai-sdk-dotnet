@@ -79,8 +79,9 @@ public interface IAiClient
     /// <summary>
     /// Generates images. Maps to <c>generateImage</c>: <see cref="GenerateImageOptions.Count"/> is split by the model's
     /// <c>maxImagesPerCall</c>, and a call that returns no images is retried unless the model marks it not retryable.
-    /// When several calls are made, the result combines their images, warnings, usage and provider metadata, and its
-    /// <c>Response</c> is that of the first call with an image.
+    /// When several calls are made, the result combines their images, warnings and usage, and its <c>Response</c> is
+    /// that of the first call with an image. Provider metadata is merged as <c>generateImage</c> does: except for
+    /// Gateway, only the <c>images</c> entries of each provider are kept.
     /// </summary>
     /// <exception cref="Vercel.AI.Operations.NoImageGeneratedException">No call produced an image.</exception>
     Task<ImageGenerationResult> GenerateImageAsync(
