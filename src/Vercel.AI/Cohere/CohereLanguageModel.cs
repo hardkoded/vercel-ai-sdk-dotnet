@@ -38,6 +38,11 @@ public sealed class CohereLanguageModel : ILanguageModel
         ModelId = modelId;
     }
 
+    // The parts of cohereChatResponseSchema that DoGenerateAsync does not check as it reads.
+    private static readonly JsonNode ResponseSchema = JsonStrings.ParseLiteral(
+        """{"type":"object","required":["message","finish_reason"],"properties":{"id":{"type":["string","null"]},"generation_id":{"type":["string","null"]},"finish_reason":{"type":"string"},"message":{"type":"object","required":["role"],"properties":{"role":{"type":"string"},"tool_plan":{"type":["string","null"]},"content":{"type":["array","null"],"items":{"anyOf":[{"type":"object","required":["type","text"],"properties":{"type":{"const":"text"},"text":{"type":"string"}}},{"type":"object","required":["type","thinking"],"properties":{"type":{"const":"thinking"},"thinking":{"type":"string"}}}]}},"tool_calls":{"type":["array","null"],"items":{"type":"object","required":["id","type","function"],"properties":{"id":{"type":"string"},"type":{"const":"function"},"function":{"type":"object","required":["name","arguments"],"properties":{"name":{"type":"string"},"arguments":{"type":"string"}}}}}}}}}}"""
+    )!;
+
     /// <inheritdoc />
     public string SpecificationVersion => "V4";
 
@@ -79,7 +84,14 @@ public sealed class CohereLanguageModel : ILanguageModel
             .ConfigureAwait(false);
         try
         {
-            var root = response.RawValue;
+            var root = ResponseHandlers.ParseJsonResponse(
+                response.RawValue.GetRawText(),
+                200,
+                ChatUri.ToString(),
+                response.ResponseHeaders,
+                value => JsonResponseSchema.Validate(value, ResponseSchema),
+                body
+            );
             var content = new List<GeneratedContent>();
             if (
                 root.TryGetProperty("message", out var message)
@@ -654,6 +666,15 @@ public sealed class CohereLanguageModel : ILanguageModel
 
     private sealed class StreamState
     {
+        // The tool call members of cohereChatChunkSchema.
+        private static readonly JsonNode ToolCallStartChunkSchema = JsonStrings.ParseLiteral(
+            """{"type":"object","required":["delta"],"properties":{"delta":{"type":"object","required":["message"],"properties":{"message":{"type":"object","required":["tool_calls"],"properties":{"tool_calls":{"type":"object","required":["id","type","function"],"properties":{"id":{"type":"string"},"type":{"const":"function"},"function":{"type":"object","required":["name","arguments"],"properties":{"name":{"type":"string"},"arguments":{"type":"string"}}}}}}}}}}}"""
+        )!;
+
+        private static readonly JsonNode ToolCallDeltaChunkSchema = JsonStrings.ParseLiteral(
+            """{"type":"object","required":["delta"],"properties":{"delta":{"type":"object","required":["message"],"properties":{"message":{"type":"object","required":["tool_calls"],"properties":{"tool_calls":{"type":"object","required":["function"],"properties":{"function":{"type":"object","required":["arguments"],"properties":{"arguments":{"type":"string"}}}}}}}}}}}"""
+        )!;
+
         private readonly bool _includeRawChunks;
         private readonly Func<string> _generateId;
         private string? _toolCallId;
@@ -779,6 +800,11 @@ public sealed class CohereLanguageModel : ILanguageModel
 
                     break;
                 case "tool-call-start":
+                    if (!IsValidChunk(chunk, ToolCallStartChunkSchema, parts))
+                    {
+                        break;
+                    }
+
                     var call = ToolCall(chunk);
                     _toolCallId = String(call, "id");
                     _toolName = String(call.GetProperty("function"), "name");
@@ -802,6 +828,11 @@ public sealed class CohereLanguageModel : ILanguageModel
 
                     break;
                 case "tool-call-delta":
+                    if (!IsValidChunk(chunk, ToolCallDeltaChunkSchema, parts))
+                    {
+                        break;
+                    }
+
                     if (_toolArguments != null)
                     {
                         var argumentsDelta = String(
@@ -859,6 +890,21 @@ public sealed class CohereLanguageModel : ILanguageModel
             }
 
             return parts;
+        }
+
+        private bool IsValidChunk(
+            JsonElement chunk,
+            JsonNode schema,
+            List<LanguageModelStreamPart> parts
+        )
+        {
+            if (JsonSchemaValidator.TryApply(chunk, schema, out _, out var error))
+            {
+                return true;
+            }
+
+            Fail(parts, new TypeValidationException(error!, chunk.Clone()));
+            return false;
         }
 
         private static JsonElement? CitationsOf(JsonElement chunk)

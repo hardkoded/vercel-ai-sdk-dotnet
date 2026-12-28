@@ -14,6 +14,11 @@ namespace Vercel.AI.Mistral;
 /// <summary>Mistral text embedding model. Maps to <c>MistralEmbeddingModel</c>.</summary>
 public sealed class MistralEmbeddingModel : IEmbeddingModel
 {
+    // Maps to MistralTextEmbeddingResponseSchema.
+    private static readonly JsonNode ResponseSchema = JsonStrings.ParseLiteral(
+        """{"type":"object","required":["data"],"properties":{"data":{"type":"array","items":{"type":"object","required":["embedding"],"properties":{"embedding":{"type":"array","items":{"type":"number"}}}}},"usage":{"type":["object","null"],"required":["prompt_tokens"],"properties":{"prompt_tokens":{"type":"number"}}}}}"""
+    )!;
+
     private readonly OpenAICompatibleProvider _provider;
 
     /// <summary>Creates a model.</summary>
@@ -109,7 +114,14 @@ public sealed class MistralEmbeddingModel : IEmbeddingModel
             )
             .ConfigureAwait(false);
 
-        var root = response.RawValue;
+        var root = ResponseHandlers.ParseJsonResponse(
+            response.RawValue.GetRawText(),
+            200,
+            url.ToString(),
+            response.ResponseHeaders,
+            value => JsonResponseSchema.Validate(value, ResponseSchema),
+            body
+        );
         var vectors = new List<float[]>();
         foreach (var item in root.GetProperty("data").EnumerateArray())
         {

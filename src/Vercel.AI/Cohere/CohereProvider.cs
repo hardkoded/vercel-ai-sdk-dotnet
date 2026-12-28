@@ -355,24 +355,16 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             () =>
             {
                 var responseBody = response.RawValue.GetRawText();
-                var root = response.RawValue;
-                if (
-                    !root.TryGetProperty("embeddings", out var embeddings)
-                    || embeddings.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array)
-                )
-                {
-                    throw new ApiException("Invalid JSON response", 200, responseBody);
-                }
-
-                var vectorsElement = embeddings;
-                var found =
-                    embeddings.ValueKind == JsonValueKind.Object
-                        ? embeddings.TryGetProperty(embeddingType, out vectorsElement)
-                        : embeddingType == "float";
-                if (!found)
-                {
-                    throw new ApiException("Invalid JSON response", 200, responseBody);
-                }
+                var schema = EmbeddingResponseSchema(embeddingType);
+                var root = ResponseHandlers.ParseJsonResponse(
+                    responseBody,
+                    200,
+                    ApiKeys.Combine(_provider.Options.BaseUrl, "embed").ToString(),
+                    response.ResponseHeaders,
+                    value => JsonResponseSchema.Validate(value, schema),
+                    body
+                );
+                var vectorsElement = root.GetProperty("embeddings").GetProperty(embeddingType);
 
                 // Integer and packed binary formats are returned as-is, not scaled or unpacked.
                 var vectors = new List<float[]>();
@@ -382,11 +374,6 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                     var index = 0;
                     foreach (var number in embedding.EnumerateArray())
                     {
-                        if (number.ValueKind != JsonValueKind.Number)
-                        {
-                            throw new ApiException("Invalid JSON response", 200, responseBody);
-                        }
-
                         vector[index++] = number.GetSingle();
                     }
 
@@ -395,11 +382,9 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 
                 // Image inputs are billed in image tokens. Embed v3.0 models bill images per image and
                 // report no tokens for them.
-                double? tokens =
-                    root.TryGetProperty("meta", out var meta)
-                    && meta.TryGetProperty("billed_units", out var billed)
-                        ? TokenCount(billed, "input_tokens") + TokenCount(billed, "image_tokens")
-                        : null;
+                var billed = root.GetProperty("meta").GetProperty("billed_units");
+                var tokens =
+                    TokenCount(billed, "input_tokens") + TokenCount(billed, "image_tokens");
                 return new EmbeddingResult(
                     vectors,
                     tokens,
@@ -407,6 +392,22 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                 );
             }
         );
+    }
+
+    // Maps to cohereTextEmbeddingResponseSchema.
+    private static JsonObject EmbeddingResponseSchema(string embeddingType)
+    {
+        var vectors = JsonStrings.ParseLiteral(
+            """{"type":"array","items":{"type":"array","items":{"type":"number"}}}"""
+        );
+        var schema = (JsonObject)
+            JsonStrings.ParseLiteral(
+                """{"type":"object","required":["embeddings","meta"],"properties":{"embeddings":{"type":"object","properties":{}},"meta":{"type":"object","required":["billed_units"],"properties":{"billed_units":{"type":"object","properties":{"input_tokens":{"type":["number","null"]},"image_tokens":{"type":["number","null"]}}}}}}}"""
+            )!;
+        var embeddings = schema["properties"]!["embeddings"]!;
+        embeddings["required"] = new JsonArray(JsonValue.Create(embeddingType));
+        embeddings["properties"]![embeddingType] = vectors;
+        return schema;
     }
 
     private static double TokenCount(JsonElement billed, string name) =>
@@ -556,6 +557,11 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 /// <summary>Cohere rerank model.</summary>
 public sealed class CohereRerankingModel : IRerankingModel, Operations.IRerankCaller
 {
+    // Maps to cohereRerankingResponseSchema.
+    private static readonly JsonNode RerankingResponseSchema = JsonStrings.ParseLiteral(
+        """{"type":"object","required":["results"],"properties":{"id":{"type":["string","null"]},"results":{"type":"array","items":{"type":"object","required":["index","relevance_score"],"properties":{"index":{"type":"number"},"relevance_score":{"type":"number"},"relevant_spans":{"type":["array","null"],"items":{"type":"object","required":["start","end","score"],"properties":{"start":{"type":"number"},"end":{"type":"number"},"score":{"type":"number"}}}}}}}}}"""
+    )!;
+
     private readonly CohereProvider _provider;
 
     /// <summary>Creates a reranking model.</summary>
@@ -851,46 +857,42 @@ public sealed class CohereRerankingModel : IRerankingModel, Operations.IRerankCa
             )
             .ConfigureAwait(false);
         {
-            var root = response.RawValue;
+            var root = ResponseHandlers.ParseJsonResponse(
+                response.RawValue.GetRawText(),
+                200,
+                ApiKeys.Combine(_provider.Options.BaseUrl, "rerank").ToString(),
+                response.ResponseHeaders,
+                value => JsonResponseSchema.Validate(value, RerankingResponseSchema),
+                body
+            );
             var ranking = new List<RerankItem>();
             var relevantSpansMetadata = new JsonArray();
-            if (
-                root.TryGetProperty("results", out var results)
-                && results.ValueKind == JsonValueKind.Array
-            )
+            foreach (var item in root.GetProperty("results").EnumerateArray())
             {
-                foreach (var item in results.EnumerateArray())
+                var index = item.GetProperty("index").GetInt32();
+                ranking.Add(new RerankItem(index, item.GetProperty("relevance_score").GetDouble()));
+
+                // Only returned for documents with at least one relevant span.
+                var spans = new JsonArray();
+                if (
+                    item.TryGetProperty("relevant_spans", out var itemSpans)
+                    && itemSpans.ValueKind == JsonValueKind.Array
+                )
                 {
-                    var score = item.TryGetProperty("relevance_score", out var relevance)
-                        ? relevance.GetDouble()
-                        : 0;
-                    var index = item.GetProperty("index").GetInt32();
-                    ranking.Add(new RerankItem(index, score));
-
-                    // Only returned for documents with at least one relevant span.
-                    var spans = new JsonArray();
-                    if (
-                        item.TryGetProperty("relevant_spans", out var itemSpans)
-                        && itemSpans.ValueKind == JsonValueKind.Array
-                    )
+                    foreach (var span in itemSpans.EnumerateArray())
                     {
-                        foreach (var span in itemSpans.EnumerateArray())
-                        {
-                            spans.Add(
-                                new JsonObject
-                                {
-                                    ["start"] = span.GetProperty("start").GetInt32(),
-                                    ["end"] = span.GetProperty("end").GetInt32(),
-                                    ["score"] = span.GetProperty("score").GetDouble(),
-                                }
-                            );
-                        }
+                        spans.Add(
+                            new JsonObject
+                            {
+                                ["start"] = span.GetProperty("start").GetInt32(),
+                                ["end"] = span.GetProperty("end").GetInt32(),
+                                ["score"] = span.GetProperty("score").GetDouble(),
+                            }
+                        );
                     }
-
-                    relevantSpansMetadata.Add(
-                        new JsonObject { ["index"] = index, ["spans"] = spans }
-                    );
                 }
+
+                relevantSpansMetadata.Add(new JsonObject { ["index"] = index, ["spans"] = spans });
             }
 
             var id =

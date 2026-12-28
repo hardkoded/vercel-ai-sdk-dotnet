@@ -138,16 +138,16 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
             var root = document.RootElement;
             if (!root.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String)
             {
-                throw InvalidResponse("id", response.Body, root);
+                throw InvalidResponse("id", response, root);
             }
 
             var metadata = new JsonObject();
-            AddLiteral(metadata, root, "object", "object", "file", response.Body);
-            AddFilename(metadata, root, response.Body);
-            AddLiteral(metadata, root, "purpose", "purpose", "user_data", response.Body);
-            AddCount(metadata, root, "bytes", "bytes", response.Body);
-            AddCount(metadata, root, "created_at", "createdAt", response.Body);
-            AddCount(metadata, root, "expires_at", "expiresAt", response.Body);
+            AddLiteral(metadata, root, "object", "object", "file", response);
+            AddFilename(metadata, root, response);
+            AddLiteral(metadata, root, "purpose", "purpose", "user_data", response);
+            AddCount(metadata, root, "bytes", "bytes", response);
+            AddCount(metadata, root, "created_at", "createdAt", response);
+            AddCount(metadata, root, "expires_at", "expiresAt", response);
             var returnedName = metadata["filename"]?.GetValue<string>();
             return new UploadFileModelResult(
                 new ProviderFileReference(id.GetStringValue()!, "deepseek"),
@@ -214,7 +214,7 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
         string field,
         string name,
         string expected,
-        string body
+        ProviderTextResponse response
     )
     {
         if (!root.TryGetProperty(field, out var value) || value.ValueKind == JsonValueKind.Null)
@@ -224,13 +224,17 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
 
         if (value.ValueKind != JsonValueKind.String || value.GetStringValue() != expected)
         {
-            throw InvalidResponse(field, body, root);
+            throw InvalidResponse(field, response, root);
         }
 
         metadata[name] = expected;
     }
 
-    private static void AddFilename(JsonObject metadata, JsonElement root, string body)
+    private static void AddFilename(
+        JsonObject metadata,
+        JsonElement root,
+        ProviderTextResponse response
+    )
     {
         if (
             !root.TryGetProperty("filename", out var value)
@@ -242,7 +246,7 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
 
         if (value.ValueKind != JsonValueKind.String)
         {
-            throw InvalidResponse("filename", body, root);
+            throw InvalidResponse("filename", response, root);
         }
 
         metadata["filename"] = value.GetStringValue();
@@ -253,7 +257,7 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
         JsonElement root,
         string field,
         string name,
-        string body
+        ProviderTextResponse response
     )
     {
         if (!root.TryGetProperty(field, out var value) || value.ValueKind == JsonValueKind.Null)
@@ -267,13 +271,17 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
             || count < 0
         )
         {
-            throw InvalidResponse(field, body, root);
+            throw InvalidResponse(field, response, root);
         }
 
         metadata[name] = count;
     }
 
-    private static ApiException InvalidResponse(string field, string body, JsonElement root)
+    private static ApiException InvalidResponse(
+        string field,
+        ProviderTextResponse response,
+        JsonElement root
+    )
     {
         var cause = new TypeValidationException(
             "Invalid DeepSeek file response: \""
@@ -281,7 +289,7 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
                 + "\" is missing or has an unexpected value.",
             root.Clone()
         );
-        return new ApiException("Invalid JSON response", 200, body, cause);
+        return ResponseHandlers.InvalidJsonResponse(response, cause);
     }
 
     /// <summary>Checks size, filename, media type, and magic bytes before any request is sent.</summary>

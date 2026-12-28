@@ -20,6 +20,16 @@ namespace Vercel.AI.KlingAI;
 /// </summary>
 public sealed class KlingAIVideoModel : IVideoModel
 {
+    // Maps to klingaiCreateTaskSchema.
+    private static readonly JsonNode CreateTaskSchema = JsonStrings.ParseLiteral(
+        """{"type":"object","required":["code","message"],"properties":{"code":{"type":"number"},"message":{"type":"string"},"request_id":{"type":["string","null"]},"data":{"type":["object","null"],"required":["task_id"],"properties":{"task_id":{"type":"string"},"task_status":{"type":["string","null"]},"task_info":{"type":["object","null"],"properties":{"external_task_id":{"type":["string","null"]}}},"created_at":{"type":["number","null"]},"updated_at":{"type":["number","null"]}}}}}"""
+    )!;
+
+    // Maps to klingaiTaskStatusSchema.
+    private static readonly JsonNode TaskStatusSchema = JsonStrings.ParseLiteral(
+        """{"type":"object","required":["code","message"],"properties":{"code":{"type":"number"},"message":{"type":"string"},"request_id":{"type":["string","null"]},"data":{"type":["object","null"],"required":["task_id","task_status"],"properties":{"task_id":{"type":"string"},"task_status":{"type":"string"},"task_status_msg":{"type":["string","null"]},"task_info":{"type":["object","null"],"properties":{"external_task_id":{"type":["string","null"]}}},"watermark_info":{"type":["object","null"],"properties":{"enabled":{"type":["boolean","null"]}}},"final_unit_deduction":{"type":["string","null"]},"created_at":{"type":["number","null"]},"updated_at":{"type":["number","null"]},"task_result":{"type":["object","null"],"properties":{"videos":{"type":["array","null"],"items":{"type":"object","properties":{"id":{"type":["string","null"]},"url":{"type":["string","null"]},"watermark_url":{"type":["string","null"]},"duration":{"type":["string","null"]}}}}}}}}}}"""
+    )!;
+
     // Option keys the model maps itself. Every other key is sent to the API as is.
     private static readonly HashSet<string> HandledOptions = new(StringComparer.Ordinal)
     {
@@ -195,25 +205,11 @@ public sealed class KlingAIVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        var taskId = response.Read(() =>
-        {
-            try
+        var taskId = response.Read(() => ResponseHandlers.ParseJsonResponse(response, root =>
             {
-                using var document = SecureJson.ParseDocument(response.Body);
-                var data = ReadEnvelope(document.RootElement, response.Body);
-                var id = data.HasValue ? String(data.Value, "task_id") : null;
-                if (data.HasValue && id == null)
-                {
-                    throw new ApiException("Invalid JSON response", 200, response.Body);
-                }
-
-                return id;
-            }
-            catch (JsonException)
-            {
-                throw new ApiException("Invalid JSON response", 200, response.Body);
-            }
-        });
+                JsonResponseSchema.Validate(root, CreateTaskSchema);
+                return Data(root) is { } data ? String(data, "task_id") : null;
+            }));
 
         if (string.IsNullOrEmpty(taskId))
         {
@@ -275,30 +271,12 @@ public sealed class KlingAIVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        var (data, status) = response.Read(() =>
-        {
-            JsonElement? envelope;
-            try
-            {
-                using var document = SecureJson.ParseDocument(response.Body);
-                envelope = ReadEnvelope(document.RootElement, response.Body)?.Clone();
-            }
-            catch (JsonException)
-            {
-                throw new ApiException("Invalid JSON response", 200, response.Body);
-            }
-
-            var taskStatus = envelope.HasValue ? String(envelope.Value, "task_status") : null;
-            if (
-                envelope.HasValue
-                && (String(envelope.Value, "task_id") == null || taskStatus == null)
+        var data = RequestBodies.Read(RequestBodies.NoBody, () =>
+            ResponseHandlers.ParseJsonResponse(response, root =>
+                Data(JsonResponseSchema.Validate(root, TaskStatusSchema))
             )
-            {
-                throw new ApiException("Invalid JSON response", 200, response.Body);
-            }
-
-            return (envelope, taskStatus);
-        });
+        );
+        var status = data is { } task ? String(task, "task_status") : null;
 
         if (status == "succeed")
         {
@@ -343,7 +321,7 @@ public sealed class KlingAIVideoModel : IVideoModel
             .ConfigureAwait(false);
 
         var createResponse = response.Read(() =>
-            KlingAIV4Tasks.ParseCreateTaskResponse(response.Body)
+            ResponseHandlers.ParseJsonResponse(response, KlingAIV4Tasks.ParseCreateTaskResponse)
         );
         if (createResponse.Code != 0)
         {
@@ -994,31 +972,11 @@ public sealed class KlingAIVideoModel : IVideoModel
         }
     }
 
-    // Checks the { code, message, data } envelope and returns data, or null when data is absent.
-    private static JsonElement? ReadEnvelope(JsonElement root, string body)
-    {
-        if (
-            root.ValueKind != JsonValueKind.Object
-            || !root.TryGetProperty("code", out var code)
-            || code.ValueKind != JsonValueKind.Number
-            || String(root, "message") == null
-        )
-        {
-            throw new ApiException("Invalid JSON response", 200, body);
-        }
-
-        if (!root.TryGetProperty("data", out var data) || data.ValueKind == JsonValueKind.Null)
-        {
-            return null;
-        }
-
-        if (data.ValueKind != JsonValueKind.Object)
-        {
-            throw new ApiException("Invalid JSON response", 200, body);
-        }
-
-        return data;
-    }
+    // The data of a { code, message, data } envelope, or null when it is absent.
+    private static JsonElement? Data(JsonElement root) =>
+        root.TryGetProperty("data", out var data) && data.ValueKind != JsonValueKind.Null
+            ? data
+            : null;
 
     private ProviderResponse Response(ProviderExchangeResult response, DateTimeOffset timestamp)
     {
