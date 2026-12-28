@@ -406,7 +406,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
                     new ProviderHttp(_httpClient).ToFetchFunction()
                 )
                 .ConfigureAwait(false);
-            return ReadFile(streamed, fileName, upload.MediaType);
+            return ReadFile(streamed, upload.FileName, upload.MediaType);
         }
 
         var parts = fields.Select(field => MultipartPart.Field(field.Name, field.Value)).ToList();
@@ -434,7 +434,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
             .ConfigureAwait(false);
         return ReadFile(
             Validate(response, url, XaiFilesApi.XaiFilesResponseSchema),
-            fileName,
+            upload.FileName,
             upload.MediaType
         );
     }
@@ -679,7 +679,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
                 response.Status,
                 response.ExpiresAt
             ),
-            response.FileName ?? uploadedName,
+            response.FileName ?? (string.IsNullOrEmpty(uploadedName) ? null : uploadedName),
             mediaType,
             response.Bytes,
             UnixTime.FromSeconds(response.CreatedAt),
