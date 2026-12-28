@@ -843,7 +843,7 @@ internal sealed class GoogleInteractionsStreamTransform
     {
         if (!string.IsNullOrEmpty(data))
         {
-            return new FileStreamPart(Convert.FromBase64String(data), mediaType, GoogleMetadata());
+            return new FileStreamPart(ByteEncoding.FromBase64(data), mediaType, GoogleMetadata());
         }
 
         return !string.IsNullOrEmpty(uri)

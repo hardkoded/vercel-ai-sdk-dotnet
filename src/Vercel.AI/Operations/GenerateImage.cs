@@ -57,7 +57,7 @@ public sealed class ImageModelFile
     public string? Url { get; }
 
     /// <summary>Bytes when <see cref="Type"/> is <c>file</c>. Decoded from <see cref="Base64"/> when the file was created from base64 text.</summary>
-    public byte[]? Data => _data ??= Base64 is null ? null : Convert.FromBase64String(Base64);
+    public byte[]? Data => _data ??= Base64 is null ? null : ByteEncoding.FromBase64(Base64);
 
     /// <summary>Base64 text when the file was created with <see cref="FromBase64"/>; otherwise null.</summary>
     public string? Base64 { get; private set; }
@@ -705,7 +705,7 @@ public static class GenerateImage
         {
             var split = SplitDataUrl(dataUrl);
             var bytes =
-                split.Base64 == null ? Array.Empty<byte>() : Convert.FromBase64String(split.Base64);
+                split.Base64 == null ? Array.Empty<byte>() : ByteEncoding.FromBase64(split.Base64);
             return ImageModelFile.FromFile(
                 bytes,
                 string.IsNullOrEmpty(split.MediaType)

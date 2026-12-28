@@ -724,7 +724,7 @@ public sealed class StreamSpeechResult
                 var audio = part.Audio
                     ?? (
                         part.AudioBase64 != null
-                            ? Convert.FromBase64String(part.AudioBase64)
+                            ? ByteEncoding.FromBase64(part.AudioBase64)
                             : Array.Empty<byte>()
                     );
                 // Empty chunks are dropped unless they carry provider metadata (e.g. an end-of-turn marker); those never count as audio.

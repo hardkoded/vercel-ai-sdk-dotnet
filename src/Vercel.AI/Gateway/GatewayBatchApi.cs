@@ -392,7 +392,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
 
         try
         {
-            target.FileBytes = System.Convert.FromBase64String(base64);
+            target.FileBytes = ByteEncoding.FromBase64(base64);
         }
         catch (FormatException)
         {

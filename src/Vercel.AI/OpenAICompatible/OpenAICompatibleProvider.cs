@@ -1268,7 +1268,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
                     && b64.ValueKind == JsonValueKind.String
                 )
                 {
-                    bytes = Convert.FromBase64String(b64.GetStringValue() ?? string.Empty);
+                    bytes = ByteEncoding.FromBase64(b64.GetStringValue() ?? string.Empty);
                 }
 
                 items.Add((bytes, url));

@@ -689,7 +689,7 @@ public static class GoogleResponse
         var data = inline.GetProperty("data").GetStringValue()!;
         try
         {
-            return Convert.FromBase64String(data);
+            return ByteEncoding.FromBase64(data);
         }
         catch (FormatException ex)
         {

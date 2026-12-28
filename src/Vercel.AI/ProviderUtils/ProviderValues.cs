@@ -522,7 +522,10 @@ public static class ByteEncoding
         return Convert.ToBase64String(bytes);
     }
 
-    /// <summary>Decodes standard or base64url text. An empty string decodes to an empty array.</summary>
+    /// <summary>
+    /// Decodes standard or base64url text, with complete or no padding, ignoring ASCII whitespace. An empty string
+    /// decodes to an empty array. Maps to <c>convertBase64ToUint8Array</c>.
+    /// </summary>
     public static byte[] FromBase64(string text)
     {
         if (text is null)
@@ -535,14 +538,35 @@ public static class ByteEncoding
             return Array.Empty<byte>();
         }
 
-        var normalized = text.Replace('-', '+').Replace('_', '/');
-        var padding = normalized.Length % 4;
-        if (padding != 0)
+        // Room for the text and up to three added padding characters.
+        var normalized = new char[text.Length + 3];
+        var length = 0;
+        foreach (var c in text)
         {
-            normalized = normalized + new string('=', 4 - padding);
+            // `atob` drops ASCII whitespace before it looks at the length.
+            if (c is '\t' or '\n' or '\f' or '\r' or ' ')
+            {
+                continue;
+            }
+
+            normalized[length++] = c switch
+            {
+                '-' => '+',
+                '_' => '/',
+                _ => c,
+            };
         }
 
-        return Convert.FromBase64String(normalized);
+        // `atob` adds no padding to text that already has some, so "Zg=" is rejected.
+        if (length > 0 && normalized[length - 1] != '=')
+        {
+            while (length % 4 != 0)
+            {
+                normalized[length++] = '=';
+            }
+        }
+
+        return Convert.FromBase64CharArray(normalized, 0, length);
     }
 
     /// <summary>Returns base64 text unchanged, or encodes bytes.</summary>

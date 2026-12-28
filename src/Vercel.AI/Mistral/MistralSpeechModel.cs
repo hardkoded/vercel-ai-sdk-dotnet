@@ -146,7 +146,7 @@ public sealed class MistralSpeechModel : ISpeechModel
         byte[] audioBytes;
         try
         {
-            audioBytes = Convert.FromBase64String(ReadAudioData(raw));
+            audioBytes = ByteEncoding.FromBase64(ReadAudioData(raw));
         }
         catch (FormatException)
         {

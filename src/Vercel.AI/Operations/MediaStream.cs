@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Operations;
 
@@ -302,7 +303,7 @@ public sealed class AudioChunkReader
         // A queued chunk must not come out after a cancel: the caller's abort handler may not have run yet.
         cancellationToken.ThrowIfCancellationRequested();
         var chunk = _stream.Chunks.Dequeue();
-        var bytes = chunk is string base64 ? Convert.FromBase64String(base64) : (byte[])chunk;
+        var bytes = chunk is string base64 ? ByteEncoding.FromBase64(base64) : (byte[])chunk;
         _stream.CountBytes(bytes.Length);
         return bytes;
     }

@@ -770,7 +770,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         byte[] decoded;
         try
         {
-            decoded = Convert.FromBase64String(dataUrl.Groups[3].Value);
+            decoded = ByteEncoding.FromBase64(dataUrl.Groups[3].Value);
         }
         catch (FormatException)
         {
@@ -832,7 +832,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             images.Add(
                 new GeneratedImage(
                     resolvedMediaType,
-                    Convert.FromBase64String(item.GetProperty("b64_json").GetStringValue()!),
+                    ByteEncoding.FromBase64(item.GetProperty("b64_json").GetStringValue()!),
                     null
                 )
             );

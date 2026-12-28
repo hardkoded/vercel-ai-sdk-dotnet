@@ -770,7 +770,7 @@ public static class McpApps
         {
             try
             {
-                html = new UTF8Encoding(false).GetString(Convert.FromBase64String(content.Blob));
+                html = new UTF8Encoding(false).GetString(ByteEncoding.FromBase64(content.Blob));
             }
             catch (FormatException error)
             {

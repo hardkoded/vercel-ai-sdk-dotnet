@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 using ProviderImage = Vercel.AI.Provider.GeneratedImage;
 
 namespace Vercel.AI.Provider;
@@ -49,7 +50,7 @@ internal static class ImageModelBridge
         for (var index = 0; index < result.Images.Count; index++)
         {
             var image = result.Images[index];
-            var bytes = image is string text ? Convert.FromBase64String(text) : (byte[])image!;
+            var bytes = image is string text ? ByteEncoding.FromBase64(text) : (byte[])image!;
             var explicitMediaType =
                 result.MediaTypes is { } mediaTypes && index < mediaTypes.Count
                     ? mediaTypes[index]

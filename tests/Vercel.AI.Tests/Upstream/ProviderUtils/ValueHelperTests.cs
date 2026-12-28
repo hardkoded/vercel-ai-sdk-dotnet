@@ -822,6 +822,13 @@ public sealed class ValueHelperTests
     public void Base64_decodes_url_characters()
     {
         Assert.Equal(new byte[] { 251, 255 }, ByteEncoding.FromBase64("-_8="));
+
+        // Upstream decodes generated files with the same function; unpadded, wrapped text decodes too.
+        var file = new global::Vercel.AI.Provider.GeneratedFile(
+            "-_8\n",
+            "application/octet-stream"
+        );
+        Assert.Equal(new byte[] { 251, 255 }, file.Data);
     }
 
     [Fact]
@@ -832,6 +839,34 @@ public sealed class ValueHelperTests
     public void Base64_decodes_an_empty_string()
     {
         Assert.Empty(ByteEncoding.FromBase64(string.Empty));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/provider-utils/src/uint8-utils.test.ts::convertBase64ToUint8Array::decodes every byte value at its position",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Base64_decodes_every_byte_value_at_its_position()
+    {
+        var bytes = new byte[100_000];
+        for (var index = 0; index < bytes.Length; index++)
+        {
+            bytes[index] = (byte)(index % 256);
+        }
+
+        var base64 = ByteEncoding.ToBase64(bytes);
+
+        Assert.Equal(bytes, ByteEncoding.FromBase64(base64));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/provider-utils/src/uint8-utils.test.ts::convertBase64ToUint8Array::rejects characters outside the base64 alphabet",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Base64_rejects_characters_outside_the_alphabet()
+    {
+        Assert.Throws<FormatException>(() => ByteEncoding.FromBase64("SGVs*G8="));
     }
 
     [Fact]

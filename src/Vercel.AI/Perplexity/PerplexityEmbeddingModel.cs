@@ -212,7 +212,7 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 
     private static double[] Decode(string base64, string encodingFormat)
     {
-        var bytes = Convert.FromBase64String(base64);
+        var bytes = ByteEncoding.FromBase64(base64);
         var values = new double[bytes.Length];
         for (var i = 0; i < bytes.Length; i++)
         {

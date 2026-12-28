@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
@@ -356,7 +357,7 @@ public static class UploadFile
         var length = Math.Min(data.Length, ((512 + 4 + 2) / 3) * 4);
         try
         {
-            return Convert.FromBase64String(data.Substring(0, length - (length % 4)));
+            return ByteEncoding.FromBase64(data.Substring(0, length));
         }
         catch (FormatException)
         {

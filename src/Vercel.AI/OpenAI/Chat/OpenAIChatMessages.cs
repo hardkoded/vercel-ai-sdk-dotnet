@@ -357,7 +357,7 @@ public static class OpenAIChatMessages
         var bytes = part.Data;
         if (bytes == null && part.Base64 != null)
         {
-            bytes = System.Convert.FromBase64String(part.Base64);
+            bytes = ByteEncoding.FromBase64(part.Base64);
         }
 
         var topLevel = OpenAIJson.TopLevel(mediaType);

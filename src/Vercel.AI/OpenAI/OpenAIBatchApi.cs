@@ -798,7 +798,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
             return new FileContentPart(
                 mediaType,
                 null,
-                System.Convert.FromBase64String(text.GetStringValue()!),
+                ByteEncoding.FromBase64(text.GetStringValue()!),
                 fileName
             )
             {
@@ -818,7 +818,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                 return new FileContentPart(
                     mediaType,
                     null,
-                    System.Convert.FromBase64String(Str(data!.Value, "data") ?? string.Empty),
+                    ByteEncoding.FromBase64(Str(data!.Value, "data") ?? string.Empty),
                     fileName
                 )
                 {

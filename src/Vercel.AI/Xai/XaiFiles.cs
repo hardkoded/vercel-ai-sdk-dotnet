@@ -416,7 +416,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
                 fileName,
                 upload.MediaType ?? "application/octet-stream",
                 upload.Base64 != null
-                    ? Convert.FromBase64String(upload.Base64)
+                    ? ByteEncoding.FromBase64(upload.Base64)
                     : upload.Bytes ?? Array.Empty<byte>()
             )
         );

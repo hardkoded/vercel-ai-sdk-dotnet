@@ -272,7 +272,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
         byte[] bytes;
         try
         {
-            bytes = Convert.FromBase64String(audio);
+            bytes = ByteEncoding.FromBase64(audio);
         }
         catch (FormatException)
         {
@@ -921,7 +921,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
                             {
                                 Type = "audio",
                                 Id = ItemId,
-                                Audio = Convert.FromBase64String(data),
+                                Audio = ByteEncoding.FromBase64(data),
                             }
                         );
                     }

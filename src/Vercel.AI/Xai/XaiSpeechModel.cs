@@ -131,7 +131,7 @@ public sealed class XaiSpeechModel : ISpeechModel
             try
             {
                 audio = Text(parsed, "audio") is { } encoded
-                    ? Convert.FromBase64String(encoded)
+                    ? ByteEncoding.FromBase64(encoded)
                     : [];
             }
             catch (FormatException)

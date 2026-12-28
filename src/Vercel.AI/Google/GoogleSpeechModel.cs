@@ -347,7 +347,7 @@ public sealed class GoogleSpeechModel : ISpeechModel
 
         var sampleRate = ParseSampleRate(mimeType) ?? DefaultSampleRate;
         var bytes =
-            base64Audio != null ? Convert.FromBase64String(base64Audio) : Array.Empty<byte>();
+            base64Audio != null ? ByteEncoding.FromBase64(base64Audio) : Array.Empty<byte>();
 
         // Older models return PCM, which needs a container for default WAV output.
         // Gemini 3.8 returns WAV itself, and adding another header corrupts that audio.
