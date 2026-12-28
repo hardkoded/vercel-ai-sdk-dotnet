@@ -463,7 +463,8 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
 
     /// <summary>
     /// Downloads file content as a stream. Maps to <c>downloadFile</c>. The body is read as you consume
-    /// <see cref="XaiFileDownload.Content"/>; dispose it to release the response. The token also cancels those reads.
+    /// <see cref="XaiFileDownload.Content"/>; dispose it to release the response. The token also cancels its async reads.
+    /// <see cref="HttpClient.Timeout"/> does not cover reading the content.
     /// </summary>
     public async Task<XaiFileDownload> DownloadAsync(
         IReadOnlyDictionary<string, string?> file,
@@ -477,7 +478,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
                     .Combine(_baseUrl, "/files/" + PathSegments.Encode(id) + "/content")
                     .AbsoluteUri,
                 ResponseHandlers.CreateBinaryStreamResponseHandler(),
-                XaiError.FailedResponseHandlerAsync,
+                DownloadFailedResponseHandlerAsync,
                 await _headers(cancellationToken).ConfigureAwait(false),
                 cancellationToken,
                 new ProviderHttp(_httpClient).ToFetchFunction(
@@ -527,6 +528,29 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
             new Dictionary<string, string> { ["xai"] = deleted.Id },
             deleted.Deleted
         );
+    }
+
+    // HttpClient.Timeout stops at the headers of a streamed request, so it is applied to the error body here.
+    private async Task<Exception> DownloadFailedResponseHandlerAsync(
+        HttpResponseMessage response,
+        string url,
+        object? requestBodyValues,
+        CancellationToken cancellationToken
+    )
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(_httpClient.Timeout);
+        try
+        {
+            return await XaiError
+                .FailedResponseHandlerAsync(response, url, requestBodyValues, timeout.Token)
+                .ConfigureAwait(false);
+        }
+        catch (OperationCanceledException exception)
+            when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new ApiTimeoutException("The provider call timed out.", exception);
+        }
     }
 
     // Upstream parses a loose object: unknown keys are ignored, and a null field is rejected.

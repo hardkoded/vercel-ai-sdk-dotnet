@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text;
 using System.Text.Json;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
@@ -25,9 +26,11 @@ internal static class XaiError
         CancellationToken cancellationToken
     )
     {
-        var body = await CancellableReads
-            .ReadAsStringAsync(response.Content, cancellationToken)
-            .ConfigureAwait(false);
+        var body = Encoding.UTF8.GetString(
+            await ResponseBodies
+                .ReadResponseWithSizeLimitAsync(response, url, cancellationToken: cancellationToken)
+                .ConfigureAwait(false)
+        );
         var statusCode = (int)response.StatusCode;
         return ProviderHttp.MapStatusWithHeaders(
             statusCode,

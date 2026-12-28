@@ -372,7 +372,7 @@ public static class ResponseHandlers
     /// Maps to <c>createBinaryStreamResponseHandler</c>.
     /// </summary>
     /// <exception cref="InvalidOperationException">The response has no body.</exception>
-    public static Task<ResponseHandlerResult<Stream>> CreateBinaryStreamResponseAsync(
+    public static async Task<ResponseHandlerResult<Stream>> CreateBinaryStreamResponseAsync(
         HttpResponseMessage response
     )
     {
@@ -388,12 +388,13 @@ public static class ResponseHandlers
         }
 
         var uri = response.RequestMessage?.RequestUri;
-        return CreateBinaryStreamResponseHandler()(
+        return await CreateBinaryStreamResponseHandler()(
             response,
             uri is { IsAbsoluteUri: true } ? uri.AbsoluteUri : uri?.OriginalString ?? string.Empty,
             null,
             CancellationToken.None
-        );
+        )
+            .ConfigureAwait(false);
     }
 
     // The handler form of CreateBinaryStreamResponseAsync. Its cancellation token also cancels body reads.
