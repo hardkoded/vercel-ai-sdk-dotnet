@@ -6,12 +6,13 @@ using System.Text;
 
 namespace Vercel.AI.ProviderUtils;
 
-/// <summary>Reads Server-Sent Events <c>data:</c> lines.</summary>
+/// <summary>Reads the <c>data</c> of Server-Sent Events with <see cref="EventSourceParser"/>.</summary>
 public static class SseParser
 {
     /// <summary>
-    /// Yields event data. A <c>data: [DONE]</c> line ends the stream.
+    /// Yields event data. An event whose data is <c>[DONE]</c> ends the stream.
     /// Multi-line data fields are joined with newlines.
+    /// As upstream does, an event that no blank line ends before the stream does is dropped.
     /// An event larger than <paramref name="maxEventSize"/> characters fails the stream with a
     /// <see cref="ParseError"/> of type <c>max-buffer-size-exceeded</c>.
     /// </summary>
@@ -34,10 +35,9 @@ public static class SseParser
             bufferSize: 1024,
             leaveOpen: true
         );
-        var data = new EventData();
-        var line = new StringBuilder();
+        var parser = new EventSourceParser(maxEventSize);
+        var events = new Queue<EventSourceMessage>();
         var chunk = new char[4096];
-        var skipLineFeed = false;
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -46,111 +46,20 @@ public static class SseParser
                 .ConfigureAwait(false);
             if (count == 0)
             {
-                break;
+                yield break;
             }
 
-            for (var index = 0; index < count; index++)
+            parser.Feed(new string(chunk, 0, count), events.Enqueue);
+            while (events.Count > 0)
             {
-                var character = chunk[index];
-                if (skipLineFeed)
+                var data = events.Dequeue().Data;
+                if (data == "[DONE]")
                 {
-                    skipLineFeed = false;
-                    if (character == '\n')
-                    {
-                        continue;
-                    }
+                    yield break;
                 }
 
-                if (character == '\r' || character == '\n')
-                {
-                    skipLineFeed = character == '\r';
-                    var payload = ProcessLine(line, data);
-                    line.Clear();
-                    if (payload != null)
-                    {
-                        if (payload == "[DONE]")
-                        {
-                            yield break;
-                        }
-
-                        yield return payload;
-                    }
-
-                    continue;
-                }
-
-                line.Append(character);
-                if ((long)line.Length + data.Text.Length > maxEventSize)
-                {
-                    throw TooLarge(maxEventSize);
-                }
+                yield return data;
             }
         }
-
-        var last = ProcessLine(line, data);
-        if (last != null && last != "[DONE]")
-        {
-            yield return last;
-        }
-        else if (last == null && data.HasData && data.Text.ToString() != "[DONE]")
-        {
-            yield return data.Text.ToString();
-        }
-    }
-
-    // Returns the event data when the line is the blank line that ends an event.
-    private static string? ProcessLine(StringBuilder line, EventData data)
-    {
-        if (line.Length == 0)
-        {
-            // Like eventsource-parser, an event with an empty `data:` field is still dispatched.
-            if (data.HasData)
-            {
-                var payload = data.Text.ToString();
-                data.Text.Clear();
-                data.HasData = false;
-                return payload;
-            }
-
-            return null;
-        }
-
-        var text = line.ToString();
-        if (StartsWithOrdinal(text, "data:"))
-        {
-            var value = text.Length > 5 && text[5] == ' ' ? text.Substring(6) : text.Substring(5);
-            if (data.HasData)
-            {
-                data.Text.Append('\n');
-            }
-
-            data.HasData = true;
-            data.Text.Append(value);
-        }
-
-        return null;
-    }
-
-    private sealed class EventData
-    {
-        public StringBuilder Text { get; } = new();
-
-        public bool HasData { get; set; }
-    }
-
-    private static ParseError TooLarge(int maxEventSize)
-    {
-        return new ParseError(
-            "Buffered data exceeded max buffer size of "
-                + maxEventSize.ToString(System.Globalization.CultureInfo.InvariantCulture)
-                + " characters",
-            ParseError.MaxBufferSizeExceeded
-        );
-    }
-
-    private static bool StartsWithOrdinal(string value, string prefix)
-    {
-        return value.Length >= prefix.Length
-            && string.CompareOrdinal(value, 0, prefix, 0, prefix.Length) == 0;
     }
 }
