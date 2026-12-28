@@ -1079,7 +1079,6 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                 part is GeneratedFile file
                 && part.GetType() != typeof(GeneratedReasoningFile)
                 && file.MediaType.StartsWith("image/", StringComparison.Ordinal)
-                && (file is not GoogleGeneratedFile { Url: not null })
             )
             {
                 images.Add(System.Convert.ToBase64String(file.Data));

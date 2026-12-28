@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
@@ -1573,11 +1574,10 @@ public static class GoogleInteractionsOutput
                 else if (!string.IsNullOrEmpty(uri))
                 {
                     content.Add(
-                        new GoogleGeneratedFile(
-                            new Uri(uri),
-                            mediaType,
-                            Metadata(null, interactionId)
-                        )
+                        new GeneratedFileUrl(new Uri(uri), mediaType)
+                        {
+                            ProviderMetadata = Metadata(null, interactionId),
+                        }
                     );
                 }
 
