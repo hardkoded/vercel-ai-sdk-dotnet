@@ -167,28 +167,14 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
         JsonElement root;
         try
         {
-            using var document = SecureJson.ParseDocument(response.Body);
-            root = document.RootElement.Clone();
+            root = ResponseHandlers.ParseJsonResponse(response, ParseResponse);
         }
-        catch (JsonException)
+        catch (ApiException exception)
         {
-            throw new InvalidResponseDataException(
-                response.Body,
-                "Invalid Gateway speech response: the body is not valid JSON."
-            );
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
 
-        if (
-            root.ValueKind != JsonValueKind.Object
-            || !root.TryGetProperty("audio", out var audio)
-            || audio.ValueKind != JsonValueKind.String
-        )
-        {
-            throw new InvalidResponseDataException(
-                response.Body,
-                "Invalid Gateway speech response: expected audio."
-            );
-        }
+        var audio = root.GetProperty("audio");
 
         var warnings = new List<OperationWarning>();
         if (
@@ -225,6 +211,14 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
             null,
             usage
         );
+    }
+
+    // Maps to the audio of gatewaySpeechResponseSchema.
+    private static JsonElement ParseResponse(JsonElement value)
+    {
+        ZodFields.Object(value, "response");
+        ZodFields.String(value, "audio");
+        return value;
     }
 
     /// <inheritdoc />

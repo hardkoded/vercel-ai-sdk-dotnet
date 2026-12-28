@@ -6,6 +6,7 @@ using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -66,7 +67,7 @@ public sealed class OpenAIChatRequestTests
     )]
     public async Task RejectsEmptyChoices()
     {
-        var exception = await Assert.ThrowsAsync<AiSdkException>(() =>
+        var exception = await Assert.ThrowsAsync<InvalidResponseDataException>(() =>
             GenerateText("{\"choices\":[]}")
         );
         Assert.Equal("Response did not contain any choices.", exception.Message);

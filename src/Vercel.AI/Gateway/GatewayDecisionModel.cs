@@ -128,12 +128,39 @@ public sealed class GatewayDecisionModel : IDecisionCaller
             throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
 
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement.Clone();
+        JsonElement root;
         var answers = new Dictionary<string, DecisionAnswer>();
-        foreach (var answer in root.GetProperty("answers").EnumerateObject())
+        try
         {
-            answers[answer.Name] = ParseAnswer(answer.Value);
+            root = ResponseHandlers.ParseJsonResponse(response, ReadAnswers);
+        }
+        catch (ApiException exception)
+        {
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
+        }
+
+        JsonElement ReadAnswers(JsonElement value)
+        {
+            try
+            {
+                foreach (var answer in value.GetProperty("answers").EnumerateObject())
+                {
+                    answers[answer.Name] = ParseAnswer(answer.Value);
+                }
+            }
+            catch (Exception exception)
+                when (exception is KeyNotFoundException
+                    || exception is InvalidOperationException
+                    || exception is FormatException
+                )
+            {
+                throw new InvalidDataException(
+                    "Invalid decision model response: " + exception.Message,
+                    exception
+                );
+            }
+
+            return value;
         }
 
         DecisionRounding? rounding = null;
@@ -239,10 +266,7 @@ public sealed class GatewayDecisionModel : IDecisionCaller
             case "refusal":
                 return new DecisionAnswer(type);
             default:
-                throw new InvalidResponseDataException(
-                    answer,
-                    "Unknown answer type \"" + type + "\"."
-                );
+                throw new InvalidDataException("Unknown answer type \"" + type + "\".");
         }
     }
 

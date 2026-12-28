@@ -116,7 +116,26 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
             .PostFormDataToApiAsync(
                 url.ToString(),
                 form,
-                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                async (message, requestUrl, values, token) =>
+                {
+                    var handled = await ResponseHandlers
+                        .CreateJsonResponseHandler<bool>(_ => true)(
+                            message,
+                            requestUrl,
+                            values,
+                            token
+                        )
+                        .ConfigureAwait(false);
+                    ResponseHandlers.ParseJsonResponse(
+                        handled.RawValue.GetRawText(),
+                        (int)message.StatusCode,
+                        requestUrl,
+                        handled.ResponseHeaders,
+                        ValidateResponse,
+                        values
+                    );
+                    return handled;
+                },
                 MistralError.MistralFailedResponseHandler,
                 headers,
                 cancellationToken,
@@ -124,8 +143,7 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
             )
             .ConfigureAwait(false);
 
-        using var document = ParseResponse(response.RawValue.GetRawText());
-        var root = document.RootElement;
+        var root = response.RawValue;
         var segments = new List<TranscriptSegment>();
         var providerSegments = new JsonArray();
         if (
@@ -231,95 +249,82 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
     private static bool IsNumber(JsonElement? element) =>
         element is { ValueKind: JsonValueKind.Number } number && number.TryGetDouble(out _);
 
-    private static JsonDocument ParseResponse(string body)
+    // The checks of upstream's mistralTranscriptionResponseSchema that the port makes.
+    private static bool ValidateResponse(JsonElement root)
     {
-        JsonDocument? document = null;
-        try
+        if (
+            root.ValueKind != JsonValueKind.Object
+            || Present(root, "model")?.ValueKind != JsonValueKind.String
+            || Present(root, "text")?.ValueKind != JsonValueKind.String
+            || (
+                Present(root, "language") is { } language
+                && language.ValueKind != JsonValueKind.String
+            )
+        )
         {
-            document = SecureJson.ParseDocument(body);
-            var root = document.RootElement;
-            if (
-                root.ValueKind != JsonValueKind.Object
-                || Present(root, "model")?.ValueKind != JsonValueKind.String
-                || Present(root, "text")?.ValueKind != JsonValueKind.String
-                || (
-                    Present(root, "language") is { } language
-                    && language.ValueKind != JsonValueKind.String
+            throw MalformedResponse();
+        }
+
+        if (Present(root, "segments") is { } segments)
+        {
+            if (segments.ValueKind != JsonValueKind.Array)
+            {
+                throw MalformedResponse();
+            }
+
+            foreach (var segment in segments.EnumerateArray())
+            {
+                if (
+                    segment.ValueKind != JsonValueKind.Object
+                    || Present(segment, "text")?.ValueKind != JsonValueKind.String
+                    || !IsNumber(Present(segment, "start"))
+                    || !IsNumber(Present(segment, "end"))
+                    || (
+                        Present(segment, "type") is { } type
+                        && type.ValueKind != JsonValueKind.String
+                    )
+                    || (Present(segment, "score") is { } score && !IsNumber(score))
+                    || (
+                        Present(segment, "speaker_id") is { } speaker
+                        && speaker.ValueKind != JsonValueKind.String
+                    )
                 )
+                {
+                    throw MalformedResponse();
+                }
+            }
+        }
+
+        if (Present(root, "usage") is { } usage)
+        {
+            if (usage.ValueKind != JsonValueKind.Object)
+            {
+                throw MalformedResponse();
+            }
+
+            foreach (
+                var field in new[]
+                {
+                    "prompt_tokens",
+                    "completion_tokens",
+                    "total_tokens",
+                    "prompt_audio_seconds",
+                    "request_count",
+                }
             )
             {
-                throw new FormatException();
-            }
-
-            if (Present(root, "segments") is { } segments)
-            {
-                if (segments.ValueKind != JsonValueKind.Array)
+                if (Present(usage, field) is { } value && value.ValueKind != JsonValueKind.Number)
                 {
-                    throw new FormatException();
-                }
-
-                foreach (var segment in segments.EnumerateArray())
-                {
-                    if (
-                        segment.ValueKind != JsonValueKind.Object
-                        || Present(segment, "text")?.ValueKind != JsonValueKind.String
-                        || !IsNumber(Present(segment, "start"))
-                        || !IsNumber(Present(segment, "end"))
-                        || (
-                            Present(segment, "type") is { } type
-                            && type.ValueKind != JsonValueKind.String
-                        )
-                        || (Present(segment, "score") is { } score && !IsNumber(score))
-                        || (
-                            Present(segment, "speaker_id") is { } speaker
-                            && speaker.ValueKind != JsonValueKind.String
-                        )
-                    )
-                    {
-                        throw new FormatException();
-                    }
+                    throw MalformedResponse();
                 }
             }
-
-            if (Present(root, "usage") is { } usage)
-            {
-                if (usage.ValueKind != JsonValueKind.Object)
-                {
-                    throw new FormatException();
-                }
-
-                foreach (
-                    var field in new[]
-                    {
-                        "prompt_tokens",
-                        "completion_tokens",
-                        "total_tokens",
-                        "prompt_audio_seconds",
-                        "request_count",
-                    }
-                )
-                {
-                    if (
-                        Present(usage, field) is { } value
-                        && value.ValueKind != JsonValueKind.Number
-                    )
-                    {
-                        throw new FormatException();
-                    }
-                }
-            }
-
-            return document;
         }
-        catch (Exception error) when (error is JsonException or FormatException)
-        {
-            document?.Dispose();
-            throw new InvalidResponseDataException(
-                body,
-                "Invalid Mistral transcription response: the body does not match the expected shape."
-            );
-        }
+
+        return true;
     }
+
+    private static InvalidDataException MalformedResponse() =>
+        new("Invalid Mistral transcription response: the body does not match the expected shape.");
 
     private (MultipartFormDataContent Form, List<OperationWarning> Warnings) GetArgs(
         TranscriptionModelCall call

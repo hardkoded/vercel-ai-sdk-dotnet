@@ -77,112 +77,126 @@ public sealed class CohereLanguageModel : ILanguageModel
                 _provider.Http.ToFetchFunction()
             )
             .ConfigureAwait(false);
-        var root = response.RawValue;
-        var content = new List<GeneratedContent>();
-        if (
-            root.TryGetProperty("message", out var message)
-            && message.ValueKind == JsonValueKind.Object
-        )
+        try
         {
+            var root = response.RawValue;
+            var content = new List<GeneratedContent>();
             if (
-                message.TryGetProperty("content", out var parts)
-                && parts.ValueKind == JsonValueKind.Array
+                root.TryGetProperty("message", out var message)
+                && message.ValueKind == JsonValueKind.Object
             )
             {
-                foreach (var part in parts.EnumerateArray())
+                if (
+                    message.TryGetProperty("content", out var parts)
+                    && parts.ValueKind == JsonValueKind.Array
+                )
                 {
-                    var type = String(part, "type");
-                    if (type == "text" && String(part, "text") is { Length: > 0 } text)
+                    foreach (var part in parts.EnumerateArray())
                     {
-                        content.Add(new GeneratedText(text));
-                    }
-                    else if (
-                        type == "thinking"
-                        && String(part, "thinking") is { Length: > 0 } thinking
-                    )
-                    {
-                        content.Add(new GeneratedReasoning(thinking));
-                    }
-                }
-            }
-
-            // Tool-sourced citations have no document to point at, so they are not emitted as sources.
-            if (
-                message.TryGetProperty("citations", out var citations)
-                && citations.ValueKind != JsonValueKind.Null
-            )
-            {
-                if (citations.ValueKind != JsonValueKind.Array)
-                {
-                    throw new TypeValidationException(
-                        "Cohere message citations must be an array.",
-                        citations.Clone()
-                    );
-                }
-
-                foreach (var citation in citations.EnumerateArray())
-                {
-                    if (CohereCitation.Parse(citation).ToSource(GenerateId) is { } source)
-                    {
-                        content.Add(source);
-                    }
-                }
-            }
-
-            if (
-                message.TryGetProperty("tool_calls", out var toolCalls)
-                && toolCalls.ValueKind == JsonValueKind.Array
-            )
-            {
-                foreach (var call in toolCalls.EnumerateArray())
-                {
-                    var function = call.GetProperty("function");
-                    var arguments = String(function, "arguments") ?? string.Empty;
-
-                    // Cohere returns "null" arguments for tools that take no arguments.
-                    content.Add(
-                        new GeneratedToolCall(
-                            String(call, "id") ?? string.Empty,
-                            String(function, "name") ?? string.Empty,
-                            arguments == "null" ? "{}" : arguments
+                        var type = String(part, "type");
+                        if (type == "text" && String(part, "text") is { Length: > 0 } text)
+                        {
+                            content.Add(new GeneratedText(text));
+                        }
+                        else if (
+                            type == "thinking"
+                            && String(part, "thinking") is { Length: > 0 } thinking
                         )
-                    );
+                        {
+                            content.Add(new GeneratedReasoning(thinking));
+                        }
+                    }
+                }
+
+                // Tool-sourced citations have no document to point at, so they are not emitted as sources.
+                if (
+                    message.TryGetProperty("citations", out var citations)
+                    && citations.ValueKind != JsonValueKind.Null
+                )
+                {
+                    if (citations.ValueKind != JsonValueKind.Array)
+                    {
+                        throw new TypeValidationException(
+                            "Cohere message citations must be an array.",
+                            citations.Clone()
+                        );
+                    }
+
+                    foreach (var citation in citations.EnumerateArray())
+                    {
+                        if (CohereCitation.Parse(citation).ToSource(GenerateId) is { } source)
+                        {
+                            content.Add(source);
+                        }
+                    }
+                }
+
+                if (
+                    message.TryGetProperty("tool_calls", out var toolCalls)
+                    && toolCalls.ValueKind == JsonValueKind.Array
+                )
+                {
+                    foreach (var call in toolCalls.EnumerateArray())
+                    {
+                        var function = call.GetProperty("function");
+                        var arguments = String(function, "arguments") ?? string.Empty;
+
+                        // Cohere returns "null" arguments for tools that take no arguments.
+                        content.Add(
+                            new GeneratedToolCall(
+                                String(call, "id") ?? string.Empty,
+                                String(function, "name") ?? string.Empty,
+                                arguments == "null" ? "{}" : arguments
+                            )
+                        );
+                    }
                 }
             }
+
+            var finishReason = String(root, "finish_reason");
+            var usage = root.TryGetProperty("usage", out var usageElement)
+                ? Usage(usageElement)
+                : new LanguageModelUsage(null, null, null);
+
+            // Logprobs are returned when `logprobs` is requested.
+            IEnumerable<JsonElement>? logprobs = null;
+            if (
+                root.TryGetProperty("logprobs", out var logprobsElement)
+                && logprobsElement.ValueKind != JsonValueKind.Null
+            )
+            {
+                logprobs = ValidateLogprobs(logprobsElement).EnumerateArray().ToList();
+            }
+
+            var providerMetadata = CohereChatProviderMetadata.GetCohereChatProviderMetadata(
+                logprobs,
+                usage.Raw
+            );
+
+            return new LanguageModelGenerateResult(
+                content,
+                MapFinishReason(finishReason),
+                usage,
+                finishReason,
+                warnings,
+                String(root, "id") ?? String(root, "generation_id"),
+                providerMetadata,
+                rawResponse: response.RawValue.GetRawText(),
+                responseHeaders: response.ResponseHeaders,
+                request: LanguageModelStreamRequest.FromJson(body.StringifyJson())
+            );
         }
-
-        var finishReason = String(root, "finish_reason");
-        var usage = root.TryGetProperty("usage", out var usageElement)
-            ? Usage(usageElement)
-            : new LanguageModelUsage(null, null, null);
-
-        // Logprobs are returned when `logprobs` is requested.
-        IEnumerable<JsonElement>? logprobs = null;
-        if (
-            root.TryGetProperty("logprobs", out var logprobsElement)
-            && logprobsElement.ValueKind != JsonValueKind.Null
-        )
+        catch (TypeValidationException error)
         {
-            logprobs = ValidateLogprobs(logprobsElement).EnumerateArray().ToList();
+            throw ResponseHandlers.InvalidJsonResponse(
+                response.RawValue.GetRawText(),
+                200,
+                ChatUri.ToString(),
+                response.ResponseHeaders,
+                body,
+                error
+            );
         }
-
-        var providerMetadata = CohereChatProviderMetadata.GetCohereChatProviderMetadata(
-            logprobs,
-            usage.Raw
-        );
-
-        return new LanguageModelGenerateResult(
-            content,
-            MapFinishReason(finishReason),
-            usage,
-            finishReason,
-            warnings,
-            String(root, "id") ?? String(root, "generation_id"),
-            providerMetadata,
-            rawResponse: response.RawValue.GetRawText(),
-            responseHeaders: response.ResponseHeaders,
-            request: LanguageModelStreamRequest.FromJson(body.StringifyJson())
-        );
     }
 
     /// <inheritdoc />

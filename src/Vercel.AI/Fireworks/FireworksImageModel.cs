@@ -219,19 +219,9 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
             var poll = await _provider
                 .PostJsonAsync(PollUri(), pollBody.StringifyJson(), headers, cancellationToken)
                 .ConfigureAwait(false);
-            using var document = ResponseHandlers.ParseJsonResponseDocument(poll);
-            var status = document.RootElement.TryGetProperty("status", out var statusElement)
-                ? statusElement.GetStringValue()
-                : null;
+            var (status, sample) = ResponseHandlers.ParseJsonResponse(poll, ReadPollResponse);
             if (status == "Ready")
             {
-                var sample =
-                    document.RootElement.TryGetProperty("result", out var result)
-                    && result.ValueKind == JsonValueKind.Object
-                    && result.TryGetProperty("sample", out var sampleElement)
-                    && sampleElement.ValueKind == JsonValueKind.String
-                        ? sampleElement.GetStringValue()
-                        : null;
                 if (string.IsNullOrEmpty(sample))
                 {
                     throw new AiSdkException(
@@ -269,6 +259,32 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
 
             await Task.Delay(PollInterval, cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    // Maps to the `result` of `asyncPollResponseSchema`: an object or null, whose `sample` is an optional string.
+    private static (string? Status, string? Sample) ReadPollResponse(JsonElement root)
+    {
+        var status = root.TryGetProperty("status", out var statusElement)
+            ? statusElement.GetStringValue()
+            : null;
+        string? sample = null;
+        if (root.TryGetProperty("result", out var result) && result.ValueKind != JsonValueKind.Null)
+        {
+            if (result.ValueKind != JsonValueKind.Object)
+            {
+                throw new InvalidDataException("result must be an object or null.");
+            }
+
+            if (result.TryGetProperty("sample", out var sampleElement))
+            {
+                sample =
+                    sampleElement.ValueKind == JsonValueKind.String
+                        ? sampleElement.GetStringValue()
+                        : throw new InvalidDataException("result.sample must be a string.");
+            }
+        }
+
+        return (status, sample);
     }
 
     private static void ValidateOptions(IReadOnlyDictionary<string, JsonElement>? providerOptions)

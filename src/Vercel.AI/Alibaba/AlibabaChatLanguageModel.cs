@@ -86,67 +86,74 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
             )
             .ConfigureAwait(false);
 
-        using var document = ParseResponse(response.Body);
-        var root = document.RootElement;
-        var choices = Require(root, "choices", JsonValueKind.Array);
-        if (choices.GetArrayLength() == 0)
+        try
         {
-            throw Invalid("The response has no choices.", root);
-        }
-
-        var choice = choices[0];
-        var message = Require(choice, "message", JsonValueKind.Object);
-        var usage = ReadUsage(root);
-        var content = new List<GeneratedContent>();
-
-        // Reasoning content (Alibaba uses the reasoning_content field).
-        var reasoning = NullishString(message, "reasoning_content");
-        if (!string.IsNullOrEmpty(reasoning))
-        {
-            content.Add(new GeneratedReasoning(reasoning!));
-        }
-
-        var text = NullishString(message, "content");
-        if (!string.IsNullOrEmpty(text))
-        {
-            content.Add(new GeneratedText(text!));
-        }
-
-        if (
-            message.TryGetProperty("tool_calls", out var toolCalls)
-            && toolCalls.ValueKind == JsonValueKind.Array
-        )
-        {
-            foreach (var toolCall in toolCalls.EnumerateArray())
+            using var document = ParseResponse(response);
+            var root = document.RootElement;
+            var choices = Require(root, "choices", JsonValueKind.Array);
+            if (choices.GetArrayLength() == 0)
             {
-                var function = Require(toolCall, "function", JsonValueKind.Object);
-                var id = RequireString(toolCall, "id");
-                content.Add(
-                    new GeneratedToolCall(
-                        id.Length > 0 ? id : _generateId(),
-                        RequireString(function, "name"),
-                        RequireString(function, "arguments")
-                    )
-                );
+                throw Invalid("The response has no choices.", root);
             }
-        }
 
-        var rawFinishReason = NullishString(choice, "finish_reason");
-        return new LanguageModelGenerateResult(
-            content,
-            MapAlibabaFinishReason(rawFinishReason),
-            ConvertAlibabaUsage.Convert(usage),
-            rawFinishReason,
-            warnings,
-            NullishString(root, "id"),
-            null,
-            response.Body,
-            NullishString(root, "model"),
-            Created(root),
-            response.Headers,
-            null,
-            LanguageModelStreamRequest.FromJson(requestJson)
-        );
+            var choice = choices[0];
+            var message = Require(choice, "message", JsonValueKind.Object);
+            var usage = ReadUsage(root);
+            var content = new List<GeneratedContent>();
+
+            // Reasoning content (Alibaba uses the reasoning_content field).
+            var reasoning = NullishString(message, "reasoning_content");
+            if (!string.IsNullOrEmpty(reasoning))
+            {
+                content.Add(new GeneratedReasoning(reasoning!));
+            }
+
+            var text = NullishString(message, "content");
+            if (!string.IsNullOrEmpty(text))
+            {
+                content.Add(new GeneratedText(text!));
+            }
+
+            if (
+                message.TryGetProperty("tool_calls", out var toolCalls)
+                && toolCalls.ValueKind == JsonValueKind.Array
+            )
+            {
+                foreach (var toolCall in toolCalls.EnumerateArray())
+                {
+                    var function = Require(toolCall, "function", JsonValueKind.Object);
+                    var id = RequireString(toolCall, "id");
+                    content.Add(
+                        new GeneratedToolCall(
+                            id.Length > 0 ? id : _generateId(),
+                            RequireString(function, "name"),
+                            RequireString(function, "arguments")
+                        )
+                    );
+                }
+            }
+
+            var rawFinishReason = NullishString(choice, "finish_reason");
+            return new LanguageModelGenerateResult(
+                content,
+                MapAlibabaFinishReason(rawFinishReason),
+                ConvertAlibabaUsage.Convert(usage),
+                rawFinishReason,
+                warnings,
+                NullishString(root, "id"),
+                null,
+                response.Body,
+                NullishString(root, "model"),
+                Created(root),
+                response.Headers,
+                null,
+                LanguageModelStreamRequest.FromJson(requestJson)
+            );
+        }
+        catch (TypeValidationException error)
+        {
+            throw ResponseHandlers.InvalidJsonResponse(response, error);
+        }
     }
 
     /// <inheritdoc />
@@ -252,18 +259,9 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
         return null;
     }
 
-    private static JsonDocument ParseResponse(string body)
+    private static JsonDocument ParseResponse(ProviderTextResponse response)
     {
-        JsonDocument document;
-        try
-        {
-            document = SecureJson.ParseDocument(body);
-        }
-        catch (JsonException exception)
-        {
-            throw new TypeValidationException("Invalid JSON response: " + exception.Message, null);
-        }
-
+        var document = ResponseHandlers.ParseJsonResponseDocument(response);
         if (document.RootElement.ValueKind != JsonValueKind.Object)
         {
             var root = document.RootElement.Clone();

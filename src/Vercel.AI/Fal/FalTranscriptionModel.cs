@@ -86,19 +86,7 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
                 cancellationToken
             )
             .ConfigureAwait(false);
-        string requestId;
-        using (var document = ResponseHandlers.ParseJsonResponseDocument(queued))
-        {
-            requestId =
-                document.RootElement.TryGetProperty("request_id", out var id)
-                && id.ValueKind == JsonValueKind.String
-                    ? id.GetStringValue()!
-                    : throw new InvalidResponseDataException(
-                        queued.Body,
-                        "Fal queue response has no request_id."
-                    );
-        }
-
+        var requestId = ResponseHandlers.ParseJsonResponse(queued, ReadRequestId);
         var response = await PollAsync(
                 QueueUri("/requests/" + PathSegments.Encode(requestId)),
                 call.Headers,
@@ -161,6 +149,28 @@ public sealed class FalTranscriptionModel : ITranscriptionModel, ITranscriptionC
     )
     {
         return Task.FromResult<TranscriptionStreamStart?>(null);
+    }
+
+    // Maps to falJobResponseSchema: request_id is a string or nullish.
+    private static string ReadRequestId(JsonElement root)
+    {
+        if (root.ValueKind == JsonValueKind.Object)
+        {
+            if (
+                !root.TryGetProperty("request_id", out var id)
+                || id.ValueKind == JsonValueKind.Null
+            )
+            {
+                return string.Empty;
+            }
+
+            if (id.ValueKind == JsonValueKind.String)
+            {
+                return id.GetStringValue()!;
+            }
+        }
+
+        throw new InvalidDataException("Fal queue response is invalid.");
     }
 
     // The defaults below apply only when providerOptions.fal is set.

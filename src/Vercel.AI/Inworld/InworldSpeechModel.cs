@@ -122,7 +122,26 @@ public sealed class InworldSpeechModel : ISpeechModel
             .PostJsonToApiAsync(
                 ApiKeys.Combine(_provider.Options.BaseUrl, "/tts/v1/voice").ToString(),
                 body,
-                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                async (message, url, requestBodyValues, token) =>
+                {
+                    var read = await ResponseHandlers
+                        .CreateJsonResponseHandler<bool>(_ => true)(
+                            message,
+                            url,
+                            requestBodyValues,
+                            token
+                        )
+                        .ConfigureAwait(false);
+                    ResponseHandlers.ParseJsonResponse(
+                        read.RawValue.GetRawText(),
+                        (int)message.StatusCode,
+                        url,
+                        read.ResponseHeaders,
+                        ParseSpeechResponse,
+                        requestBodyValues
+                    );
+                    return read;
+                },
                 InworldFailedResponseHandler.Instance,
                 await _provider.HeadersAsync(call.Headers, cancellationToken).ConfigureAwait(false),
                 cancellationToken,
@@ -130,14 +149,7 @@ public sealed class InworldSpeechModel : ISpeechModel
             )
             .ConfigureAwait(false);
         var root = response.RawValue;
-        if (Option(root, "audioContent") is not { ValueKind: JsonValueKind.String } audioContent)
-        {
-            throw new InvalidResponseDataException(
-                root.GetRawText(),
-                "Invalid Inworld speech response: audioContent is missing."
-            );
-        }
-
+        var audioContent = ParseSpeechResponse(root);
         var usage = Option(root, "usage");
         var processedCharactersCount = Option(usage, "processedCharactersCount")
             is { ValueKind: JsonValueKind.Number } count
@@ -162,7 +174,7 @@ public sealed class InworldSpeechModel : ISpeechModel
         }
 
         return new SpeechModelResult(
-            ByteEncoding.FromBase64(audioContent.GetStringValue()!),
+            ByteEncoding.FromBase64(audioContent),
             warnings,
             metadata.Count > 0
                 ? new JsonObject { [ProviderOptionsKey] = metadata }.ToElement()
@@ -179,6 +191,14 @@ public sealed class InworldSpeechModel : ISpeechModel
                 : null
         );
     }
+
+    // Maps to the audioContent of inworldSpeechResponseSchema.
+    private static string ParseSpeechResponse(JsonElement value) =>
+        value.ValueKind == JsonValueKind.Object
+        && value.TryGetProperty("audioContent", out var audioContent)
+        && audioContent.ValueKind == JsonValueKind.String
+            ? audioContent.GetStringValue()!
+            : throw new InvalidDataException("Expected a string at \"audioContent\".");
 
     internal static InworldProvider Create(
         SerializedModelOptions serialized,

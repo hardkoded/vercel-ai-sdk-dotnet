@@ -4,7 +4,6 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -107,11 +106,11 @@ internal static class BlackForestLabsApi
     /// Parses a submit response. With <paramref name="allowMissingPollingUrl"/>, a webhook-shaped response
     /// (<c>AsyncWebhookResponse</c>) without <c>polling_url</c> is valid.
     /// </summary>
-    internal static JsonDocument ParseSubmit(string text, bool allowMissingPollingUrl = false)
-    {
-        var document = Parse(text);
-        var root = document.RootElement;
-        var valid =
+    internal static JsonElement ParseSubmit(
+        ProviderExchangeResult response,
+        bool allowMissingPollingUrl = false
+    ) =>
+        ResponseHandlers.ParseJsonResponse(response, root =>
             root.ValueKind == JsonValueKind.Object
             && root.TryGetProperty("id", out var id)
             && id.ValueKind == JsonValueKind.String
@@ -124,18 +123,10 @@ internal static class BlackForestLabsApi
             )
             && NullableNumber(root, "cost")
             && NullableNumber(root, "input_mp")
-            && NullableNumber(root, "output_mp");
-        if (!valid)
-        {
-            document.Dispose();
-            throw new InvalidResponseDataException(
-                text,
-                "Invalid Black Forest Labs submit response"
-            );
-        }
-
-        return document;
-    }
+            && NullableNumber(root, "output_mp")
+                ? root
+                : throw new InvalidDataException("Invalid Black Forest Labs submit response")
+        );
 
     /// <summary>True for an HTTP 404 whose body reports <c>Task not found</c> as its status or state.</summary>
     internal static bool IsTaskNotFound(ApiException exception)
@@ -158,21 +149,6 @@ internal static class BlackForestLabsApi
         catch (JsonException)
         {
             return false;
-        }
-    }
-
-    internal static JsonDocument Parse(string text)
-    {
-        try
-        {
-            return SecureJson.ParseDocument(text);
-        }
-        catch (JsonException exception)
-        {
-            throw new InvalidResponseDataException(
-                text,
-                "Invalid JSON response: " + exception.Message
-            );
         }
     }
 

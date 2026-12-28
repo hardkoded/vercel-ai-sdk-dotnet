@@ -353,8 +353,7 @@ public sealed class MetaImageModel : IImageModel
             )
             .ConfigureAwait(false);
 
-        using var document = ParseResponse(response.Body);
-        var root = document.RootElement;
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateResponse);
         var data = root.GetProperty("data").EnumerateArray().ToList();
 
         var metadata = new JsonArray();
@@ -418,38 +417,39 @@ public sealed class MetaImageModel : IImageModel
     private static bool? Known(ModelCapability capability) =>
         capability.IsUnknown || capability.Condition != null ? null : capability.IsSupported;
 
-    private static JsonDocument ParseResponse(string body)
-    {
-        JsonDocument? document = null;
-        try
-        {
-            document = SecureJson.ParseDocument(body);
-            var root = document.RootElement;
-            if (
-                root.ValueKind != JsonValueKind.Object
-                || !root.TryGetProperty("data", out var data)
-                || data.ValueKind != JsonValueKind.Array
-                || data.EnumerateArray()
-                    .Any(image =>
-                        image.ValueKind != JsonValueKind.Object
-                        || !image.TryGetProperty("b64_json", out var b64)
-                        || b64.ValueKind != JsonValueKind.String
-                    )
+    // Maps to metaImageResponseSchema.
+    private static JsonElement ValidateResponse(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && IsNullish(root, "created", JsonValueKind.Number)
+        && IsNullish(root, "size", JsonValueKind.String)
+        && IsNullish(root, "background", JsonValueKind.String)
+        && IsNullish(root, "output_format", JsonValueKind.String)
+        && root.TryGetProperty("data", out var data)
+        && data.ValueKind == JsonValueKind.Array
+        && data.EnumerateArray()
+            .All(image =>
+                image.ValueKind == JsonValueKind.Object
+                && image.TryGetProperty("b64_json", out var b64)
+                && b64.ValueKind == JsonValueKind.String
+                && IsNullish(image, "revised_prompt", JsonValueKind.String)
             )
-            {
-                throw new InvalidResponseDataException(body, "Invalid Meta image response.");
-            }
+        && IsNullish(root, "usage", JsonValueKind.Object)
+        && (
+            !root.TryGetProperty("usage", out var usage)
+            || usage.ValueKind == JsonValueKind.Null
+            || (
+                IsNullish(usage, "input_tokens", JsonValueKind.Number)
+                && IsNullish(usage, "output_tokens", JsonValueKind.Number)
+                && IsNullish(usage, "total_tokens", JsonValueKind.Number)
+            )
+        )
+            ? root
+            : throw new InvalidDataException("Invalid Meta image response.");
 
-            return document;
-        }
-        catch (Exception error) when (error is JsonException or InvalidResponseDataException)
-        {
-            document?.Dispose();
-            throw error is InvalidResponseDataException
-                ? error
-                : new InvalidResponseDataException(body, "Invalid Meta image response.");
-        }
-    }
+    private static bool IsNullish(JsonElement element, string name, JsonValueKind kind) =>
+        !element.TryGetProperty(name, out var value)
+        || value.ValueKind == JsonValueKind.Null
+        || value.ValueKind == kind;
 
     private static string? Text(JsonElement item, string name) =>
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String

@@ -128,22 +128,14 @@ public sealed class FalImageModel : IImageModel
             throw ProviderHttp.WithMessage(error, message);
         }
 
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement;
-        var targetImages = ReadImages(root, response.Body);
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateResponse);
+        var targetImages = ReadImages(root);
         var images = new List<object?>();
         var imageMetadata = new JsonArray();
         for (var index = 0; index < targetImages.Count; index++)
         {
             var image = targetImages[index];
-            var url =
-                image.TryGetProperty("url", out var urlElement)
-                && urlElement.ValueKind == JsonValueKind.String
-                    ? urlElement.GetStringValue()!
-                    : throw new InvalidResponseDataException(
-                        response.Body,
-                        "Fal image has no url."
-                    );
+            var url = image.GetProperty("url").GetStringValue()!;
             images.Add(
                 await _provider
                     .DownloadAsync(url, _provider.Options.BaseUrl, cancellationToken)
@@ -413,29 +405,31 @@ public sealed class FalImageModel : IImageModel
         return new JsonObject { ["width"] = width, ["height"] = height };
     }
 
+    // Maps to the image union of falImageResponseSchema.
+    private static JsonElement ValidateResponse(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && (
+            (
+                root.TryGetProperty("images", out var images)
+                && images.ValueKind == JsonValueKind.Array
+                && images.EnumerateArray().All(IsImage)
+            ) || (root.TryGetProperty("image", out var image) && IsImage(image))
+        )
+            ? root
+            : throw new InvalidDataException("Fal image response has no valid images.");
+
+    private static bool IsImage(JsonElement image) =>
+        image.ValueKind == JsonValueKind.Object
+        && image.TryGetProperty("url", out var url)
+        && url.ValueKind == JsonValueKind.String;
+
     // Most models return an images array; some return a single image.
-    private static List<JsonElement> ReadImages(JsonElement root, string body)
-    {
-        if (
-            root.ValueKind == JsonValueKind.Object
-            && root.TryGetProperty("images", out var images)
-            && images.ValueKind == JsonValueKind.Array
-        )
-        {
-            return images.EnumerateArray().ToList();
-        }
-
-        if (
-            root.ValueKind == JsonValueKind.Object
-            && root.TryGetProperty("image", out var image)
-            && image.ValueKind == JsonValueKind.Object
-        )
-        {
-            return new List<JsonElement> { image };
-        }
-
-        throw new InvalidResponseDataException(body, "Fal image response has no images.");
-    }
+    private static List<JsonElement> ReadImages(JsonElement root) =>
+        root.TryGetProperty("images", out var images)
+        && images.ValueKind == JsonValueKind.Array
+        && images.EnumerateArray().All(IsImage)
+            ? images.EnumerateArray().ToList()
+            : [root.GetProperty("image")];
 
     // Keeps width and height, renames the file fields to camelCase, and adds the NSFW flag for this image.
     private static JsonObject ImageMetadata(JsonElement root, JsonElement image, int index)

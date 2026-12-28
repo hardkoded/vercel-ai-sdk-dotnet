@@ -171,7 +171,7 @@ public class OpenAICompatibleOptions
     >? ConvertChatMessages { get; set; }
 
     /// <summary>
-    /// .NET-only hook. Validates a chat response body before it is converted and throws <see cref="InvalidResponseDataException"/>
+    /// .NET-only hook. Validates a chat response body before it is converted and throws <see cref="InvalidDataException"/>
     /// when it does not match. Moonshot uses it for <c>moonshotAIChatResponseSchema</c>.
     /// </summary>
     internal Action<JsonElement>? ValidateChatResponse { get; set; }

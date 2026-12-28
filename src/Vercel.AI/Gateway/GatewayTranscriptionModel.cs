@@ -134,34 +134,29 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
         }
 
         JsonElement root;
+        List<TranscriptSegment> segments = [];
+        List<TranscriptSegment>? words = null;
         try
         {
-            using var document = SecureJson.ParseDocument(response.Body);
-            root = document.RootElement.Clone();
+            root = ResponseHandlers.ParseJsonResponse(response, ReadResponse);
         }
-        catch (JsonException)
+        catch (ApiException exception)
         {
-            throw new InvalidResponseDataException(
-                response.Body,
-                "Invalid Gateway transcription response: the body is not valid JSON."
-            );
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
 
-        if (
-            root.ValueKind != JsonValueKind.Object
-            || !root.TryGetProperty("text", out var textElement)
-            || textElement.ValueKind != JsonValueKind.String
-        )
+        var textElement = root.GetProperty("text");
+
+        // Maps to the text, segments, and words of gatewayTranscriptionResponseSchema.
+        JsonElement ReadResponse(JsonElement value)
         {
-            throw new InvalidResponseDataException(
-                response.Body,
-                "Invalid Gateway transcription response: expected text."
-            );
+            ZodFields.Object(value, "response");
+            ZodFields.String(value, "text");
+            segments = ReadSegments(value, "segments") ?? [];
+            words = ReadSegments(value, "words");
+            return value;
         }
 
-        var segments = ReadSegments(root, "segments", response.Body)
-            ?? new List<TranscriptSegment>();
-        var words = ReadSegments(root, "words", response.Body);
         var warnings = new List<OperationWarning>();
         if (
             root.TryGetProperty("warnings", out var warningArray)
@@ -339,7 +334,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
         return (getProtocols ?? GatewayRealtimeAuth.GetGatewayTranscriptionProtocols)(token, team);
     }
 
-    private static List<TranscriptSegment>? ReadSegments(JsonElement root, string name, string body)
+    private static List<TranscriptSegment>? ReadSegments(JsonElement root, string name)
     {
         if (!root.TryGetProperty(name, out var items) || items.ValueKind == JsonValueKind.Null)
         {
@@ -348,8 +343,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
 
         if (items.ValueKind != JsonValueKind.Array)
         {
-            throw new InvalidResponseDataException(
-                body,
+            throw new InvalidDataException(
                 "Invalid Gateway transcription response: " + name + " must be an array."
             );
         }
@@ -367,8 +361,7 @@ public sealed class GatewayTranscriptionModel : ITranscriptionModel, ITranscript
                 || end.ValueKind != JsonValueKind.Number
             )
             {
-                throw new InvalidResponseDataException(
-                    body,
+                throw new InvalidDataException(
                     "Invalid Gateway transcription response: an entry of " + name + " is malformed."
                 );
             }

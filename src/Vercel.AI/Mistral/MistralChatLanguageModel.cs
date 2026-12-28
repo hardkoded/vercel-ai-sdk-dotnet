@@ -79,94 +79,101 @@ public sealed class MistralChatLanguageModel : ILanguageModel
             )
             .ConfigureAwait(false);
 
-        using var document = ParseResponse(response.Body);
-        var root = document.RootElement;
-        var choices = Require(root, "choices", JsonValueKind.Array);
-        if (choices.GetArrayLength() == 0)
+        try
         {
-            throw Invalid("The response has no choices.", root);
-        }
-
-        var choice = choices[0];
-        var message = Require(choice, "message", JsonValueKind.Object);
-        var usage = MistralUsageSchema.Parse(Require(root, "usage", JsonValueKind.Object));
-        var content = new List<GeneratedContent>();
-
-        // Process content parts in order to preserve the sequence.
-        if (
-            message.TryGetProperty("content", out var messageContent)
-            && messageContent.ValueKind == JsonValueKind.Array
-        )
-        {
-            foreach (var part in messageContent.EnumerateArray())
+            using var document = ParseResponse(response);
+            var root = document.RootElement;
+            var choices = Require(root, "choices", JsonValueKind.Array);
+            if (choices.GetArrayLength() == 0)
             {
-                switch (ContentType(part))
+                throw Invalid("The response has no choices.", root);
+            }
+
+            var choice = choices[0];
+            var message = Require(choice, "message", JsonValueKind.Object);
+            var usage = MistralUsageSchema.Parse(Require(root, "usage", JsonValueKind.Object));
+            var content = new List<GeneratedContent>();
+
+            // Process content parts in order to preserve the sequence.
+            if (
+                message.TryGetProperty("content", out var messageContent)
+                && messageContent.ValueKind == JsonValueKind.Array
+            )
+            {
+                foreach (var part in messageContent.EnumerateArray())
                 {
-                    case "thinking":
-                        var reasoning = ExtractReasoningContent(part);
-                        if (reasoning.Length > 0)
-                        {
-                            content.Add(new GeneratedReasoning(reasoning));
-                        }
+                    switch (ContentType(part))
+                    {
+                        case "thinking":
+                            var reasoning = ExtractReasoningContent(part);
+                            if (reasoning.Length > 0)
+                            {
+                                content.Add(new GeneratedReasoning(reasoning));
+                            }
 
-                        break;
-                    case "text":
-                        var partText = RequireString(part, "text");
-                        if (partText.Length > 0)
-                        {
-                            content.Add(new GeneratedText(partText));
-                        }
+                            break;
+                        case "text":
+                            var partText = RequireString(part, "text");
+                            if (partText.Length > 0)
+                            {
+                                content.Add(new GeneratedText(partText));
+                            }
 
-                        break;
+                            break;
+                    }
                 }
             }
-        }
-        else
-        {
-            // Handle legacy string content.
-            var text = ExtractTextContent(messageContent);
-            if (!string.IsNullOrEmpty(text))
+            else
             {
-                content.Add(new GeneratedText(text!));
+                // Handle legacy string content.
+                var text = ExtractTextContent(messageContent);
+                if (!string.IsNullOrEmpty(text))
+                {
+                    content.Add(new GeneratedText(text!));
+                }
             }
-        }
 
-        // When there is a trailing assistant message, Mistral sends the content of that message again.
-        // The repeated content is skipped upstream, so it is not duplicated here either.
-        if (
-            message.TryGetProperty("tool_calls", out var toolCalls)
-            && toolCalls.ValueKind == JsonValueKind.Array
-        )
-        {
-            foreach (var toolCall in toolCalls.EnumerateArray())
+            // When there is a trailing assistant message, Mistral sends the content of that message again.
+            // The repeated content is skipped upstream, so it is not duplicated here either.
+            if (
+                message.TryGetProperty("tool_calls", out var toolCalls)
+                && toolCalls.ValueKind == JsonValueKind.Array
+            )
             {
-                var function = Require(toolCall, "function", JsonValueKind.Object);
-                content.Add(
-                    new GeneratedToolCall(
-                        RequireString(toolCall, "id"),
-                        RequireString(function, "name"),
-                        RequireString(function, "arguments")
-                    )
-                );
+                foreach (var toolCall in toolCalls.EnumerateArray())
+                {
+                    var function = Require(toolCall, "function", JsonValueKind.Object);
+                    content.Add(
+                        new GeneratedToolCall(
+                            RequireString(toolCall, "id"),
+                            RequireString(function, "name"),
+                            RequireString(function, "arguments")
+                        )
+                    );
+                }
             }
-        }
 
-        var rawFinishReason = NullishString(choice, "finish_reason");
-        return new LanguageModelGenerateResult(
-            content,
-            MapMistralFinishReason.Map(rawFinishReason),
-            ConvertMistralUsage.Convert(usage),
-            rawFinishReason,
-            warnings,
-            NullishString(root, "id"),
-            null,
-            response.Body,
-            NullishString(root, "model"),
-            Created(root),
-            response.Headers,
-            null,
-            LanguageModelStreamRequest.FromJson(requestJson)
-        );
+            var rawFinishReason = NullishString(choice, "finish_reason");
+            return new LanguageModelGenerateResult(
+                content,
+                MapMistralFinishReason.Map(rawFinishReason),
+                ConvertMistralUsage.Convert(usage),
+                rawFinishReason,
+                warnings,
+                NullishString(root, "id"),
+                null,
+                response.Body,
+                NullishString(root, "model"),
+                Created(root),
+                response.Headers,
+                null,
+                LanguageModelStreamRequest.FromJson(requestJson)
+            );
+        }
+        catch (TypeValidationException error)
+        {
+            throw ResponseHandlers.InvalidJsonResponse(response, error);
+        }
     }
 
     /// <inheritdoc />
@@ -309,18 +316,9 @@ public sealed class MistralChatLanguageModel : ILanguageModel
         return null;
     }
 
-    private static JsonDocument ParseResponse(string body)
+    private static JsonDocument ParseResponse(ProviderTextResponse response)
     {
-        JsonDocument document;
-        try
-        {
-            document = SecureJson.ParseDocument(body);
-        }
-        catch (JsonException exception)
-        {
-            throw new TypeValidationException("Invalid JSON response: " + exception.Message, null);
-        }
-
+        var document = ResponseHandlers.ParseJsonResponseDocument(response);
         if (document.RootElement.ValueKind != JsonValueKind.Object)
         {
             var root = document.RootElement.Clone();

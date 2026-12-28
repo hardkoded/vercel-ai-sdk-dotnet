@@ -269,9 +269,21 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement;
-        var providerResponse = new ProviderResponse(response.Headers, root.Clone());
+        return ResponseHandlers.ParseJsonResponse(response, root =>
+            ReadResponse(root, response.Headers, embedContent, warnings)
+        );
+    }
+
+    // Reads the body, as upstream's googleVertexEmbedContentResponseSchema and
+    // googleVertexTextEmbeddingResponseSchema do: a value they reject throws InvalidDataException.
+    private static EmbeddingModelResponse ReadResponse(
+        JsonElement root,
+        IReadOnlyDictionary<string, string> responseHeaders,
+        bool embedContent,
+        IReadOnlyList<OperationWarning> warnings
+    )
+    {
+        var providerResponse = new ProviderResponse(responseHeaders, root.Clone());
         if (embedContent)
         {
             var vector = ReadVector(Require(root, "embedding"));
@@ -310,8 +322,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             || predictions.ValueKind != JsonValueKind.Array
         )
         {
-            throw new InvalidResponseDataException(
-                root.Clone(),
+            throw new InvalidDataException(
                 "Invalid Vertex embedding response: predictions are missing."
             );
         }
@@ -323,8 +334,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             var count = Require(Require(item, "statistics"), "token_count");
             if (count.ValueKind != JsonValueKind.Number)
             {
-                throw new InvalidResponseDataException(
-                    count.Clone(),
+                throw new InvalidDataException(
                     "Invalid Vertex embedding response: 'token_count' is not a number."
                 );
             }
@@ -511,8 +521,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             || !element.TryGetProperty(name, out var value)
         )
         {
-            throw new InvalidResponseDataException(
-                element.Clone(),
+            throw new InvalidDataException(
                 "Invalid Vertex embedding response: '" + name + "' is missing."
             );
         }
@@ -522,10 +531,18 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
 
     private static double[] ReadVector(JsonElement container)
     {
-        return Require(container, "values")
-            .EnumerateArray()
-            .Select(number => number.GetDouble())
-            .ToArray();
+        var values = Require(container, "values");
+        if (
+            values.ValueKind != JsonValueKind.Array
+            || values.EnumerateArray().Any(number => number.ValueKind != JsonValueKind.Number)
+        )
+        {
+            throw new InvalidDataException(
+                "Invalid Vertex embedding response: 'values' is not an array of numbers."
+            );
+        }
+
+        return values.EnumerateArray().Select(number => number.GetDouble()).ToArray();
     }
 
     private static void Set(JsonObject target, string name, object? value)

@@ -820,11 +820,25 @@ public sealed class CartesiaTranscriptionModel : ITranscriptionModel, ITranscrip
         var request = headers
             .Where(pair => pair.Value is not null)
             .ToDictionary(pair => pair.Key, pair => pair.Value!);
-        var response = await PostToApi
-            .PostJsonToApiAsync(
+        return await PostToApi
+            .PostJsonToApiAsync<string>(
                 ApiKeys.Combine(_provider.Options.BaseUrl, "/access-token").ToString(),
                 new JsonObject { ["grants"] = new JsonObject { ["stt"] = true } },
-                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                async (message, url, requestBodyValues, token) =>
+                {
+                    var bytes = await ResponseBodies
+                        .ReadResponseWithSizeLimitAsync(message, url, cancellationToken: token)
+                        .ConfigureAwait(false);
+                    return ResponseHandlers.ParseJsonResponse(
+                        JsonStreams.ResponseEncoding(message).GetString(bytes).TrimStart('\uFEFF'),
+                        (int)message.StatusCode,
+                        url,
+                        JsonStreams.ExtractResponseHeaders(message),
+                        ParseStreamingAccessTokenResponse,
+                        requestBodyValues,
+                        holdsSecret: true
+                    );
+                },
                 CartesiaFailedResponseHandler.Instance,
                 await _provider
                     .CreateRequestHeadersAsync(request, cancellationToken)
@@ -833,19 +847,16 @@ public sealed class CartesiaTranscriptionModel : ITranscriptionModel, ITranscrip
                 _provider.Fetch
             )
             .ConfigureAwait(false);
-        var tokenRoot = response.RawValue;
-        if (
-            tokenRoot.ValueKind == JsonValueKind.Object
-            && tokenRoot.TryGetProperty("token", out var token)
-            && token.ValueKind == JsonValueKind.String
-            && !string.IsNullOrEmpty(token.GetStringValue())
-        )
-        {
-            return token.GetStringValue()!;
-        }
-
-        throw new AiSdkException("Cartesia access token response is missing a token.");
     }
+
+    // Maps to cartesiaAccessTokenResponseSchema: { token: z.string().min(1) }.
+    private static string ParseStreamingAccessTokenResponse(JsonElement value) =>
+        value.ValueKind == JsonValueKind.Object
+        && value.TryGetProperty("token", out var token)
+        && token.ValueKind == JsonValueKind.String
+        && token.GetStringValue() is { Length: > 0 } text
+            ? text
+            : throw new InvalidDataException("Expected a non-empty string at \"token\".");
 
     private bool IsStreamingModel =>
         CartesiaModelCatalog.GetCartesiaTranscriptionModelEntry(ModelId).Streaming;

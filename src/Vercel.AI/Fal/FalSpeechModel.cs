@@ -129,18 +129,8 @@ public sealed class FalSpeechModel : ISpeechModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement;
-        var audioUrl =
-            root.TryGetProperty("audio", out var audio)
-            && audio.ValueKind == JsonValueKind.Object
-            && audio.TryGetProperty("url", out var url)
-            && url.ValueKind == JsonValueKind.String
-                ? url.GetStringValue()!
-                : throw new InvalidResponseDataException(
-                    response.Body,
-                    "Fal speech response has no audio url."
-                );
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateResponse);
+        var audioUrl = root.GetProperty("audio").GetProperty("url").GetStringValue()!;
         var bytes = await _provider
             .DownloadAsync(audioUrl, requestUrl, cancellationToken)
             .ConfigureAwait(false);
@@ -149,10 +139,20 @@ public sealed class FalSpeechModel : ISpeechModel
             warnings,
             response: new ProviderResponse(
                 response.Headers,
-                root.Clone(),
+                root,
                 timestamp: timestamp,
                 modelId: ModelId
             )
         );
     }
+
+    // Maps to the audio field of falSpeechResponseSchema.
+    private static JsonElement ValidateResponse(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && root.TryGetProperty("audio", out var audio)
+        && audio.ValueKind == JsonValueKind.Object
+        && audio.TryGetProperty("url", out var url)
+        && url.ValueKind == JsonValueKind.String
+            ? root
+            : throw new InvalidDataException("Fal speech response has no audio url.");
 }

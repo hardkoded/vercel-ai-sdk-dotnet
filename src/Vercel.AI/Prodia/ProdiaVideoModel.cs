@@ -142,43 +142,16 @@ public sealed class ProdiaVideoModel : IVideoModel
         }
 
         var timestamp = _clock();
-        var (parts, headers) = await ProdiaApi
+        var ((jobResult, video, videoMediaType), headers) = await ProdiaApi
             .PostJobAsync(
                 _provider,
                 content,
                 "multipart/form-data; video/mp4",
                 call.Headers,
+                ReadParts,
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var jobResult = ProdiaApi.ReadJob(parts);
-        byte[]? video = null;
-        var videoMediaType = "video/mp4";
-        foreach (var part in parts)
-        {
-            if (part.ContentDisposition.Contains("name=\"output\""))
-            {
-                video = part.Body;
-                if (part.ContentType.StartsWith("video/", StringComparison.Ordinal))
-                {
-                    videoMediaType = part.ContentType;
-                }
-            }
-            else if (part.ContentType.StartsWith("video/", StringComparison.Ordinal))
-            {
-                video = part.Body;
-                videoMediaType = part.ContentType;
-            }
-        }
-
-        if (video == null)
-        {
-            throw new InvalidResponseDataException(
-                null,
-                "Prodia multipart response missing output video"
-            );
-        }
-
         var metadata = new JsonObject
         {
             ["prodia"] = new JsonObject
@@ -263,5 +236,41 @@ public sealed class ProdiaVideoModel : IVideoModel
             "video/webm" => ".webm",
             _ => string.Empty,
         };
+    }
+
+    // Maps to the reading in createMultipartResponseHandler.
+    private static (JsonElement Job, byte[] Video, string MediaType) ReadParts(
+        IReadOnlyList<ProdiaMultipartPart> parts
+    )
+    {
+        var jobResult = ProdiaApi.ReadJob(parts);
+        byte[]? video = null;
+        var videoMediaType = "video/mp4";
+        foreach (var part in parts)
+        {
+            if (part.ContentDisposition.Contains("name=\"output\""))
+            {
+                video = part.Body;
+                if (part.ContentType.StartsWith("video/", StringComparison.Ordinal))
+                {
+                    videoMediaType = part.ContentType;
+                }
+            }
+            else if (part.ContentType.StartsWith("video/", StringComparison.Ordinal))
+            {
+                video = part.Body;
+                videoMediaType = part.ContentType;
+            }
+        }
+
+        if (video == null)
+        {
+            throw new InvalidResponseDataException(
+                null,
+                "Prodia multipart response missing output video"
+            );
+        }
+
+        return (jobResult, video, videoMediaType);
     }
 }

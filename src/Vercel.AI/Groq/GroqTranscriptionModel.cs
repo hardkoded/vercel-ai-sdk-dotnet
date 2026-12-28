@@ -164,6 +164,91 @@ public sealed class GroqTranscriptionModel
         }
     }
 
+    // Reads the body, as upstream's groqTranscriptionResponseSchema does: a value it rejects throws InvalidDataException.
+    private static (
+        string Text,
+        JsonElement RawBody,
+        List<TranscriptSegment> Segments,
+        string? Language,
+        double? Duration
+    ) ReadResponse(JsonElement root)
+    {
+        if (
+            root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("text", out var textElement)
+            || textElement.ValueKind != JsonValueKind.String
+            || !root.TryGetProperty("x_groq", out var xGroq)
+            || xGroq.ValueKind != JsonValueKind.Object
+            || !xGroq.TryGetProperty("id", out var xId)
+            || xId.ValueKind != JsonValueKind.String
+        )
+        {
+            throw new InvalidDataException(
+                "Invalid Groq transcription response: expected text and x_groq.id."
+            );
+        }
+
+        var segments = new List<TranscriptSegment>();
+        try
+        {
+            if (
+                root.TryGetProperty("segments", out var segmentItems)
+                && segmentItems.ValueKind == JsonValueKind.Array
+            )
+            {
+                foreach (var segment in segmentItems.EnumerateArray())
+                {
+                    segments.Add(
+                        new TranscriptSegment(
+                            segment.GetProperty("text").GetStringValue() ?? string.Empty,
+                            segment.GetProperty("start").GetDouble(),
+                            segment.GetProperty("end").GetDouble()
+                        )
+                    );
+                }
+            }
+            else if (
+                root.TryGetProperty("words", out var wordItems)
+                && wordItems.ValueKind == JsonValueKind.Array
+            )
+            {
+                foreach (var word in wordItems.EnumerateArray())
+                {
+                    segments.Add(
+                        new TranscriptSegment(
+                            word.GetProperty("word").GetStringValue() ?? string.Empty,
+                            word.GetProperty("start").GetDouble(),
+                            word.GetProperty("end").GetDouble()
+                        )
+                    );
+                }
+            }
+        }
+        catch (Exception error)
+            when (error is KeyNotFoundException
+                || error is InvalidOperationException
+                || error is FormatException
+            )
+        {
+            throw new InvalidDataException(
+                "Invalid Groq transcription response: a segment or word is malformed.",
+                error
+            );
+        }
+
+        var language =
+            root.TryGetProperty("language", out var languageElement)
+            && languageElement.ValueKind == JsonValueKind.String
+                ? languageElement.GetStringValue()
+                : null;
+        double? duration =
+            root.TryGetProperty("duration", out var durationElement)
+            && durationElement.ValueKind == JsonValueKind.Number
+                ? durationElement.GetDouble()
+                : null;
+        return (textElement.GetStringValue()!, root.Clone(), segments, language, duration);
+    }
+
     private async Task<TranscriptionModelResult> GenerateAsync(
         byte[]? audio,
         string? mediaType,
@@ -286,6 +371,9 @@ public sealed class GroqTranscriptionModel
                 )
                 .ConfigureAwait(false)
         );
+        var requestUrl = string.Empty;
+        object? requestBodyValues = null;
+        var statusCode = 200;
         var response = await PostToApi
             .PostFormDataToApiAsync(
                 _provider
@@ -297,6 +385,9 @@ public sealed class GroqTranscriptionModel
                     // The callback owns the response: dispose it even when reading the body throws.
                     using (message)
                     {
+                        requestUrl = url;
+                        requestBodyValues = values;
+                        statusCode = (int)message.StatusCode;
                         return await ResponseHandlers
                             .CreateBinaryResponseAsync(message, url, values, token)
                             .ConfigureAwait(false);
@@ -309,109 +400,23 @@ public sealed class GroqTranscriptionModel
             )
             .ConfigureAwait(false);
         var body = Encoding.UTF8.GetString(response.Value);
-        string text;
-        JsonElement rawBody;
-        var segments = new List<TranscriptSegment>();
-        string? language = null;
-        double? duration = null;
-        if (responseFormat == "text")
-        {
-            text = body;
-            rawBody = JsonStrings.SerializeToElement(body);
-        }
-        else
-        {
-            JsonDocument document;
-            try
-            {
-                document = SecureJson.ParseDocument(body);
-            }
-            catch (JsonException)
-            {
-                throw new InvalidResponseDataException(
+        var (text, rawBody, segments, language, duration) =
+            responseFormat == "text"
+                ? (
                     body,
-                    "Invalid Groq transcription response: the body is not valid JSON."
-                );
-            }
-
-            using var parsed = document;
-            var root = parsed.RootElement;
-            rawBody = root.Clone();
-            if (
-                root.ValueKind != JsonValueKind.Object
-                || !root.TryGetProperty("text", out var textElement)
-                || textElement.ValueKind != JsonValueKind.String
-                || !root.TryGetProperty("x_groq", out var xGroq)
-                || xGroq.ValueKind != JsonValueKind.Object
-                || !xGroq.TryGetProperty("id", out var xId)
-                || xId.ValueKind != JsonValueKind.String
-            )
-            {
-                throw new InvalidResponseDataException(
+                    JsonStrings.SerializeToElement(body),
+                    new List<TranscriptSegment>(),
+                    (string?)null,
+                    (double?)null
+                )
+                : ResponseHandlers.ParseJsonResponse(
                     body,
-                    "Invalid Groq transcription response: expected text and x_groq.id."
+                    statusCode,
+                    requestUrl,
+                    response.ResponseHeaders,
+                    ReadResponse,
+                    requestBodyValues
                 );
-            }
-
-            text = textElement.GetStringValue()!;
-            try
-            {
-                if (
-                    root.TryGetProperty("segments", out var segmentItems)
-                    && segmentItems.ValueKind == JsonValueKind.Array
-                )
-                {
-                    foreach (var segment in segmentItems.EnumerateArray())
-                    {
-                        segments.Add(
-                            new TranscriptSegment(
-                                segment.GetProperty("text").GetStringValue() ?? string.Empty,
-                                segment.GetProperty("start").GetDouble(),
-                                segment.GetProperty("end").GetDouble()
-                            )
-                        );
-                    }
-                }
-                else if (
-                    root.TryGetProperty("words", out var wordItems)
-                    && wordItems.ValueKind == JsonValueKind.Array
-                )
-                {
-                    foreach (var word in wordItems.EnumerateArray())
-                    {
-                        segments.Add(
-                            new TranscriptSegment(
-                                word.GetProperty("word").GetStringValue() ?? string.Empty,
-                                word.GetProperty("start").GetDouble(),
-                                word.GetProperty("end").GetDouble()
-                            )
-                        );
-                    }
-                }
-            }
-            catch (Exception error)
-                when (error is KeyNotFoundException
-                    || error is InvalidOperationException
-                    || error is FormatException
-                )
-            {
-                throw new InvalidResponseDataException(
-                    body,
-                    "Invalid Groq transcription response: a segment or word is malformed."
-                );
-            }
-
-            language =
-                root.TryGetProperty("language", out var languageElement)
-                && languageElement.ValueKind == JsonValueKind.String
-                    ? languageElement.GetStringValue()
-                    : null;
-            duration =
-                root.TryGetProperty("duration", out var durationElement)
-                && durationElement.ValueKind == JsonValueKind.Number
-                    ? durationElement.GetDouble()
-                    : null;
-        }
 
         return new TranscriptionModelResult(
             text,

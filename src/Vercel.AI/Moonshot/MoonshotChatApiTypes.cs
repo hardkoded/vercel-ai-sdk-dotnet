@@ -4,7 +4,6 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Vercel.AI.Operations;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Moonshot;
@@ -18,16 +17,13 @@ namespace Vercel.AI.Moonshot;
 internal static class MoonshotChatApiTypes
 {
     /// <summary>Validates a chat response body. Maps to <c>moonshotAIChatResponseSchema</c>.</summary>
-    /// <exception cref="InvalidResponseDataException">The body does not match the schema.</exception>
+    /// <exception cref="InvalidDataException">The body does not match the schema.</exception>
     public static void ValidateChatResponse(JsonElement root)
     {
         var error = ChatResponseError(root.ToNode());
         if (error != null)
         {
-            throw new InvalidResponseDataException(
-                root.Clone(),
-                "Type validation failed: " + error
-            );
+            throw new InvalidDataException(error);
         }
     }
 

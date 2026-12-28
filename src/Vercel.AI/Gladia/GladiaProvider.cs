@@ -510,7 +510,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                     .PostJsonToApiAsync(
                         ApiKeys.Combine(_provider.Options.BaseUrl, "/v2/pre-recorded").ToString(),
                         body,
-                        ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                        ResponseHandlers.CreateJsonResponseHandler(ParseInitializeResponse),
                         GladiaFailedResponseHandler.Instance,
                         headers,
                         cancellationToken,
@@ -518,7 +518,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                     )
                     .ConfigureAwait(false);
                 {
-                    var resultUrl = ReadString(initiated.RawValue, "result_url");
+                    var resultUrl = initiated.Value;
                     if (string.IsNullOrEmpty(resultUrl))
                     {
                         throw new AiSdkException("Gladia did not return a result URL.");
@@ -530,6 +530,14 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                 }
             }
         }
+
+        // Maps to gladiaTranscriptionInitializeResponseSchema.
+        private static string ParseInitializeResponse(object? value) =>
+            value is IReadOnlyDictionary<string, object?> fields
+            && fields.TryGetValue("result_url", out var resultUrl)
+            && resultUrl is string text
+                ? text
+                : throw new InvalidDataException("Expected a string at \"result_url\".");
 
         private (JsonObject Body, List<ModelWarning> Warnings) GetArgs(
             GladiaTranscriptionRequest? request

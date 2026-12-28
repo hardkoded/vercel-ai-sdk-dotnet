@@ -84,7 +84,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
     /// <summary>
     /// Converts a Chat Completions response body into a generate result, without a network call. The result has no
     /// warnings, raw response or response headers. Throws <see cref="TypeValidationException"/> when the body is not a
-    /// response object and <see cref="InvalidResponseDataException"/> when it has no choices.
+    /// valid response and <see cref="InvalidResponseDataException"/> when it has no choices.
     /// </summary>
     /// <param name="body">The unvalidated response body.</param>
     /// <param name="providerOptions">The request's provider options, so the provider metadata key matches <see cref="DoGenerateAsync"/>. Null uses the provider name.</param>
@@ -94,16 +94,13 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         IReadOnlyDictionary<string, JsonElement>? providerOptions = null
     )
     {
-        if (
-            body.ValueKind != JsonValueKind.Object
-            || !body.TryGetProperty("choices", out var choices)
-            || choices.ValueKind != JsonValueKind.Array
-        )
+        try
         {
-            throw new TypeValidationException(
-                "Type validation failed: the response body is not a valid chat completion.",
-                body
-            );
+            ValidateResponse(body);
+        }
+        catch (InvalidDataException error)
+        {
+            throw new TypeValidationException(body, error, null);
         }
 
         return ConvertGenerateResponse(
@@ -133,9 +130,9 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         var response = await _provider
             .PostJsonAsync(RequestUri(), prepared.Json, headers, cancellationToken)
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateResponse);
         return ConvertGenerateResponse(
-                document.RootElement,
+                root,
                 prepared.MetadataKey,
                 prepared.JsonTextOverridesToolCalls,
                 prepared.Warnings,
@@ -143,6 +140,34 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 response.Headers
             )
             .WithRequest(LanguageModelStreamRequest.FromJson(prepared.Json));
+    }
+
+    // Maps to the checks of `OpenAICompatibleChatResponseSchema` that the conversion relies on.
+    private JsonElement ValidateResponse(JsonElement root)
+    {
+        if (
+            root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("choices", out var choices)
+            || choices.ValueKind != JsonValueKind.Array
+        )
+        {
+            throw new InvalidDataException("choices must be an array.");
+        }
+
+        foreach (var choice in choices.EnumerateArray())
+        {
+            if (
+                choice.ValueKind != JsonValueKind.Object
+                || !choice.TryGetProperty("message", out var message)
+                || message.ValueKind != JsonValueKind.Object
+            )
+            {
+                throw new InvalidDataException("each choice needs a message object.");
+            }
+        }
+
+        _provider.Options.ValidateChatResponse?.Invoke(root);
+        return root;
     }
 
     private LanguageModelGenerateResult ConvertGenerateResponse(
@@ -154,12 +179,8 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         IReadOnlyDictionary<string, string>? responseHeaders
     )
     {
-        _provider.Options.ValidateChatResponse?.Invoke(root);
-        if (
-            !root.TryGetProperty("choices", out var choices)
-            || choices.ValueKind != JsonValueKind.Array
-            || choices.GetArrayLength() == 0
-        )
+        var choices = root.GetProperty("choices");
+        if (choices.GetArrayLength() == 0)
         {
             throw new InvalidResponseDataException(
                 root.Clone(),
@@ -168,17 +189,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         }
 
         var choice = choices[0];
-        if (
-            !choice.TryGetProperty("message", out var message)
-            || message.ValueKind != JsonValueKind.Object
-        )
-        {
-            throw new InvalidResponseDataException(
-                root.Clone(),
-                "Response did not contain any choices."
-            );
-        }
-
+        var message = choice.GetProperty("message");
         var content = new List<GeneratedContent>();
         var reasoning = PreferredString(message, "reasoning_content", "reasoning");
         if (!string.IsNullOrEmpty(reasoning))

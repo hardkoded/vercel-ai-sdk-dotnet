@@ -234,7 +234,8 @@ public sealed class XaiImageModel : IImageModel
             )
             .ConfigureAwait(false);
 
-        var data = ReadImages(response.Body);
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateResponse);
+        var data = ReadImages(root);
         if (data.Any(image => image.RespectModeration == false))
         {
             throw new AiSdkException(
@@ -261,7 +262,7 @@ public sealed class XaiImageModel : IImageModel
                 data.Select(image => (JsonNode?)ImageMetadata(image)).ToArray()
             ),
         };
-        if (ReadCost(response.Body) is { } cost)
+        if (ReadCost(root) is { } cost)
         {
             metadata["costInUsdTicks"] = cost;
         }
@@ -335,55 +336,89 @@ public sealed class XaiImageModel : IImageModel
         return new JsonObject { ["url"] = url, ["type"] = "image_url" };
     }
 
-    private static List<XaiImageData> ReadImages(string body)
-    {
-        try
-        {
-            using var document = SecureJson.ParseDocument(body);
-            var items = new List<XaiImageData>();
-            foreach (var item in document.RootElement.GetProperty("data").EnumerateArray())
-            {
-                items.Add(
-                    new XaiImageData(
-                        Text(item, "url"),
-                        Text(item, "b64_json"),
-                        Text(item, "revised_prompt"),
-                        item.TryGetProperty("respect_moderation", out var moderation)
-                        && moderation.ValueKind is JsonValueKind.True or JsonValueKind.False
-                            ? moderation.GetBoolean()
-                            : null,
-                        item.TryGetProperty("file_output", out var fileOutput)
-                        && fileOutput.ValueKind == JsonValueKind.Object
-                            ? new XaiFileOutput(
-                                fileOutput.GetProperty("file_id").GetStringValue()
-                                    ?? throw new InvalidOperationException(),
-                                fileOutput.GetProperty("filename").GetStringValue()
-                                    ?? throw new InvalidOperationException(),
-                                Number(fileOutput, "expires_at"),
-                                Text(fileOutput, "public_url"),
-                                Text(fileOutput, "public_url_error"),
-                                Number(fileOutput, "public_url_expires_at")
-                            )
-                            : null,
-                        Text(item, "storage_error")
-                    )
-                );
-            }
+    // Maps to xaiImageResponseSchema.
+    private static JsonElement ValidateResponse(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && root.TryGetProperty("data", out var data)
+        && data.ValueKind == JsonValueKind.Array
+        && data.EnumerateArray().All(IsImage)
+        && IsNullish(root, "usage", JsonValueKind.Object)
+        && (
+            !root.TryGetProperty("usage", out var usage)
+            || usage.ValueKind == JsonValueKind.Null
+            || IsNullish(usage, "cost_in_usd_ticks", JsonValueKind.Number)
+        )
+            ? root
+            : throw new InvalidDataException("Invalid xAI image response.");
 
-            return items;
-        }
-        catch (Exception error)
-            when (error is JsonException or InvalidOperationException or KeyNotFoundException)
+    private static bool IsImage(JsonElement image) =>
+        image.ValueKind == JsonValueKind.Object
+        && IsNullish(image, "url", JsonValueKind.String)
+        && IsNullish(image, "b64_json", JsonValueKind.String)
+        && IsNullish(image, "revised_prompt", JsonValueKind.String)
+        && (
+            IsNullish(image, "respect_moderation", JsonValueKind.True)
+            || IsNullish(image, "respect_moderation", JsonValueKind.False)
+        )
+        && IsNullish(image, "storage_error", JsonValueKind.String)
+        && IsNullish(image, "file_output", JsonValueKind.Object)
+        && (
+            !image.TryGetProperty("file_output", out var file)
+            || file.ValueKind == JsonValueKind.Null
+            || (
+                file.TryGetProperty("file_id", out var fileId)
+                && fileId.ValueKind == JsonValueKind.String
+                && file.TryGetProperty("filename", out var filename)
+                && filename.ValueKind == JsonValueKind.String
+                && IsNullish(file, "expires_at", JsonValueKind.Number)
+                && IsNullish(file, "public_url", JsonValueKind.String)
+                && IsNullish(file, "public_url_error", JsonValueKind.String)
+                && IsNullish(file, "public_url_expires_at", JsonValueKind.Number)
+            )
+        );
+
+    private static bool IsNullish(JsonElement element, string name, JsonValueKind kind) =>
+        !element.TryGetProperty(name, out var value)
+        || value.ValueKind == JsonValueKind.Null
+        || value.ValueKind == kind;
+
+    private static List<XaiImageData> ReadImages(JsonElement root)
+    {
+        var items = new List<XaiImageData>();
+        foreach (var item in root.GetProperty("data").EnumerateArray())
         {
-            throw new InvalidResponseDataException(body, "Invalid xAI image response.");
+            items.Add(
+                new XaiImageData(
+                    Text(item, "url"),
+                    Text(item, "b64_json"),
+                    Text(item, "revised_prompt"),
+                    item.TryGetProperty("respect_moderation", out var moderation)
+                    && moderation.ValueKind is JsonValueKind.True or JsonValueKind.False
+                        ? moderation.GetBoolean()
+                        : null,
+                    item.TryGetProperty("file_output", out var fileOutput)
+                    && fileOutput.ValueKind == JsonValueKind.Object
+                        ? new XaiFileOutput(
+                            fileOutput.GetProperty("file_id").GetStringValue()!,
+                            fileOutput.GetProperty("filename").GetStringValue()!,
+                            Number(fileOutput, "expires_at"),
+                            Text(fileOutput, "public_url"),
+                            Text(fileOutput, "public_url_error"),
+                            Number(fileOutput, "public_url_expires_at")
+                        )
+                        : null,
+                    Text(item, "storage_error")
+                )
+            );
         }
+
+        return items;
     }
 
-    private static double? ReadCost(string body)
+    private static double? ReadCost(JsonElement root)
     {
-        using var document = SecureJson.ParseDocument(body);
         return
-            document.RootElement.TryGetProperty("usage", out var usage)
+            root.TryGetProperty("usage", out var usage)
             && usage.ValueKind == JsonValueKind.Object
             && usage.TryGetProperty("cost_in_usd_ticks", out var cost)
             && cost.ValueKind == JsonValueKind.Number

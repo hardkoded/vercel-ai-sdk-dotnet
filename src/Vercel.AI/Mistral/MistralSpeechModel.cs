@@ -115,7 +115,26 @@ public sealed class MistralSpeechModel : ISpeechModel
             .PostToApiAsync(
                 url.ToString(),
                 new PostToApiBody(ProviderExchange.Json(requestBody), requestBodyValues),
-                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                async (message, requestUrl, values, token) =>
+                {
+                    var handled = await ResponseHandlers
+                        .CreateJsonResponseHandler<bool>(_ => true)(
+                            message,
+                            requestUrl,
+                            values,
+                            token
+                        )
+                        .ConfigureAwait(false);
+                    ResponseHandlers.ParseJsonResponse(
+                        handled.RawValue.GetRawText(),
+                        (int)message.StatusCode,
+                        requestUrl,
+                        handled.ResponseHeaders,
+                        ReadAudioData,
+                        values
+                    );
+                    return handled;
+                },
                 MistralError.MistralFailedResponseHandler,
                 headers,
                 cancellationToken,
@@ -124,27 +143,16 @@ public sealed class MistralSpeechModel : ISpeechModel
             .ConfigureAwait(false);
 
         var raw = response.RawValue.Clone();
-        string audioData;
         byte[] audioBytes;
         try
         {
-            if (
-                raw.ValueKind != JsonValueKind.Object
-                || !raw.TryGetProperty("audio_data", out var audio)
-                || audio.ValueKind != JsonValueKind.String
-            )
-            {
-                throw new FormatException();
-            }
-
-            audioData = audio.GetStringValue()!;
-            audioBytes = Convert.FromBase64String(audioData);
+            audioBytes = Convert.FromBase64String(ReadAudioData(raw));
         }
-        catch (Exception error) when (error is JsonException or FormatException)
+        catch (FormatException)
         {
             throw new InvalidResponseDataException(
                 raw.GetRawText(),
-                "Invalid Mistral speech response: expected audio_data."
+                "Invalid Mistral speech response: audio_data is not valid base64."
             );
         }
 
@@ -160,6 +168,16 @@ public sealed class MistralSpeechModel : ISpeechModel
             request: new ProviderRequest(requestBodyValues.StringifyJson(BodyOptions))
         );
     }
+
+    // Upstream's mistralSpeechResponseSchema.
+    private static string ReadAudioData(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && root.TryGetProperty("audio_data", out var audio)
+        && audio.ValueKind == JsonValueKind.String
+            ? audio.GetStringValue()!
+            : throw new InvalidDataException(
+                "Invalid Mistral speech response: expected audio_data."
+            );
 
     private (
         string RequestBody,

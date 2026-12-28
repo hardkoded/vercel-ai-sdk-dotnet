@@ -129,19 +129,8 @@ public sealed class QuiverAIImageModel : IImageModel
         IReadOnlyList<OperationWarning> warnings
     )
     {
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement;
-        if (
-            !root.TryGetProperty("data", out var data)
-            || data.ValueKind != JsonValueKind.Array
-            || data.GetArrayLength() == 0
-        )
-        {
-            throw new InvalidResponseDataException(
-                response.Body,
-                "QuiverAI response did not contain any SVG documents."
-            );
-        }
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateResponse);
+        var data = root.GetProperty("data");
 
         var images = new List<object?>();
         var mediaTypes = new List<string?>();
@@ -149,34 +138,8 @@ public sealed class QuiverAIImageModel : IImageModel
         var index = 0;
         foreach (var item in data.EnumerateArray())
         {
-            var svg =
-                item.TryGetProperty("svg", out var svgElement)
-                && svgElement.ValueKind == JsonValueKind.String
-                    ? svgElement.GetStringValue()
-                    : null;
-            if (string.IsNullOrEmpty(svg))
-            {
-                throw new InvalidResponseDataException(
-                    response.Body,
-                    "QuiverAI response contained an SVG document without markup."
-                );
-            }
-
-            images.Add(Encoding.UTF8.GetBytes(svg));
-            var itemMediaType =
-                item.TryGetProperty("mime_type", out var itemMimeType)
-                && itemMimeType.ValueKind == JsonValueKind.String
-                    ? itemMimeType.GetStringValue()
-                    : null;
-            if (itemMediaType is not null && itemMediaType != "image/svg+xml")
-            {
-                throw new InvalidResponseDataException(
-                    response.Body,
-                    "QuiverAI response contained an unexpected mime_type."
-                );
-            }
-
-            mediaTypes.Add(itemMediaType ?? "image/svg+xml");
+            images.Add(Encoding.UTF8.GetBytes(item.GetProperty("svg").GetStringValue()!));
+            mediaTypes.Add(item.GetProperty("mime_type").GetStringValue());
             var metadata = new JsonObject
             {
                 ["index"] = index++,
@@ -240,6 +203,90 @@ public sealed class QuiverAIImageModel : IImageModel
             mediaTypes: mediaTypes
         );
     }
+
+    // Maps to svgGenerationResponseSchema.
+    private static JsonElement ValidateResponse(JsonElement root)
+    {
+        if (
+            root.ValueKind != JsonValueKind.Object
+            || !IsNonEmptyString(root, "id")
+            || !root.TryGetProperty("created", out var created)
+            || !IsCount(created)
+            || !root.TryGetProperty("data", out var data)
+            || data.ValueKind != JsonValueKind.Array
+            || data.GetArrayLength() == 0
+        )
+        {
+            throw new InvalidDataException("QuiverAI response did not contain any SVG documents.");
+        }
+
+        foreach (var item in data.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object || !IsNonEmptyString(item, "svg"))
+            {
+                throw new InvalidDataException(
+                    "QuiverAI response contained an SVG document without markup."
+                );
+            }
+
+            if (
+                !item.TryGetProperty("mime_type", out var mimeType)
+                || mimeType.ValueKind != JsonValueKind.String
+                || mimeType.GetStringValue() != "image/svg+xml"
+            )
+            {
+                throw new InvalidDataException(
+                    "QuiverAI response contained an unexpected mime_type."
+                );
+            }
+
+            if (
+                !IsNullishCount(item, "loop_period_ms")
+                || !IsNullishCount(item, "opening_animation_ms")
+            )
+            {
+                throw new InvalidDataException("QuiverAI response contained an invalid duration.");
+            }
+        }
+
+        if (
+            !IsNullishCount(root, "credits")
+            || (
+                root.TryGetProperty("usage", out var usage)
+                && usage.ValueKind != JsonValueKind.Null
+                && !(
+                    usage.ValueKind == JsonValueKind.Object
+                    && usage.TryGetProperty("total_tokens", out var total)
+                    && IsCount(total)
+                    && usage.TryGetProperty("input_tokens", out var input)
+                    && IsCount(input)
+                    && usage.TryGetProperty("output_tokens", out var output)
+                    && IsCount(output)
+                )
+            )
+        )
+        {
+            throw new InvalidDataException("QuiverAI response contained invalid usage.");
+        }
+
+        return root;
+    }
+
+    private static bool IsNonEmptyString(JsonElement element, string name) =>
+        element.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.String
+        && value.GetStringValue()!.Length > 0;
+
+    private static bool IsCount(JsonElement value) =>
+        value.ValueKind == JsonValueKind.Number
+        && value.TryGetDouble(out var number)
+        && number >= 0
+        && Math.Floor(number) == number;
+
+    private static bool IsNullishCount(JsonElement element, string name) =>
+        !element.TryGetProperty(name, out var value)
+        || value.ValueKind == JsonValueKind.Null
+        || IsCount(value);
 
     private static string OperationPath(string operation)
     {

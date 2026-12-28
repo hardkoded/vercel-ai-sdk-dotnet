@@ -125,16 +125,16 @@ public sealed class XaiSpeechModel : ISpeechModel
         JsonElement? envelope = null;
         if (withTimestamps)
         {
+            var parsed = ResponseHandlers.ParseJsonResponse(response, ValidateTimestampsResponse);
+            envelope = parsed;
+            raw = parsed;
             try
             {
-                using var document = SecureJson.ParseDocument(response.Body);
-                envelope = document.RootElement.Clone();
-                raw = envelope;
-                audio = Text(envelope.Value, "audio") is { } encoded
+                audio = Text(parsed, "audio") is { } encoded
                     ? Convert.FromBase64String(encoded)
                     : [];
             }
-            catch (Exception error) when (error is JsonException or FormatException)
+            catch (FormatException)
             {
                 throw new InvalidResponseDataException(
                     response.Body,
@@ -195,6 +195,39 @@ public sealed class XaiSpeechModel : ISpeechModel
             new ProviderRequest(requestJson)
         );
     }
+
+    // Maps to xaiSpeechTimestampsResponseSchema.
+    private static JsonElement ValidateTimestampsResponse(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && IsNullish(root, "audio", JsonValueKind.String)
+        && IsNullish(root, "content_type", JsonValueKind.String)
+        && IsNullish(root, "duration", JsonValueKind.Number)
+        && IsNullish(root, "audio_timestamps", JsonValueKind.Object)
+        && (
+            !root.TryGetProperty("audio_timestamps", out var timestamps)
+            || timestamps.ValueKind == JsonValueKind.Null
+            || (
+                timestamps.TryGetProperty("graph_chars", out var chars)
+                && chars.ValueKind == JsonValueKind.Array
+                && chars.EnumerateArray().All(item => item.ValueKind == JsonValueKind.String)
+                && timestamps.TryGetProperty("graph_times", out var times)
+                && times.ValueKind == JsonValueKind.Array
+                && times
+                    .EnumerateArray()
+                    .All(pair =>
+                        pair.ValueKind == JsonValueKind.Array
+                        && pair.GetArrayLength() == 2
+                        && pair.EnumerateArray().All(time => time.ValueKind == JsonValueKind.Number)
+                    )
+            )
+        )
+            ? root
+            : throw new InvalidDataException("Invalid xAI speech response.");
+
+    private static bool IsNullish(JsonElement element, string name, JsonValueKind kind) =>
+        !element.TryGetProperty(name, out var value)
+        || value.ValueKind == JsonValueKind.Null
+        || value.ValueKind == kind;
 
     private static string? Text(JsonElement item, string name)
     {

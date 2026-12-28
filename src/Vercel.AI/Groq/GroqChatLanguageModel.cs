@@ -109,75 +109,82 @@ public sealed class GroqChatLanguageModel : ILanguageModel
             )
             .ConfigureAwait(false);
 
-        using var document = ParseResponseBody(response.Body);
-        var parsed = GroqChatApiTypes.ParseResponse(document.RootElement);
-        if (parsed.Choices.Count == 0)
+        try
         {
-            throw new InvalidResponseDataException(
-                response.Body,
-                "Response did not contain any choices."
-            );
-        }
-
-        var choice = parsed.Choices[0];
-        var content = new List<GeneratedContent>();
-
-        // reasoning:
-        if (!string.IsNullOrEmpty(choice.Reasoning))
-        {
-            content.Add(new GeneratedReasoning(choice.Reasoning!));
-        }
-
-        // text content:
-        if (jsonResponseToolName == null && !string.IsNullOrEmpty(choice.Content))
-        {
-            content.Add(new GeneratedText(choice.Content!));
-        }
-
-        // tool calls:
-        if (choice.ToolCalls != null)
-        {
-            foreach (var toolCall in choice.ToolCalls)
+            using var document = ResponseHandlers.ParseJsonResponseDocument(response);
+            var parsed = GroqChatApiTypes.ParseResponse(document.RootElement);
+            if (parsed.Choices.Count == 0)
             {
-                if (jsonResponseToolName != null && toolCall.Name == jsonResponseToolName)
+                throw new InvalidResponseDataException(
+                    response.Body,
+                    "Response did not contain any choices."
+                );
+            }
+
+            var choice = parsed.Choices[0];
+            var content = new List<GeneratedContent>();
+
+            // reasoning:
+            if (!string.IsNullOrEmpty(choice.Reasoning))
+            {
+                content.Add(new GeneratedReasoning(choice.Reasoning!));
+            }
+
+            // text content:
+            if (jsonResponseToolName == null && !string.IsNullOrEmpty(choice.Content))
+            {
+                content.Add(new GeneratedText(choice.Content!));
+            }
+
+            // tool calls:
+            if (choice.ToolCalls != null)
+            {
+                foreach (var toolCall in choice.ToolCalls)
                 {
-                    content.Add(new GeneratedText(toolCall.Arguments));
-                }
-                else
-                {
-                    content.Add(
-                        new GeneratedToolCall(
-                            string.IsNullOrEmpty(toolCall.Id) ? _generateId() : toolCall.Id!,
-                            toolCall.Name,
-                            toolCall.Arguments
-                        )
-                    );
+                    if (jsonResponseToolName != null && toolCall.Name == jsonResponseToolName)
+                    {
+                        content.Add(new GeneratedText(toolCall.Arguments));
+                    }
+                    else
+                    {
+                        content.Add(
+                            new GeneratedToolCall(
+                                string.IsNullOrEmpty(toolCall.Id) ? _generateId() : toolCall.Id!,
+                                toolCall.Name,
+                                toolCall.Arguments
+                            )
+                        );
+                    }
                 }
             }
-        }
 
-        var finishReason =
-            jsonResponseToolName != null
-            && content.Any(part => part is GeneratedText)
-            && !content.Any(part => part is GeneratedToolCall)
-            && choice.FinishReason == "tool_calls"
-                ? FinishReason.Stop
-                : MapGroqFinishReason.Map(choice.FinishReason);
-        return new LanguageModelGenerateResult(
-            content,
-            finishReason,
-            ConvertGroqUsage.Convert(parsed.Usage),
-            choice.FinishReason,
-            warnings,
-            parsed.Id,
-            null,
-            response.Body,
-            parsed.Model,
-            UnixTime.FromSeconds(parsed.Created),
-            response.Headers,
-            null,
-            LanguageModelStreamRequest.FromJson(body)
-        );
+            var finishReason =
+                jsonResponseToolName != null
+                && content.Any(part => part is GeneratedText)
+                && !content.Any(part => part is GeneratedToolCall)
+                && choice.FinishReason == "tool_calls"
+                    ? FinishReason.Stop
+                    : MapGroqFinishReason.Map(choice.FinishReason);
+            return new LanguageModelGenerateResult(
+                content,
+                finishReason,
+                ConvertGroqUsage.Convert(parsed.Usage),
+                choice.FinishReason,
+                warnings,
+                parsed.Id,
+                null,
+                response.Body,
+                parsed.Model,
+                UnixTime.FromSeconds(parsed.Created),
+                response.Headers,
+                null,
+                LanguageModelStreamRequest.FromJson(body)
+            );
+        }
+        catch (TypeValidationException error)
+        {
+            throw ResponseHandlers.InvalidJsonResponse(response, error);
+        }
     }
 
     /// <inheritdoc />
@@ -223,18 +230,6 @@ public sealed class GroqChatLanguageModel : ILanguageModel
         {
             sse.Dispose();
             throw;
-        }
-    }
-
-    private static JsonDocument ParseResponseBody(string body)
-    {
-        try
-        {
-            return SecureJson.ParseDocument(body);
-        }
-        catch (JsonException exception)
-        {
-            throw new TypeValidationException("Invalid JSON response: " + exception.Message, null);
         }
     }
 

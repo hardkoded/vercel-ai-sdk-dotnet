@@ -207,15 +207,8 @@ public sealed class MiniMaxImageModel : IImageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(exchange);
-        var root = document.RootElement;
-        if (!root.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
-        {
-            throw new InvalidResponseDataException(
-                exchange.Body,
-                "MiniMax image response has no data array."
-            );
-        }
+        var root = ResponseHandlers.ParseJsonResponse(exchange, ValidateResponse);
+        var data = root.GetProperty("data");
 
         var successful = new List<JsonElement>();
         var position = 0;
@@ -322,6 +315,70 @@ public sealed class MiniMaxImageModel : IImageModel
             new ProviderResponse(exchange.Headers, timestamp: timestamp, modelId: ModelId)
         );
     }
+
+    // Maps to minimaxImageResponseSchema.
+    private static JsonElement ValidateResponse(JsonElement root)
+    {
+        if (
+            root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("data", out var data)
+            || data.ValueKind != JsonValueKind.Array
+        )
+        {
+            throw new InvalidDataException("MiniMax image response has no data array.");
+        }
+
+        var valid =
+            data.EnumerateArray()
+                .All(image =>
+                    image.ValueKind == JsonValueKind.Object
+                    && IsNullish(image, "url", JsonValueKind.String)
+                    && IsNullish(image, "size", JsonValueKind.String)
+                    && IsNullish(image, "revised_prompt", JsonValueKind.String)
+                    && IsNullish(image, "error", JsonValueKind.Object)
+                    && (
+                        !image.TryGetProperty("error", out var error)
+                        || error.ValueKind == JsonValueKind.Null
+                        || (
+                            IsNullish(error, "code", JsonValueKind.String)
+                            && error.TryGetProperty("message", out var message)
+                            && message.ValueKind == JsonValueKind.String
+                        )
+                    )
+                )
+            && IsNullish(root, "output_format", JsonValueKind.String)
+            && IsNullish(root, "request_id", JsonValueKind.String)
+            && IsNullish(root, "usage", JsonValueKind.Object);
+        if (
+            valid
+            && root.TryGetProperty("usage", out var usage)
+            && usage.ValueKind == JsonValueKind.Object
+        )
+        {
+            valid =
+                IsNullish(usage, "generated_images", JsonValueKind.Number)
+                && IsNullish(usage, "input_tokens", JsonValueKind.Number)
+                && IsNullish(usage, "output_tokens", JsonValueKind.Number)
+                && IsNullish(usage, "total_tokens", JsonValueKind.Number)
+                && IsNullishDetails(usage, "input_tokens_details", "text_tokens", "image_tokens")
+                && IsNullishDetails(usage, "output_tokens_details", "image_tokens");
+        }
+
+        return valid ? root : throw new InvalidDataException("Invalid MiniMax image response.");
+    }
+
+    private static bool IsNullish(JsonElement element, string name, JsonValueKind kind) =>
+        !element.TryGetProperty(name, out var value)
+        || value.ValueKind == JsonValueKind.Null
+        || value.ValueKind == kind;
+
+    private static bool IsNullishDetails(JsonElement usage, string name, params string[] counts) =>
+        IsNullish(usage, name, JsonValueKind.Object)
+        && (
+            !usage.TryGetProperty(name, out var details)
+            || details.ValueKind == JsonValueKind.Null
+            || counts.All(count => IsNullish(details, count, JsonValueKind.Number))
+        );
 
     private static JsonElement? MiniMaxOptions(JsonElement? providerOptions)
     {

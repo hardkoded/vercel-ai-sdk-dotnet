@@ -253,18 +253,10 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        string generationId;
-        using (var document = ResponseHandlers.ParseJsonResponseDocument(submitted))
-        {
-            generationId =
-                document.RootElement.TryGetProperty("id", out var id)
-                && id.ValueKind == JsonValueKind.String
-                    ? id.GetStringValue()!
-                    : throw new Operations.InvalidResponseDataException(
-                        submitted.Body,
-                        "Luma generation response has no id."
-                    );
-        }
+        var generationId = ResponseHandlers
+            .ParseJsonResponse(submitted, ValidateGenerationResponse)
+            .GetProperty("id")
+            .GetStringValue()!;
 
         var imageUrl = await PollForImageUrlAsync(
                 generationId,
@@ -317,46 +309,28 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            using (var document = ResponseHandlers.ParseJsonResponseDocument(status))
+            var root = ResponseHandlers.ParseJsonResponse(status, ValidateGenerationResponse);
+            switch (root.GetProperty("state").GetStringValue())
             {
-                var root = document.RootElement;
-                var state =
-                    root.TryGetProperty("state", out var stateElement)
-                    && stateElement.ValueKind == JsonValueKind.String
-                        ? stateElement.GetStringValue()
-                        : null;
-                switch (state)
-                {
-                    case "completed":
-                        if (
-                            root.TryGetProperty("assets", out var assets)
-                            && assets.ValueKind == JsonValueKind.Object
-                            && assets.TryGetProperty("image", out var image)
-                            && image.ValueKind == JsonValueKind.String
-                            && !string.IsNullOrEmpty(image.GetStringValue())
-                        )
-                        {
-                            return image.GetStringValue()!;
-                        }
+                case "completed":
+                    if (
+                        root.TryGetProperty("assets", out var assets)
+                        && assets.ValueKind == JsonValueKind.Object
+                        && assets.GetProperty("image").GetStringValue() is { Length: > 0 } imageUrl
+                    )
+                    {
+                        return imageUrl;
+                    }
 
-                        throw new Operations.InvalidResponseDataException(
-                            status.Body,
-                            "Image generation completed but no image was found."
-                        );
-                    case "failed":
-                        throw new Operations.InvalidResponseDataException(
-                            status.Body,
-                            "Image generation failed."
-                        );
-                    case "queued":
-                    case "dreaming":
-                        break;
-                    default:
-                        throw new Operations.InvalidResponseDataException(
-                            status.Body,
-                            "Unknown Luma generation state: " + (state ?? "null") + "."
-                        );
-                }
+                    throw new Operations.InvalidResponseDataException(
+                        status.Body,
+                        "Image generation completed but no image was found."
+                    );
+                case "failed":
+                    throw new Operations.InvalidResponseDataException(
+                        status.Body,
+                        "Image generation failed."
+                    );
             }
 
             await Task.Delay(pollIntervalMillis, cancellationToken).ConfigureAwait(false);
@@ -365,6 +339,37 @@ public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
         throw new AiSdkException(
             "Image generation timed out after " + maxPollAttempts + " attempts."
         );
+    }
+
+    // Maps to lumaGenerationResponseSchema.
+    private static JsonElement ValidateGenerationResponse(JsonElement root)
+    {
+        if (
+            root.ValueKind == JsonValueKind.Object
+            && root.TryGetProperty("id", out var id)
+            && id.ValueKind == JsonValueKind.String
+            && root.TryGetProperty("state", out var state)
+            && state.ValueKind == JsonValueKind.String
+            && state.GetStringValue() is "queued" or "dreaming" or "completed" or "failed"
+            && (
+                !root.TryGetProperty("failure_reason", out var reason)
+                || reason.ValueKind is JsonValueKind.String or JsonValueKind.Null
+            )
+            && (
+                !root.TryGetProperty("assets", out var assets)
+                || assets.ValueKind == JsonValueKind.Null
+                || (
+                    assets.ValueKind == JsonValueKind.Object
+                    && assets.TryGetProperty("image", out var image)
+                    && image.ValueKind == JsonValueKind.String
+                )
+            )
+        )
+        {
+            return root;
+        }
+
+        throw new InvalidDataException("Luma generation response is invalid.");
     }
 
     private static void AddReferences(

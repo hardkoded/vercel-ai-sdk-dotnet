@@ -500,7 +500,7 @@ public sealed class TopazVideoModel : IVideoModel
                 throw Failed(exception, expressUrl);
             }
 
-            var express = ParseExpress(created.Body);
+            var express = ParseExpress(created);
             requestId = RequireRequestId(express.RequestId, created.Body);
 
             if (bytes != null)
@@ -588,20 +588,7 @@ public sealed class TopazVideoModel : IVideoModel
             throw Failed(exception, statusUrl);
         }
 
-        using var document = Parse(response.Body);
-        var root = document.RootElement;
-        if (
-            root.ValueKind != JsonValueKind.Object
-            || !NullableString(root, "status")
-            || !NullableString(root, "message")
-            || !NullableString(root, "errorCode")
-        )
-        {
-            throw new InvalidResponseDataException(
-                response.Body,
-                "Invalid Topaz video status response"
-            );
-        }
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateStatus);
 
         var providerResponse = new ProviderResponse(
             response.Headers,
@@ -1319,14 +1306,59 @@ public sealed class TopazVideoModel : IVideoModel
         return requestId;
     }
 
-    private static ExpressResponse ParseExpress(string text)
+    // Maps to topazVideoStatusResponseSchema.
+    private static JsonElement ValidateStatus(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && NullableString(root, "status")
+        && NullableString(root, "message")
+        && NullableString(root, "errorCode")
+        && NullableStringOrNumber(root, "outputSize")
+        && ValidEstimates(root)
+        && (
+            !root.TryGetProperty("download", out var download)
+            || download.ValueKind == JsonValueKind.Null
+            || (
+                download.ValueKind == JsonValueKind.Object
+                && NullableString(download, "url")
+                && NullableStringOrNumber(download, "expiresAt")
+            )
+        )
+            ? root
+            : throw new InvalidDataException("Invalid Topaz video status response");
+
+    // Maps to topazVideoExpressResponseSchema.
+    private static JsonElement ValidateExpress(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && NullableString(root, "requestId")
+        && NullableArray(root, "uploadUrls", JsonValueKind.String)
+        && ValidEstimates(root)
+            ? root
+            : throw new InvalidDataException("Invalid Topaz video express response");
+
+    // Maps to topazVideoEstimatesSchema.
+    private static bool ValidEstimates(JsonElement root) =>
+        !root.TryGetProperty("estimates", out var estimates)
+        || estimates.ValueKind == JsonValueKind.Null
+        || (
+            estimates.ValueKind == JsonValueKind.Object
+            && NullableArray(estimates, "cost", JsonValueKind.Number)
+            && NullableArray(estimates, "time", JsonValueKind.Number)
+        );
+
+    private static bool NullableStringOrNumber(JsonElement root, string name) =>
+        NullableString(root, name) || NullableNumber(root, name);
+
+    private static bool NullableArray(JsonElement root, string name, JsonValueKind item) =>
+        !root.TryGetProperty(name, out var value)
+        || value.ValueKind == JsonValueKind.Null
+        || (
+            value.ValueKind == JsonValueKind.Array
+            && value.EnumerateArray().All(entry => entry.ValueKind == item)
+        );
+
+    private static ExpressResponse ParseExpress(ProviderExchangeResult response)
     {
-        using var document = Parse(text);
-        var root = document.RootElement;
-        if (root.ValueKind != JsonValueKind.Object)
-        {
-            throw new InvalidResponseDataException(text, "Invalid Topaz video express response");
-        }
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateExpress);
 
         List<string>? uploadUrls = null;
         if (

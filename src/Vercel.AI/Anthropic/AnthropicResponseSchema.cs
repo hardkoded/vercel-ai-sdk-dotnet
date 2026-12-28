@@ -694,7 +694,7 @@ internal static class AnthropicResponseSchema
     }
 
     /// <summary>
-    /// <see cref="ParseResponse"/> as the schema of <see cref="ResponseHandlers.ParseJsonResponse{T}"/>: returns the parsed body or throws.
+    /// <see cref="ParseResponse"/> as the schema of <see cref="ResponseHandlers.ParseJsonResponse{T}(string, int, string, IReadOnlyDictionary{string, string}, Func{JsonElement, T}, object, bool)"/>: returns the parsed body or throws.
     /// </summary>
     public static JsonElement ValidateResponse(JsonElement response) =>
         ParseResponse(response)

@@ -1259,8 +1259,21 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             }
         }
 
-        return IsNullOrKind(response, "usageMetadata", JsonValueKind.Object)
-            && IsNullOrKind(response, "promptFeedback", JsonValueKind.Object);
+        if (!IsNullOrKind(response, "promptFeedback", JsonValueKind.Object))
+        {
+            return false;
+        }
+
+        try
+        {
+            GoogleResponse.ValidateResponseSchema(response);
+        }
+        catch (InvalidResponseDataException)
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private static bool IsNullOrKind(JsonElement element, string name, JsonValueKind kind)

@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Prodia;
@@ -40,15 +41,20 @@ internal static class ProdiaApi
         RegexOptions.CultureInvariant
     );
 
-    /// <summary>Posts a job to <c>/job?price=true</c> and splits the multipart response.</summary>
+    /// <summary>
+    /// Posts a job to <c>/job?price=true</c>, splits the multipart response, and reads the parts with <paramref name="read"/>.
+    /// A failure to read them is the <c>Failed to process successful response</c> error that upstream's <c>postToApi</c>
+    /// gives for a throwing multipart response handler.
+    /// </summary>
     public static async Task<(
-        IReadOnlyList<ProdiaMultipartPart> Parts,
+        T Value,
         IReadOnlyDictionary<string, string> Headers
-    )> PostJobAsync(
+    )> PostJobAsync<T>(
         ProdiaProvider provider,
         HttpContent content,
         string accept,
         IEnumerable<KeyValuePair<string, string>>? callHeaders,
+        Func<IReadOnlyList<ProdiaMultipartPart>, T> read,
         CancellationToken cancellationToken
     )
     {
@@ -76,19 +82,40 @@ internal static class ProdiaApi
                     )
             )
             .ConfigureAwait(false);
-        var contentType = response.Headers.TryGetValue("Content-Type", out var value)
-            ? value
-            : string.Empty;
-        var boundary = Boundary.Match(contentType);
-        if (!boundary.Success)
+        try
         {
-            throw new InvalidResponseDataException(
-                contentType,
-                "Prodia response missing multipart boundary in content-type: " + contentType
+            var contentType = response.Headers.TryGetValue("Content-Type", out var value)
+                ? value
+                : string.Empty;
+            var boundary = Boundary.Match(contentType);
+            if (!boundary.Success)
+            {
+                throw new InvalidResponseDataException(
+                    contentType,
+                    "Prodia response missing multipart boundary in content-type: " + contentType
+                );
+            }
+
+            return (
+                read(ParseMultipart(response.Bytes, boundary.Groups[1].Value)),
+                response.Headers
             );
         }
-
-        return (ParseMultipart(response.Bytes, boundary.Groups[1].Value), response.Headers);
+        catch (Exception error)
+            when (error is not OperationCanceledException and not OutOfMemoryException)
+        {
+            throw new ApiException(
+                "Failed to process successful response",
+                response.StatusCode,
+                null,
+                error
+            )
+            {
+                Url = uri.ToString(),
+                RequestBodyValues = response.RequestBodyValues?.Invoke(),
+                ResponseHeaders = response.Headers,
+            };
+        }
     }
 
     /// <summary>Serializes the job body the way the JSON and multipart requests send it.</summary>

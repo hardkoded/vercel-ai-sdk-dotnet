@@ -333,10 +333,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         JsonNode? last;
         while (true)
         {
-            using (var parsed = ResponseHandlers.ParseJsonResponseDocument(response))
-            {
-                last = parsed.RootElement.ToNode();
-            }
+            last = ResponseHandlers.ParseJsonResponse(response, ReadGenerateContent);
 
 #pragma warning disable RS0030 // JSON the SDK wrote.
             using var document = JsonStrings.ParseDocument(last?.StringifyJson() ?? "{}");
@@ -439,6 +436,21 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
+    }
+
+    // The schema of upstream's createJsonResponseHandler(responseSchema).
+    private static JsonNode? ReadGenerateContent(JsonElement root)
+    {
+        try
+        {
+            GoogleResponse.ValidateResponseSchema(root);
+        }
+        catch (InvalidResponseDataException error)
+        {
+            throw new InvalidDataException(error.Message, error);
+        }
+
+        return root.ToNode();
     }
 
     private static JsonElement? FirstCandidate(JsonElement root)

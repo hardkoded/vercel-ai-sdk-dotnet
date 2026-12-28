@@ -462,8 +462,14 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        return Parse(document.RootElement, prepared.Warnings, response.Body, response.Headers);
+        var root = ResponseHandlers.ParseJsonResponse(response, value =>
+            value.ValueKind == JsonValueKind.Object
+            && value.TryGetProperty("choices", out var items)
+            && items.ValueKind == JsonValueKind.Array
+                ? value
+                : throw new InvalidDataException("choices must be an array.")
+        );
+        return Parse(root, prepared.Warnings, response.Body, response.Headers);
     }
 
     /// <inheritdoc />
@@ -536,13 +542,13 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
         IReadOnlyDictionary<string, string> headers
     )
     {
-        if (
-            !root.TryGetProperty("choices", out var choices)
-            || choices.ValueKind != JsonValueKind.Array
-            || choices.GetArrayLength() == 0
-        )
+        var choices = root.GetProperty("choices");
+        if (choices.GetArrayLength() == 0)
         {
-            throw new AiSdkException("Response did not contain any choices.");
+            throw new InvalidResponseDataException(
+                root.Clone(),
+                "Response did not contain any choices."
+            );
         }
 
         var choice = choices[0];
