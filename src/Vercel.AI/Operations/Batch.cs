@@ -909,6 +909,9 @@ public interface IBatchApi
     /// <summary>
     /// Opens the result stream. Errors found while opening, such as a batch that is not complete, throw from the task.
     /// Errors found while reading, such as a malformed row, throw from the stream.
+    /// Results that are cancelled before the first read get one enumerator that is disposed without being moved. A
+    /// sequence that already holds a resource, such as an HTTP response, releases it in that disposal. A C# iterator
+    /// does not: disposing one that never started runs none of its code.
     /// </summary>
     Task<IAsyncEnumerable<BatchItem>> DoGetResultsAsync(
         BatchOperationCall call,
@@ -1333,8 +1336,8 @@ public static class Batch
     /// <summary>
     /// Opens results immediately and normalizes them as they are read. Each item is read from the provider only when
     /// the caller asks for it. Stopping the enumeration early releases the provider response. A caller that does not
-    /// read the results calls <see cref="AsyncIterableStream{T}.CancelAsync"/> to release it. The results can be read
-    /// once. Use <see cref="GetAllBatchResultsAsync"/> to read every result into a list.
+    /// read the results calls <see cref="AsyncIterableStream{T}.CancelAsync"/> to release it. While the results are
+    /// still opening, that call aborts the opening and does not wait for it. The results can be read once. Use <see cref="GetAllBatchResultsAsync"/> to read every result into a list.
     /// </summary>
     public static AsyncIterableStream<BatchItemResult> GetBatchResults(
         GetBatchResultsOptions options,
@@ -1488,6 +1491,13 @@ public static class Batch
             return Task.CompletedTask;
         });
         token.Register(() => ReleaseUnreadAsync().Observe());
+        // A failed open holds nothing to read, and a caller may never read or cancel to end the scope.
+        _ = opening.ContinueWith(
+            _ => scope.Dispose(),
+            CancellationToken.None,
+            TaskContinuationOptions.NotOnRanToCompletion,
+            TaskScheduler.Default
+        );
         return new AsyncIterableStream<TResult>(results);
     }
 
