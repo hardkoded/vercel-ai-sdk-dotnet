@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.GenerateText;
 
@@ -72,7 +73,7 @@ public static class JsonInstructions
 
         if (schema.HasValue)
         {
-            lines.Add(schema.Value.GetRawText());
+            lines.Add(schema.Value.StringifyJson());
         }
 
         if (suffix != null)

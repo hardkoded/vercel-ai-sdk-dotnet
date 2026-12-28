@@ -203,7 +203,7 @@ public sealed class TencentVideoModel : IVideoModel
                 || taskIdValue.ValueKind != JsonValueKind.String
             )
             {
-                throw new ApiException("Invalid JSON response", 200, result.Value.GetRawText())
+                throw new ApiException("Invalid JSON response", 200, result.Value.StringifyJson())
                 {
                     RequestBodyValues = body,
                 };

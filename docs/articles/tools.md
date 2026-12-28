@@ -173,7 +173,7 @@ With `user-approval`, the step content holds a `GeneratedToolApprovalRequest` an
 
 Set `ExperimentalToolApprovalSecret` (or `ExperimentalToolApprovalSecretBytes`) to sign approval requests with an HMAC, except the requests of tool calls that the approval policy denied automatically. A response whose signature is missing or wrong throws `InvalidToolApprovalSignatureError`. Because an automatic denial is not signed, a client cannot send a denied tool call back as approved: that response throws `InvalidToolApprovalSignatureError` before any tool runs. Conversations that contain an automatic denial continue as before. Without a secret, signatures are ignored.
 
-A signature, and a tool fingerprint, hashes the JSON text as `JSON.stringify` writes it. An earlier version of this library escaped characters such as `é`, `'`, `<` and emoji. A signature or a fingerprint baseline that it made for a value with such a character no longer matches: request the approval again, and take a new baseline from tool definitions that you have reviewed.
+A signature, and a tool fingerprint, hashes the JSON text as `JSON.stringify` writes it. An earlier version of this library escaped characters such as `é`, `'`, `<` and emoji, and kept the source text of a number such as `5.0`. A signature or a fingerprint baseline that it made for such a value no longer matches: request the approval again, and take a new baseline from tool definitions that you have reviewed.
 
 ### Persistence and crash recovery in continuations
 

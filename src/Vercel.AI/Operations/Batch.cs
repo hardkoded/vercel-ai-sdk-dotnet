@@ -1699,7 +1699,7 @@ public static class Batch
         return new GeneratedToolResult(
             toolCallId,
             toolName,
-            part.Output?.GetRawText() ?? "null",
+            part.Output?.StringifyJson() ?? "null",
             part.IsError ?? false
         )
         {

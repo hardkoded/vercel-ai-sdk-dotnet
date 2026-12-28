@@ -57,7 +57,7 @@ public sealed class ToolsWithCustomSchemaTests
 
         var toolCall = Assert.Single(result.ToolCalls);
         Assert.False(toolCall.Dynamic);
-        Assert.Equal("{ \"value\": \"value\" }", toolCall.ArgumentsJson);
+        Assert.Equal("{\"value\":\"value\"}", toolCall.ArgumentsJson);
         Assert.False(toolCall.ProviderExecuted);
         Assert.Null(toolCall.ProviderMetadata);
         Assert.Null(toolCall.Title);

@@ -188,7 +188,7 @@ public static class CallToolResults
             using (
                 var document = JsonDocument.Parse(
                     "{\"content\":[{\"type\":\"text\",\"text\":"
-                        + Quote(text)
+                        + Quote(structured.StringifyJson())
                         + "}],\"structuredContent\":"
                         + text
                         + ",\"isError\":"
@@ -549,7 +549,7 @@ public static class McpToolHeaders
             }
             else
             {
-                text = value.GetRawText();
+                text = value.StringifyJson();
             }
             headers["Mcp-Param-" + binding.HeaderName] = EncodeValue(text);
         }
@@ -718,7 +718,7 @@ public static class McpNdjson
     /// <summary>Serializes one message and appends a newline.</summary>
     public static string Serialize(JsonElement message)
     {
-        return message.GetRawText() + "\n";
+        return message.StringifyJson() + "\n";
     }
 
     /// <summary>Writes one newline-delimited message. A null stream means the transport is not connected.</summary>
@@ -907,7 +907,7 @@ public static class McpAppFingerprint
 
                 return "[" + string.Join(",", items) + "]";
             default:
-                return value.GetRawText();
+                return value.StringifyJson();
         }
     }
 

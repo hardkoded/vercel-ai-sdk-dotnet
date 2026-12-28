@@ -211,7 +211,7 @@ internal static class StringifyForTelemetry
 
         if (state.Json is { } json2)
         {
-            return json2.GetRawText();
+            return json2.StringifyJson();
         }
 
         return JsonStrings.Serialize(state.Text);

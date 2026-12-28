@@ -359,7 +359,7 @@ public sealed class DeepSeekResponsesLanguageModel : ILanguageModel
             throw new ApiException(
                 OpenAIJson.String(error, "message") ?? "DeepSeek response failed",
                 statusCode,
-                raw
+                root.StringifyJson()
             )
             {
                 Url = uri.ToString(),

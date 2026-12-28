@@ -557,7 +557,7 @@ public sealed class GatewayVideoModel : IVideoModel
                                 "Invalid Gateway video event: \"statusCode\" must be a number."
                             ),
                         responseHeaders,
-                        root.GetRawText(),
+                        root.StringifyJson(),
                         data: JsonStrings.SerializeToElement(
                             new JsonObject
                             {

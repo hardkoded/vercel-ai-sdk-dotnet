@@ -345,7 +345,7 @@ internal abstract class ObjectOutputStrategy
             }
 
             delta.Append(
-                string.Join(",", result.Skip(publishedElementCount).Select(e => e.GetRawText()))
+                string.Join(",", result.Skip(publishedElementCount).Select(e => e.StringifyJson()))
             );
             if (isFinalDelta)
             {

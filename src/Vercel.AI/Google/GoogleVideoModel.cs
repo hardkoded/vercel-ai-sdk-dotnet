@@ -196,14 +196,7 @@ public sealed class GoogleVideoModel : IVideoModel
             );
         }
 
-        return BuildCompletedResult(
-            statusOperation,
-            response,
-            headers,
-            [],
-            timestamp,
-            response.Body
-        );
+        return BuildCompletedResult(statusOperation, response, headers, [], timestamp);
     }
 
     private static VideoModelFile? GetFirstFrameImage(VideoModelCall call)
@@ -423,13 +416,14 @@ public sealed class GoogleVideoModel : IVideoModel
         ProviderTextResponse response,
         IReadOnlyDictionary<string, string?> resolvedHeaders,
         List<OperationWarning> warnings,
-        DateTimeOffset currentDate,
-        string rawOperation
+        DateTimeOffset currentDate
     )
     {
         if (finalOperation.GeneratedSamples is not { Count: > 0 } samples)
         {
-            throw new AiSdkException("No videos in response. Response: " + rawOperation);
+            throw new AiSdkException(
+                "No videos in response. Response: " + finalOperation.Raw.StringifyJson()
+            );
         }
 
         var videos = new List<VideoOutput>();
@@ -487,6 +481,8 @@ public sealed class GoogleVideoModel : IVideoModel
     // The Google operation response. Every field is nullish, as in upstream (googleOperationSchema).
     private sealed class GoogleOperation
     {
+        public JsonElement Raw { get; private set; }
+
         public string? Name { get; private set; }
 
         public bool? Done { get; private set; }
@@ -502,6 +498,8 @@ public sealed class GoogleVideoModel : IVideoModel
             {
                 throw new JsonException("The operation is not an object.");
             }
+
+            operation.Raw = root.Clone();
 
             if (root.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String)
             {

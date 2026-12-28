@@ -421,11 +421,11 @@ public static class UIMessageConversion
             // The deprecated rawInput fallback. A string is the tool-call input itself, not JSON-quoted text.
             arguments = tool.RawInput is { ValueKind: JsonValueKind.String } rawText
                 ? rawText.GetStringValue()
-                : tool.RawInput?.GetRawText();
+                : tool.RawInput?.StringifyJson();
         }
         else
         {
-            arguments = tool.Input?.GetRawText();
+            arguments = tool.Input?.StringifyJson();
         }
 
         var call = new GeneratedToolCall(tool.ToolCallId, tool.ToolName, arguments ?? "{}")
@@ -604,10 +604,10 @@ public static class UIMessageConversion
                 value = errorText.Value;
                 break;
             case JsonToolModelOutput json:
-                value = json.Value.GetRawText();
+                value = json.Value.StringifyJson();
                 break;
             case ErrorJsonToolModelOutput errorJson:
-                value = errorJson.Value.GetRawText();
+                value = errorJson.Value.StringifyJson();
                 break;
             default:
                 throw new NotSupportedException(
@@ -653,7 +653,9 @@ public static class UIMessageConversion
         Func<ToolModelOutputCall, ToolModelOutput>? toModelOutput = definition?.ToModelOutput
             is { } convert
             ? call =>
-                convert(new ToolModelOutputCall(call.ToolCallId, call.Input, output?.GetRawText()))
+                convert(
+                    new ToolModelOutputCall(call.ToolCallId, call.Input, output?.StringifyJson())
+                )
             : null;
         object? value = output is { } element ? JsonElementValue(element) : null;
         return ToolOutputs.CreateToolModelOutput(

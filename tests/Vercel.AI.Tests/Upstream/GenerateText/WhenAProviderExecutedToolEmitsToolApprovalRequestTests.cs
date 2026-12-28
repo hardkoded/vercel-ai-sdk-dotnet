@@ -50,7 +50,7 @@ public sealed class WhenAProviderExecutedToolEmitsToolApprovalRequestTests
         Assert.True(call.ProviderExecuted);
         Assert.Equal("mcp-call-1", call.ToolCallId);
         Assert.Equal("mcp_tool", call.ToolName);
-        Assert.Equal("{ \"query\": \"test\" }", call.ArgumentsJson);
+        Assert.Equal("{\"query\":\"test\"}", call.ArgumentsJson);
         var request = Assert.IsType<GeneratedToolApprovalRequest>(result.Content[1]);
         Assert.Equal("mcp-approval-1", request.ApprovalId);
         Assert.Same(call, request.ToolCall);
@@ -70,7 +70,7 @@ public sealed class WhenAProviderExecutedToolEmitsToolApprovalRequestTests
         Assert.True(call.ToolCall.ProviderExecuted);
         Assert.Equal("mcp-call-1", call.ToolCall.ToolCallId);
         Assert.Equal("mcp_tool", call.ToolCall.ToolName);
-        Assert.Equal("{ \"query\": \"test\" }", call.ToolCall.ArgumentsJson);
+        Assert.Equal("{\"query\":\"test\"}", call.ToolCall.ArgumentsJson);
         Assert.Null(call.ProviderOptions);
         var request = Assert.IsType<AssistantToolApprovalRequestPart>(message.Parts[1]);
         Assert.Equal("mcp-approval-1", request.ApprovalId);

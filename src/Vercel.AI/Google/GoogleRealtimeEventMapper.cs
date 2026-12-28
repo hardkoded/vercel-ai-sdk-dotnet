@@ -636,8 +636,9 @@ public sealed class GoogleRealtimeEventMapper
             {
                 foreach (var functionCall in functionCalls.EnumerateArray())
                 {
-                    var args = Property(functionCall, "args") is { } value
-                        ? value.GetRawText()
+                    var args = Property(functionCall, "args")
+                        is { ValueKind: not JsonValueKind.Null } value
+                        ? value.StringifyJson()
                         : "{}";
                     var id = OptionalString(functionCall, "id");
                     events.Add(

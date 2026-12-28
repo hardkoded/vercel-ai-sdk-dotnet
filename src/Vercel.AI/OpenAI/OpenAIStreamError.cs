@@ -126,7 +126,7 @@ internal static class OpenAIStreamError
     )
     {
         var streamError = CreateProviderStreamError(frame);
-        var body = frame.GetRawText();
+        var body = frame.StringifyJson();
         return OpenAICompatibleChat.WithErrorData(
             ProviderHttp.MapStatusWithHeaders(
                 streamError?.StatusCode ?? 500,

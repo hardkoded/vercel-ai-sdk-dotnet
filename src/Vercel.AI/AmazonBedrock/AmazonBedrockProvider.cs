@@ -2376,7 +2376,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     {
                         jsonTool = true;
                         var json = toolUse.TryGetProperty("input", out var jsonInput)
-                            ? jsonInput.GetRawText()
+                            ? jsonInput.StringifyJson()
                             : "{}";
                         content.Add(new GeneratedText(json));
                         continue;
@@ -2391,7 +2391,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     }
 
                     var input = toolUse.TryGetProperty("input", out var inputElement)
-                        ? inputElement.GetRawText()
+                        ? inputElement.StringifyJson()
                         : "{}";
                     content.Add(
                         new GeneratedToolCall(

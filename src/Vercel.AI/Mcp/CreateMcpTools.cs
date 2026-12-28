@@ -273,7 +273,7 @@ public static class McpTools
             }
             else
             {
-                parts.Add(new ToolModelContentPart("text", part.GetRawText()));
+                parts.Add(new ToolModelContentPart("text", part.StringifyJson()));
             }
         }
 

@@ -1525,7 +1525,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                 var input =
                     args.ValueKind == JsonValueKind.String
                         ? args.GetStringValue() ?? string.Empty
-                        : args.GetRawText();
+                        : args.StringifyJson();
                 yield return new ToolInputStartStreamPart(id, name, metadata);
                 yield return new ToolInputDeltaStreamPart(id, input, metadata);
                 yield return new ToolInputEndStreamPart(id, metadata);

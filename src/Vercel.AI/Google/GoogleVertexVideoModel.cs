@@ -431,7 +431,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
         )
         {
             throw new AiSdkException(
-                "No videos in response. Response: " + finalOperation.Raw.GetRawText()
+                "No videos in response. Response: " + finalOperation.Raw.StringifyJson()
             );
         }
 

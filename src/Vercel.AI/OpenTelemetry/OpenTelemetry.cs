@@ -1958,7 +1958,7 @@ public class OpenTelemetry : ITelemetry
                     SupplementalGroup.Usage,
                     new Dictionary<string, object?>
                     {
-                        ["ai.response.usage"] = usage is { } value ? value.GetRawText() : null,
+                        ["ai.response.usage"] = usage is { } value ? value.StringifyJson() : null,
                     }
                 ),
                 _supplementalAttributes.Select(
@@ -2050,7 +2050,9 @@ public class OpenTelemetry : ITelemetry
                 SupplementalGroup.Schema,
                 new Dictionary<string, object?>
                 {
-                    ["ai.schema"] = e.Schema is { } schema ? In(() => schema.GetRawText()) : null,
+                    ["ai.schema"] = e.Schema is { } schema
+                        ? In(() => schema.StringifyJson())
+                        : null,
                     ["ai.schema.name"] = e.SchemaName,
                     ["ai.schema.description"] = e.SchemaDescription,
                     ["ai.settings.output"] = e.Output,
@@ -2703,7 +2705,7 @@ public class OpenTelemetry : ITelemetry
         {
             ["ai.response.providerMetadata"] = providerMetadata
                 is { ValueKind: not System.Text.Json.JsonValueKind.Undefined } value
-                ? value.GetRawText()
+                ? value.StringifyJson()
                 : null,
         };
 

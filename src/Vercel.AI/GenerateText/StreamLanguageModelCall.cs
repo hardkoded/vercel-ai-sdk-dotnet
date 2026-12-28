@@ -686,7 +686,7 @@ internal static class LanguageModelCallStreaming
                     var providerResult = new GeneratedToolResult(
                         toolResult.ToolCallId,
                         toolResult.ToolName,
-                        toolResult.Result.GetRawText(),
+                        toolResult.Result.StringifyJson(),
                         toolResult.IsError
                     )
                     {

@@ -158,7 +158,9 @@ Tool approval signatures and tool fingerprints hash this text. A signature or a 
 
 One difference is deliberate. In request bodies, tool results and tool arguments, an integer that a .NET `long` or `ulong` holds stays exact. Upstream rounds an integer above 2^53, because a JavaScript number cannot hold it, but .NET callers pass IDs this way (for example a KlingAI `element_id`). `JsonSchemas.Stringify` and the UI message stream frames round it as upstream does, so send a large ID there as a string.
 
-Code that copies the source text of a parsed `JsonElement` (`GetRawText()`) still keeps its numbers and key order.
+Where upstream stringifies a parsed value, the port writes a parsed `JsonElement` the same way, without its source whitespace. So the `ArgumentsJson` of a tool call the SDK has parsed, and the JSON of a tool result, are compact (`{"value":"value"}`), not the text the model or server sent. Text that upstream passes through as a string is not rewritten.
+
+Tool approval signatures and tool fingerprints also write numbers this way, and keep a `long` or `ulong` integer exact, so two large IDs never share a signature. A signature or baseline that an earlier version made for a number such as `5.0` or `1E-07` no longer matches.
 
 ## Upstream behavior kept on purpose
 

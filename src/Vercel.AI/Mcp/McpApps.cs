@@ -644,7 +644,7 @@ public static class McpApps
                 || !value.GetStringValue()!.StartsWith("ui://", StringComparison.Ordinal)
             )
             {
-                throw new MCPClientError("Invalid MCP App resource URI: " + value.GetRawText());
+                throw new MCPClientError("Invalid MCP App resource URI: " + value.StringifyJson());
             }
 
             uri = value.GetStringValue();
