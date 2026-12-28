@@ -196,13 +196,13 @@ public sealed class AmazonBedrockEmbeddingModel : IEmbeddingModel
         );
         var root = document.RootElement;
         var vectors = new List<float[]>();
-        int? tokens = null;
+        double? tokens = null;
         if (root.TryGetProperty("embedding", out var titanVector))
         {
             vectors.Add(Vector(titanVector));
             tokens =
                 root.TryGetProperty("inputTextTokenCount", out var count)
-                && count.TryGetInt32(out var titanTokens)
+                && count.TryGetDouble(out var titanTokens)
                     ? titanTokens
                     : null;
         }
@@ -219,7 +219,7 @@ public sealed class AmazonBedrockEmbeddingModel : IEmbeddingModel
                     vectors.Add(Vector(firstEntry.GetProperty("embedding")));
                     tokens =
                         root.TryGetProperty("inputTokenCount", out var novaCount)
-                        && novaCount.TryGetInt32(out var novaTokens)
+                        && novaCount.TryGetDouble(out var novaTokens)
                             ? novaTokens
                             : 0;
                 }

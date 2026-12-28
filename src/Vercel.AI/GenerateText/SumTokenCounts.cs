@@ -11,7 +11,7 @@ public static class TokenCounts
     /// Adds token counts. An unknown count is treated as 0 when the other count is known.
     /// Returns null when both counts are unknown.
     /// </summary>
-    public static int? SumTokenCounts(int? tokenCount1, int? tokenCount2)
+    public static double? SumTokenCounts(double? tokenCount1, double? tokenCount2)
     {
         if (tokenCount1 is null && tokenCount2 is null)
         {

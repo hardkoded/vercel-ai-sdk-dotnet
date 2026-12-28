@@ -516,7 +516,7 @@ public static class GoogleResponse
     internal static JsonElement? WithLongDecode(
         JsonElement? metadata,
         string? continuationToken,
-        int? initialPromptTokenCount,
+        double? initialPromptTokenCount,
         JsonElement? usage,
         IReadOnlyList<JsonElement?>? groundingMetadataPerRequest = null
     )

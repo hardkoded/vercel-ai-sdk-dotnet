@@ -326,7 +326,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         var content = new List<GeneratedContent>();
         var groundingPerRequest = new List<JsonElement?>();
         JsonElement? usage = null;
-        int? firstPromptTokenCount = null;
+        double? firstPromptTokenCount = null;
         var isContinued = false;
         var hops = 0;
         string? candidateToken;
@@ -359,7 +359,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                 !isContinued
                 && hopUsage is { ValueKind: JsonValueKind.Object } first
                 && first.TryGetProperty("promptTokenCount", out var promptCount)
-                && promptCount.TryGetInt32(out var promptTokens)
+                && promptCount.TryGetDouble(out var promptTokens)
             )
             {
                 firstPromptTokenCount = promptTokens;
@@ -531,7 +531,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         // Usage of the completed requests of an automatically continued response.
         JsonElement? continuedUsage = null;
         // Prompt token count of the first request, for context window checks.
-        int? initialPromptTokenCount = null;
+        double? initialPromptTokenCount = null;
         string? pendingToken = null;
         string? lastToken = null;
         JsonElement? metadata = null;
@@ -774,7 +774,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                                     "promptTokenCount",
                                     out var promptCount
                                 )
-                                && promptCount.TryGetInt32(out var promptTokens)
+                                && promptCount.TryGetDouble(out var promptTokens)
                             )
                             {
                                 initialPromptTokenCount = promptTokens;

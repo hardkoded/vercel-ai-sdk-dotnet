@@ -516,9 +516,9 @@ public static class TranscriptionStreamEnvelope
                 )
                 {
                     usage = new OperationUsage(
-                        GetInt(usageValue, "inputTokens"),
-                        GetInt(usageValue, "outputTokens"),
-                        GetInt(usageValue, "totalTokens"),
+                        GetCount(usageValue, "inputTokens"),
+                        GetCount(usageValue, "outputTokens"),
+                        GetCount(usageValue, "totalTokens"),
                         GetNumber(usageValue, "tokens"),
                         GetNumber(usageValue, "seconds")
                     );
@@ -668,6 +668,23 @@ public static class TranscriptionStreamEnvelope
 
     // A number that is not a 32-bit integer is dropped rather than wrapped or truncated.
     private static int? GetInt(JsonElement value, string name)
+    {
+        if (
+            !value.TryGetProperty(name, out var property)
+            || property.ValueKind != JsonValueKind.Number
+        )
+        {
+            return null;
+        }
+
+        // Integer-valued numbers written as 1.0 or 3e0 count; fractional and out-of-range values do not.
+        var number = property.GetDouble();
+        return number == Math.Floor(number) && number >= int.MinValue && number <= int.MaxValue
+            ? (int)number
+            : null;
+    }
+
+    private static double? GetCount(JsonElement value, string name)
     {
         if (
             !value.TryGetProperty(name, out var property)

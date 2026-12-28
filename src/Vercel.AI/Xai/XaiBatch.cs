@@ -796,16 +796,16 @@ public sealed class XaiBatch : BatchResultsApiBase
     // Maps to convertXaiBatchTextUsage.
     private static BatchModelUsage ConvertTextUsage(JsonElement usage)
     {
-        var promptTokens = (int)Number(usage, "prompt_tokens")!.Value;
-        var completionTokens = (int)Number(usage, "completion_tokens")!.Value;
+        var promptTokens = Number(usage, "prompt_tokens")!.Value;
+        var completionTokens = Number(usage, "completion_tokens")!.Value;
         var cacheReadTokens = usage.TryGetProperty("prompt_tokens_details", out var promptDetails)
-            ? (int)(Number(promptDetails, "cached_tokens") ?? 0)
+            ? (Number(promptDetails, "cached_tokens") ?? 0)
             : 0;
         var reasoningTokens = usage.TryGetProperty(
             "completion_tokens_details",
             out var completionDetails
         )
-            ? (int)(Number(completionDetails, "reasoning_tokens") ?? 0)
+            ? (Number(completionDetails, "reasoning_tokens") ?? 0)
             : 0;
         var promptTokensIncludesCached = cacheReadTokens <= promptTokens;
         return new BatchModelUsage(

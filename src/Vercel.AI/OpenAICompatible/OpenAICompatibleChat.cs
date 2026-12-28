@@ -328,8 +328,8 @@ public static class OpenAICompatibleChat
     public static JsonElement ProviderMetadata(
         string metadataKey,
         JsonObject? extracted,
-        int? acceptedPredictionTokens,
-        int? rejectedPredictionTokens,
+        double? acceptedPredictionTokens,
+        double? rejectedPredictionTokens,
         JsonObject? responseHeaderMetadata = null
     )
     {
@@ -370,8 +370,8 @@ public static class OpenAICompatibleChat
     /// <summary>Builds provider metadata for accepted and rejected prediction tokens.</summary>
     public static JsonElement ProviderMetadata(
         string metadataKey,
-        int? acceptedPredictionTokens,
-        int? rejectedPredictionTokens
+        double? acceptedPredictionTokens,
+        double? rejectedPredictionTokens
     )
     {
         return ProviderMetadata(
@@ -401,12 +401,12 @@ public static class OpenAICompatibleChat
         return document;
     }
 
-    private static int? ReadInt(JsonElement element, string name)
+    private static double? ReadInt(JsonElement element, string name)
     {
         if (
             !element.TryGetProperty(name, out var value)
             || value.ValueKind != JsonValueKind.Number
-            || !value.TryGetInt32(out var number)
+            || !value.TryGetDouble(out var number)
         )
         {
             return null;
@@ -425,8 +425,8 @@ public sealed class OpenAICompatibleUsage
     /// <summary>Creates converted usage.</summary>
     public OpenAICompatibleUsage(
         LanguageModelUsage usage,
-        int? acceptedPredictionTokens,
-        int? rejectedPredictionTokens
+        double? acceptedPredictionTokens,
+        double? rejectedPredictionTokens
     )
     {
         Usage = usage;
@@ -438,10 +438,10 @@ public sealed class OpenAICompatibleUsage
     public LanguageModelUsage Usage { get; }
 
     /// <summary>Accepted prediction tokens, when reported.</summary>
-    public int? AcceptedPredictionTokens { get; }
+    public double? AcceptedPredictionTokens { get; }
 
     /// <summary>Rejected prediction tokens, when reported.</summary>
-    public int? RejectedPredictionTokens { get; }
+    public double? RejectedPredictionTokens { get; }
 }
 
 /// <summary>One text or reasoning fragment from a Chat Completions content field.</summary>

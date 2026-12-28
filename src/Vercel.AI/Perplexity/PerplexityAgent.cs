@@ -330,7 +330,7 @@ internal static class PerplexityAgent
 
         var input = ReadInt(element, "input_tokens");
         var output = ReadInt(element, "output_tokens");
-        int? total = null;
+        double? total = null;
         if (
             element.TryGetProperty("total_tokens", out var totalElement)
             && totalElement.ValueKind == JsonValueKind.Number
@@ -338,9 +338,9 @@ internal static class PerplexityAgent
         {
             total = ReadIntValue(totalElement);
         }
-        var cacheRead = 0;
-        var cacheWrite = 0;
-        var reasoning = 0;
+        var cacheRead = 0d;
+        var cacheWrite = 0d;
+        var reasoning = 0d;
         if (
             element.TryGetProperty("input_tokens_details", out var inputDetails)
             && inputDetails.ValueKind == JsonValueKind.Object

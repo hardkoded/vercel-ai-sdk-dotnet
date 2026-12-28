@@ -677,7 +677,7 @@ internal static class OpenAICompatibleChatTestSupport
         return json;
     }
 
-    private static void Set(JsonObject target, string name, int? value)
+    private static void Set(JsonObject target, string name, double? value)
     {
         if (value is { } number)
         {

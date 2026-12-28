@@ -54,20 +54,20 @@ public sealed class DeepInfraProvider : OpenAICompatibleProvider
         var completion =
             usage.TryGetProperty("completion_tokens", out var completionValue)
             && completionValue.ValueKind == JsonValueKind.Number
-                ? completionValue.GetInt32()
-                : 0;
+                ? completionValue.GetDouble()
+                : 0d;
         if (
             !usage.TryGetProperty("completion_tokens_details", out var details)
             || details.ValueKind != JsonValueKind.Object
             || !details.TryGetProperty("reasoning_tokens", out var reasoningValue)
             || reasoningValue.ValueKind != JsonValueKind.Number
-            || reasoningValue.GetInt32() <= completion
+            || reasoningValue.GetDouble() <= completion
         )
         {
             return usage;
         }
 
-        var reasoning = reasoningValue.GetInt32();
+        var reasoning = reasoningValue.GetDouble();
         var fixedUsage = usage.ToNode()!.AsObject();
         fixedUsage["completion_tokens"] = completion + reasoning;
         if (
@@ -75,7 +75,7 @@ public sealed class DeepInfraProvider : OpenAICompatibleProvider
             && total.ValueKind == JsonValueKind.Number
         )
         {
-            fixedUsage["total_tokens"] = total.GetInt32() + reasoning;
+            fixedUsage["total_tokens"] = total.GetDouble() + reasoning;
         }
 
         var document = fixedUsage.ToElement();

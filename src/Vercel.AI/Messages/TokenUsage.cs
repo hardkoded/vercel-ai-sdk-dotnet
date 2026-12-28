@@ -10,22 +10,22 @@ namespace Vercel.AI.Compaction;
 public sealed record TokenUsageRecord
 {
     /// <summary>Provider-reported input tokens for this request.</summary>
-    public int InputTokens { get; init; }
+    public double InputTokens { get; init; }
 
     /// <summary>Provider-reported output tokens for this request.</summary>
-    public int OutputTokens { get; init; }
+    public double OutputTokens { get; init; }
 
     /// <summary>Provider-reported total tokens (<c>InputTokens + OutputTokens</c>).</summary>
-    public int TotalTokens { get; init; }
+    public double TotalTokens { get; init; }
 
     /// <summary>Cached input tokens read, when reported by the provider.</summary>
-    public int? CachedInputTokens { get; init; }
+    public double? CachedInputTokens { get; init; }
 
     /// <summary>Cache write input tokens, when reported by the provider.</summary>
-    public int? CacheWriteTokens { get; init; }
+    public double? CacheWriteTokens { get; init; }
 
     /// <summary>Reasoning output tokens, when reported by the provider.</summary>
-    public int? ReasoningTokens { get; init; }
+    public double? ReasoningTokens { get; init; }
 
     /// <summary>Step number when recorded from <c>OnStepEnd</c>, or caller-supplied step index.</summary>
     public int? StepNumber { get; init; }
@@ -38,22 +38,22 @@ public sealed record TokenUsageRecord
 public sealed record TokenUsageTotals
 {
     /// <summary>Total input tokens.</summary>
-    public int InputTokens { get; init; }
+    public double InputTokens { get; init; }
 
     /// <summary>Total output tokens.</summary>
-    public int OutputTokens { get; init; }
+    public double OutputTokens { get; init; }
 
     /// <summary>Total tokens.</summary>
-    public int TotalTokens { get; init; }
+    public double TotalTokens { get; init; }
 
     /// <summary>Total cached input tokens read.</summary>
-    public int CachedInputTokens { get; init; }
+    public double CachedInputTokens { get; init; }
 
     /// <summary>Total cache write input tokens.</summary>
-    public int CacheWriteTokens { get; init; }
+    public double CacheWriteTokens { get; init; }
 
     /// <summary>Total reasoning output tokens.</summary>
-    public int ReasoningTokens { get; init; }
+    public double ReasoningTokens { get; init; }
 }
 
 /// <summary>Snapshot of recorded token usage for persisting across turns or durable workflows. Maps to <c>TokenUsageSnapshot</c>.</summary>
@@ -170,12 +170,12 @@ public sealed class TokenUsage
     {
         get
         {
-            var inputTokens = 0;
-            var outputTokens = 0;
-            var totalTokens = 0;
-            var cachedInputTokens = 0;
-            var cacheWriteTokens = 0;
-            var reasoningTokens = 0;
+            var inputTokens = 0d;
+            var outputTokens = 0d;
+            var totalTokens = 0d;
+            var cachedInputTokens = 0d;
+            var cacheWriteTokens = 0d;
+            var reasoningTokens = 0d;
 
             foreach (var record in Records)
             {

@@ -124,7 +124,7 @@ public sealed class MistralEmbeddingModel : IEmbeddingModel
             vectors.Add(vector);
         }
 
-        int? tokens = null;
+        double? tokens = null;
         if (
             root.TryGetProperty("usage", out var usage)
             && usage.ValueKind == JsonValueKind.Object
@@ -132,7 +132,7 @@ public sealed class MistralEmbeddingModel : IEmbeddingModel
             && prompt.ValueKind == JsonValueKind.Number
         )
         {
-            tokens = prompt.GetInt32();
+            tokens = prompt.GetDouble();
         }
 
         return new EmbeddingResult(

@@ -168,7 +168,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             .ConfigureAwait(false);
         return new EmbeddingResult(
             response.Embeddings.Select(vector => Array.ConvertAll(vector, v => (float)v)).ToList(),
-            double.IsNaN(response.Tokens) ? null : (int)response.Tokens,
+            double.IsNaN(response.Tokens) ? null : (double?)response.Tokens,
             response.Warnings.Select(warning => warning.ToCallWarning()).ToList(),
             new EmbeddingResponseInfo(
                 response.Response?.Headers,

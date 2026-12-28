@@ -475,7 +475,7 @@ internal static class OpenAIResponsesSupport
         return node;
     }
 
-    private static void SetNumber(JsonObject node, string name, int? value)
+    private static void SetNumber(JsonObject node, string name, double? value)
     {
         if (value != null)
         {

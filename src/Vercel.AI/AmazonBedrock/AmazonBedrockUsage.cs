@@ -34,10 +34,10 @@ public static class AmazonBedrockUsage
         var output = ReadInt(element, "outputTokens") ?? 0;
         var cacheRead = ReadCache(element, "cacheReadInputTokens");
         var cacheWrite = ReadCache(element, "cacheWriteInputTokens");
-        int? total =
+        double? total =
             element.TryGetProperty("totalTokens", out var totalElement)
             && totalElement.ValueKind == JsonValueKind.Number
-                ? totalElement.GetInt32()
+                ? totalElement.GetDouble()
                 : null;
         return new LanguageModelUsage(
             input + cacheRead + cacheWrite,
@@ -132,7 +132,7 @@ public static class AmazonBedrockUsage
         return value.ValueKind == JsonValueKind.Number;
     }
 
-    private static int ReadCache(JsonElement usage, string name)
+    private static double ReadCache(JsonElement usage, string name)
     {
         if (
             !usage.TryGetProperty(name, out var value)
@@ -143,16 +143,16 @@ public static class AmazonBedrockUsage
             return 0;
         }
 
-        return value.ValueKind == JsonValueKind.Number ? value.GetInt32() : 0;
+        return value.ValueKind == JsonValueKind.Number ? value.GetDouble() : 0;
     }
 
-    private static int? ReadInt(JsonElement usage, string name)
+    private static double? ReadInt(JsonElement usage, string name)
     {
         if (!usage.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Number)
         {
             return null;
         }
 
-        return value.GetInt32();
+        return value.GetDouble();
     }
 }

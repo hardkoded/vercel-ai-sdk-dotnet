@@ -277,7 +277,7 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
         );
     }
 
-    private static int? Sum(IEnumerable<int?> values)
+    private static double? Sum(IEnumerable<double?> values)
     {
         var list = values.ToList();
         return list.All(value => value != null) ? list.Sum(value => value!.Value) : null;

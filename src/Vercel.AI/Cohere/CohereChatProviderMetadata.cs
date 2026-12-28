@@ -67,9 +67,9 @@ public sealed class CohereLanguageModelChatProviderMetadata
         };
     }
 
-    private static int? Number(JsonElement owner, string name) =>
+    private static double? Number(JsonElement owner, string name) =>
         owner.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number
-            ? value.GetInt32()
+            ? value.GetDouble()
             : null;
 }
 
@@ -77,16 +77,16 @@ public sealed class CohereLanguageModelChatProviderMetadata
 public sealed class CohereBilledUnits
 {
     /// <summary>Billed input tokens.</summary>
-    public int? InputTokens { get; init; }
+    public double? InputTokens { get; init; }
 
     /// <summary>Billed output tokens.</summary>
-    public int? OutputTokens { get; init; }
+    public double? OutputTokens { get; init; }
 
     /// <summary>Billed search units.</summary>
-    public int? SearchUnits { get; init; }
+    public double? SearchUnits { get; init; }
 
     /// <summary>Billed classifications.</summary>
-    public int? Classifications { get; init; }
+    public double? Classifications { get; init; }
 }
 
 /// <summary>Maps to <c>cohere-chat-provider-metadata.ts</c>.</summary>
@@ -121,7 +121,7 @@ internal static class CohereChatProviderMetadata
     }
 
     // Keys that Cohere omits or sets to null are absent.
-    private static Dictionary<string, int>? GetBilledUnits(JsonElement? usage)
+    private static Dictionary<string, double>? GetBilledUnits(JsonElement? usage)
     {
         if (
             usage is not { ValueKind: JsonValueKind.Object } owner
@@ -132,7 +132,7 @@ internal static class CohereChatProviderMetadata
             return null;
         }
 
-        var billedUnits = new Dictionary<string, int>();
+        var billedUnits = new Dictionary<string, double>();
         foreach (
             var (key, name) in new[]
             {

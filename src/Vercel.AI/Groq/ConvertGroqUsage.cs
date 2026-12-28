@@ -53,12 +53,12 @@ internal static class ConvertGroqUsage
             : null;
     }
 
-    private static int? ReadNumber(JsonElement parent, string name)
+    private static double? ReadNumber(JsonElement parent, string name)
     {
         return
             parent.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt32(out var number)
+            && value.TryGetDouble(out var number)
             ? number
             : null;
     }

@@ -1851,14 +1851,14 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
                 && value.ValueKind != JsonValueKind.Undefined;
         }
 
-        private static int? ReadInt(JsonElement element, string name)
+        private static double? ReadInt(JsonElement element, string name)
         {
             return
                 element.TryGetProperty(name, out var value)
                 && value.ValueKind == JsonValueKind.Number
-                && value.TryGetInt32(out var number)
+                && value.TryGetDouble(out var number)
                 ? number
-                : (int?)null;
+                : (double?)null;
         }
     }
 }

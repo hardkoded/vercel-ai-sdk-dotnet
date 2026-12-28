@@ -86,11 +86,11 @@ public sealed class OpenTelemetryAiTelemetry : IAiTelemetry
         SetCount(activity, "gen_ai.usage.total_tokens", usage.TotalTokens);
     }
 
-    private static void SetCount(Activity activity, string name, int? value)
+    private static void SetCount(Activity activity, string name, double? value)
     {
-        if (value is int number)
+        if (TelemetryAttributes.Count(value) is { } count)
         {
-            activity.SetTag(name, number);
+            activity.SetTag(name, count);
         }
     }
 

@@ -407,10 +407,10 @@ public sealed class GoogleRealtimeEventMapper
     }
 
     /// <summary>Aggregate Gemini per-modality token details into text/audio buckets.</summary>
-    private static (int? Text, int? Audio) SumByModality(JsonElement? details)
+    private static (double? Text, double? Audio) SumByModality(JsonElement? details)
     {
-        int? text = null;
-        int? audio = null;
+        double? text = null;
+        double? audio = null;
         if (details is not { ValueKind: JsonValueKind.Array } array)
         {
             return (text, audio);
@@ -441,11 +441,11 @@ public sealed class GoogleRealtimeEventMapper
         return (text, audio);
     }
 
-    private static int? Count(JsonElement element, string name)
+    private static double? Count(JsonElement element, string name)
     {
         if (Property(element, name) is { ValueKind: JsonValueKind.Number } value)
         {
-            return (int)value.GetDouble();
+            return value.GetDouble();
         }
 
         return null;

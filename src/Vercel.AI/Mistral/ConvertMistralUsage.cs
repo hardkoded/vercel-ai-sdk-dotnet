@@ -47,7 +47,7 @@ internal static class ConvertMistralUsage
         );
     }
 
-    private static int? Details(JsonElement usage, string name)
+    private static double? Details(JsonElement usage, string name)
     {
         return
             usage.TryGetProperty(name, out var details) && details.ValueKind == JsonValueKind.Object
@@ -55,12 +55,12 @@ internal static class ConvertMistralUsage
             : null;
     }
 
-    private static int? Count(JsonElement owner, string name)
+    private static double? Count(JsonElement owner, string name)
     {
         return
             owner.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt32(out var number)
+            && value.TryGetDouble(out var number)
             ? number
             : null;
     }

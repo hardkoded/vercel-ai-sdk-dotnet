@@ -47,7 +47,7 @@ internal static class RealtimeMapperSupport
         return OpenAITestSupport.Json(json);
     }
 
-    private static void Add(JsonObject target, string name, int? value)
+    private static void Add(JsonObject target, string name, double? value)
     {
         if (value != null)
         {

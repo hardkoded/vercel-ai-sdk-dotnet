@@ -467,7 +467,7 @@ internal static class DoStreamSupport
         }
     }
 
-    private static void Set(JsonObject node, string name, int? value)
+    private static void Set(JsonObject node, string name, double? value)
     {
         if (value is { } number)
         {

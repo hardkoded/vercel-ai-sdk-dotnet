@@ -456,8 +456,8 @@ public class TypeSafeAiDecisionModel : IDecisionCaller
                 model = Property(root, "model", JsonValueKind.String).GetStringValue();
             }
 
-            int? inputTokens = null;
-            int? outputTokens = null;
+            double? inputTokens = null;
+            double? outputTokens = null;
             if (
                 root.TryGetProperty("usage", out var usage)
                 && usage.ValueKind != JsonValueKind.Null
@@ -619,7 +619,7 @@ public class TypeSafeAiDecisionModel : IDecisionCaller
         return value;
     }
 
-    private static int? OptionalInteger(JsonElement element, string name)
+    private static double? OptionalInteger(JsonElement element, string name)
     {
         if (!element.TryGetProperty(name, out var value) || value.ValueKind == JsonValueKind.Null)
         {
@@ -631,7 +631,7 @@ public class TypeSafeAiDecisionModel : IDecisionCaller
             throw new FormatException("Invalid " + name + ".");
         }
 
-        return (int)value.GetDouble();
+        return value.GetDouble();
     }
 
     private static IReadOnlyDictionary<string, double> Probabilities(JsonElement answer)

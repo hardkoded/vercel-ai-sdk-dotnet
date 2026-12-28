@@ -129,13 +129,13 @@ public sealed class SpeechTextStream : IAsyncEnumerable<SpeechTextPart>
 public sealed class SpeechStreamUsage
 {
     /// <summary>Number of input text characters (Unicode code points) sent for synthesis, if known.</summary>
-    public int? InputCharacters { get; set; }
+    public double? InputCharacters { get; set; }
 
     /// <summary>Number of input text tokens, if reported.</summary>
-    public int? InputTokens { get; set; }
+    public double? InputTokens { get; set; }
 
     /// <summary>Number of output audio tokens, if reported.</summary>
-    public int? OutputTokens { get; set; }
+    public double? OutputTokens { get; set; }
 
     /// <summary>Raw usage information from the provider, in the shape the provider returns it.</summary>
     public JsonElement? Raw { get; set; }

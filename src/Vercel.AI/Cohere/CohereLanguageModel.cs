@@ -563,9 +563,9 @@ public sealed class CohereLanguageModel : ILanguageModel
             throw new TypeValidationException("Cohere usage must be an object.", usage.Clone());
         }
 
-        int? input = null;
-        int? output = null;
-        int? reasoning = null;
+        double? input = null;
+        double? output = null;
+        double? reasoning = null;
         if (
             usage.TryGetProperty("tokens", out var tokens)
             && tokens.ValueKind != JsonValueKind.Null
@@ -589,7 +589,7 @@ public sealed class CohereLanguageModel : ILanguageModel
             Count(billed, "classifications", usage);
         }
 
-        int? cacheRead = null;
+        double? cacheRead = null;
         if (
             usage.TryGetProperty("cached_tokens", out var cached)
             && cached.ValueKind != JsonValueKind.Null
@@ -597,7 +597,7 @@ public sealed class CohereLanguageModel : ILanguageModel
         {
             cacheRead =
                 cached.ValueKind == JsonValueKind.Number
-                    ? cached.GetInt32()
+                    ? cached.GetDouble()
                     : throw new TypeValidationException(
                         "Cohere usage.cached_tokens must be a number.",
                         usage.Clone()
@@ -619,7 +619,7 @@ public sealed class CohereLanguageModel : ILanguageModel
         );
     }
 
-    internal static int? Count(JsonElement owner, string name, JsonElement usage)
+    internal static double? Count(JsonElement owner, string name, JsonElement usage)
     {
         if (owner.ValueKind != JsonValueKind.Object)
         {
@@ -635,7 +635,7 @@ public sealed class CohereLanguageModel : ILanguageModel
         }
 
         return value.ValueKind == JsonValueKind.Number
-            ? value.GetInt32()
+            ? value.GetDouble()
             : throw new TypeValidationException(
                 "Cohere usage " + name + " must be a number.",
                 usage.Clone()

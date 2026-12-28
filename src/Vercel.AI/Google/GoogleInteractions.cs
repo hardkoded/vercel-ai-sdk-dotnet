@@ -2571,9 +2571,9 @@ public sealed class GoogleInteractionsModel : ILanguageModel
         var output = Count(usage, "total_output_tokens");
         var thought = Count(usage, "total_thought_tokens");
         var cached = Count(usage, "total_cached_tokens");
-        int? outputTotal =
+        double? outputTotal =
             output == null && thought == null ? null : (output ?? 0) + (thought ?? 0);
-        int? noCache = input == null ? null : input - (cached ?? 0);
+        double? noCache = input == null ? null : input - (cached ?? 0);
         var raw = JsonStrings.SerializeToElement(usage);
         return new LanguageModelUsage(
             input,
@@ -2588,9 +2588,9 @@ public sealed class GoogleInteractionsModel : ILanguageModel
         );
     }
 
-    private static int? Count(JsonObject usage, string name)
+    private static double? Count(JsonObject usage, string name)
     {
-        return usage[name] is JsonValue value && value.TryGetValue<int>(out var count)
+        return usage[name] is JsonValue value && value.TryGetValue<double>(out var count)
             ? count
             : null;
     }

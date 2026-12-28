@@ -700,8 +700,6 @@ public sealed class GatewayRealtimeModelLive
             parent.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number
                 ? v.GetDouble()
                 : null;
-        int? Integer(JsonElement parent, string name) =>
-            parent.TryGetProperty(name, out var v) && v.TryGetInt32(out var n) ? n : null;
         var @event = new RealtimeModelV4ServerEvent(type)
         {
             SessionId = Text(element, "sessionId"),
@@ -739,15 +737,15 @@ public sealed class GatewayRealtimeModelLive
         {
             @event.Usage = new RealtimeModelV4Usage
             {
-                InputTokens = Integer(usage, "inputTokens"),
-                OutputTokens = Integer(usage, "outputTokens"),
-                CachedInputTokens = Integer(usage, "cachedInputTokens"),
-                InputTextTokens = Integer(usage, "inputTextTokens"),
-                InputAudioTokens = Integer(usage, "inputAudioTokens"),
-                OutputTextTokens = Integer(usage, "outputTextTokens"),
-                OutputAudioTokens = Integer(usage, "outputAudioTokens"),
-                CachedInputTextTokens = Integer(usage, "cachedInputTextTokens"),
-                CachedInputAudioTokens = Integer(usage, "cachedInputAudioTokens"),
+                InputTokens = Number(usage, "inputTokens"),
+                OutputTokens = Number(usage, "outputTokens"),
+                CachedInputTokens = Number(usage, "cachedInputTokens"),
+                InputTextTokens = Number(usage, "inputTextTokens"),
+                InputAudioTokens = Number(usage, "inputAudioTokens"),
+                OutputTextTokens = Number(usage, "outputTextTokens"),
+                OutputAudioTokens = Number(usage, "outputAudioTokens"),
+                CachedInputTextTokens = Number(usage, "cachedInputTextTokens"),
+                CachedInputAudioTokens = Number(usage, "cachedInputAudioTokens"),
                 Seconds = Number(usage, "seconds"),
             };
         }

@@ -33,7 +33,7 @@ public sealed class EmbeddingResult
     /// <summary>Creates an embedding result.</summary>
     public EmbeddingResult(
         IReadOnlyList<float[]> embeddings,
-        int? tokens,
+        double? tokens,
         IReadOnlyList<CallWarning>? warnings = null,
         EmbeddingResponseInfo? response = null,
         JsonElement? providerMetadata = null
@@ -59,7 +59,7 @@ public sealed class EmbeddingResult
     public IReadOnlyList<float[]> Embeddings { get; }
 
     /// <summary>Token usage, when the provider reports it.</summary>
-    public int? Tokens { get; }
+    public double? Tokens { get; }
 }
 
 /// <summary>Per-call embedding settings. Maps to the options of <c>doEmbed</c>.</summary>
@@ -379,11 +379,11 @@ public sealed class AudioUsage
 {
     /// <summary>Creates usage. Counts that the provider did not report stay null.</summary>
     public AudioUsage(
-        int? characters = null,
+        double? characters = null,
         double? seconds = null,
-        int? inputTokens = null,
-        int? outputTokens = null,
-        int? totalTokens = null
+        double? inputTokens = null,
+        double? outputTokens = null,
+        double? totalTokens = null
     )
     {
         Characters = characters;
@@ -394,19 +394,19 @@ public sealed class AudioUsage
     }
 
     /// <summary>Character count, when the provider reports one.</summary>
-    public int? Characters { get; }
+    public double? Characters { get; }
 
     /// <summary>Duration in seconds, when the provider reports one.</summary>
     public double? Seconds { get; }
 
     /// <summary>Prompt tokens, when the provider reports them.</summary>
-    public int? InputTokens { get; }
+    public double? InputTokens { get; }
 
     /// <summary>Generated tokens, when the provider reports them.</summary>
-    public int? OutputTokens { get; }
+    public double? OutputTokens { get; }
 
     /// <summary>Input plus output tokens, when the provider reports them.</summary>
-    public int? TotalTokens { get; }
+    public double? TotalTokens { get; }
 }
 
 /// <summary>Speech synthesis result.</summary>

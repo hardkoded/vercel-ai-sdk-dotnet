@@ -848,7 +848,7 @@ public sealed class OpenAICompatibleEmbeddingModel : IEmbeddingModel
             }
         }
 
-        int? tokens = null;
+        double? tokens = null;
         if (
             parsed.RootElement.TryGetProperty("usage", out var usage)
             && usage.ValueKind == JsonValueKind.Object
@@ -857,7 +857,7 @@ public sealed class OpenAICompatibleEmbeddingModel : IEmbeddingModel
             if (
                 usage.TryGetProperty("prompt_tokens", out var prompt)
                 && prompt.ValueKind == JsonValueKind.Number
-                && prompt.TryGetInt32(out var promptTokens)
+                && prompt.TryGetDouble(out var promptTokens)
             )
             {
                 tokens = promptTokens;
@@ -865,7 +865,7 @@ public sealed class OpenAICompatibleEmbeddingModel : IEmbeddingModel
             else if (
                 usage.TryGetProperty("total_tokens", out var total)
                 && total.ValueKind == JsonValueKind.Number
-                && total.TryGetInt32(out var totalTokens)
+                && total.TryGetDouble(out var totalTokens)
             )
             {
                 tokens = totalTokens;

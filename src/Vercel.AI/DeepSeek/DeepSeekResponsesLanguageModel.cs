@@ -593,10 +593,11 @@ internal static class DeepSeekResponsesResults
             return LanguageModelUsage.Empty;
         }
 
-        var input = OpenAIJson.Int(value, "input_tokens") ?? 0;
-        var output = OpenAIJson.Int(value, "output_tokens") ?? 0;
-        var cacheRead = OpenAIJson.NestedInt(value, "input_tokens_details", "cached_tokens") ?? 0;
-        var reasoning = OpenAIJson.NestedInt(value, "output_tokens_details", "reasoning_tokens")
+        var input = OpenAIJson.Double(value, "input_tokens") ?? 0;
+        var output = OpenAIJson.Double(value, "output_tokens") ?? 0;
+        var cacheRead = OpenAIJson.NestedDouble(value, "input_tokens_details", "cached_tokens")
+            ?? 0;
+        var reasoning = OpenAIJson.NestedDouble(value, "output_tokens_details", "reasoning_tokens")
             ?? 0;
         return new LanguageModelUsage(
             input,

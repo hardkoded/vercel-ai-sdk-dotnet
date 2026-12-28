@@ -325,7 +325,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
         );
     }
 
-    private static int? SumAudioTokens(JsonElement usageMetadata, string name, int? total)
+    private static double? SumAudioTokens(JsonElement usageMetadata, string name, double? total)
     {
         if (
             usageMetadata.ValueKind != JsonValueKind.Object
@@ -345,7 +345,7 @@ public sealed class GoogleSpeechTranslationModel : ISpeechTranslationModel, ISpe
                 && modality.GetStringValue() == "AUDIO"
                 && detail.TryGetProperty("tokenCount", out var count)
                 && count.ValueKind == JsonValueKind.Number
-                && count.TryGetInt32(out var tokens)
+                && count.TryGetDouble(out var tokens)
             )
             {
                 total = (total ?? 0) + tokens;

@@ -15,12 +15,12 @@ public sealed class GoogleTokenUsage
 {
     /// <summary>Creates converted usage. <see cref="CacheWrite"/> stays null because Gemini does not report cache writes.</summary>
     public GoogleTokenUsage(
-        int inputTotal,
-        int noCache,
-        int cacheRead,
-        int outputTotal,
-        int text,
-        int reasoning,
+        double inputTotal,
+        double noCache,
+        double cacheRead,
+        double outputTotal,
+        double text,
+        double reasoning,
         JsonElement? raw
     )
     {
@@ -34,28 +34,28 @@ public sealed class GoogleTokenUsage
     }
 
     /// <summary>Prompt tokens plus tool-use prompt tokens.</summary>
-    public int InputTotal { get; }
+    public double InputTotal { get; }
 
     /// <summary>Input tokens that were not served from cache.</summary>
-    public int NoCache { get; }
+    public double NoCache { get; }
 
     /// <summary>Cached content tokens.</summary>
-    public int CacheRead { get; }
+    public double CacheRead { get; }
 
     /// <summary>Always null. Gemini does not report cache writes.</summary>
-    public int? CacheWrite
+    public double? CacheWrite
     {
         get { return null; }
     }
 
     /// <summary>Candidate tokens plus thought tokens.</summary>
-    public int OutputTotal { get; }
+    public double OutputTotal { get; }
 
     /// <summary>Candidate tokens.</summary>
-    public int Text { get; }
+    public double Text { get; }
 
     /// <summary>Thought tokens.</summary>
-    public int Reasoning { get; }
+    public double Reasoning { get; }
 
     /// <summary>The original usage object.</summary>
     public JsonElement? Raw { get; }
@@ -253,12 +253,12 @@ public static class GoogleUsage
         return element is { ValueKind: JsonValueKind.Object };
     }
 
-    private static long? Number(JsonElement element, string name)
+    private static double? Number(JsonElement element, string name)
     {
         return
             element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt64(out var count)
+            && value.TryGetDouble(out var count)
             ? count
             : null;
     }
@@ -285,7 +285,7 @@ public static class GoogleUsage
             return null;
         }
 
-        var totals = new List<KeyValuePair<string, long>>();
+        var totals = new List<KeyValuePair<string, double>>();
         foreach (var item in left.EnumerateArray().Concat(right.EnumerateArray()))
         {
             var modality =
@@ -296,11 +296,11 @@ public static class GoogleUsage
             var index = totals.FindIndex(entry => entry.Key == modality);
             if (index < 0)
             {
-                totals.Add(new KeyValuePair<string, long>(modality, count));
+                totals.Add(new KeyValuePair<string, double>(modality, count));
             }
             else
             {
-                totals[index] = new KeyValuePair<string, long>(
+                totals[index] = new KeyValuePair<string, double>(
                     modality,
                     totals[index].Value + count
                 );
@@ -316,13 +316,13 @@ public static class GoogleUsage
         return result;
     }
 
-    private static int Count(JsonElement element, string name)
+    private static double Count(JsonElement element, string name)
     {
         if (!element.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Number)
         {
             return 0;
         }
 
-        return value.TryGetInt32(out var count) ? count : 0;
+        return value.TryGetDouble(out var count) ? count : 0;
     }
 }

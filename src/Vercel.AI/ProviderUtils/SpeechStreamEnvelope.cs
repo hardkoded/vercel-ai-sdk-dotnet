@@ -530,9 +530,9 @@ public static class SpeechStreamEnvelope
                 {
                     var usage = new SpeechStreamUsage
                     {
-                        InputCharacters = GetInt(usageValue, "inputCharacters"),
-                        InputTokens = GetInt(usageValue, "inputTokens"),
-                        OutputTokens = GetInt(usageValue, "outputTokens"),
+                        InputCharacters = GetCount(usageValue, "inputCharacters"),
+                        InputTokens = GetCount(usageValue, "inputTokens"),
+                        OutputTokens = GetCount(usageValue, "outputTokens"),
                     };
                     if (usageValue.TryGetProperty("raw", out var rawUsage))
                     {
@@ -827,6 +827,23 @@ public static class SpeechStreamEnvelope
             : null;
     }
 
+    private static double? GetCount(JsonElement value, string name)
+    {
+        if (
+            !value.TryGetProperty(name, out var property)
+            || property.ValueKind != JsonValueKind.Number
+        )
+        {
+            return null;
+        }
+
+        // Integer-valued numbers written as 1.0 or 3e0 count; fractional and out-of-range values do not.
+        var number = property.GetDouble();
+        return number == Math.Floor(number) && number >= int.MinValue && number <= int.MaxValue
+            ? (int)number
+            : null;
+    }
+
     // An absent property is valid. Upstream treats `undefined` as absent, and JSON has no `undefined`, so null counts as mistyped.
     private static bool IsOptional(JsonElement value, string name, JsonValueKind kind)
     {
@@ -851,7 +868,7 @@ public static class SpeechStreamEnvelope
         }
     }
 
-    private static void SetIf(JsonObject frame, string name, int? value)
+    private static void SetIf(JsonObject frame, string name, double? value)
     {
         if (value is { } number)
         {

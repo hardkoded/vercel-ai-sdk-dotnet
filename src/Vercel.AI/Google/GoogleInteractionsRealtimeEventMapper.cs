@@ -1205,10 +1205,10 @@ public sealed class GoogleInteractionsRealtimeParser
         return null;
     }
 
-    private static (int? Text, int? Audio) SumByModality(JsonElement? details)
+    private static (double? Text, double? Audio) SumByModality(JsonElement? details)
     {
-        int? text = null;
-        int? audio = null;
+        double? text = null;
+        double? audio = null;
         if (details is not { ValueKind: JsonValueKind.Array } array)
         {
             return (text, audio);
@@ -1224,11 +1224,11 @@ public sealed class GoogleInteractionsRealtimeParser
             var modality = (Str(detail, "modality") ?? string.Empty).ToUpperInvariant();
             if (modality == "AUDIO")
             {
-                audio = (audio ?? 0) + (int)tokens;
+                audio = (audio ?? 0) + tokens;
             }
             else if (modality == "TEXT")
             {
-                text = (text ?? 0) + (int)tokens;
+                text = (text ?? 0) + tokens;
             }
         }
 
@@ -1243,7 +1243,7 @@ public sealed class GoogleInteractionsRealtimeParser
             return null;
         }
 
-        int? Count(string key) => Num(usage, key) is { } value ? (int)value : null;
+        double? Count(string key) => Num(usage, key);
 
         var totalInput = Count("total_input_tokens");
         var totalOutput = Count("total_output_tokens");
@@ -1288,7 +1288,7 @@ public sealed class GoogleInteractionsRealtimeParser
             return b;
         }
 
-        static int? Sum(int? x, int? y) => y == null ? x : (x ?? 0) + y;
+        static double? Sum(double? x, double? y) => y == null ? x : (x ?? 0) + y;
 
         return new RealtimeModelV4Usage
         {

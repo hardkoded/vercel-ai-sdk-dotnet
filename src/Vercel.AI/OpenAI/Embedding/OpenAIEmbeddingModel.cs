@@ -169,12 +169,12 @@ public sealed class OpenAIEmbeddingModel : IEmbeddingModel
             }
         }
 
-        int? tokens = null;
+        double? tokens = null;
         if (
             document.RootElement.TryGetProperty("usage", out var usage)
             && usage.ValueKind == JsonValueKind.Object
             && usage.TryGetProperty("prompt_tokens", out var prompt)
-            && prompt.TryGetInt32(out var count)
+            && prompt.TryGetDouble(out var count)
         )
         {
             tokens = count;

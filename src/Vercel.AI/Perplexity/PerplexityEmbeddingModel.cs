@@ -91,7 +91,7 @@ public sealed class PerplexityEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 
         return new EmbeddingResult(
             vectors,
-            double.IsNaN(response.Tokens) ? null : (int)response.Tokens
+            double.IsNaN(response.Tokens) ? null : (double?)response.Tokens
         );
     }
 

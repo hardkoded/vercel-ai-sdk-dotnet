@@ -648,8 +648,8 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
             }
 
             parsed.Usage = new OperationUsage(
-                (int?)NullableNumber(usage, "input_tokens"),
-                (int?)NullableNumber(usage, "output_tokens")
+                NullableNumber(usage, "input_tokens"),
+                NullableNumber(usage, "output_tokens")
             );
             parsed.RawUsage = ParseRawUsage(usage);
         }

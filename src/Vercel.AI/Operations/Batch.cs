@@ -236,13 +236,13 @@ public sealed class BatchModelUsage
 {
     /// <summary>Creates provider usage.</summary>
     public BatchModelUsage(
-        int? inputTotal = null,
-        int? noCache = null,
-        int? cacheRead = null,
-        int? cacheWrite = null,
-        int? outputTotal = null,
-        int? text = null,
-        int? reasoning = null,
+        double? inputTotal = null,
+        double? noCache = null,
+        double? cacheRead = null,
+        double? cacheWrite = null,
+        double? outputTotal = null,
+        double? text = null,
+        double? reasoning = null,
         JsonElement? raw = null
     )
     {
@@ -257,25 +257,25 @@ public sealed class BatchModelUsage
     }
 
     /// <summary>Input total.</summary>
-    public int? InputTotal { get; }
+    public double? InputTotal { get; }
 
     /// <summary>Uncached input tokens.</summary>
-    public int? NoCache { get; }
+    public double? NoCache { get; }
 
     /// <summary>Cache-read tokens.</summary>
-    public int? CacheRead { get; }
+    public double? CacheRead { get; }
 
     /// <summary>Cache-write tokens.</summary>
-    public int? CacheWrite { get; }
+    public double? CacheWrite { get; }
 
     /// <summary>Output total.</summary>
-    public int? OutputTotal { get; }
+    public double? OutputTotal { get; }
 
     /// <summary>Text tokens.</summary>
-    public int? Text { get; }
+    public double? Text { get; }
 
     /// <summary>Reasoning tokens.</summary>
-    public int? Reasoning { get; }
+    public double? Reasoning { get; }
 
     /// <summary>Raw usage.</summary>
     public JsonElement? Raw { get; }
@@ -286,14 +286,14 @@ public sealed class BatchUsage
 {
     /// <summary>Creates caller usage.</summary>
     public BatchUsage(
-        int? inputTokens,
-        int? noCacheTokens,
-        int? cacheReadTokens,
-        int? cacheWriteTokens,
-        int? outputTokens,
-        int? textTokens,
-        int? reasoningTokens,
-        int? totalTokens,
+        double? inputTokens,
+        double? noCacheTokens,
+        double? cacheReadTokens,
+        double? cacheWriteTokens,
+        double? outputTokens,
+        double? textTokens,
+        double? reasoningTokens,
+        double? totalTokens,
         JsonElement? raw
     )
     {
@@ -309,28 +309,28 @@ public sealed class BatchUsage
     }
 
     /// <summary>Input tokens.</summary>
-    public int? InputTokens { get; }
+    public double? InputTokens { get; }
 
     /// <summary>Uncached input tokens.</summary>
-    public int? NoCacheTokens { get; }
+    public double? NoCacheTokens { get; }
 
     /// <summary>Cache-read tokens.</summary>
-    public int? CacheReadTokens { get; }
+    public double? CacheReadTokens { get; }
 
     /// <summary>Cache-write tokens.</summary>
-    public int? CacheWriteTokens { get; }
+    public double? CacheWriteTokens { get; }
 
     /// <summary>Output tokens.</summary>
-    public int? OutputTokens { get; }
+    public double? OutputTokens { get; }
 
     /// <summary>Text tokens.</summary>
-    public int? TextTokens { get; }
+    public double? TextTokens { get; }
 
     /// <summary>Reasoning tokens.</summary>
-    public int? ReasoningTokens { get; }
+    public double? ReasoningTokens { get; }
 
     /// <summary>Input plus output when both totals are known.</summary>
-    public int? TotalTokens { get; }
+    public double? TotalTokens { get; }
 
     /// <summary>Raw usage.</summary>
     public JsonElement? Raw { get; }
@@ -338,7 +338,7 @@ public sealed class BatchUsage
     /// <summary>Maps provider usage the way <c>asLanguageModelUsage</c> does.</summary>
     public static BatchUsage FromModel(BatchModelUsage usage)
     {
-        int? total =
+        double? total =
             usage.InputTotal == null && usage.OutputTotal == null
                 ? null
                 : (usage.InputTotal ?? 0) + (usage.OutputTotal ?? 0);

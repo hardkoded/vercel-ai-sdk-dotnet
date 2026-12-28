@@ -767,7 +767,7 @@ public static class V4Json
         );
     }
 
-    private static int? ReadTokenDetail(JsonElement usage, string name, string detail)
+    private static double? ReadTokenDetail(JsonElement usage, string name, string detail)
     {
         return
             usage.TryGetProperty(name, out var counts) && counts.ValueKind == JsonValueKind.Object
@@ -799,14 +799,14 @@ public static class V4Json
     }
 
     /// <summary>Reads a token count that is either a number or <c>{ total }</c>.</summary>
-    private static int? ReadTokenCount(JsonElement usage, string name)
+    private static double? ReadTokenCount(JsonElement usage, string name)
     {
         if (!usage.TryGetProperty(name, out var value))
         {
             return null;
         }
 
-        if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number))
+        if (value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var number))
         {
             return number;
         }
@@ -815,7 +815,7 @@ public static class V4Json
             value.ValueKind == JsonValueKind.Object
             && value.TryGetProperty("total", out var total)
             && total.ValueKind == JsonValueKind.Number
-            && total.TryGetInt32(out var nested)
+            && total.TryGetDouble(out var nested)
         )
         {
             return nested;

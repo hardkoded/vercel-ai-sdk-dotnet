@@ -524,16 +524,16 @@ public sealed class OperationUsage
 {
     /// <summary>Creates usage. Unset counts stay null.</summary>
     public OperationUsage(
-        int? inputTokens = null,
-        int? outputTokens = null,
-        int? totalTokens = null,
+        double? inputTokens = null,
+        double? outputTokens = null,
+        double? totalTokens = null,
         double? tokens = null,
         double? seconds = null,
         double? inputAudioSeconds = null,
-        int? inputAudioTokens = null,
-        int? outputAudioTokens = null,
-        int? inputTextTokens = null,
-        int? outputTextTokens = null
+        double? inputAudioTokens = null,
+        double? outputAudioTokens = null,
+        double? inputTextTokens = null,
+        double? outputTextTokens = null
     )
     {
         InputAudioSeconds = inputAudioSeconds;
@@ -549,13 +549,13 @@ public sealed class OperationUsage
     }
 
     /// <summary>Prompt tokens.</summary>
-    public int? InputTokens { get; }
+    public double? InputTokens { get; }
 
     /// <summary>Generated tokens.</summary>
-    public int? OutputTokens { get; }
+    public double? OutputTokens { get; }
 
     /// <summary>Input plus output, when both are known.</summary>
-    public int? TotalTokens { get; }
+    public double? TotalTokens { get; }
 
     /// <summary>Embedding token count. <see cref="double.NaN"/> when the provider omitted usage.</summary>
     public double? Tokens { get; }
@@ -567,16 +567,16 @@ public sealed class OperationUsage
     public double? InputAudioSeconds { get; }
 
     /// <summary>Input audio tokens of a speech translation model, if reported.</summary>
-    public int? InputAudioTokens { get; }
+    public double? InputAudioTokens { get; }
 
     /// <summary>Output audio tokens of a speech translation model, if reported.</summary>
-    public int? OutputAudioTokens { get; }
+    public double? OutputAudioTokens { get; }
 
     /// <summary>Input text tokens of a speech translation model, if reported.</summary>
-    public int? InputTextTokens { get; }
+    public double? InputTextTokens { get; }
 
     /// <summary>Output text tokens of a speech translation model, if reported.</summary>
-    public int? OutputTextTokens { get; }
+    public double? OutputTextTokens { get; }
 }
 
 /// <summary>Shared request fields for an operation call.</summary>

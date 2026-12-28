@@ -36,9 +36,9 @@ internal sealed class ScaleDownDecisionResponse
 
     public bool HasUsage { get; init; }
 
-    public int? InputTokens { get; init; }
+    public double? InputTokens { get; init; }
 
-    public int? OutputTokens { get; init; }
+    public double? OutputTokens { get; init; }
 
     public double? Cost { get; init; }
 }
@@ -107,15 +107,15 @@ internal static class ScaleDownDecisionApi
         }
 
         var hasUsage = false;
-        int? inputTokens = null;
-        int? outputTokens = null;
+        double? inputTokens = null;
+        double? outputTokens = null;
         double? cost = null;
         if (IsPresent(root, "usage"))
         {
             var usage = Property(root, "usage", JsonValueKind.Object);
             hasUsage = true;
-            inputTokens = (int?)Optional(usage, "input_tokens");
-            outputTokens = (int?)Optional(usage, "output_tokens");
+            inputTokens = Optional(usage, "input_tokens");
+            outputTokens = Optional(usage, "output_tokens");
             cost = Optional(usage, "cost");
         }
 

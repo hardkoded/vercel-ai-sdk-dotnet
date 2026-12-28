@@ -886,16 +886,22 @@ public class LegacyOpenTelemetry : ITelemetry
                     ["ai.response.model"] = e.Response.ModelId,
                     ["ai.response.timestamp"] = Iso(e.Response.Timestamp),
                     ["ai.response.providerMetadata"] = ProviderMetadataJson(e.ProviderMetadata),
-                    ["ai.usage.inputTokens"] = e.Usage.InputTokens,
-                    ["ai.usage.outputTokens"] = e.Usage.OutputTokens,
-                    ["ai.usage.totalTokens"] = e.Usage.TotalTokens,
-                    ["ai.usage.reasoningTokens"] = e.Usage.ReasoningTokens,
-                    ["ai.usage.cachedInputTokens"] = e.Usage.CacheReadTokens,
+                    ["ai.usage.inputTokens"] = TelemetryAttributes.Count(e.Usage.InputTokens),
+                    ["ai.usage.outputTokens"] = TelemetryAttributes.Count(e.Usage.OutputTokens),
+                    ["ai.usage.totalTokens"] = TelemetryAttributes.Count(e.Usage.TotalTokens),
+                    ["ai.usage.reasoningTokens"] = TelemetryAttributes.Count(
+                        e.Usage.ReasoningTokens
+                    ),
+                    ["ai.usage.cachedInputTokens"] = TelemetryAttributes.Count(
+                        e.Usage.CacheReadTokens
+                    ),
                     ["gen_ai.response.finish_reasons"] = FinishReasonAttribute(e.FinishReason),
                     ["gen_ai.response.id"] = e.Response.Id,
                     ["gen_ai.response.model"] = e.Response.ModelId,
-                    ["gen_ai.usage.input_tokens"] = e.Usage.InputTokens,
-                    ["gen_ai.usage.output_tokens"] = e.Usage.OutputTokens,
+                    ["gen_ai.usage.input_tokens"] = TelemetryAttributes.Count(e.Usage.InputTokens),
+                    ["gen_ai.usage.output_tokens"] = TelemetryAttributes.Count(
+                        e.Usage.OutputTokens
+                    ),
                 }
             )
         );
@@ -1079,16 +1085,26 @@ public class LegacyOpenTelemetry : ITelemetry
     private static Dictionary<string, object?> UsageAttributes(LanguageModelUsage usage) =>
         new()
         {
-            ["ai.usage.inputTokens"] = usage.InputTokens,
-            ["ai.usage.outputTokens"] = usage.OutputTokens,
-            ["ai.usage.totalTokens"] = usage.TotalTokens,
-            ["ai.usage.reasoningTokens"] = usage.ReasoningTokens,
-            ["ai.usage.cachedInputTokens"] = usage.CacheReadTokens,
-            ["ai.usage.inputTokenDetails.noCacheTokens"] = usage.NoCacheInputTokens,
-            ["ai.usage.inputTokenDetails.cacheReadTokens"] = usage.CacheReadTokens,
-            ["ai.usage.inputTokenDetails.cacheWriteTokens"] = usage.CacheWriteTokens,
-            ["ai.usage.outputTokenDetails.textTokens"] = usage.TextTokens,
-            ["ai.usage.outputTokenDetails.reasoningTokens"] = usage.ReasoningTokens,
+            ["ai.usage.inputTokens"] = TelemetryAttributes.Count(usage.InputTokens),
+            ["ai.usage.outputTokens"] = TelemetryAttributes.Count(usage.OutputTokens),
+            ["ai.usage.totalTokens"] = TelemetryAttributes.Count(usage.TotalTokens),
+            ["ai.usage.reasoningTokens"] = TelemetryAttributes.Count(usage.ReasoningTokens),
+            ["ai.usage.cachedInputTokens"] = TelemetryAttributes.Count(usage.CacheReadTokens),
+            ["ai.usage.inputTokenDetails.noCacheTokens"] = TelemetryAttributes.Count(
+                usage.NoCacheInputTokens
+            ),
+            ["ai.usage.inputTokenDetails.cacheReadTokens"] = TelemetryAttributes.Count(
+                usage.CacheReadTokens
+            ),
+            ["ai.usage.inputTokenDetails.cacheWriteTokens"] = TelemetryAttributes.Count(
+                usage.CacheWriteTokens
+            ),
+            ["ai.usage.outputTokenDetails.textTokens"] = TelemetryAttributes.Count(
+                usage.TextTokens
+            ),
+            ["ai.usage.outputTokenDetails.reasoningTokens"] = TelemetryAttributes.Count(
+                usage.ReasoningTokens
+            ),
         };
 
     private void OnStepEndCore(StepResult e)
@@ -1138,8 +1154,12 @@ public class LegacyOpenTelemetry : ITelemetry
                         ["gen_ai.response.finish_reasons"] = FinishReasonAttribute(e.FinishReason),
                         ["gen_ai.response.id"] = e.Response.Id,
                         ["gen_ai.response.model"] = e.Response.ModelId,
-                        ["gen_ai.usage.input_tokens"] = e.Usage.InputTokens,
-                        ["gen_ai.usage.output_tokens"] = e.Usage.OutputTokens,
+                        ["gen_ai.usage.input_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.InputTokens
+                        ),
+                        ["gen_ai.usage.output_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.OutputTokens
+                        ),
                     }
                 )
             )
@@ -1253,11 +1273,15 @@ public class LegacyOpenTelemetry : ITelemetry
                     ),
                     ["ai.response.object"] = Out(() => e.ObjectJson),
                     ["ai.response.providerMetadata"] = ProviderMetadataJson(e.ProviderMetadata),
-                    ["ai.usage.inputTokens"] = e.Usage.InputTokens,
-                    ["ai.usage.outputTokens"] = e.Usage.OutputTokens,
-                    ["ai.usage.totalTokens"] = e.Usage.TotalTokens,
-                    ["ai.usage.reasoningTokens"] = e.Usage.ReasoningTokens,
-                    ["ai.usage.cachedInputTokens"] = e.Usage.CacheReadTokens,
+                    ["ai.usage.inputTokens"] = TelemetryAttributes.Count(e.Usage.InputTokens),
+                    ["ai.usage.outputTokens"] = TelemetryAttributes.Count(e.Usage.OutputTokens),
+                    ["ai.usage.totalTokens"] = TelemetryAttributes.Count(e.Usage.TotalTokens),
+                    ["ai.usage.reasoningTokens"] = TelemetryAttributes.Count(
+                        e.Usage.ReasoningTokens
+                    ),
+                    ["ai.usage.cachedInputTokens"] = TelemetryAttributes.Count(
+                        e.Usage.CacheReadTokens
+                    ),
                 }
             )
         );
@@ -1555,8 +1579,8 @@ public class LegacyOpenTelemetry : ITelemetry
                     ["ai.decision.answers"] = e.Answers is null
                         ? null
                         : Out(() => StringifyForTelemetry.StringifyDecisionAnswers(e.Answers)),
-                    ["ai.usage.inputTokens"] = e.Usage?.InputTokens,
-                    ["ai.usage.outputTokens"] = e.Usage?.OutputTokens,
+                    ["ai.usage.inputTokens"] = TelemetryAttributes.Count(e.Usage?.InputTokens),
+                    ["ai.usage.outputTokens"] = TelemetryAttributes.Count(e.Usage?.OutputTokens),
                     ["ai.response.providerMetadata"] = ProviderMetadataJson(e.ProviderMetadata),
                 }
             )
