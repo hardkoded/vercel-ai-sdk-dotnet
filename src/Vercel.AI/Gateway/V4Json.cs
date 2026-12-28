@@ -222,27 +222,65 @@ public static class V4Json
             : null;
         switch (type)
         {
+            case "text-start":
+                return new TextStartStreamPart(
+                    ReadString(root, "id") ?? "text",
+                    ReadProviderMetadata(root)
+                );
             case "text-delta":
                 return new TextDeltaStreamPart(
-                    root.TryGetProperty("id", out var id) ? id.GetStringValue() ?? "text" : "text",
-                    ReadDelta(root)
+                    ReadString(root, "id") ?? "text",
+                    ReadDelta(root),
+                    ReadProviderMetadata(root)
+                );
+            case "text-end":
+                return new TextEndStreamPart(
+                    ReadString(root, "id") ?? "text",
+                    ReadCitations(root),
+                    ReadProviderMetadata(root)
+                );
+            case "reasoning-start":
+                return new ReasoningStartStreamPart(
+                    ReadString(root, "id") ?? "reasoning",
+                    ReadProviderMetadata(root)
                 );
             case "reasoning-delta":
                 return new ReasoningDeltaStreamPart(
-                    root.TryGetProperty("id", out var reasoningId)
-                        ? reasoningId.GetStringValue() ?? "reasoning"
-                        : "reasoning",
-                    ReadDelta(root)
+                    ReadString(root, "id") ?? "reasoning",
+                    ReadDelta(root),
+                    ReadProviderMetadata(root)
                 );
-            case "tool-call":
-                return new ToolCallStreamPart(
-                    root.GetProperty("toolCallId").GetStringValue() ?? "call",
-                    root.GetProperty("toolName").GetStringValue() ?? string.Empty,
-                    ReadToolInput(root)
-                )
-                {
-                    ProviderExecuted = ReadFlag(root, "providerExecuted"),
-                };
+            case "reasoning-end":
+                return new ReasoningEndStreamPart(
+                    ReadString(root, "id") ?? "reasoning",
+                    ReadProviderMetadata(root)
+                );
+            case "tool-input-start":
+                return new ToolInputStartStreamPart(
+                    ReadString(root, "id") ?? string.Empty,
+                    ReadString(root, "toolName") ?? string.Empty,
+                    ReadProviderMetadata(root),
+                    ReadOptionalFlag(root, "providerExecuted"),
+                    ReadOptionalFlag(root, "dynamic"),
+                    ReadString(root, "title"),
+                    ReadString(root, "inputEncoding") switch
+                    {
+                        "json" => ToolInputEncoding.Json,
+                        "text" => ToolInputEncoding.Text,
+                        _ => null,
+                    }
+                );
+            case "tool-input-delta":
+                return new ToolInputDeltaStreamPart(
+                    ReadString(root, "id") ?? string.Empty,
+                    ReadDelta(root),
+                    ReadProviderMetadata(root)
+                );
+            case "tool-input-end":
+                return new ToolInputEndStreamPart(
+                    ReadString(root, "id") ?? string.Empty,
+                    ReadProviderMetadata(root)
+                );
             case "tool-result":
                 return new ToolResultStreamPart(
                     root.GetProperty("toolCallId").GetStringValue() ?? "call",
@@ -253,18 +291,21 @@ public static class V4Json
                 )
                 {
                     IsError = ReadFlag(root, "isError"),
+                    Dynamic = ReadOptionalFlag(root, "dynamic"),
+                    Preliminary = ReadOptionalFlag(root, "preliminary"),
+                    ProviderMetadata = ReadProviderMetadata(root),
                 };
+            case "tool-call":
+            case "tool-approval-request":
+            case "custom":
+            case "file":
+            case "reasoning-file":
             case "source":
+                return ContentStreamPart(Content(root)!);
             case "source-url":
-                return new SourceStreamPart(
-                    root.TryGetProperty("id", out var sourceId)
-                        ? sourceId.GetStringValue() ?? string.Empty
-                        : string.Empty,
-                    root.TryGetProperty("url", out var url)
-                        ? url.GetStringValue() ?? string.Empty
-                        : string.Empty,
-                    root.TryGetProperty("title", out var title) ? title.GetStringValue() : null
-                );
+                return ContentStreamPart(Source(root));
+            case "ping":
+                return new PingStreamPart();
             case "finish":
             case "finish-step":
                 var (reason, rawReason) = root.TryGetProperty("finishReason", out var finish)
@@ -273,7 +314,8 @@ public static class V4Json
                 return new FinishStreamPart(
                     ParseUnifiedFinishReason(reason ?? "stop"),
                     ReadUsage(root),
-                    rawReason
+                    rawReason,
+                    ReadProviderMetadata(root)
                 );
             case "error":
                 return ParseError(root);
@@ -303,6 +345,68 @@ public static class V4Json
             default:
                 return null;
         }
+    }
+
+    // The stream shares these part types with the content of a generate result, so both are read by the same readers.
+    private static LanguageModelStreamPart ContentStreamPart(GeneratedContent content)
+    {
+        return content switch
+        {
+            GeneratedToolCall call => new ToolCallStreamPart(
+                call.ToolCallId,
+                call.ToolName,
+                call.ArgumentsJson,
+                call.ProviderMetadata
+            )
+            {
+                ProviderExecuted = call.ProviderExecuted,
+                Dynamic = call.Dynamic,
+            },
+            GeneratedToolApprovalRequest approval => new ToolApprovalRequestStreamPart(
+                approval.ApprovalId,
+                approval.ToolCallId
+            )
+            {
+                ProviderMetadata = approval.ProviderMetadata,
+            },
+            GeneratedCustom custom => new CustomStreamPart(custom.Kind, custom.ProviderMetadata),
+            GeneratedFile file => new FileStreamPart(
+                ByteEncoding.FromBase64(file.Base64),
+                file.MediaType,
+                file.ProviderMetadata
+            ),
+            GeneratedFileUrl file => new FileStreamPart(
+                file.Url,
+                file.MediaType,
+                file.ProviderMetadata
+            ),
+            GeneratedReasoningFile file => new ReasoningFileStreamPart(
+                file.Data,
+                file.MediaType,
+                file.ProviderMetadata
+            ),
+            GeneratedReasoningFileUrl file => new ReasoningFileStreamPart(
+                file.Url,
+                file.MediaType,
+                file.ProviderMetadata
+            ),
+            GeneratedSource source => new SourceStreamPart(
+                source.Id,
+                source.Url,
+                source.Title,
+                source.ProviderMetadata
+            ),
+            GeneratedDocumentSource source => new DocumentSourceStreamPart(
+                source.Id,
+                source.MediaType,
+                source.Title,
+                source.Filename,
+                source.ProviderMetadata
+            ),
+            _ => throw new InvalidOperationException(
+                "No stream part for content of type " + content.Type + "."
+            ),
+        };
     }
 
     private static string? ReadString(JsonElement root, string name)
@@ -710,11 +814,7 @@ public static class V4Json
                 {
                     ProviderExecuted = true,
                     Dynamic = ReadFlag(part, "dynamic"),
-                    Preliminary =
-                        part.TryGetProperty("preliminary", out var preliminary)
-                        && preliminary.ValueKind is JsonValueKind.True or JsonValueKind.False
-                            ? preliminary.GetBoolean()
-                            : null,
+                    Preliminary = ReadOptionalFlag(part, "preliminary"),
                     ProviderMetadata = ReadProviderMetadata(part),
                 };
             case "tool-approval-request":
@@ -748,7 +848,7 @@ public static class V4Json
                 var (base64, url) = ReadFileData(part);
                 return url is null
                     ? new GeneratedReasoningFile(
-                        Convert.FromBase64String(base64!),
+                        ByteEncoding.FromBase64(base64!),
                         mediaType,
                         ReadProviderMetadata(part)
                     )
@@ -1069,6 +1169,15 @@ public static class V4Json
     private static bool ReadFlag(JsonElement part, string name)
     {
         return part.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
+    }
+
+    private static bool? ReadOptionalFlag(JsonElement part, string name)
+    {
+        return
+            part.TryGetProperty(name, out var value)
+            && value.ValueKind is JsonValueKind.True or JsonValueKind.False
+            ? value.GetBoolean()
+            : null;
     }
 
     private static string ReadToolInput(JsonElement part)

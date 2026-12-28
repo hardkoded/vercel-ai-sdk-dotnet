@@ -722,7 +722,7 @@ internal static class LanguageModelCallStreaming
                             inputStart.ToolName,
                             inputStart.ProviderMetadata,
                             inputStart.ProviderExecuted,
-                            inputStartTool?.IsDynamic ?? inputStart.Dynamic ?? false,
+                            inputStart.Dynamic ?? inputStartTool?.IsDynamic ?? false,
                             inputStart.InputEncoding,
                             inputStartTool?.Title
                         )
