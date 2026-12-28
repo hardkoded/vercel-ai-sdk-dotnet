@@ -592,13 +592,13 @@ public static class XaiRealtimeEventMapper
             : null;
     }
 
-    private static int? Count(JsonElement element, string name)
+    private static double? Count(JsonElement element, string name)
     {
         return
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.Number
-            ? (int)value.GetDouble()
+            ? value.GetDouble()
             : null;
     }
 }

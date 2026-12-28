@@ -46,7 +46,7 @@ public sealed class VoyageEmbeddingResult
     /// <summary>Creates an embedding result.</summary>
     public VoyageEmbeddingResult(
         IReadOnlyList<float[]> embeddings,
-        int tokens,
+        double tokens,
         IReadOnlyDictionary<string, string> headers,
         JsonElement body
     )
@@ -61,7 +61,7 @@ public sealed class VoyageEmbeddingResult
     public IReadOnlyList<float[]> Embeddings { get; }
 
     /// <summary>Token count. Zero when the provider omits usage.</summary>
-    public int Tokens { get; }
+    public double Tokens { get; }
 
     /// <summary>Response headers.</summary>
     public IReadOnlyDictionary<string, string> Headers { get; }
@@ -450,11 +450,11 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
                     }
                 }
 
-                var tokens = 0;
+                var tokens = 0d;
                 if (
                     root.TryGetProperty("usage", out var usage)
                     && usage.TryGetProperty("total_tokens", out var total)
-                    && total.TryGetInt32(out var count)
+                    && total.TryGetDouble(out var count)
                 )
                 {
                     tokens = count;

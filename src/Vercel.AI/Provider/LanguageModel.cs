@@ -42,15 +42,15 @@ public sealed class LanguageModelUsage
 {
     /// <summary>Creates usage counts.</summary>
     public LanguageModelUsage(
-        int? inputTokens,
-        int? outputTokens,
-        int? totalTokens,
-        int? cacheReadTokens = null,
-        int? cacheWriteTokens = null,
-        int? reasoningTokens = null,
+        double? inputTokens,
+        double? outputTokens,
+        double? totalTokens,
+        double? cacheReadTokens = null,
+        double? cacheWriteTokens = null,
+        double? reasoningTokens = null,
         JsonElement? raw = null,
-        int? noCacheInputTokens = null,
-        int? textTokens = null
+        double? noCacheInputTokens = null,
+        double? textTokens = null
     )
     {
         InputTokens = inputTokens;
@@ -67,31 +67,31 @@ public sealed class LanguageModelUsage
     private LanguageModelUsage() { }
 
     /// <summary>Prompt tokens.</summary>
-    public int? InputTokens { get; }
+    public double? InputTokens { get; }
 
     /// <summary>Generated tokens.</summary>
-    public int? OutputTokens { get; }
+    public double? OutputTokens { get; }
 
     /// <summary>Input plus output tokens.</summary>
-    public int? TotalTokens { get; }
+    public double? TotalTokens { get; }
 
     /// <summary>Input tokens read from cache, when the provider reports them.</summary>
-    public int? CacheReadTokens { get; }
+    public double? CacheReadTokens { get; }
 
     /// <summary>Input tokens written to cache, when the provider reports them.</summary>
-    public int? CacheWriteTokens { get; }
+    public double? CacheWriteTokens { get; }
 
     /// <summary>Output tokens spent on reasoning, when the provider reports them.</summary>
-    public int? ReasoningTokens { get; }
+    public double? ReasoningTokens { get; }
 
     /// <summary>Provider usage object, unchanged.</summary>
     public JsonElement? Raw { get; }
 
     /// <summary>Input tokens that were not served from cache, when the provider reports them.</summary>
-    public int? NoCacheInputTokens { get; }
+    public double? NoCacheInputTokens { get; }
 
     /// <summary>Output tokens that were not reasoning tokens, when the provider reports them.</summary>
-    public int? TextTokens { get; }
+    public double? TextTokens { get; }
 
     /// <summary>Adds two usage values. <see cref="Raw"/> survives only when one side is <see cref="Null"/>.</summary>
     public static LanguageModelUsage Add(LanguageModelUsage left, LanguageModelUsage right)
@@ -128,7 +128,7 @@ public sealed class LanguageModelUsage
         && TotalTokens is null
         && Raw is null;
 
-    private static int? Sum(int? left, int? right)
+    private static double? Sum(double? left, double? right)
     {
         if (left is null && right is null)
         {

@@ -1142,10 +1142,18 @@ public class OpenTelemetry : ITelemetry
                         ["gen_ai.response.finish_reasons"] = FinishReasonAttribute(e.FinishReason),
                         ["gen_ai.response.id"] = e.ResponseId,
                         ["gen_ai.response.model"] = e.ModelId,
-                        ["gen_ai.usage.input_tokens"] = e.Usage.InputTokens,
-                        ["gen_ai.usage.output_tokens"] = e.Usage.OutputTokens,
-                        ["gen_ai.usage.cache_read.input_tokens"] = e.Usage.CacheReadTokens,
-                        ["gen_ai.usage.cache_creation.input_tokens"] = e.Usage.CacheWriteTokens,
+                        ["gen_ai.usage.input_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.InputTokens
+                        ),
+                        ["gen_ai.usage.output_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.OutputTokens
+                        ),
+                        ["gen_ai.usage.cache_read.input_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.CacheReadTokens
+                        ),
+                        ["gen_ai.usage.cache_creation.input_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.CacheWriteTokens
+                        ),
                         ["gen_ai.output.messages"] = Out(() =>
                             Json(GenAiFormatMessages.FormatOutputContent(e.Content, e.FinishReason))
                         ),
@@ -1431,10 +1439,18 @@ public class OpenTelemetry : ITelemetry
                     new Dictionary<string, object?>
                     {
                         ["gen_ai.response.finish_reasons"] = FinishReasonAttribute(e.FinishReason),
-                        ["gen_ai.usage.input_tokens"] = e.Usage.InputTokens,
-                        ["gen_ai.usage.output_tokens"] = e.Usage.OutputTokens,
-                        ["gen_ai.usage.cache_read.input_tokens"] = e.Usage.CacheReadTokens,
-                        ["gen_ai.usage.cache_creation.input_tokens"] = e.Usage.CacheWriteTokens,
+                        ["gen_ai.usage.input_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.InputTokens
+                        ),
+                        ["gen_ai.usage.output_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.OutputTokens
+                        ),
+                        ["gen_ai.usage.cache_read.input_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.CacheReadTokens
+                        ),
+                        ["gen_ai.usage.cache_creation.input_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.CacheWriteTokens
+                        ),
                         ["gen_ai.output.messages"] = Out(() =>
                             Json(GenAiFormatMessages.FormatOutputContent(e.Content, e.FinishReason))
                         ),
@@ -1621,8 +1637,12 @@ public class OpenTelemetry : ITelemetry
                     {
                         ["gen_ai.response.id"] = e.Response?.Id,
                         ["gen_ai.response.model"] = e.Response?.ModelId,
-                        ["gen_ai.usage.input_tokens"] = e.Usage?.InputTokens,
-                        ["gen_ai.usage.output_tokens"] = e.Usage?.OutputTokens,
+                        ["gen_ai.usage.input_tokens"] = TelemetryAttributes.Count(
+                            e.Usage?.InputTokens
+                        ),
+                        ["gen_ai.usage.output_tokens"] = TelemetryAttributes.Count(
+                            e.Usage?.OutputTokens
+                        ),
                     }
                 ),
                 _supplementalAttributes.Select(
@@ -1812,8 +1832,12 @@ public class OpenTelemetry : ITelemetry
                     {
                         ["gen_ai.response.id"] = e.Response?.Id,
                         ["gen_ai.response.model"] = e.Response?.ModelId,
-                        ["gen_ai.usage.input_tokens"] = e.Usage?.InputTokens,
-                        ["gen_ai.usage.output_tokens"] = e.Usage?.OutputTokens,
+                        ["gen_ai.usage.input_tokens"] = TelemetryAttributes.Count(
+                            e.Usage?.InputTokens
+                        ),
+                        ["gen_ai.usage.output_tokens"] = TelemetryAttributes.Count(
+                            e.Usage?.OutputTokens
+                        ),
                     }
                 ),
                 _supplementalAttributes.Select(
@@ -2173,9 +2197,15 @@ public class OpenTelemetry : ITelemetry
                             ),
                             ["gen_ai.response.id"] = e.Response.Id,
                             ["gen_ai.response.model"] = e.Response.ModelId,
-                            ["gen_ai.usage.input_tokens"] = e.Usage.InputTokens,
-                            ["gen_ai.usage.output_tokens"] = e.Usage.OutputTokens,
-                            ["gen_ai.usage.cache_read.input_tokens"] = e.Usage.CacheReadTokens,
+                            ["gen_ai.usage.input_tokens"] = TelemetryAttributes.Count(
+                                e.Usage.InputTokens
+                            ),
+                            ["gen_ai.usage.output_tokens"] = TelemetryAttributes.Count(
+                                e.Usage.OutputTokens
+                            ),
+                            ["gen_ai.usage.cache_read.input_tokens"] = TelemetryAttributes.Count(
+                                e.Usage.CacheReadTokens
+                            ),
                             ["gen_ai.output.messages"] = Out(() =>
                                 Json(
                                     GenAiFormatMessages.FormatObjectOutputMessages(
@@ -2226,9 +2256,15 @@ public class OpenTelemetry : ITelemetry
                     new Dictionary<string, object?>
                     {
                         ["gen_ai.response.finish_reasons"] = FinishReasonAttribute(e.FinishReason),
-                        ["gen_ai.usage.input_tokens"] = e.Usage.InputTokens,
-                        ["gen_ai.usage.output_tokens"] = e.Usage.OutputTokens,
-                        ["gen_ai.usage.cache_read.input_tokens"] = e.Usage.CacheReadTokens,
+                        ["gen_ai.usage.input_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.InputTokens
+                        ),
+                        ["gen_ai.usage.output_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.OutputTokens
+                        ),
+                        ["gen_ai.usage.cache_read.input_tokens"] = TelemetryAttributes.Count(
+                            e.Usage.CacheReadTokens
+                        ),
                         ["gen_ai.output.messages"] = Out(() =>
                             e.ObjectJson is { } objectJson
                                 ? Json(
@@ -2423,7 +2459,7 @@ public class OpenTelemetry : ITelemetry
                     state.Telemetry,
                     new Dictionary<string, object?>
                     {
-                        ["gen_ai.usage.input_tokens"] = e.Usage.Tokens,
+                        ["gen_ai.usage.input_tokens"] = TelemetryAttributes.Count(e.Usage.Tokens),
                     }
                 ),
                 _supplementalAttributes.Select(
@@ -2712,9 +2748,15 @@ public class OpenTelemetry : ITelemetry
     private static Dictionary<string, object?> DetailedUsageAttributes(LanguageModelUsage usage) =>
         new()
         {
-            ["ai.usage.inputTokenDetails.noCacheTokens"] = usage.NoCacheInputTokens,
-            ["ai.usage.outputTokenDetails.textTokens"] = usage.TextTokens,
-            ["ai.usage.outputTokenDetails.reasoningTokens"] = usage.ReasoningTokens,
+            ["ai.usage.inputTokenDetails.noCacheTokens"] = TelemetryAttributes.Count(
+                usage.NoCacheInputTokens
+            ),
+            ["ai.usage.outputTokenDetails.textTokens"] = TelemetryAttributes.Count(
+                usage.TextTokens
+            ),
+            ["ai.usage.outputTokenDetails.reasoningTokens"] = TelemetryAttributes.Count(
+                usage.ReasoningTokens
+            ),
         };
 
     // Runs a call with the span as the active one, like context.with, so spans a nested call starts become its children.

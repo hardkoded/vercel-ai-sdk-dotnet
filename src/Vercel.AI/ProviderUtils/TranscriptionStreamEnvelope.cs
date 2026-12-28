@@ -516,9 +516,9 @@ public static class TranscriptionStreamEnvelope
                 )
                 {
                     usage = new OperationUsage(
-                        GetInt(usageValue, "inputTokens"),
-                        GetInt(usageValue, "outputTokens"),
-                        GetInt(usageValue, "totalTokens"),
+                        GetCount(usageValue, "inputTokens"),
+                        GetCount(usageValue, "outputTokens"),
+                        GetCount(usageValue, "totalTokens"),
                         GetNumber(usageValue, "tokens"),
                         GetNumber(usageValue, "seconds")
                     );
@@ -681,6 +681,15 @@ public static class TranscriptionStreamEnvelope
         var number = property.GetDouble();
         return number == Math.Floor(number) && number >= int.MinValue && number <= int.MaxValue
             ? (int)number
+            : null;
+    }
+
+    private static double? GetCount(JsonElement value, string name)
+    {
+        return
+            value.TryGetProperty(name, out var property)
+            && property.ValueKind == JsonValueKind.Number
+            ? property.GetDouble()
             : null;
     }
 

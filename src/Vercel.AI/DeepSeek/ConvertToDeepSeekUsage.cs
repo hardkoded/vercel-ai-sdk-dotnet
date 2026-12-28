@@ -36,17 +36,17 @@ internal static class ConvertToDeepSeekUsage
         );
     }
 
-    private static int? Int(JsonElement element, string name)
+    private static double? Int(JsonElement element, string name)
     {
         return
             element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt32(out var number)
+            && value.TryGetDouble(out var number)
             ? number
             : null;
     }
 
-    private static int? Nested(JsonElement element, string parent, string name)
+    private static double? Nested(JsonElement element, string parent, string name)
     {
         return
             element.TryGetProperty(parent, out var details)

@@ -22,12 +22,12 @@ public static class AnthropicUsage
         var reasoning = ThinkingTokens(usage);
         var input =
             usage.TryGetProperty("input_tokens", out var inputValue)
-            && inputValue.TryGetInt32(out var inputTokens)
+            && inputValue.TryGetDouble(out var inputTokens)
                 ? inputTokens
                 : 0;
         var output =
             usage.TryGetProperty("output_tokens", out var outputValue)
-            && outputValue.TryGetInt32(out var outputTokens)
+            && outputValue.TryGetDouble(out var outputTokens)
                 ? outputTokens
                 : 0;
 
@@ -38,8 +38,8 @@ public static class AnthropicUsage
             && !ServedByFallback(iterations)
         )
         {
-            var summedInput = 0;
-            var summedOutput = 0;
+            var summedInput = 0d;
+            var summedOutput = 0d;
             var executor = 0;
             foreach (var iteration in iterations.EnumerateArray())
             {
@@ -101,17 +101,17 @@ public static class AnthropicUsage
         return false;
     }
 
-    private static int NumberOrZero(JsonElement element, string name)
+    private static double NumberOrZero(JsonElement element, string name)
     {
         if (!element.TryGetProperty(name, out var value) || value.ValueKind == JsonValueKind.Null)
         {
             return 0;
         }
 
-        return value.TryGetInt32(out var number) ? number : 0;
+        return value.TryGetDouble(out var number) ? number : 0;
     }
 
-    private static int? ThinkingTokens(JsonElement usage)
+    private static double? ThinkingTokens(JsonElement usage)
     {
         if (
             !usage.TryGetProperty("output_tokens_details", out var details)
@@ -129,6 +129,6 @@ public static class AnthropicUsage
             return null;
         }
 
-        return thinking.TryGetInt32(out var number) ? number : null;
+        return thinking.TryGetDouble(out var number) ? number : null;
     }
 }

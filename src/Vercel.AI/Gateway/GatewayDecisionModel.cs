@@ -182,8 +182,8 @@ public sealed class GatewayDecisionModel : IDecisionCaller
         )
         {
             usage = new OperationUsage(
-                Integer(usageElement, "inputTokens"),
-                Integer(usageElement, "outputTokens")
+                Count(usageElement, "inputTokens"),
+                Count(usageElement, "outputTokens")
             );
         }
 
@@ -276,6 +276,16 @@ public sealed class GatewayDecisionModel : IDecisionCaller
             element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.Number
             && value.TryGetInt32(out var number)
+            ? number
+            : null;
+    }
+
+    private static double? Count(JsonElement element, string name)
+    {
+        return
+            element.TryGetProperty(name, out var value)
+            && value.ValueKind == JsonValueKind.Number
+            && value.TryGetDouble(out var number)
             ? number
             : null;
     }

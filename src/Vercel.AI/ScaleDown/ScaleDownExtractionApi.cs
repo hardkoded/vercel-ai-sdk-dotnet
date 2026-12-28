@@ -18,9 +18,9 @@ internal sealed class ScaleDownExtractionResponse
 
     public string Content { get; init; } = string.Empty;
 
-    public int? PromptTokens { get; init; }
+    public double? PromptTokens { get; init; }
 
-    public int? CompletionTokens { get; init; }
+    public double? CompletionTokens { get; init; }
 }
 
 /// <summary>One entity of the extraction content.</summary>
@@ -42,7 +42,7 @@ internal sealed class ScaleDownExtractionContent
 {
     public IReadOnlyList<ScaleDownEntity> Entities { get; init; } = [];
 
-    public int? InputTokens { get; init; }
+    public double? InputTokens { get; init; }
 
     public string? OcrText { get; init; }
 }
@@ -82,8 +82,8 @@ internal static class ScaleDownExtractionApi
             );
         }
 
-        int? promptTokens = null;
-        int? completionTokens = null;
+        double? promptTokens = null;
+        double? completionTokens = null;
         if (root.TryGetProperty("usage", out var usage) && usage.ValueKind != JsonValueKind.Null)
         {
             if (usage.ValueKind != JsonValueKind.Object)
@@ -91,8 +91,8 @@ internal static class ScaleDownExtractionApi
                 throw new FormatException("Invalid usage.");
             }
 
-            promptTokens = OptionalInt(usage, "prompt_tokens");
-            completionTokens = OptionalInt(usage, "completion_tokens");
+            promptTokens = OptionalNumber(usage, "prompt_tokens");
+            completionTokens = OptionalNumber(usage, "completion_tokens");
         }
 
         return new ScaleDownExtractionResponse
@@ -142,7 +142,7 @@ internal static class ScaleDownExtractionApi
             return new ScaleDownExtractionContent
             {
                 Entities = entities,
-                InputTokens = OptionalInt(root, "input_tokens"),
+                InputTokens = OptionalNumber(root, "input_tokens"),
                 OcrText = OptionalString(root, "ocr_text"),
             };
         }
@@ -188,12 +188,6 @@ internal static class ScaleDownExtractionApi
         return value.ValueKind == JsonValueKind.Number
             ? value.GetDouble()
             : throw new FormatException("Invalid " + name + ".");
-    }
-
-    private static int? OptionalInt(JsonElement element, string name)
-    {
-        var number = OptionalNumber(element, name);
-        return number == null ? null : (int)Math.Round(number.Value);
     }
 
     // z.number().int().nonnegative().nullish()

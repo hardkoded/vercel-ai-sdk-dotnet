@@ -114,7 +114,7 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 
         return new EmbeddingResult(
             vectors,
-            double.IsNaN(response.Tokens) ? null : (int)response.Tokens,
+            double.IsNaN(response.Tokens) ? null : (double?)response.Tokens,
             new List<CallWarning>(),
             new EmbeddingResponseInfo(
                 response.Response?.Headers,

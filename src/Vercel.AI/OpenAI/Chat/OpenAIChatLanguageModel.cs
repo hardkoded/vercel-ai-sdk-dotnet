@@ -673,7 +673,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 && accepted.ValueKind == JsonValueKind.Number
             )
             {
-                metadata["acceptedPredictionTokens"] = accepted.GetInt32();
+                metadata["acceptedPredictionTokens"] = accepted.GetDouble();
             }
 
             if (
@@ -681,7 +681,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 && rejected.ValueKind == JsonValueKind.Number
             )
             {
-                metadata["rejectedPredictionTokens"] = rejected.GetInt32();
+                metadata["rejectedPredictionTokens"] = rejected.GetDouble();
             }
         }
 
@@ -1133,7 +1133,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                             && accepted.ValueKind == JsonValueKind.Number
                         )
                         {
-                            _metadataObject["acceptedPredictionTokens"] = accepted.GetInt32();
+                            _metadataObject["acceptedPredictionTokens"] = accepted.GetDouble();
                         }
 
                         if (
@@ -1141,7 +1141,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                             && rejected.ValueKind == JsonValueKind.Number
                         )
                         {
-                            _metadataObject["rejectedPredictionTokens"] = rejected.GetInt32();
+                            _metadataObject["rejectedPredictionTokens"] = rejected.GetDouble();
                         }
                     }
                 }

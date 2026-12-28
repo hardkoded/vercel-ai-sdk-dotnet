@@ -346,7 +346,7 @@ internal static class XaiResponsesLanguageModelSupport
         }
     }
 
-    private static void Set(JsonObject json, string name, int? value)
+    private static void Set(JsonObject json, string name, double? value)
     {
         if (value.HasValue)
         {

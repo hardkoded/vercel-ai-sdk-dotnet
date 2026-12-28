@@ -204,6 +204,15 @@ public static class TelemetryAttributes
     }
 
     /// <summary>
+    /// A token count as an attribute value. A whole count is an integer, as the JavaScript exporter sends it. A
+    /// fraction stays a double.
+    /// </summary>
+    internal static object? Count(double? value) =>
+        value is { } number && number % 1 == 0 && number >= int.MinValue && number <= int.MaxValue
+            ? (object)(int)number
+            : value;
+
+    /// <summary>
     /// Selects attributes, resolving input and output callbacks and dropping values that cannot be recorded.
     /// </summary>
     /// <param name="telemetry">Recording switches. Null records every supplied value.</param>

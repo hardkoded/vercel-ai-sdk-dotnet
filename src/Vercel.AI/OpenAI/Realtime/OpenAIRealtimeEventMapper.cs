@@ -606,15 +606,15 @@ internal static class OpenAIRealtimeEventMapper
         return CompactUsage(
             new RealtimeModelV4Usage
             {
-                InputTokens = GetInt(value, "input_tokens"),
-                OutputTokens = GetInt(value, "output_tokens"),
-                CachedInputTokens = GetInt(input, "cached_tokens"),
-                InputAudioTokens = GetInt(input, "audio_tokens"),
-                InputTextTokens = GetInt(input, "text_tokens"),
-                OutputAudioTokens = GetInt(output, "audio_tokens"),
-                OutputTextTokens = GetInt(output, "text_tokens"),
-                CachedInputAudioTokens = GetInt(cached, "audio_tokens"),
-                CachedInputTextTokens = GetInt(cached, "text_tokens"),
+                InputTokens = GetDouble(value, "input_tokens"),
+                OutputTokens = GetDouble(value, "output_tokens"),
+                CachedInputTokens = GetDouble(input, "cached_tokens"),
+                InputAudioTokens = GetDouble(input, "audio_tokens"),
+                InputTextTokens = GetDouble(input, "text_tokens"),
+                OutputAudioTokens = GetDouble(output, "audio_tokens"),
+                OutputTextTokens = GetDouble(output, "text_tokens"),
+                CachedInputAudioTokens = GetDouble(cached, "audio_tokens"),
+                CachedInputTextTokens = GetDouble(cached, "text_tokens"),
             }
         );
     }
@@ -641,11 +641,11 @@ internal static class OpenAIRealtimeEventMapper
         return CompactUsage(
             new RealtimeModelV4Usage
             {
-                InputTokens = GetInt(value, "input_tokens"),
-                OutputTokens = GetInt(value, "output_tokens"),
-                InputAudioTokens = GetInt(input, "audio_tokens"),
-                InputTextTokens = GetInt(input, "text_tokens"),
-                OutputTextTokens = GetInt(value, "output_tokens"),
+                InputTokens = GetDouble(value, "input_tokens"),
+                OutputTokens = GetDouble(value, "output_tokens"),
+                InputAudioTokens = GetDouble(input, "audio_tokens"),
+                InputTextTokens = GetDouble(input, "text_tokens"),
+                OutputTextTokens = GetDouble(value, "output_tokens"),
             }
         );
     }
@@ -707,10 +707,5 @@ internal static class OpenAIRealtimeEventMapper
         }
 
         return null;
-    }
-
-    private static int? GetInt(JsonElement? parent, string name)
-    {
-        return GetDouble(parent, name) is { } number ? (int)number : null;
     }
 }

@@ -706,7 +706,7 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
 
         return parsed;
 
-        int? Count(JsonElement parent, string name)
+        double? Count(JsonElement parent, string name)
         {
             if (
                 !parent.TryGetProperty(name, out var value)
@@ -716,7 +716,7 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
                 return null;
             }
 
-            return value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var count)
+            return value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var count)
                 ? count
                 : throw Malformed(name + " must be a number.");
         }

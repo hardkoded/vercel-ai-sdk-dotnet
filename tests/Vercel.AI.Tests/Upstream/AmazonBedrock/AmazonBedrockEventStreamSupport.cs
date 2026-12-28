@@ -358,7 +358,7 @@ internal static class BedrockStreamSupport
 
     private static string Usage(LanguageModelUsage usage)
     {
-        string N(int? value) =>
+        string N(double? value) =>
             value?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "undefined";
         return "in("
             + N(usage.InputTokens)

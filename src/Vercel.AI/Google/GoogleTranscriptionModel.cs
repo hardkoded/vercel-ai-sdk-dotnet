@@ -688,10 +688,10 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
 
         private static OperationUsage ReadUsage(JsonElement usage)
         {
-            static int? Count(JsonElement element, string name) =>
+            static double? Count(JsonElement element, string name) =>
                 element.TryGetProperty(name, out var value)
                 && value.ValueKind == JsonValueKind.Number
-                && value.TryGetInt32(out var number)
+                && value.TryGetDouble(out var number)
                     ? number
                     : null;
 

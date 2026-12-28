@@ -196,7 +196,7 @@ internal static class OpenAIJson
         return number;
     }
 
-    public static int? NestedInt(JsonElement element, string objectName, string name)
+    public static double? NestedDouble(JsonElement element, string objectName, string name)
     {
         if (
             !element.TryGetProperty(objectName, out var child)
@@ -209,7 +209,7 @@ internal static class OpenAIJson
         if (
             !child.TryGetProperty(name, out var value)
             || value.ValueKind != JsonValueKind.Number
-            || !value.TryGetInt32(out var number)
+            || !value.TryGetDouble(out var number)
         )
         {
             return null;
@@ -406,14 +406,14 @@ internal static class OpenAIJson
         }
 
         var element = usage.Value;
-        var input = Int(element, "input_tokens") ?? 0;
-        var output = Int(element, "output_tokens") ?? 0;
-        var total = Int(element, "total_tokens");
-        var cacheRead = NestedInt(element, "input_tokens_details", "cached_tokens") ?? 0;
-        int? cacheWrite = HasProperty(element, "input_tokens_details", "cache_write_tokens")
-            ? NestedInt(element, "input_tokens_details", "cache_write_tokens")
+        var input = Double(element, "input_tokens") ?? 0;
+        var output = Double(element, "output_tokens") ?? 0;
+        var total = Double(element, "total_tokens");
+        var cacheRead = NestedDouble(element, "input_tokens_details", "cached_tokens") ?? 0;
+        double? cacheWrite = HasProperty(element, "input_tokens_details", "cache_write_tokens")
+            ? NestedDouble(element, "input_tokens_details", "cache_write_tokens")
             : null;
-        var reasoning = NestedInt(element, "output_tokens_details", "reasoning_tokens") ?? 0;
+        var reasoning = NestedDouble(element, "output_tokens_details", "reasoning_tokens") ?? 0;
         return new LanguageModelUsage(
             input,
             output,
@@ -434,17 +434,15 @@ internal static class OpenAIJson
             return new LanguageModelUsage(null, null, null);
         }
 
-        var input = (int)usage.InputTokens;
-        var output = (int)usage.OutputTokens;
-        var cacheRead = (int)(usage.InputTokensDetails?.CachedTokens ?? 0);
-        int? cacheWrite = usage.InputTokensDetails?.CacheWriteTokens is { } written
-            ? (int)written
-            : null;
-        var reasoning = (int)(usage.OutputTokensDetails?.ReasoningTokens ?? 0);
+        var input = usage.InputTokens;
+        var output = usage.OutputTokens;
+        var cacheRead = usage.InputTokensDetails?.CachedTokens ?? 0;
+        var cacheWrite = usage.InputTokensDetails?.CacheWriteTokens;
+        var reasoning = usage.OutputTokensDetails?.ReasoningTokens ?? 0;
         return new LanguageModelUsage(
             input,
             output,
-            usage.TotalTokens is { } total ? (int)total : null,
+            usage.TotalTokens,
             cacheRead,
             cacheWrite,
             reasoning,
@@ -462,12 +460,12 @@ internal static class OpenAIJson
         }
 
         var element = usage.Value;
-        var prompt = Int(element, "prompt_tokens");
-        var completion = Int(element, "completion_tokens");
+        var prompt = Double(element, "prompt_tokens");
+        var completion = Double(element, "completion_tokens");
         return new LanguageModelUsage(
             prompt,
             completion,
-            Int(element, "total_tokens"),
+            Double(element, "total_tokens"),
             raw: element.Clone(),
             noCacheInputTokens: prompt ?? 0,
             textTokens: completion ?? 0

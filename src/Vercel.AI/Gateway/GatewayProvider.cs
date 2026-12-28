@@ -1284,14 +1284,14 @@ public sealed class GatewayEmbeddingModel : IEmbeddingModel
                 vectors.Add(vector);
             }
 
-            int? tokens = null;
+            double? tokens = null;
             if (
                 document.RootElement.TryGetProperty("usage", out var usage)
                 && usage.ValueKind == JsonValueKind.Object
                 && usage.TryGetProperty("tokens", out var tokenCount)
             )
             {
-                tokens = tokenCount.GetInt32();
+                tokens = tokenCount.GetDouble();
             }
 
             var warnings = new List<CallWarning>();

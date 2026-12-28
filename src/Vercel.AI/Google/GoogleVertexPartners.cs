@@ -658,18 +658,18 @@ public sealed class GoogleVertexXaiProvider
         throw new NoSuchModelError(modelId, "imageModel");
     }
 
-    private static int? ReadNumber(JsonElement element, string name)
+    private static double? ReadNumber(JsonElement element, string name)
     {
         return
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt32(out var number)
+            && value.TryGetDouble(out var number)
             ? number
             : null;
     }
 
-    private static int? ReadNestedNumber(JsonElement element, string outer, string name)
+    private static double? ReadNestedNumber(JsonElement element, string outer, string name)
     {
         return
             element.ValueKind == JsonValueKind.Object

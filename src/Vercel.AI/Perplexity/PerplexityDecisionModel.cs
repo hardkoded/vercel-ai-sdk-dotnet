@@ -738,12 +738,12 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
         return answers;
     }
 
-    private static int? Count(JsonElement usage, string name)
+    private static double? Count(JsonElement usage, string name)
     {
         return
             usage.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt32(out var count)
+            && value.TryGetDouble(out var count)
             ? count
             : null;
     }

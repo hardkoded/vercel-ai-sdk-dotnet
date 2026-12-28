@@ -778,12 +778,12 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             ? number
             : null;
 
-    private static int? ReadInt(JsonElement element, string name)
+    private static double? ReadInt(JsonElement element, string name)
     {
         if (
             element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt32(out var number)
+            && value.TryGetDouble(out var number)
         )
         {
             return number;
@@ -792,7 +792,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
         return null;
     }
 
-    private static int? ReadNestedInt(JsonElement element, string parent, string name)
+    private static double? ReadNestedInt(JsonElement element, string parent, string name)
     {
         if (
             !element.TryGetProperty(parent, out var child)

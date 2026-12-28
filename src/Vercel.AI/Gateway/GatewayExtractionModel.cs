@@ -381,12 +381,12 @@ public sealed class GatewayExtractionModel : IExtractionCaller
             : null;
     }
 
-    private static int? Integer(JsonElement element, string name)
+    private static double? Integer(JsonElement element, string name)
     {
         return
             element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt32(out var number)
+            && value.TryGetDouble(out var number)
             ? number
             : null;
     }

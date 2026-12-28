@@ -19,19 +19,19 @@ internal static class ConvertOpenAIChatUsage
         }
 
         var element = usage.Value;
-        var prompt = OpenAIJson.Int(element, "prompt_tokens") ?? 0;
-        var completion = OpenAIJson.Int(element, "completion_tokens") ?? 0;
-        var total = OpenAIJson.Int(element, "total_tokens");
-        var cacheRead = OpenAIJson.NestedInt(element, "prompt_tokens_details", "cached_tokens")
+        var prompt = OpenAIJson.Double(element, "prompt_tokens") ?? 0;
+        var completion = OpenAIJson.Double(element, "completion_tokens") ?? 0;
+        var total = OpenAIJson.Double(element, "total_tokens");
+        var cacheRead = OpenAIJson.NestedDouble(element, "prompt_tokens_details", "cached_tokens")
             ?? 0;
-        int? cacheWrite = OpenAIJson.HasProperty(
+        double? cacheWrite = OpenAIJson.HasProperty(
             element,
             "prompt_tokens_details",
             "cache_write_tokens"
         )
-            ? OpenAIJson.NestedInt(element, "prompt_tokens_details", "cache_write_tokens")
+            ? OpenAIJson.NestedDouble(element, "prompt_tokens_details", "cache_write_tokens")
             : null;
-        var reasoning = OpenAIJson.NestedInt(
+        var reasoning = OpenAIJson.NestedDouble(
             element,
             "completion_tokens_details",
             "reasoning_tokens"

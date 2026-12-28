@@ -14,6 +14,10 @@ Tool call inputs, partial JSON, and the other model or caller JSON that upstream
 
 A response timestamp outside the `DateTimeOffset` range does not fail the call: the timestamp is null. Upstream has an invalid `Date` there, or a `Date` before year 1 or past year 9999. An xAI batch start still throws when the input file expiry is outside the JavaScript `Date` range, as upstream does.
 
+## Token counts
+
+Upstream types a token count as a `number`, and so does the port: the counts of `LanguageModelUsage`, `BatchModelUsage`, `BatchUsage`, `OperationUsage`, `AudioUsage`, `SpeechStreamUsage`, `RealtimeModelV4Usage`, `TokenUsage` records and `CohereBilledUnits`, and the embedding `Tokens`, are `double` or `double?`. A count is passed through as the provider sends it, including a fraction. QuiverAI image usage and Parallel decision usage are the exceptions: upstream requires whole numbers there, so a fraction fails the call.
+
 ## Wire protocols
 
 Native wire protocols have their own request mappers:

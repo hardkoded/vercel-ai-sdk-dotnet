@@ -283,13 +283,13 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
                     ? outputTokens
                     : default;
                 generation.Usage = new BatchModelUsage(
-                    Int(input, "total"),
-                    Int(input, "noCache"),
-                    Int(input, "cacheRead"),
-                    Int(input, "cacheWrite"),
-                    Int(output, "total"),
-                    Int(output, "text"),
-                    Int(output, "reasoning"),
+                    Count(input, "total"),
+                    Count(input, "noCache"),
+                    Count(input, "cacheRead"),
+                    Count(input, "cacheWrite"),
+                    Count(output, "total"),
+                    Count(output, "text"),
+                    Count(output, "reasoning"),
                     usage.Clone()
                 );
             }
@@ -445,6 +445,14 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
         && element.TryGetProperty(name, out var value)
         && value.ValueKind == JsonValueKind.Number
         && value.TryGetInt32(out var number)
+            ? number
+            : null;
+
+    private static double? Count(JsonElement element, string name) =>
+        element.ValueKind == JsonValueKind.Object
+        && element.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.Number
+        && value.TryGetDouble(out var number)
             ? number
             : null;
 

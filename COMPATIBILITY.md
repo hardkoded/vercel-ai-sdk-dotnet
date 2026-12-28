@@ -162,6 +162,8 @@ Where upstream stringifies a parsed value, the port writes a parsed `JsonElement
 
 Tool approval signatures and tool fingerprints also write numbers this way, and keep a `long` or `ulong` integer exact, so two large IDs never share a signature. A signature or baseline that an earlier version made for a number such as `5.0` or `1E-07` no longer matches.
 
+A token or character count is a `number` upstream, so it is a `double` or `double?` here and a fraction is not dropped (issue #3232). Where upstream requires a safe integer (`MapAnthropicUsageIteration`, the Deepgram transcription token counts), the port does too. A whole count is an integer OpenTelemetry attribute, as the JavaScript exporter sends it.
+
 ## Upstream behavior kept on purpose
 
 The port does these as upstream does, although they look wrong. Change one only after upstream does.

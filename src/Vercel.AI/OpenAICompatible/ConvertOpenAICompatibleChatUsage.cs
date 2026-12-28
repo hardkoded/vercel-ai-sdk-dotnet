@@ -43,12 +43,12 @@ internal static class ConvertOpenAICompatibleChatUsage
         );
     }
 
-    private static int? ReadInt(JsonElement element, string name)
+    private static double? ReadInt(JsonElement element, string name)
     {
         if (
             !element.TryGetProperty(name, out var value)
             || value.ValueKind != JsonValueKind.Number
-            || !value.TryGetInt32(out var number)
+            || !value.TryGetDouble(out var number)
         )
         {
             return null;
@@ -57,7 +57,7 @@ internal static class ConvertOpenAICompatibleChatUsage
         return number;
     }
 
-    private static int? ReadNestedInt(JsonElement element, string parent, string name)
+    private static double? ReadNestedInt(JsonElement element, string parent, string name)
     {
         if (
             !element.TryGetProperty(parent, out var child)

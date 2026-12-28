@@ -74,13 +74,13 @@ internal static class XaiResponsesResults
         }
     }
 
-    private static int RequiredInt(JsonElement element, string name)
+    private static double RequiredInt(JsonElement element, string name)
     {
         return OptionalInt(element, name)
             ?? throw new InvalidOperationException("The xAI usage is missing " + name + ".");
     }
 
-    private static int? OptionalInt(JsonElement element, string name)
+    private static double? OptionalInt(JsonElement element, string name)
     {
         if (!element.TryGetProperty(name, out var value) || value.ValueKind == JsonValueKind.Null)
         {
@@ -94,10 +94,10 @@ internal static class XaiResponsesResults
             );
         }
 
-        return (int)number;
+        return number;
     }
 
-    private static int? NestedInt(JsonElement element, string objectName, string name)
+    private static double? NestedInt(JsonElement element, string objectName, string name)
     {
         if (
             !element.TryGetProperty(objectName, out var child)

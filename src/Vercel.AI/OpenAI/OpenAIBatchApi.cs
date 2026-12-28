@@ -1355,23 +1355,23 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
             : null;
         return new BatchModelUsage(
             input,
-            input == null ? (int?)null : input - (cached ?? 0),
-            cached ?? (input == null ? (int?)null : 0),
+            input == null ? (double?)null : input - (cached ?? 0),
+            cached ?? (input == null ? (double?)null : 0),
             null,
             output,
-            output == null ? (int?)null : output - (reasoning ?? 0),
-            reasoning ?? (output == null ? (int?)null : 0),
+            output == null ? (double?)null : output - (reasoning ?? 0),
+            reasoning ?? (output == null ? (double?)null : 0),
             usage.Clone()
         );
     }
 
-    private static int? Int(JsonElement element, string name)
+    private static double? Int(JsonElement element, string name)
     {
         return
             element.ValueKind == JsonValueKind.Object
             && element.TryGetProperty(name, out var value)
             && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt32(out var number)
+            && value.TryGetDouble(out var number)
             ? number
             : null;
     }

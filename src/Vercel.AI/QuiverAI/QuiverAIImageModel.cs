@@ -166,7 +166,7 @@ public sealed class QuiverAIImageModel : IImageModel
             && credits.ValueKind == JsonValueKind.Number
         )
         {
-            quiverai["credits"] = credits.GetInt32();
+            quiverai["credits"] = credits.GetDouble();
         }
 
         quiverai["images"] = imageMetadata;
@@ -177,9 +177,9 @@ public sealed class QuiverAIImageModel : IImageModel
         )
         {
             usage = new ImageModelUsage(
-                usageElement.GetProperty("input_tokens").GetInt32(),
-                usageElement.GetProperty("output_tokens").GetInt32(),
-                usageElement.GetProperty("total_tokens").GetInt32()
+                usageElement.GetProperty("input_tokens").GetDouble(),
+                usageElement.GetProperty("output_tokens").GetDouble(),
+                usageElement.GetProperty("total_tokens").GetDouble()
             );
         }
 

@@ -395,7 +395,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 
                 // Image inputs are billed in image tokens. Embed v3.0 models bill images per image and
                 // report no tokens for them.
-                int? tokens =
+                double? tokens =
                     root.TryGetProperty("meta", out var meta)
                     && meta.TryGetProperty("billed_units", out var billed)
                         ? TokenCount(billed, "input_tokens") + TokenCount(billed, "image_tokens")
@@ -409,9 +409,9 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
         );
     }
 
-    private static int TokenCount(JsonElement billed, string name) =>
+    private static double TokenCount(JsonElement billed, string name) =>
         billed.TryGetProperty(name, out var count) && count.ValueKind == JsonValueKind.Number
-            ? count.GetInt32()
+            ? count.GetDouble()
             : 0;
 
     private static void ValidateContentLength(int contentCount, int valueCount)

@@ -17,19 +17,19 @@ internal static class OpenResponsesResults
     /// <summary>Converts a Responses <c>usage</c> object. Uncached input and text output are derived from the details.</summary>
     public static LanguageModelUsage Usage(JsonElement usage)
     {
-        var inputTokens = OpenAIJson.Int(usage, "input_tokens");
-        var cachedInputTokens = OpenAIJson.NestedInt(
+        var inputTokens = OpenAIJson.Double(usage, "input_tokens");
+        var cachedInputTokens = OpenAIJson.NestedDouble(
             usage,
             "input_tokens_details",
             "cached_tokens"
         );
-        var cacheWriteTokens = OpenAIJson.NestedInt(
+        var cacheWriteTokens = OpenAIJson.NestedDouble(
             usage,
             "input_tokens_details",
             "cache_write_tokens"
         );
-        var outputTokens = OpenAIJson.Int(usage, "output_tokens");
-        var reasoningTokens = OpenAIJson.NestedInt(
+        var outputTokens = OpenAIJson.Double(usage, "output_tokens");
+        var reasoningTokens = OpenAIJson.NestedDouble(
             usage,
             "output_tokens_details",
             "reasoning_tokens"
