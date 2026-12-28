@@ -1365,7 +1365,8 @@ public static class Batch
     /// Opens results immediately and normalizes them as they are read. Each item is read from the provider only when
     /// the caller asks for it. Stopping the enumeration early releases the provider response. A caller that does not
     /// read the results calls <see cref="AsyncIterableStream{T}.CancelAsync"/> to release it. While the results are
-    /// still opening, that call aborts the opening and does not wait for it. The results can be read once. Use <see cref="GetAllBatchResultsAsync"/> to read every result into a list.
+    /// still opening, that call aborts the opening and does not wait for it. A timeout or a cancelled token releases the
+    /// response at once, also between two reads. The results can be read once. Use <see cref="GetAllBatchResultsAsync"/> to read every result into a list.
     /// </summary>
     public static AsyncIterableStream<BatchItemResult> GetBatchResults(
         GetBatchResultsOptions options,
@@ -1510,16 +1511,16 @@ public static class Batch
                     readCancellation
                 );
                 // A yield cannot sit in a try with a catch, so only the read is inside it.
-                await using var enumerator = items
-                    .WithCancellation(linked.Token)
-                    .ConfigureAwait(false)
-                    .GetAsyncEnumerator();
+                await using var enumerator = new AbortableEnumerator<BatchItem>(
+                    items,
+                    linked.Token
+                );
                 while (true)
                 {
                     TResult result;
                     try
                     {
-                        if (!await enumerator.MoveNextAsync())
+                        if (!await enumerator.MoveNextAsync().ConfigureAwait(false))
                         {
                             break;
                         }
