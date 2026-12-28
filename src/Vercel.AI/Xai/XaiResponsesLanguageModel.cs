@@ -94,32 +94,35 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        JsonDocument document;
-        try
+        return http.Read(() =>
         {
-            document = SecureJson.ParseDocument(http.Body);
-        }
-        catch (JsonException)
-        {
-            throw new ApiException("Invalid JSON response", 200, http.Body);
-        }
-
-        using (document)
-        {
+            JsonDocument document;
             try
             {
-                return Parse(document.RootElement, prepared, http.Body, http.Headers);
+                document = SecureJson.ParseDocument(http.Body);
             }
-            catch (InvalidOperationException exception)
+            catch (JsonException)
             {
-                throw new ApiException(
-                    "Invalid JSON response: " + exception.Message,
-                    200,
-                    http.Body,
-                    exception
-                );
+                throw new ApiException("Invalid JSON response", 200, http.Body);
             }
-        }
+
+            using (document)
+            {
+                try
+                {
+                    return Parse(document.RootElement, prepared, http.Body, http.Headers);
+                }
+                catch (InvalidOperationException exception)
+                {
+                    throw new ApiException(
+                        "Invalid JSON response: " + exception.Message,
+                        200,
+                        http.Body,
+                        exception
+                    );
+                }
+            }
+        });
     }
 
     /// <inheritdoc />

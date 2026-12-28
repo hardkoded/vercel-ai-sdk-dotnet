@@ -203,20 +203,26 @@ public sealed class XaiBatch : BatchResultsApiBase
         }
 
         var page = await GetJsonAsync(url, call, cancellationToken).ConfigureAwait(false);
-        if (!page.TryGetProperty("batches", out var data) || data.ValueKind != JsonValueKind.Array)
+        return RequestBodies.Read(RequestBodies.NoBody, () =>
         {
-            throw new ApiException("Invalid JSON response", 200, page.GetRawText());
-        }
+            if (
+                !page.TryGetProperty("batches", out var data)
+                || data.ValueKind != JsonValueKind.Array
+            )
+            {
+                throw new ApiException("Invalid JSON response", 200, page.GetRawText());
+            }
 
-        var batches = new List<ListedBatch>();
-        foreach (var batch in data.EnumerateArray())
-        {
-            batches.Add(
-                Fill(new ListedBatch { Id = Str(ValidateBatch(batch), "batch_id")! }, batch)
-            );
-        }
+            var batches = new List<ListedBatch>();
+            foreach (var batch in data.EnumerateArray())
+            {
+                batches.Add(
+                    Fill(new ListedBatch { Id = Str(ValidateBatch(batch), "batch_id")! }, batch)
+                );
+            }
 
-        return new BatchListResult(batches, Str(page, "pagination_token"));
+            return new BatchListResult(batches, Str(page, "pagination_token"));
+        });
     }
 
     /// <inheritdoc />
@@ -373,7 +379,7 @@ public sealed class XaiBatch : BatchResultsApiBase
                 XaiError.FailedResponseHandler
             )
             .ConfigureAwait(false);
-        return Validate(response.Body);
+        return response.Read(() => Validate(response.Body));
     }
 
     private async Task<JsonElement> GetJsonAsync(
@@ -393,7 +399,7 @@ public sealed class XaiBatch : BatchResultsApiBase
                 XaiError.FailedResponseHandler
             )
             .ConfigureAwait(false);
-        return ParseJson(response.Body);
+        return response.Read(() => ParseJson(response.Body));
     }
 
     private async Task<JsonElement> RetrieveBatchAsync(
@@ -401,14 +407,13 @@ public sealed class XaiBatch : BatchResultsApiBase
         CancellationToken cancellationToken
     )
     {
-        return ValidateBatch(
-            await GetJsonAsync(
-                    Url("/batches/" + Uri.EscapeDataString(call.BatchId ?? string.Empty)),
-                    call,
-                    cancellationToken
-                )
-                .ConfigureAwait(false)
-        );
+        var batch = await GetJsonAsync(
+                Url("/batches/" + Uri.EscapeDataString(call.BatchId ?? string.Empty)),
+                call,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return RequestBodies.Read(RequestBodies.NoBody, () => ValidateBatch(batch));
     }
 
     private static JsonElement Validate(string body)
@@ -460,7 +465,9 @@ public sealed class XaiBatch : BatchResultsApiBase
                 || results.EnumerateArray().Any(result => !IsValidResult(result))
             )
             {
-                throw new ApiException("Invalid JSON response", 200, page.GetRawText());
+                var error = new ApiException("Invalid JSON response", 200, page.GetRawText());
+                error.SetRequestBodyValues(RequestBodies.NoBody());
+                throw error;
             }
 
             foreach (var result in results.EnumerateArray())

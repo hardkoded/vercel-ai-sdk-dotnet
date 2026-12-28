@@ -133,30 +133,33 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
             .PostMultipartAsync(uri, form, headers, cancellationToken)
             .ConfigureAwait(false);
         using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement;
-        if (!root.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String)
+        return response.Read(() =>
         {
-            throw InvalidResponse("id", response.Body, root);
-        }
+            var root = document.RootElement;
+            if (!root.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String)
+            {
+                throw InvalidResponse("id", response.Body, root);
+            }
 
-        var metadata = new JsonObject();
-        AddLiteral(metadata, root, "object", "object", "file", response.Body);
-        AddFilename(metadata, root, response.Body);
-        AddLiteral(metadata, root, "purpose", "purpose", "user_data", response.Body);
-        AddCount(metadata, root, "bytes", "bytes", response.Body);
-        AddCount(metadata, root, "created_at", "createdAt", response.Body);
-        AddCount(metadata, root, "expires_at", "expiresAt", response.Body);
-        var returnedName = metadata["filename"]?.GetValue<string>();
-        return new UploadFileModelResult(
-            new ProviderFileReference(id.GetStringValue()!, "deepseek"),
-            mediaType,
-            string.IsNullOrEmpty(returnedName)
-                ? (string.IsNullOrEmpty(fileName) ? null : fileName)
-                : returnedName,
-            providerMetadata: JsonStrings.SerializeToElement(
-                new JsonObject { ["deepseek"] = metadata }
-            )
-        );
+            var metadata = new JsonObject();
+            AddLiteral(metadata, root, "object", "object", "file", response.Body);
+            AddFilename(metadata, root, response.Body);
+            AddLiteral(metadata, root, "purpose", "purpose", "user_data", response.Body);
+            AddCount(metadata, root, "bytes", "bytes", response.Body);
+            AddCount(metadata, root, "created_at", "createdAt", response.Body);
+            AddCount(metadata, root, "expires_at", "expiresAt", response.Body);
+            var returnedName = metadata["filename"]?.GetValue<string>();
+            return new UploadFileModelResult(
+                new ProviderFileReference(id.GetStringValue()!, "deepseek"),
+                mediaType,
+                string.IsNullOrEmpty(returnedName)
+                    ? (string.IsNullOrEmpty(fileName) ? null : fileName)
+                    : returnedName,
+                providerMetadata: JsonStrings.SerializeToElement(
+                    new JsonObject { ["deepseek"] = metadata }
+                )
+            );
+        });
     }
 
     private static byte[] InlineBytes(UploadData data)

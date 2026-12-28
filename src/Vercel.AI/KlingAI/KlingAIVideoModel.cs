@@ -195,21 +195,25 @@ public sealed class KlingAIVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        string? taskId;
-        try
+        var taskId = response.Read(() =>
         {
-            using var document = SecureJson.ParseDocument(response.Body);
-            var data = ReadEnvelope(document.RootElement, response.Body);
-            taskId = data.HasValue ? String(data.Value, "task_id") : null;
-            if (data.HasValue && taskId == null)
+            try
+            {
+                using var document = SecureJson.ParseDocument(response.Body);
+                var data = ReadEnvelope(document.RootElement, response.Body);
+                var id = data.HasValue ? String(data.Value, "task_id") : null;
+                if (data.HasValue && id == null)
+                {
+                    throw new ApiException("Invalid JSON response", 200, response.Body);
+                }
+
+                return id;
+            }
+            catch (JsonException)
             {
                 throw new ApiException("Invalid JSON response", 200, response.Body);
             }
-        }
-        catch (JsonException)
-        {
-            throw new ApiException("Invalid JSON response", 200, response.Body);
-        }
+        });
 
         if (string.IsNullOrEmpty(taskId))
         {
@@ -271,22 +275,30 @@ public sealed class KlingAIVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        JsonElement? data;
-        try
+        var (data, status) = response.Read(() =>
         {
-            using var document = SecureJson.ParseDocument(response.Body);
-            data = ReadEnvelope(document.RootElement, response.Body)?.Clone();
-        }
-        catch (JsonException)
-        {
-            throw new ApiException("Invalid JSON response", 200, response.Body);
-        }
+            JsonElement? envelope;
+            try
+            {
+                using var document = SecureJson.ParseDocument(response.Body);
+                envelope = ReadEnvelope(document.RootElement, response.Body)?.Clone();
+            }
+            catch (JsonException)
+            {
+                throw new ApiException("Invalid JSON response", 200, response.Body);
+            }
 
-        var status = data.HasValue ? String(data.Value, "task_status") : null;
-        if (data.HasValue && (String(data.Value, "task_id") == null || status == null))
-        {
-            throw new ApiException("Invalid JSON response", 200, response.Body);
-        }
+            var taskStatus = envelope.HasValue ? String(envelope.Value, "task_status") : null;
+            if (
+                envelope.HasValue
+                && (String(envelope.Value, "task_id") == null || taskStatus == null)
+            )
+            {
+                throw new ApiException("Invalid JSON response", 200, response.Body);
+            }
+
+            return (envelope, taskStatus);
+        });
 
         if (status == "succeed")
         {
@@ -330,7 +342,9 @@ public sealed class KlingAIVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        var createResponse = KlingAIV4Tasks.ParseCreateTaskResponse(response.Body);
+        var createResponse = response.Read(() =>
+            KlingAIV4Tasks.ParseCreateTaskResponse(response.Body)
+        );
         if (createResponse.Code != 0)
         {
             throw new AiSdkException(

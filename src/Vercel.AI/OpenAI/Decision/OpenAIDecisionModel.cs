@@ -262,9 +262,9 @@ public sealed class OpenAIDecisionModel : IDecisionCaller
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ParseDocument(response.Body);
+        using var document = response.Read(() => ParseDocument(response.Body));
         var root = document.RootElement.Clone();
-        var parsed = ParseAnswers(root, response.Body);
+        var parsed = response.Read(() => ParseAnswers(root, response.Body));
 
         var answers = new Dictionary<string, DecisionAnswer>();
         foreach (var answer in parsed)

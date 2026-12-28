@@ -130,7 +130,7 @@ public sealed class GoogleVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        var operationName = ReadOperation(response.Body).Name;
+        var operationName = response.Read(() => ReadOperation(response.Body)).Name;
         if (string.IsNullOrEmpty(operationName))
         {
             throw new AiSdkException("No operation name returned from API");
@@ -180,7 +180,7 @@ public sealed class GoogleVideoModel : IVideoModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var statusOperation = ReadOperation(response.Body);
+        var statusOperation = response.Read(() => ReadOperation(response.Body));
 
         if (statusOperation.Done != true)
         {

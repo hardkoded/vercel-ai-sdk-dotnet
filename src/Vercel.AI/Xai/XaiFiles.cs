@@ -622,7 +622,8 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
             response.StatusCode,
             url.AbsoluteUri,
             response.Headers,
-            schema
+            schema,
+            response.RequestBodyValues?.Invoke()
         );
 
     private static XaiFileResult ReadFile(

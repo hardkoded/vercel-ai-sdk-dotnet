@@ -144,7 +144,9 @@ public sealed class TencentVideoModel : IVideoModel
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            var root = TencentTokenHubError.ReadResponse(exchange, url.AbsoluteUri);
+            var root = exchange.Read(() =>
+                TencentTokenHubError.ReadResponse(exchange, url.AbsoluteUri)
+            );
             string? id = null;
             if (
                 root.TryGetProperty("data", out var data)
@@ -201,7 +203,10 @@ public sealed class TencentVideoModel : IVideoModel
                 || taskIdValue.ValueKind != JsonValueKind.String
             )
             {
-                throw new ApiException("Invalid JSON response", 200, result.Value.GetRawText());
+                throw new ApiException("Invalid JSON response", 200, result.Value.GetRawText())
+                {
+                    RequestBodyValues = body,
+                };
             }
 
             taskId = taskIdValue.GetStringValue()!;
@@ -255,7 +260,9 @@ public sealed class TencentVideoModel : IVideoModel
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            var root = TencentTokenHubError.ReadResponse(exchange, url.AbsoluteUri);
+            var root = exchange.Read(() =>
+                TencentTokenHubError.ReadResponse(exchange, url.AbsoluteUri)
+            );
             return TencentTokenHubVideo.InterpretTokenHubKlingStatus(
                 root,
                 taskId!,

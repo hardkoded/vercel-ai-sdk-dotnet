@@ -269,7 +269,9 @@ public sealed class AmazonBedrockImageModel : IImageModel
             .ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            throw AmazonBedrockErrors.Create((int)response.StatusCode, text);
+            var error = AmazonBedrockErrors.Create((int)response.StatusCode, text);
+            error.SetRequestBodyValues(RequestBodies.FromJson(json));
+            throw error;
         }
 
         var responseHeaders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

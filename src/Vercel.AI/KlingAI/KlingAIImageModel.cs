@@ -292,7 +292,9 @@ public sealed class KlingAIImageModel : IImageModel
             throw ProviderHttp.WithMessage(exception, message);
         }
 
-        var createResponse = KlingAIV4Tasks.ParseCreateTaskResponse(created.Body);
+        var createResponse = created.Read(() =>
+            KlingAIV4Tasks.ParseCreateTaskResponse(created.Body)
+        );
         if (createResponse.Code != 0)
         {
             throw new AiSdkException(

@@ -92,6 +92,21 @@ public sealed class AlibabaVideoModel : IVideoModel
         TimeSpan.FromSeconds(1)
     );
 
+    // Upstream's alibabaVideoErrorSchema.
+    private static readonly JsonNode AlibabaVideoErrorSchema = JsonStrings.ParseLiteral(
+        """
+        {
+          "type": "object",
+          "required": ["message"],
+          "properties": {
+            "code": { "type": ["string", "null"] },
+            "message": { "type": "string" },
+            "request_id": { "type": ["string", "null"] }
+          }
+        }
+        """
+    )!;
+
     // Upstream's alibabaVideoCreateTaskSchema.
     private static readonly JsonNode AlibabaVideoCreateTaskSchema = JsonStrings.ParseLiteral(
         """
@@ -266,7 +281,8 @@ public sealed class AlibabaVideoModel : IVideoModel
                 ProviderExchange.Json(body.StringifyJson()),
                 headers,
                 cancellationToken,
-                AlibabaVideoFailedResponseHandler
+                errorResponseHandler: AlibabaVideoFailedResponseHandler,
+                requestBodyValues: body
             )
             .ConfigureAwait(false);
 
@@ -322,7 +338,8 @@ public sealed class AlibabaVideoModel : IVideoModel
                     call.Headers
                 ),
                 cancellationToken,
-                AlibabaVideoFailedResponseHandler
+                errorResponseHandler: AlibabaVideoFailedResponseHandler,
+                requestBodyValues: new JsonObject()
             )
             .ConfigureAwait(false);
         var providerResponse = new ProviderResponse(
@@ -363,25 +380,35 @@ public sealed class AlibabaVideoModel : IVideoModel
         return new VideoStatusResult("pending", response: providerResponse);
     }
 
-    private static ApiException AlibabaVideoFailedResponseHandler(int statusCode, string body)
+    // Maps to alibabaVideoFailedResponseHandler. The status still picks the exception type of the port.
+    private static async Task<Exception> AlibabaVideoFailedResponseHandler(
+        HttpResponseMessage response,
+        string url,
+        object? requestBodyValues,
+        CancellationToken cancellationToken
+    )
     {
         // DashScope native API error format (different from OpenAI-compatible endpoint).
-        string? message = null;
-        try
-        {
-            using var document = SecureJson.ParseDocument(body);
-            message = String(document.RootElement, "message");
-        }
-        catch (JsonException)
-        {
-            // Not the documented error shape: fall back to the shared extraction below.
-        }
-
-        return ProviderHttp.MapStatus(
-            statusCode,
-            message ?? JsonValues.ExtractErrorMessage(body, statusCode),
-            body
+        var error = await ResponseHandlers
+            .CreateJsonErrorResponseAsync(
+                response,
+                url,
+                requestBodyValues,
+                AlibabaVideoErrorSchema,
+                data => data.GetProperty("message").GetStringValue()!,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        var typed = ProviderHttp.MapStatusWithHeaders(
+            error.StatusCode,
+            error.Message,
+            error.ResponseBody,
+            error.ResponseHeaders,
+            url,
+            requestBodyValues
         );
+        typed.SetErrorData(error.ErrorData);
+        return typed;
     }
 
     // Returns the documented fields only, as upstream's zod objects do.

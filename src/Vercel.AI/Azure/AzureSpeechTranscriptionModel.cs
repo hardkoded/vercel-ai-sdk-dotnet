@@ -209,12 +209,14 @@ internal sealed class AzureSpeechTranscriptionModel
             )
             .ConfigureAwait(false);
         var body = Encoding.UTF8.GetString(response.Body);
-        using var document = OpenAIJson.ParseResponse(body);
+        using var document = response.Read(() => OpenAIJson.ParseResponse(body));
         var root = document.RootElement;
         var error = ProviderOptionShape.Validate(root, ResponseShape, false, "combinedPhrases");
         if (error != null)
         {
-            throw new ApiException("Invalid JSON response: " + error, 200, body);
+            var failure = new ApiException("Invalid JSON response: " + error, 200, body);
+            failure.SetRequestBodyValues(response.RequestBodyValues?.Invoke());
+            throw failure;
         }
 
         var phrases =
