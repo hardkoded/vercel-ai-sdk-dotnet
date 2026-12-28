@@ -133,15 +133,26 @@ public sealed class MessageConversionTests
                     Prompt = new ModelMessage[]
                     {
                         new AssistantModelMessage(
-                            null,
-                            new[] { new GeneratedToolCall("test", "test", "{}") },
-                            "thinking..."
+                            new AssistantContentPart[]
+                            {
+                                new AssistantToolCallPart(
+                                    new GeneratedToolCall("test", "test", "{}")
+                                ),
+                                new AssistantToolResultPart(
+                                    "test",
+                                    "test",
+                                    new ToolModelMessage("test", "test", "\"test\"", false)
+                                ),
+                                new AssistantReasoningPart("thinking..."),
+                            }
                         ),
                     },
                 },
                 CancellationToken.None
             );
         Assert.Empty(result.Warnings);
+        var input = Assert.Single(JsonNode.Parse(capture.Requests[0].Body)!["input"]!.AsArray())!;
+        Assert.Equal("thinking...", input["content"]![0]!["text"]!.GetValue<string>());
     }
 
     [Fact]
