@@ -82,6 +82,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
                 await _provider
                     .CreateHeadersAsync(options.Headers, cancellationToken)
                     .ConfigureAwait(false),
+                AlibabaError.AlibabaFailedResponseHandler,
                 cancellationToken
             )
             .ConfigureAwait(false);
@@ -178,6 +179,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
                 await _provider
                     .CreateHeadersAsync(options.Headers, cancellationToken)
                     .ConfigureAwait(false),
+                AlibabaError.AlibabaFailedResponseHandler,
                 cancellationToken
             )
             .ConfigureAwait(false);
