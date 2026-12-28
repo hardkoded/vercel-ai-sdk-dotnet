@@ -57,10 +57,13 @@ export default defineConfig({
                     items: [
                         { label: "Quickstart", slug: "quickstart" },
                         { label: "Tools", slug: "tools" },
+                        { label: "Async tools", slug: "async-tools" },
                         { label: "Compaction", slug: "compaction" },
                         { label: "Speech", slug: "speech" },
                         { label: "Streaming", slug: "streaming" },
                         { label: "Providers", slug: "providers" },
+                        { label: "Auto Routing", slug: "auto-routing" },
+                        { label: "Gateway webhooks", slug: "gateway-webhooks" },
                         { label: "TypeSafe", slug: "typesafe-ai" },
                         { label: "ScaleDown", slug: "scaledown" },
                         { label: "Realtime", slug: "realtime" },

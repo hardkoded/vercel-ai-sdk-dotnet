@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Claude Sonnet 5.6 keeps working through the AI Gateway while a slow tool runs, with GenerateTextAsync and StreamTextAsync.</Description>
+    </PropertyGroup>
+</Project>

@@ -82,6 +82,9 @@
         <Project Path="examples/StreamTextGatewayToolBrowserbaseSearchParams/StreamTextGatewayToolBrowserbaseSearchParams.csproj" />
         <Project Path="examples/GenerateTextGatewayOpenAIPromptCacheExplicit/GenerateTextGatewayOpenAIPromptCacheExplicit.csproj" />
         <Project Path="examples/GenerateTextGatewayProviderOptionsCaching/GenerateTextGatewayProviderOptionsCaching.csproj" />
+        <Project Path="examples/GatewayAsyncToolCalling/GatewayAsyncToolCalling.csproj" />
+        <Project Path="examples/GatewayBatchWebhook/GatewayBatchWebhook.csproj" />
+        <Project Path="examples/GenerateTextGatewayAutoRouting/GenerateTextGatewayAutoRouting.csproj" />
         <Project Path="examples/GenerateTextGatewayProviderOptionsSessionId/GenerateTextGatewayProviderOptionsSessionId.csproj" />
         <Project Path="examples/GenerateTextGatewayToolExaSearch/GenerateTextGatewayToolExaSearch.csproj" />
         <Project Path="examples/StreamTextGatewayToolExaSearch/StreamTextGatewayToolExaSearch.csproj" />

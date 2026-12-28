@@ -28,6 +28,7 @@ using Vercel.AI;
 using Vercel.AI.Gateway;
 
 var client = new AiClient(GatewayProvider.Create());
+var conversationId = $"sess_{Guid.NewGuid()}";
 
 var result = await client.GenerateTextAsync(
     new GenerateTextOptions
@@ -62,54 +63,100 @@ What to know:
 - **Compliance.** `vercel/auto` doesn't require ZDR for target models by default. Set `ZeroDataRetention = true` and `DisallowPromptTraining = true` in `GatewayProviderOptions` when your team qualifies. Team model and provider allowlists narrow the targets. Auto Routing uses Vercel's credentials, so BYOK doesn't apply.
 - **When not to use it.** Call a model directly when every request must hit the same model, such as evals or reproducible output.
 
-`GatewayModelCapabilitiesLookup.Get("vercel/auto")` returns the router entry: it lists no providers and no per-model options, because the router picks the model per request. `gateway` provider options still apply. See [Vercel AI Gateway](/models/vercel-ai-gateway/).
+`GatewayModelCapabilitiesLookup.Get("vercel/auto")` returns the router entry: it lists no providers and no per-model options, because the router picks the model per request. `gateway` provider options still apply. See the [Auto Routing guide](/auto-routing/), which we ran against the live Gateway, and [Vercel AI Gateway](/models/vercel-ai-gateway/).
 
 The same catalog update adds the Gateway's new models as `Gateway*ModelId` constants and removes 11 retired ones (see [breaking changes](#breaking-changes)). A string ID still works for any model.
 
 ## Claude Opus 5.6 and Sonnet 5.6, with async tools
 
-`claude-opus-5-6` and `claude-sonnet-5-6` are available on Anthropic, Amazon Bedrock, and the AI Gateway, with adaptive thinking ([#2917](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2917)). When the model reports `schema_enforcement_failed`, the call now finishes with `FinishReason.Error` and the tool call doesn't run.
+`claude-opus-5-6` and `claude-sonnet-5-6` are available on Anthropic and Amazon Bedrock, and as `anthropic/claude-opus-5.6` and `anthropic/claude-sonnet-5.6` (`GatewayModelId.AnthropicClaudeSonnet56`) on the AI Gateway, with adaptive thinking ([#2917](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2917)). When the model reports `schema_enforcement_failed`, the call now finishes with `FinishReason.Error` and the tool call doesn't run.
 
 Claude 5.6 also supports **async tools**: Claude gets a `running` result at once, keeps working, and receives the final result in a later step ([#2921](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2921), [#2942](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2942), [#2945](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2945), [#2948](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2948)). Mark a tool `Async` and add Claude's wait tool:
 
 ```csharp
-var runTests = new Tool("run_tests", null, schema, RunTestsAsync)
-{
-    ProviderOptions = new AnthropicToolOptions { Async = true },
-};
+using Vercel.AI;
+using Vercel.AI.Anthropic;
+using Vercel.AI.Gateway;
 
-// Tools: run_tests plus AnthropicTools.Wait20261101()
+var runTests = Tool.Function(
+    "run_tests",
+    "Run a package test suite. A run takes minutes.",
+    async (RunTestsInput input, CancellationToken cancellationToken) =>
+    {
+        await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
+        return $"{input.Package}: 227 passed, 1 failed (test_login)";
+    }
+);
+runTests.ProviderOptions = new AnthropicToolOptions { Async = true };
+
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = GatewayProvider.Create().LanguageModel(GatewayModelId.AnthropicClaudeSonnet56),
+        Tools = [runTests, AnthropicTools.Wait20261101(maxWaitSeconds: 600)],
+        Prompt = "Run the tests of the api package and tell me what failed.",
+        StopWhen = StopWhen.IsStepCount(10),
+    }
+);
+
+Console.WriteLine(result.Text);
+
+record RunTestsInput(string Package);
 ```
 
-`GenerateTextAsync`, `StreamTextAsync`, `Agent`, and the UI message history all handle it. See the [async tool examples](https://github.com/hardkoded/vercel-ai-sdk-dotnet/tree/main/examples/UIMessageStreamAnthropicAsyncToolCalling), which include a Blazor chat page ([#2992](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2992)).
+`GenerateTextAsync`, `StreamTextAsync`, `Agent`, and the UI message history all handle it. The [Async tools guide](/async-tools/) walks through a real run, step by step. See also the [async tool examples](https://github.com/hardkoded/vercel-ai-sdk-dotnet/tree/main/examples/UIMessageStreamAnthropicAsyncToolCalling), which include a Blazor chat page ([#2992](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2992)).
 
 ## Typed tools and objects: no more JSON strings
 
 Tool input and output schemas, inputs, and results are now typed ([#2988](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2988), [#2989](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2989)). The schema comes from your type, the input arrives deserialized, and the result is serialized for you, on `net10.0` and `netstandard2.0`:
 
 ```csharp
-record RunTestsInput(string Package);
+using Vercel.AI;
+using Vercel.AI.Gateway;
 
-var runTests = Tool.Function(
-    "run_tests",
-    "Run the tests of a package",
-    async (RunTestsInput input, CancellationToken cancellationToken) => "227 passed, 1 failed (test_login)"
+var weather = Tool.Function(
+    "weather",
+    "Returns a short forecast.",
+    (CityInput input, CancellationToken cancellationToken) =>
+        Task.FromResult(new { city = input.City, forecast = "sunny" })
 );
+
+var client = new AiClient(GatewayProvider.Create());
+var result = await client.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        ModelId = "openai/gpt-6.2-sol",
+        Prompt = "Weather in Lisbon?",
+        Tools = [weather],
+        StopWhen = StopWhen.IsStepCount(4),
+    }
+);
+
+Console.WriteLine(result.Text);
+
+record CityInput(string City);
 ```
 
 `GenerateObjectAsync<T>` and `StreamObjectAsync<T>` derive the schema from `T` when you don't set `Schema` ([#3038](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3038)):
 
 ```csharp
-record Recipe(string Name, List<string> Steps);
+using Vercel.AI;
+using Vercel.AI.Gateway;
+using Vercel.AI.GenerateObject;
 
+var client = new AiClient(GatewayProvider.Create());
 var result = await client.GenerateObjectAsync(
-    new GenerateObjectOptions<Recipe> { Model = model, Prompt = "A lasagna recipe" }
+    new GenerateObjectOptions<Recipe> { ModelId = "openai/gpt-6.2-sol", Prompt = "A lasagna recipe" }
 );
+
+Console.WriteLine($"{result.Object.Name}: {result.Object.Steps.Count} steps");
+
+record Recipe(string Name, List<string> Steps);
 ```
 
 ## AI Gateway: webhooks and retries
 
-`GatewayWebhook.VerifyGatewayWebhookAsync` verifies the signed webhook the Gateway sends when a batch or async video job finishes ([#3032](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3032)). It checks the HMAC, the timestamp (300 s by default), and the body size (64 KiB), then returns a typed `GatewayBatchWebhookEvent` or `GatewayVideoWebhookEvent`. On failure it throws `GatewayWebhookVerificationError` with the status to answer (401, 413, or 400). It reads an ASP.NET Core `HttpRequest` or an `HttpRequestMessage`.
+`GatewayWebhook.VerifyGatewayWebhookAsync` verifies the signed webhook the Gateway sends when a batch or async video job finishes ([#3032](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3032)). It checks the HMAC, the timestamp (300 s by default), and the body size (64 KiB), then returns a typed `GatewayBatchWebhookEvent` or `GatewayVideoWebhookEvent`. On failure it throws `GatewayWebhookVerificationError` with the status to answer (401, 413, or 400). It reads an ASP.NET Core `HttpRequest` or an `HttpRequestMessage`. The [Gateway webhooks guide](/gateway-webhooks/) builds the whole flow in ASP.NET Core, from starting a batch to verifying the delivery.
 
 Gateway calls that fail with a retryable error (408, 409, 429, or 5xx) are now retried up to `MaxRetries` and honor `retry-after` ([#3251](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3251)). Before, they threw after one request. Gateway generate and stream results now keep every part and field ([#3247](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3247), [#3280](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3280)), and batch results keep every content part ([#3214](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3214)).
 
