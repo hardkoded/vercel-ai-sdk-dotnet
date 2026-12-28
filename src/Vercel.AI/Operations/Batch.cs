@@ -1414,6 +1414,8 @@ public static class Batch
     {
         var api = Resolve(options.Provider);
         ValidateReference(api, options.Batch);
+        // A bad retry count throws from the retry call itself, so check it before there is a scope to dispose.
+        OperationRetry.ResolveMaxRetries(options.MaxRetries);
         // Cancelling the results aborts the operation, so the scope always has a source to cancel.
         var scope = Token(options, cancellationToken, cancellable: true);
         var token = scope.Token;
