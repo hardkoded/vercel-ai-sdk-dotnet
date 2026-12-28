@@ -3234,6 +3234,8 @@ A failed response throws the error of the failed handler. A handler that throws 
 
 A provider model sends each request once, as upstream's providers do. A direct `DoGenerateAsync`, `DoStreamAsync`, `DoEmbedAsync` or other model call makes one attempt, and the `ApiException` it throws says in `IsRetryable` whether another attempt may succeed. The functions that call a model retry it: `generateText`, `streamText`, `embed`, `embedMany`, `generateImage`, `generateSpeech`, `transcribe`, `rerank`, `decide`, `extract`, `generateVideo` and the batch reads retry `maxRetries` times (2 by default), so `MaxRetries` limits the number of requests. `AiClient` retries the same way: the options of `EmbedAsync`, `EmbedManyAsync`, `RerankAsync`, `GenerateImageAsync`, `GenerateSpeechAsync`, `TranscribeAsync`, `TranslateAsync`, `GenerateVideoAsync` and `EvaluateAsync` have their own `MaxRetries` (2 by default, 0 disables retries, a negative value throws an `InvalidArgumentException`).
 
+`AiClient.GenerateImageAsync` runs `generateImage`'s loop. It splits `Count` by the model's `maxImagesPerCall`, retries a call that returns no images unless the model marks the result not retryable, and throws `NoImageGeneratedException` when no call produces one. One call returns the model's result as it is. Several calls, retries of empty results included, return one `ImageGenerationResult` with all images, warnings, usage and provider metadata, and the `Response` of the first call with an image.
+
 A call with no such function, such as a file or skill upload or a realtime client secret, is sent once.
 
 `ProviderHttp` sends once too. Pass a policy to retry in the client: `new ProviderHttp(httpClient, RetryPolicy.Default)`.
