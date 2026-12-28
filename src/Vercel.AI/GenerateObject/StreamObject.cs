@@ -921,12 +921,21 @@ internal static class StreamObject
 
             var now = options.NowMs ?? Generation.DefaultNowMs;
             var startTimestampMs = now();
+            // The provider stream reads with this token. A reader that leaves cancels it only once the model call
+            // has returned: upstream's reader cancel does not abort doStream.
+            using var providerCancellation = CancellationTokenSource.CreateLinkedTokenSource(
+                _cancellationToken
+            );
             var call = await OperationRetry
                 .ExecuteAsync(
                     options.MaxRetries,
                     _cancellationToken,
                     null,
-                    token => LanguageModelCallStreaming.StreamLanguageModelCall(callOptions, token),
+                    _ =>
+                        LanguageModelCallStreaming.StreamLanguageModelCall(
+                            callOptions,
+                            providerCancellation.Token
+                        ),
                     null
                 )
                 .ConfigureAwait(false);
@@ -938,11 +947,19 @@ internal static class StreamObject
                     return;
                 }
 
-                await ProcessAsync(call, callId, now, startTimestampMs).ConfigureAwait(false);
+                // Maps to the cancel of the stitchable stream, which cancels the provider stream, even during a read.
+                using var readerCancel = buffer.Cancelled.Register(providerCancellation.Cancel);
+                await ProcessAsync(call, callId, now, startTimestampMs, providerCancellation.Token)
+                    .ConfigureAwait(false);
             }
             finally
             {
-                await call.Disposal.DisposeAsync().ConfigureAwait(false);
+                try
+                {
+                    await call.Disposal.DisposeAsync().ConfigureAwait(false);
+                }
+                // As upstream, the error of a cancel is dropped.
+                catch (Exception) when (buffer.IsCancelled) { }
             }
         }
 
@@ -974,7 +991,8 @@ internal static class StreamObject
             StreamLanguageModelCallResult call,
             string callId,
             Func<double> now,
-            double startTimestampMs
+            double startTimestampMs,
+            CancellationToken providerCancellation
         )
         {
             var sanitized = RequestOrigin.SanitizeRequestMetadata(call.Request);
@@ -1005,6 +1023,7 @@ internal static class StreamObject
             JsonElement? latestObject = null;
             var isFirstDelta = true;
             var isFirstChunk = true;
+            var isFinished = false;
             double? msToFirstChunk = null;
 
             LanguageModelResponseMetadata ResponseWithHeaders() =>
@@ -1015,19 +1034,20 @@ internal static class StreamObject
                     call.Response?.Headers
                 );
 
-            // A reader that stops cancels the provider stream, like cancelling the stitchable stream.
-            using var streamCancellation = CancellationTokenSource.CreateLinkedTokenSource(
-                _cancellationToken,
-                buffer.Cancelled
-            );
             try
             {
                 await foreach (
                     var chunk in call
-                        .Stream.WithCancellation(streamCancellation.Token)
+                        .Stream.WithCancellation(providerCancellation)
                         .ConfigureAwait(false)
                 )
                 {
+                    // A provider that ignores its token is left at its next part.
+                    if (buffer.IsCancelled && !isFinished)
+                    {
+                        break;
+                    }
+
                     if (chunk is not ModelCallStartPart && isFirstChunk)
                     {
                         msToFirstChunk = now() - startTimestampMs;
@@ -1154,6 +1174,7 @@ internal static class StreamObject
 
                         case ModelCallEndPart end:
                         {
+                            isFinished = true;
                             if (textDelta.Length > 0)
                             {
                                 await EmitAsync(new ObjectStreamTextDeltaPart(textDelta.ToString()))
@@ -1242,6 +1263,18 @@ internal static class StreamObject
                 }
 
                 buffer.Fail(wrappedError);
+                return;
+            }
+            // A reader cancelled the stream before it finished: flush does not run.
+            catch (Exception) when (buffer.IsCancelled && !isFinished)
+            {
+                return;
+            }
+            // The provider stream has finished, so the cancel of a reader that left since does not stop flush.
+            catch (Exception) when (buffer.IsCancelled) { }
+
+            if (buffer.IsCancelled && !isFinished)
+            {
                 return;
             }
 
