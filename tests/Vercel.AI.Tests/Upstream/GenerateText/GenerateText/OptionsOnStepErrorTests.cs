@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using Vercel.AI.Gateway;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.Util;
@@ -176,7 +177,7 @@ public sealed class OptionsOnStepErrorTests
                 )
         );
 
-        Assert.Equal("GatewayAuthenticationError", ((GatewayAuthenticationError)error).ErrorName);
+        Assert.Equal("GatewayAuthenticationError", error.GetType().Name);
         Assert.Same(error, Assert.Single(stepErrors).Error);
     }
 

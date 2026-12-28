@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Globalization;
+using Vercel.AI.Gateway;
 using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
