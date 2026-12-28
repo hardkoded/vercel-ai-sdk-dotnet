@@ -763,27 +763,83 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
         return ResponseHandlers.ParseJsonResponse(response, ValidateOperation);
     }
 
-    // Upstream's googleBatchOperationSchema requires a string name.
+    // Maps to googleBatchOperationSchema.
     private static JsonElement ValidateOperation(JsonElement operation)
     {
         ZodFields.Object(operation, "operation");
         ZodFields.String(operation, "name");
+        if (ZodFields.NullishObject(operation, "metadata") is { } metadata)
+        {
+            ZodFields.NullishString(metadata, "state");
+            ZodFields.NullishString(metadata, "createTime");
+            if (ZodFields.NullishObject(metadata, "batchStats") is { } stats)
+            {
+                NullishCount(stats, "requestCount");
+                NullishCount(stats, "successfulRequestCount");
+                NullishCount(stats, "failedRequestCount");
+                NullishCount(stats, "pendingRequestCount");
+            }
+
+            if (ZodFields.NullishObject(metadata, "output") is { } output)
+            {
+                ValidateOutput(output);
+            }
+        }
+
+        ZodFields.NullishBoolean(operation, "done");
+        ValidateStatus(operation);
+        if (ZodFields.NullishObject(operation, "response") is { } response)
+        {
+            ValidateOutput(response);
+        }
+
         return operation;
+    }
+
+    // Maps to googleBatchOutputSchema.
+    private static void ValidateOutput(JsonElement output)
+    {
+        ZodFields.NullishString(output, "responsesFile");
+        if (ZodFields.NullishObject(output, "inlinedResponses") is { } inlined)
+        {
+            ZodFields.Array(inlined, "inlinedResponses", (item, name) =>
+            {
+                ZodFields.Object(item, name);
+                ZodFields.String(ZodFields.RequiredObject(item, "metadata"), "key");
+                ValidateStatus(item);
+            });
+        }
+    }
+
+    // Maps to the nullish googleRpcStatusSchema of an `error` field.
+    private static void ValidateStatus(JsonElement parent)
+    {
+        if (ZodFields.NullishObject(parent, "error") is { } error)
+        {
+            NullishCount(error, "code");
+            ZodFields.NullishString(error, "message");
+            ZodFields.NullishString(error, "status");
+        }
+    }
+
+    // z.union([z.string(), z.number()]).nullish()
+    private static void NullishCount(JsonElement value, string name)
+    {
+        if (
+            value.TryGetProperty(name, out var property)
+            && property.ValueKind
+                is not (JsonValueKind.Null or JsonValueKind.String or JsonValueKind.Number)
+        )
+        {
+            throw ZodFields.Expected(name, "string or number");
+        }
     }
 
     private static JsonElement ValidateList(JsonElement page)
     {
         ZodFields.Object(page, "response");
-        if (
-            page.TryGetProperty("operations", out var operations)
-            && operations.ValueKind == JsonValueKind.Array
-        )
-        {
-            foreach (var operation in operations.EnumerateArray())
-            {
-                ValidateOperation(operation);
-            }
-        }
+        ZodFields.NullishArray(page, "operations", (operation, _) => ValidateOperation(operation));
+        ZodFields.NullishString(page, "nextPageToken");
 
         return page;
     }

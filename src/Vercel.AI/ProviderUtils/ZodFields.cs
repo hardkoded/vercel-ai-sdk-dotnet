@@ -118,6 +118,14 @@ internal static class ZodFields
         }
     }
 
+    /// <summary>The <c>id</c>, <c>created</c> and <c>model</c> fields that the OpenAI-shaped response schemas share.</summary>
+    public static void ResponseMetadata(JsonElement value)
+    {
+        NullishString(value, "id");
+        NullishNumber(value, "created");
+        NullishString(value, "model");
+    }
+
     private static void Items(JsonElement array, string name, Action<JsonElement, string> item)
     {
         if (array.ValueKind != JsonValueKind.Array)

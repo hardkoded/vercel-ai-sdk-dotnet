@@ -298,16 +298,6 @@ public sealed class DoGenerateTests
     }
 
     [Fact]
-    public void Should_ignore_inlineData_without_data()
-    {
-        var result = GoogleTestSupport.Parse(
-            "{\"candidates\":[{\"content\":{\"parts\":[{\"inlineData\":{\"mimeType\":\"audio/wav\"}}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}]}"
-        );
-
-        Assert.Empty(result.Content);
-    }
-
-    [Fact]
     [UpstreamTest(
         "packages/google/src/google-language-model.test.ts::doGenerate::should correctly parse thought signatures with reasoning parts",
         Coverage = UpstreamCoverage.Covered

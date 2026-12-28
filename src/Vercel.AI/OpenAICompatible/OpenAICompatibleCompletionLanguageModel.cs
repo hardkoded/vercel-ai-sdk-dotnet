@@ -128,10 +128,18 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
         );
     }
 
-    // Maps to the choices of openaiCompatibleCompletionResponseSchema.
+    // Maps to openaiCompatibleCompletionResponseSchema.
     private static JsonElement ValidateResponse(JsonElement value)
     {
         ZodFields.Object(value, "response");
+        ZodFields.ResponseMetadata(value);
+        if (ZodFields.NullishObject(value, "usage") is { } usage)
+        {
+            ZodFields.Number(usage, "prompt_tokens");
+            ZodFields.Number(usage, "completion_tokens");
+            ZodFields.Number(usage, "total_tokens");
+        }
+
         if (
             !value.TryGetProperty("choices", out var choices)
             || choices.ValueKind != JsonValueKind.Array

@@ -466,10 +466,16 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
         return Parse(root, prepared.Warnings, response.Body, response.Headers);
     }
 
-    // Maps to the choices of openaiChatResponseSchema.
+    // Maps to openaiChatResponseSchema.
     private static JsonElement ValidateResponse(JsonElement value)
     {
         ZodFields.Object(value, "response");
+        ZodFields.ResponseMetadata(value);
+        if (ZodFields.NullishObject(value, "usage") is { } usage)
+        {
+            ValidateUsage(usage);
+        }
+
         foreach (var choice in Items(value, "choices"))
         {
             ZodFields.Object(choice, "choices");
@@ -522,6 +528,25 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
         }
 
         return value;
+    }
+
+    private static void ValidateUsage(JsonElement usage)
+    {
+        ZodFields.NullishNumber(usage, "prompt_tokens");
+        ZodFields.NullishNumber(usage, "completion_tokens");
+        ZodFields.NullishNumber(usage, "total_tokens");
+        if (ZodFields.NullishObject(usage, "prompt_tokens_details") is { } prompt)
+        {
+            ZodFields.NullishNumber(prompt, "cached_tokens");
+            ZodFields.NullishNumber(prompt, "cache_write_tokens");
+        }
+
+        if (ZodFields.NullishObject(usage, "completion_tokens_details") is { } completion)
+        {
+            ZodFields.NullishNumber(completion, "reasoning_tokens");
+            ZodFields.NullishNumber(completion, "accepted_prediction_tokens");
+            ZodFields.NullishNumber(completion, "rejected_prediction_tokens");
+        }
     }
 
     private static void ValidateLogprobs(JsonElement logprobs, string name)
