@@ -174,10 +174,18 @@ public sealed class GatewayBatchDoGetBatchResultsTests
             {
                 Assert.Equal("req-1", item.Id);
                 Assert.Equal("succeeded", item.Status);
-                Assert.Equal("pong 1", Assert.Single(item.Text!.Content).Text);
+                var content = Assert.Single(item.Text!.Content);
+                Assert.Equal("text", content.Type);
+                Assert.Equal("pong 1", content.Text);
+                Assert.Equal("stop", item.Text.FinishReason);
+                Assert.Equal("openai/gpt-5.6-luna", item.Text.ModelId);
                 Assert.Equal(
                     new DateTime(2026, 8, 18, 0, 0, 0, DateTimeKind.Utc),
                     item.Text.Timestamp
+                );
+                JsonAssert.Equal(
+                    item.Text.Usage!.Raw!.Value,
+                    "{\"inputTokens\":{\"total\":4,\"noCache\":4},\"outputTokens\":{\"total\":2,\"text\":2}}"
                 );
             },
             item =>

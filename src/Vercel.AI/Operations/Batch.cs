@@ -422,6 +422,9 @@ public sealed class BatchContentPart
     /// <summary>Title of a <c>source</c> part.</summary>
     public string? Title { get; set; }
 
+    /// <summary>File name of a <c>document</c> source.</summary>
+    public string? Filename { get; set; }
+
     /// <summary>Kind of a <c>custom</c> part, such as <c>anthropic.fallback</c>.</summary>
     public string? Kind { get; set; }
 }
@@ -1073,7 +1076,7 @@ public sealed class GetBatchResultsOptions : GetBatchStatusOptions
     /// </summary>
     public OutputSpec? Output { get; set; }
 
-    /// <summary>Downloads file URLs inside results.</summary>
+    /// <summary>Downloads file URLs inside results. Without it, the built-in download fetches them.</summary>
     public Func<string, CancellationToken, Task<DownloadedMedia>>? Download { get; set; }
 }
 
@@ -1574,19 +1577,8 @@ public static class Batch
                 {
                     if (part.FileUrl != null)
                     {
-                        if (options.Download == null)
-                        {
-                            throw new InvalidArgumentException(
-                                "download",
-                                null,
-                                "download is required for file results"
-                            );
-                        }
-
-                        var downloaded = await options
-                            .Download(part.FileUrl, cancellationToken)
+                        part.FileBytes = await DownloadFileAsync(part, options, cancellationToken)
                             .ConfigureAwait(false);
-                        part.FileBytes = downloaded.Data;
                     }
 
                     content.Add(ToContentPart(part));
@@ -1613,6 +1605,26 @@ public static class Batch
         }
 
         return result;
+    }
+
+    // Without a download function this downloads as resolveGeneratedFileData does.
+    private static async Task<byte[]> DownloadFileAsync(
+        BatchContentPart part,
+        GetBatchResultsOptions options,
+        CancellationToken cancellationToken
+    )
+    {
+        if (options.Download is { } download)
+        {
+            var downloaded = await download(part.FileUrl!, cancellationToken).ConfigureAwait(false);
+            return downloaded.Data;
+        }
+
+        var remote = new GeneratedFileUrl(new Uri(part.FileUrl!), part.MediaType ?? string.Empty);
+        var file = await Generation
+            .ResolveGeneratedFileDataAsync(remote, null, cancellationToken)
+            .ConfigureAwait(false);
+        return file.Data;
     }
 
     // Maps to the toolCalls of convertGenerateResult.
@@ -1728,7 +1740,7 @@ public static class Batch
                         part.SourceId ?? string.Empty,
                         part.MediaType ?? string.Empty,
                         part.Title ?? string.Empty,
-                        null,
+                        part.Filename,
                         part.ProviderMetadata
                     )
                     : new GeneratedSource(
