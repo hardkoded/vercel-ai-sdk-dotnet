@@ -10,10 +10,20 @@ namespace Vercel.AI.Tests.Upstream.GenerateText;
 /// <summary>
 /// A clock whose time moves only when a test advances it. Maps to vitest's <c>vi.useFakeTimers()</c> and
 /// <c>vi.advanceTimersByTimeAsync</c>. Pass <see cref="Schedule"/> as <c>ScheduleTimeout</c> and use <see cref="DelayAsync"/>
-/// where upstream uses <c>delay</c> or <c>setTimeout</c>.
+/// where upstream uses <c>delay</c> or <c>setTimeout</c>. A test class that uses it goes in the <see cref="Collection"/>
+/// collection, because <see cref="AdvanceAsync"/> waits for the thread pool to be quiet.
 /// </summary>
 internal sealed class FakeClock
 {
+    /// <summary>The xunit collection of the test classes that use this clock. It runs alone.</summary>
+    public const string Collection = "FakeClock";
+
+    // How long the thread pool must be quiet.
+    private const int QuietMs = 60;
+
+    // Bounds the wait when something that is not part of the test keeps the pool busy.
+    private static readonly TimeSpan MaxSettle = TimeSpan.FromSeconds(2);
+
     private readonly object _gate = new();
     private readonly List<Entry> _entries = [];
     private long _sequence;
@@ -103,10 +113,37 @@ internal sealed class FakeClock
     }
 
     // Lets the continuations that the last timer started run, like the microtask flush of advanceTimersByTimeAsync.
+    // The code under test runs on the thread pool, so the clock waits until the pool has been quiet for a while: nothing is
+    // queued and no work item ends. So a slow chain of continuations makes the wait longer instead of moving the clock too early.
     private static Task SettleAsync()
     {
-        return Task.Delay(60);
+        // Sleep, not Task.Delay, so the wait itself adds no work item.
+        return Task.Factory.StartNew(
+            () =>
+            {
+                var quiet = Stopwatch.StartNew();
+                var total = Stopwatch.StartNew();
+                var completed = ThreadPool.CompletedWorkItemCount;
+                while (quiet.ElapsedMilliseconds < QuietMs && total.Elapsed < MaxSettle)
+                {
+                    Thread.Sleep(1);
+                    var now = ThreadPool.CompletedWorkItemCount;
+                    if (now != completed || ThreadPool.PendingWorkItemCount > 0)
+                    {
+                        completed = now;
+                        quiet.Restart();
+                    }
+                }
+            },
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default
+        );
     }
 
     private sealed record Entry(long At, long Sequence, Action Fire);
 }
+
+/// <summary>Keeps other tests off the thread pool while a <see cref="FakeClock"/> waits for it to be quiet.</summary>
+[CollectionDefinition(FakeClock.Collection, DisableParallelization = true)]
+public sealed class FakeClockCollection;

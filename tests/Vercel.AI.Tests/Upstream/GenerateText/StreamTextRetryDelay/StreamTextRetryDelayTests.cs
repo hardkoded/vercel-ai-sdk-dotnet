@@ -13,6 +13,7 @@ namespace Vercel.AI.Tests.StreamTextRetryDelay;
 /// Port of <c>stream-text-retry-delay.test.ts</c> &gt; <c>streamText retry delay</c>.
 /// The tests use a fake clock, like upstream's fake timers, set to 2026-01-01T00:00:00Z.
 /// </summary>
+[Collection(FakeClock.Collection)]
 public sealed class StreamTextRetryDelayTests
 {
     private const string Prefix =

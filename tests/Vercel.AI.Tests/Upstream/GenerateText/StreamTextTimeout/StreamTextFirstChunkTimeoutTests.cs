@@ -15,6 +15,7 @@ namespace Vercel.AI.Tests.StreamTextTimeout;
 /// Port of <c>stream-text-timeout.test.ts</c> &gt; <c>streamText first chunk timeout</c>.
 /// The tests use a fake clock, like upstream's fake timers.
 /// </summary>
+[Collection(FakeClock.Collection)]
 public sealed class StreamTextFirstChunkTimeoutTests
 {
     private const string Prefix =

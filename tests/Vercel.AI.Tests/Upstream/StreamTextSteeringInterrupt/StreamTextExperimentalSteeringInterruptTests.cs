@@ -19,6 +19,7 @@ using static Vercel.AI.Tests.Upstream.GenerateTextSteeringInterrupt.SteeringInte
 namespace Vercel.AI.Tests.Upstream.StreamTextSteeringInterrupt;
 
 /// <summary>Port of <c>stream-text-steering-interrupt.test.ts</c> &gt; <c>streamText experimental_steering interrupt</c>.</summary>
+[Collection(FakeClock.Collection)]
 public sealed class StreamTextExperimentalSteeringInterruptTests
 {
     private const string Commit = "e4039889ba58bbddf965ce61bf8fe6626e9f8800";
