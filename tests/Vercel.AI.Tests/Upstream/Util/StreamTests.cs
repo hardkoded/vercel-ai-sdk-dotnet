@@ -638,10 +638,17 @@ public sealed class StreamTests
                 }
             )
         );
+        var reader = stitch.Stream.GetReader();
+        var firstRead = await reader.ReadAsync();
         stitch.Terminate();
+        var finalRead = await reader.ReadAsync();
+
+        Assert.False(firstRead.Done);
+        Assert.Equal(1, firstRead.Value);
+        Assert.True(finalRead.Done);
+        Assert.False(finalRead.HasValue);
         Assert.True(first);
         Assert.True(second);
-        Assert.Empty(await stitch.Stream.ToArrayAsync());
     }
 
     [UpstreamTest(

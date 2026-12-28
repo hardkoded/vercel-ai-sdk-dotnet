@@ -11,19 +11,30 @@ public sealed class StitchableStream<T>
     private readonly List<Inner> _inners = new List<Inner>();
     private readonly ReadableStream<T> _stream;
     private TaskCompletionSource<bool> _wait = NewWait();
+
+    // The chunk that was read ahead, or the end of the outer stream.
+    private Task<StreamRead<T>> _ahead;
     private bool _closed;
     private bool _cancelled;
 
     /// <summary>Creates an empty stitchable stream.</summary>
     public StitchableStream()
     {
-        // upstream cancels the inner streams without the reason of the outer cancel
-        // Pulled on read. Upstream's stream also reads one chunk ahead, but it gets it a microtask later, so a terminate
-        // right after a read still wins. .NET has no such order.
-        _stream = ReadableStream<T>.PulledOnRead(pull: PullAsync, cancel: _ => CancelAsync());
+        // Upstream's stream has a high-water mark of 1. The port holds the chunk that it reads ahead instead of queueing
+        // it, so a terminate drops it. Upstream queues it a microtask later, and .NET has no such order.
+        ReadableStreamController<T> controller = null!;
+        _stream = ReadableStream<T>.PulledOnRead(
+            start: c => controller = c,
+            pull: PullAsync,
+            // upstream cancels the inner streams without the reason of the outer cancel
+            cancel: _ => CancelAsync()
+        );
+        _ahead = ReadAheadAsync(controller);
     }
 
-    /// <summary>Outer stream.</summary>
+    /// <summary>
+    /// Outer stream. It reads one chunk ahead of its reader. <see cref="Terminate"/> drops that chunk.
+    /// </summary>
     public ReadableStream<T> Stream
     {
         get { return _stream; }
@@ -119,11 +130,37 @@ public sealed class StitchableStream<T>
 
     private async Task PullAsync(ReadableStreamController<T> controller)
     {
+        var read = await _ahead.ConfigureAwait(false);
+        if (!read.HasValue)
+        {
+            return;
+        }
+
+        controller.Enqueue(read.Value);
+        _ahead = ReadAheadAsync(controller);
+    }
+
+    // Upstream's processPull. It closes or fails the outer stream without a read, and returns a chunk to be held.
+    private async Task<StreamRead<T>> ReadAheadAsync(ReadableStreamController<T> controller)
+    {
+        try
+        {
+            return await ProcessPullAsync(controller).ConfigureAwait(false);
+        }
+        catch (Exception error)
+        {
+            controller.Error(error);
+            return StreamRead<T>.Complete();
+        }
+    }
+
+    private async Task<StreamRead<T>> ProcessPullAsync(ReadableStreamController<T> controller)
+    {
         while (true)
         {
             if (IsCancelled())
             {
-                return;
+                return StreamRead<T>.Complete();
             }
 
             Inner? current = null;
@@ -133,7 +170,7 @@ public sealed class StitchableStream<T>
             {
                 if (_cancelled)
                 {
-                    return;
+                    return StreamRead<T>.Complete();
                 }
 
                 if (_closed && _inners.Count == 0)
@@ -154,7 +191,7 @@ public sealed class StitchableStream<T>
             if (closeNow)
             {
                 controller.Close();
-                return;
+                return StreamRead<T>.Complete();
             }
 
             if (wait != null)
@@ -176,19 +213,19 @@ public sealed class StitchableStream<T>
             catch (Exception error)
             {
                 Fail(controller, current, error);
-                return;
+                return StreamRead<T>.Complete();
             }
 
             if (IsCancelled())
             {
-                return;
+                return StreamRead<T>.Complete();
             }
 
             if (read.Rejected)
             {
                 var error = read.Reason as Exception ?? new UndefinedStreamError();
                 Fail(controller, current, error);
-                return;
+                return StreamRead<T>.Complete();
             }
 
             if (read.Done)
@@ -207,14 +244,13 @@ public sealed class StitchableStream<T>
                 if (close)
                 {
                     controller.Close();
-                    return;
+                    return StreamRead<T>.Complete();
                 }
 
                 continue;
             }
 
-            controller.Enqueue(read.Value);
-            return;
+            return read;
         }
     }
 

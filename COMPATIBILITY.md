@@ -148,6 +148,10 @@ Not emitted yet, because the core stream does not surface them:
 - `source-document`
 - `file` (generated files are not a `StreamTextResult` part)
 
+## Stream read-ahead
+
+`StitchableStream<T>.Stream` reads one chunk ahead of its reader, as upstream's `createStitchableStream` does. The port holds that chunk until a read asks for it, so `Terminate()` always drops it. Upstream queues it a microtask later: a `terminate()` right after a read drops it too, but a `terminate()` that comes later leaves it readable. .NET has no microtask order, so the port cannot tell the two apart. `Close()` keeps the chunk in both.
+
 ## Numbers, strings and key order in JSON
 
 The port's `JSON.stringify` (request bodies, tool results and tool arguments it serializes, `JsonSchemas.Stringify` and the UI message stream frames) writes JSON as JavaScript does. A number is written from its value, not from its source text: `5.0` and `5e0` are written as `5`, `-0` as `0`, and `1E-07` as `1e-7`. Object keys that are array indexes (`"0"`, `"2"`, `"10"`) come first, in ascending order, then the other keys in insertion order.

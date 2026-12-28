@@ -448,28 +448,22 @@ public sealed class StreamObjectResult<T>
         }
     }
 
+    // Maps to the textStream getter as a web stream: the text filter and createAsyncIterableStream are a pipe stage each,
+    // which reads one chunk ahead. Cancelling it cancels the full stream.
     private ReadableStream<string> ToReadableStream()
     {
-        var enumerator = TextStream().GetAsyncEnumerator();
-        return ReadableStream<string>.PulledOnRead(
-            pull: async delegate(ReadableStreamController<string> controller)
-            {
-                try
+        var text = ReadableStream<ObjectStreamPart>
+            .From(FullStream())
+            .PipeThrough<string>(
+                (part, write) =>
                 {
-                    if (await enumerator.MoveNextAsync().ConfigureAwait(false))
+                    if (part is ObjectStreamTextDeltaPart delta)
                     {
-                        controller.Enqueue(enumerator.Current);
-                        return;
+                        write(delta.TextDelta);
                     }
-
-                    controller.Close();
                 }
-                catch (Exception error)
-                {
-                    controller.Error(error);
-                }
-            }
-        );
+            );
+        return AsyncIterableStreams.CreateAsyncIterableStream(text).Stream;
     }
 }
 
