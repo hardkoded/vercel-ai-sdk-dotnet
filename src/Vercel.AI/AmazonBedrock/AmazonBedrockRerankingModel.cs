@@ -200,9 +200,12 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
             .ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            var error = AmazonBedrockErrors.Create((int)response.StatusCode, text);
-            error.SetRequestBodyValues(RequestBodies.FromJson(json));
-            throw error;
+            throw AmazonBedrockErrors.Create(
+                response,
+                text,
+                request.RequestUri!.AbsoluteUri,
+                RequestBodies.FromJson(json)
+            );
         }
 
         using var parsed = ResponseHandlers.ParseJsonResponseDocument(

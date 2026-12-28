@@ -366,7 +366,10 @@ public static class ResponseHandlers
         return new ResponseHandlerResult<byte[]>(bytes, headers);
     }
 
-    /// <summary>Passes the body through as a stream. Maps to <c>createBinaryStreamResponseHandler</c>.</summary>
+    /// <summary>
+    /// Passes the body through as a stream. A read failure of the body is rethrown as a retryable
+    /// <see cref="ApiException"/>. Maps to <c>createBinaryStreamResponseHandler</c>.
+    /// </summary>
     /// <exception cref="InvalidOperationException">The response has no body.</exception>
     public static async Task<ResponseHandlerResult<Stream>> CreateBinaryStreamResponseAsync(
         HttpResponseMessage response
@@ -383,9 +386,20 @@ public static class ResponseHandlers
         }
 
         var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+        var headers = JsonStreams.ExtractResponseHeaders(response);
+        var uri = response.RequestMessage?.RequestUri;
         return new ResponseHandlerResult<Stream>(
-            stream,
-            JsonStreams.ExtractResponseHeaders(response)
+            WrapResponseBodyStream(
+                stream,
+                (int)response.StatusCode,
+                uri is { IsAbsoluteUri: true }
+                    ? uri.AbsoluteUri
+                    : uri?.OriginalString ?? string.Empty,
+                null,
+                headers,
+                CancellationToken.None
+            ),
+            headers
         );
     }
 
@@ -634,6 +648,25 @@ public static class ResponseHandlers
             await enumerator.DisposeAsync().ConfigureAwait(false);
         }
     }
+
+    /// <summary>
+    /// The <see cref="Stream"/> form of <c>wrapResponseBodyStream</c>: a read failure of <paramref name="stream"/> is
+    /// rethrown as <see cref="ReadFailure"/>.
+    /// </summary>
+    internal static Stream WrapResponseBodyStream(
+        Stream stream,
+        int statusCode,
+        string url,
+        Func<object?>? requestBodyValues,
+        IReadOnlyDictionary<string, string> responseHeaders,
+        CancellationToken cancellationToken
+    ) =>
+        new ResponseBodyStream(
+            stream,
+            cause =>
+                ReadFailure(cause, statusCode, url, requestBodyValues?.Invoke(), responseHeaders),
+            cancellationToken
+        );
 
     /// <summary>True for an exception of a connection that failed while the body was read.</summary>
     internal static bool IsReadFailure(Exception exception) =>

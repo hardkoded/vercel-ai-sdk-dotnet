@@ -61,30 +61,60 @@ public static class AmazonBedrockErrors
     }
 
     /// <summary>Creates the status exception, using the Bedrock <c>type</c> prefix when the body has one.</summary>
-    public static ApiException Create(int statusCode, string? body)
-    {
-        var message = FormatMessage(body) ?? JsonValues.ExtractErrorMessage(body, statusCode);
-        switch (statusCode)
-        {
-            case 400:
-                return new BadRequestException(message, body);
-            case 401:
-                return new AuthenticationException(message, body);
-            case 403:
-                return new PermissionDeniedException(message, body);
-            case 404:
-                return new NotFoundException(message, body);
-            case 422:
-                return new UnprocessableEntityException(message, body);
-            case 429:
-                return new RateLimitException(message, body);
-            default:
-                if (statusCode >= 500 && statusCode <= 599)
-                {
-                    return new InternalServerException(message, statusCode, body);
-                }
+    public static ApiException Create(int statusCode, string? body) =>
+        ProviderHttp.MapStatus(statusCode, ErrorMessage(statusCode, body), body);
 
-                return new ApiException(message, statusCode, body);
+    /// <summary>
+    /// The exception of a failed <paramref name="response"/>, with the URL, headers, request body values, and parsed
+    /// error of the call, as <c>amazonBedrockFailedResponseHandler</c> sets them.
+    /// </summary>
+    internal static ApiException Create(
+        HttpResponseMessage response,
+        string? body,
+        string url,
+        object? requestBodyValues
+    )
+    {
+        var statusCode = (int)response.StatusCode;
+        var error = ProviderHttp.MapStatusWithHeaders(
+            statusCode,
+            ErrorMessage(statusCode, body),
+            body,
+            JsonStreams.ExtractResponseHeaders(response),
+            url,
+            requestBodyValues
+        );
+        error.SetErrorData(ParseErrorData(body));
+        return error;
+    }
+
+    // The body when it matches AmazonBedrockErrorSchema, as APICallError.data holds it.
+    private static object? ParseErrorData(string? body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = SecureJson.ParseDocument(body!);
+            var root = document.RootElement;
+            return
+                FormatMessage(root) is null
+                || (
+                    root.TryGetProperty("type", out var type)
+                    && type.ValueKind is not (JsonValueKind.String or JsonValueKind.Null)
+                )
+                ? null
+                : root.Clone();
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
+
+    private static string ErrorMessage(int statusCode, string? body) =>
+        FormatMessage(body) ?? JsonValues.ExtractErrorMessage(body, statusCode);
 }
