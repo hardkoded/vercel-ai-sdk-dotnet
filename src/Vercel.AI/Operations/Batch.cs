@@ -1110,7 +1110,14 @@ public static class Batch
         using var scope = Token(options, cancellationToken);
         var token = scope.Token;
         var call = Call(api, options, options.ProviderOptions, token, options.Batch!.Id);
-        return await api.DoCancelAsync(call, token).ConfigureAwait(false);
+        try
+        {
+            return await api.DoCancelAsync(call, token).ConfigureAwait(false);
+        }
+        catch (Exception error) when (GatewayAuthenticationError.IsInstance(error))
+        {
+            throw GatewayErrorWrappers.WrapGatewayError(error);
+        }
     }
 
     /// <summary>Lists one page. <c>doListBatches</c> is invoked on the batch API instance.</summary>
@@ -1140,24 +1147,31 @@ public static class Batch
             limit: options.Limit,
             cursor: options.Cursor
         );
-        var page = await OperationRetry
-            .ExecuteAsync(
-                options.MaxRetries,
-                token,
-                options.AbortReason,
-                ct => api.DoListAsync(call, ct),
-                null
-            )
-            .ConfigureAwait(false);
-        var batches = new List<ListedBatch>();
-        foreach (var batch in page.Batches)
+        try
         {
-            batch.Version = 2;
-            batch.Provider = api.Provider;
-            batches.Add(batch);
-        }
+            var page = await OperationRetry
+                .ExecuteAsync(
+                    options.MaxRetries,
+                    token,
+                    options.AbortReason,
+                    ct => api.DoListAsync(call, ct),
+                    null
+                )
+                .ConfigureAwait(false);
+            var batches = new List<ListedBatch>();
+            foreach (var batch in page.Batches)
+            {
+                batch.Version = 2;
+                batch.Provider = api.Provider;
+                batches.Add(batch);
+            }
 
-        return new BatchListResult(batches, page.NextCursor, page.ProviderMetadata);
+            return new BatchListResult(batches, page.NextCursor, page.ProviderMetadata);
+        }
+        catch (Exception error) when (GatewayAuthenticationError.IsInstance(error))
+        {
+            throw GatewayErrorWrappers.WrapGatewayError(error);
+        }
     }
 
     /// <summary>Validates and starts a batch.</summary>
@@ -1245,26 +1259,33 @@ public static class Batch
             webhookUrl: options.WebhookUrl,
             requests: normalized
         );
-        var started = await api.DoStartAsync(call, token).ConfigureAwait(false);
-        var models = new Dictionary<string, string>();
-        foreach (var item in normalized)
+        try
         {
-            models[item.Id] = item.ModelId;
-        }
+            var started = await api.DoStartAsync(call, token).ConfigureAwait(false);
+            var models = new Dictionary<string, string>();
+            foreach (var item in normalized)
+            {
+                models[item.Id] = item.ModelId;
+            }
 
-        foreach (var warning in started.Warnings)
+            foreach (var warning in started.Warnings)
+            {
+                models.TryGetValue(warning.RequestId ?? string.Empty, out var modelId);
+                WarningLog.Write(
+                    new[] { warning.Warning },
+                    api.Provider,
+                    warning.RequestId == null ? null : modelId
+                );
+            }
+
+            started.Version = 2;
+            started.Provider = api.Provider;
+            return started;
+        }
+        catch (Exception error) when (GatewayAuthenticationError.IsInstance(error))
         {
-            models.TryGetValue(warning.RequestId ?? string.Empty, out var modelId);
-            WarningLog.Write(
-                new[] { warning.Warning },
-                api.Provider,
-                warning.RequestId == null ? null : modelId
-            );
+            throw GatewayErrorWrappers.WrapGatewayError(error);
         }
-
-        started.Version = 2;
-        started.Provider = api.Provider;
-        return started;
     }
 
     private static void ValidateModelIds(IBatchApi api, IReadOnlyList<BatchRequest> requests)
@@ -1314,23 +1335,30 @@ public static class Batch
         ValidateReference(api, options.Batch);
         using var scope = Token(options, cancellationToken);
         var token = scope.Token;
-        var status = await OperationRetry
-            .ExecuteAsync(
-                options.MaxRetries,
-                token,
-                options.AbortReason,
-                ct =>
-                    api.DoGetStatusAsync(
-                        Call(api, options, options.ProviderOptions, token, options.Batch!.Id),
-                        ct
-                    ),
-                null
-            )
-            .ConfigureAwait(false);
-        status.Version = 2;
-        status.Id = options.Batch!.Id;
-        status.Provider = api.Provider;
-        return status;
+        try
+        {
+            var status = await OperationRetry
+                .ExecuteAsync(
+                    options.MaxRetries,
+                    token,
+                    options.AbortReason,
+                    ct =>
+                        api.DoGetStatusAsync(
+                            Call(api, options, options.ProviderOptions, token, options.Batch!.Id),
+                            ct
+                        ),
+                    null
+                )
+                .ConfigureAwait(false);
+            status.Version = 2;
+            status.Id = options.Batch!.Id;
+            status.Provider = api.Provider;
+            return status;
+        }
+        catch (Exception error) when (GatewayAuthenticationError.IsInstance(error))
+        {
+            throw GatewayErrorWrappers.WrapGatewayError(error);
+        }
     }
 
     /// <summary>
@@ -1462,7 +1490,16 @@ public static class Batch
         {
             try
             {
-                var items = await opening.ConfigureAwait(false);
+                IAsyncEnumerable<BatchItem> items;
+                try
+                {
+                    items = await opening.ConfigureAwait(false);
+                }
+                catch (Exception error) when (GatewayAuthenticationError.IsInstance(error))
+                {
+                    throw GatewayErrorWrappers.WrapGatewayError(error);
+                }
+
                 if (Interlocked.Exchange(ref claimed, 1) != 0)
                 {
                     throw new OperationCanceledException(token);
@@ -1472,13 +1509,32 @@ public static class Batch
                     token,
                     readCancellation
                 );
-                await foreach (
-                    var item in items.WithCancellation(linked.Token).ConfigureAwait(false)
-                )
+                // A yield cannot sit in a try with a catch, so only the read is inside it.
+                await using var enumerator = items
+                    .WithCancellation(linked.Token)
+                    .ConfigureAwait(false)
+                    .GetAsyncEnumerator();
+                while (true)
                 {
-                    var result = await ConvertAsync(item, options, output, linked.Token)
-                        .ConfigureAwait(false);
-                    yield return map(result);
+                    TResult result;
+                    try
+                    {
+                        if (!await enumerator.MoveNextAsync())
+                        {
+                            break;
+                        }
+
+                        result = map(
+                            await ConvertAsync(enumerator.Current, options, output, linked.Token)
+                                .ConfigureAwait(false)
+                        );
+                    }
+                    catch (Exception error) when (GatewayAuthenticationError.IsInstance(error))
+                    {
+                        throw GatewayErrorWrappers.WrapGatewayError(error);
+                    }
+
+                    yield return result;
                 }
             }
             finally
