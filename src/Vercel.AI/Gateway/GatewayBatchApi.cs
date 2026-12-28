@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway;
@@ -241,14 +242,9 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
             {
                 foreach (var part in content.EnumerateArray())
                 {
-                    if (Str(part, "type") == "text")
+                    if (ConvertContentPart(part) is { } converted)
                     {
-                        parts.Add(
-                            new BatchContentPart("text")
-                            {
-                                Text = Str(part, "text") ?? string.Empty,
-                            }
-                        );
+                        parts.Add(converted);
                     }
                 }
             }
@@ -273,6 +269,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
                     )
                         ? parsed.UtcDateTime
                         : null,
+                StructuredOutputText = Str(result, "structuredOutputText"),
             };
             if (
                 result.TryGetProperty("usage", out var usage)
@@ -319,6 +316,99 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
 
         return item;
     }
+
+    // Reads a LanguageModelV4Content part. Upstream passes the part through, and core drops a type it does not know.
+    private static BatchContentPart? ConvertContentPart(JsonElement part)
+    {
+        var type = Str(part, "type");
+        if (
+            type
+            is not (
+                "text"
+                or "reasoning"
+                or "custom"
+                or "file"
+                or "reasoning-file"
+                or "source"
+                or "tool-call"
+                or "tool-result"
+                or "tool-approval-request"
+            )
+        )
+        {
+            return null;
+        }
+
+        var converted = new BatchContentPart(type)
+        {
+            // A tool call carries its input, as JSON text, where a text part carries its text.
+            Text = Str(part, type == "tool-call" ? "input" : "text"),
+            ToolCallId = Str(part, "toolCallId"),
+            ApprovalId = Str(part, "approvalId"),
+            ToolName = Str(part, "toolName"),
+            Output = Value(part, "result"),
+            ProviderExecuted = Bool(part, "providerExecuted"),
+            Dynamic = Bool(part, "dynamic"),
+            IsError = Bool(part, "isError"),
+            ProviderMetadata = Value(part, "providerMetadata"),
+            MediaType = Str(part, "mediaType"),
+            SourceType = Str(part, "sourceType"),
+            SourceId = type == "source" ? Str(part, "id") : null,
+            Url = Str(part, "url"),
+            Title = Str(part, "title"),
+            Filename = Str(part, "filename"),
+            Kind = Str(part, "kind"),
+        };
+        if (
+            part.TryGetProperty("citations", out var citations)
+            && citations.ValueKind == JsonValueKind.Array
+        )
+        {
+            converted.Citations = CitationJson.FromJson((JsonArray)citations.ToNode()!);
+        }
+
+        if (type is "file" or "reasoning-file")
+        {
+            ReadFileData(part, converted);
+        }
+
+        return converted;
+    }
+
+    private static void ReadFileData(JsonElement part, BatchContentPart target)
+    {
+        var data = part.TryGetProperty("data", out var value) ? value : default;
+        if (Str(data, "type") == "url" && Str(data, "url") is { } url)
+        {
+            target.FileUrl = url;
+            return;
+        }
+
+        if (Str(data, "type") != "data" || Str(data, "data") is not { } base64)
+        {
+            throw InvalidResponse(part);
+        }
+
+        try
+        {
+            target.FileBytes = System.Convert.FromBase64String(base64);
+        }
+        catch (FormatException)
+        {
+            throw InvalidResponse(part);
+        }
+    }
+
+    private static JsonElement? Value(JsonElement element, string name) =>
+        element.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null
+            ? value.Clone()
+            : null;
+
+    private static bool? Bool(JsonElement element, string name) =>
+        element.TryGetProperty(name, out var value)
+        && value.ValueKind is JsonValueKind.True or JsonValueKind.False
+            ? value.GetBoolean()
+            : null;
 
     private Task<Dictionary<string, string?>> BatchHeadersAsync(
         BatchOperationCall call,

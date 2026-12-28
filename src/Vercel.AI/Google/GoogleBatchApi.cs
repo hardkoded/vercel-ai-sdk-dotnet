@@ -1164,6 +1164,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                     SourceId = document.Id,
                     MediaType = document.MediaType,
                     Title = document.Title,
+                    Filename = document.Filename,
                     ProviderMetadata = document.ProviderMetadata,
                 };
             case GeneratedSource source:
