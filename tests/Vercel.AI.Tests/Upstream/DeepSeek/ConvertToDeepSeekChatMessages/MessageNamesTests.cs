@@ -88,6 +88,30 @@ public sealed class MessageNamesTests
             """[{"type":"unsupported","feature":"message name on tool messages"}]""",
             WarningsJson(result)
         );
+
+        // A tool message with approval responses only warns too.
+        var approvalOnly = Run(
+            "deepseek-chat",
+            [
+                new ToolModelMessage([new ToolApprovalResponseModelMessage("approval-1", true)])
+                {
+                    MessageProviderOptions = Opts(("deepseek", """{"name":"weather_tool"}""")),
+                },
+            ]
+        );
+        var expanded = Run(
+            "deepseek-chat",
+            ToolModelMessage.Flatten([
+                new ToolModelMessage([new ToolApprovalResponseModelMessage("approval-1", true)])
+                {
+                    MessageProviderOptions = Opts(("deepseek", """{"name":"weather_tool"}""")),
+                },
+            ])
+        );
+
+        Assert.Equal(WarningsJson(result), WarningsJson(approvalOnly));
+        Assert.Equal(WarningsJson(result), WarningsJson(expanded));
+        Assert.Empty(expanded.Messages);
     }
 
     [Fact]

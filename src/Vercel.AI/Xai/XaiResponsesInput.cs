@@ -42,6 +42,8 @@ internal static class XaiResponsesInput
                         }
                     );
                     break;
+                case ToolApprovalResponseModelMessage:
+                    break;
                 default:
                     warnings.Add(new CallWarning("other", "unsupported message role"));
                     break;

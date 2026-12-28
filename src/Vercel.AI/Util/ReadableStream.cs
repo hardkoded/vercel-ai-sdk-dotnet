@@ -90,6 +90,8 @@ public sealed class ReadableStreamController<T>
         _stream = stream;
     }
 
+    internal bool HasQueuedChunks => _stream.HasQueuedChunks;
+
     /// <summary>Queues <paramref name="chunk"/> for the next reader.</summary>
     public void Enqueue(T chunk)
     {
@@ -173,7 +175,9 @@ public class ReadableStream<T>
     private readonly Func<ReadableStreamController<T>, Task>? _pull;
     private readonly Func<object?, Task>? _onCancel;
     private readonly ReadableStreamController<T> _controller;
+    private readonly int _highWaterMark;
     private ReadableStreamReader<T>? _reader;
+    private bool _pullWanted;
     private bool _pulling;
     private bool _closed;
     private bool _errored;
@@ -181,13 +185,31 @@ public class ReadableStream<T>
     private object? _error;
     private Action? _onEnded;
 
-    /// <summary>Creates a stream. <paramref name="start"/> runs before the constructor returns.</summary>
+    /// <summary>
+    /// Creates a stream. <paramref name="start"/> runs before the constructor returns. As a web stream with a high-water
+    /// mark of 1, the stream then calls <paramref name="pull"/> while no chunk is queued, also before the first read. The
+    /// first call is made on the thread pool.
+    /// </summary>
     public ReadableStream(
         Action<ReadableStreamController<T>>? start = null,
         Func<ReadableStreamController<T>, Task>? pull = null,
         Func<object?, Task>? cancel = null
     )
+        : this(highWaterMark: 1, start, pull, cancel)
     {
+        StartPulling();
+    }
+
+    // A stream that pulls only for a read has a high-water mark of 0, as ReadableStream.from and the readable side of a
+    // TransformStream. A caller that passes 1 calls StartPulling.
+    private ReadableStream(
+        int highWaterMark,
+        Action<ReadableStreamController<T>>? start,
+        Func<ReadableStreamController<T>, Task>? pull,
+        Func<object?, Task>? cancel
+    )
+    {
+        _highWaterMark = highWaterMark;
         _pull = pull;
         _onCancel = cancel;
         _controller = new ReadableStreamController<T>(this);
@@ -195,6 +217,31 @@ public class ReadableStream<T>
         {
             start(_controller);
         }
+    }
+
+    internal static ReadableStream<T> PulledOnRead(
+        Action<ReadableStreamController<T>>? start = null,
+        Func<ReadableStreamController<T>, Task>? pull = null,
+        Func<object?, Task>? cancel = null
+    )
+    {
+        return new ReadableStream<T>(highWaterMark: 0, start, pull, cancel);
+    }
+
+    // The first pull of a web stream comes after the code that created it, so it is not made by the constructor.
+    private void StartPulling()
+    {
+        if (_pull is null || _highWaterMark == 0)
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            _pullWanted = true;
+        }
+
+        _ = Task.Run(Pump);
     }
 
     /// <summary>Whether a reader currently holds the lock.</summary>
@@ -210,6 +257,17 @@ public class ReadableStream<T>
     }
 
     internal bool IsTeeBranch { get; private set; }
+
+    internal bool HasQueuedChunks
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _queue.Count > 0;
+            }
+        }
+    }
 
     internal bool Errored
     {
@@ -302,75 +360,146 @@ public class ReadableStream<T>
         Func<ReadableStreamReader<T>, object?, Task>? cancel = null
     )
     {
+        return PipeThroughAsync<TOut>(
+            (chunk, write) =>
+            {
+                transform(chunk, write);
+                return Task.CompletedTask;
+            },
+            flush is null
+                ? null
+                : write =>
+                {
+                    flush(write);
+                    return Task.CompletedTask;
+                },
+            cancel
+        );
+    }
+
+    // PipeThrough with an asynchronous transform and flush. abort runs when the source or the transform fails, before the
+    // result does.
+    internal ReadableStream<TOut> PipeThroughAsync<TOut>(
+        Func<T, Action<TOut>, Task> transform,
+        Func<Action<TOut>, Task>? flush = null,
+        Func<ReadableStreamReader<T>, object?, Task>? cancel = null,
+        Func<Task>? abort = null
+    )
+    {
         var reader = GetReader();
         var gate = new object();
         ReadableStreamController<TOut> destination = null!;
         Task<StreamRead<T>> ahead = null!;
-        var flushed = false;
+        Task? ending = null;
 
         void Write(TOut chunk)
         {
             destination.Enqueue(chunk);
         }
 
-        // Ends the result when the chunk that was read ahead is the end of the source.
-        void Settle()
+        async Task EndAsync(StreamRead<T> read, TaskCompletionSource<bool> ended)
         {
-            lock (gate)
+            try
             {
-                if (!ahead.IsCompleted)
-                {
-                    return;
-                }
-
-                var read = ahead.Result;
                 if (read.Rejected)
                 {
+                    if (abort is not null)
+                    {
+                        await abort().ConfigureAwait(false);
+                    }
+
                     destination.Error(read.Reason);
                 }
-                else if (read.Done && !flushed)
+                else
                 {
-                    flushed = true;
-                    try
+                    if (flush is not null)
                     {
-                        flush?.Invoke(Write);
-                        destination.Close();
+                        await flush(Write).ConfigureAwait(false);
                     }
-                    catch (Exception error)
-                    {
-                        destination.Error(error);
-                    }
+
+                    destination.Close();
                 }
+            }
+            catch (Exception error)
+            {
+                destination.Error(error);
+            }
+            finally
+            {
+                ended.TrySetResult(true);
             }
         }
 
-        var result = new ReadableStream<TOut>(
+        // Ends the result when the chunk that was read ahead is the end of the source.
+        Task Settle()
+        {
+            StreamRead<T> read;
+            TaskCompletionSource<bool> ended;
+            lock (gate)
+            {
+                if (ending is not null || !ahead.IsCompleted)
+                {
+                    return ending ?? Task.CompletedTask;
+                }
+
+                read = ahead.Result;
+                if (!read.Rejected && !read.Done)
+                {
+                    return Task.CompletedTask;
+                }
+
+                ended = new TaskCompletionSource<bool>(
+                    TaskCreationOptions.RunContinuationsAsynchronously
+                );
+                ending = ended.Task;
+            }
+
+            _ = EndAsync(read, ended);
+            return ended.Task;
+        }
+
+        var result = ReadableStream<TOut>.PulledOnRead(
             start: controller => destination = controller,
-            pull: async _ =>
+            pull: async unused =>
             {
                 while (true)
                 {
                     var read = await ahead.ConfigureAwait(false);
                     if (read.Rejected || read.Done)
                     {
-                        Settle();
+                        await Settle().ConfigureAwait(false);
                         return;
                     }
 
                     var written = false;
                     try
                     {
-                        transform(read.Value, chunk =>
-                        {
-                            written = true;
-                            Write(chunk);
-                        });
+                        await transform(read.Value, chunk =>
+                            {
+                                written = true;
+                                Write(chunk);
+                            })
+                            .ConfigureAwait(false);
                     }
                     catch (Exception error)
                     {
-                        // the pipe cancels its source with the error of the transform
-                        destination.Error(error);
-                        await reader.CancelFromPipeAsync(error).ConfigureAwait(false);
+                        // The pipe cancels its source with the error of the transform, at once: it does not wait for abort.
+                        var cancelled = reader.CancelFromPipeAsync(error);
+                        try
+                        {
+                            if (abort is not null)
+                            {
+                                await abort().ConfigureAwait(false);
+                            }
+
+                            destination.Error(error);
+                        }
+                        catch (Exception abortError)
+                        {
+                            destination.Error(abortError);
+                        }
+
+                        await cancelled.ConfigureAwait(false);
                         return;
                     }
 
@@ -380,7 +509,7 @@ public class ReadableStream<T>
                         ahead = next;
                     }
 
-                    Settle();
+                    _ = Settle();
                     if (written)
                     {
                         return;
@@ -398,7 +527,7 @@ public class ReadableStream<T>
             ahead = first;
         }
 
-        WhenEnded(Settle);
+        WhenEnded(() => _ = Settle());
         return result;
     }
 
@@ -449,7 +578,8 @@ public class ReadableStream<T>
             await gate.WaitAsync().ConfigureAwait(false);
             try
             {
-                if (finished)
+                // As tee(), one read serves the pulls of both branches: a chunk queued meanwhile answers this one.
+                if (finished || own.HasQueuedChunks)
                 {
                     return;
                 }
@@ -502,11 +632,13 @@ public class ReadableStream<T>
         }
 
         var firstStream = new ReadableStream<T>(
+            highWaterMark: 1,
             start: c => first = c,
             pull: PullAsync,
             cancel: reason => CancelBranchAsync(0, reason)
         );
         var secondStream = new ReadableStream<T>(
+            highWaterMark: 1,
             start: c => second = c,
             pull: PullAsync,
             cancel: reason => CancelBranchAsync(1, reason)
@@ -556,6 +688,10 @@ public class ReadableStream<T>
             SettleUnlessBothCancelled();
             _ = EndBranchesAsync();
         });
+
+        // Both branches exist before either of them pulls.
+        firstStream.StartPulling();
+        secondStream.StartPulling();
         return (firstStream, secondStream);
     }
 
@@ -650,7 +786,7 @@ public class ReadableStream<T>
             controller.Close();
         }
 
-        return new ReadableStream<T>(
+        return PulledOnRead(
             pull: async controller =>
             {
                 var read = new TaskCompletionSource<bool>(
@@ -772,14 +908,23 @@ public class ReadableStream<T>
                 return;
             }
 
-            if (_waiters.Count > 0)
+            _pullWanted = true;
+            if (_waiters.Count == 0)
             {
-                _waiters.Dequeue().TrySetResult(StreamRead<T>.Chunk(chunk));
+                _queue.Enqueue(chunk);
                 return;
             }
 
-            _queue.Enqueue(chunk);
+            _waiters.Dequeue().TrySetResult(StreamRead<T>.Chunk(chunk));
+            // A pull in flight pumps again when it ends.
+            if (_pulling || _pull is null || _highWaterMark == 0)
+            {
+                return;
+            }
         }
+
+        // The queue is still empty, so the source is pulled. Not from inside this call, which a source may make under a lock.
+        _ = Task.Run(Pump);
     }
 
     internal void Close()
@@ -851,17 +996,20 @@ public class ReadableStream<T>
         Task<StreamRead<T>> pending;
         lock (_gate)
         {
+            _pullWanted = true;
             StreamRead<T> ready;
             if (TryDequeue(out ready))
             {
-                return Task.FromResult(ready);
+                pending = Task.FromResult(ready);
             }
-
-            var source = new TaskCompletionSource<StreamRead<T>>(
-                TaskCreationOptions.RunContinuationsAsynchronously
-            );
-            _waiters.Enqueue(source);
-            pending = source.Task;
+            else
+            {
+                var source = new TaskCompletionSource<StreamRead<T>>(
+                    TaskCreationOptions.RunContinuationsAsynchronously
+                );
+                _waiters.Enqueue(source);
+                pending = source.Task;
+            }
         }
 
         Pump();
@@ -981,7 +1129,10 @@ public class ReadableStream<T>
                 || _closed
                 || _errored
                 || _cancelled
-                || _waiters.Count == 0
+                // a pending read, or room below the high-water mark
+                || (
+                    _waiters.Count == 0 && !(_highWaterMark > 0 && _pullWanted && _queue.Count == 0)
+                )
             )
             {
                 return;
@@ -989,6 +1140,7 @@ public class ReadableStream<T>
 
             pull = candidate;
             _pulling = true;
+            _pullWanted = false;
         }
 
         Task pulled;

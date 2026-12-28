@@ -272,9 +272,10 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
             return input;
         }
 
-        foreach (var message in ToolModelMessage.Flatten(prompt))
+        // Not flattened: upstream warns once per tool message, however many results and approval responses it carries.
+        for (var index = 0; index < prompt.Count; index++)
         {
-            switch (message)
+            switch (prompt[index])
             {
                 case SystemModelMessage system:
                     input.Add(new JsonObject { ["role"] = "system", ["content"] = system.Content });
@@ -301,7 +302,12 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
                     }
 
                     break;
-                case ToolModelMessage _:
+                // An approval response split out of a tool message comes before it, and that message warns.
+                case ToolApprovalResponseModelMessage
+                    when index + 1 < prompt.Count && prompt[index + 1].Role == "tool":
+                    break;
+                case ToolApprovalResponseModelMessage:
+                case ToolModelMessage:
                     warnings.Add(new CallWarning("unsupported", "tool messages", null));
                     break;
             }

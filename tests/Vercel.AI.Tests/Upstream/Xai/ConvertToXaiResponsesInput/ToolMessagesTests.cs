@@ -41,6 +41,15 @@ public sealed class ToolMessagesTests
             input,
             """[{"call_id":"call_123","output":"sunny, 72 degrees","type":"function_call_output"}]"""
         );
+
+        // Approval responses are skipped without a warning.
+        var warnings = new List<CallWarning>();
+        var approvalOnly = Convert(
+            warnings,
+            new ToolModelMessage([new ToolApprovalResponseModelMessage("approval-1", true)])
+        );
+        Assert.Empty(approvalOnly);
+        Assert.Empty(warnings);
     }
 
     [Fact]

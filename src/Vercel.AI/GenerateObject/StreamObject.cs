@@ -451,7 +451,7 @@ public sealed class StreamObjectResult<T>
     private ReadableStream<string> ToReadableStream()
     {
         var enumerator = TextStream().GetAsyncEnumerator();
-        return new ReadableStream<string>(
+        return ReadableStream<string>.PulledOnRead(
             pull: async delegate(ReadableStreamController<string> controller)
             {
                 try

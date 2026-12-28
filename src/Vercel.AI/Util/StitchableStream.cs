@@ -18,7 +18,9 @@ public sealed class StitchableStream<T>
     public StitchableStream()
     {
         // upstream cancels the inner streams without the reason of the outer cancel
-        _stream = new ReadableStream<T>(pull: PullAsync, cancel: _ => CancelAsync());
+        // Pulled on read. Upstream's stream also reads one chunk ahead, but it gets it a microtask later, so a terminate
+        // right after a read still wins. .NET has no such order.
+        _stream = ReadableStream<T>.PulledOnRead(pull: PullAsync, cancel: _ => CancelAsync());
     }
 
     /// <summary>Outer stream.</summary>

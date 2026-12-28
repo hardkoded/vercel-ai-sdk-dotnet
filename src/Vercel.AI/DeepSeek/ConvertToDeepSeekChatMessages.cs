@@ -147,14 +147,19 @@ internal static class ConvertToDeepSeekChatMessages
                         )
                     );
                     break;
+                case ToolModelMessage:
                 case ToolApprovalResponseModelMessage:
-                    break;
-                case ToolModelMessage tool:
                     if (options?.Name != null)
                     {
                         warnings.Add(
                             new CallWarning("unsupported", "message name on tool messages", null)
                         );
+                    }
+
+                    // Approval responses are not sent.
+                    if (message is not ToolModelMessage tool)
+                    {
+                        break;
                     }
 
                     foreach (var result in tool.Results)
@@ -208,6 +213,7 @@ internal static class ConvertToDeepSeekChatMessages
             UserModelMessage user => user.ProviderOptions,
             AssistantModelMessage assistant => assistant.ProviderOptions,
             ToolModelMessage tool => tool.MessageProviderOptions,
+            ToolApprovalResponseModelMessage approval => approval.MessageProviderOptions,
             _ => null,
         };
     }
