@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Diagnostics;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests.Upstream.GenerateText;
@@ -86,6 +87,19 @@ internal sealed class FakeClock
 
         Now = target;
         await SettleAsync();
+    }
+
+    /// <summary>
+    /// Keeps advancing the fake time until <paramref name="task"/> completes, for code that can start a timer late on a
+    /// busy machine. Stops after <paramref name="timeout"/> of real time.
+    /// </summary>
+    public async Task AdvanceUntilAsync(Task task, TimeSpan timeout)
+    {
+        var watch = Stopwatch.StartNew();
+        while (!task.IsCompleted && watch.Elapsed < timeout)
+        {
+            await AdvanceAsync(100);
+        }
     }
 
     // Lets the continuations that the last timer started run, like the microtask flush of advanceTimersByTimeAsync.
