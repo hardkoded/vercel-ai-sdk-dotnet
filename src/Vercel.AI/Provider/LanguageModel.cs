@@ -3472,6 +3472,12 @@ public abstract class LanguageModelStreamPart
 }
 
 /// <summary>
+/// A part whose type the SDK does not know. Upstream passes such a chunk through, so its fields are in
+/// <see cref="LanguageModelStreamPart.Chunk"/>.
+/// </summary>
+internal sealed class UnknownStreamPart(string type) : LanguageModelStreamPart(type);
+
+/// <summary>
 /// A file in a model stream. The data is inline bytes or a URL the SDK downloads before it emits the file. Maps to the <c>file</c> stream part.
 /// </summary>
 public sealed class FileStreamPart : LanguageModelStreamPart

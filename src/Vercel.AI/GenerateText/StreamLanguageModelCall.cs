@@ -811,6 +811,10 @@ internal static class LanguageModelCallStreaming
                 case PingStreamPart:
                     controller.Add(new PingPart());
                     break;
+
+                case UnknownStreamPart unknown:
+                    controller.Add(new UnknownPart(unknown.Type));
+                    break;
             }
         }
 
