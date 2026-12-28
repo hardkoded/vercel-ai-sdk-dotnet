@@ -11,6 +11,7 @@ using Vercel.AI.Tests.Upstream.Telemetry;
 
 namespace Vercel.AI.Tests.Upstream.GenerateText;
 
+[Collection("DownloadFetch")]
 public sealed class GenerateTextBehaviorTests
 {
     [Fact]
@@ -247,6 +248,60 @@ public sealed class GenerateTextBehaviorTests
         Assert.Equal("source-1", result.Sources[1].Id);
         Assert.Equal("https://example.com/1", result.Sources[1].Url);
         Assert.Equal("Source 1", result.Sources[1].Title);
+    }
+
+    [Theory]
+    [InlineData("file")]
+    [InlineData("reasoning-file")]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/generate-text.test.ts::generateText > result.files::should download URL-backed %s parts once",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_download_URL_backed_parts_once(string type)
+    {
+        var fetches = 0;
+        var previous = Vercel.AI.Util.Download.Fetch;
+        try
+        {
+            Vercel.AI.Util.Download.Fetch = (url, request) =>
+            {
+                fetches++;
+                return Task.FromResult(Vercel.AI.Util.DownloadResponse.Text("Hello World"));
+            };
+            var url = new Uri("https://example.com/generated.txt");
+            var model = new TestLanguageModel
+            {
+                OnGenerate = _ => new LanguageModelGenerateResult(
+                    new GeneratedContent[]
+                    {
+                        type == "file"
+                            ? new GeneratedFileUrl(url, "text/plain")
+                            : new GeneratedReasoningFileUrl(url, "text/plain"),
+                    },
+                    FinishReason.Stop,
+                    new LanguageModelUsage(3, 10, 13),
+                    "stop"
+                ),
+            };
+
+            var result = await Client()
+                .GenerateTextAsync(new GenerateTextOptions { Model = model, Prompt = "prompt" });
+
+            var part = Assert.Single(result.Content, part => part.Type == type);
+            var data = part switch
+            {
+                GeneratedFile file => file.Data,
+                GeneratedReasoningFile file => file.Data,
+                _ => throw new InvalidOperationException("Expected a generated file"),
+            };
+            Assert.Equal("SGVsbG8gV29ybGQ=", Convert.ToBase64String(data));
+            Assert.Equal(System.Text.Encoding.UTF8.GetBytes("Hello World"), data);
+            Assert.Equal(1, fetches);
+        }
+        finally
+        {
+            Vercel.AI.Util.Download.Fetch = previous;
+        }
     }
 
     [Fact]
