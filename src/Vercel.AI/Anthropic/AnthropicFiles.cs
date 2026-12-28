@@ -56,13 +56,7 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
         CancellationToken cancellationToken
     )
     {
-        var result = await UploadAsync(
-                string.IsNullOrEmpty(fileName) ? "blob" : fileName,
-                data,
-                mediaType,
-                null,
-                cancellationToken
-            )
+        var result = await UploadAsync(fileName, data, mediaType, null, cancellationToken)
             .ConfigureAwait(false);
         return new UploadedFile(result.Id, result.FileName);
     }
@@ -112,7 +106,8 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
         }
 
         var result = await UploadAsync(
-                string.IsNullOrEmpty(call.Filename) ? "blob" : call.Filename!,
+                // UploadAsync names an unnamed multipart part "blob"; the result keeps the call's name.
+                call.Filename!,
                 bytes,
                 call.MediaType,
                 null,

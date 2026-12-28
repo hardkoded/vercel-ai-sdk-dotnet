@@ -90,11 +90,13 @@ public sealed class XaiParityTests
     )]
     public async Task Upload_defaults_the_filename_to_blob()
     {
-        var (files, handler) = Files(FileJson);
-        await files
+        // a response without a filename shows that "blob" names the multipart part only
+        var (files, handler) = Files("""{"id":"file-abc123"}""");
+        var result = await files
             .UploadAsync(Bytes(new byte[] { 1, 2, 3 }), CancellationToken.None)
             .ConfigureAwait(false);
         Assert.Equal("blob", Part(handler.Calls[0], "file").FileName);
+        Assert.Null(result.FileName);
     }
 
     [Fact]

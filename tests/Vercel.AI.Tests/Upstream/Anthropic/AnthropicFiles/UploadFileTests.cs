@@ -190,16 +190,25 @@ public sealed class UploadFileTests
     )]
     public async Task Uses_default_filename_blob_when_not_specified()
     {
-        var (files, handler) = FilesFixture.Json(FilesFixture.Metadata);
-        await files
+        // a response without a filename shows that "blob" names the multipart part only
+        var (files, handler) = FilesFixture.Json(
+            FilesFixture.Metadata.Replace("\"filename\":\"test.pdf\",", string.Empty)
+        );
+        var result = await files
             .UploadFileAsync(
-                string.Empty,
-                Bytes,
-                "application/octet-stream",
+                new UploadFileCall(
+                    new UploadData("data", Bytes),
+                    "application/octet-stream",
+                    null,
+                    CancellationToken.None,
+                    null,
+                    null
+                ),
                 CancellationToken.None
             )
             .ConfigureAwait(false);
         Assert.Contains("filename=blob", handler.Calls[0].Text.Replace("\"", string.Empty));
+        Assert.Null(result.Filename);
     }
 
     [Fact]
