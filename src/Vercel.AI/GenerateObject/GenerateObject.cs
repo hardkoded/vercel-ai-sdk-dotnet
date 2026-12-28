@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text;
 using System.Text.Json;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Operations;
@@ -758,7 +759,7 @@ public sealed class GenerateObjectResult<T>
             headers,
             new Dictionary<string, string> { { "content-type", "application/json; charset=utf-8" } }
         );
-        var body = JsonSerializer.SerializeToUtf8Bytes(_json);
+        var body = Encoding.UTF8.GetBytes(_json.StringifyJson());
         return new TextStreamResponse(
             status ?? 200,
             statusText,

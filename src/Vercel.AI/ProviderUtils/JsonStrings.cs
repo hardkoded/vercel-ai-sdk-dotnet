@@ -17,10 +17,14 @@ namespace Vercel.AI.ProviderUtils;
 /// Reads and writes JSON strings as <c>JSON.parse</c> and <c>JSON.stringify</c> do. A JavaScript string can hold a lone
 /// surrogate (<c>"\ud83d"</c>), for example a text delta split inside an emoji. <see cref="System.Text.Json"/> throws when
 /// it decodes such an escape, and writes U+FFFD for such a character. It cannot look up or list the members of an object
-/// that has one in a property name, so parsing replaces it there with U+FFFD.
+/// that has one in a property name, so parsing encodes it there as U+FDD0 (a noncharacter) and its four hex digits, and
+/// writing turns that back into the surrogate. .NET-only: a JavaScript object holds the name as it is.
 /// </summary>
 internal static class JsonStrings
 {
+    // Starts an encoded surrogate in a property name. Unicode reserves it, so no name that is interchanged holds it.
+    private const char NameMarker = '\uFDD0';
+
     private static readonly JsonTypeInfo<string> EscapedString =
         JsonMetadataServices.CreateValueInfo<string>(
             // An empty resolver: the converter is given here, and reflection is not needed.
@@ -56,13 +60,13 @@ internal static class JsonStrings
 
     /// <summary>
     /// <paramref name="json"/> as <see cref="System.Text.Json"/> can read it: raw lone surrogates are escaped, and one in a
-    /// property name is replaced with U+FFFD.
+    /// property name is encoded.
     /// </summary>
     public static string Readable(string json) =>
         // JsonDocument reports a null argument itself.
         json is null
             ? json!
-            : ReplaceLoneSurrogatesInNames(EscapeLoneSurrogates(json));
+            : EncodeLoneSurrogatesInNames(EscapeLoneSurrogates(json));
 
     /// <summary><c>JSON.parse</c> to a node tree, keeping lone surrogates in string values.</summary>
     public static JsonNode? ParseNode(string json)
@@ -109,7 +113,7 @@ internal static class JsonStrings
         }
 
         // An element from another parser can still hold one in a name.
-        var readable = ReplaceLoneSurrogatesInNames(raw);
+        var readable = EncodeLoneSurrogatesInNames(raw);
         if (!ReferenceEquals(readable, raw))
         {
             using var document = JsonDocument.Parse(readable);
@@ -329,12 +333,18 @@ internal static class JsonStrings
         for (var index = 0; index < json.Length; index++)
         {
             var character = json[index];
+            if (character == NameMarker)
+            {
+                return true;
+            }
+
             if (character == '"')
             {
                 var end = StringEnd(json, index);
                 // An escape can spell a digit.
                 if (
                     HasRewrittenEscape(json, index, end)
+                    || json.IndexOf(NameMarker, index, end - index) >= 0
                     || (json[index + 1] is (>= '0' and <= '9') or '\\' && IsName(json, end))
                 )
                 {
@@ -438,10 +448,18 @@ internal static class JsonStrings
             var start = builder.Length;
             var nameEnd = StringEnd(json, index);
             var name = json.Substring(index, nameEnd - index);
-            var arrayIndex = ArrayIndex(
-                name.IndexOf('\\') < 0 ? name.Substring(1, name.Length - 2) : Unescape(name)
-            );
-            AppendString(builder, json, index, nameEnd);
+            var value =
+                name.IndexOf('\\') < 0 ? name.Substring(1, name.Length - 2) : Unescape(name);
+            var arrayIndex = ArrayIndex(value);
+            if (value.IndexOf(NameMarker) < 0)
+            {
+                AppendString(builder, json, index, nameEnd);
+            }
+            else
+            {
+                AppendJsonString(builder, DecodeName(value));
+            }
+
             index = nameEnd;
             AppendWhitespace(builder, json, ref index);
             builder.Append(json[index++]); // ':'
@@ -697,7 +715,7 @@ internal static class JsonStrings
                 var result = new JsonObject();
                 foreach (var property in source)
                 {
-                    result[property.Key] = Rebuild(property.Value);
+                    result[EncodeName(property.Key)] = Rebuild(property.Value);
                 }
 
                 return result;
@@ -793,15 +811,16 @@ internal static class JsonStrings
         return builder.ToString();
     }
 
-    // A name is a string that a colon follows. U+FFFD takes the six characters of the escape it replaces.
-    private static string ReplaceLoneSurrogatesInNames(string json)
+    // A name is a string that a colon follows. Each lone surrogate escape in one becomes the marker and its digits.
+    private static string EncodeLoneSurrogatesInNames(string json)
     {
         if (json.IndexOf("\\ud", StringComparison.OrdinalIgnoreCase) < 0)
         {
             return json;
         }
 
-        char[]? result = null;
+        StringBuilder? result = null;
+        var copied = 0;
         for (var index = 0; index < json.Length; index++)
         {
             if (json[index] != '"')
@@ -820,13 +839,7 @@ internal static class JsonStrings
                 break;
             }
 
-            var next = end + 1;
-            while (next < json.Length && json[next] is ' ' or '\t' or '\r' or '\n')
-            {
-                next++;
-            }
-
-            if (next < json.Length && json[next] == ':')
+            if (IsName(json, end + 1))
             {
                 var position = index + 1;
                 while (position < end)
@@ -849,9 +862,11 @@ internal static class JsonStrings
                     }
                     else
                     {
-                        result ??= json.ToCharArray();
-                        "ufffd".CopyTo(0, result, position + 1, 5);
+                        result ??= new StringBuilder(json.Length + 4);
+                        result.Append(json, copied, position - copied).Append("\\ufdd0");
+                        result.Append(Hex(surrogate));
                         position += 6;
+                        copied = position;
                     }
                 }
             }
@@ -859,7 +874,65 @@ internal static class JsonStrings
             index = end;
         }
 
-        return result is null ? json : new string(result);
+        return result is null ? json : result.Append(json, copied, json.Length - copied).ToString();
+    }
+
+    // A .NET name with its lone surrogates encoded, as parsing encodes them.
+    private static string EncodeName(string name)
+    {
+        if (IsWellFormed(name))
+        {
+            return name;
+        }
+
+        var builder = new StringBuilder(name.Length + 4);
+        for (var index = 0; index < name.Length; index++)
+        {
+            if (IsPair(name, index))
+            {
+                builder.Append(name[index]).Append(name[++index]);
+            }
+            else if (char.IsSurrogate(name[index]))
+            {
+                builder.Append(NameMarker).Append(Hex(name[index]));
+            }
+            else
+            {
+                builder.Append(name[index]);
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    // The name with each encoded surrogate turned back.
+    private static string DecodeName(string name)
+    {
+        var builder = new StringBuilder(name.Length);
+        for (var index = 0; index < name.Length; index++)
+        {
+            if (
+                name[index] == NameMarker
+                && index + 4 < name.Length
+                && int.TryParse(
+                    name.Substring(index + 1, 4),
+                    NumberStyles.AllowHexSpecifier,
+                    CultureInfo.InvariantCulture,
+                    out var code
+                )
+                && char.IsSurrogate((char)code)
+            )
+            {
+                builder.Append((char)code);
+                index += 4;
+            }
+            else
+            {
+                builder.Append(name[index]);
+            }
+        }
+
+        return builder.ToString();
     }
 
     private static bool TryReadSurrogate(string json, int index, out char surrogate)
@@ -936,7 +1009,10 @@ internal static class JsonStrings
     }
 
     private static void AppendEscape(StringBuilder builder, char character) =>
-        builder.Append("\\u").Append(((int)character).ToString("x4", CultureInfo.InvariantCulture));
+        builder.Append("\\u").Append(Hex(character));
+
+    private static string Hex(char character) =>
+        ((int)character).ToString("x4", CultureInfo.InvariantCulture);
 
     private static bool IsPair(string value, int index) =>
         char.IsHighSurrogate(value[index])
@@ -1049,7 +1125,10 @@ internal static class JsonStrings
             Utf8JsonWriter writer,
             string value,
             JsonSerializerOptions options
-        ) => writer.WritePropertyName(value);
+        ) =>
+            writer.WritePropertyName(
+                EncodeName(options.DictionaryKeyPolicy?.ConvertName(value) ?? value)
+            );
     }
 
     private sealed class KeepingElementConverter : JsonConverter<JsonElement>
