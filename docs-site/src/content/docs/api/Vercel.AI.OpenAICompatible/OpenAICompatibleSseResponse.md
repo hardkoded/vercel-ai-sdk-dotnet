@@ -25,7 +25,7 @@ An open SSE response. The caller disposes it.
 
 **Implements:** [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L1344)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L1409)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a response wrapper.
 | --- | --- | --- |
 | `response` | [HttpResponseMessage](https://learn.microsoft.com/dotnet/api/system.net.http.httpresponsemessage) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L1349)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L1414)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Response headers.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L1370)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L1435)
 
 ## Methods
 
@@ -84,7 +84,7 @@ public void Dispose()
 
 Disposes the HTTP response.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L1387)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L1452)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleSseResponse_ReadAsync_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleSseResponse_ReadAsync_System_Threading_CancellationToken_"></a>
@@ -97,7 +97,7 @@ public IAsyncEnumerable<string> ReadAsync(CancellationToken cancellationToken = 
 ```
 
 
-Reads SSE `data` payloads until `[DONE]`.
+Reads SSE `data` payloads to the end of the stream. `[DONE]` is ignored.
 
 **Parameters**
 
@@ -107,4 +107,4 @@ Reads SSE `data` payloads until `[DONE]`.
 
 **Returns:** [IAsyncEnumerable&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L1373)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L1438)

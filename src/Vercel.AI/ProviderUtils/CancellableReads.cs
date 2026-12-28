@@ -37,6 +37,22 @@ internal static class CancellableReads
 #endif
     }
 
+    internal static Task<int> ReadAsync(
+        Stream stream,
+        byte[] buffer,
+        CancellationToken cancellationToken
+    )
+    {
+#if NET
+        return stream.ReadAsync(buffer.AsMemory(), cancellationToken).AsTask();
+#else
+        return WaitAsync(
+            stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken),
+            cancellationToken
+        );
+#endif
+    }
+
     internal static async Task<string> ReadAsStringAsync(
         HttpContent content,
         CancellationToken cancellationToken

@@ -61,7 +61,8 @@ public static IReadOnlyList<JsonObject> ParseSse(string sse)
 ```
 
 
-Parses `data:` SSE frames into chunks. `data: [DONE]` ends the stream.
+Parses Server-Sent Events into chunks. `data: [DONE]` is ignored, and an event that no
+blank line ends is dropped.
 
 **Parameters**
 
@@ -71,4 +72,4 @@ Parses `data:` SSE frames into chunks. `data: [DONE]` ends the stream.
 
 **Returns:** [IReadOnlyList&lt;JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/UIMessageChunks.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/UIMessageChunks.cs#L98)

@@ -91,6 +91,8 @@ app.MapPost("/chat", (ChatRequest request) =>
 <sup><a href='/examples/ArticleDocs/StreamingDocs.cs#L130-L138' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-streaming-4' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+To read such a payload back in .NET, `UIMessageChunks.ParseSse` parses it as upstream's `parseJsonEventStream` does: `data: [DONE]` is ignored, and a last event that no blank line ends is dropped.
+
 The response is `text/event-stream` with `x-vercel-ai-ui-message-stream: v1`. Chunks include text, reasoning, tool input and output, sources, step boundaries, finish, and errors. See COMPATIBILITY.md for chunk types that are not emitted yet.
 
 `keepAliveMs` is optional. When it is set, the response writes `: stream-open` before the start event and `: keep-alive` whenever the next part is still pending after that many milliseconds. Omit it, or pass null, and the stream contains no comment lines.

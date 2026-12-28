@@ -942,42 +942,13 @@ public static class JsonStreams
             throw new ArgumentNullException(nameof(stream));
         }
 
-        var parser = new EventSourceParser(maxEventSize);
-        var pending = new Queue<EventSourceMessage>();
-        using (
-            var reader = new StreamReader(
-                stream,
-                Encoding.UTF8,
-                detectEncodingFromByteOrderMarks: true,
-                bufferSize: 1024,
-                leaveOpen: true
-            )
+        await foreach (
+            var data in SseParser
+                .ReadDataAsync(stream, cancellationToken, maxEventSize)
+                .ConfigureAwait(false)
         )
         {
-            var chunk = new char[256];
-            while (true)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var count = await CancellableReads
-                    .ReadAsync(reader, chunk, cancellationToken)
-                    .ConfigureAwait(false);
-                if (count == 0)
-                {
-                    break;
-                }
-
-                parser.Feed(new string(chunk, 0, count), message => pending.Enqueue(message));
-                while (pending.Count > 0)
-                {
-                    var message = pending.Dequeue();
-                    if (message.Data == "[DONE]")
-                    {
-                        continue;
-                    }
-
-                    yield return JsonParsing.SafeParse(message.Data, schema);
-                }
-            }
+            yield return JsonParsing.SafeParse(data, schema);
         }
     }
 
