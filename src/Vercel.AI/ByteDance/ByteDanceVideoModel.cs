@@ -415,7 +415,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
             }
         }
 
-        if (call.Fps != null)
+        if (call.Fps is not (null or 0))
         {
             warnings.Add(
                 OperationWarning.Unsupported(
@@ -477,12 +477,12 @@ public sealed class ByteDanceVideoModel : IVideoModel
         }
 
         var body = new JsonObject { ["model"] = ModelId, ["content"] = content };
-        if (call.AspectRatio != null)
+        if (!string.IsNullOrEmpty(call.AspectRatio))
         {
             body["ratio"] = call.AspectRatio;
         }
 
-        if (call.Duration != null)
+        if (call.Duration is not (null or 0 or double.NaN))
         {
             body["duration"] = call.Duration;
         }
@@ -492,7 +492,7 @@ public sealed class ByteDanceVideoModel : IVideoModel
             body["seed"] = call.Seed;
         }
 
-        if (call.Resolution != null)
+        if (!string.IsNullOrEmpty(call.Resolution))
         {
             body["resolution"] = Resolutions.TryGetValue(call.Resolution, out var mapped)
                 ? mapped
