@@ -53,34 +53,37 @@ public static class LanguageModelPrompts
 
     // Maps to "combine consecutive tool messages into a single tool message". A tool message that carries only a local approval
     // response is an empty tool message upstream: it is dropped, and its provider options are merged into the combined message.
+    // A provider-executed approval response is a part of the combined message, and so is the result of a denied one.
     private static IReadOnlyList<ModelMessage> CombineConsecutiveToolMessages(
         IReadOnlyList<ModelMessage> messages
     )
     {
         var combined = new List<ModelMessage>(messages.Count);
         var results = new List<ToolModelMessage>();
+        var approvals = new List<ToolApprovalResponseModelMessage>();
+
+        // Upstream's loop adds these results after the approval responses, at the end of the tool messages.
+        var denied = new List<ToolModelMessage>();
         IReadOnlyDictionary<string, JsonElement>? options = null;
         ModelMessage? only = null;
         var open = false;
 
         void Join(
             IReadOnlyList<ToolModelMessage> next,
+            ToolApprovalResponseModelMessage? approval,
             IReadOnlyDictionary<string, JsonElement>? nextOptions,
             ModelMessage source
         )
         {
-            if (!open)
-            {
-                open = true;
-                results.AddRange(next);
-                options = nextOptions;
-                only = source;
-                return;
-            }
-
-            only = null;
-            var hasLastPart = results.Count > 0;
-            if (hasLastPart && options != null)
+            var hasLastPart = results.Count > 0 || approvals.Count > 0;
+            var lastPartIsResult =
+                results.Count > 0
+                && (
+                    approvals.Count == 0
+                    || approvals[approvals.Count - 1].PrecedingResults < results.Count
+                );
+            only = open ? null : source;
+            if (open && lastPartIsResult && options != null)
             {
                 var last = results.Count - 1;
                 results[last] = WithProviderOptions(
@@ -90,26 +93,63 @@ public static class LanguageModelPrompts
             }
 
             results.AddRange(next);
-            options = hasLastPart
-                ? nextOptions
+            if (approval != null)
+            {
+                approvals.Add(
+                    new ToolApprovalResponseModelMessage(
+                        approval.ApprovalId,
+                        approval.Approved,
+                        approval.Reason,
+                        providerExecuted: true
+                    )
+                    {
+                        PrecedingResults = results.Count,
+                    }
+                );
+                if (approval.DeniedToolResult is { } deniedResult)
+                {
+                    denied.Add(deniedResult);
+                    only = null;
+                }
+            }
+
+            options =
+                !open ? nextOptions
+                : hasLastPart ? nextOptions
                 : Generation.MergeProviderOptions(options, nextOptions);
+            open = true;
         }
 
         void Flush()
         {
-            if (open && results.Count > 0)
+            results.AddRange(denied);
+            if (open && (results.Count > 0 || approvals.Count > 0))
             {
-                combined.Add(
-                    only
-                        ?? new ToolModelMessage(results.ToArray())
-                        {
-                            MessageProviderOptions = options,
-                        }
-                );
+                if (only != null)
+                {
+                    combined.Add(only);
+                }
+                else
+                {
+                    var message =
+                        results.Count > 0
+                            ? new ToolModelMessage(results.ToArray())
+                            {
+                                ApprovalResponses = approvals.ToArray(),
+                                MessageProviderOptions = options,
+                            }
+                            : new ToolModelMessage(approvals.ToArray())
+                            {
+                                MessageProviderOptions = options,
+                            };
+                    combined.Add(message);
+                }
             }
 
             open = false;
             results.Clear();
+            approvals.Clear();
+            denied.Clear();
             options = null;
             only = null;
         }
@@ -119,10 +159,15 @@ public static class LanguageModelPrompts
             switch (message)
             {
                 case ToolModelMessage tool:
-                    Join(tool.Results, tool.MessageProviderOptions, tool);
+                    Join(tool.Results, null, tool.MessageProviderOptions, tool);
                     break;
-                case ToolApprovalResponseModelMessage { ProviderExecuted: false } approval:
-                    Join([], approval.MessageProviderOptions, approval);
+                case ToolApprovalResponseModelMessage approval:
+                    Join(
+                        [],
+                        approval.ProviderExecuted ? approval : null,
+                        approval.MessageProviderOptions,
+                        approval
+                    );
                     break;
                 default:
                     Flush();
@@ -700,7 +745,11 @@ public static class LanguageModelPrompts
         }
 
         return changed
-            ? new ToolModelMessage(results) { MessageProviderOptions = tool.MessageProviderOptions }
+            ? new ToolModelMessage(results)
+            {
+                ApprovalResponses = tool.ApprovalResponses,
+                MessageProviderOptions = tool.MessageProviderOptions,
+            }
             : tool;
     }
 

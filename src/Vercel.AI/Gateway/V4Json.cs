@@ -705,18 +705,15 @@ public static class V4Json
                 );
             case ToolModelMessage tool:
                 var toolParts = new JsonArray();
-                foreach (var response in tool.ApprovalResponses)
-                {
-                    toolParts.Add(ToolApprovalResponsePart(response));
-                }
-
-                foreach (var result in tool.Results)
+                foreach (var part in tool.OrderedParts())
                 {
                     toolParts.Add(
-                        WithProviderOptions(
-                            ToolResultPart(result.ToolCallId, result.ToolName, result),
-                            ToolResultOptions(result)
-                        )
+                        part is ToolModelMessage result
+                            ? WithProviderOptions(
+                                ToolResultPart(result.ToolCallId, result.ToolName, result),
+                                ToolResultOptions(result)
+                            )
+                            : ToolApprovalResponsePart((ToolApprovalResponseModelMessage)part)
                     );
                 }
 
@@ -738,7 +735,7 @@ public static class V4Json
         }
     }
 
-    private static JsonObject ToolApprovalResponsePart(ToolApprovalResponseModelMessage response)
+    internal static JsonObject ToolApprovalResponsePart(ToolApprovalResponseModelMessage response)
     {
         var part = new JsonObject
         {
@@ -754,7 +751,7 @@ public static class V4Json
         return part;
     }
 
-    private static JsonObject ToolResultPart(
+    internal static JsonObject ToolResultPart(
         string toolCallId,
         string toolName,
         ToolModelMessage result

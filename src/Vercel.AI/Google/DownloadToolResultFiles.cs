@@ -70,6 +70,10 @@ internal static class DownloadToolResultFiles
             {
                 result.Add(message);
             }
+            else if (tool.ApprovalResponses.Count > 0)
+            {
+                result.Add(tool.CopyWithResults(results));
+            }
             else if (results.Count == 1)
             {
                 result.Add(results[0]);

@@ -58,7 +58,8 @@ internal static class ProviderExecutedToolApprovalSupport
     }
 
     // Asserts the prompt of the first model call: the user message, the assistant tool call without its approval request, then the tool message.
-    public static ToolApprovalResponseModelMessage AssertPrompt(IReadOnlyList<ModelMessage> prompt)
+    public static TMessage AssertPrompt<TMessage>(IReadOnlyList<ModelMessage> prompt)
+        where TMessage : ModelMessage
     {
         Assert.Equal(3, prompt.Count);
         var user = Assert.IsType<UserModelMessage>(prompt[0]);
@@ -77,6 +78,6 @@ internal static class ProviderExecutedToolApprovalSupport
         }
 
         Assert.Null(call.ProviderOptions);
-        return Assert.IsType<ToolApprovalResponseModelMessage>(prompt[2]);
+        return Assert.IsType<TMessage>(prompt[2]);
     }
 }

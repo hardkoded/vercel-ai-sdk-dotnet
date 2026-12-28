@@ -56,11 +56,11 @@ public sealed class CreateSseStreamWithKeepAliveTests
     {
         var source = new PendingSource();
         var reader = ReadableStream<string>
-            .From(UIMessageStreamResult.CreateSseStreamWithKeepAlive(source, 10))
+            .From(UIMessageStreamResult.CreateSseStreamWithKeepAlive(source, 1))
             .GetReader();
 
         Assert.Equal(StreamOpen, await Next(reader));
-        for (var i = 0; i < 25; i++)
+        for (var i = 0; i < 2500; i++)
         {
             Assert.Equal(KeepAlive, await Next(reader));
         }

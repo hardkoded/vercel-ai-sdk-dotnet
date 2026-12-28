@@ -195,7 +195,9 @@ public static class ToolResultMapping
                             result,
                             "tool",
                             messageIndex,
-                            tool.ApprovalResponses.Count + partIndex,
+                            tool.ApprovalResponses.Count(response =>
+                                response.PrecedingResults <= partIndex
+                            ) + partIndex,
                             exchangesFromEnd
                         )
                     );
