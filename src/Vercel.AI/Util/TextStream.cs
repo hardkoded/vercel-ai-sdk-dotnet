@@ -48,49 +48,21 @@ public static class TextStreams
         ReadableStream<Vercel.AI.TextStreamPart> stream
     )
     {
-        var reader = stream.GetReader();
         var transformer = new ToTextStreamTransformer();
-        return new ReadableStream<string>(
-            start: reader.PipeErrorTo,
-            pull: async delegate(ReadableStreamController<string> controller)
+
+        void Write(Action<List<string>> transform, Action<string> write)
+        {
+            var chunks = new List<string>();
+            transform(chunks);
+            foreach (var chunk in chunks)
             {
-                var chunks = new List<string>();
-                while (true)
-                {
-                    var read = await reader.ReadAsync().ConfigureAwait(false);
-                    if (read.Rejected)
-                    {
-                        controller.Error(read.Reason);
-                        return;
-                    }
+                write(chunk);
+            }
+        }
 
-                    if (read.Done)
-                    {
-                        transformer.Flush(chunks);
-                    }
-                    else if (read.HasValue)
-                    {
-                        transformer.Transform(read.Value, chunks);
-                    }
-
-                    foreach (var chunk in chunks)
-                    {
-                        controller.Enqueue(chunk);
-                    }
-
-                    if (read.Done)
-                    {
-                        controller.Close();
-                        return;
-                    }
-
-                    if (chunks.Count > 0)
-                    {
-                        return;
-                    }
-                }
-            },
-            cancel: reason => reader.CancelFromPipeAsync(reason)
+        return stream.PipeThrough<string>(
+            (part, write) => Write(chunks => transformer.Transform(part, chunks), write),
+            write => Write(transformer.Flush, write)
         );
     }
 
@@ -150,33 +122,8 @@ public static class TextStreams
         );
     }
 
-    private static ReadableStream<byte[]> Encode(ReadableStream<string> stream)
-    {
-        var reader = stream.GetReader();
-        return new ReadableStream<byte[]>(
-            start: reader.PipeErrorTo,
-            pull: async delegate(ReadableStreamController<byte[]> controller)
-            {
-                var read = await reader.ReadAsync().ConfigureAwait(false);
-                if (read.Rejected)
-                {
-                    controller.Error(read.Reason);
-                    return;
-                }
-
-                if (read.Done)
-                {
-                    controller.Close();
-                    return;
-                }
-
-                controller.Enqueue(
-                    Encoding.UTF8.GetBytes(read.HasValue ? read.Value : string.Empty)
-                );
-            },
-            cancel: reason => reader.CancelFromPipeAsync(reason)
-        );
-    }
+    private static ReadableStream<byte[]> Encode(ReadableStream<string> stream) =>
+        stream.PipeThrough<byte[]>((text, write) => write(Encoding.UTF8.GetBytes(text)));
 }
 
 // The transform of upstream's toTextStream. It is a class of its own because TextStreams.ToTextStream and

@@ -218,7 +218,7 @@ public static partial class UIMessageStreamConverter
                 options.OnEnd,
                 error => (options.OnError ?? (_ => "An error occurred."))(error),
                 () => outcome,
-                cancellationToken
+                cancellationToken: cancellationToken
             );
 
             if (cancelledUnread)

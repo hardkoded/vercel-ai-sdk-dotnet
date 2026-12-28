@@ -109,11 +109,6 @@ public sealed class ReadableStreamController<T>
     {
         _stream.Fail(reason);
     }
-
-    internal void ErrorFromPipe(object? reason)
-    {
-        _stream.FailFromPipe(reason);
-    }
 }
 
 /// <summary>Default reader for a <see cref="ReadableStream{T}"/>.</summary>
@@ -159,19 +154,6 @@ public sealed class ReadableStreamReader<T>
         }
     }
 
-    // For a stage that stands for upstream's pipeThrough, which errors its readable side as soon as the source fails,
-    // without a read. A stage calls this from its start callback.
-    internal void PipeErrorTo<TOut>(ReadableStreamController<TOut> destination)
-    {
-        _stream.WhenEnded(() =>
-        {
-            if (_stream.TryGetError(out var error))
-            {
-                destination.ErrorFromPipe(error);
-            }
-        });
-    }
-
     /// <summary>Releases the lock without cancelling.</summary>
     public void ReleaseLock()
     {
@@ -197,8 +179,6 @@ public class ReadableStream<T>
     private bool _errored;
     private bool _cancelled;
     private object? _error;
-    private bool _hasPipeError;
-    private object? _pipeError;
     private Action? _onEnded;
 
     /// <summary>Creates a stream. <paramref name="start"/> runs before the constructor returns.</summary>
@@ -310,6 +290,116 @@ public class ReadableStream<T>
 
             values.Add(read.Value);
         }
+    }
+
+    // pipeThrough with a TransformStream. transform writes the chunks of one source chunk, and flush those of the end. As in
+    // the web standard, the pipe reads one chunk ahead and holds it until the result is read. A source that fails or ends
+    // while the pipe holds no chunk fails or ends the result without a read, and otherwise after that chunk. cancel
+    // replaces the cancel of the source, whose error the pipe drops.
+    internal ReadableStream<TOut> PipeThrough<TOut>(
+        Action<T, Action<TOut>> transform,
+        Action<Action<TOut>>? flush = null,
+        Func<ReadableStreamReader<T>, object?, Task>? cancel = null
+    )
+    {
+        var reader = GetReader();
+        var gate = new object();
+        ReadableStreamController<TOut> destination = null!;
+        Task<StreamRead<T>> ahead = null!;
+        var flushed = false;
+
+        void Write(TOut chunk)
+        {
+            destination.Enqueue(chunk);
+        }
+
+        // Ends the result when the chunk that was read ahead is the end of the source.
+        void Settle()
+        {
+            lock (gate)
+            {
+                if (!ahead.IsCompleted)
+                {
+                    return;
+                }
+
+                var read = ahead.Result;
+                if (read.Rejected)
+                {
+                    destination.Error(read.Reason);
+                }
+                else if (read.Done && !flushed)
+                {
+                    flushed = true;
+                    try
+                    {
+                        flush?.Invoke(Write);
+                        destination.Close();
+                    }
+                    catch (Exception error)
+                    {
+                        destination.Error(error);
+                    }
+                }
+            }
+        }
+
+        var result = new ReadableStream<TOut>(
+            start: controller => destination = controller,
+            pull: async _ =>
+            {
+                while (true)
+                {
+                    var read = await ahead.ConfigureAwait(false);
+                    if (read.Rejected || read.Done)
+                    {
+                        Settle();
+                        return;
+                    }
+
+                    var written = false;
+                    try
+                    {
+                        transform(read.Value, chunk =>
+                        {
+                            written = true;
+                            Write(chunk);
+                        });
+                    }
+                    catch (Exception error)
+                    {
+                        // the pipe cancels its source with the error of the transform
+                        destination.Error(error);
+                        await reader.CancelFromPipeAsync(error).ConfigureAwait(false);
+                        return;
+                    }
+
+                    var next = reader.ReadAsync();
+                    lock (gate)
+                    {
+                        ahead = next;
+                    }
+
+                    Settle();
+                    if (written)
+                    {
+                        return;
+                    }
+                }
+            },
+            cancel: reason =>
+                cancel is null ? reader.CancelFromPipeAsync(reason) : cancel(reader, reason)
+        );
+
+        // The first read is made before anything reads the result.
+        var first = reader.ReadAsync();
+        lock (gate)
+        {
+            ahead = first;
+        }
+
+        WhenEnded(Settle);
+        return result;
     }
 
     /// <summary>
@@ -740,32 +830,6 @@ public class ReadableStream<T>
         onEnded?.Invoke();
     }
 
-    // The error of the source of a pipe stage. A pull in flight may hold a chunk it has read, and pipeThrough writes such
-    // a chunk before it aborts, so the stage fails after that pull.
-    internal void FailFromPipe(object? reason)
-    {
-        lock (_gate)
-        {
-            if (_pulling)
-            {
-                _hasPipeError = true;
-                _pipeError = reason;
-                return;
-            }
-        }
-
-        Fail(reason);
-    }
-
-    internal bool TryGetError(out object? error)
-    {
-        lock (_gate)
-        {
-            error = _error;
-            return _errored;
-        }
-    }
-
     // Runs the callback when the stream fails, or closes with nothing left to read. At once when it already has.
     internal void WhenEnded(Action callback)
     {
@@ -781,7 +845,8 @@ public class ReadableStream<T>
         callback();
     }
 
-    internal async Task<StreamRead<T>> ReadAsync()
+    // Not async: the task is complete as soon as the read is settled, which PipeThrough checks.
+    internal Task<StreamRead<T>> ReadAsync()
     {
         Task<StreamRead<T>> pending;
         lock (_gate)
@@ -789,7 +854,7 @@ public class ReadableStream<T>
             StreamRead<T> ready;
             if (TryDequeue(out ready))
             {
-                return ready;
+                return Task.FromResult(ready);
             }
 
             var source = new TaskCompletionSource<StreamRead<T>>(
@@ -800,7 +865,7 @@ public class ReadableStream<T>
         }
 
         Pump();
-        return await pending.ConfigureAwait(false);
+        return pending;
     }
 
     internal void Release(ReadableStreamReader<T> reader)
@@ -949,18 +1014,9 @@ public class ReadableStream<T>
                     _controller.Error(new OperationCanceledException());
                 }
 
-                bool failFromPipe;
-                object? pipeError;
                 lock (_gate)
                 {
                     _pulling = false;
-                    failFromPipe = _hasPipeError;
-                    pipeError = _pipeError;
-                }
-
-                if (failFromPipe)
-                {
-                    Fail(pipeError);
                 }
 
                 Pump();
@@ -1231,28 +1287,7 @@ public static class AsyncIterableStreams
     /// </summary>
     public static AsyncIterableStream<T> CreateAsyncIterableStream<T>(ReadableStream<T> source)
     {
-        var reader = source.GetReader();
-        var outer = new ReadableStream<T>(
-            start: reader.PipeErrorTo,
-            pull: async delegate(ReadableStreamController<T> controller)
-            {
-                var read = await reader.ReadAsync().ConfigureAwait(false);
-                if (read.Rejected)
-                {
-                    controller.Error(read.Reason);
-                    return;
-                }
-
-                if (read.Done)
-                {
-                    controller.Close();
-                    return;
-                }
-
-                controller.Enqueue(read.Value);
-            },
-            cancel: reason => reader.CancelFromPipeAsync(reason)
-        );
+        var outer = source.PipeThrough<T>(static (chunk, write) => write(chunk));
         return new AsyncIterableStream<T>(outer);
     }
 }

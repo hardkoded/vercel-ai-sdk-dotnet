@@ -15,6 +15,11 @@ public static partial class UIMessageStreamConverter
     /// Injects the response message id into the <c>start</c> chunk, tracks the message state, and calls the step and stream end callbacks.
     /// Maps to <c>handleUIMessageStreamFinish</c>.
     /// </summary>
+    /// <remarks>
+    /// <paramref name="ended"/> completes when a started enumeration has ended, and fails with an error of
+    /// <paramref name="onEnd"/>. A caller that cancels while a read is in flight waits for it, as upstream's <c>cancel</c>
+    /// waits for <c>onEnd</c>.
+    /// </remarks>
     internal static IAsyncEnumerable<JsonObject> HandleUIMessageStreamFinish(
         IAsyncEnumerable<JsonObject> stream,
         string? messageId,
@@ -23,6 +28,7 @@ public static partial class UIMessageStreamConverter
         Func<UIMessageStreamOnEndEvent, Task>? onEnd,
         Action<Exception> onError,
         Func<UIMessageStreamOutcome>? getOutcome,
+        TaskCompletionSource<bool>? ended = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -35,6 +41,7 @@ public static partial class UIMessageStreamConverter
                 onEnd,
                 onError,
                 getOutcome,
+                ended,
                 cancelledUnread,
                 cancellationToken
             );
@@ -55,6 +62,7 @@ public static partial class UIMessageStreamConverter
         Func<UIMessageStreamOnEndEvent, Task>? onEnd,
         Action<Exception> onError,
         Func<UIMessageStreamOutcome>? getOutcome,
+        TaskCompletionSource<bool>? ended,
         bool cancelledUnread,
         [EnumeratorCancellation] CancellationToken cancellationToken = default
     )
@@ -270,7 +278,16 @@ public static partial class UIMessageStreamConverter
         finally
         {
             // a consumer that stops early, or a stream that fails, ends the stream without a flush
-            await CallOnEnd(isCancelled: !completed).ConfigureAwait(false);
+            try
+            {
+                await CallOnEnd(isCancelled: !completed).ConfigureAwait(false);
+                ended?.TrySetResult(true);
+            }
+            catch (Exception error)
+            {
+                ended?.TrySetException(error);
+                throw;
+            }
         }
     }
 

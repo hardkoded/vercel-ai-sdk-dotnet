@@ -61,29 +61,8 @@ public static partial class UIMessageStreamResponses
         );
     }
 
-    private static ReadableStream<byte[]> Encode(ReadableStream<string> frames, Encoding encoding)
-    {
-        var reader = frames.GetReader();
-        return new ReadableStream<byte[]>(
-            start: reader.PipeErrorTo,
-            pull: async controller =>
-            {
-                var read = await reader.ReadAsync().ConfigureAwait(false);
-                if (read.Rejected)
-                {
-                    controller.Error(read.Reason);
-                    return;
-                }
-
-                if (read.Done)
-                {
-                    controller.Close();
-                    return;
-                }
-
-                controller.Enqueue(encoding.GetBytes(read.Value));
-            },
-            cancel: reason => reader.CancelFromPipeAsync(reason)
-        );
-    }
+    private static ReadableStream<byte[]> Encode(
+        ReadableStream<string> frames,
+        Encoding encoding
+    ) => frames.PipeThrough<byte[]>((frame, write) => write(encoding.GetBytes(frame)));
 }
