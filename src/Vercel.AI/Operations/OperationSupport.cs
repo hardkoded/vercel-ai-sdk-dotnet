@@ -875,7 +875,7 @@ public static class MediaTypeDetector
                 text = comma >= 0 ? text.Substring(comma + 1) : string.Empty;
             }
 
-            return Convert.FromBase64String(text);
+            return ByteEncoding.FromBase64(text);
         }
 
         return Array.Empty<byte>();

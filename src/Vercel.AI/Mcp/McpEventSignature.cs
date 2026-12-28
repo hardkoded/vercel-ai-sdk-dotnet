@@ -7,6 +7,7 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Mcp;
 
@@ -46,7 +47,7 @@ public static class McpEventSignature
         byte[] bytes;
         try
         {
-            bytes = Convert.FromBase64String(encoded);
+            bytes = ByteEncoding.FromBase64(encoded);
         }
         catch (FormatException error)
         {
@@ -111,7 +112,7 @@ public static class McpEventSignature
 
             try
             {
-                if (FixedTimeEquals(expected, Convert.FromBase64String(parts[1])))
+                if (FixedTimeEquals(expected, ByteEncoding.FromBase64(parts[1])))
                 {
                     return true;
                 }

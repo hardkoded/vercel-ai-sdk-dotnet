@@ -71,7 +71,7 @@ public sealed class TranscriptionModelCall
         get =>
             field ??= AudioBase64 is null
                 ? Array.Empty<byte>()
-                : Convert.FromBase64String(AudioBase64);
+                : ByteEncoding.FromBase64(AudioBase64);
     }
 
     /// <summary>The audio as the base64 string the caller passed, or <see langword="null"/> when the call carries bytes.</summary>

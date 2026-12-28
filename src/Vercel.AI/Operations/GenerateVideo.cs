@@ -51,7 +51,7 @@ public sealed class VideoModelFile
     public string? Url { get; }
 
     /// <summary>Bytes. Decoded from <see cref="Base64"/> when the file was created from base64 text.</summary>
-    public byte[]? Data => _data ??= Base64 is null ? null : Convert.FromBase64String(Base64);
+    public byte[]? Data => _data ??= Base64 is null ? null : ByteEncoding.FromBase64(Base64);
 
     /// <summary>Base64 text when the file was created with <see cref="FromBase64"/>; otherwise null.</summary>
     public string? Base64 { get; private set; }
@@ -1244,14 +1244,14 @@ public static class GenerateVideo
 
                 var bytes = string.IsNullOrEmpty(payload)
                     ? Array.Empty<byte>()
-                    : Convert.FromBase64String(payload);
+                    : ByteEncoding.FromBase64(payload);
                 return VideoModelFile.FromFile(
                     bytes,
                     media.Length == 0 ? Detect(bytes, imagesOnly) : media
                 );
             }
 
-            var decoded = Convert.FromBase64String(text);
+            var decoded = ByteEncoding.FromBase64(text);
             return VideoModelFile.FromFile(decoded, Detect(decoded, imagesOnly));
         }
 

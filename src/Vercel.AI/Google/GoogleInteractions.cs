@@ -820,7 +820,7 @@ public static class GoogleInteractionsInput
             block["data"] = base64 ?? System.Convert.ToBase64String(bytes!);
             block["mime_type"] = MediaTypes.ResolveFullMediaType(
                 mediaType,
-                bytes ?? (base64 != null ? System.Convert.FromBase64String(base64) : null)
+                bytes ?? (base64 != null ? ByteEncoding.FromBase64(base64) : null)
             );
         }
         else
@@ -1565,7 +1565,7 @@ public static class GoogleInteractionsOutput
                 {
                     content.Add(
                         new GoogleGeneratedFile(
-                            System.Convert.FromBase64String(data),
+                            ByteEncoding.FromBase64(data),
                             mediaType,
                             Metadata(null, interactionId)
                         )

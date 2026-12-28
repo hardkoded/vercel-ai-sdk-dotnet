@@ -936,7 +936,7 @@ public class TypeSafeAiDecisionModel : IDecisionCaller
         var bytes = part.Data.Bytes
             ?? (
                 part.Data.Base64 != null
-                    ? Convert.FromBase64String(part.Data.Base64)
+                    ? ByteEncoding.FromBase64(part.Data.Base64)
                     : throw new InvalidArgumentError(
                         "data",
                         null,

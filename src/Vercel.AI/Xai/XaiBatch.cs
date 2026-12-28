@@ -814,7 +814,7 @@ public sealed class XaiBatch : BatchResultsApiBase
             }
             else if (Str(image, "b64_json") is { } base64)
             {
-                images.Add(System.Convert.FromBase64String(base64));
+                images.Add(ByteEncoding.FromBase64(base64));
             }
             else if (Str(image, "url") is { } url)
             {

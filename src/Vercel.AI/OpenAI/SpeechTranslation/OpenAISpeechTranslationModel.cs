@@ -541,7 +541,7 @@ public sealed class OpenAISpeechTranslationModel : ISpeechTranslationModel, ISpe
                             new ModelStreamPart
                             {
                                 Type = "audio",
-                                Audio = Convert.FromBase64String(delta),
+                                Audio = ByteEncoding.FromBase64(delta),
                             }
                         );
                     }

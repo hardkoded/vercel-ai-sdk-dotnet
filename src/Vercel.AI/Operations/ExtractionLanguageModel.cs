@@ -558,7 +558,7 @@ public sealed class ExtractionLanguageModel : IExtractionCaller
                             new FileContentPart(
                                 file.MediaType,
                                 null,
-                                file.Data.Bytes ?? Convert.FromBase64String(file.Data.Base64!),
+                                file.Data.Bytes ?? ByteEncoding.FromBase64(file.Data.Base64!),
                                 file.FileName
                             )
                             {

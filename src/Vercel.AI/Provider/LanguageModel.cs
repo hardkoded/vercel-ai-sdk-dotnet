@@ -657,7 +657,7 @@ public class GeneratedFile : GeneratedContent
     private string? _base64;
 
     /// <summary>File bytes. Decoded from base64 on first read and cached. Maps to <c>DefaultGeneratedFile.uint8Array</c>.</summary>
-    public byte[] Data => _data ??= Convert.FromBase64String(_base64!);
+    public byte[] Data => _data ??= ByteEncoding.FromBase64(_base64!);
 
     /// <summary>File as a base64 string. Encoded on first read and cached. Maps to <c>DefaultGeneratedFile.base64</c>.</summary>
     public string Base64 => _base64 ??= Convert.ToBase64String(_data!);

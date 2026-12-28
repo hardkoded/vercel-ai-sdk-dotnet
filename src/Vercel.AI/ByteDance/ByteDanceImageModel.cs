@@ -296,7 +296,7 @@ public sealed class ByteDanceImageModel : IImageModel
             result
                 .Images.Select(image =>
                 {
-                    var data = Convert.FromBase64String((string)image!);
+                    var data = ByteEncoding.FromBase64((string)image!);
                     return new ProviderGeneratedImage(
                         MediaTypes.DetectMediaType(data, "image") ?? "image/jpeg",
                         data,

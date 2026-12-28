@@ -256,7 +256,7 @@ public sealed class TogetherAIImageModel : IImageModel, IImageCallOptionsModel
                     && b64.ValueKind == JsonValueKind.String
                 )
                 {
-                    bytes = Convert.FromBase64String(b64.GetStringValue() ?? string.Empty);
+                    bytes = ByteEncoding.FromBase64(b64.GetStringValue() ?? string.Empty);
                 }
 
                 images.Add(new GeneratedImage("image/png", bytes, null));

@@ -822,6 +822,13 @@ public sealed class ValueHelperTests
     public void Base64_decodes_url_characters()
     {
         Assert.Equal(new byte[] { 251, 255 }, ByteEncoding.FromBase64("-_8="));
+
+        // Upstream decodes generated files with the same function; unpadded, wrapped text decodes too.
+        var file = new global::Vercel.AI.Provider.GeneratedFile(
+            "-_8\n",
+            "application/octet-stream"
+        );
+        Assert.Equal(new byte[] { 251, 255 }, file.Data);
     }
 
     [Fact]

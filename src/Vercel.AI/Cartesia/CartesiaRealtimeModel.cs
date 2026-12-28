@@ -377,7 +377,7 @@ public sealed class CartesiaRealtimeModel
             case "response-create":
                 return null;
             case "input-audio-append":
-                return Convert.FromBase64String(clientEvent.Audio ?? string.Empty);
+                return ByteEncoding.FromBase64(clientEvent.Audio ?? string.Empty);
             case "input-audio-commit":
                 lock (_gate)
                 {

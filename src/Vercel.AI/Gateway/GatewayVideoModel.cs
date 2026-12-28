@@ -98,7 +98,7 @@ public sealed class GatewayVideoModel : IVideoModel
             "url" => new VideoResult(video.Url, null, video.MediaType!),
             "base64" => new VideoResult(
                 null,
-                Convert.FromBase64String((string)video.Data!),
+                ByteEncoding.FromBase64((string)video.Data!),
                 video.MediaType!
             ),
             _ => throw new AiSdkException(

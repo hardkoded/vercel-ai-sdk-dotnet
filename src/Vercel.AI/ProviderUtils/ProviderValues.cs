@@ -511,6 +511,8 @@ public static class ProviderValues
 /// <summary>Base64 conversions for inline file bytes.</summary>
 public static class ByteEncoding
 {
+    private static readonly char[] AsciiWhitespace = ['\t', '\n', '\f', '\r', ' '];
+
     /// <summary>Encodes bytes as standard base64.</summary>
     public static string ToBase64(byte[] bytes)
     {
@@ -522,7 +524,10 @@ public static class ByteEncoding
         return Convert.ToBase64String(bytes);
     }
 
-    /// <summary>Decodes standard or base64url text. An empty string decodes to an empty array.</summary>
+    /// <summary>
+    /// Decodes standard or base64url text, with or without padding, ignoring ASCII whitespace. An empty string
+    /// decodes to an empty array. Maps to <c>convertBase64ToUint8Array</c>.
+    /// </summary>
     public static byte[] FromBase64(string text)
     {
         if (text is null)
@@ -536,6 +541,14 @@ public static class ByteEncoding
         }
 
         var normalized = text.Replace('-', '+').Replace('_', '/');
+        if (normalized.IndexOfAny(AsciiWhitespace) >= 0)
+        {
+            // `atob` drops whitespace before it looks at the length.
+            normalized = string.Concat(
+                normalized.Split(AsciiWhitespace, StringSplitOptions.RemoveEmptyEntries)
+            );
+        }
+
         var padding = normalized.Length % 4;
         if (padding != 0)
         {

@@ -313,7 +313,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
         {
             try
             {
-                return Convert.FromBase64String(value.GetStringValue()!);
+                return ByteEncoding.FromBase64(value.GetStringValue()!);
             }
             catch (FormatException) { }
         }

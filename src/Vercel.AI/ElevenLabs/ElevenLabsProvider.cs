@@ -2313,7 +2313,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                 }
 
                 return (
-                    Convert.FromBase64String(audioBase64.GetStringValue()!),
+                    ByteEncoding.FromBase64(audioBase64.GetStringValue()!),
                     raw,
                     ToAlignmentMetadata(raw, "alignment"),
                     ToAlignmentMetadata(raw, "normalized_alignment"),

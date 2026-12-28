@@ -2352,7 +2352,7 @@ public static class AnthropicPrompt
         byte[] bytes;
         try
         {
-            bytes = System.Convert.FromBase64String(data);
+            bytes = ByteEncoding.FromBase64(data);
         }
         catch (FormatException)
         {
@@ -2398,7 +2398,7 @@ public static class AnthropicPrompt
 
         try
         {
-            return Encoding.UTF8.GetString(System.Convert.FromBase64String(data));
+            return Encoding.UTF8.GetString(ByteEncoding.FromBase64(data));
         }
         catch (FormatException)
         {

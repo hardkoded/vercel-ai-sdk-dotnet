@@ -308,7 +308,7 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
             )
             .ConvertAll(data => new GeneratedImage(
                 "image/png",
-                Convert.FromBase64String(data),
+                ByteEncoding.FromBase64(data),
                 null
             ));
 

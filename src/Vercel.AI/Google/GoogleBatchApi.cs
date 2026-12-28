@@ -608,7 +608,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                         : new FileContentPart(
                             Str(file, "mediaType") ?? "application/octet-stream",
                             null,
-                            System.Convert.FromBase64String(Str(file, "data") ?? string.Empty),
+                            ByteEncoding.FromBase64(Str(file, "data") ?? string.Empty),
                             null
                         )
                 );

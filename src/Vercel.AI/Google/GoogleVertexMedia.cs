@@ -146,7 +146,7 @@ public sealed class GoogleVertexCloudSpeechModel : ISpeechModel
             && !string.IsNullOrEmpty(content.GetStringValue())
         )
         {
-            audio = Convert.FromBase64String(content.GetStringValue()!);
+            audio = ByteEncoding.FromBase64(content.GetStringValue()!);
         }
 
         return new CloudSpeechOutcome(

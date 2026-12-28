@@ -71,10 +71,7 @@ internal static class MiniMaxMediaPart
                 source["type"] = "base64";
                 source["media_type"] = MediaTypes.IsFullMediaType(mediaType)
                     ? mediaType
-                    : MediaTypes.ResolveFullMediaType(
-                        mediaType,
-                        System.Convert.FromBase64String(base64)
-                    );
+                    : MediaTypes.ResolveFullMediaType(mediaType, ByteEncoding.FromBase64(base64));
                 source["data"] = base64;
                 break;
             case "url":

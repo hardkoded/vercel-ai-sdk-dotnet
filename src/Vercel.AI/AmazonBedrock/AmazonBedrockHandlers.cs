@@ -306,7 +306,7 @@ internal sealed class AmazonBedrockAnthropicResponseHandler : DelegatingHandler
             && encoded.Length > 0
         )
         {
-            return Encoding.UTF8.GetString(Convert.FromBase64String(encoded));
+            return Encoding.UTF8.GetString(ByteEncoding.FromBase64(encoded));
         }
 
         return data;
