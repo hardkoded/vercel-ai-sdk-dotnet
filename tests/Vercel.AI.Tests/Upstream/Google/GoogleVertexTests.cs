@@ -2,10 +2,12 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Anthropic;
 using Vercel.AI.Google;
+using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests;
@@ -460,10 +462,21 @@ public sealed class GoogleVertexTests
     public void Caches_the_MaaS_client_after_the_first_model()
     {
         var provider = new GoogleVertexMaasProvider("test-project", "global");
-        provider.LanguageModel("meta/llama-3.1-8b-instruct-maas");
+        var first = provider.LanguageModel("meta/llama-3.1-8b-instruct-maas");
+        var second = provider.LanguageModel("meta/llama-3.1-8b-instruct-maas");
         Assert.True(provider.ClientCreated);
-        provider.LanguageModel("meta/llama-3.1-8b-instruct-maas");
-        Assert.True(provider.ClientCreated);
+        Assert.Same(InnerProvider(first), InnerProvider(second));
+    }
+
+    private static OpenAICompatibleProvider InnerProvider(ILanguageModel model)
+    {
+        var field = model
+            .GetType()
+            .GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
+            .Single(candidate =>
+                typeof(OpenAICompatibleProvider).IsAssignableFrom(candidate.FieldType)
+            );
+        return (OpenAICompatibleProvider)field.GetValue(model)!;
     }
 
     [Fact]
