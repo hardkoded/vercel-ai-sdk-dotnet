@@ -288,93 +288,82 @@ public sealed class FalVideoModel : IVideoModel
 
     private VideoStatusResult BuildResult(ProviderExchangeResult response, DateTimeOffset timestamp)
     {
-        static ApiException Invalid(ProviderExchangeResult invalid)
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateVideoResponse);
+        var hasVideo =
+            root.TryGetProperty("video", out var video) && video.ValueKind != JsonValueKind.Null;
+        var videoUrl = hasVideo ? String(video, "url") : null;
+        if (string.IsNullOrEmpty(videoUrl))
         {
-            var error = new ApiException("Invalid JSON response", invalid.StatusCode, invalid.Body);
-            error.SetRequestBodyValues(invalid.RequestBodyValues?.Invoke());
-            return error;
+            throw new AiSdkException("No video URL in response");
         }
 
-        JsonDocument document;
-        try
+        var contentType = String(video, "content_type");
+        var videoMetadata = new JsonObject { ["url"] = videoUrl };
+        CopyIfPresent(video, "width", videoMetadata, "width");
+        CopyIfPresent(video, "height", videoMetadata, "height");
+        CopyIfPresent(video, "duration", videoMetadata, "duration");
+        CopyIfPresent(video, "fps", videoMetadata, "fps");
+        CopyIfPresent(video, "content_type", videoMetadata, "contentType");
+
+        var fal = new JsonObject { ["videos"] = new JsonArray(videoMetadata) };
+        CopyIfPresent(root, "seed", fal, "seed");
+        if (
+            root.TryGetProperty("timings", out var timings)
+            && timings.ValueKind == JsonValueKind.Object
+        )
         {
-            document = SecureJson.ParseDocument(response.Body);
+            var timingsMetadata = new JsonObject();
+            CopyIfPresent(timings, "inference", timingsMetadata, "inference");
+            fal["timings"] = timingsMetadata;
         }
-        catch (JsonException)
+
+        CopyIfPresent(root, "has_nsfw_concepts", fal, "has_nsfw_concepts");
+        if (!string.IsNullOrEmpty(String(root, "prompt")))
         {
-            throw Invalid(response);
+            fal["prompt"] = String(root, "prompt");
         }
 
-        using (document)
-        {
-            var root = document.RootElement;
-            if (root.ValueKind != JsonValueKind.Object)
-            {
-                throw Invalid(response);
-            }
-
-            var hasVideo =
-                root.TryGetProperty("video", out var video)
-                && video.ValueKind != JsonValueKind.Null;
-            if (hasVideo && String(video, "url") == null)
-            {
-                throw new InvalidResponseDataException(
-                    response.Body,
-                    "The Fal video response is invalid."
-                );
-            }
-
-            var videoUrl = hasVideo ? String(video, "url") : null;
-            if (string.IsNullOrEmpty(videoUrl))
-            {
-                throw new AiSdkException("No video URL in response");
-            }
-
-            var contentType = String(video, "content_type");
-            var videoMetadata = new JsonObject { ["url"] = videoUrl };
-            CopyIfPresent(video, "width", videoMetadata, "width");
-            CopyIfPresent(video, "height", videoMetadata, "height");
-            CopyIfPresent(video, "duration", videoMetadata, "duration");
-            CopyIfPresent(video, "fps", videoMetadata, "fps");
-            CopyIfPresent(video, "content_type", videoMetadata, "contentType");
-
-            var fal = new JsonObject { ["videos"] = new JsonArray(videoMetadata) };
-            CopyIfPresent(root, "seed", fal, "seed");
-            if (
-                root.TryGetProperty("timings", out var timings)
-                && timings.ValueKind == JsonValueKind.Object
+        return new VideoStatusResult(
+            "completed",
+            [
+                new VideoOutput(
+                    "url",
+                    videoUrl,
+                    mediaType: string.IsNullOrEmpty(contentType) ? "video/mp4" : contentType
+                ),
+            ],
+            warnings: [],
+            providerMetadata: new JsonObject { [FalProvider.ProviderId] = fal }.ToElement(),
+            response: new ProviderResponse(
+                response.Headers,
+                timestamp: timestamp.UtcDateTime,
+                modelId: ModelId
             )
-            {
-                var timingsMetadata = new JsonObject();
-                CopyIfPresent(timings, "inference", timingsMetadata, "inference");
-                fal["timings"] = timingsMetadata;
-            }
-
-            CopyIfPresent(root, "has_nsfw_concepts", fal, "has_nsfw_concepts");
-            if (!string.IsNullOrEmpty(String(root, "prompt")))
-            {
-                fal["prompt"] = String(root, "prompt");
-            }
-
-            return new VideoStatusResult(
-                "completed",
-                [
-                    new VideoOutput(
-                        "url",
-                        videoUrl,
-                        mediaType: string.IsNullOrEmpty(contentType) ? "video/mp4" : contentType
-                    ),
-                ],
-                warnings: [],
-                providerMetadata: new JsonObject { [FalProvider.ProviderId] = fal }.ToElement(),
-                response: new ProviderResponse(
-                    response.Headers,
-                    timestamp: timestamp.UtcDateTime,
-                    modelId: ModelId
-                )
-            );
-        }
+        );
     }
+
+    // Maps to the video field of falVideoResponseSchema.
+    private static JsonElement ValidateVideoResponse(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && (
+            !root.TryGetProperty("video", out var video)
+            || video.ValueKind == JsonValueKind.Null
+            || String(video, "url") != null
+        )
+            ? root
+            : throw new InvalidDataException("The Fal video response is invalid.");
+
+    // Maps to falJobResponseSchema.
+    private static JsonElement ValidateJobResponse(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && IsNullishString(root, "request_id")
+        && IsNullishString(root, "response_url")
+            ? root
+            : throw new InvalidDataException("Fal queue response is invalid.");
+
+    private static bool IsNullishString(JsonElement root, string name) =>
+        !root.TryGetProperty(name, out var value)
+        || value.ValueKind is JsonValueKind.String or JsonValueKind.Null;
 
     private async Task<ProviderExchangeResult> FetchStatusAsync(
         VideoModelCall call,
@@ -429,22 +418,10 @@ public sealed class FalVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        string? responseUrl;
-        try
-        {
-            using var document = SecureJson.ParseDocument(response.Body);
-            responseUrl = String(document.RootElement, "response_url");
-        }
-        catch (JsonException)
-        {
-            var error = new ApiException(
-                "Invalid JSON response",
-                response.StatusCode,
-                response.Body
-            );
-            error.SetRequestBodyValues(response.RequestBodyValues?.Invoke());
-            throw error;
-        }
+        var responseUrl = String(
+            ResponseHandlers.ParseJsonResponse(response, ValidateJobResponse),
+            "response_url"
+        );
 
         if (string.IsNullOrEmpty(responseUrl))
         {

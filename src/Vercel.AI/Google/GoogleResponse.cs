@@ -613,6 +613,21 @@ public static class GoogleResponse
         return JsonStrings.SerializeToElement(wrapped, GoogleJson.Metadata);
     }
 
+    /// <summary>The checks of upstream's <c>responseSchema</c> that the port makes: candidate metadata and usage.</summary>
+    /// <exception cref="InvalidResponseDataException">The response does not match the schema.</exception>
+    internal static void ValidateResponseSchema(JsonElement root)
+    {
+        ValidateCandidateMetadata(root);
+        if (
+            root.ValueKind == JsonValueKind.Object
+            && root.TryGetProperty("usageMetadata", out var usage)
+            && usage.ValueKind != JsonValueKind.Null
+        )
+        {
+            GoogleUsage.Validate(usage);
+        }
+    }
+
     /// <summary>
     /// Validates <c>groundingMetadata</c> and <c>urlContextMetadata</c> of every candidate with
     /// <c>getGroundingMetadataSchema</c> and <c>getUrlContextMetadataSchema</c>, as upstream's <c>responseSchema</c> and

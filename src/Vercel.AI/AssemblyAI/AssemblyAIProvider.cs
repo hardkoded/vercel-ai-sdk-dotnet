@@ -1202,12 +1202,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            string uploadUrl;
-            using (var uploadDocument = ResponseHandlers.ParseJsonResponseDocument(uploaded))
-            {
-                uploadUrl = RequiredString(uploadDocument.RootElement, "upload_url");
-            }
-
+            var uploadUrl = ResponseHandlers.ParseJsonResponse(uploaded, ParseUploadResponse);
             body["audio_url"] = uploadUrl;
             var submitted = await SendAsync(
                     HttpMethod.Post,
@@ -1218,12 +1213,9 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            string transcriptId;
-            using (var submitDocument = ResponseHandlers.ParseJsonResponseDocument(submitted))
-            {
-                transcriptId = RequiredString(submitDocument.RootElement, "id");
-            }
-
+            var transcriptId = ResponseHandlers.ParseJsonResponse(submitted, value =>
+                ReadString(ParseTranscriptStatusResponse(value), "id")!
+            );
             var completed = await WaitForCompletionAsync(
                     transcriptId,
                     headers,
@@ -1363,7 +1355,12 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             }
         }
 
-        // Maps to the id and status of assemblyaiTranscriptionResponseSchema.
+        // Maps to assemblyaiUploadResponseSchema.
+        private static string ParseUploadResponse(JsonElement value) =>
+            ReadString(value, "upload_url")
+            ?? throw new InvalidDataException("The response has no upload_url.");
+
+        // Maps to assemblyaiSubmitResponseSchema, and to the id and status of assemblyaiTranscriptionResponseSchema.
         private static JsonElement ParseTranscriptStatusResponse(JsonElement value)
         {
             if (
@@ -1664,12 +1661,6 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
         private static bool Present(JsonElement element, string name, out JsonElement value)
         {
             return element.TryGetProperty(name, out value) && value.ValueKind != JsonValueKind.Null;
-        }
-
-        private static string RequiredString(JsonElement element, string name)
-        {
-            return ReadString(element, name)
-                ?? throw new AiSdkException("AssemblyAI response is missing '" + name + "'.");
         }
 
         private static string? ReadString(JsonElement element, string name)

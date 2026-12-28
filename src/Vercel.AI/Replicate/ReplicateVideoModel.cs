@@ -141,7 +141,7 @@ public sealed class ReplicateVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        var prediction = response.Read(() => ParsePrediction(response.Body));
+        var prediction = ResponseHandlers.ParseJsonResponse(response, ValidatePrediction);
         var operation = new JsonObject
         {
             ["getUrl"] = prediction.GetProperty("urls").GetProperty("get").GetStringValue(),
@@ -180,7 +180,7 @@ public sealed class ReplicateVideoModel : IVideoModel
         var response = await _provider
             .GetResponseUrlAsync(getUrl!, call.Headers, cancellationToken)
             .ConfigureAwait(false);
-        var prediction = response.Read(() => ParsePrediction(response.Body));
+        var prediction = ResponseHandlers.ParseJsonResponse(response, ValidatePrediction);
         var status = prediction.GetProperty("status").GetStringValue();
 
         if (status == "failed")
@@ -331,20 +331,9 @@ public sealed class ReplicateVideoModel : IVideoModel
         }
     }
 
-    // The replicatePredictionSchema: id, status, and urls.get are required.
-    private static JsonElement ParsePrediction(string body)
+    // Maps to replicatePredictionSchema.
+    private static JsonElement ValidatePrediction(JsonElement prediction)
     {
-        JsonElement prediction;
-        try
-        {
-            using var document = SecureJson.ParseDocument(body);
-            prediction = document.RootElement.Clone();
-        }
-        catch (JsonException)
-        {
-            throw new ApiException("Invalid JSON response", 200, body);
-        }
-
         if (
             prediction.ValueKind != JsonValueKind.Object
             || String(prediction, "id") == null
@@ -356,18 +345,28 @@ public sealed class ReplicateVideoModel : IVideoModel
                     or "failed"
                     or "canceled"
             )
+            || !IsNullish(prediction, "output", JsonValueKind.String)
+            || !IsNullish(prediction, "error", JsonValueKind.String)
             || !prediction.TryGetProperty("urls", out var urls)
             || String(urls, "get") == null
+            || !IsNullish(prediction, "metrics", JsonValueKind.Object)
+            || (
+                prediction.TryGetProperty("metrics", out var metrics)
+                && metrics.ValueKind == JsonValueKind.Object
+                && !IsNullish(metrics, "predict_time", JsonValueKind.Number)
+            )
         )
         {
-            throw new InvalidResponseDataException(
-                prediction,
-                "Replicate prediction response is invalid."
-            );
+            throw new InvalidDataException("Replicate prediction response is invalid.");
         }
 
         return prediction;
     }
+
+    private static bool IsNullish(JsonElement element, string name, JsonValueKind kind) =>
+        !element.TryGetProperty(name, out var value)
+        || value.ValueKind == JsonValueKind.Null
+        || value.ValueKind == kind;
 
     private static string? String(JsonElement element, string name)
     {

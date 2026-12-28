@@ -84,85 +84,92 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
             )
             .ConfigureAwait(false);
 
-        using var document = ParseResponse(response.Body);
-        var root = document.RootElement;
-        var outputs = Require(root, "outputs", JsonValueKind.Array);
-        var converter = new ContentConverter(options.Tools, _generateId);
-        var content = new List<GeneratedContent>();
-        var hasFunctionCalls = false;
-        string? modelId = null;
-
-        foreach (var output in outputs.EnumerateArray())
+        try
         {
-            switch (Type(output))
+            using var document = ParseResponse(response);
+            var root = document.RootElement;
+            var outputs = Require(root, "outputs", JsonValueKind.Array);
+            var converter = new ContentConverter(options.Tools, _generateId);
+            var content = new List<GeneratedContent>();
+            var hasFunctionCalls = false;
+            string? modelId = null;
+
+            foreach (var output in outputs.EnumerateArray())
             {
-                case "tool.execution":
-                    var (call, result) = converter.ConvertTool(ParseToolExecution(output));
-                    content.Add(call);
-                    content.Add(result);
-                    break;
-                case "function.call":
-                    hasFunctionCalls = true;
-                    var arguments = Require(
-                        output,
-                        "arguments",
-                        JsonValueKind.String,
-                        JsonValueKind.Object
-                    );
-                    content.Add(
-                        new GeneratedToolCall(
-                            RequireString(output, "tool_call_id"),
-                            RequireString(output, "name"),
-                            arguments.ValueKind == JsonValueKind.String
-                                ? arguments.GetStringValue()!
-                                : Stringify(arguments)
-                        )
-                    );
-                    break;
-                case "message.output":
-                    modelId = String(output, "model") ?? modelId;
-                    var messageContent = Require(
-                        output,
-                        "content",
-                        JsonValueKind.String,
-                        JsonValueKind.Array
-                    );
-                    if (messageContent.ValueKind == JsonValueKind.String)
-                    {
-                        content.AddRange(
-                            converter.ConvertChunk(
-                                new Chunk("text", messageContent.GetStringValue())
+                switch (Type(output))
+                {
+                    case "tool.execution":
+                        var (call, result) = converter.ConvertTool(ParseToolExecution(output));
+                        content.Add(call);
+                        content.Add(result);
+                        break;
+                    case "function.call":
+                        hasFunctionCalls = true;
+                        var arguments = Require(
+                            output,
+                            "arguments",
+                            JsonValueKind.String,
+                            JsonValueKind.Object
+                        );
+                        content.Add(
+                            new GeneratedToolCall(
+                                RequireString(output, "tool_call_id"),
+                                RequireString(output, "name"),
+                                arguments.ValueKind == JsonValueKind.String
+                                    ? arguments.GetStringValue()!
+                                    : Stringify(arguments)
                             )
                         );
-                    }
-                    else
-                    {
-                        foreach (var chunk in messageContent.EnumerateArray())
+                        break;
+                    case "message.output":
+                        modelId = String(output, "model") ?? modelId;
+                        var messageContent = Require(
+                            output,
+                            "content",
+                            JsonValueKind.String,
+                            JsonValueKind.Array
+                        );
+                        if (messageContent.ValueKind == JsonValueKind.String)
                         {
-                            content.AddRange(converter.ConvertChunk(ParseChunk(chunk)));
+                            content.AddRange(
+                                converter.ConvertChunk(
+                                    new Chunk("text", messageContent.GetStringValue())
+                                )
+                            );
                         }
-                    }
+                        else
+                        {
+                            foreach (var chunk in messageContent.EnumerateArray())
+                            {
+                                content.AddRange(converter.ConvertChunk(ParseChunk(chunk)));
+                            }
+                        }
 
-                    break;
-                default:
-                    throw Invalid("Unknown conversation output type.", output);
+                        break;
+                    default:
+                        throw Invalid("Unknown conversation output type.", output);
+                }
             }
-        }
 
-        return new LanguageModelGenerateResult(
-            content,
-            hasFunctionCalls ? FinishReason.ToolCalls : FinishReason.Stop,
-            ConvertMistralUsage.Convert(Usage(root)),
-            null,
-            warnings,
-            RequireString(root, "conversation_id"),
-            null,
-            response.Body,
-            modelId,
-            null,
-            response.Headers,
-            request: LanguageModelStreamRequest.FromJson(requestJson)
-        );
+            return new LanguageModelGenerateResult(
+                content,
+                hasFunctionCalls ? FinishReason.ToolCalls : FinishReason.Stop,
+                ConvertMistralUsage.Convert(Usage(root)),
+                null,
+                warnings,
+                RequireString(root, "conversation_id"),
+                null,
+                response.Body,
+                modelId,
+                null,
+                response.Headers,
+                request: LanguageModelStreamRequest.FromJson(requestJson)
+            );
+        }
+        catch (TypeValidationException error)
+        {
+            throw ResponseHandlers.InvalidJsonResponse(response, error);
+        }
     }
 
     /// <inheritdoc />
@@ -299,18 +306,9 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
         return value.ToNode()?.StringifyJson(CompactOptions) ?? "null";
     }
 
-    private static JsonDocument ParseResponse(string body)
+    private static JsonDocument ParseResponse(ProviderTextResponse response)
     {
-        JsonDocument document;
-        try
-        {
-            document = SecureJson.ParseDocument(body);
-        }
-        catch (JsonException exception)
-        {
-            throw new TypeValidationException("Invalid JSON response: " + exception.Message, null);
-        }
-
+        var document = ResponseHandlers.ParseJsonResponseDocument(response);
         if (document.RootElement.ValueKind != JsonValueKind.Object)
         {
             var root = document.RootElement.Clone();

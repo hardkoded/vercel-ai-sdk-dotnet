@@ -151,10 +151,11 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
         file.Headers.ContentType = MediaTypeHeaderValue.Parse(mediaType);
         form.Add(file, "file", "audio." + ProviderValues.MediaTypeToExtension(mediaType));
 
+        var sttUrl = ApiKeys.Combine(_provider.Options.BaseUrl, "stt");
         var response = await _provider
             .Http.SendBinaryAsync(
                 HttpMethod.Post,
-                ApiKeys.Combine(_provider.Options.BaseUrl, "stt"),
+                sttUrl,
                 form,
                 (
                     await _provider
@@ -172,34 +173,17 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
             .ConfigureAwait(false);
 
         var body = Encoding.UTF8.GetString(response.Body);
-        JsonElement root;
-        try
-        {
-            using var document = SecureJson.ParseDocument(body);
-            root = document.RootElement.Clone();
-        }
-        catch (JsonException)
-        {
-            throw new InvalidResponseDataException(
-                body,
-                "Invalid xAI transcription response: the body is not valid JSON."
-            );
-        }
+        var root = ResponseHandlers.ParseJsonResponse(
+            body,
+            200,
+            sttUrl.AbsoluteUri,
+            response.Headers,
+            ValidateResponse,
+            response.RequestBodyValues?.Invoke()
+        );
 
-        if (
-            root.ValueKind != JsonValueKind.Object
-            || !root.TryGetProperty("text", out var textElement)
-            || textElement.ValueKind != JsonValueKind.String
-        )
-        {
-            throw new InvalidResponseDataException(
-                body,
-                "Invalid xAI transcription response: expected text."
-            );
-        }
-
-        var text = textElement.GetStringValue()!;
-        var responseWords = ReadWords(root, body);
+        var text = root.GetProperty("text").GetStringValue()!;
+        var responseWords = ReadWords(root);
         var language =
             root.TryGetProperty("language", out var languageElement)
             && languageElement.ValueKind == JsonValueKind.String
@@ -507,8 +491,60 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
         public JsonObject Raw { get; }
     }
 
-    // Maps to `xaiTranscriptionResponseSchema` words: text, start, end, and an optional speaker. Other keys are dropped.
-    private static List<XaiWord>? ReadWords(JsonElement root, string body)
+    // Maps to `xaiTranscriptionResponseSchema`.
+    private static JsonElement ValidateResponse(JsonElement root)
+    {
+        if (
+            root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("text", out var text)
+            || text.ValueKind != JsonValueKind.String
+        )
+        {
+            throw new InvalidDataException("Invalid xAI transcription response: expected text.");
+        }
+
+        if (
+            !IsNullish(root, "language", JsonValueKind.String)
+            || !IsNullish(root, "duration", JsonValueKind.Number)
+            || !IsNullish(root, "words", JsonValueKind.Array)
+        )
+        {
+            throw new InvalidDataException(
+                "Invalid xAI transcription response: a field has the wrong type."
+            );
+        }
+
+        if (
+            root.TryGetProperty("words", out var words)
+            && words.ValueKind == JsonValueKind.Array
+            && !words.EnumerateArray().All(IsWord)
+        )
+        {
+            throw new InvalidDataException(
+                "Invalid xAI transcription response: a word is malformed."
+            );
+        }
+
+        return root;
+    }
+
+    private static bool IsWord(JsonElement item) =>
+        item.ValueKind == JsonValueKind.Object
+        && item.TryGetProperty("text", out var text)
+        && text.ValueKind == JsonValueKind.String
+        && item.TryGetProperty("start", out var start)
+        && start.ValueKind == JsonValueKind.Number
+        && item.TryGetProperty("end", out var end)
+        && end.ValueKind == JsonValueKind.Number
+        && IsNullish(item, "speaker", JsonValueKind.Number);
+
+    private static bool IsNullish(JsonElement element, string name, JsonValueKind kind) =>
+        !element.TryGetProperty(name, out var value)
+        || value.ValueKind == JsonValueKind.Null
+        || value.ValueKind == kind;
+
+    // The words of a validated response: text, start, end, and an optional speaker. Other keys are dropped.
+    private static List<XaiWord>? ReadWords(JsonElement root)
     {
         if (
             !root.TryGetProperty("words", out var wordItems)
@@ -518,33 +554,12 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
             return null;
         }
 
-        if (wordItems.ValueKind != JsonValueKind.Array)
-        {
-            throw new InvalidResponseDataException(
-                body,
-                "Invalid xAI transcription response: words must be an array."
-            );
-        }
-
         var words = new List<XaiWord>();
         foreach (var item in wordItems.EnumerateArray())
         {
-            if (
-                item.ValueKind != JsonValueKind.Object
-                || !item.TryGetProperty("text", out var text)
-                || text.ValueKind != JsonValueKind.String
-                || !item.TryGetProperty("start", out var start)
-                || start.ValueKind != JsonValueKind.Number
-                || !item.TryGetProperty("end", out var end)
-                || end.ValueKind != JsonValueKind.Number
-            )
-            {
-                throw new InvalidResponseDataException(
-                    body,
-                    "Invalid xAI transcription response: a word is malformed."
-                );
-            }
-
+            var text = item.GetProperty("text");
+            var start = item.GetProperty("start");
+            var end = item.GetProperty("end");
             var raw = new JsonObject
             {
                 ["text"] = text.ToNode(),
@@ -554,14 +569,6 @@ public sealed class XaiTranscriptionModel : ITranscriptionModel, ITranscriptionC
             JsonNode? speaker = null;
             if (item.TryGetProperty("speaker", out var speakerElement))
             {
-                if (speakerElement.ValueKind is not (JsonValueKind.Number or JsonValueKind.Null))
-                {
-                    throw new InvalidResponseDataException(
-                        body,
-                        "Invalid xAI transcription response: a word speaker must be a number."
-                    );
-                }
-
                 speaker =
                     speakerElement.ValueKind == JsonValueKind.Null ? null : speakerElement.ToNode();
                 raw["speaker"] =

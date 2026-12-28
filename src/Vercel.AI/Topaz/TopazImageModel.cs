@@ -280,7 +280,7 @@ public sealed class TopazImageModel : IImageModel
                 throw Failed(exception, submitUrl);
             }
 
-            processId = ParseSubmit(submitted.Body);
+            processId = ParseSubmit(submitted);
         }
 
         TopazStatus status;
@@ -519,7 +519,7 @@ public sealed class TopazImageModel : IImageModel
                 throw Failed(exception, statusUrl);
             }
 
-            var status = ParseStatus(response.Body, out var statusText);
+            var status = ParseStatus(response, out var statusText);
             if (statusText == "Completed")
             {
                 return status;
@@ -584,7 +584,7 @@ public sealed class TopazImageModel : IImageModel
             throw Failed(exception, downloadInfoUrl);
         }
 
-        var downloadUrl = ParseDownload(info.Body);
+        var downloadUrl = ParseDownload(info);
         if (downloadUrl == null)
         {
             throw new InvalidResponseDataException(
@@ -642,38 +642,34 @@ public sealed class TopazImageModel : IImageModel
         }
     }
 
-    private static string ParseSubmit(string text)
+    private static string ParseSubmit(ProviderExchangeResult response)
     {
-        using var document = Parse(text);
-        var root = document.RootElement;
-        var processId =
-            root.ValueKind == JsonValueKind.Object ? StringProperty(root, "process_id") : null;
-        if (string.IsNullOrEmpty(processId))
-        {
-            throw new InvalidResponseDataException(
-                text,
+        // Maps to topazImageSubmitResponseSchema.
+        var root = ResponseHandlers.ParseJsonResponse(response, value =>
+            value.ValueKind == JsonValueKind.Object && NullableString(value, "process_id")
+                ? value
+                : throw new InvalidDataException("Invalid Topaz image submit response")
+        );
+        return StringProperty(root, "process_id")
+            ?? throw new InvalidResponseDataException(
+                response.Body,
                 "Topaz did not return a process_id for the enhance request."
             );
-        }
-
-        return processId!;
     }
 
-    private static TopazStatus ParseStatus(string text, out string? statusText)
+    private static TopazStatus ParseStatus(ProviderExchangeResult response, out string? statusText)
     {
-        using var document = Parse(text);
-        var root = document.RootElement;
-        var valid =
-            root.ValueKind == JsonValueKind.Object
-            && NullableString(root, "status")
-            && NullableNumber(root, "credits")
-            && NullableNumber(root, "output_width")
-            && NullableNumber(root, "output_height")
-            && NullableString(root, "output_format");
-        if (!valid)
-        {
-            throw new InvalidResponseDataException(text, "Invalid Topaz image status response");
-        }
+        // Maps to topazImageStatusResponseSchema.
+        var root = ResponseHandlers.ParseJsonResponse(response, value =>
+            value.ValueKind == JsonValueKind.Object
+            && NullableString(value, "status")
+            && NullableNumber(value, "credits")
+            && NullableNumber(value, "output_width")
+            && NullableNumber(value, "output_height")
+            && NullableString(value, "output_format")
+                ? value
+                : throw new InvalidDataException("Invalid Topaz image status response")
+        );
 
         statusText = StringProperty(root, "status");
         return new TopazStatus(
@@ -684,14 +680,14 @@ public sealed class TopazImageModel : IImageModel
         );
     }
 
-    private static string? ParseDownload(string text)
+    private static string? ParseDownload(ProviderExchangeResult response)
     {
-        using var document = Parse(text);
-        var root = document.RootElement;
-        if (root.ValueKind != JsonValueKind.Object || !NullableString(root, "download_url"))
-        {
-            throw new InvalidResponseDataException(text, "Invalid Topaz image download response");
-        }
+        // Maps to topazImageDownloadResponseSchema.
+        var root = ResponseHandlers.ParseJsonResponse(response, value =>
+            value.ValueKind == JsonValueKind.Object && NullableString(value, "download_url")
+                ? value
+                : throw new InvalidDataException("Invalid Topaz image download response")
+        );
 
         var downloadUrl = StringProperty(root, "download_url");
         return string.IsNullOrEmpty(downloadUrl) ? null : downloadUrl;

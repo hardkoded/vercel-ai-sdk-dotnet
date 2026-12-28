@@ -122,11 +122,11 @@ public sealed class UrlImageResponsesTests
     {
         var (model, fetch, options) = Setup(endpoint, image);
 
-        var error = await Assert.ThrowsAsync<InvalidResponseDataException>(() =>
+        var error = await Assert.ThrowsAsync<ApiException>(() =>
             model.DoGenerateAsync(options, CancellationToken.None)
         );
 
-        Assert.Equal("Expected b64_json or url in the image response", error.Message);
+        Assert.Equal("Invalid JSON response", error.Message);
         Assert.Single(fetch.Requests);
     }
 

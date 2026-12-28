@@ -142,29 +142,40 @@ public sealed class GatewayRerankingModel : IRerankingModel, IRerankCaller
         var ranking = new List<RerankModelRank>();
         try
         {
-            using var document = SecureJson.ParseDocument(response.Body);
-            root = document.RootElement.Clone();
-            foreach (var rank in root.GetProperty("ranking").EnumerateArray())
+            root = ResponseHandlers.ParseJsonResponse(response, ReadRanking);
+        }
+        catch (ApiException exception)
+        {
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
+        }
+
+        JsonElement ReadRanking(JsonElement value)
+        {
+            try
             {
-                ranking.Add(
-                    new RerankModelRank(
-                        rank.GetProperty("index").GetInt32(),
-                        rank.GetProperty("relevanceScore").GetDouble()
-                    )
+                foreach (var rank in value.GetProperty("ranking").EnumerateArray())
+                {
+                    ranking.Add(
+                        new RerankModelRank(
+                            rank.GetProperty("index").GetInt32(),
+                            rank.GetProperty("relevanceScore").GetDouble()
+                        )
+                    );
+                }
+            }
+            catch (Exception exception)
+                when (exception is KeyNotFoundException
+                    || exception is InvalidOperationException
+                    || exception is FormatException
+                )
+            {
+                throw new InvalidDataException(
+                    "Invalid reranking model response: " + exception.Message,
+                    exception
                 );
             }
-        }
-        catch (Exception exception)
-            when (exception is JsonException
-                || exception is KeyNotFoundException
-                || exception is InvalidOperationException
-                || exception is FormatException
-            )
-        {
-            throw new InvalidResponseDataException(
-                response.Body,
-                "Invalid reranking model response: " + exception.Message
-            );
+
+            return value;
         }
 
         var warnings = new List<OperationWarning>();

@@ -1559,10 +1559,33 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
             JsonElement? rawBody = null;
             if (args.Path == "/v1/music/detailed")
             {
-                var (music, raw) = ElevenLabsMusicResponse.ParseMusicTimestampsResponse(
-                    response.Bytes,
-                    contentType ?? string.Empty
-                );
+                ElevenLabsMusicTimestampsResponse music;
+                JsonElement raw;
+                try
+                {
+                    (music, raw) = ElevenLabsMusicResponse.ParseMusicTimestampsResponse(
+                        response.Bytes,
+                        contentType ?? string.Empty
+                    );
+                }
+                catch (Exception error)
+                    when (error
+                            is InvalidResponseDataException
+                                or JsonParseException
+                                or TypeValidationException
+                    )
+                {
+                    // Upstream's postJsonToApi wraps what the response handler throws.
+                    throw new ApiException(
+                        "Failed to process successful response",
+                        uri.ToString(),
+                        body,
+                        200,
+                        response.Headers,
+                        cause: error
+                    );
+                }
+
                 rawBody = raw;
                 audio = music.Audio;
                 mediaType = DetailedMediaType(args.OutputFormat);

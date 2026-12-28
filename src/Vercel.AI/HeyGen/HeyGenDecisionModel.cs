@@ -183,126 +183,114 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
             throw ProviderHttp.WithMessage(exception, message);
         }
 
-        return response.Read(() =>
+        var (root, data) = ResponseHandlers.ParseJsonResponse(response, value =>
+            (Root: value, Data: ParseResponse(value))
+        );
+        if (
+            data.Answers.Count != call.Questions.Count
+            || call.Questions.Keys.Any(id => !data.Answers.Any(answer => answer.Name == id))
+        )
         {
-            JsonElement root;
-            try
+            throw new InvalidResponseDataException(
+                root,
+                "HeyGen Decision must return exactly one answer for every question."
+            );
+        }
+
+        var answers = new Dictionary<string, DecisionAnswer>();
+        var confidence = new JsonObject();
+        var legend = new JsonObject();
+        var answerWarnings = new JsonObject();
+        foreach (var answer in data.Answers)
+        {
+            answers[answer.Name] = answer.Type switch
             {
-                using var document = SecureJson.ParseDocument(response.Body);
-                root = document.RootElement.Clone();
-            }
-            catch (JsonException exception)
+                "noul" => new DecisionAnswer("boolean", probability: answer.Probability),
+                "choice" => new DecisionAnswer(
+                    "choice",
+                    choice: answer.Choice,
+                    probabilities: answer.Probabilities
+                ),
+                _ => new DecisionAnswer(
+                    "score",
+                    score: answer.Score,
+                    probabilities: answer.Probabilities
+                ),
+            };
+            if (answer.Type != "noul" && answer.Confidence != null)
             {
-                throw new ApiException("Invalid JSON response", 200, response.Body, exception);
+                confidence[answer.Name] = answer.Confidence.Value;
             }
 
-            var data = ParseResponse(root, response.Body);
-            if (
-                data.Answers.Count != call.Questions.Count
-                || call.Questions.Keys.Any(id => !data.Answers.Any(answer => answer.Name == id))
-            )
+            if (answer.Type == "score" && answer.Legend != null)
             {
-                throw new InvalidResponseDataException(
-                    root,
-                    "HeyGen Decision must return exactly one answer for every question."
+                legend[answer.Name] = answer.Legend.Value.ToNode();
+            }
+
+            if (answer.Warning != null)
+            {
+                answerWarnings[answer.Name] = answer.Warning;
+            }
+        }
+
+        var warnings = new List<OperationWarning>();
+        if (call.MaxOutputTokens != null)
+        {
+            warnings.Add(new OperationWarning("unsupported", feature: "maxOutputTokens"));
+        }
+
+        if (call.Reasoning != null)
+        {
+            warnings.Add(new OperationWarning("unsupported", feature: "reasoning"));
+        }
+
+        if (
+            call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
+            && call.ProviderOptionsElement.TryGetProperty(
+                HeyGenProvider.ProviderId,
+                out var options
+            )
+            && options.ValueKind == JsonValueKind.Object
+        )
+        {
+            foreach (var option in options.EnumerateObject())
+            {
+                warnings.Add(
+                    new OperationWarning(
+                        "unsupported",
+                        feature: "providerOptions.heygen." + option.Name
+                    )
                 );
             }
+        }
 
-            var answers = new Dictionary<string, DecisionAnswer>();
-            var confidence = new JsonObject();
-            var legend = new JsonObject();
-            var answerWarnings = new JsonObject();
-            foreach (var answer in data.Answers)
-            {
-                answers[answer.Name] = answer.Type switch
-                {
-                    "noul" => new DecisionAnswer("boolean", probability: answer.Probability),
-                    "choice" => new DecisionAnswer(
-                        "choice",
-                        choice: answer.Choice,
-                        probabilities: answer.Probabilities
-                    ),
-                    _ => new DecisionAnswer(
-                        "score",
-                        score: answer.Score,
-                        probabilities: answer.Probabilities
-                    ),
-                };
-                if (answer.Type != "noul" && answer.Confidence != null)
-                {
-                    confidence[answer.Name] = answer.Confidence.Value;
-                }
+        var heygen = new JsonObject();
+        if (data.RequestId != null)
+        {
+            heygen["requestId"] = data.RequestId;
+        }
 
-                if (answer.Type == "score" && answer.Legend != null)
-                {
-                    legend[answer.Name] = answer.Legend.Value.ToNode();
-                }
+        heygen["confidence"] = confidence;
+        heygen["legend"] = legend;
+        heygen["answerWarnings"] = answerWarnings;
+        var metadata = JsonStrings.SerializeToElement(
+            new JsonObject { [HeyGenProvider.ProviderId] = heygen }
+        );
 
-                if (answer.Warning != null)
-                {
-                    answerWarnings[answer.Name] = answer.Warning;
-                }
-            }
-
-            var warnings = new List<OperationWarning>();
-            if (call.MaxOutputTokens != null)
-            {
-                warnings.Add(new OperationWarning("unsupported", feature: "maxOutputTokens"));
-            }
-
-            if (call.Reasoning != null)
-            {
-                warnings.Add(new OperationWarning("unsupported", feature: "reasoning"));
-            }
-
-            if (
-                call.ProviderOptionsElement.ValueKind == JsonValueKind.Object
-                && call.ProviderOptionsElement.TryGetProperty(
-                    HeyGenProvider.ProviderId,
-                    out var options
-                )
-                && options.ValueKind == JsonValueKind.Object
+        // HeyGen returns full-precision probabilities, so no rounding is declared.
+        return new DecisionModelResult(
+            answers,
+            warnings,
+            data.Usage,
+            null,
+            metadata,
+            new ProviderResponse(
+                response.Headers,
+                root,
+                id: data.Id,
+                modelId: data.Model ?? ModelId
             )
-            {
-                foreach (var option in options.EnumerateObject())
-                {
-                    warnings.Add(
-                        new OperationWarning(
-                            "unsupported",
-                            feature: "providerOptions.heygen." + option.Name
-                        )
-                    );
-                }
-            }
-
-            var heygen = new JsonObject();
-            if (data.RequestId != null)
-            {
-                heygen["requestId"] = data.RequestId;
-            }
-
-            heygen["confidence"] = confidence;
-            heygen["legend"] = legend;
-            heygen["answerWarnings"] = answerWarnings;
-            var metadata = JsonStrings.SerializeToElement(
-                new JsonObject { [HeyGenProvider.ProviderId] = heygen }
-            );
-
-            // HeyGen returns full-precision probabilities, so no rounding is declared.
-            return new DecisionModelResult(
-                answers,
-                warnings,
-                data.Usage,
-                null,
-                metadata,
-                new ProviderResponse(
-                    response.Headers,
-                    root,
-                    id: data.Id,
-                    modelId: data.Model ?? ModelId
-                )
-            );
-        });
+        );
     }
 
     private static void Restore(OpenAICompatibleOptions options, string name, string value)
@@ -548,11 +536,12 @@ public sealed class DecisionHeyGenModel : IDecisionCaller
     }
 
     // Maps to heyGenDecisionResponseSchema. A response that does not fit it is an API call error.
-    private static ParsedResponse ParseResponse(JsonElement root, string body)
+    // Maps to heyGenDecisionResponseSchema.
+    private static ParsedResponse ParseResponse(JsonElement root)
     {
-        ApiException Malformed(string reason)
+        InvalidDataException Malformed(string reason)
         {
-            return new ApiException("Type validation failed: " + reason, 200, body);
+            return new InvalidDataException("Type validation failed: " + reason);
         }
 
         string? Text(JsonElement parent, string property)

@@ -85,7 +85,27 @@ public sealed class MistralRealtimeFactory
             .PostJsonToApiAsync(
                 url.ToString(),
                 body,
-                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                async (message, requestUrl, values, token) =>
+                {
+                    var handled = await ResponseHandlers
+                        .CreateJsonResponseHandler<bool>(_ => true)(
+                            message,
+                            requestUrl,
+                            values,
+                            token
+                        )
+                        .ConfigureAwait(false);
+                    ResponseHandlers.ParseJsonResponse(
+                        handled.RawValue.GetRawText(),
+                        (int)message.StatusCode,
+                        requestUrl,
+                        handled.ResponseHeaders,
+                        ReadSession,
+                        values,
+                        holdsSecret: true
+                    );
+                    return handled;
+                },
                 MistralError.MistralFailedResponseHandler,
                 await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
                 cancellationToken,
@@ -93,23 +113,7 @@ public sealed class MistralRealtimeFactory
             )
             .ConfigureAwait(false);
 
-        try
-        {
-            var root = response.RawValue;
-            return new MistralRealtimeSession(
-                NonEmpty(root, "id"),
-                NonEmpty(root, "participant_token"),
-                NonEmpty(root, "server_url")
-            );
-        }
-        catch (Exception error) when (error is JsonException or FormatException)
-        {
-            // The body can hold a participant token, so it stays out of the exception.
-            throw new InvalidResponseDataException(
-                "{}",
-                "Invalid Mistral realtime session response: expected id, participant_token and server_url."
-            );
-        }
+        return ReadSession(response.RawValue);
     }
 
     /// <summary>Server-only: releases a voice session after the browser disconnects. Maps to <c>closeSession</c>.</summary>
@@ -149,6 +153,14 @@ public sealed class MistralRealtimeFactory
             .ConfigureAwait(false);
     }
 
+    // Upstream's sessionSchema.
+    private static MistralRealtimeSession ReadSession(JsonElement root) =>
+        new(
+            NonEmpty(root, "id"),
+            NonEmpty(root, "participant_token"),
+            NonEmpty(root, "server_url")
+        );
+
     private static string NonEmpty(JsonElement root, string name)
     {
         if (
@@ -158,7 +170,9 @@ public sealed class MistralRealtimeFactory
             || value.GetStringValue()!.Length == 0
         )
         {
-            throw new FormatException(name);
+            throw new InvalidDataException(
+                "Invalid Mistral realtime session response: expected " + name + "."
+            );
         }
 
         return value.GetStringValue()!;

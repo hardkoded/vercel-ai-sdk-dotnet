@@ -202,8 +202,7 @@ public sealed class BlackForestLabsImageModel : IImageModel
             throw Failed(exception, submitUrl);
         }
 
-        using var submit = ParseSubmit(submitted.Body, allowMissingPollingUrl: true);
-        var root = submit.RootElement;
+        var root = ParseSubmit(submitted, allowMissingPollingUrl: true);
         // Black Forest Labs answers with a webhook-shaped response (no polling_url) when a webhook is registered.
         // The task can still be polled through the documented get_result endpoint on the configured base URL.
         var pollingUrl =
@@ -560,12 +559,13 @@ public sealed class BlackForestLabsImageModel : IImageModel
                     throw failure;
                 }
 
-                using var document = ParsePoll(response.Body, out var status);
+                var root = ResponseHandlers.ParseJsonResponse(response, ValidatePoll);
+                var status = StringProperty(root, "status") ?? StringProperty(root, "state")!;
                 lastStatus = status;
                 if (status == "Ready")
                 {
                     if (
-                        document.RootElement.TryGetProperty("result", out var result)
+                        root.TryGetProperty("result", out var result)
                         && result.ValueKind == JsonValueKind.Object
                         && result.TryGetProperty("sample", out var sample)
                     )
@@ -619,11 +619,10 @@ public sealed class BlackForestLabsImageModel : IImageModel
         }
     }
 
-    private static JsonDocument ParsePoll(string text, out string status)
+    // Maps to bflPollSchema.
+    private static JsonElement ValidatePoll(JsonElement root)
     {
-        var document = Parse(text);
-        var root = document.RootElement;
-        string? found = null;
+        var hasStatus = false;
         var valid = root.ValueKind == JsonValueKind.Object;
         if (valid)
         {
@@ -634,11 +633,11 @@ public sealed class BlackForestLabsImageModel : IImageModel
                     valid &=
                         value.ValueKind == JsonValueKind.String
                         && Array.IndexOf(PollStatuses, value.GetStringValue()) >= 0;
-                    found ??= value.GetStringValue();
+                    hasStatus = true;
                 }
             }
 
-            valid &= found != null;
+            valid &= hasStatus;
             if (
                 valid
                 && root.TryGetProperty("result", out var result)
@@ -656,19 +655,13 @@ public sealed class BlackForestLabsImageModel : IImageModel
             }
         }
 
-        if (!valid)
-        {
-            document.Dispose();
-            throw new InvalidResponseDataException(
-                text,
-                found == null
-                    ? "Missing status in Black Forest Labs poll response"
-                    : "Invalid Black Forest Labs poll response"
+        return valid
+            ? root
+            : throw new InvalidDataException(
+                hasStatus
+                    ? "Invalid Black Forest Labs poll response"
+                    : "Missing status in Black Forest Labs poll response"
             );
-        }
-
-        status = found!;
-        return document;
     }
 
     private static bool OptionalNumber(JsonElement root, string name)

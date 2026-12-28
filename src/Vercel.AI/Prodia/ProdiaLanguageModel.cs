@@ -106,7 +106,7 @@ public sealed class ProdiaLanguageModel : ILanguageModel
             _ => string.Empty,
         };
         var timestamp = _clock();
-        var (parts, headers) = await ProdiaApi
+        var ((job, parts), headers) = await ProdiaApi
             .PostJobAsync(
                 _provider,
                 ProdiaApi.Form(ProdiaApi.Job(ModelId, config), image, imageMediaType, extension),
@@ -114,10 +114,10 @@ public sealed class ProdiaLanguageModel : ILanguageModel
                 options
                     .Headers?.Where(pair => pair.Value != null)
                     .Select(pair => new KeyValuePair<string, string>(pair.Key, pair.Value!)),
+                received => (ProdiaApi.ReadJob(received), received),
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var job = ProdiaApi.ReadJob(parts);
         string? text = null;
         var files = new List<GeneratedContent>();
         foreach (var part in parts)

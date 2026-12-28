@@ -230,8 +230,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
         ImageModelUsage? totalUsage = null;
         foreach (var response in responses)
         {
-            using var document = ParseResponse(response.Body);
-            var root = document.RootElement;
+            var (root, decoded) = ResponseHandlers.ParseJsonResponse(response, ReadResponse);
             var usage = Child(root, "usage", JsonValueKind.Object);
             var counts = usage ?? default;
             var textTokens = JsonValues.GetNumber(counts, "num_input_text_tokens");
@@ -260,11 +259,9 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
                 && sizeValue.ValueKind == JsonValueKind.String
                     ? sizeValue.GetStringValue()
                     : null;
-            foreach (var item in root.GetProperty("data").EnumerateArray())
+            foreach (var bytes in decoded)
             {
-                generated.Add(
-                    new GeneratedImage("image/png", DecodeImage(item, response.Body), null)
-                );
+                generated.Add(new GeneratedImage("image/png", bytes, null));
                 var entry = new JsonObject();
                 if (created != null)
                 {
@@ -306,7 +303,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
         );
     }
 
-    private static byte[] DecodeImage(JsonElement item, string body)
+    private static byte[] DecodeImage(JsonElement item)
     {
         if (
             item.ValueKind == JsonValueKind.Object
@@ -321,7 +318,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
             catch (FormatException) { }
         }
 
-        throw new InvalidResponseDataException(body, "Invalid MAI image response.");
+        throw new InvalidDataException("Invalid MAI image response.");
     }
 
     private static async Task<T[]> WhenAllAsync<T>(
@@ -415,25 +412,19 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
             : null;
     }
 
-    private static JsonDocument ParseResponse(string body)
+    // Maps to `maiImageResponseSchema`, with the base64 decoding of the images.
+    private static (JsonElement Root, byte[][] Images) ReadResponse(JsonElement root)
     {
-        try
+        if (
+            root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("data", out var data)
+            || data.ValueKind != JsonValueKind.Array
+        )
         {
-            var document = SecureJson.ParseDocument(body);
-            if (
-                document.RootElement.ValueKind == JsonValueKind.Object
-                && document.RootElement.TryGetProperty("data", out var data)
-                && data.ValueKind == JsonValueKind.Array
-            )
-            {
-                return document;
-            }
-
-            document.Dispose();
+            throw new InvalidDataException("Invalid MAI image response.");
         }
-        catch (JsonException) { }
 
-        throw new InvalidResponseDataException(body, "Invalid MAI image response.");
+        return (root, data.EnumerateArray().Select(DecodeImage).ToArray());
     }
 
     private Task<ProviderTextResponse> SendGenerationAsync(

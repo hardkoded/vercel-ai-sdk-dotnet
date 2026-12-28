@@ -1161,6 +1161,35 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
         return new MultipartFile(OpenAICompatibleImages.FileContent(file), file.FileName ?? "blob");
     }
 
+    // Maps to the `refine` of `openaiCompatibleImageResponseSchema`.
+    private static JsonElement ValidateImages(JsonElement root)
+    {
+        if (
+            root.ValueKind == JsonValueKind.Object
+            && root.TryGetProperty("data", out var data)
+            && data.ValueKind == JsonValueKind.Array
+        )
+        {
+            foreach (var item in data.EnumerateArray())
+            {
+                if (
+                    item.ValueKind != JsonValueKind.Object
+                    || !(IsString(item, "b64_json") || IsString(item, "url"))
+                )
+                {
+                    throw new InvalidDataException(
+                        "Expected b64_json or url in the image response"
+                    );
+                }
+            }
+        }
+
+        return root;
+
+        static bool IsString(JsonElement item, string name) =>
+            item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String;
+    }
+
     private async Task<ImageGenerationResult> ReadImagesAsync(
         ProviderTextResponse response,
         IReadOnlyList<CallWarning> warnings,
@@ -1170,8 +1199,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
         CancellationToken cancellationToken
     )
     {
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement;
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateImages);
         ImageModelUsage? imageUsage = null;
         if (root.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object)
         {
@@ -1199,14 +1227,6 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
                 )
                 {
                     bytes = Convert.FromBase64String(b64.GetStringValue() ?? string.Empty);
-                }
-
-                if (bytes == null && url == null)
-                {
-                    throw new Vercel.AI.Operations.InvalidResponseDataException(
-                        item.GetRawText(),
-                        "Expected b64_json or url in the image response"
-                    );
                 }
 
                 items.Add((bytes, url));

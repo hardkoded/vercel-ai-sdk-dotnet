@@ -383,8 +383,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
             throw Failed(exception, submitUrl);
         }
 
-        using var submit = ParseSubmit(submitted.Body);
-        var root = submit.RootElement;
+        var root = ParseSubmit(submitted);
         var operation = new JsonObject
         {
             ["requestId"] = root.GetProperty("id").GetStringValue(),
@@ -447,8 +446,8 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
             throw Failed(exception, url.AbsoluteUri);
         }
 
-        using var document = ParsePoll(response.Body, out var status);
-        var root = document.RootElement;
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidatePoll);
+        var status = StringProperty(root, "status") ?? StringProperty(root, "state")!;
         var providerResponse = new ProviderResponse(
             response.Headers,
             timestamp: timestamp.UtcDateTime,
@@ -548,11 +547,9 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
     }
 
     /// <summary>The poll response. Unlike the image poll, the status is any string and the result is checked once the video is ready.</summary>
-    private static JsonDocument ParsePoll(string text, out string status)
+    private static JsonElement ValidatePoll(JsonElement root)
     {
-        var document = Parse(text);
-        var root = document.RootElement;
-        string? found = null;
+        var hasStatus = false;
         var valid = root.ValueKind == JsonValueKind.Object;
         if (valid)
         {
@@ -561,26 +558,20 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
                 if (root.TryGetProperty(name, out var value))
                 {
                     valid &= value.ValueKind == JsonValueKind.String;
-                    found ??= value.GetStringValue();
+                    hasStatus = true;
                 }
             }
 
-            valid &= found != null && NullableNumber(root, "cost");
+            valid &= hasStatus && NullableNumber(root, "cost");
         }
 
-        if (!valid)
-        {
-            document.Dispose();
-            throw new InvalidResponseDataException(
-                text,
-                found == null
-                    ? "Missing status in Black Forest Labs poll response"
-                    : "Invalid Black Forest Labs poll response"
+        return valid
+            ? root
+            : throw new InvalidDataException(
+                hasStatus
+                    ? "Invalid Black Forest Labs poll response"
+                    : "Missing status in Black Forest Labs poll response"
             );
-        }
-
-        status = found!;
-        return document;
     }
 
     /// <summary>The ready result, or null when it does not carry a valid <c>sample</c> URL.</summary>

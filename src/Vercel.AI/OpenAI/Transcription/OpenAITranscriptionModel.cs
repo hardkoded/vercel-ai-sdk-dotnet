@@ -357,18 +357,28 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
 
         var timestamp = OpenAIClock.Now(_clock);
         var warnings = new List<OpenAICallWarning>();
+        var uri = _url();
         var response = await _http
             .SendBinaryAsync(
                 HttpMethod.Post,
-                _url(),
+                uri,
                 Build(call, warnings),
                 await _headers(call.Headers, cancellationToken).ConfigureAwait(false),
                 cancellationToken
             )
             .ConfigureAwait(false);
         var body = Encoding.UTF8.GetString(response.Body);
-        using var document = OpenAIJson.ParseResponse(body);
-        var root = document.RootElement;
+        var (root, languages) = ResponseHandlers.ParseJsonResponse(
+            body,
+            200,
+            uri.ToString(),
+            response.Headers,
+            value =>
+                value.ValueKind == JsonValueKind.Object
+                    ? (value, DetectedLanguages(value))
+                    : throw new InvalidDataException("The response must be an object."),
+            response.RequestBodyValues?.Invoke()
+        );
         var segments = new List<TranscriptSegment>();
         var speakers = new JsonArray();
         var wordTimings = new List<TranscriptSegment>();
@@ -424,7 +434,6 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             && usageElement.ValueKind == JsonValueKind.Object
                 ? usageElement
                 : null;
-        var languages = DetectedLanguages(root);
         var languageName = OpenAIJson.String(root, "language");
         var language =
             IsLanguageCode(languageName) ? languageName
@@ -882,10 +891,11 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
             languages.Add(
                 new JsonObject
                 {
-                    ["code"] = OpenAIJson.String(item, "code")
-                        ?? throw new AiSdkException(
-                            "Invalid transcription response: language code is missing."
-                        ),
+                    ["code"] = (
+                        item.ValueKind == JsonValueKind.Object
+                            ? OpenAIJson.String(item, "code")
+                            : null
+                    ) ?? throw new InvalidDataException("language code is missing."),
                 }
             );
         }

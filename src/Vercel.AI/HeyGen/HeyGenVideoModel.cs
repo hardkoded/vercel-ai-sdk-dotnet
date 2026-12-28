@@ -238,22 +238,7 @@ public sealed class HeyGenVideoModel : IVideoModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        string? videoId = null;
-        try
-        {
-            using var document = SecureJson.ParseDocument(response.Body);
-            videoId = Object(document.RootElement, "data") is { } data
-                ? String(data, "video_id")
-                : null;
-        }
-        catch (JsonException) { }
-
-        if (string.IsNullOrEmpty(videoId))
-        {
-            var error = new ApiException("Invalid JSON response", 200, response.Body);
-            error.SetRequestBodyValues(response.RequestBodyValues?.Invoke());
-            throw error;
-        }
+        var videoId = ResponseHandlers.ParseJsonResponse(response, ValidateStartResponse);
 
         operation["videoId"] = videoId;
         var ordered = new JsonObject
@@ -291,17 +276,8 @@ public sealed class HeyGenVideoModel : IVideoModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var data = Object(document.RootElement, "data")
-            ?? throw new InvalidResponseDataException(
-                response.Body,
-                "HeyGen returned an unexpected status response."
-            );
-        var status = String(data, "status")
-            ?? throw new InvalidResponseDataException(
-                response.Body,
-                "HeyGen returned an unexpected status response."
-            );
+        var data = ResponseHandlers.ParseJsonResponse(response, ValidateStatusResponse);
+        var status = data.GetProperty("status").GetStringValue()!;
 
         var metadata = (JsonObject)operation.DeepClone();
         CopyNumber(data, "duration", metadata, "duration");
@@ -370,6 +346,40 @@ public sealed class HeyGenVideoModel : IVideoModel
             response: providerResponse
         );
     }
+
+    // The start response schema: data.video_id is a nonempty string.
+    private static string ValidateStartResponse(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && Object(root, "data") is { } data
+        && String(data, "video_id") is { Length: > 0 } videoId
+            ? videoId
+            : throw new InvalidDataException("HeyGen returned an unexpected start response.");
+
+    // The status response schema. Returns the data object.
+    private static JsonElement ValidateStatusResponse(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && Object(root, "data") is { } data
+        && String(data, "status") != null
+        && IsNullish(data, "video_url", JsonValueKind.String)
+        && IsNullish(data, "duration", JsonValueKind.Number)
+        && IsNullish(data, "width", JsonValueKind.Number)
+        && IsNullish(data, "height", JsonValueKind.Number)
+        && IsNullish(data, "aspect_ratio", JsonValueKind.String)
+        && IsNullish(data, "seed", JsonValueKind.Number)
+        && IsNullish(data, "timings", JsonValueKind.Object)
+        && (
+            Object(data, "timings") is not { } timings
+            || IsNullish(timings, "inference", JsonValueKind.Number)
+        )
+        && IsNullish(data, "failure_code", JsonValueKind.String)
+        && IsNullish(data, "failure_message", JsonValueKind.String)
+            ? data
+            : throw new InvalidDataException("HeyGen returned an unexpected status response.");
+
+    private static bool IsNullish(JsonElement element, string name, JsonValueKind kind) =>
+        !element.TryGetProperty(name, out var value)
+        || value.ValueKind == JsonValueKind.Null
+        || value.ValueKind == kind;
 
     // HeyGen reports errors as { error: { code, message, param } }.
     private async Task<ProviderExchangeResult> SendAsync(

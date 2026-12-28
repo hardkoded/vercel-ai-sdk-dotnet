@@ -161,7 +161,10 @@ public sealed class XaiVideoModel : IVideoModel
             };
         }
 
-        var requestId = response.Read(() => ReadRequestId(response.Body));
+        var requestId = String(
+            ResponseHandlers.ParseJsonResponse(response, ValidateCreateResponse),
+            "request_id"
+        );
         if (string.IsNullOrEmpty(requestId))
         {
             throw new AiSdkException("No request_id returned from xAI API.");
@@ -498,18 +501,15 @@ public sealed class XaiVideoModel : IVideoModel
         return null;
     }
 
-    private static string? ReadRequestId(string text)
-    {
-        try
-        {
-            using var document = SecureJson.ParseDocument(text);
-            return String(document.RootElement, "request_id");
-        }
-        catch (JsonException)
-        {
-            throw new ApiException("Invalid JSON response", 200, text);
-        }
-    }
+    // Maps to xaiCreateVideoResponseSchema.
+    private static JsonElement ValidateCreateResponse(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object
+        && (
+            !root.TryGetProperty("request_id", out var id)
+            || id.ValueKind is JsonValueKind.String or JsonValueKind.Null
+        )
+            ? root
+            : throw new InvalidDataException("Invalid xAI video response.");
 
     // xAI answers 202 while a generation is still running, sometimes with an empty body or one that does not parse.
     private static StatusResponse ReadStatus(ProviderExchangeResult response)

@@ -510,7 +510,8 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
         var url = Str(batch, "results_url");
         if (url == null)
         {
-            throw new AiSdkException(
+            throw new InvalidResponseDataException(
+                batch.GetRawText(),
                 "Anthropic batch \"" + batchId + "\" completed without batch output."
             );
         }

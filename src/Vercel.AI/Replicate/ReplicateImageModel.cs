@@ -347,23 +347,46 @@ public sealed class ReplicateImageModel : IImageModel
             || status == "succeeded";
     }
 
-    private static JsonElement ParsePrediction(ProviderExchangeResult response)
+    private static JsonElement ParsePrediction(ProviderExchangeResult response) =>
+        ResponseHandlers.ParseJsonResponse(response, ValidatePrediction);
+
+    // Maps to replicateImageResponseSchema.
+    private static JsonElement ValidatePrediction(JsonElement prediction)
     {
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var prediction = document.RootElement.Clone();
         if (
-            prediction.ValueKind != JsonValueKind.Object
-            || !prediction.TryGetProperty("id", out var id)
-            || id.ValueKind != JsonValueKind.String
+            prediction.ValueKind == JsonValueKind.Object
+            && prediction.TryGetProperty("id", out var id)
+            && id.ValueKind == JsonValueKind.String
+            && prediction.TryGetProperty("status", out var status)
+            && status.ValueKind == JsonValueKind.String
+            && status.GetStringValue()
+                is "starting"
+                    or "processing"
+                    or "succeeded"
+                    or "failed"
+                    or "canceled"
+            && (
+                !prediction.TryGetProperty("output", out var output)
+                || output.ValueKind is JsonValueKind.String or JsonValueKind.Null
+                || (
+                    output.ValueKind == JsonValueKind.Array
+                    && output.EnumerateArray().All(url => url.ValueKind == JsonValueKind.String)
+                )
+            )
+            && (
+                !prediction.TryGetProperty("error", out var error)
+                || error.ValueKind is JsonValueKind.String or JsonValueKind.Null
+            )
+            && prediction.TryGetProperty("urls", out var urls)
+            && urls.ValueKind == JsonValueKind.Object
+            && urls.TryGetProperty("get", out var get)
+            && get.ValueKind == JsonValueKind.String
         )
         {
-            throw new InvalidResponseDataException(
-                prediction,
-                "Replicate prediction response has no id."
-            );
+            return prediction;
         }
 
-        return prediction;
+        throw new InvalidDataException("Replicate prediction response is invalid.");
     }
 
     private static JsonElement? ReplicateOptions(JsonElement? providerOptions)

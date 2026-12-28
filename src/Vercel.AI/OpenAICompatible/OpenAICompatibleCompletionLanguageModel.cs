@@ -87,13 +87,15 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement;
-        if (
-            !root.TryGetProperty("choices", out var choices)
-            || choices.ValueKind != JsonValueKind.Array
-            || choices.GetArrayLength() == 0
-        )
+        var root = ResponseHandlers.ParseJsonResponse(response, value =>
+            value.ValueKind == JsonValueKind.Object
+            && value.TryGetProperty("choices", out var items)
+            && items.ValueKind == JsonValueKind.Array
+                ? value
+                : throw new InvalidDataException("choices must be an array.")
+        );
+        var choices = root.GetProperty("choices");
+        if (choices.GetArrayLength() == 0)
         {
             throw new AiSdkException("Response did not contain any choices.");
         }

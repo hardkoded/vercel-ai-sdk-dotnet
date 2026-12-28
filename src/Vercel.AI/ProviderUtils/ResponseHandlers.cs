@@ -121,16 +121,69 @@ public static class ResponseHandlers
                     ?? new JsonParseException(body, new JsonException("Invalid JSON response"));
         }
 
-        throw new ApiException("Invalid JSON response", statusCode, body, cause)
+        throw InvalidJsonResponse(body, statusCode, url, responseHeaders, requestBodyValues, cause);
+    }
+
+    /// <summary>The <c>Invalid JSON response</c> error of <c>createJsonResponseHandler</c>.</summary>
+    internal static ApiException InvalidJsonResponse(
+        string body,
+        int statusCode,
+        string url,
+        IReadOnlyDictionary<string, string>? responseHeaders,
+        object? requestBodyValues,
+        Exception cause
+    ) =>
+        new("Invalid JSON response", statusCode, body, cause)
         {
             Url = url,
             RequestBodyValues = requestBodyValues,
             ResponseHeaders = responseHeaders,
         };
-    }
+
+    /// <summary>The <c>Invalid JSON response</c> error for a response that fails its schema while it is converted.</summary>
+    internal static ApiException InvalidJsonResponse(
+        ProviderTextResponse response,
+        Exception cause
+    ) =>
+        InvalidJsonResponse(
+            response.Body,
+            response.StatusCode,
+            response.Url,
+            response.Headers,
+            response.RequestBodyValues?.Invoke(),
+            cause
+        );
+
+    /// <summary><see cref="ParseJsonResponse{T}(string, int, string, IReadOnlyDictionary{string, string}, Func{JsonElement, T}, object, bool)"/> for a response.</summary>
+    internal static T ParseJsonResponse<T>(
+        ProviderTextResponse response,
+        Func<JsonElement, T> schema
+    ) =>
+        ParseJsonResponse(
+            response.Body,
+            response.StatusCode,
+            response.Url,
+            response.Headers,
+            schema,
+            response.RequestBodyValues?.Invoke()
+        );
+
+    /// <summary><see cref="ParseJsonResponse{T}(string, int, string, IReadOnlyDictionary{string, string}, Func{JsonElement, T}, object, bool)"/> for a response.</summary>
+    internal static T ParseJsonResponse<T>(
+        ProviderExchangeResult response,
+        Func<JsonElement, T> schema
+    ) =>
+        ParseJsonResponse(
+            response.Body,
+            response.StatusCode,
+            response.Url,
+            response.Headers,
+            schema,
+            response.RequestBodyValues?.Invoke()
+        );
 
     /// <summary>
-    /// <see cref="ParseJsonResponse{T}"/> without a schema, for a caller that reads the document and disposes it.
+    /// <see cref="ParseJsonResponse{T}(string, int, string, IReadOnlyDictionary{string, string}, Func{JsonElement, T}, object, bool)"/> without a schema, for a caller that reads the document and disposes it.
     /// </summary>
     internal static JsonDocument ParseJsonResponseDocument(
         string body,

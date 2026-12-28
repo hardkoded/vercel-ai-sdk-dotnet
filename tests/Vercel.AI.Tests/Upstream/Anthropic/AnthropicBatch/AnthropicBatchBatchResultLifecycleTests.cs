@@ -207,7 +207,7 @@ public sealed class AnthropicBatchBatchResultLifecycleTests
     {
         var handler = new RecordingHandler().Respond(BatchResponse(("results_url", null)));
 
-        var error = await Assert.ThrowsAsync<AiSdkException>(() =>
+        var error = await Assert.ThrowsAsync<InvalidResponseDataException>(() =>
             CreateBatch(handler).DoGetResultsAsync(OperationCall(), CancellationToken.None)
         );
 

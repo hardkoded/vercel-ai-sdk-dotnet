@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -104,21 +103,6 @@ internal static class TopazApi
         }
 
         return messages;
-    }
-
-    internal static JsonDocument Parse(string text)
-    {
-        try
-        {
-            return SecureJson.ParseDocument(text);
-        }
-        catch (JsonException exception)
-        {
-            throw new InvalidResponseDataException(
-                text,
-                "Invalid JSON response: " + exception.Message
-            );
-        }
     }
 
     internal static string? StringProperty(JsonElement root, string name)

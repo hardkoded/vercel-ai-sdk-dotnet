@@ -85,8 +85,8 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
         var json = body.StringifyJson();
         try
         {
-            using var document = await _provider
-                .Http.SendJsonAsync(
+            var response = await _provider
+                .Http.SendJsonStringAsync(
                     HttpMethod.Post,
                     _provider.Route("batch/start"),
                     json,
@@ -94,10 +94,13 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            var root = document.RootElement;
             var result = new BatchStartResult();
-            ConvertGatewayBatchStatus(root, result);
-            result.Id = Str(root, "batchId") ?? throw InvalidResponse(root);
+            var root = ResponseHandlers.ParseJsonResponse(response, value =>
+            {
+                ConvertGatewayBatchStatus(value, result);
+                result.Id = ZodFields.String(value, "batchId");
+                return value;
+            });
             var warnings = new List<BatchRequestWarning>();
             if (
                 root.TryGetProperty("warnings", out var items2)
@@ -140,16 +143,14 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
         var headers = await BatchHeadersAsync(call, cancellationToken).ConfigureAwait(false);
         try
         {
-            using var document = await PostBatchAsync(
-                    "batch/status",
-                    call,
-                    headers,
-                    cancellationToken
-                )
+            var response = await PostBatchAsync("batch/status", call, headers, cancellationToken)
                 .ConfigureAwait(false);
-            var status = new BatchStatus();
-            ConvertGatewayBatchStatus(document.RootElement, status);
-            return status;
+            return ResponseHandlers.ParseJsonResponse(response, value =>
+            {
+                var status = new BatchStatus();
+                ConvertGatewayBatchStatus(value, status);
+                return status;
+            });
         }
         catch (Exception exception) when (!IsCancellation(exception))
         {
@@ -166,17 +167,16 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
         var headers = await BatchHeadersAsync(call, cancellationToken).ConfigureAwait(false);
         try
         {
-            using var document = await PostBatchAsync(
-                    "batch/cancel",
-                    call,
-                    headers,
-                    cancellationToken
-                )
+            var response = await PostBatchAsync("batch/cancel", call, headers, cancellationToken)
                 .ConfigureAwait(false);
+            var root = ResponseHandlers.ParseJsonResponse(response, value =>
+            {
+                ConvertGatewayBatchStatus(value, new BatchStatus());
+                return value;
+            });
             var result = new BatchCancelResult();
-            ConvertGatewayBatchStatus(document.RootElement, new BatchStatus());
             if (
-                document.RootElement.TryGetProperty("providerMetadata", out var metadata)
+                root.TryGetProperty("providerMetadata", out var metadata)
                 && metadata.ValueKind == JsonValueKind.Object
             )
             {
@@ -419,13 +419,13 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
             cancellationToken
         );
 
-    private Task<JsonDocument> PostBatchAsync(
+    private Task<ProviderTextResponse> PostBatchAsync(
         string path,
         BatchOperationCall call,
         IReadOnlyDictionary<string, string?> headers,
         CancellationToken cancellationToken
     ) =>
-        _provider.Http.SendJsonAsync(
+        _provider.Http.SendJsonStringAsync(
             HttpMethod.Post,
             _provider.Route(path),
             new JsonObject { ["batchId"] = call.BatchId }.StringifyJson(),
@@ -453,7 +453,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
         var status = Str(body, "status");
         if (status is not ("completed" or "failed" or "pending"))
         {
-            throw InvalidResponse(body);
+            throw new InvalidDataException("Invalid Gateway batch response.");
         }
 
         target.Status = status;
@@ -478,7 +478,8 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
                 );
         if (body.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.Object)
         {
-            target.ErrorMessage = Str(error, "message") ?? throw InvalidResponse(body);
+            target.ErrorMessage = Str(error, "message")
+                ?? throw new InvalidDataException("Invalid Gateway batch response.");
             target.ErrorType = Str(error, "type");
             target.ErrorCode = Str(error, "code");
             target.ErrorStatusCode = Int(error, "statusCode");

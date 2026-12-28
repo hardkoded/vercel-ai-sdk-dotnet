@@ -197,36 +197,16 @@ public sealed class ProdiaImageModel : IImageModel
         }
 
         var timestamp = _clock();
-        var (parts, headers) = await ProdiaApi
+        var ((job, image), headers) = await ProdiaApi
             .PostJobAsync(
                 _provider,
                 ProviderExchange.Json(ProdiaApi.Job(ModelId, config)),
                 "multipart/form-data; image/png",
                 call.Headers,
+                ReadParts,
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var job = ProdiaApi.ReadJob(parts);
-        byte[]? image = null;
-        foreach (var part in parts)
-        {
-            if (
-                part.ContentDisposition.Contains("name=\"output\"")
-                || part.ContentType.StartsWith("image/", StringComparison.Ordinal)
-            )
-            {
-                image = part.Body;
-            }
-        }
-
-        if (image == null)
-        {
-            throw new InvalidResponseDataException(
-                null,
-                "Prodia multipart response missing output image"
-            );
-        }
-
         var metadata = new JsonObject
         {
             ["prodia"] = new JsonObject { ["images"] = new JsonArray(ProdiaApi.Metadata(job)) },
@@ -280,5 +260,34 @@ public sealed class ProdiaImageModel : IImageModel
             null,
             "Invalid Prodia provider option " + name + "."
         );
+    }
+
+    // Maps to the reading in createMultipartResponseHandler.
+    private static (JsonElement Job, byte[] Image) ReadParts(
+        IReadOnlyList<ProdiaMultipartPart> parts
+    )
+    {
+        var job = ProdiaApi.ReadJob(parts);
+        byte[]? image = null;
+        foreach (var part in parts)
+        {
+            if (
+                part.ContentDisposition.Contains("name=\"output\"")
+                || part.ContentType.StartsWith("image/", StringComparison.Ordinal)
+            )
+            {
+                image = part.Body;
+            }
+        }
+
+        if (image == null)
+        {
+            throw new InvalidResponseDataException(
+                null,
+                "Prodia multipart response missing output image"
+            );
+        }
+
+        return (job, image);
     }
 }

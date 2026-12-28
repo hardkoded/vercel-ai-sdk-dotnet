@@ -129,7 +129,26 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
             .PostFormDataToApiAsync(
                 ApiKeys.Combine(_provider.Options.BaseUrl, "audio/transcriptions").ToString(),
                 form,
-                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                async (message, url, requestBodyValues, token) =>
+                {
+                    var handled = await ResponseHandlers
+                        .CreateJsonResponseHandler<bool>(_ => true)(
+                            message,
+                            url,
+                            requestBodyValues,
+                            token
+                        )
+                        .ConfigureAwait(false);
+                    ResponseHandlers.ParseJsonResponse(
+                        handled.RawValue.GetRawText(),
+                        (int)message.StatusCode,
+                        url,
+                        handled.ResponseHeaders,
+                        ValidateResponse,
+                        requestBodyValues
+                    );
+                    return handled;
+                },
                 CohereError.CohereFailedResponseHandler,
                 await _provider
                     .HeadersAsync(
@@ -143,19 +162,6 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
             .ConfigureAwait(false);
 
         var root = response.RawValue;
-        var body = root.GetRawText();
-        if (
-            root.ValueKind != JsonValueKind.Object
-            || !root.TryGetProperty("text", out var textElement)
-            || textElement.ValueKind != JsonValueKind.String
-        )
-        {
-            throw new InvalidResponseDataException(
-                body,
-                "Invalid Cohere transcription response: expected text."
-            );
-        }
-
         List<TranscriptSegment>? words = null;
         if (
             root.TryGetProperty("words", out var wordItems)
@@ -165,27 +171,11 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
             words = [];
             foreach (var word in wordItems.EnumerateArray())
             {
-                if (
-                    word.ValueKind != JsonValueKind.Object
-                    || !word.TryGetProperty("word", out var text)
-                    || text.ValueKind != JsonValueKind.String
-                    || !word.TryGetProperty("start", out var start)
-                    || start.ValueKind != JsonValueKind.Number
-                    || !word.TryGetProperty("end", out var end)
-                    || end.ValueKind != JsonValueKind.Number
-                )
-                {
-                    throw new InvalidResponseDataException(
-                        body,
-                        "Invalid Cohere transcription response: a word is malformed."
-                    );
-                }
-
                 words.Add(
                     new TranscriptSegment(
-                        text.GetStringValue()!,
-                        start.GetDouble(),
-                        end.GetDouble()
+                        word.GetProperty("word").GetStringValue()!,
+                        word.GetProperty("start").GetDouble(),
+                        word.GetProperty("end").GetDouble()
                     )
                 );
             }
@@ -207,7 +197,7 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
                 : null;
 
         return new TranscriptionModelResult(
-            textElement.GetStringValue()!,
+            root.GetProperty("text").GetStringValue()!,
             new List<TranscriptSegment>(),
             language,
             duration,
@@ -228,6 +218,42 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
         TranscriptionStreamCall call,
         CancellationToken cancellationToken
     ) => Task.FromResult<TranscriptionStreamStart?>(null);
+
+    // The checks of upstream's cohereTranscriptionResponseSchema that the port makes.
+    private static bool ValidateResponse(JsonElement root)
+    {
+        if (
+            root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("text", out var textElement)
+            || textElement.ValueKind != JsonValueKind.String
+        )
+        {
+            throw new InvalidDataException("Invalid Cohere transcription response: expected text.");
+        }
+
+        if (
+            root.TryGetProperty("words", out var words)
+            && words.ValueKind == JsonValueKind.Array
+            && words
+                .EnumerateArray()
+                .Any(word =>
+                    word.ValueKind != JsonValueKind.Object
+                    || !word.TryGetProperty("word", out var text)
+                    || text.ValueKind != JsonValueKind.String
+                    || !word.TryGetProperty("start", out var start)
+                    || start.ValueKind != JsonValueKind.Number
+                    || !word.TryGetProperty("end", out var end)
+                    || end.ValueKind != JsonValueKind.Number
+                )
+        )
+        {
+            throw new InvalidDataException(
+                "Invalid Cohere transcription response: a word is malformed."
+            );
+        }
+
+        return true;
+    }
 
     // Maps to `getArgs`. Fills the form and returns the warnings.
     private List<OperationWarning> GetArgs(

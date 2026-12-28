@@ -264,7 +264,7 @@ public sealed class MistralRealtimeFactoryTests
     {
         var handler = new ParityHandler(_ => ParityHandler.Json("{\"id\":\"" + SessionId + "\"}"));
 
-        await Assert.ThrowsAsync<InvalidResponseDataException>(() =>
+        await Assert.ThrowsAsync<ApiException>(() =>
             CreateProvider(handler).ExperimentalRealtime.CreateSessionAsync("mistral-small-latest")
         );
     }

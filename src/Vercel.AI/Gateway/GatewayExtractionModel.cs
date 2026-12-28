@@ -138,24 +138,35 @@ public sealed class GatewayExtractionModel : IExtractionCaller
         var answers = new Dictionary<string, ExtractionAnswer>();
         try
         {
-            using var document = SecureJson.ParseDocument(response.Body);
-            root = document.RootElement.Clone();
-            foreach (var answer in root.GetProperty("answers").EnumerateObject())
-            {
-                answers[answer.Name] = ParseAnswer(answer.Value);
-            }
+            root = ResponseHandlers.ParseJsonResponse(response, ReadAnswers);
         }
-        catch (Exception exception)
-            when (exception is JsonException
-                || exception is KeyNotFoundException
-                || exception is InvalidOperationException
-                || exception is FormatException
-            )
+        catch (ApiException exception)
         {
-            throw new InvalidResponseDataException(
-                response.Body,
-                "Invalid extraction model response: " + exception.Message
-            );
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
+        }
+
+        JsonElement ReadAnswers(JsonElement value)
+        {
+            try
+            {
+                foreach (var answer in value.GetProperty("answers").EnumerateObject())
+                {
+                    answers[answer.Name] = ParseAnswer(answer.Value);
+                }
+            }
+            catch (Exception exception)
+                when (exception is KeyNotFoundException
+                    || exception is InvalidOperationException
+                    || exception is FormatException
+                )
+            {
+                throw new InvalidDataException(
+                    "Invalid extraction model response: " + exception.Message,
+                    exception
+                );
+            }
+
+            return value;
         }
 
         OperationUsage? usage = null;
@@ -296,10 +307,7 @@ public sealed class GatewayExtractionModel : IExtractionCaller
             case "list":
                 return ParseList(answer);
             default:
-                throw new InvalidResponseDataException(
-                    answer,
-                    "Unknown answer type \"" + type + "\"."
-                );
+                throw new InvalidDataException("Unknown answer type \"" + type + "\".");
         }
     }
 

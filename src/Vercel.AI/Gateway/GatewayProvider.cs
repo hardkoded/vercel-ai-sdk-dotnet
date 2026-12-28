@@ -674,7 +674,7 @@ public sealed class GatewayProvider
 
         try
         {
-            using var document = await Http.SendJsonAsync(
+            var response = await Http.SendJsonStringAsync(
                     HttpMethod.Post,
                     url,
                     body.StringifyJson(),
@@ -682,36 +682,29 @@ public sealed class GatewayProvider
                     cancellationToken
                 )
                 .ConfigureAwait(false);
-            var root = document.RootElement;
-            var token =
-                root.ValueKind == JsonValueKind.Object
-                && root.TryGetProperty("token", out var tokenValue)
-                && tokenValue.ValueKind == JsonValueKind.String
-                    ? tokenValue.GetStringValue()
-                    : null;
-            if (token is null)
-            {
-                throw new AiSdkException(
-                    "AI Gateway client secret response did not include a token."
-                );
-            }
-
-            long? expiresAt = null;
-            if (
-                root.TryGetProperty("expiresAt", out var expiresValue)
-                && expiresValue.ValueKind == JsonValueKind.Number
-                && expiresValue.TryGetInt64(out var expires)
-            )
-            {
-                expiresAt = expires;
-            }
-
-            return new GatewayMintedClientSecret(token, expiresAt);
+            return ResponseHandlers.ParseJsonResponse(
+                response.Body,
+                response.StatusCode,
+                response.Url,
+                response.Headers,
+                ParseClientSecretResponse,
+                response.RequestBodyValues?.Invoke(),
+                holdsSecret: true
+            );
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             throw GatewayErrors.AsGatewayError(exception, GatewayErrors.ParseAuthMethod(headers));
         }
+    }
+
+    // Maps to gatewayClientSecretResponseSchema.
+    private static GatewayMintedClientSecret ParseClientSecretResponse(JsonElement value)
+    {
+        ZodFields.Object(value, "response");
+        var token = ZodFields.String(value, "token");
+        var expiresAt = ZodFields.NullishNumber(value, "expiresAt");
+        return new GatewayMintedClientSecret(token, (long?)expiresAt);
     }
 
     /// <summary>
