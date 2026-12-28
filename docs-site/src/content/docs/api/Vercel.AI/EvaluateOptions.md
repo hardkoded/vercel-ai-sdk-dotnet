@@ -23,7 +23,7 @@ Evaluation options.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1032)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1110)
 
 ## Properties
 
@@ -42,7 +42,24 @@ Candidate text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1047)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1125)
+
+<a id="Vercel_AI_EvaluateOptions_MaxRetries_"></a>
+<a id="Vercel_AI_EvaluateOptions_MaxRetries"></a>
+
+### MaxRetries
+
+
+```csharp
+public int? MaxRetries { get; set; }
+```
+
+
+Maximum number of retries. Set to 0 to disable retries. The default is 2. Maps to `maxRetries`.
+
+**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1130)
 
 <a id="Vercel_AI_EvaluateOptions_Model_"></a>
 <a id="Vercel_AI_EvaluateOptions_Model"></a>
@@ -59,7 +76,7 @@ Language model used when [RubricModel](#Vercel_AI_EvaluateOptions_RubricModel) i
 
 **Value:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1038)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1116)
 
 <a id="Vercel_AI_EvaluateOptions_ModelId_"></a>
 <a id="Vercel_AI_EvaluateOptions_ModelId"></a>
@@ -76,7 +93,7 @@ Gateway model id used when no model instance is set.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1041)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1119)
 
 <a id="Vercel_AI_EvaluateOptions_Rubric_"></a>
 <a id="Vercel_AI_EvaluateOptions_Rubric"></a>
@@ -93,7 +110,7 @@ Rubric.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1044)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1122)
 
 <a id="Vercel_AI_EvaluateOptions_RubricModel_"></a>
 <a id="Vercel_AI_EvaluateOptions_RubricModel"></a>
@@ -110,4 +127,4 @@ Dedicated rubric model.
 
 **Value:** [IRubricModel](/api/Vercel.AI.Provider/IRubricModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1035)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1113)

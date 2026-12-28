@@ -473,12 +473,19 @@ public sealed class AiClient : IAiClient
         );
     }
 
-    // The facade's calls retry as the upstream functions they map to do: prepareRetries with its default maxRetries.
+    // The facade's calls retry as the upstream functions they map to do: prepareRetries with maxRetries.
     private static Task<T> WithRetriesAsync<T>(
+        int? maxRetries,
         Func<CancellationToken, Task<T>> call,
         CancellationToken cancellationToken
     ) =>
-        Vercel.AI.Operations.OperationRetry.ExecuteAsync(null, cancellationToken, null, call, null);
+        Vercel.AI.Operations.OperationRetry.ExecuteAsync(
+            maxRetries,
+            cancellationToken,
+            null,
+            call,
+            null
+        );
 
     private static async Task NotifyCallbackAsync(
         Func<Task> callback,
@@ -624,6 +631,7 @@ public sealed class AiClient : IAiClient
         Operations.Embed.ValidateEmbeddingDimensions(options.Dimensions);
         var model = ResolveModel.ResolveEmbeddingModel(options.Model, options.ModelId, _gateway);
         return WithRetriesAsync(
+            options.MaxRetries,
             token =>
                 model.DoEmbedAsync(
                     options.Values,
@@ -649,6 +657,7 @@ public sealed class AiClient : IAiClient
 
         var model = ResolveModel.ResolveRerankingModel(options.Model, options.ModelId, _gateway);
         return WithRetriesAsync(
+            options.MaxRetries,
             token =>
                 model.DoRerankAsync(
                     options.Query,
@@ -685,7 +694,11 @@ public sealed class AiClient : IAiClient
             ProviderOptions = options.ProviderOptions,
             Headers = options.Headers,
         };
-        return WithRetriesAsync(token => model.DoGenerateAsync(call, token), cancellationToken);
+        return WithRetriesAsync(
+            options.MaxRetries,
+            token => model.DoGenerateAsync(call, token),
+            cancellationToken
+        );
     }
 
     /// <inheritdoc />
@@ -712,6 +725,7 @@ public sealed class AiClient : IAiClient
             Headers = options.Headers,
         };
         var result = await WithRetriesAsync(
+                options.MaxRetries,
                 token => model.DoGenerateAsync(call, token),
                 cancellationToken
             )
@@ -742,6 +756,7 @@ public sealed class AiClient : IAiClient
         );
         using var scope = _telemetry?.Begin("transcribe", model.ModelId);
         var result = await WithRetriesAsync(
+                options.MaxRetries,
                 token => model.DoTranscribeAsync(options.Audio, token),
                 cancellationToken
             )
@@ -766,6 +781,7 @@ public sealed class AiClient : IAiClient
         }
 
         return WithRetriesAsync(
+            options.MaxRetries,
             token => options.Model.DoTranslateAsync(options.Audio, token),
             cancellationToken
         );
@@ -787,7 +803,11 @@ public sealed class AiClient : IAiClient
         {
             DurationSeconds = options.DurationSeconds,
         };
-        return WithRetriesAsync(token => model.DoGenerateAsync(call, token), cancellationToken);
+        return WithRetriesAsync(
+            options.MaxRetries,
+            token => model.DoGenerateAsync(call, token),
+            cancellationToken
+        );
     }
 
     /// <inheritdoc />
@@ -804,6 +824,7 @@ public sealed class AiClient : IAiClient
         if (options.RubricModel != null)
         {
             return await WithRetriesAsync(
+                    options.MaxRetries,
                     token =>
                         options.RubricModel.DoEvaluateAsync(
                             options.Rubric,
@@ -820,6 +841,7 @@ public sealed class AiClient : IAiClient
                 {
                     Model = options.Model,
                     ModelId = options.ModelId,
+                    MaxRetries = options.MaxRetries,
                     Instructions =
                         "Score the candidate against the rubric. Reply with JSON {\"score\": number, \"reason\": string}.",
                     Prompt = "Rubric:\n" + options.Rubric + "\n\nCandidate:\n" + options.Candidate,
@@ -912,6 +934,11 @@ public sealed class EmbedOptions
 
     /// <summary>Headers for this call. They override the provider headers.</summary>
     public IReadOnlyDictionary<string, string?>? Headers { get; set; }
+
+    /// <summary>
+    /// Maximum number of retries. Set to 0 to disable retries. The default is 2. Maps to <c>maxRetries</c>.
+    /// </summary>
+    public int? MaxRetries { get; set; }
 }
 
 /// <summary>Rerank options.</summary>
@@ -937,6 +964,11 @@ public sealed class RerankOptions
 
     /// <summary>Headers for this call. They override the provider headers.</summary>
     public IReadOnlyDictionary<string, string?>? Headers { get; set; }
+
+    /// <summary>
+    /// Maximum number of retries. Set to 0 to disable retries. The default is 2. Maps to <c>maxRetries</c>.
+    /// </summary>
+    public int? MaxRetries { get; set; }
 }
 
 /// <summary>Image generation options.</summary>
@@ -974,6 +1006,11 @@ public sealed class GenerateImageOptions
 
     /// <summary>Headers for this call. They override the provider headers.</summary>
     public IReadOnlyDictionary<string, string?>? Headers { get; set; }
+
+    /// <summary>
+    /// Maximum number of retries. Set to 0 to disable retries. The default is 2. Maps to <c>maxRetries</c>.
+    /// </summary>
+    public int? MaxRetries { get; set; }
 }
 
 /// <summary>Speech options.</summary>
@@ -1008,6 +1045,11 @@ public sealed class GenerateSpeechOptions
 
     /// <summary>Headers for this call. They override the provider headers.</summary>
     public IReadOnlyDictionary<string, string?>? Headers { get; set; }
+
+    /// <summary>
+    /// Maximum number of retries. Set to 0 to disable retries. The default is 2. Maps to <c>maxRetries</c>.
+    /// </summary>
+    public int? MaxRetries { get; set; }
 }
 
 /// <summary>Transcription options.</summary>
@@ -1021,6 +1063,11 @@ public sealed class TranscribeOptions
 
     /// <summary>Audio.</summary>
     public AudioInput Audio { get; set; } = new(Array.Empty<byte>(), "audio/mpeg", null);
+
+    /// <summary>
+    /// Maximum number of retries. Set to 0 to disable retries. The default is 2. Maps to <c>maxRetries</c>.
+    /// </summary>
+    public int? MaxRetries { get; set; }
 }
 
 /// <summary>Speech translation options.</summary>
@@ -1031,6 +1078,11 @@ public sealed class TranslateOptions
 
     /// <summary>Audio.</summary>
     public AudioInput Audio { get; set; } = new(Array.Empty<byte>(), "audio/mpeg", null);
+
+    /// <summary>
+    /// Maximum number of retries. Set to 0 to disable retries. The default is 2. Maps to <c>maxRetries</c>.
+    /// </summary>
+    public int? MaxRetries { get; set; }
 }
 
 /// <summary>Video options.</summary>
@@ -1047,6 +1099,11 @@ public sealed class GenerateVideoOptions
 
     /// <summary>Duration hint.</summary>
     public int? DurationSeconds { get; set; }
+
+    /// <summary>
+    /// Maximum number of retries. Set to 0 to disable retries. The default is 2. Maps to <c>maxRetries</c>.
+    /// </summary>
+    public int? MaxRetries { get; set; }
 }
 
 /// <summary>Evaluation options.</summary>
@@ -1066,6 +1123,11 @@ public sealed class EvaluateOptions
 
     /// <summary>Candidate text.</summary>
     public string Candidate { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Maximum number of retries. Set to 0 to disable retries. The default is 2. Maps to <c>maxRetries</c>.
+    /// </summary>
+    public int? MaxRetries { get; set; }
 }
 
 /// <summary>Static entry points. String model ids use the AI Gateway and <c>AI_GATEWAY_API_KEY</c>.</summary>
