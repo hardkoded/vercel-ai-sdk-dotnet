@@ -23,7 +23,7 @@ Writes a byte stream to a [ServerResponse](/api/Vercel.AI.Util/ServerResponse/).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L223)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L265)
 
 ## Methods
 
@@ -41,6 +41,9 @@ public static Task WriteAsync(ServerResponse? response, ReadableStream<byte[]> s
 Sets status and headers, then writes `stream`.
 A false write waits for [SimulateDrain()](/api/Vercel.AI.Util/ServerResponse/#Vercel_AI_Util_ServerResponse_SimulateDrain).
 The response is ended even when reading the stream fails.
+When the client disconnects ([Destroy()](/api/Vercel.AI.Util/ServerResponse/#Vercel_AI_Util_ServerResponse_Destroy)) before the stream has been fully written,
+the stream is cancelled, no further chunks are written, and the response is not ended.
+The stream is also cancelled when writing to the response fails.
 
 **Parameters**
 
@@ -55,4 +58,4 @@ The response is ended even when reading the stream fails.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L230)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L275)
