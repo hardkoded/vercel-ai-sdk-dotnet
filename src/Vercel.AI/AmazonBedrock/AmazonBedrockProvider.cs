@@ -386,9 +386,12 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             .ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            var error = AmazonBedrockErrors.Create((int)response.StatusCode, text);
-            error.SetRequestBodyValues(RequestBodies.FromJson(bodyObject.StringifyJson()));
-            throw error;
+            throw AmazonBedrockErrors.Create(
+                response,
+                text,
+                request.RequestUri!.AbsoluteUri,
+                RequestBodies.FromJson(bodyObject.StringifyJson())
+            );
         }
 
         var headers = CopyHeaders(response);
@@ -451,9 +454,12 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 var errorText = await CancellableReads
                     .ReadAsStringAsync(response.Content, cancellationToken)
                     .ConfigureAwait(false);
-                var error = AmazonBedrockErrors.Create((int)response.StatusCode, errorText);
-                error.SetRequestBodyValues(RequestBodies.FromJson(requestBody));
-                throw error;
+                throw AmazonBedrockErrors.Create(
+                    response,
+                    errorText,
+                    request.RequestUri!.AbsoluteUri,
+                    RequestBodies.FromJson(requestBody)
+                );
             }
 
             IReadOnlyDictionary<string, string> headers;

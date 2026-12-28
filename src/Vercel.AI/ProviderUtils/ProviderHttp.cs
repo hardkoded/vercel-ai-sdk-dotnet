@@ -461,9 +461,18 @@ public sealed class ProviderHttp
             }
 
             var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+            var responseHeaders = CopyHeaders(response);
+            var body = ResponseHandlers.WrapResponseBodyStream(
+                stream,
+                (int)response.StatusCode,
+                RequestUrl(uri),
+                () => RequestBodyValues(null),
+                responseHeaders,
+                cancellationToken
+            );
             return new ProviderStreamResponse(
-                new ResponseOwningStream(stream, response, cancellationToken),
-                CopyHeaders(response)
+                new ResponseOwningStream(body, response, cancellationToken),
+                responseHeaders
             );
         }
         catch
