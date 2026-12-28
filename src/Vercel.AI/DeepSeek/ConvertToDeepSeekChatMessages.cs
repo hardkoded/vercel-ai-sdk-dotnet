@@ -82,7 +82,7 @@ internal static class ConvertToDeepSeekChatMessages
                         ["role"] = "system",
                         ["content"] =
                             "Return JSON that conforms to the following schema: "
-                            + jsonSchema!.Value.GetRawText(),
+                            + jsonSchema!.Value.StringifyJson(),
                     }
                 );
                 warnings.Add(

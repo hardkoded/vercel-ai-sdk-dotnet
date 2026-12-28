@@ -53,7 +53,7 @@ public sealed class WhenAProviderExecutedToolApprovalIsApprovedTests
         var toolResult = Assert.IsType<GeneratedToolResult>(content[1]);
         Assert.True(toolResult.ProviderExecuted);
         Assert.Equal("mcp-call-1", toolResult.ToolCallId);
-        Assert.Equal("{ \"query\": \"test\" }", toolResult.InputJson);
+        Assert.Equal("{\"query\":\"test\"}", toolResult.InputJson);
         Assert.Equal("mcp_tool", toolResult.ToolName);
         using (var output = JsonDocument.Parse(toolResult.ResultJson))
         {

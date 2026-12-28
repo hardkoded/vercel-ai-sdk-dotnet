@@ -22,12 +22,12 @@ public sealed class TwoProviderExecutedToolCallsAndResultsTests
         var result = await RunAsync(e => callEnd = e);
         // .NET addition: the model call end event gets the converted content, as upstream passes it.
         Assert.All(callEnd!.Content.OfType<GeneratedToolResult>(), toolResult =>
-            Assert.Equal("{ \"value\": \"value\" }", toolResult.InputJson)
+            Assert.Equal("{\"value\":\"value\"}", toolResult.InputJson)
         );
         Assert.All(result.Content.OfType<GeneratedToolResult>(), toolResult =>
         {
             Assert.False(toolResult.Dynamic);
-            Assert.Equal("{ \"value\": \"value\" }", toolResult.InputJson);
+            Assert.Equal("{\"value\":\"value\"}", toolResult.InputJson);
         });
         Assert.Equal(
             new[] { "tool-call", "tool-result", "tool-call", "tool-result" },

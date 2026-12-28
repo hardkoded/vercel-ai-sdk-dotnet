@@ -189,7 +189,7 @@ public static class ToolApprovalValidation
                     {
                         validationError = new FormatException(
                             "Type validation failed: Value: "
-                                + value.GetRawText()
+                                + value.StringifyJson()
                                 + ".\nError message: "
                                 + string.Join("; ", errors)
                         );
@@ -239,7 +239,7 @@ public static class ToolApprovalValidation
                             approval,
                             new InvalidToolInputError(
                                 toolCall.ToolName,
-                                toolCall.Input.GetRawText(),
+                                toolCall.Input.StringifyJson(),
                                 validationError
                             )
                         )
@@ -251,7 +251,7 @@ public static class ToolApprovalValidation
             var generatedCall = new GeneratedToolCall(
                 toolCall.ToolCallId,
                 toolCall.ToolName,
-                toolCall.Input.GetRawText()
+                toolCall.Input.StringifyJson()
             )
             {
                 ProviderExecuted = toolCall.ProviderExecuted,

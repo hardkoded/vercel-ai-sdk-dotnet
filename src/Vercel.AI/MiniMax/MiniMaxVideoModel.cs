@@ -270,7 +270,8 @@ public sealed class MiniMaxVideoModel : IVideoModel
         {
             throw new MiniMaxVideoGenerationException(
                 "MINIMAX_VIDEO_GENERATION_ERROR",
-                "No task_id returned from the MiniMax API. Response: " + exchange.Body
+                "No task_id returned from the MiniMax API. Response: "
+                    + document.RootElement.StringifyJson()
             );
         }
 

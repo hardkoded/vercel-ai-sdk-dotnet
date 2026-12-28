@@ -350,8 +350,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 0",
                 "text-delta 0 This is a test response",
                 "text-end 0",
-                "tool-call tool-1 calculator {\"expression\": \"2+2\"}",
-                "tool-call tool-2 weather {\"location\": \"New York\"}",
+                "tool-call tool-1 calculator {\"expression\":\"2+2\"}",
+                "tool-call tool-2 weather {\"location\":\"New York\"}",
                 "finish-step ToolCalls raw= model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance="
                     + PerfWithGaps,
                 "finish ToolCalls stoppedBy=tool-without-execute",

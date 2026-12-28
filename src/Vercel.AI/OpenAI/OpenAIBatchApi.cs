@@ -855,7 +855,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
         if (!OpenAIResponsesSchema.IsValidResultLine(line))
         {
             throw new TypeValidationException(
-                "Type validation failed: Value: " + line.GetRawText() + ".",
+                "Type validation failed: Value: " + line.StringifyJson() + ".",
                 line
             );
         }
@@ -1164,7 +1164,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
                                     ["containerId"] = Str(entry, "container_id"),
                                 }
                             )
-                            .GetRawText()
+                            .StringifyJson()
                     );
                     content.Add(
                         new BatchContentPart("tool-result")

@@ -601,7 +601,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
         );
         if (result != null)
         {
-            content.Add(new GeneratedToolResult(id!, name!, result.Value.GetRawText()));
+            content.Add(new GeneratedToolResult(id!, name!, result.Value.StringifyJson()));
         }
     }
 

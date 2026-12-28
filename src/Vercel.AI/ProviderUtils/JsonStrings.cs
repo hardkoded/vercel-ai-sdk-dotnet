@@ -276,6 +276,34 @@ internal static class JsonStrings
     }
 
     /// <summary>
+    /// <c>JSON.stringify</c> of an element. An element keeps its source text, so this drops the whitespace between tokens
+    /// and then writes the rest as <see cref="AsJavaScript"/> does.
+    /// </summary>
+    public static string StringifyJson(this JsonElement element) =>
+        AsJavaScript(RemoveWhitespace(element.GetRawText()));
+
+    private static string RemoveWhitespace(string json)
+    {
+        var builder = new StringBuilder(json.Length);
+        for (var index = 0; index < json.Length; index++)
+        {
+            var character = json[index];
+            if (character == '"')
+            {
+                var end = StringEnd(json, index);
+                builder.Append(json, index, end - index);
+                index = end - 1;
+            }
+            else if (character is not (' ' or '\t' or '\r' or '\n'))
+            {
+                builder.Append(character);
+            }
+        }
+
+        return builder.Length == json.Length ? json : builder.ToString();
+    }
+
+    /// <summary>
     /// Rewrites valid JSON text as <c>JSON.stringify</c> writes it. System.Text.Json writes a parsed number with its
     /// source text, object keys in insertion order, and <c>\u</c> escapes in uppercase hex, also for characters that
     /// JSON.stringify leaves as they are. JSON.stringify formats the parsed value, escapes only control characters and
@@ -295,7 +323,7 @@ internal static class JsonStrings
         return builder.Append(json, index, json.Length - index).ToString();
     }
 
-    // Whether a string has a \u escape, a number is not written as JavaScript writes it, or a name starts with a digit.
+    // Whether a string has a \u or \/ escape, a number is not written as JavaScript writes it, or a name starts with a digit.
     private static bool DiffersInJavaScript(string json, bool roundIntegers)
     {
         for (var index = 0; index < json.Length; index++)
@@ -306,7 +334,7 @@ internal static class JsonStrings
                 var end = StringEnd(json, index);
                 // An escape can spell a digit.
                 if (
-                    HasUnicodeEscape(json, index, end)
+                    HasRewrittenEscape(json, index, end)
                     || (json[index + 1] is (>= '0' and <= '9') or '\\' && IsName(json, end))
                 )
                 {
@@ -478,7 +506,7 @@ internal static class JsonStrings
     // Appends the string literal from start to end with the escapes of JSON.stringify.
     private static void AppendString(StringBuilder builder, string json, int start, int end)
     {
-        if (HasUnicodeEscape(json, start, end))
+        if (HasRewrittenEscape(json, start, end))
         {
             AppendJsonString(builder, Unescape(json.Substring(start, end - start)));
             return;
@@ -487,14 +515,14 @@ internal static class JsonStrings
         builder.Append(json, start, end - start);
     }
 
-    private static bool HasUnicodeEscape(string json, int start, int end)
+    private static bool HasRewrittenEscape(string json, int start, int end)
     {
         for (var index = start + 1; index < end - 1; index++)
         {
             if (json[index] == '\\')
             {
                 // The character after a backslash is part of the same escape: \\u is a backslash and a "u".
-                if (json[++index] == 'u')
+                if (json[++index] is 'u' or '/')
                 {
                     return true;
                 }

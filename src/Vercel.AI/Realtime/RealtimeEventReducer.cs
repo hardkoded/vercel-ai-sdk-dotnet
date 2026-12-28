@@ -206,7 +206,7 @@ public sealed class RealtimeEventReducer
             _toolCallIdToName.TryGetValue(callId, out var name);
             return new RealtimeToolOutputResult(
                 UpdateToolPartState(state, callId, result),
-                new RealtimeToolOutput(callId, name, result.GetRawText())
+                new RealtimeToolOutput(callId, name, result.StringifyJson())
             );
         }
     }

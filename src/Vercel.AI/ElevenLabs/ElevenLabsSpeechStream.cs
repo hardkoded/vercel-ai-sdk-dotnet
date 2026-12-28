@@ -465,7 +465,7 @@ internal static class ElevenLabsSpeechStream
 
         return error is { ValueKind: JsonValueKind.String } errorText
             ? errorText.GetStringValue()
-            : error?.GetRawText();
+            : error?.StringifyJson();
     }
 
     // Dialogue alignment is snake_case on the wire; expose the TTS (camelCase) shape.

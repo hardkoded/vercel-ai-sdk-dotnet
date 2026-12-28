@@ -108,7 +108,7 @@ public sealed class SingleProviderExecutedToolCallAndResultTests
         var toolResult = Assert.IsType<ToolResultPart>(parts[6]).Result;
         Assert.Equal("call-1", toolResult.ToolCallId);
         Assert.True(toolResult.ProviderExecuted);
-        Assert.Equal("{ \"value\": \"value\" }", toolResult.InputJson);
+        Assert.Equal("{\"value\":\"value\"}", toolResult.InputJson);
         Assert.Equal(
             "{ \"value\": \"result1\" }",
             JsonDocument.Parse(toolResult.OutputJson).RootElement.GetString()
@@ -124,7 +124,7 @@ public sealed class SingleProviderExecutedToolCallAndResultTests
         var toolError = Assert.IsType<ToolErrorPart>(parts[8]).Result;
         Assert.Equal("call-2", toolError.ToolCallId);
         Assert.True(toolError.ProviderExecuted);
-        Assert.Equal("{ \"value\": \"value\" }", toolError.InputJson);
+        Assert.Equal("{\"value\":\"value\"}", toolError.InputJson);
         Assert.Equal("ERROR", JsonDocument.Parse(toolError.OutputJson).RootElement.GetString());
         Assert.Equal(
             "error-1",

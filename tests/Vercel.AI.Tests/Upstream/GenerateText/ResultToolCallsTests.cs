@@ -58,7 +58,7 @@ public sealed class ResultToolCallsTests
         var toolCall = Assert.Single(result.ToolCalls);
         Assert.Equal("call-1", toolCall.ToolCallId);
         Assert.Equal("tool1", toolCall.ToolName);
-        Assert.Equal("{ \"value\": \"value\" }", toolCall.ArgumentsJson);
+        Assert.Equal("{\"value\":\"value\"}", toolCall.ArgumentsJson);
         Assert.False(toolCall.ProviderExecuted);
         Assert.False(toolCall.Dynamic);
         Assert.False(toolCall.Invalid);

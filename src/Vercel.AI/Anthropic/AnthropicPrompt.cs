@@ -863,7 +863,7 @@ public static class AnthropicPrompt
                     result["content"] =
                         jsonValue.ValueKind == JsonValueKind.String
                             ? jsonValue.GetStringValue()
-                            : jsonValue.GetRawText();
+                            : jsonValue.StringifyJson();
                 }
                 else if (AnthropicJson.String(body, "text") != null)
                 {

@@ -5,6 +5,7 @@
 using System.Text;
 using System.Text.Json;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.GenerateText;
 
@@ -359,7 +360,7 @@ internal sealed class RawLanguageModelContentAccumulator
                     new GeneratedToolResult(
                         p.ToolCallId,
                         p.ToolName,
-                        p.Result.GetRawText(),
+                        p.Result.StringifyJson(),
                         p.IsError
                     )
                     {

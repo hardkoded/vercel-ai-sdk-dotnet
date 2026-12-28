@@ -2338,16 +2338,16 @@ public sealed partial class McpClient
         )
         {
             // Upstream's execute returns the error result instead of throwing, in every schema mode.
-            return normalized.GetRawText();
+            return normalized.StringifyJson();
         }
 
         if (outputSchema is not null)
         {
-            return ExtractStructuredContent(normalized, outputSchema, name).GetRawText();
+            return ExtractStructuredContent(normalized, outputSchema, name).StringifyJson();
         }
 
         // Upstream's execute returns the call-tool result itself. The port's execute returns its JSON text.
-        return normalized.GetRawText();
+        return normalized.StringifyJson();
     }
 
     private static bool TryGetSupportedVersions(JsonElement? data, out List<string> versions)

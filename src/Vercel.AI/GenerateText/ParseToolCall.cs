@@ -433,7 +433,7 @@ public static class ToolCallParser
                     text,
                     new FormatException(
                         "Type validation failed: Value: "
-                            + input.GetRawText()
+                            + input.StringifyJson()
                             + ".\nError message: "
                             + string.Join("; ", errors)
                     )

@@ -3668,7 +3668,12 @@ internal static class Generation
     }
 
     internal static GeneratedToolCall ToGeneratedToolCall(ParsedToolCall parsed) =>
-        new(parsed.ToolCallId, parsed.ToolName, parsed.Input.GetRawText(), parsed.ProviderMetadata)
+        new(
+            parsed.ToolCallId,
+            parsed.ToolName,
+            parsed.Input.StringifyJson(),
+            parsed.ProviderMetadata
+        )
         {
             ProviderExecuted = parsed.ProviderExecuted,
             Dynamic = parsed.Dynamic,
@@ -4244,7 +4249,7 @@ internal static class Generation
                         )
                         {
                             Error = invalid.Error,
-                            InputJson = invalid.Approval.ToolCall.Input.GetRawText(),
+                            InputJson = invalid.Approval.ToolCall.Input.StringifyJson(),
                         }
                     )
                 );
@@ -4279,7 +4284,7 @@ internal static class Generation
                     var call = new GeneratedToolCall(
                         approval.ToolCall.ToolCallId,
                         approval.ToolCall.ToolName,
-                        approval.ToolCall.Input.GetRawText()
+                        approval.ToolCall.Input.StringifyJson()
                     );
                     var result = await ToolCallExecution
                         .ExecuteToolCall(
@@ -4647,8 +4652,8 @@ internal static class Generation
         {
             TextToolModelOutput text => text.Value,
             ErrorTextToolModelOutput errorText => errorText.Value,
-            JsonToolModelOutput json => json.Value.GetRawText(),
-            ErrorJsonToolModelOutput errorJson => errorJson.Value.GetRawText(),
+            JsonToolModelOutput json => json.Value.StringifyJson(),
+            ErrorJsonToolModelOutput errorJson => errorJson.Value.StringifyJson(),
             _ => null,
         };
     }
@@ -5421,7 +5426,7 @@ internal sealed class OutputTransformStream
             _arrayStreamParser = null;
             if (_lastArraySnapshot != null)
             {
-                _lastPublishedValue = _lastArraySnapshot.PartialElement.GetRawText();
+                _lastPublishedValue = _lastArraySnapshot.PartialElement.StringifyJson();
                 _hasPublishedValue = true;
             }
         }
@@ -5433,7 +5438,7 @@ internal sealed class OutputTransformStream
             var currentValue =
                 partial.ValueKind == JsonValueKind.String
                     ? partial.GetStringValue()
-                    : partial.GetRawText();
+                    : partial.StringifyJson();
             if (!_hasPublishedValue || currentValue != _lastPublishedValue)
             {
                 _lastPublishedValue = currentValue;

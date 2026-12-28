@@ -1047,7 +1047,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var parsedResponse = OpenAIResponsesSchema.ParseResponse(document.RootElement)
             ?? throw new ProviderUtils.TypeValidationException(
-                "Type validation failed: Value: " + document.RootElement.GetRawText() + ".",
+                "Type validation failed: Value: " + document.RootElement.StringifyJson() + ".",
                 document.RootElement.Clone()
             );
         var namedOptions =

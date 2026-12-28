@@ -422,7 +422,7 @@ public class LegacyOpenTelemetry : ITelemetry
     private static string? ProviderMetadataJson(JsonElement? providerMetadata) =>
         providerMetadata
             is { ValueKind: not JsonValueKind.Undefined and not JsonValueKind.Null } value
-            ? value.GetRawText()
+            ? value.StringifyJson()
             : null;
 
     private static string? Joined(IReadOnlyList<GeneratedContent> reasoning)
@@ -793,7 +793,9 @@ public class LegacyOpenTelemetry : ITelemetry
                 new Dictionary<string, object?>
                 {
                     ["ai.prompt"] = In(() => PromptJson(e.System, e.Prompt, e.Messages)),
-                    ["ai.schema"] = e.Schema is { } schema ? In(() => schema.GetRawText()) : null,
+                    ["ai.schema"] = e.Schema is { } schema
+                        ? In(() => schema.StringifyJson())
+                        : null,
                     ["ai.schema.name"] = e.SchemaName,
                     ["ai.schema.description"] = e.SchemaDescription,
                     ["ai.settings.output"] = e.Output,
@@ -1598,7 +1600,7 @@ public class LegacyOpenTelemetry : ITelemetry
         }
 
         attributes["ai.response.usage"] = usage is { ValueKind: not JsonValueKind.Undefined } value
-            ? value.GetRawText()
+            ? value.StringifyJson()
             : null;
         attributes["ai.response.providerMetadata"] = ProviderMetadataJson(providerMetadata);
 

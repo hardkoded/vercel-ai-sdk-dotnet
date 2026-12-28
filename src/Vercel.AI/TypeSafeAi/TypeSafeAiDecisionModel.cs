@@ -595,7 +595,7 @@ public class TypeSafeAiDecisionModel : IDecisionCaller
         {
             return detail.ValueKind == JsonValueKind.String
                 ? detail.GetStringValue()!
-                : detail.GetRawText();
+                : detail.StringifyJson();
         }
 
         return Text(root, "error_type") ?? "TypeSafe request failed";

@@ -291,7 +291,7 @@ public static class GoogleResponse
                 new GoogleToolCall(
                     codeId,
                     context.Tools.CustomName("code_execution"),
-                    code.GetRawText(),
+                    code.StringifyJson(),
                     null,
                     true
                 )
@@ -336,17 +336,18 @@ public static class GoogleResponse
                 id = context.NextId();
             }
 
-            var args = call.TryGetProperty("args", out var argsValue)
-                ? argsValue.GetRawText()
-                : "{}";
+            var args =
+                call.TryGetProperty("args", out var argsValue)
+                && argsValue.ValueKind != JsonValueKind.Null
+                    ? argsValue.StringifyJson()
+                    : "{}";
             if (name.GetStringValue() == context.JsonResponseToolName)
             {
                 var jsonText =
                     call.TryGetProperty("args", out var textArgs)
                     && textArgs.ValueKind == JsonValueKind.String
                         ? textArgs.GetStringValue() ?? string.Empty
-                    : textArgs.ValueKind == JsonValueKind.Null ? "{}"
-                    : args;
+                        : args;
                 content.Add(new GoogleText(jsonText, SignatureMetadata(part, context)));
                 return;
             }
@@ -369,9 +370,11 @@ public static class GoogleResponse
         {
             var serverId = GoogleJson.String(server, "id") ?? context.NextId();
             var toolType = GoogleJson.String(server, "toolType") ?? string.Empty;
-            var args = server.TryGetProperty("args", out var serverArgs)
-                ? serverArgs.GetRawText()
-                : "{}";
+            var args =
+                server.TryGetProperty("args", out var serverArgs)
+                && serverArgs.ValueKind != JsonValueKind.Null
+                    ? serverArgs.StringifyJson()
+                    : "{}";
             // Gemini runs a server tool without it being declared, so the call is dynamic.
             content.Add(
                 new GoogleToolCall(

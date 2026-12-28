@@ -379,7 +379,7 @@ public sealed class HttpMcpTransport
             {
                 using var request = new HttpRequestMessage(HttpMethod.Post, _url)
                 {
-                    Content = new StringContent(message.GetRawText(), Encoding.UTF8),
+                    Content = new StringContent(message.StringifyJson(), Encoding.UTF8),
                 };
                 // Upstream sends exactly `application/json`, with no charset.
                 request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");

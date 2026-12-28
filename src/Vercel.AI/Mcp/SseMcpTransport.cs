@@ -196,7 +196,7 @@ public sealed class SseMcpTransport
                 cts.Token,
                 cancellationToken
             );
-            var body = message.GetRawText();
+            var body = message.StringifyJson();
             HttpResponseMessage response;
             for (var triedAuth = false; ; triedAuth = true)
             {

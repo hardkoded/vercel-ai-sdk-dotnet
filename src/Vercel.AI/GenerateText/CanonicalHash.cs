@@ -67,7 +67,7 @@ public static class CanonicalHash
             case JsonValueKind.String:
                 return JsonStrings.Serialize(value.GetStringValue());
             case JsonValueKind.Number:
-                return value.GetRawText();
+                return value.StringifyJson();
             case JsonValueKind.Array:
                 var items = new List<string>();
                 foreach (var item in value.EnumerateArray())

@@ -291,6 +291,6 @@ public static class AnthropicJsonSchema
     {
         return value.ValueKind == JsonValueKind.String
             ? value.GetStringValue() ?? string.Empty
-            : value.GetRawText();
+            : value.StringifyJson();
     }
 }

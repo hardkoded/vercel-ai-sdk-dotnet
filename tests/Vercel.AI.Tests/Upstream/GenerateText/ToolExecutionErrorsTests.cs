@@ -32,7 +32,7 @@ public sealed class ToolExecutionErrorsTests
             result.Content.Select(part => part.Type)
         );
         var call = Assert.IsType<GeneratedToolCall>(result.Content[0]);
-        Assert.Equal("{ \"value\": \"value\" }", call.ArgumentsJson);
+        Assert.Equal("{\"value\":\"value\"}", call.ArgumentsJson);
         Assert.False(call.ProviderExecuted);
         Assert.Null(call.ProviderMetadata);
         Assert.Null(call.Title);
@@ -64,7 +64,7 @@ public sealed class ToolExecutionErrorsTests
         );
         var assistant = Assert.IsType<AssistantModelMessage>(result.ResponseMessages[0]);
         var call = Assert.IsType<AssistantToolCallPart>(Assert.Single(assistant.Parts)).ToolCall;
-        Assert.Equal("{ \"value\": \"value\" }", call.ArgumentsJson);
+        Assert.Equal("{\"value\":\"value\"}", call.ArgumentsJson);
         Assert.False(call.ProviderExecuted);
         Assert.Equal("call-1", call.ToolCallId);
         Assert.Equal("tool1", call.ToolName);

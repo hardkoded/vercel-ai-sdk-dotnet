@@ -602,7 +602,7 @@ public static class V4Json
                 return new GeneratedToolResult(
                     part.GetProperty("toolCallId").GetStringValue() ?? "call",
                     part.GetProperty("toolName").GetStringValue() ?? string.Empty,
-                    part.TryGetProperty("result", out var result) ? result.GetRawText() : "null",
+                    part.TryGetProperty("result", out var result) ? result.StringifyJson() : "null",
                     ReadFlag(part, "isError")
                 )
                 {
@@ -874,6 +874,6 @@ public static class V4Json
 
         return input.ValueKind == JsonValueKind.String
             ? input.GetStringValue() ?? "{}"
-            : input.GetRawText();
+            : input.StringifyJson();
     }
 }
