@@ -65,8 +65,10 @@ public sealed class SingleToolWithPreliminaryResultsTests
         );
     }
 
-    internal static Tool CityAttractions() =>
-        Tool.Function<CityInput, CityWeather>("cityAttractions", null, Stream);
+    internal static Tool CityAttractions(Task? beforeSuccess = null) =>
+        Tool.Function<CityInput, CityWeather>("cityAttractions", null, (input, options) =>
+            Stream(input, beforeSuccess)
+        );
 
     internal sealed record CityInput(string City);
 
@@ -77,13 +79,15 @@ public sealed class SingleToolWithPreliminaryResultsTests
             int? Temperature = null
     );
 
-    private static async IAsyncEnumerable<CityWeather> Stream(
-        CityInput input,
-        ToolExecutionOptions options
-    )
+    private static async IAsyncEnumerable<CityWeather> Stream(CityInput input, Task? beforeSuccess)
     {
         await Task.Yield();
         yield return new CityWeather("loading", $"Getting weather for {input.City}");
+        if (beforeSuccess is not null)
+        {
+            await beforeSuccess;
+        }
+
         yield return new CityWeather("success", $"The weather in {input.City} is 72°F", 72);
     }
 

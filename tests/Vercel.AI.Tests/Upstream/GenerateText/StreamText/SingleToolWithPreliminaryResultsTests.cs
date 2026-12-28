@@ -135,7 +135,9 @@ public sealed class SingleToolWithPreliminaryResultsTests
     )]
     public async Task Keeps_concurrent_and_late_readers_intact_when_one_iterator_exits_early()
     {
-        var result = Run();
+        // Upstream's streams are pulled, so the run is still live when the first reader exits.
+        var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var result = Run(exited.Task);
         var first = result.Stream();
         var other = ToList(result.Stream());
         await foreach (var part in first)
@@ -146,6 +148,8 @@ public sealed class SingleToolWithPreliminaryResultsTests
             }
         }
 
+        Assert.False(other.IsCompleted);
+        exited.SetResult();
         var parts = await other.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal("finish", parts[^1].Type);
         Assert.Equal(parts, await ToList(result.Stream()));
@@ -160,7 +164,8 @@ public sealed class SingleToolWithPreliminaryResultsTests
     )]
     public async Task Keeps_concurrent_and_late_readers_intact_when_a_ui_message_stream_iterator_exits_early()
     {
-        var result = Run();
+        var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var result = Run(exited.Task);
         var first = result.ToUIMessageStream();
         var other = ToList(result.ToUIMessageStream());
         await foreach (var chunk in first)
@@ -174,6 +179,8 @@ public sealed class SingleToolWithPreliminaryResultsTests
             }
         }
 
+        Assert.False(other.IsCompleted);
+        exited.SetResult();
         var chunks = await other.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal("finish", (string?)chunks[^1]["type"]);
         Assert.Equal(
@@ -193,7 +200,7 @@ public sealed class SingleToolWithPreliminaryResultsTests
         return items;
     }
 
-    private static StreamTextResult Run()
+    private static StreamTextResult Run(Task? beforeSuccess = null)
     {
         return new AiClient(
             GatewayProvider.Create(new GatewayOptions { ApiKey = "test" })
@@ -217,7 +224,7 @@ public sealed class SingleToolWithPreliminaryResultsTests
                     },
                 },
                 Prompt = "test-input",
-                Tools = new[] { CityAttractions() },
+                Tools = new[] { CityAttractions(beforeSuccess) },
             }
         );
     }
