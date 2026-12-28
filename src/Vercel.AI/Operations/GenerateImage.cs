@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
 
@@ -407,9 +408,11 @@ public static class GenerateImage
         }
 
         var model = ResolveModel.ResolveImageModel(request.Model, request.ModelId);
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
-            : cancellationToken;
+        using var cancellation = MergeAbortSignals.Merge(
+            request.CancellationToken,
+            cancellationToken
+        );
+        var token = cancellation.Token;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
         var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
         var maxPerCall = request.MaxImagesPerCall

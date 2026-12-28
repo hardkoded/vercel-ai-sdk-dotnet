@@ -174,6 +174,26 @@ public sealed class AbortController
 public static class MergeAbortSignals
 {
     /// <summary>
+    /// The same for the two cancellation tokens of an operation call, its options and its method argument.
+    /// Dispose the result when the call ends.
+    /// </summary>
+    internal static MergedCancellation Merge(CancellationToken first, CancellationToken second)
+    {
+        if (!first.CanBeCanceled || first == second)
+        {
+            return new MergedCancellation(second, null);
+        }
+
+        if (!second.CanBeCanceled)
+        {
+            return new MergedCancellation(first, null);
+        }
+
+        var source = CancellationTokenSource.CreateLinkedTokenSource(first, second);
+        return new MergedCancellation(source.Token, source);
+    }
+
+    /// <summary>
     /// Returns a signal that aborts when any source aborts.
     /// Numbers are timeout durations in milliseconds. Null entries are ignored.
     /// A single signal is returned as-is. No sources returns <c>null</c>.
@@ -362,4 +382,15 @@ public static class SetAbortTimeout
             }
         }
     }
+}
+
+// A token merged by MergeAbortSignals, with the source that must be released when there were two.
+internal readonly struct MergedCancellation(
+    CancellationToken token,
+    CancellationTokenSource? source
+) : IDisposable
+{
+    public CancellationToken Token { get; } = token;
+
+    public void Dispose() => source?.Dispose();
 }

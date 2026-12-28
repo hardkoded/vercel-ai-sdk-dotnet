@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
 
@@ -815,6 +816,7 @@ public sealed class StreamTranscriptionResult
         _callId = (request.GenerateCallId ?? (() => "call-" + Guid.NewGuid().ToString("N")))();
         _telemetry = TelemetryDispatcher.Create(request.Telemetry);
         var linked = CancellationTokenSource.CreateLinkedTokenSource(
+            request.CancellationToken,
             cancellationToken,
             _pipe.Token
         );
@@ -1284,9 +1286,11 @@ public static class Transcribe
         }
 
         var model = Resolve(request.Model, request.ModelId);
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
-            : cancellationToken;
+        using var cancellation = MergeAbortSignals.Merge(
+            request.CancellationToken,
+            cancellationToken
+        );
+        var token = cancellation.Token;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
         var providerOptions = request.ProviderOptionsElement ?? JsonValues.EmptyObject();
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
@@ -1602,10 +1606,7 @@ public static class StreamTranscription
             throw StreamTranscriptionResult.Unsupported(model, request.ModelWasString);
         }
 
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
-            : cancellationToken;
-        return new StreamTranscriptionResult(model, request, token);
+        return new StreamTranscriptionResult(model, request, cancellationToken);
     }
 
     private sealed class MissingTranscriptionCaller : ITranscriptionCaller
