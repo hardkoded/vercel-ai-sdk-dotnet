@@ -177,7 +177,7 @@ public sealed class OptionsOnStepErrorTests
                 )
         );
 
-        Assert.Equal("GatewayAuthenticationError", error.GetType().Name);
+        Assert.Equal("GatewayAuthenticationError", Assert.IsType<AiSdkError>(error).ErrorName);
         Assert.Same(error, Assert.Single(stepErrors).Error);
     }
 

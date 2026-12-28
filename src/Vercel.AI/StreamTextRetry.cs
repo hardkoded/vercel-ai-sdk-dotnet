@@ -4,6 +4,7 @@
 
 using System.Runtime.CompilerServices;
 using Vercel.AI.GenerateText;
+using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
@@ -192,8 +193,13 @@ internal sealed class StreamTextRetry
                         error.Error == null
                             ? new ErrorPart(error.Message) { Error = failure }
                             : error;
+                    // onError gets the wrapped error. The part on the stream and the handled set keep the raw one.
                     var result = await _errors
-                        .NotifyAsync(error, failure, cancellationToken)
+                        .NotifyAsync(
+                            error,
+                            GatewayErrorWrappers.WrapGatewayError(failure),
+                            cancellationToken
+                        )
                         .ConfigureAwait(false);
                     var callbackRequestedRetry = _canRetryViaOnError && result?.Retry == true;
                     var automaticRetry =
@@ -451,7 +457,8 @@ internal sealed class StreamTextErrorHandling
         CancellationToken cancellationToken,
         bool swallow,
         bool reportToTelemetry = true,
-        string? callId = null
+        string? callId = null,
+        Exception? telemetryError = null
     )
     {
         try
@@ -479,7 +486,10 @@ internal sealed class StreamTextErrorHandling
                     is { } telemetryOnError
             )
             {
-                await telemetryOnError(new TelemetryErrorEvent(callId, error), cancellationToken)
+                await telemetryOnError(
+                        new TelemetryErrorEvent(callId, telemetryError ?? error),
+                        cancellationToken
+                    )
                     .ConfigureAwait(false);
             }
 

@@ -8,6 +8,7 @@ using Vercel.AI.Compaction;
 using Vercel.AI.Gateway;
 using Vercel.AI.GenerateObject;
 using Vercel.AI.GenerateText;
+using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
@@ -455,6 +456,12 @@ public sealed class AiClient : IAiClient
             {
                 await telemetryOnError(new TelemetryErrorEvent(callId, error), cancellationToken)
                     .ConfigureAwait(false);
+            }
+
+            var wrappedError = GatewayErrorWrappers.WrapGatewayError(error);
+            if (!ReferenceEquals(wrappedError, error))
+            {
+                throw wrappedError;
             }
 
             throw;

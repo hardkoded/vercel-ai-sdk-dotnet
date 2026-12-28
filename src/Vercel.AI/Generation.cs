@@ -983,10 +983,14 @@ internal static class Generation
                 && timeouts?.Expired is { } expired
                     ? expired
                     : exception;
-            await NotifyStepErrorAsync(options, openStep, error).ConfigureAwait(false);
+            // generateObject shares this method and wraps the error itself, after it reports the raw one to telemetry.
+            var wrappedError = options.GenerateObjectMode
+                ? error
+                : GatewayErrorWrappers.WrapGatewayError(error);
+            await NotifyStepErrorAsync(options, openStep, wrappedError).ConfigureAwait(false);
             if (options.OnError != null)
             {
-                await options.OnError(error, callerToken).ConfigureAwait(false);
+                await options.OnError(wrappedError, callerToken).ConfigureAwait(false);
             }
 
             if (
@@ -1000,11 +1004,11 @@ internal static class Generation
                     .ConfigureAwait(false);
             }
 
-            stepSpan?.TrySetException(error);
-            generateTextSpan?.TrySetException(error);
-            if (!ReferenceEquals(error, exception))
+            stepSpan?.TrySetException(wrappedError);
+            generateTextSpan?.TrySetException(wrappedError);
+            if (!ReferenceEquals(wrappedError, exception))
             {
-                throw error;
+                throw wrappedError;
             }
 
             throw;
