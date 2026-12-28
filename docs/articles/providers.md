@@ -2469,9 +2469,9 @@ Breaking change: `GatewayConfig.HeadersAsync` is removed. Set `Headers` instead.
 
 ## Gateway language models
 
-A Gateway `DoGenerateAsync` result holds every part the Gateway returns, with its `ProviderMetadata`: text with `Citations`, reasoning, custom parts, tool calls and results (with `Dynamic`, and `Preliminary` on results), tool approval requests, URL and document sources, and files. The result also has `ProviderMetadata`, `StructuredOutputText`, the full `Usage` token details and `Raw`, the provider's `RawFinishReason`, and the HTTP `ResponseHeaders` and `RawResponse`.
+A Gateway `DoGenerateAsync` result holds every part of a known type the Gateway returns, with its `ProviderMetadata` (a part of an unknown type is skipped): text with `Citations`, reasoning, custom parts, tool calls and results (with `Dynamic`, and `Preliminary` on results), tool approval requests, URL and document sources, and files. The result also has `ProviderMetadata`, `StructuredOutputText`, the full `Usage` token details and `Raw`, the provider's `RawFinishReason`, and the HTTP `ResponseHeaders` and `RawResponse`.
 
-A file the Gateway returns by URL is a `GeneratedFileUrl`, and a reasoning file by URL is a `GeneratedReasoningFileUrl`. `GenerateText` downloads both, so step content holds a `GeneratedFile` or `GeneratedReasoningFile` with its bytes. `GeneratedFile.ProviderMetadata` carries the metadata of a file part.
+A file the Gateway returns by URL is a `GeneratedFileUrl`, and a reasoning file by URL is a `GeneratedReasoningFileUrl`. `GenerateText` downloads both, so step content holds a `GeneratedFile` or `GeneratedReasoningFile` with its bytes. `GeneratedFile.ProviderMetadata` carries the metadata of a file part. As upstream, the approval request in step content has no `ProviderMetadata`.
 
 ## Gateway transcription
 
