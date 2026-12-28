@@ -56,62 +56,65 @@ public sealed class PerplexityLanguageModel : ILanguageModel
             )
             .ConfigureAwait(false);
         var raw = http.Body;
-        JsonDocument document;
-        try
+        return http.Read(() =>
         {
-            document = SecureJson.ParseDocument(string.IsNullOrWhiteSpace(raw) ? "null" : raw);
-        }
-        catch (JsonException)
-        {
-            throw new ApiException("Invalid JSON response", 200, raw);
-        }
-
-        using (document)
-        {
-            if (!PerplexityAgent.TryReadResponse(document.RootElement, out var response))
+            JsonDocument document;
+            try
+            {
+                document = SecureJson.ParseDocument(string.IsNullOrWhiteSpace(raw) ? "null" : raw);
+            }
+            catch (JsonException)
             {
                 throw new ApiException("Invalid JSON response", 200, raw);
             }
 
-            if (
-                response.HasError
-                || string.Equals(response.Status, "failed", StringComparison.Ordinal)
-            )
+            using (document)
             {
-                var message = string.IsNullOrEmpty(response.ErrorMessage)
-                    ? "Perplexity response failed"
-                    : response.ErrorMessage!;
-                throw new BadRequestException(message, raw);
-            }
+                if (!PerplexityAgent.TryReadResponse(document.RootElement, out var response))
+                {
+                    throw new ApiException("Invalid JSON response", 200, raw);
+                }
 
-            var content = new List<GeneratedContent>();
-            var indexes = new Dictionary<string, int>(StringComparer.Ordinal);
-            var hasFunctionCall = false;
-            foreach (var item in response.Output)
-            {
-                CollectItem(item, content, indexes, ref hasFunctionCall);
-            }
+                if (
+                    response.HasError
+                    || string.Equals(response.Status, "failed", StringComparison.Ordinal)
+                )
+                {
+                    var message = string.IsNullOrEmpty(response.ErrorMessage)
+                        ? "Perplexity response failed"
+                        : response.ErrorMessage!;
+                    throw new BadRequestException(message, raw);
+                }
 
-            var finish = PerplexityAgent.MapPerplexityFinishReason(
-                response.Status,
-                response.IncompleteReason,
-                hasFunctionCall,
-                out var rawFinish
-            );
-            return new LanguageModelGenerateResult(
-                content,
-                finish,
-                PerplexityAgent.ConvertPerplexityUsage(response.Usage),
-                rawFinish,
-                built.Warnings,
-                response.Id,
-                PerplexityAgent.ProviderMetadata(response.Usage),
-                raw,
-                response.Model,
-                UnixTime.FromSeconds(response.CreatedAt),
-                http.Headers
-            );
-        }
+                var content = new List<GeneratedContent>();
+                var indexes = new Dictionary<string, int>(StringComparer.Ordinal);
+                var hasFunctionCall = false;
+                foreach (var item in response.Output)
+                {
+                    CollectItem(item, content, indexes, ref hasFunctionCall);
+                }
+
+                var finish = PerplexityAgent.MapPerplexityFinishReason(
+                    response.Status,
+                    response.IncompleteReason,
+                    hasFunctionCall,
+                    out var rawFinish
+                );
+                return new LanguageModelGenerateResult(
+                    content,
+                    finish,
+                    PerplexityAgent.ConvertPerplexityUsage(response.Usage),
+                    rawFinish,
+                    built.Warnings,
+                    response.Id,
+                    PerplexityAgent.ProviderMetadata(response.Usage),
+                    raw,
+                    response.Model,
+                    UnixTime.FromSeconds(response.CreatedAt),
+                    http.Headers
+                );
+            }
+        });
     }
 
     /// <inheritdoc />

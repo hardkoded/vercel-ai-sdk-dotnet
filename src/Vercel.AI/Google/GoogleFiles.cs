@@ -197,7 +197,8 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
             uploadStatus,
             uploadEndpoint,
             uploadHeaders,
-            ParseUploadResponse
+            ParseUploadResponse,
+            RequestBodies.NoBody()
         );
 
         var pollIntervalMs = options.PollIntervalMs ?? 2000;

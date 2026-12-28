@@ -769,6 +769,8 @@ public sealed class TopazVideoModel : IVideoModel
                 )
                 {
                     Url = url,
+                    // Upstream passes {} rather than the video bytes.
+                    RequestBodyValues = RequestBodies.NoBody(),
                 };
             }
         }

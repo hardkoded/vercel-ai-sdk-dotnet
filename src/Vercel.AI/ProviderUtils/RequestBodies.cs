@@ -5,6 +5,7 @@
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.ProviderUtils;
@@ -18,6 +19,26 @@ internal sealed class JsonBodyContent(string body) : StringContent(body, Encodin
 /// <summary>Builds the <c>requestBodyValues</c> of an <c>APICallError</c> from what a request sends.</summary>
 internal static class RequestBodies
 {
+    /// <summary>
+    /// Runs a model's own check of a response, and gives an <see cref="ApiException"/> it throws the request body values.
+    /// .NET-only: upstream runs these checks in the response handler, which holds <c>requestBodyValues</c>.
+    /// </summary>
+    internal static T Read<T>(Func<object?>? requestBodyValues, Func<T> read)
+    {
+        try
+        {
+            return read();
+        }
+        catch (ApiException error)
+        {
+            error.SetRequestBodyValues(requestBodyValues?.Invoke());
+            throw;
+        }
+    }
+
+    /// <summary>The <c>{}</c> of <c>getFromApi</c>, for a request without a body.</summary>
+    internal static object NoBody() => FromJson(null);
+
     /// <summary>The parsed body, <c>{}</c> for none, or the text itself when it is not JSON.</summary>
     internal static object FromJson(string? body)
     {

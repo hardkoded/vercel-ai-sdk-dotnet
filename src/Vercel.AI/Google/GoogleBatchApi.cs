@@ -255,11 +255,13 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             || Str(fileInfo, "name") is not { } fileName
         )
         {
-            throw new ApiException(
+            var error = new ApiException(
                 "Invalid JSON response",
                 200,
                 Encoding.UTF8.GetString(uploaded.Body)
             );
+            error.SetRequestBodyValues(uploaded.RequestBodyValues?.Invoke());
+            throw error;
         }
 
         var fileOperation = await SendOperationAsync(
@@ -354,7 +356,12 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
         {
             foreach (var operation in operations.EnumerateArray())
             {
-                var listed = new ListedBatch { Id = ValidateOperation(operation) };
+                var listed = new ListedBatch
+                {
+                    Id = RequestBodies.Read(RequestBodies.NoBody, () =>
+                        ValidateOperation(operation)
+                    ),
+                };
                 batches.Add(ConvertStatus(operation, listed));
             }
         }
@@ -767,7 +774,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             .Http.SendJsonAsync(method, uri, body, headers, cancellationToken)
             .ConfigureAwait(false);
         var operation = document.RootElement.Clone();
-        ValidateOperation(operation);
+        RequestBodies.Read(() => RequestBodies.FromJson(body), () => ValidateOperation(operation));
         return operation;
     }
 

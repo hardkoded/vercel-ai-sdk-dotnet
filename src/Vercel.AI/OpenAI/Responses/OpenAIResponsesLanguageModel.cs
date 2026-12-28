@@ -1118,7 +1118,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             StreamAsync(
                 options,
                 prepared,
-                sse.Events,
+                sse,
                 _url().ToString(),
                 json,
                 sse.Headers,
@@ -1134,14 +1134,14 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     private async IAsyncEnumerable<LanguageModelStreamPart> StreamAsync(
         LanguageModelCallOptions options,
         OpenAIResponsesPreparedRequest prepared,
-        IAsyncEnumerable<string> events,
+        ProviderSseResponse sse,
         string url,
         string requestBodyJson,
         IReadOnlyDictionary<string, string> responseHeaders,
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
-        var enumerator = events.GetAsyncEnumerator(cancellationToken);
+        var enumerator = sse.Events.GetAsyncEnumerator(cancellationToken);
         try
         {
             var checkedStream = await OpenAIStreamError
@@ -1149,7 +1149,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     enumerator,
                     ErrorFrame,
                     IsResponseOutputChunk,
-                    IsResponseInProgressChunk
+                    IsResponseInProgressChunk,
+                    url: url,
+                    requestBodyValues: sse.RequestBodyValues,
+                    responseHeaders: responseHeaders
                 )
                 .ConfigureAwait(false);
             yield return new StreamStartStreamPart(ToCallWarnings(prepared.Warnings));

@@ -1198,7 +1198,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                     ApiKeys.Combine(_provider.Options.BaseUrl, "/v2/upload"),
                     uploadContent,
                     headers,
-                    null,
+                    audio.Data,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -1293,7 +1293,8 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                         uri,
                         content,
                         headers,
-                        cancellationToken
+                        cancellationToken,
+                        requestBodyValues: requestBodyValues
                     )
                     .ConfigureAwait(false);
             }
@@ -1304,7 +1305,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                     exception.ResponseBody!,
                     exception.StatusCode,
                     uri.ToString(),
-                    requestBodyValues,
+                    exception.RequestBodyValues,
                     exception.ResponseHeaders
                 );
             }
@@ -1337,7 +1338,8 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                     response.StatusCode,
                     url.AbsoluteUri,
                     response.Headers,
-                    ParseTranscriptStatusResponse
+                    ParseTranscriptStatusResponse,
+                    response.RequestBodyValues?.Invoke()
                 );
                 switch (ReadString(transcript, "status"))
                 {

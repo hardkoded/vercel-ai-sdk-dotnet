@@ -176,7 +176,9 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
             .ConfigureAwait(false);
         if (binary.Body.Length == 0)
         {
-            throw new ApiException("Response body is empty", binary.StatusCode, string.Empty);
+            var error = new ApiException("Response body is empty", binary.StatusCode, string.Empty);
+            error.SetRequestBodyValues(binary.RequestBodyValues?.Invoke());
+            throw error;
         }
 
         return new ImageGenerationResult(

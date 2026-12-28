@@ -45,7 +45,10 @@ internal static class OpenAIStreamError
         Func<T, JsonElement?> getError,
         Func<T, bool> isOutputChunk,
         Func<T, bool>? isAcceptedChunk = null,
-        int acceptedGraceMs = 50
+        int acceptedGraceMs = 50,
+        string? url = null,
+        Func<object?>? requestBodyValues = null,
+        IReadOnlyDictionary<string, string>? responseHeaders = null
     )
     {
         var read = new List<T>();
@@ -75,7 +78,9 @@ internal static class OpenAIStreamError
             var frame = getError(chunk);
             if (frame.HasValue)
             {
-                throw CreateError(frame.Value);
+                var error = CreateError(frame.Value, url, responseHeaders);
+                error.SetRequestBodyValues(requestBodyValues?.Invoke());
+                throw error;
             }
 
             if (isOutputChunk(chunk))
@@ -114,7 +119,11 @@ internal static class OpenAIStreamError
         }
     }
 
-    private static ApiException CreateError(JsonElement frame)
+    private static ApiException CreateError(
+        JsonElement frame,
+        string? url,
+        IReadOnlyDictionary<string, string>? responseHeaders
+    )
     {
         var streamError = CreateProviderStreamError(frame);
         var body = frame.GetRawText();
@@ -123,7 +132,8 @@ internal static class OpenAIStreamError
                 streamError?.StatusCode ?? 500,
                 streamError?.Message ?? "OpenAI stream failed before any output was generated",
                 body,
-                null,
+                responseHeaders,
+                url,
                 isRetryable: streamError?.IsRetryable
             ),
             body

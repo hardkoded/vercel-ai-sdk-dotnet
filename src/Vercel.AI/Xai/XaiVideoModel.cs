@@ -161,7 +161,7 @@ public sealed class XaiVideoModel : IVideoModel
             };
         }
 
-        var requestId = ReadRequestId(response.Body);
+        var requestId = response.Read(() => ReadRequestId(response.Body));
         if (string.IsNullOrEmpty(requestId))
         {
             throw new AiSdkException("No request_id returned from xAI API.");
@@ -242,7 +242,7 @@ public sealed class XaiVideoModel : IVideoModel
             };
         }
 
-        var status = ReadStatus(response);
+        var status = response.Read(() => ReadStatus(response));
         if (status.Status == "expired")
         {
             return new VideoStatusResult(

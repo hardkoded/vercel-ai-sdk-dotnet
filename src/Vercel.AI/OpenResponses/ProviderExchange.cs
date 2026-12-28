@@ -43,6 +43,9 @@ internal sealed class ProviderExchangeResult
 
     /// <summary>Request body values of the call, for the error of a body that is not JSON. Read only when that error is built.</summary>
     public Func<object?>? RequestBodyValues { get; init; }
+
+    /// <summary>Runs <paramref name="read"/>, and gives an <see cref="ApiException"/> it throws the request body values.</summary>
+    internal T Read<T>(Func<T> read) => RequestBodies.Read(RequestBodyValues, read);
 }
 
 /// <summary>Sends one provider request and keeps the response headers.</summary>

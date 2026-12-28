@@ -264,6 +264,11 @@ public sealed class OpenAIStreamErrorTests
         Assert.Equal(data.GetRawText(), ((JsonElement)error.Data!).GetRawText());
     }
 
+    // Upstream's baseArgs.
+    private const string Url = "https://api.test.com/v1/responses";
+
+    private static object RequestBodyValues() => new Dictionary<string, object?>();
+
     private static Task<IAsyncEnumerable<Chunk>> Check(
         ControlledStream source,
         int? acceptedGraceMs = null
@@ -275,9 +280,17 @@ public sealed class OpenAIStreamErrorTests
                 GetError,
                 IsOutput,
                 chunk => chunk.Type == "accepted",
-                grace
+                grace,
+                url: Url,
+                requestBodyValues: RequestBodyValues
             )
-            : OpenAIStreamError.ThrowIfErrorBeforeOutputAsync<Chunk>(source, GetError, IsOutput);
+            : OpenAIStreamError.ThrowIfErrorBeforeOutputAsync<Chunk>(
+                source,
+                GetError,
+                IsOutput,
+                url: Url,
+                requestBodyValues: RequestBodyValues
+            );
     }
 
     private static JsonElement? GetError(Chunk chunk)

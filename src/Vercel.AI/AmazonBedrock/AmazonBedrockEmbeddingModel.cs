@@ -179,7 +179,9 @@ public sealed class AmazonBedrockEmbeddingModel : IEmbeddingModel
             .ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            throw AmazonBedrockErrors.Create((int)response.StatusCode, text);
+            var error = AmazonBedrockErrors.Create((int)response.StatusCode, text);
+            error.SetRequestBodyValues(RequestBodies.FromJson(json));
+            throw error;
         }
 
         using var document = ResponseHandlers.ParseJsonResponseDocument(

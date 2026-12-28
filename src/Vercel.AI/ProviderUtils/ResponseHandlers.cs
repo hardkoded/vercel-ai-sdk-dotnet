@@ -509,49 +509,96 @@ public static class ResponseHandlers
         using (response)
         using (stream)
         {
-            var enumerator = JsonStreams
-                .ReadJsonEventsAsync(stream, schema, cancellationToken, maxEventSize)
-                .GetAsyncEnumerator(cancellationToken);
-            try
+            await foreach (
+                var result in WrapResponseBodyStream(
+                        JsonStreams.ReadJsonEventsAsync(
+                            stream,
+                            schema,
+                            cancellationToken,
+                            maxEventSize
+                        ),
+                        statusCode,
+                        url,
+                        () => requestBodyValues,
+                        headers,
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false)
+            )
             {
-                while (true)
-                {
-                    bool hasNext;
-                    try
-                    {
-                        hasNext = await enumerator.MoveNextAsync().ConfigureAwait(false);
-                    }
-                    catch (Exception exception)
-                        when (exception is IOException || exception is HttpRequestException)
-                    {
-                        throw new ApiException(
-                            "Failed to process successful response",
-                            statusCode,
-                            null,
-                            exception
-                        )
-                        {
-                            Url = url,
-                            RequestBodyValues = requestBodyValues,
-                            ResponseHeaders = headers,
-                            IsRetryable = true,
-                        };
-                    }
-
-                    if (!hasNext)
-                    {
-                        yield break;
-                    }
-
-                    yield return enumerator.Current;
-                }
-            }
-            finally
-            {
-                await enumerator.DisposeAsync().ConfigureAwait(false);
+                yield return result;
             }
         }
     }
+
+    /// <summary>
+    /// Enumerates <paramref name="source"/>, which reads a successful response body, and rethrows a read failure as
+    /// <see cref="ReadFailure"/>. Maps to <c>wrapResponseBodyStream</c>.
+    /// </summary>
+    internal static async IAsyncEnumerable<T> WrapResponseBodyStream<T>(
+        IAsyncEnumerable<T> source,
+        int statusCode,
+        string url,
+        Func<object?>? requestBodyValues,
+        IReadOnlyDictionary<string, string> responseHeaders,
+        [EnumeratorCancellation] CancellationToken cancellationToken
+    )
+    {
+        var enumerator = source.GetAsyncEnumerator(cancellationToken);
+        try
+        {
+            while (true)
+            {
+                bool hasNext;
+                try
+                {
+                    hasNext = await enumerator.MoveNextAsync().ConfigureAwait(false);
+                }
+                catch (Exception exception)
+                    when (IsReadFailure(exception) && !cancellationToken.IsCancellationRequested)
+                {
+                    throw ReadFailure(
+                        exception,
+                        statusCode,
+                        url,
+                        requestBodyValues?.Invoke(),
+                        responseHeaders
+                    );
+                }
+
+                if (!hasNext)
+                {
+                    yield break;
+                }
+
+                yield return enumerator.Current;
+            }
+        }
+        finally
+        {
+            await enumerator.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>True for an exception of a connection that failed while the body was read.</summary>
+    internal static bool IsReadFailure(Exception exception) =>
+        exception is IOException or HttpRequestException;
+
+    /// <summary>The retryable error of a successful response whose body could not be read.</summary>
+    internal static ApiException ReadFailure(
+        Exception cause,
+        int statusCode,
+        string url,
+        object? requestBodyValues,
+        IReadOnlyDictionary<string, string> responseHeaders
+    ) =>
+        new("Failed to process successful response", statusCode, null, cause)
+        {
+            Url = url,
+            RequestBodyValues = requestBodyValues,
+            ResponseHeaders = responseHeaders,
+            IsRetryable = true,
+        };
 
     private static ApiException Create(
         string message,

@@ -184,9 +184,11 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ParseDocument(response.Body);
+        using var document = response.Read(() => ParseDocument(response.Body));
         var root = document.RootElement.Clone();
-        var parsed = ParseAnswers(root, response.Body, out var modelId, out var usage);
+        string? modelId = null;
+        OperationUsage? usage = null;
+        var parsed = response.Read(() => ParseAnswers(root, response.Body, out modelId, out usage));
         if (
             parsed.Count != call.Questions.Count
             || parsed.Any(answer => !call.Questions.ContainsKey(answer.Name))
@@ -300,7 +302,7 @@ public sealed class PerplexityDecisionModel : IDecisionCaller
             );
         }
 
-        if (ToolCalls(root, response.Body) is { } toolCalls)
+        if (response.Read(() => ToolCalls(root, response.Body)) is { } toolCalls)
         {
             perplexityMetadata["toolCalls"] = toolCalls;
         }

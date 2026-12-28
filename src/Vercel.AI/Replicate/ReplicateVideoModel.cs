@@ -141,7 +141,7 @@ public sealed class ReplicateVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        var prediction = ParsePrediction(response.Body);
+        var prediction = response.Read(() => ParsePrediction(response.Body));
         var operation = new JsonObject
         {
             ["getUrl"] = prediction.GetProperty("urls").GetProperty("get").GetStringValue(),
@@ -180,7 +180,7 @@ public sealed class ReplicateVideoModel : IVideoModel
         var response = await _provider
             .GetResponseUrlAsync(getUrl!, call.Headers, cancellationToken)
             .ConfigureAwait(false);
-        var prediction = ParsePrediction(response.Body);
+        var prediction = response.Read(() => ParsePrediction(response.Body));
         var status = prediction.GetProperty("status").GetStringValue();
 
         if (status == "failed")
