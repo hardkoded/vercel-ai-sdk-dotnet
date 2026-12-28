@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json.Nodes;
+using Vercel.AI.AspNetCore;
 using Vercel.AI.Gateway;
 using Vercel.AI.Provider;
 using Vercel.AI.Testing;
@@ -124,6 +125,72 @@ public sealed class SingleToolWithPreliminaryResultsTests
         Assert.Null(executed.Preliminary);
         AssertJson(Success, executed.OutputJson);
         Assert.Equal(FinishReason.Stop, step.FinishReason);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "keeps concurrent and late readers intact when one iterator exits early",
+        Note = "`first.locked` is a ReadableStream property with no IAsyncEnumerable form.",
+        Commit = "7309a128ddb74a5a4506331ce6a1b88b55e369c4"
+    )]
+    public async Task Keeps_concurrent_and_late_readers_intact_when_one_iterator_exits_early()
+    {
+        var result = Run();
+        var first = result.Stream();
+        var other = ToList(result.Stream());
+        await foreach (var part in first)
+        {
+            if (part is ToolResultPart { Result.Preliminary: true })
+            {
+                break;
+            }
+        }
+
+        var parts = await other.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal("finish", parts[^1].Type);
+        Assert.Equal(parts, await ToList(result.Stream()));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "keeps concurrent and late readers intact when a UI message stream iterator exits early",
+        Note = "`first.locked` is a ReadableStream property with no IAsyncEnumerable form.",
+        Commit = "7309a128ddb74a5a4506331ce6a1b88b55e369c4"
+    )]
+    public async Task Keeps_concurrent_and_late_readers_intact_when_a_ui_message_stream_iterator_exits_early()
+    {
+        var result = Run();
+        var first = result.ToUIMessageStream();
+        var other = ToList(result.ToUIMessageStream());
+        await foreach (var chunk in first)
+        {
+            if (
+                (string?)chunk["type"] == "tool-output-available"
+                && (bool?)chunk["preliminary"] == true
+            )
+            {
+                break;
+            }
+        }
+
+        var chunks = await other.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal("finish", (string?)chunks[^1]["type"]);
+        Assert.Equal(
+            chunks.Select(chunk => chunk.ToJsonString()),
+            (await ToList(result.ToUIMessageStream())).Select(chunk => chunk.ToJsonString())
+        );
+    }
+
+    private static async Task<List<T>> ToList<T>(IAsyncEnumerable<T> stream)
+    {
+        var items = new List<T>();
+        await foreach (var item in stream)
+        {
+            items.Add(item);
+        }
+
+        return items;
     }
 
     private static StreamTextResult Run()

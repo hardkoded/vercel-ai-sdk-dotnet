@@ -280,18 +280,6 @@ internal static class PerplexityAgentSupport
                 Headers["Authorization"] = request.Headers.Authorization.ToString();
             }
 
-            if (Uri.Contains("/embeddings"))
-            {
-                return new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = new StringContent(
-                        "{\"data\":[{\"embedding\":\"AQI=\"}]}",
-                        Encoding.UTF8,
-                        "application/json"
-                    ),
-                };
-            }
-
             var mediaType = _sse ? "text/event-stream" : "application/json";
             var message = new HttpResponseMessage(HttpStatusCode.OK)
             {
