@@ -95,7 +95,7 @@ The response is `text/event-stream` with `x-vercel-ai-ui-message-stream: v1`. Ch
 
 `keepAliveMs` is optional. When it is set, the response writes `: stream-open` before the start event and `: keep-alive` whenever the next part is still pending after that many milliseconds. Omit it, or pass null, and the stream contains no comment lines.
 
-A provider can split an emoji between two deltas, so one delta ends with half of a UTF-16 surrogate pair. The halves are kept as upstream keeps them: join the text before you show it, and the emoji is whole. Request bodies, tool inputs, provider metadata and the UI message stream write a half as a `\udXXX` escape. A `JsonElement` that the SDK returns to you holds that escape, and `GetString()` from `System.Text.Json` throws on it. In a property name, such a half is replaced with U+FFFD when the JSON is parsed.
+A provider can split an emoji between two deltas, so one delta ends with half of a UTF-16 surrogate pair. The halves are kept as upstream keeps them: join the text before you show it, and the emoji is whole. Request bodies, tool inputs, provider metadata and the UI message stream write a half as a `\udXXX` escape. A `JsonElement` that the SDK returns to you holds that escape, and `GetString()` from `System.Text.Json` throws on it. In a property name, such a half is encoded as U+FDD0 and its four hex digits (`\uFDD0` followed by `d800`): the SDK writes it back as the half, but a name you read holds the encoded form.
 
 The frames print a number as `JSON.stringify` does, from its value as a double: `5.0` is written as `5`, and an integer above 2^53 is rounded. Send a large ID as a string.
 
