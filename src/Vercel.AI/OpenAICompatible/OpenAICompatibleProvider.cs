@@ -1288,7 +1288,6 @@ public static class OpenAICompatibleImages
         return content;
     }
 
-    /// <summary>Reads an optional integer field.</summary>
     private static void Copy(
         JsonObject body,
         IReadOnlyDictionary<string, JsonElement>? providerOptions,

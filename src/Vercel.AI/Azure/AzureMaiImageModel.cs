@@ -227,9 +227,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
 
         var generated = new List<GeneratedImage>();
         var metadata = new JsonArray();
-        double? inputTokens = null;
-        double? outputTokens = null;
-        double? totalTokens = null;
+        ImageModelUsage? totalUsage = null;
         foreach (var response in responses)
         {
             using var document = ParseResponse(response.Body);
@@ -242,11 +240,13 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
             {
                 var input = ImageModelUsage.AddTokenCounts(textTokens, imageTokens);
                 var output = JsonValues.GetNumber(counts, "num_output_tokens");
-                inputTokens = ImageModelUsage.AddTokenCounts(inputTokens, input);
-                outputTokens = ImageModelUsage.AddTokenCounts(outputTokens, output);
-                totalTokens = ImageModelUsage.AddTokenCounts(
-                    totalTokens,
-                    ImageModelUsage.AddTokenCounts(input, output)
+                totalUsage = new ImageModelUsage(
+                    ImageModelUsage.AddTokenCounts(totalUsage?.InputTokens, input),
+                    ImageModelUsage.AddTokenCounts(totalUsage?.OutputTokens, output),
+                    ImageModelUsage.AddTokenCounts(
+                        totalUsage?.TotalTokens,
+                        ImageModelUsage.AddTokenCounts(input, output)
+                    )
                 );
             }
 
@@ -301,9 +301,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
                 ModelId,
                 responses.Length > 0 ? responses[0].Headers : null
             ),
-            inputTokens == null && outputTokens == null && totalTokens == null
-                ? null
-                : new ImageModelUsage(inputTokens, outputTokens, totalTokens),
+            totalUsage,
             providerMetadata
         );
     }
