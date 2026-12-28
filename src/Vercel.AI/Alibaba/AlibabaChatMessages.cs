@@ -103,6 +103,8 @@ internal static class AlibabaChatMessages
                     }
 
                     break;
+                case ToolApprovalResponseModelMessage:
+                    break;
                 default:
                     throw new AiSdkException("Unsupported role: " + prompt[index].Role + ".");
             }

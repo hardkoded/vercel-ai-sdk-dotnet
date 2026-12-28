@@ -230,6 +230,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
                     text.Append("\n\n");
                     break;
                 case ToolModelMessage:
+                case ToolApprovalResponseModelMessage:
                     throw new AiSdkException("tool messages");
                 default:
                     throw new AiSdkException("Unsupported role: " + message.Role);

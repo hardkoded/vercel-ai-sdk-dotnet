@@ -24,7 +24,10 @@ public sealed class WhenAProviderExecutedToolApprovalIsApprovedTests
         var (result, model) = Run();
         await result.ConsumeStreamAsync();
 
-        var response = ProviderExecutedToolApprovalSupport.AssertPrompt(model.Prompts[0]);
+        var response =
+            ProviderExecutedToolApprovalSupport.AssertPrompt<ToolApprovalResponseModelMessage>(
+                model.Prompts[0]
+            );
         Assert.Equal("mcp-approval-1", response.ApprovalId);
         Assert.True(response.Approved);
         Assert.Null(response.Reason);

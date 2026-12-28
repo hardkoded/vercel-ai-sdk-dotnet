@@ -255,6 +255,14 @@ public static class GoogleInteractionsInput
                 case ToolModelMessage tool:
                     steps.Add(ConvertToolResultPart(tool, warnings, mediaResolution));
                     break;
+                case ToolApprovalResponseModelMessage:
+                    warnings.Add(
+                        new CallWarning(
+                            "other",
+                            "google.interactions: unsupported tool message part type \"tool-approval-response\"; part dropped."
+                        )
+                    );
+                    break;
             }
         }
 

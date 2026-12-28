@@ -23,11 +23,14 @@ public sealed class WhenAProviderExecutedToolApprovalIsDeniedTests
         var (result, model) = Run();
         await result.ConsumeStreamAsync();
 
-        var response = ProviderExecutedToolApprovalSupport.AssertPrompt(model.Prompts[0]);
+        var message = ProviderExecutedToolApprovalSupport.AssertPrompt<ToolModelMessage>(
+            model.Prompts[0]
+        );
+        var response = Assert.Single(message.ApprovalResponses);
         Assert.Equal("mcp-approval-1", response.ApprovalId);
         Assert.False(response.Approved);
         Assert.Equal("User denied the request", response.Reason);
-        var denied = Assert.IsType<ToolModelMessage>(response.DeniedToolResult);
+        var denied = Assert.Single(message.Results);
         Assert.Equal("mcp-call-1", denied.ToolCallId);
         Assert.Equal("mcp_tool", denied.ToolName);
         Assert.Equal("execution-denied", denied.OutputType);

@@ -114,6 +114,17 @@ internal static class OpenAIPromptCacheBreakpoints
             return tool;
         }
 
+        // A message with approval responses only has no result to mirror.
+        if (results.Count == 0)
+        {
+            return tool.CopyWithProviderOptions(
+                tool.ProviderMetadata,
+                tool.ProviderOptions,
+                tool.OutputProviderOptions,
+                messageOptions
+            );
+        }
+
         // A single result is the message itself. A group mirrors the options of its first result.
         var copy =
             results.Count == 1 && ReferenceEquals(results[0], tool)

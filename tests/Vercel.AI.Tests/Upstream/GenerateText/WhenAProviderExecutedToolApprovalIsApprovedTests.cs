@@ -21,7 +21,10 @@ public sealed class WhenAProviderExecutedToolApprovalIsApprovedTests
     public async Task Should_send_tool_approval_response_to_the_model_exactly_once()
     {
         var (_, prompts) = await RunAsync();
-        var response = ProviderExecutedToolApprovalSupport.AssertPrompt(prompts[0]);
+        var response =
+            ProviderExecutedToolApprovalSupport.AssertPrompt<ToolApprovalResponseModelMessage>(
+                prompts[0]
+            );
         Assert.Equal("mcp-approval-1", response.ApprovalId);
         Assert.True(response.Approved);
         Assert.Null(response.Reason);

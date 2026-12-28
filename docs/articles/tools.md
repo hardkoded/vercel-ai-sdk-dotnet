@@ -240,7 +240,7 @@ new ToolApprovalResponseModelMessage(
 <sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L170-L177' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-5' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-The model never sees approval requests. A response without `ProviderExecuted` is dropped from the prompt. A denied response reaches the model with its `DeniedToolResult`, an `execution-denied` tool result whose output provider options are `{ "openai": { "approvalId": ... } }`.
+The model never sees approval requests. A response without `ProviderExecuted` is dropped from the prompt. A denied response reaches the model in a tool message with an `execution-denied` tool result, whose output provider options are `{ "openai": { "approvalId": ... } }`. Consecutive tool messages, approval responses included, are combined into one `ToolModelMessage`: the responses are in `ApprovalResponses` and the results in `Results`. A response that stands alone and was approved stays a `ToolApprovalResponseModelMessage`. `ToolModelMessage.Flatten` splits both into one message per part, in order.
 
 ## Pruning messages
 

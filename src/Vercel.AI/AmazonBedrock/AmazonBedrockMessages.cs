@@ -152,6 +152,12 @@ public static class AmazonBedrockMessages
                 continue;
             }
 
+            // A message with approval responses only has nothing to send, and Bedrock rejects empty content.
+            if (message is ToolModelMessage { Results.Count: 0 })
+            {
+                continue;
+            }
+
             if (message is ToolModelMessage tool)
             {
                 FlushToolResult();
