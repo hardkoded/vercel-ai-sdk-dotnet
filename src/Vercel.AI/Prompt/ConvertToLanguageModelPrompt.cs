@@ -792,6 +792,14 @@ public static class LanguageModelPrompts
                 }
             }
 
+            if (part is AssistantFilePart file)
+            {
+                var converted = ConvertAssistantFilePart(file);
+                changed |= !ReferenceEquals(converted, file);
+                parts.Add(converted);
+                continue;
+            }
+
             parts.Add(part);
         }
 
@@ -807,6 +815,31 @@ public static class LanguageModelPrompts
                 ProviderOptions = assistant.ProviderOptions,
             }
             : assistant;
+    }
+
+    // Maps to the assistant "file" and "reasoning-file" cases: convertToLanguageModelV4FilePart turns a data URL, or a string
+    // that is not a URL, into inline data and rejects a data URL that is already tagged as inline data. Nothing is downloaded.
+    private static AssistantFilePart ConvertAssistantFilePart(AssistantFilePart file)
+    {
+        var input =
+            file.Url is not null ? FilePartInput.FromString(file.Url)
+            : file.Base64 is not null ? FilePartInput.TaggedData(file.Base64)
+            : null;
+        if (input is null)
+        {
+            return file;
+        }
+
+        var converted = FileParts.ConvertToLanguageModelV4FilePart(input);
+        if (file.Url is null || converted is not { DataType: "data", Base64: { } base64 })
+        {
+            return file;
+        }
+
+        var mediaType = converted.MediaType ?? file.MediaType;
+        return file is AssistantReasoningFilePart
+            ? AssistantReasoningFilePart.FromBase64(mediaType, base64, file.ProviderOptions)
+            : AssistantFilePart.FromBase64(mediaType, base64, file.FileName, file.ProviderOptions);
     }
 
     private static bool TryGetUrl(FileContentPart file, out Uri url)
