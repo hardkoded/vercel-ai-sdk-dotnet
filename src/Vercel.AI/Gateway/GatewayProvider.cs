@@ -1610,16 +1610,16 @@ public sealed class GatewayImageModel : IImageModel
             }
         }
 
-        OperationUsage? usage = null;
+        ImageModelUsage? usage = null;
         if (
             root.TryGetProperty("usage", out var usageElement)
             && usageElement.ValueKind == JsonValueKind.Object
         )
         {
-            usage = new OperationUsage(
-                ReadCount(usageElement, "inputTokens"),
-                ReadCount(usageElement, "outputTokens"),
-                ReadCount(usageElement, "totalTokens")
+            usage = new ImageModelUsage(
+                JsonValues.GetNumber(usageElement, "inputTokens"),
+                JsonValues.GetNumber(usageElement, "outputTokens"),
+                JsonValues.GetNumber(usageElement, "totalTokens")
             );
         }
 
@@ -1735,13 +1735,6 @@ public sealed class GatewayImageModel : IImageModel
             ),
             _ => new OperationWarning(type, message: Text("message")),
         };
-    }
-
-    private static int? ReadCount(JsonElement usage, string name)
-    {
-        return usage.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number
-            ? (int)value.GetDouble()
-            : null;
     }
 }
 

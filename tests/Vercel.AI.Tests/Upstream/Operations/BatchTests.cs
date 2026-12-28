@@ -617,7 +617,7 @@ public sealed class BatchTests
                 ProviderMetadata = OperationJson.Parse(
                     "{\"openai\":{\"images\":[{\"revised\":\"cat\"}]}}"
                 ),
-                Usage = new OperationUsage(4, 0, 4),
+                Usage = new ImageModelUsage(4, 0, 4),
             },
         };
         var results = await Read(

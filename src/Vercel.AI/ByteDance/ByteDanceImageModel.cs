@@ -232,17 +232,17 @@ public sealed class ByteDanceImageModel : IImageModel
             .EnumerateArray()
             .Select(item => (object?)item.GetProperty("b64_json").GetStringValue())
             .ToList();
-        OperationUsage? usage = null;
+        ImageModelUsage? usage = null;
         if (
             root.TryGetProperty("usage", out var usageElement)
             && usageElement.ValueKind == JsonValueKind.Object
         )
         {
             // Ark reports no input tokens, and generated_images counts images, not tokens.
-            usage = new OperationUsage(
+            usage = new ImageModelUsage(
                 null,
-                JsonValues.GetInt(usageElement, "output_tokens"),
-                JsonValues.GetInt(usageElement, "total_tokens")
+                JsonValues.GetNumber(usageElement, "output_tokens"),
+                JsonValues.GetNumber(usageElement, "total_tokens")
             );
         }
 

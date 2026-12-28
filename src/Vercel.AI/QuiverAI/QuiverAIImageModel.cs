@@ -207,13 +207,13 @@ public sealed class QuiverAIImageModel : IImageModel
         }
 
         quiverai["images"] = imageMetadata;
-        OperationUsage? usage = null;
+        ImageModelUsage? usage = null;
         if (
             root.TryGetProperty("usage", out var usageElement)
             && usageElement.ValueKind == JsonValueKind.Object
         )
         {
-            usage = new OperationUsage(
+            usage = new ImageModelUsage(
                 usageElement.GetProperty("input_tokens").GetInt32(),
                 usageElement.GetProperty("output_tokens").GetInt32(),
                 usageElement.GetProperty("total_tokens").GetInt32()

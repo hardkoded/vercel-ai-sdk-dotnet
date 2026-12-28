@@ -593,7 +593,7 @@ public sealed class GenerateImageTests
             Next = () =>
                 new ImageModelResult(
                     new object?[] { Png },
-                    usage: new OperationUsage(
+                    usage: new ImageModelUsage(
                         inputTokens: 10,
                         outputTokens: turn++ == 0 ? 1 : 2,
                         totalTokens: turn == 1 ? 11 : 12
@@ -608,8 +608,8 @@ public sealed class GenerateImageTests
                 N = 2,
             }
         );
-        Assert.Equal((int?)20, result.Usage.InputTokens);
-        Assert.Equal((int?)3, result.Usage.OutputTokens);
+        Assert.Equal((double?)20, result.Usage.InputTokens);
+        Assert.Equal((double?)3, result.Usage.OutputTokens);
     }
 
     [Fact]

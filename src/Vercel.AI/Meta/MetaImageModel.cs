@@ -390,16 +390,16 @@ public sealed class MetaImageModel : IImageModel
             metadata.Add(entry);
         }
 
-        OperationUsage? usage = null;
+        ImageModelUsage? usage = null;
         if (
             root.TryGetProperty("usage", out var usageElement)
             && usageElement.ValueKind == JsonValueKind.Object
         )
         {
-            usage = new OperationUsage(
-                Integer(usageElement, "input_tokens"),
-                Integer(usageElement, "output_tokens"),
-                Integer(usageElement, "total_tokens")
+            usage = new ImageModelUsage(
+                JsonValues.GetNumber(usageElement, "input_tokens"),
+                JsonValues.GetNumber(usageElement, "output_tokens"),
+                JsonValues.GetNumber(usageElement, "total_tokens")
             );
         }
 
@@ -459,12 +459,5 @@ public sealed class MetaImageModel : IImageModel
     private static double? Number(JsonElement item, string name) =>
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number
             ? value.GetDouble()
-            : null;
-
-    private static int? Integer(JsonElement item, string name) =>
-        item.TryGetProperty(name, out var value)
-        && value.ValueKind == JsonValueKind.Number
-        && value.TryGetInt32(out var number)
-            ? number
             : null;
 }

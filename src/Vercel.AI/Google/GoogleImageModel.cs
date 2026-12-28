@@ -227,7 +227,7 @@ public sealed class GoogleImageModel : IImageModel
             }
         }
 
-        var usage = new OperationUsage(
+        var usage = new ImageModelUsage(
             result.Usage.InputTokens,
             result.Usage.OutputTokens,
             (result.Usage.InputTokens ?? 0) + (result.Usage.OutputTokens ?? 0)

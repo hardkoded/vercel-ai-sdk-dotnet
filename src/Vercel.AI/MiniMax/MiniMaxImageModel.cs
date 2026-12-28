@@ -264,7 +264,7 @@ public sealed class MiniMaxImageModel : IImageModel
             downloads.Add(response.Bytes);
         }
 
-        OperationUsage? usage = null;
+        ImageModelUsage? usage = null;
         JsonElement? rawUsage =
             root.TryGetProperty("usage", out var usageElement)
             && usageElement.ValueKind == JsonValueKind.Object
@@ -272,10 +272,10 @@ public sealed class MiniMaxImageModel : IImageModel
                 : null;
         if (rawUsage is { } counts)
         {
-            usage = new OperationUsage(
-                ReadOptionalInt(counts, "input_tokens"),
-                ReadOptionalInt(counts, "output_tokens"),
-                ReadOptionalInt(counts, "total_tokens")
+            usage = new ImageModelUsage(
+                JsonValues.GetNumber(counts, "input_tokens"),
+                JsonValues.GetNumber(counts, "output_tokens"),
+                JsonValues.GetNumber(counts, "total_tokens")
             );
         }
 
@@ -424,16 +424,6 @@ public sealed class MiniMaxImageModel : IImageModel
         return
             element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
             ? value.GetStringValue()
-            : null;
-    }
-
-    private static int? ReadOptionalInt(JsonElement element, string name)
-    {
-        return
-            element.TryGetProperty(name, out var value)
-            && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt32(out var number)
-            ? number
             : null;
     }
 }
