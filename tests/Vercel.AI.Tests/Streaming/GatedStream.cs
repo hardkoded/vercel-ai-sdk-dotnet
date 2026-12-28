@@ -108,6 +108,8 @@ internal sealed class GatedStreamHandler : HttpMessageHandler
 
     public string RequestUri { get; private set; } = string.Empty;
 
+    public HttpMethod? RequestMethod { get; private set; }
+
     public Dictionary<string, string> RequestHeaders { get; } =
         new(StringComparer.OrdinalIgnoreCase);
 
@@ -117,6 +119,7 @@ internal sealed class GatedStreamHandler : HttpMessageHandler
     )
     {
         RequestUri = request.RequestUri?.AbsoluteUri ?? string.Empty;
+        RequestMethod = request.Method;
         RequestBody = request.Content is null
             ? string.Empty
             : await request.Content.ReadAsStringAsync().ConfigureAwait(false);

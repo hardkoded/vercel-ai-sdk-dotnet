@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text;
 using System.Text.Json;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
@@ -18,16 +19,27 @@ internal static class XaiError
     }
 
     /// <summary><c>xaiFailedResponseHandler</c> in the shape the <c>provider-utils</c> API functions take.</summary>
-    public static async Task<Exception> FailedResponseHandlerAsync(
+    public static Task<Exception> FailedResponseHandlerAsync(
         HttpResponseMessage response,
         string url,
         object? requestBodyValues,
         CancellationToken cancellationToken
+    ) => FailedResponseHandlerAsync(response, url, requestBodyValues, null, cancellationToken);
+
+    /// <summary>The handler with a smaller limit on the error body than the download default.</summary>
+    public static async Task<Exception> FailedResponseHandlerAsync(
+        HttpResponseMessage response,
+        string url,
+        object? requestBodyValues,
+        long? maxBytes,
+        CancellationToken cancellationToken
     )
     {
-        var body = await CancellableReads
-            .ReadAsStringAsync(response.Content, cancellationToken)
-            .ConfigureAwait(false);
+        var body = Encoding.UTF8.GetString(
+            await ResponseBodies
+                .ReadResponseWithSizeLimitAsync(response, url, maxBytes, cancellationToken)
+                .ConfigureAwait(false)
+        );
         var statusCode = (int)response.StatusCode;
         return ProviderHttp.MapStatusWithHeaders(
             statusCode,

@@ -136,7 +136,7 @@ public sealed class XaiFileResult
     public DateTimeOffset? ExpiresAt { get; }
 }
 
-/// <summary>Downloaded xAI file bytes.</summary>
+/// <summary>A downloaded xAI file.</summary>
 public sealed class XaiFileDownload
 {
     /// <summary>Creates a download.</summary>
@@ -150,7 +150,7 @@ public sealed class XaiFileDownload
     /// <summary>Always empty.</summary>
     public IReadOnlyList<ModelWarning> Warnings { get; }
 
-    /// <summary>File contents.</summary>
+    /// <summary>File contents. Dispose the stream to release the response.</summary>
     public Stream Content { get; }
 
     /// <summary>Content type with parameters removed. Null when the response has none.</summary>
@@ -461,28 +461,35 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         return ReadFile(Validate(response, url, XaiFilesApi.XaiFilesResponseSchema), null, null);
     }
 
-    /// <summary>Downloads file bytes.</summary>
+    /// <summary>
+    /// Downloads file content as a stream. Maps to <c>downloadFile</c>. The body is read as you consume
+    /// <see cref="XaiFileDownload.Content"/>; dispose it to release the response. The token also cancels its async reads.
+    /// <see cref="HttpClient.Timeout"/> does not cover reading the content.
+    /// </summary>
     public async Task<XaiFileDownload> DownloadAsync(
         IReadOnlyDictionary<string, string?> file,
         CancellationToken cancellationToken
     )
     {
         var id = RequireId(file);
-        var response = await ProviderExchange
-            .SendAsync(
-                _httpClient,
-                HttpMethod.Get,
-                ApiKeys.Combine(_baseUrl, "/files/" + PathSegments.Encode(id) + "/content"),
-                null,
+        var response = await GetFromApi
+            .GetFromApiAsync(
+                ApiKeys
+                    .Combine(_baseUrl, "/files/" + PathSegments.Encode(id) + "/content")
+                    .AbsoluteUri,
+                ResponseHandlers.CreateBinaryStreamResponseHandler(),
+                DownloadFailedResponseHandlerAsync,
                 await _headers(cancellationToken).ConfigureAwait(false),
                 cancellationToken,
-                XaiError.FailedResponseHandler
+                new ProviderHttp(_httpClient).ToFetchFunction(
+                    HttpCompletionOption.ResponseHeadersRead
+                ),
+                validateUrl: false
             )
             .ConfigureAwait(false);
-        string? contentType = null;
         string? mediaType = null;
         if (
-            response.Headers.TryGetValue("Content-Type", out contentType)
+            response.ResponseHeaders.TryGetValue("content-type", out var contentType)
             && !string.IsNullOrWhiteSpace(contentType)
         )
         {
@@ -494,7 +501,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
             }
         }
 
-        return new XaiFileDownload(new MemoryStream(response.Bytes, writable: false), mediaType);
+        return new XaiFileDownload(response.Value, mediaType);
     }
 
     /// <summary>Deletes a file.</summary>
@@ -521,6 +528,37 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
             new Dictionary<string, string> { ["xai"] = deleted.Id },
             deleted.Deleted
         );
+    }
+
+    // A streamed request skips HttpClient.Timeout and MaxResponseContentBufferSize for the body, so the
+    // error body gets both here.
+    private async Task<Exception> DownloadFailedResponseHandlerAsync(
+        HttpResponseMessage response,
+        string url,
+        object? requestBodyValues,
+        CancellationToken cancellationToken
+    )
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(_httpClient.Timeout);
+        try
+        {
+            return await XaiError
+                .FailedResponseHandlerAsync(
+                    response,
+                    url,
+                    requestBodyValues,
+                    _httpClient.MaxResponseContentBufferSize,
+                    timeout.Token
+                )
+                .ConfigureAwait(false);
+        }
+        catch (OperationCanceledException exception)
+            when (!cancellationToken.IsCancellationRequested)
+        {
+            // returned, not thrown: ProcessResponseAsync would wrap a thrown one
+            return new ApiTimeoutException("The provider call timed out.", exception);
+        }
     }
 
     // Upstream parses a loose object: unknown keys are ignored, and a null field is rejected.

@@ -368,7 +368,8 @@ public static class ResponseHandlers
 
     /// <summary>
     /// Passes the body through as a stream. A read failure of the body is rethrown as a retryable
-    /// <see cref="ApiException"/>. Maps to <c>createBinaryStreamResponseHandler</c>.
+    /// <see cref="ApiException"/>. The stream owns the response and releases it when disposed.
+    /// Maps to <c>createBinaryStreamResponseHandler</c>.
     /// </summary>
     /// <exception cref="InvalidOperationException">The response has no body.</exception>
     public static async Task<ResponseHandlerResult<Stream>> CreateBinaryStreamResponseAsync(
@@ -380,28 +381,54 @@ public static class ResponseHandlers
             throw new ArgumentNullException(nameof(response));
         }
 
+        // A null Content reads back as an empty one, so a caller-built response is judged by its length.
         if (IsEmptyBody(response))
         {
             throw new InvalidOperationException("Empty response body");
         }
 
-        var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-        var headers = JsonStreams.ExtractResponseHeaders(response);
         var uri = response.RequestMessage?.RequestUri;
-        return new ResponseHandlerResult<Stream>(
-            WrapResponseBodyStream(
+        return await CreateBinaryStreamResponseHandler()(
+            response,
+            uri is { IsAbsoluteUri: true } ? uri.AbsoluteUri : uri?.OriginalString ?? string.Empty,
+            null,
+            CancellationToken.None
+        )
+            .ConfigureAwait(false);
+    }
+
+    // The handler form of CreateBinaryStreamResponseAsync. Its cancellation token also cancels body reads.
+    internal static ResponseHandler<
+        ResponseHandlerResult<Stream>
+    > CreateBinaryStreamResponseHandler() =>
+        async (response, url, requestBodyValues, cancellationToken) =>
+        {
+            // Upstream throws only for a null body: an empty file still has one, so the length is not checked.
+            if (response.Content is null || (int)response.StatusCode is 204 or 205)
+            {
+                throw new InvalidOperationException("Empty response body");
+            }
+
+            var stream = await CancellableReads
+                .ReadAsStreamAsync(response.Content, cancellationToken)
+                .ConfigureAwait(false);
+            var headers = JsonStreams.ExtractResponseHeaders(response);
+            var body = WrapResponseBodyStream(
                 stream,
                 (int)response.StatusCode,
-                uri is { IsAbsoluteUri: true }
-                    ? uri.AbsoluteUri
-                    : uri?.OriginalString ?? string.Empty,
-                null,
+                url,
+                () => requestBodyValues,
                 headers,
-                CancellationToken.None
-            ),
-            headers
-        );
-    }
+                cancellationToken
+            );
+            return new ResponseHandlerResult<Stream>(
+                new ResponseOwningStream(body, response, cancellationToken),
+                headers
+            )
+            {
+                OwnsResponse = true,
+            };
+        };
 
     /// <summary>
     /// Parses a Server-Sent Event body into JSON values. A read failure on the successful response is

@@ -68,7 +68,11 @@ public static class ResponseBodies
             );
         }
 
-        using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+        using (
+            var stream = await CancellableReads
+                .ReadAsStreamAsync(response.Content, cancellationToken)
+                .ConfigureAwait(false)
+        )
         using (var body = new MemoryStream())
         {
             long total = 0;
