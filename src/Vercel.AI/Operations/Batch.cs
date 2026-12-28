@@ -10,6 +10,7 @@ using Vercel.AI.GenerateText;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
 
@@ -1841,29 +1842,34 @@ public static class Batch
         CancellationToken cancellationToken
     )
     {
-        var token = options.CancellationToken.CanBeCanceled
-            ? options.CancellationToken
-            : cancellationToken;
         return options.TimeoutMs is int timeout
-            ? new BatchTokenScope(token, timeout)
-            : new BatchTokenScope(token);
+            ? new BatchTokenScope(options.CancellationToken, cancellationToken, timeout)
+            : new BatchTokenScope(
+                MergeAbortSignals.Merge(options.CancellationToken, cancellationToken)
+            );
     }
 
-    // Owns the timeout and linked sources of one call, so the timer and the registration on the caller's token are released.
+    // Owns the timeout and linked sources of one call, so the timer and the registrations on the caller's tokens are released.
     private sealed class BatchTokenScope : IDisposable
     {
+        private readonly MergedCancellation _cancellation;
         private readonly CancellationTokenSource? _timeout;
         private readonly CancellationTokenSource? _linked;
 
-        public BatchTokenScope(CancellationToken token)
+        public BatchTokenScope(MergedCancellation cancellation)
         {
-            Token = token;
+            _cancellation = cancellation;
+            Token = cancellation.Token;
         }
 
-        public BatchTokenScope(CancellationToken token, int timeoutMs)
+        public BatchTokenScope(CancellationToken first, CancellationToken second, int timeoutMs)
         {
             _timeout = new CancellationTokenSource(timeoutMs);
-            _linked = CancellationTokenSource.CreateLinkedTokenSource(token, _timeout.Token);
+            _linked = CancellationTokenSource.CreateLinkedTokenSource(
+                first,
+                second,
+                _timeout.Token
+            );
             Token = _linked.Token;
         }
 
@@ -1873,6 +1879,7 @@ public static class Batch
         {
             _linked?.Dispose();
             _timeout?.Dispose();
+            _cancellation.Dispose();
         }
     }
 

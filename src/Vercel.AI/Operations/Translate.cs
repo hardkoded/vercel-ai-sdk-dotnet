@@ -183,6 +183,7 @@ public sealed class StreamTranslateResult
         _model = model;
         _startedAt = request.Now?.Invoke() ?? DateTime.UtcNow;
         var linked = CancellationTokenSource.CreateLinkedTokenSource(
+            request.CancellationToken,
             cancellationToken,
             _pipe.Token
         );
@@ -551,10 +552,7 @@ public static class StreamTranslate
         }
 
         var model = Resolve(request.Model, request.ModelId);
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
-            : cancellationToken;
-        return new StreamTranslateResult(model, request, token);
+        return new StreamTranslateResult(model, request, cancellationToken);
     }
 
     private static ISpeechTranslationCaller Resolve(
