@@ -1113,7 +1113,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
                 timestamp: DateTime.UtcNow,
                 modelId: result.ResponseModelId ?? string.Empty
             ),
-            Usage = new OperationUsage(input, output, (input ?? 0) + (output ?? 0)),
+            Usage = new ImageModelUsage(input, output, (input ?? 0) + (output ?? 0)),
         };
     }
 

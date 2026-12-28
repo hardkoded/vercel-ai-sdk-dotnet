@@ -519,7 +519,7 @@ public sealed class ProviderResponse
     public JsonElement? ProviderMetadata { get; }
 }
 
-/// <summary>Token counts for an image or evaluation call.</summary>
+/// <summary>Token counts for a decision, extraction, embedding, transcription or translation call.</summary>
 public sealed class OperationUsage
 {
     /// <summary>Creates usage. Unset counts stay null.</summary>
@@ -577,26 +577,6 @@ public sealed class OperationUsage
 
     /// <summary>Output text tokens of a speech translation model, if reported.</summary>
     public int? OutputTextTokens { get; }
-
-    /// <summary>Adds two image usage values. A missing count stays missing until one side reports it.</summary>
-    public static OperationUsage AddImage(OperationUsage left, OperationUsage right)
-    {
-        return new OperationUsage(
-            Add(left.InputTokens, right.InputTokens),
-            Add(left.OutputTokens, right.OutputTokens),
-            Add(left.TotalTokens, right.TotalTokens)
-        );
-    }
-
-    private static int? Add(int? left, int? right)
-    {
-        if (left is null && right is null)
-        {
-            return null;
-        }
-
-        return (left ?? 0) + (right ?? 0);
-    }
 }
 
 /// <summary>Shared request fields for an operation call.</summary>

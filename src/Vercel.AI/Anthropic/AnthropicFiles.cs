@@ -377,11 +377,11 @@ public sealed class AnthropicUploadedFile
     public string? MediaType => AnthropicJson.String(Raw, "mime_type") ?? _uploadedMediaType;
 
     /// <summary><c>size_bytes</c>.</summary>
-    public long? ByteSize =>
+    public double? ByteSize =>
         Raw.ValueKind == JsonValueKind.Object
         && Raw.TryGetProperty("size_bytes", out var value)
         && value.ValueKind == JsonValueKind.Number
-            ? value.GetInt64()
+            ? value.GetDouble()
             : null;
 
     /// <summary><c>created_at</c>.</summary>
@@ -425,7 +425,9 @@ public sealed class AnthropicUploadedFile
                 metadata[key] = value.GetStringValue()!;
                 break;
             case JsonValueKind.Number:
-                metadata[key] = value.GetInt64();
+                metadata[key] = value.TryGetInt64(out var whole)
+                    ? whole
+                    : (object)value.GetDouble();
                 break;
             case JsonValueKind.True:
                 metadata[key] = true;

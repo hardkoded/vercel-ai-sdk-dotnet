@@ -227,23 +227,27 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
 
         var generated = new List<GeneratedImage>();
         var metadata = new JsonArray();
-        int? inputTokens = null;
-        int? outputTokens = null;
-        int? totalTokens = null;
+        double? inputTokens = null;
+        double? outputTokens = null;
+        double? totalTokens = null;
         foreach (var response in responses)
         {
             using var document = ParseResponse(response.Body);
             var root = document.RootElement;
             var usage = Child(root, "usage", JsonValueKind.Object);
-            var textTokens = Int(usage, "num_input_text_tokens");
-            var imageTokens = Int(usage, "num_input_image_tokens");
+            var counts = usage ?? default;
+            var textTokens = JsonValues.GetNumber(counts, "num_input_text_tokens");
+            var imageTokens = JsonValues.GetNumber(counts, "num_input_image_tokens");
             if (usage != null)
             {
-                var input = AddTokens(textTokens, imageTokens);
-                var output = Int(usage, "num_output_tokens");
-                inputTokens = AddTokens(inputTokens, input);
-                outputTokens = AddTokens(outputTokens, output);
-                totalTokens = AddTokens(totalTokens, AddTokens(input, output));
+                var input = ImageModelUsage.AddTokenCounts(textTokens, imageTokens);
+                var output = JsonValues.GetNumber(counts, "num_output_tokens");
+                inputTokens = ImageModelUsage.AddTokenCounts(inputTokens, input);
+                outputTokens = ImageModelUsage.AddTokenCounts(outputTokens, output);
+                totalTokens = ImageModelUsage.AddTokenCounts(
+                    totalTokens,
+                    ImageModelUsage.AddTokenCounts(input, output)
+                );
             }
 
             var created =
@@ -274,12 +278,12 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
 
                 if (textTokens != null)
                 {
-                    entry["textTokens"] = textTokens;
+                    entry["textTokens"] = ProviderOptionsJson.Number(textTokens.Value);
                 }
 
                 if (imageTokens != null)
                 {
-                    entry["imageTokens"] = imageTokens;
+                    entry["imageTokens"] = ProviderOptionsJson.Number(imageTokens.Value);
                 }
 
                 metadata.Add(entry);
@@ -299,7 +303,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
             ),
             inputTokens == null && outputTokens == null && totalTokens == null
                 ? null
-                : new LanguageModelUsage(inputTokens, outputTokens, totalTokens),
+                : new ImageModelUsage(inputTokens, outputTokens, totalTokens),
             providerMetadata
         );
     }
@@ -406,26 +410,10 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
             : null;
     }
 
-    private static int? AddTokens(int? a, int? b)
-    {
-        return a == null && b == null ? null : (a ?? 0) + (b ?? 0);
-    }
-
     private static JsonElement? Child(JsonElement element, string name, JsonValueKind kind)
     {
         return element.TryGetProperty(name, out var value) && value.ValueKind == kind
             ? value
-            : null;
-    }
-
-    private static int? Int(JsonElement? element, string name)
-    {
-        return
-            element is { } value
-            && value.TryGetProperty(name, out var number)
-            && number.ValueKind == JsonValueKind.Number
-            && number.TryGetInt32(out var result)
-            ? result
             : null;
     }
 

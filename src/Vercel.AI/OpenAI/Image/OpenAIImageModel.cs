@@ -94,9 +94,9 @@ public sealed class OpenAIImageGeneration
     internal OpenAIImageGeneration(
         IReadOnlyList<GeneratedImage> images,
         IReadOnlyList<OpenAICallWarning> warnings,
-        int? inputTokens,
-        int? outputTokens,
-        int? totalTokens,
+        double? inputTokens,
+        double? outputTokens,
+        double? totalTokens,
         JsonElement providerMetadata,
         DateTimeOffset timestamp,
         string modelId,
@@ -120,14 +120,17 @@ public sealed class OpenAIImageGeneration
     /// <summary>Warnings produced while preparing the request.</summary>
     public IReadOnlyList<OpenAICallWarning> Warnings { get; }
 
+    // Whether the response had a `usage` object, which upstream reports even without a count.
+    internal bool HasUsage { get; init; }
+
     /// <summary>Input tokens, when the provider reports them.</summary>
-    public int? InputTokens { get; }
+    public double? InputTokens { get; }
 
     /// <summary>Output tokens, when the provider reports them.</summary>
-    public int? OutputTokens { get; }
+    public double? OutputTokens { get; }
 
     /// <summary>Total tokens, when the provider reports them.</summary>
-    public int? TotalTokens { get; }
+    public double? TotalTokens { get; }
 
     /// <summary>Provider metadata, including per-image token details.</summary>
     public JsonElement ProviderMetadata { get; }
@@ -301,14 +304,9 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var usage =
-            result.InputTokens == null && result.OutputTokens == null && result.TotalTokens == null
-                ? null
-                : new LanguageModelUsage(
-                    result.InputTokens,
-                    result.OutputTokens,
-                    result.TotalTokens
-                );
+        var usage = result.HasUsage
+            ? new ImageModelUsage(result.InputTokens, result.OutputTokens, result.TotalTokens)
+            : null;
         return new ImageGenerationResult(
             result.Images,
             result.Warnings.Select(warning => warning.ToCallWarning()).ToList(),
@@ -826,8 +824,8 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         var metadataImages = new JsonArray();
         var data = root.GetProperty("data");
         var count = data.GetArrayLength();
-        int? imageTokens = Nested(root, "image_tokens");
-        int? textTokens = Nested(root, "text_tokens");
+        var imageTokens = Nested(root, "image_tokens");
+        var textTokens = Nested(root, "text_tokens");
         var index = 0;
         foreach (var item in data.EnumerateArray())
         {
@@ -862,21 +860,25 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
 
             if (imageTokens != null)
             {
-                entry["imageTokens"] = Share(imageTokens.Value, index, count);
+                entry["imageTokens"] = ProviderOptionsJson.Number(
+                    Share(imageTokens.Value, index, count)
+                );
             }
 
             if (textTokens != null)
             {
-                entry["textTokens"] = Share(textTokens.Value, index, count);
+                entry["textTokens"] = ProviderOptionsJson.Number(
+                    Share(textTokens.Value, index, count)
+                );
             }
 
             metadataImages.Add(entry);
             index++;
         }
 
-        int? input = Token(root, "input_tokens");
-        int? output = Token(root, "output_tokens");
-        int? total = Token(root, "total_tokens");
+        var input = Token(root, "input_tokens");
+        var output = Token(root, "output_tokens");
+        var total = Token(root, "total_tokens");
         return new OpenAIImageGeneration(
             images,
             warnings,
@@ -887,7 +889,12 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             timestamp,
             ModelId,
             headers
-        );
+        )
+        {
+            HasUsage =
+                root.TryGetProperty("usage", out var usage)
+                && usage.ValueKind == JsonValueKind.Object,
+        };
     }
 
     // Maps to mapSvgUsage: `svg_usage` of the response becomes `svgUsage`, keeping only the fields that are present.
@@ -942,52 +949,23 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         }
     }
 
-    private static int Share(int total, int index, int count)
+    // Maps to distributeTokenDetails: every image gets the floored share and the last one the rest.
+    private static double Share(double total, int index, int count)
     {
-        if (count <= 0)
-        {
-            return total;
-        }
-
-        var baseCount = total / count;
+        var baseCount = Math.Floor(total / count);
         var remainder = total - (baseCount * (count - 1));
         return index == count - 1 ? remainder : baseCount;
     }
 
-    private static int? Token(JsonElement root, string name)
-    {
-        if (!root.TryGetProperty("usage", out var usage) || usage.ValueKind != JsonValueKind.Object)
-        {
-            return null;
-        }
+    private static double? Token(JsonElement root, string name) =>
+        root.TryGetProperty("usage", out var usage) ? JsonValues.GetNumber(usage, name) : null;
 
-        return
-            usage.TryGetProperty(name, out var value)
-            && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt32(out var number)
-            ? number
+    private static double? Nested(JsonElement root, string name) =>
+        root.TryGetProperty("usage", out var usage)
+        && usage.ValueKind == JsonValueKind.Object
+        && usage.TryGetProperty("input_tokens_details", out var details)
+            ? JsonValues.GetNumber(details, name)
             : null;
-    }
-
-    private static int? Nested(JsonElement root, string name)
-    {
-        if (
-            !root.TryGetProperty("usage", out var usage)
-            || usage.ValueKind != JsonValueKind.Object
-            || !usage.TryGetProperty("input_tokens_details", out var details)
-        )
-        {
-            return null;
-        }
-
-        return
-            details.ValueKind == JsonValueKind.Object
-            && details.TryGetProperty(name, out var value)
-            && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt32(out var number)
-            ? number
-            : null;
-    }
 
     private static void Copy(JsonObject body, string name, string? value)
     {

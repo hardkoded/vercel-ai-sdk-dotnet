@@ -155,6 +155,44 @@ public sealed class ImageResponseInfo
     public IReadOnlyDictionary<string, string> Headers { get; }
 }
 
+/// <summary>Token counts for an image model call. Maps to <c>ImageModelUsage</c> (<c>ImageModelV4Usage</c>).</summary>
+public sealed class ImageModelUsage
+{
+    /// <summary>Creates usage. Unset counts stay null.</summary>
+    public ImageModelUsage(
+        double? inputTokens = null,
+        double? outputTokens = null,
+        double? totalTokens = null
+    )
+    {
+        InputTokens = inputTokens;
+        OutputTokens = outputTokens;
+        TotalTokens = totalTokens;
+    }
+
+    /// <summary>Input (prompt) tokens.</summary>
+    public double? InputTokens { get; }
+
+    /// <summary>Output tokens, when the provider reports them.</summary>
+    public double? OutputTokens { get; }
+
+    /// <summary>Total tokens as the provider reports them.</summary>
+    public double? TotalTokens { get; }
+
+    /// <summary>Adds two usage values. A missing count stays missing until one side reports it. Maps to <c>addImageModelUsage</c>.</summary>
+    public static ImageModelUsage Add(ImageModelUsage left, ImageModelUsage right)
+    {
+        return new ImageModelUsage(
+            AddTokenCounts(left.InputTokens, right.InputTokens),
+            AddTokenCounts(left.OutputTokens, right.OutputTokens),
+            AddTokenCounts(left.TotalTokens, right.TotalTokens)
+        );
+    }
+
+    internal static double? AddTokenCounts(double? left, double? right) =>
+        left is null && right is null ? null : (left ?? 0) + (right ?? 0);
+}
+
 /// <summary>Image generation result.</summary>
 public class ImageGenerationResult
 {
@@ -163,7 +201,7 @@ public class ImageGenerationResult
         IReadOnlyList<GeneratedImage> images,
         IReadOnlyList<CallWarning>? warnings = null,
         ImageResponseInfo? response = null,
-        LanguageModelUsage? usage = null,
+        ImageModelUsage? usage = null,
         JsonElement? providerMetadata = null,
         bool? isRetryable = null
     )
@@ -186,7 +224,7 @@ public class ImageGenerationResult
     public ImageResponseInfo? Response { get; }
 
     /// <summary>Token usage, when the response included it.</summary>
-    public LanguageModelUsage? Usage { get; }
+    public ImageModelUsage? Usage { get; }
 
     /// <summary>Provider metadata of this call, keyed by provider name. Maps to <c>providerMetadata</c>.</summary>
     public JsonElement? ProviderMetadata { get; }

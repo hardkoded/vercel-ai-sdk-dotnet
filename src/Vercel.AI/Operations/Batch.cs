@@ -489,7 +489,7 @@ public sealed class BatchImageGeneration
     public JsonElement? ProviderMetadata { get; set; }
 
     /// <summary>Usage.</summary>
-    public OperationUsage? Usage { get; set; }
+    public ImageModelUsage? Usage { get; set; }
 }
 
 /// <summary>One raw batch item.</summary>
@@ -562,7 +562,7 @@ public class BatchItemResult
     public BatchUsage? Usage { get; set; }
 
     /// <summary>Image usage.</summary>
-    public OperationUsage? ImageUsage { get; set; }
+    public ImageModelUsage? ImageUsage { get; set; }
 
     /// <summary>Response id.</summary>
     public string? ResponseId { get; set; }

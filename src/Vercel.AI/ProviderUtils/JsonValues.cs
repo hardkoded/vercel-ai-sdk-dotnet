@@ -79,6 +79,15 @@ public static class JsonValues
         return null;
     }
 
+    /// <summary>Reads a number property as <c>z.number()</c> accepts it, a fraction included, or null.</summary>
+    public static double? GetNumber(JsonElement element, string name) =>
+        element.ValueKind == JsonValueKind.Object
+        && element.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.Number
+        && value.TryGetDouble(out var number)
+            ? number
+            : null;
+
     /// <summary>Best-effort error message from a provider JSON body.</summary>
     public static string ExtractErrorMessage(string? body, int statusCode)
     {

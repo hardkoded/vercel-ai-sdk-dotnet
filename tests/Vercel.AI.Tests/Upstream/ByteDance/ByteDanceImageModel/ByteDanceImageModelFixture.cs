@@ -69,7 +69,7 @@ internal static class ByteDanceImageModelFixture
         );
     }
 
-    internal static void AssertImageUsage(OperationUsage usage, int? output, int? total)
+    internal static void AssertImageUsage(ImageModelUsage usage, int? output, int? total)
     {
         Assert.Null(usage.InputTokens);
         Assert.Equal(output, usage.OutputTokens);

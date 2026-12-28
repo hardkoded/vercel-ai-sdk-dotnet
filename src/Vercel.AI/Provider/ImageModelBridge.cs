@@ -68,7 +68,7 @@ internal static class ImageModelBridge
 
         var usage = result.Usage is null
             ? null
-            : new LanguageModelUsage(
+            : new ImageModelUsage(
                 result.Usage.InputTokens,
                 result.Usage.OutputTokens,
                 result.Usage.TotalTokens
@@ -142,7 +142,7 @@ internal static class ImageModelBridge
         var usage =
             result.Usage == null
                 ? null
-                : new OperationUsage(
+                : new ImageModelUsage(
                     result.Usage.InputTokens,
                     result.Usage.OutputTokens,
                     result.Usage.TotalTokens

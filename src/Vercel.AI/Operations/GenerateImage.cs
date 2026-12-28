@@ -142,7 +142,7 @@ public sealed class ImageModelResult
     public ImageModelResult(
         IReadOnlyList<object?> images,
         IReadOnlyList<OperationWarning>? warnings = null,
-        OperationUsage? usage = null,
+        ImageModelUsage? usage = null,
         JsonElement? providerMetadata = null,
         ProviderResponse? response = null,
         bool? isRetryable = null,
@@ -168,7 +168,7 @@ public sealed class ImageModelResult
     public IReadOnlyList<OperationWarning> Warnings { get; }
 
     /// <summary>Token usage. Null when the provider omitted it.</summary>
-    public OperationUsage? Usage { get; }
+    public ImageModelUsage? Usage { get; }
 
     /// <summary>Provider metadata, including per-image arrays.</summary>
     public JsonElement? ProviderMetadata { get; }
@@ -222,7 +222,7 @@ public sealed class ImageCallResult
         JsonElement? providerMetadata,
         ProviderResponse response,
         IReadOnlyList<OperationWarning> warnings,
-        OperationUsage? usage
+        ImageModelUsage? usage
     )
     {
         Images = images ?? Array.Empty<GeneratedImage>();
@@ -245,7 +245,7 @@ public sealed class ImageCallResult
     public IReadOnlyList<OperationWarning> Warnings { get; }
 
     /// <summary>Usage from this call.</summary>
-    public OperationUsage? Usage { get; }
+    public ImageModelUsage? Usage { get; }
 }
 
 /// <summary>No image was produced after retries.</summary>
@@ -279,7 +279,7 @@ public sealed class GenerateImageResult
         IReadOnlyList<OperationWarning> warnings,
         IReadOnlyList<ProviderResponse> responses,
         JsonElement providerMetadata,
-        OperationUsage usage
+        ImageModelUsage usage
     )
     {
         Images = images ?? Array.Empty<GeneratedImage>();
@@ -287,7 +287,7 @@ public sealed class GenerateImageResult
         Warnings = warnings ?? Array.Empty<OperationWarning>();
         Responses = responses ?? Array.Empty<ProviderResponse>();
         ProviderMetadata = providerMetadata;
-        Usage = usage ?? new OperationUsage();
+        Usage = usage ?? new ImageModelUsage();
     }
 
     /// <summary>First image.</summary>
@@ -312,7 +312,7 @@ public sealed class GenerateImageResult
     public JsonElement ProviderMetadata { get; }
 
     /// <summary>Summed usage. Counts stay null until a provider reports them.</summary>
-    public OperationUsage Usage { get; }
+    public ImageModelUsage Usage { get; }
 }
 
 /// <summary>A string prompt or an image edit prompt.</summary>
@@ -443,7 +443,7 @@ public static class GenerateImage
         var warnings = new List<OperationWarning>();
         var responses = new List<ProviderResponse>();
         var metadata = new JsonObject();
-        var usage = new OperationUsage();
+        var usage = new ImageModelUsage();
         foreach (var result in results)
         {
             var callImages = new List<GeneratedImage>();
@@ -477,7 +477,7 @@ public static class GenerateImage
             warnings.AddRange(result.Warnings);
             if (result.Usage != null)
             {
-                usage = OperationUsage.AddImage(usage, result.Usage);
+                usage = ImageModelUsage.Add(usage, result.Usage);
             }
 
             MergeMetadata(metadata, result.ProviderMetadata);

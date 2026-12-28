@@ -1169,13 +1169,13 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
     {
         using var document = ResponseHandlers.ParseJsonResponseDocument(response);
         var root = document.RootElement;
-        LanguageModelUsage? imageUsage = null;
+        ImageModelUsage? imageUsage = null;
         if (root.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object)
         {
-            imageUsage = new LanguageModelUsage(
-                OpenAICompatibleImages.ReadInt(usage, "input_tokens"),
-                OpenAICompatibleImages.ReadInt(usage, "output_tokens"),
-                OpenAICompatibleImages.ReadInt(usage, "total_tokens")
+            imageUsage = new ImageModelUsage(
+                JsonValues.GetNumber(usage, "input_tokens"),
+                JsonValues.GetNumber(usage, "output_tokens"),
+                JsonValues.GetNumber(usage, "total_tokens")
             );
         }
 
@@ -1289,20 +1289,6 @@ public static class OpenAICompatibleImages
     }
 
     /// <summary>Reads an optional integer field.</summary>
-    public static int? ReadInt(JsonElement obj, string name)
-    {
-        if (
-            !obj.TryGetProperty(name, out var value)
-            || value.ValueKind != JsonValueKind.Number
-            || !value.TryGetInt32(out var number)
-        )
-        {
-            return null;
-        }
-
-        return number;
-    }
-
     private static void Copy(
         JsonObject body,
         IReadOnlyDictionary<string, JsonElement>? providerOptions,
