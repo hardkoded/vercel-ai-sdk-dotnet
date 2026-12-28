@@ -26,7 +26,6 @@ public static class V4Json
     internal static string CallOptions(LanguageModelCallOptions options, bool stream)
     {
         var prompt = new JsonArray();
-        // Upstream sends the prompt as it is, so a tool message stays one message with all its parts.
         foreach (var message in options.Prompt)
         {
             prompt.Add(Message(message));
@@ -406,19 +405,14 @@ public static class V4Json
 
         if (file.Data is null && file.ProviderReference is { } reference)
         {
-            var references = new JsonObject();
-            foreach (var pair in reference)
-            {
-                references[pair.Key] = pair.Value;
-            }
-
-            return new JsonObject { ["type"] = "reference", ["reference"] = references };
+            return ReferenceData(reference);
         }
 
         return new JsonObject
         {
             ["type"] = "data",
-            ["data"] = file.Data is null ? null : Convert.ToBase64String(file.Data),
+            ["data"] = file.Base64
+                ?? (file.Data is null ? null : Convert.ToBase64String(file.Data)),
         };
     }
 
@@ -426,7 +420,10 @@ public static class V4Json
     {
         if (part is TextContentPart text)
         {
-            return new JsonObject { ["type"] = "text", ["text"] = text.Text };
+            return WithProviderOptions(
+                new JsonObject { ["type"] = "text", ["text"] = text.Text },
+                text.ProviderOptions
+            );
         }
 
         if (part is FileContentPart file)
@@ -442,78 +439,132 @@ public static class V4Json
                 filePart["filename"] = fileName;
             }
 
-            if (file.ProviderOptions is { Count: > 0 } fileOptions)
-            {
-                var options = new JsonObject();
-                foreach (var pair in fileOptions)
-                {
-                    options[pair.Key] = pair.Value.ToNode();
-                }
-
-                filePart["providerOptions"] = options;
-            }
-
-            return filePart;
+            return WithProviderOptions(filePart, file.ProviderOptions);
         }
 
         return null;
     }
 
-    // Assistant files and provider-executed tool results keep their place among the other parts, with inline bytes as base64.
+    private static JsonObject WithProviderOptions(
+        JsonObject node,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        if (providerOptions is null)
+        {
+            return node;
+        }
+
+        var options = new JsonObject();
+        foreach (var pair in providerOptions)
+        {
+            options[pair.Key] = pair.Value.ToNode();
+        }
+
+        node["providerOptions"] = options;
+        return node;
+    }
+
+    // The port keeps the options of a tool result in two places. Upstream has one providerOptions, so they are merged.
+    private static IReadOnlyDictionary<string, JsonElement>? ToolResultOptions(
+        ToolModelMessage result
+    )
+    {
+        return Generation.MergeProviderOptions(
+            Generation.ToProviderOptions(result.ProviderMetadata),
+            result.ProviderOptions
+        );
+    }
+
+    // Every part of LanguageModelV4Prompt keeps its place and its provider options. Approval requests are not part of the prompt.
     private static JsonArray AssistantParts(AssistantModelMessage assistant)
     {
         var parts = new JsonArray();
         foreach (var part in assistant.Parts)
         {
+            JsonObject node;
             switch (part)
             {
                 case AssistantTextPart text:
-                    parts.Add(new JsonObject { ["type"] = "text", ["text"] = text.Text });
+                    node = new JsonObject { ["type"] = "text", ["text"] = text.Text };
                     break;
                 case AssistantReasoningPart reasoning:
-                    parts.Add(new JsonObject { ["type"] = "reasoning", ["text"] = reasoning.Text });
+                    node = new JsonObject { ["type"] = "reasoning", ["text"] = reasoning.Text };
+                    break;
+                case AssistantCustomPart custom:
+                    node = new JsonObject { ["type"] = "custom", ["kind"] = custom.Kind };
                     break;
                 case AssistantToolCallPart { ToolCall: var call }:
-                    parts.Add(ToolCallPart(call));
+                    node = ToolCallPart(call);
                     break;
                 case AssistantToolResultPart toolResult:
-                    parts.Add(
-                        new JsonObject
-                        {
-                            ["type"] = "tool-result",
-                            ["toolCallId"] = toolResult.ToolCallId,
-                            ["toolName"] = toolResult.ToolName,
-                            ["output"] = ToolMessageOutput(toolResult.Output),
-                        }
+                    node = ToolResultPart(
+                        toolResult.ToolCallId,
+                        toolResult.ToolName,
+                        toolResult.Output
                     );
-                    break;
+                    parts.Add(
+                        WithProviderOptions(
+                            node,
+                            Generation.MergeProviderOptions(
+                                ToolResultOptions(toolResult.Output),
+                                toolResult.ProviderOptions
+                            )
+                        )
+                    );
+                    continue;
                 case AssistantFilePart file:
-                    var filePart = new JsonObject
+                    node = new JsonObject
                     {
                         ["type"] = file.Type,
                         ["mediaType"] = file.MediaType,
-                        ["data"] = file.Url is { } url
-                            ? new JsonObject { ["type"] = "url", ["url"] = url }
-                            : new JsonObject
-                            {
-                                ["type"] = "data",
-                                ["data"] = file.Base64
-                                    ?? (
-                                        file.Data is null ? null : Convert.ToBase64String(file.Data)
-                                    ),
-                            },
+                        ["data"] = AssistantFileData(file),
                     };
                     if (file.FileName is { } fileName)
                     {
-                        filePart["filename"] = fileName;
+                        node["filename"] = fileName;
                     }
 
-                    parts.Add(filePart);
                     break;
+                default:
+                    continue;
             }
+
+            parts.Add(WithProviderOptions(node, part.ProviderOptions));
         }
 
         return parts;
+    }
+
+    private static JsonObject AssistantFileData(AssistantFilePart file)
+    {
+        if (file.Url is { } url)
+        {
+            return new JsonObject { ["type"] = "url", ["url"] = url };
+        }
+
+        if (file.ProviderReference is { } reference)
+        {
+            return ReferenceData(reference);
+        }
+
+        return new JsonObject
+        {
+            ["type"] = "data",
+            ["data"] = file.Base64
+                ?? (file.Data is null ? null : Convert.ToBase64String(file.Data)),
+        };
+    }
+
+    private static JsonObject ReferenceData(IReadOnlyDictionary<string, string> reference)
+    {
+        var references = new JsonObject();
+        foreach (var pair in reference)
+        {
+            references[pair.Key] = pair.Value;
+        }
+
+        return new JsonObject { ["type"] = "reference", ["reference"] = references };
     }
 
     internal static JsonObject Message(ModelMessage message)
@@ -521,7 +572,10 @@ public static class V4Json
         switch (message)
         {
             case SystemModelMessage system:
-                return new JsonObject { ["role"] = "system", ["content"] = system.Content };
+                return WithProviderOptions(
+                    new JsonObject { ["role"] = "system", ["content"] = system.Content },
+                    system.ProviderOptions
+                );
             case UserModelMessage user:
                 var userParts = new JsonArray();
                 foreach (var part in user.Content)
@@ -532,49 +586,83 @@ public static class V4Json
                     }
                 }
 
-                return new JsonObject { ["role"] = "user", ["content"] = userParts };
-            case AssistantModelMessage assistant
-                when assistant.Parts.Any(part =>
-                    part is AssistantFilePart or AssistantToolResultPart
-                ):
-                return new JsonObject
-                {
-                    ["role"] = "assistant",
-                    ["content"] = AssistantParts(assistant),
-                };
+                return WithProviderOptions(
+                    new JsonObject { ["role"] = "user", ["content"] = userParts },
+                    user.ProviderOptions
+                );
             case AssistantModelMessage assistant:
-                var assistantParts = new JsonArray();
-                if (!string.IsNullOrEmpty(assistant.Reasoning))
-                {
-                    assistantParts.Add(
-                        new JsonObject { ["type"] = "reasoning", ["text"] = assistant.Reasoning }
-                    );
-                }
-
-                if (!string.IsNullOrEmpty(assistant.Text))
-                {
-                    assistantParts.Add(
-                        new JsonObject { ["type"] = "text", ["text"] = assistant.Text }
-                    );
-                }
-
-                foreach (var call in assistant.ToolCalls)
-                {
-                    assistantParts.Add(ToolCallPart(call));
-                }
-
-                return new JsonObject { ["role"] = "assistant", ["content"] = assistantParts };
+                return WithProviderOptions(
+                    new JsonObject
+                    {
+                        ["role"] = "assistant",
+                        ["content"] = AssistantParts(assistant),
+                    },
+                    assistant.ProviderOptions
+                );
             case ToolModelMessage tool:
-                return new JsonObject { ["role"] = "tool", ["content"] = ToolParts(tool) };
-            case ToolApprovalResponseModelMessage approval:
-                return new JsonObject
+                var toolParts = new JsonArray();
+                foreach (var part in tool.OrderedParts())
                 {
-                    ["role"] = "tool",
-                    ["content"] = new JsonArray { ApprovalResponsePart(approval) },
-                };
+                    toolParts.Add(
+                        part is ToolModelMessage result
+                            ? WithProviderOptions(
+                                ToolResultPart(result.ToolCallId, result.ToolName, result),
+                                ToolResultOptions(result)
+                            )
+                            : ToolApprovalResponsePart((ToolApprovalResponseModelMessage)part)
+                    );
+                }
+
+                return WithProviderOptions(
+                    new JsonObject { ["role"] = "tool", ["content"] = toolParts },
+                    tool.MessageProviderOptions
+                );
+            case ToolApprovalResponseModelMessage approval:
+                return WithProviderOptions(
+                    new JsonObject
+                    {
+                        ["role"] = "tool",
+                        ["content"] = new JsonArray { ToolApprovalResponsePart(approval) },
+                    },
+                    approval.MessageProviderOptions
+                );
             default:
                 throw new AiSdkException("Unsupported message role '" + message.Role + "'.");
         }
+    }
+
+    internal static JsonObject ToolApprovalResponsePart(ToolApprovalResponseModelMessage response)
+    {
+        var part = new JsonObject
+        {
+            ["type"] = "tool-approval-response",
+            ["approvalId"] = response.ApprovalId,
+            ["approved"] = response.Approved,
+        };
+        if (response.Reason is { } reason)
+        {
+            part["reason"] = reason;
+        }
+
+        return part;
+    }
+
+    internal static JsonObject ToolResultPart(
+        string toolCallId,
+        string toolName,
+        ToolModelMessage result
+    )
+    {
+        return new JsonObject
+        {
+            ["type"] = "tool-result",
+            ["toolCallId"] = toolCallId,
+            ["toolName"] = toolName,
+            ["output"] = WithProviderOptions(
+                ToolMessageOutput(result),
+                result.OutputProviderOptions
+            ),
+        };
     }
 
     // Reads a LanguageModelV4Content part. Upstream passes the part through, and core drops a type it does not know.
@@ -887,7 +975,16 @@ public static class V4Json
         var value = new JsonArray();
         foreach (var part in content)
         {
-            if (UserPart(part) is { } item)
+            if (part is CustomContentPart custom)
+            {
+                value.Add(
+                    WithProviderOptions(
+                        new JsonObject { ["type"] = "custom" },
+                        custom.ProviderOptions
+                    )
+                );
+            }
+            else if (UserPart(part) is { } item)
             {
                 value.Add(item);
             }
@@ -924,7 +1021,6 @@ public static class V4Json
         var part = new JsonObject
         {
             ["type"] = "tool-call",
-            ["toolCallType"] = "function",
             ["toolCallId"] = call.ToolCallId,
             ["toolName"] = call.ToolName,
             ["input"] = JsonValue(call.ArgumentsJson),
@@ -937,64 +1033,34 @@ public static class V4Json
         return part;
     }
 
-    private static JsonArray ToolParts(ToolModelMessage tool)
+    // The output as LanguageModelV4ToolResultOutput, with the type the message holds.
+    private static JsonObject ToolMessageOutput(ToolModelMessage tool)
     {
-        var parts = new JsonArray();
-        foreach (var part in tool.OrderedParts())
+        if (tool.OutputContent is { } content)
         {
-            parts.Add(
-                part is ToolModelMessage result
-                    ? new JsonObject
-                    {
-                        ["type"] = "tool-result",
-                        ["toolCallId"] = result.ToolCallId,
-                        ["toolName"] = result.ToolName,
-                        ["output"] = ToolMessageOutput(result),
-                    }
-                    : ApprovalResponsePart((ToolApprovalResponseModelMessage)part)
-            );
+            return ToolContentOutput(content);
         }
 
-        return parts;
-    }
+        var output = new JsonObject { ["type"] = tool.OutputType };
+        switch (tool.OutputType)
+        {
+            case "execution-denied":
+                if (tool.ExecutionDeniedReason is { } reason)
+                {
+                    output["reason"] = reason;
+                }
 
-    internal static JsonObject ApprovalResponsePart(ToolApprovalResponseModelMessage approval)
-    {
-        var part = new JsonObject
-        {
-            ["type"] = "tool-approval-response",
-            ["approvalId"] = approval.ApprovalId,
-            ["approved"] = approval.Approved,
-        };
-        if (approval.Reason != null)
-        {
-            part["reason"] = approval.Reason;
+                break;
+            case "text":
+            case "error-text":
+                output["value"] = tool.OutputJson;
+                break;
+            default:
+                output["value"] = JsonValue(tool.OutputJson);
+                break;
         }
 
-        return part;
-    }
-
-    internal static JsonNode ToolMessageOutput(ToolModelMessage tool)
-    {
-        if (tool.OutputType == "execution-denied")
-        {
-            var denied = new JsonObject { ["type"] = "execution-denied" };
-            if (tool.ExecutionDeniedReason != null)
-            {
-                denied["reason"] = tool.ExecutionDeniedReason;
-            }
-
-            if (tool.OutputProviderOptionsElement is { } providerOptions)
-            {
-                denied["providerOptions"] = providerOptions.ToNode();
-            }
-
-            return denied;
-        }
-
-        return tool.OutputContent is { } content
-            ? ToolContentOutput(content)
-            : ToolOutput(tool.OutputJson, tool.IsError);
+        return output;
     }
 
     private static bool ReadFlag(JsonElement part, string name)
