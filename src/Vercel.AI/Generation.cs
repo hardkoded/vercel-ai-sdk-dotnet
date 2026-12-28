@@ -2362,7 +2362,12 @@ internal static class Generation
                                 buffer.Add(part);
                                 break;
                             case FilePart filePart:
-                                contentOrder.Add(filePart.File);
+                                contentOrder.Add(
+                                    StreamContentAccumulator.ToFileContent(
+                                        filePart.File,
+                                        filePart.ProviderMetadata
+                                    )
+                                );
                                 buffer.Add(filePart);
                                 break;
                             case ReasoningFilePart reasoningFilePart:

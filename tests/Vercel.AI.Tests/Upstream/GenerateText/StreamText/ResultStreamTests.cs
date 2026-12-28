@@ -531,6 +531,59 @@ public sealed class ResultStreamTests
     }
 
     [Fact]
+    [UpstreamTest(Prefix + "should send files", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_send_files()
+    {
+        var model = FilesModel();
+
+        var parts = await ReadAsync(Run(model, generateId: () => "id-0"));
+
+        AssertTypes(
+            parts,
+            "start",
+            "start-step",
+            "file",
+            "text-start",
+            "text-delta",
+            "text-end",
+            "file",
+            "finish-step",
+            "finish"
+        );
+        AssertStartStep(parts[1]);
+        AssertFile(parts[2], "SGVsbG8gV29ybGQ=", "text/plain");
+        Assert.Equal("1", Assert.IsType<TextStartPart>(parts[3]).Id);
+        AssertTextDelta(parts[4], "1", "Hello!");
+        Assert.Equal("1", Assert.IsType<TextEndPart>(parts[5]).Id);
+        AssertFile(parts[6], "QkFVRw==", "image/jpeg");
+        AssertFinish(parts, 7, "id-0", "mock-model-id", 0, zeroGaps: true);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should send files with providerMetadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_files_with_providerMetadata()
+    {
+        var parts = await ReadAsync(Run(FilesAndProviderMetadataModel()));
+
+        var files = parts.OfType<FilePart>().ToList();
+        Assert.Equal(2, files.Count);
+        Assert.Equal("SGVsbG8gV29ybGQ=", files[0].File.Base64);
+        Assert.Equal("text/plain", files[0].File.MediaType);
+        Assert.Null(files[0].File.ProviderMetadata);
+        Assert.Equal(
+            "{\"testProvider\":{\"signature\":\"sig-1\"}}",
+            files[0].ProviderMetadata!.Value.GetRawText()
+        );
+        Assert.Equal("QkFVRw==", files[1].File.Base64);
+        Assert.Equal("image/jpeg", files[1].File.MediaType);
+        Assert.Null(files[1].File.ProviderMetadata);
+        Assert.Null(files[1].ProviderMetadata);
+    }
+
+    [Fact]
     [UpstreamTest(Prefix + "should send custom parts", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_send_custom_parts()
     {
@@ -670,6 +723,41 @@ public sealed class ResultStreamTests
             },
         };
 
+    // Upstream's modelWithFiles.
+    internal static TestLanguageModel FilesModel() =>
+        new("mock-model-id")
+        {
+            StreamParts = new LanguageModelStreamPart[]
+            {
+                new FileStreamPart("Hello World"u8.ToArray(), "text/plain"),
+                new TextStartStreamPart("1"),
+                new TextDeltaStreamPart("1", "Hello!"),
+                new TextEndStreamPart("1"),
+                new FileStreamPart(Convert.FromBase64String("QkFVRw=="), "image/jpeg"),
+                new FinishStreamPart(FinishReason.Stop, TestUsage, "stop"),
+            },
+        };
+
+    // Upstream's modelWithFilesAndProviderMetadata. A stream part holds bytes here, so "Hello World" is passed as
+    // bytes where upstream passes it as the data string.
+    internal static TestLanguageModel FilesAndProviderMetadataModel() =>
+        new("mock-model-id")
+        {
+            StreamParts = new LanguageModelStreamPart[]
+            {
+                new FileStreamPart(
+                    "Hello World"u8.ToArray(),
+                    "text/plain",
+                    Metadata("{\"testProvider\":{\"signature\":\"sig-1\"}}")
+                ),
+                new TextStartStreamPart("1"),
+                new TextDeltaStreamPart("1", "Hello!"),
+                new TextEndStreamPart("1"),
+                new FileStreamPart(Convert.FromBase64String("QkFVRw=="), "image/jpeg"),
+                new FinishStreamPart(FinishReason.Stop, TestUsage, "stop"),
+            },
+        };
+
     internal static StreamTextResult Run(
         TestLanguageModel model,
         Func<string>? generateId = null
@@ -748,6 +836,15 @@ public sealed class ResultStreamTests
         }
 
         Assert.Equal(id, Assert.IsType<TextEndPart>(parts[startIndex + 1 + deltas.Length]).Id);
+    }
+
+    private static void AssertFile(TextStreamPart part, string base64, string mediaType)
+    {
+        var file = Assert.IsType<FilePart>(part);
+        Assert.Equal(base64, file.File.Base64);
+        Assert.Equal(mediaType, file.File.MediaType);
+        Assert.Null(file.File.ProviderMetadata);
+        Assert.Null(file.ProviderMetadata);
     }
 
     private static void AssertTextDelta(TextStreamPart part, string id, string text)
