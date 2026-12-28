@@ -76,7 +76,14 @@ public interface IAiClient
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>Generates images. Maps to <c>generateImage</c>.</summary>
+    /// <summary>
+    /// Generates images. Maps to <c>generateImage</c>: <see cref="GenerateImageOptions.Count"/> is split by the model's
+    /// <c>maxImagesPerCall</c>, and a call that returns no images is retried unless the model marks it not retryable.
+    /// When several calls are made, the result combines their images, warnings and usage, and its <c>Response</c> is
+    /// that of the first call with an image. Provider metadata is merged as <c>generateImage</c> does: except for
+    /// Gateway, only the <c>images</c> entries of each provider are kept.
+    /// </summary>
+    /// <exception cref="Vercel.AI.Operations.NoImageGeneratedException">No call produced an image.</exception>
     Task<ImageGenerationResult> GenerateImageAsync(
         GenerateImageOptions options,
         CancellationToken cancellationToken = default
@@ -672,7 +679,7 @@ public sealed class AiClient : IAiClient
     }
 
     /// <inheritdoc />
-    public Task<ImageGenerationResult> GenerateImageAsync(
+    public async Task<ImageGenerationResult> GenerateImageAsync(
         GenerateImageOptions options,
         CancellationToken cancellationToken = default
     )
@@ -683,22 +690,44 @@ public sealed class AiClient : IAiClient
         }
 
         var model = ResolveModel.ResolveImageModel(options.Model, options.ModelId, _gateway);
-        var call = new ImageCallOptions(options.Prompt)
+        // Read once, so a caller that reuses the options does not change a retry of this request.
+        var request = new ImageCallOptions(options.Prompt)
         {
-            Count = options.Count,
             Size = options.Size,
             AspectRatio = options.AspectRatio,
             Seed = options.Seed,
             Files = options.Files,
             Mask = options.Mask,
             ProviderOptions = options.ProviderOptions,
-            Headers = options.Headers,
+            Headers = Generation.WithUserAgentHeader(options.Headers),
         };
-        return WithRetriesAsync(
-            options.MaxRetries,
-            token => model.DoGenerateAsync(call, token),
-            cancellationToken
-        );
+        var results = await Vercel
+            .AI.Operations.GenerateImage.GenerateCallsAsync(
+                model,
+                options.Count,
+                null,
+                options.MaxRetries,
+                null,
+                (count, token) =>
+                    model.DoGenerateAsync(
+                        new ImageCallOptions(request.Prompt)
+                        {
+                            Count = count,
+                            Size = request.Size,
+                            AspectRatio = request.AspectRatio,
+                            Seed = request.Seed,
+                            Files = request.Files,
+                            Mask = request.Mask,
+                            ProviderOptions = request.ProviderOptions,
+                            Headers = request.Headers,
+                        },
+                        token
+                    ),
+                result => result.Images.Count == 0 && result.IsRetryable != false,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return Vercel.AI.Operations.GenerateImage.CombineResults(model, results);
     }
 
     /// <inheritdoc />

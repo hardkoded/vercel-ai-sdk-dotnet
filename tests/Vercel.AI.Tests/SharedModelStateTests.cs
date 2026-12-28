@@ -470,7 +470,7 @@ public sealed class SharedModelStateTests
         Assert.Same(Png, call.Files!.Single());
         Assert.Same(Png, call.Mask);
         Assert.True(call.ProviderOptionsElement!.Value.TryGetProperty("p", out _));
-        Assert.Equal("a", call.Headers["X-Call"]);
+        Assert.Equal("a", call.Headers["x-call"]);
     }
 
     [Fact]
@@ -544,7 +544,7 @@ public sealed class SharedModelStateTests
         )
         {
             Call = call;
-            return Task.FromResult(new Vercel.AI.Operations.ImageModelResult([]));
+            return Task.FromResult(new Vercel.AI.Operations.ImageModelResult([new byte[] { 1 }]));
         }
     }
 

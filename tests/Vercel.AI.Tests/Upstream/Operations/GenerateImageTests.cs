@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.Gateway;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
@@ -323,6 +324,11 @@ public sealed class GenerateImageTests
             Assert.Equal(label.Length > 0, model.Calls.Count == 2);
             Assert.Equal(new[] { 2, 2 }, model.Calls.Select(item => item.N));
             Assert.Equal(4, result.Images.Count);
+
+            model.Calls.Clear();
+            var helper = await Client().GenerateImageAsync(Options(model, count: 4));
+            Assert.Equal(new[] { 2, 2 }, model.Calls.Select(item => item.N));
+            Assert.Equal(4, helper.Images.Count);
         }
     }
 
@@ -352,6 +358,12 @@ public sealed class GenerateImageTests
         );
         Assert.Equal(2, model.Calls.Count);
         Assert.Equal(Png, result.Image.Base64);
+
+        turn = 0;
+        model.Calls.Clear();
+        var helper = await Client().GenerateImageAsync(Options(model, maxRetries: 2));
+        Assert.Equal(2, model.Calls.Count);
+        Assert.Equal(PngBytes(), Assert.Single(helper.Images).Data);
     }
 
     [Fact]
@@ -377,6 +389,12 @@ public sealed class GenerateImageTests
             )
         );
         Assert.Single(model.Calls);
+
+        model.Calls.Clear();
+        await Assert.ThrowsAsync<NoImageGeneratedException>(() =>
+            Client().GenerateImageAsync(Options(model, maxRetries: 2))
+        );
+        Assert.Single(model.Calls);
     }
 
     [Fact]
@@ -397,6 +415,14 @@ public sealed class GenerateImageTests
                     MaxRetries = 2,
                 }
             )
+        );
+        Assert.Equal("No image generated.", error.Message);
+        Assert.Equal(3, model.Calls.Count);
+        Assert.Equal(3, error.Calls.Count);
+
+        model.Calls.Clear();
+        error = await Assert.ThrowsAsync<NoImageGeneratedException>(() =>
+            Client().GenerateImageAsync(Options(model, maxRetries: 2))
         );
         Assert.Equal("No image generated.", error.Message);
         Assert.Equal(3, model.Calls.Count);
@@ -688,6 +714,12 @@ public sealed class GenerateImageTests
         Assert.Equal("gen-123", gateway.GetProperty("generationId").GetString());
         Assert.Equal("test2", gateway.GetProperty("routing").GetProperty("provider").GetString());
         Assert.False(gateway.TryGetProperty("images", out _));
+
+        turn = 0;
+        var helper = await Client().GenerateImageAsync(Options(model, count: 2));
+        var combined = helper.ProviderMetadata!.Value.GetProperty("gateway");
+        Assert.Equal("0.03", combined.GetProperty("cost").GetString());
+        Assert.False(combined.TryGetProperty("images", out _));
     }
 
     [Fact]
@@ -1105,6 +1137,23 @@ public sealed class GenerateImageTests
             }
         );
     }
+
+    // The AiClient helper runs the same loop as the operation.
+    private static AiClient Client() =>
+        new(GatewayProvider.Create(new GatewayOptions { ApiKey = "k" }));
+
+    private static GenerateImageOptions Options(
+        ImageFake model,
+        int count = 1,
+        int? maxRetries = null
+    ) =>
+        new()
+        {
+            Model = model,
+            Prompt = "sunny",
+            Count = count,
+            MaxRetries = maxRetries,
+        };
 
     private static List<WarningLogContext> Watch()
     {
