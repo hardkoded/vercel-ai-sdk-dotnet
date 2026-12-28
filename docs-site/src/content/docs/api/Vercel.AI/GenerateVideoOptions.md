@@ -23,7 +23,7 @@ Video options.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1016)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1089)
 
 ## Properties
 
@@ -42,7 +42,24 @@ Duration hint.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1028)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1101)
+
+<a id="Vercel_AI_GenerateVideoOptions_MaxRetries_"></a>
+<a id="Vercel_AI_GenerateVideoOptions_MaxRetries"></a>
+
+### MaxRetries
+
+
+```csharp
+public int? MaxRetries { get; set; }
+```
+
+
+Maximum number of retries. Set to 0 to disable retries. The default is 2. Maps to `maxRetries`.
+
+**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1106)
 
 <a id="Vercel_AI_GenerateVideoOptions_Model_"></a>
 <a id="Vercel_AI_GenerateVideoOptions_Model"></a>
@@ -59,7 +76,7 @@ Video model.
 
 **Value:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1019)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1092)
 
 <a id="Vercel_AI_GenerateVideoOptions_ModelId_"></a>
 <a id="Vercel_AI_GenerateVideoOptions_ModelId"></a>
@@ -76,7 +93,7 @@ Gateway video model id. Used when [Model](#Vercel_AI_GenerateVideoOptions_Model)
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1022)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1095)
 
 <a id="Vercel_AI_GenerateVideoOptions_Prompt_"></a>
 <a id="Vercel_AI_GenerateVideoOptions_Prompt"></a>
@@ -93,4 +110,4 @@ Prompt.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1025)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1098)
