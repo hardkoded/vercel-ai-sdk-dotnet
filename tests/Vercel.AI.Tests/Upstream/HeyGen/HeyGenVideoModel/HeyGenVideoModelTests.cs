@@ -766,7 +766,7 @@ public sealed class HeyGenVideoModelTests
     [UpstreamTest(
         Prefix + "passes abort signals through the configured fetch",
         Coverage = UpstreamCoverage.Covered,
-        Note = "The handler sees a token linked to the call's token, so it asserts cancellation reaches it instead of reference equality."
+        Note = "The handler sees a token linked to the method's token, so it asserts that cancelling the controller cancels it instead of reference equality."
     )]
     public async Task Passes_abort_signals_through_the_configured_fetch()
     {
@@ -779,13 +779,10 @@ public sealed class HeyGenVideoModelTests
         var model = new HeyGenVideoModelType(provider, "heygen-video-1");
         await Assert
             .ThrowsAnyAsync<OperationCanceledException>(() =>
-                model.DoStartAsync(
-                    Start(cancellationToken: controller.Token),
-                    CancellationToken.None
-                )
+                model.DoStartAsync(Start(cancellationToken: controller.Token), controller.Token)
             )
             .ConfigureAwait(false);
-        Assert.True(handler.Token.IsCancellationRequested);
+        Assert.True(handler.CancelledByController);
         Assert.Equal(1, handler.Calls);
     }
 
@@ -872,7 +869,7 @@ public sealed class HeyGenVideoModelTests
             _controller = controller;
         }
 
-        public CancellationToken Token { get; private set; }
+        public bool CancelledByController { get; private set; }
 
         public int Calls { get; private set; }
 
@@ -882,8 +879,9 @@ public sealed class HeyGenVideoModelTests
         )
         {
             Calls++;
-            Token = cancellationToken;
             _controller.Cancel();
+            // Read before any await, so that HttpClient's timeout cannot set it.
+            CancelledByController = cancellationToken.IsCancellationRequested;
             await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
             throw new InvalidOperationException("unreachable");
         }
