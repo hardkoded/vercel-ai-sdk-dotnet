@@ -375,6 +375,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
         return converted;
     }
 
+    // Upstream passes a result line through (z.unknown()), so data of another shape leaves the part without a file.
     private static void ReadFileData(JsonElement part, BatchContentPart target)
     {
         var data = part.TryGetProperty("data", out var value) ? value : default;
@@ -386,7 +387,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
 
         if (Str(data, "type") != "data" || Str(data, "data") is not { } base64)
         {
-            throw InvalidResponse(part);
+            return;
         }
 
         try
@@ -395,7 +396,7 @@ public sealed class GatewayBatchApi : BatchResultsApiBase
         }
         catch (FormatException)
         {
-            throw InvalidResponse(part);
+            // Not base64: the part keeps no file.
         }
     }
 

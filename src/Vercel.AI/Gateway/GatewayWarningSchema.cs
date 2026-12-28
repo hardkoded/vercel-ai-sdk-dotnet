@@ -12,8 +12,8 @@ namespace Vercel.AI.Gateway;
 internal static class GatewayWarningSchema
 {
     /// <summary>
-    /// Parses a known warning. Warnings are advisory, so one this client does not know is kept as an <c>other</c> warning
-    /// instead of failing a successful response.
+    /// Parses a warning after <see cref="Validate"/>, or for extraction, whose upstream schema keeps one this client does
+    /// not know as an <c>other</c> warning.
     /// </summary>
     public static OperationWarning Parse(JsonElement warning)
     {
@@ -30,6 +30,37 @@ internal static class GatewayWarningSchema
             "other",
             message: "Unknown warning: " + JsonStrings.Serialize(warning)
         );
+    }
+
+    /// <summary>
+    /// The <c>warnings: z.optional(z.array(gatewayWarningSchema()))</c> field of a response schema. A warning it does not
+    /// know fails the response.
+    /// </summary>
+    public static JsonElement Validate(JsonElement response)
+    {
+        if (
+            response.ValueKind != JsonValueKind.Object
+            || !response.TryGetProperty("warnings", out var warnings)
+        )
+        {
+            return response;
+        }
+
+        if (
+            warnings.ValueKind != JsonValueKind.Array
+            || warnings
+                .EnumerateArray()
+                .Any(warning =>
+                    warning.ValueKind != JsonValueKind.Object
+                    || Text(warning, "type") is not { } type
+                    || Known(warning, type) is null
+                )
+        )
+        {
+            throw new InvalidDataException("Invalid Gateway warnings.");
+        }
+
+        return response;
     }
 
     private static OperationWarning? Known(JsonElement warning, string type)

@@ -298,13 +298,13 @@ public sealed class DoGenerateTests
     }
 
     [Fact]
-    public void Should_throw_on_inlineData_without_data()
+    public void Should_ignore_inlineData_without_data()
     {
-        Assert.Throws<InvalidResponseDataException>(() =>
-            GoogleTestSupport.Parse(
-                "{\"candidates\":[{\"content\":{\"parts\":[{\"inlineData\":{\"mimeType\":\"audio/wav\"}}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}]}"
-            )
+        var result = GoogleTestSupport.Parse(
+            "{\"candidates\":[{\"content\":{\"parts\":[{\"inlineData\":{\"mimeType\":\"audio/wav\"}}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}]}"
         );
+
+        Assert.Empty(result.Content);
     }
 
     [Fact]

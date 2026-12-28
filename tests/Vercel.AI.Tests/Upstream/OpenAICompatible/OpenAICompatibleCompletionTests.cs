@@ -100,7 +100,7 @@ public sealed class OpenAICompatibleCompletionTests
     )]
     public async Task Generate_sends_the_completion_prompt_and_stop()
     {
-        var capture = new RequestCaptureHandler();
+        var capture = Capture();
         await Model(capture, "gpt-3.5-turbo-instruct")
             .DoGenerateAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None);
         var body = JsonNode.Parse(capture.Requests[0].Body)!;
@@ -157,7 +157,7 @@ public sealed class OpenAICompatibleCompletionTests
     )]
     public async Task Generate_exposes_response_headers()
     {
-        var capture = new RequestCaptureHandler();
+        var capture = Capture();
         capture.ResponseHeaders["test-header"] = "test-value";
         var model = Model(capture);
         var result = await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
@@ -171,7 +171,7 @@ public sealed class OpenAICompatibleCompletionTests
     )]
     public async Task Generate_sends_the_model_id()
     {
-        var capture = new RequestCaptureHandler();
+        var capture = Capture();
         await Model(capture, "gpt-3.5-turbo-instruct")
             .DoGenerateAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None);
         Assert.Equal(
@@ -187,7 +187,7 @@ public sealed class OpenAICompatibleCompletionTests
     )]
     public async Task Generate_passes_call_headers()
     {
-        var capture = new RequestCaptureHandler();
+        var capture = Capture();
         var options = ChatTestSupport.Prompt();
         options.Headers = new Dictionary<string, string?>
         {
@@ -211,7 +211,7 @@ public sealed class OpenAICompatibleCompletionTests
     )]
     public async Task Generate_copies_provider_options()
     {
-        var capture = new RequestCaptureHandler();
+        var capture = Capture();
         var options = ChatTestSupport.Prompt();
         options.ProviderOptions = ChatTestSupport.Bag(
             "openai-compatible",
@@ -230,7 +230,7 @@ public sealed class OpenAICompatibleCompletionTests
     )]
     public async Task Generate_ignores_another_providers_options()
     {
-        var capture = new RequestCaptureHandler();
+        var capture = Capture();
         var options = ChatTestSupport.Prompt();
         options.ProviderOptions = ChatTestSupport.Bag("other", "{\"suffix\":\"END\"}");
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
@@ -244,7 +244,7 @@ public sealed class OpenAICompatibleCompletionTests
     )]
     public async Task Generate_accepts_camel_case_provider_options()
     {
-        var capture = new RequestCaptureHandler();
+        var capture = Capture();
         var options = ChatTestSupport.Prompt();
         options.ProviderOptions = ChatTestSupport.Bag("myProvider", "{\"user\":\"ada\"}");
         await Named(capture, "my-provider").DoGenerateAsync(options, CancellationToken.None);
@@ -258,7 +258,7 @@ public sealed class OpenAICompatibleCompletionTests
     )]
     public async Task Generate_prefers_camel_case_provider_options()
     {
-        var capture = new RequestCaptureHandler();
+        var capture = Capture();
         var options = ChatTestSupport.Prompt();
         options.ProviderOptions = new Dictionary<string, JsonElement>
         {
@@ -279,7 +279,7 @@ public sealed class OpenAICompatibleCompletionTests
     )]
     public async Task Generate_warns_on_a_raw_provider_key()
     {
-        var capture = new RequestCaptureHandler();
+        var capture = Capture();
         var options = ChatTestSupport.Prompt();
         options.ProviderOptions = ChatTestSupport.Bag("my-provider", "{\"user\":\"ada\"}");
         var result = await Named(capture, "my-provider")
@@ -296,7 +296,7 @@ public sealed class OpenAICompatibleCompletionTests
     )]
     public async Task Generate_does_not_warn_for_a_camel_case_key()
     {
-        var capture = new RequestCaptureHandler();
+        var capture = Capture();
         var options = ChatTestSupport.Prompt();
         options.ProviderOptions = ChatTestSupport.Bag("myProvider", "{\"user\":\"ada\"}");
         var result = await Named(capture, "my-provider")
@@ -497,6 +497,15 @@ public sealed class OpenAICompatibleCompletionTests
             "camel",
             JsonNode.Parse(capture.Requests[0].Body)!["user"]!.GetValue<string>()
         );
+    }
+
+    private static RequestCaptureHandler Capture()
+    {
+        return new RequestCaptureHandler
+        {
+            ResponseBody =
+                "{\"id\":\"resp-1\",\"model\":\"m\",\"created\":1711363706,\"choices\":[{\"text\":\"Hello\",\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":5,\"total_tokens\":15}}",
+        };
     }
 
     private static async Task<LanguageModelGenerateResult> Generate(string body)

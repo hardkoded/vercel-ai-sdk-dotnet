@@ -218,6 +218,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
     {
         ZodFields.Object(value, "response");
         ZodFields.String(value, "audio");
+        GatewayWarningSchema.Validate(value);
         return value;
     }
 

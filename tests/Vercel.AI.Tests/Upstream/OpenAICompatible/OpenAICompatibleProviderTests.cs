@@ -254,7 +254,7 @@ public sealed class OpenAICompatibleProviderTests
     )]
     public async Task Structured_outputs_apply_to_chat_models_only()
     {
-        var capture = new RequestCaptureHandler();
+        var capture = ChatAndCompletionCapture();
         var provider = Provider(capture, "test-provider", "k", "https://api.example.com");
         provider.Options.SupportsStructuredOutputs = true;
         var chat = (OpenAICompatibleLanguageModel)provider.LanguageModel("chat");
@@ -281,7 +281,7 @@ public sealed class OpenAICompatibleProviderTests
     )]
     public async Task Multi_part_tool_content_applies_to_chat_models_only()
     {
-        var capture = new RequestCaptureHandler();
+        var capture = ChatAndCompletionCapture();
         var provider = Provider(capture, "test-provider", "k", "https://api.example.com");
         provider.Options.SupportsMultiPartToolContent = true;
         var options = ChatTestSupport.Prompt();
@@ -386,6 +386,16 @@ public sealed class OpenAICompatibleProviderTests
             },
             capture
         );
+    }
+
+    // A response that both the chat and the completion schema accept.
+    private static RequestCaptureHandler ChatAndCompletionCapture()
+    {
+        return new RequestCaptureHandler
+        {
+            ResponseBody =
+                "{\"choices\":[{\"index\":0,\"text\":\"Hi\",\"message\":{\"role\":\"assistant\",\"content\":\"Hi\"},\"finish_reason\":\"stop\"}]}",
+        };
     }
 
     private static RequestCaptureHandler Stream()

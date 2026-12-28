@@ -262,9 +262,12 @@ public sealed class OpenAIDecisionModel : IDecisionCaller
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = response.Read(() => ParseDocument(response.Body));
-        var root = document.RootElement.Clone();
-        var parsed = response.Read(() => ParseAnswers(root, response.Body));
+        List<ParsedAnswer> parsed = null!;
+        var root = ResponseHandlers.ParseJsonResponse(response, value =>
+        {
+            parsed = ParseAnswers(value);
+            return value;
+        });
 
         var answers = new Dictionary<string, DecisionAnswer>();
         foreach (var answer in parsed)
@@ -398,18 +401,6 @@ public sealed class OpenAIDecisionModel : IDecisionCaller
         }
 
         return null;
-    }
-
-    private static JsonDocument ParseDocument(string body)
-    {
-        try
-        {
-            return SecureJson.ParseDocument(body);
-        }
-        catch (JsonException exception)
-        {
-            throw new ApiException("Invalid JSON response", 200, body, exception);
-        }
     }
 
     private static readonly string[] ImageMediaTypes =
@@ -647,11 +638,11 @@ public sealed class OpenAIDecisionModel : IDecisionCaller
         }
     }
 
-    private static List<ParsedAnswer> ParseAnswers(JsonElement root, string body)
+    private static List<ParsedAnswer> ParseAnswers(JsonElement root)
     {
-        ApiException Malformed(string reason)
+        InvalidDataException Malformed(string reason)
         {
-            return new ApiException("Type validation failed: " + reason, 200, body);
+            return new InvalidDataException(reason);
         }
 
         if (

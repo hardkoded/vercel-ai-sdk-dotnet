@@ -894,22 +894,24 @@ public static class V4Json
             : null;
     }
 
-    // The data of a V4 file is { type: 'data', data: base64 } or { type: 'url', url }.
+    // The data of a V4 file is { type: 'data', data: base64 } or { type: 'url', url }. Upstream validates the
+    // response with z.any(), so other data does not fail the call: it reads as an empty file.
     private static (string? Base64, Uri? Url) ReadFileData(JsonElement part)
     {
         if (part.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object)
         {
-            switch (ReadString(data, "type"))
+            if (
+                ReadString(data, "type") == "url"
+                && Uri.TryCreate(ReadString(data, "url"), UriKind.Absolute, out var url)
+            )
             {
-                case "data" when ReadString(data, "data") is { } base64:
-                    return (base64, null);
-                case "url"
-                    when Uri.TryCreate(ReadString(data, "url"), UriKind.Absolute, out var url):
-                    return (null, url);
+                return (null, url);
             }
+
+            return (ReadString(data, "data") ?? string.Empty, null);
         }
 
-        throw new InvalidResponseDataException(part.Clone(), "Invalid Gateway file data.");
+        return (string.Empty, null);
     }
 
     private static string ReadDelta(JsonElement root)

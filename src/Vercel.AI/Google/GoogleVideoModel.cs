@@ -130,7 +130,7 @@ public sealed class GoogleVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        var operationName = response.Read(() => ReadOperation(response.Body)).Name;
+        var operationName = ResponseHandlers.ParseJsonResponse(response, ReadOperation).Name;
         if (string.IsNullOrEmpty(operationName))
         {
             throw new AiSdkException("No operation name returned from API");
@@ -180,7 +180,7 @@ public sealed class GoogleVideoModel : IVideoModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var statusOperation = response.Read(() => ReadOperation(response.Body));
+        var statusOperation = ResponseHandlers.ParseJsonResponse(response, ReadOperation);
 
         if (statusOperation.Done != true)
         {
@@ -297,17 +297,28 @@ public sealed class GoogleVideoModel : IVideoModel
             : null;
     }
 
-    private static GoogleOperation ReadOperation(string text)
+    // Maps to googleOperationSchema.
+    private static GoogleOperation ReadOperation(JsonElement root)
     {
-        try
+        GoogleVideoOperationSchema.Validate(root);
+        if (
+            ZodFields.NullishObject(root, "response") is { } response
+            && ZodFields.NullishObject(response, "generateVideoResponse") is { } generate
+            && generate.TryGetProperty("generatedSamples", out var samples)
+            && samples.ValueKind != JsonValueKind.Null
+        )
         {
-            using var document = SecureJson.ParseDocument(text);
-            return GoogleOperation.From(document.RootElement);
+            foreach (var sample in GoogleVideoOperationSchema.Items(samples, "generatedSamples"))
+            {
+                ZodFields.Object(sample, "generatedSamples");
+                if (ZodFields.NullishObject(sample, "video") is { } video)
+                {
+                    ZodFields.NullishString(video, "uri");
+                }
+            }
         }
-        catch (JsonException)
-        {
-            throw new ApiException("Invalid JSON response", 200, text);
-        }
+
+        return GoogleOperation.From(root);
     }
 
     private (
@@ -494,11 +505,6 @@ public sealed class GoogleVideoModel : IVideoModel
         public static GoogleOperation From(JsonElement root)
         {
             var operation = new GoogleOperation();
-            if (root.ValueKind != JsonValueKind.Object)
-            {
-                throw new JsonException("The operation is not an object.");
-            }
-
             operation.Raw = root.Clone();
 
             if (root.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String)

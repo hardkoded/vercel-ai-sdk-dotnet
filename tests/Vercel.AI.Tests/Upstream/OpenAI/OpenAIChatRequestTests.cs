@@ -38,7 +38,7 @@ public sealed class OpenAIChatRequestTests
     public async Task ExtractsText()
     {
         var result = await GenerateText(
-            "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Hello, World!\"},\"finish_reason\":\"stop\"}]}"
+            "{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hello, World!\"},\"finish_reason\":\"stop\"}]}"
         );
         Assert.Equal("Hello, World!", result.Text);
     }
@@ -51,7 +51,7 @@ public sealed class OpenAIChatRequestTests
     public async Task ExtractsAudioTranscriptAndToolCall()
     {
         var result = await GenerateText(
-            "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null,\"audio\":{\"transcript\":\"Fix the login bug\"},\"tool_calls\":[{\"id\":\"call-1\",\"type\":\"function\",\"function\":{\"name\":\"test-tool\",\"arguments\":\"{\\\"value\\\":\\\"Spark\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}"
+            "{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"audio\":{\"transcript\":\"Fix the login bug\"},\"tool_calls\":[{\"id\":\"call-1\",\"type\":\"function\",\"function\":{\"name\":\"test-tool\",\"arguments\":\"{\\\"value\\\":\\\"Spark\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}]}"
         );
         Assert.Equal("Fix the login bug", ((GeneratedText)result.Content[0]).Text);
         var call = (GeneratedToolCall)result.Content[1];
@@ -79,7 +79,7 @@ public sealed class OpenAIChatRequestTests
     {
         var usage = (
             await GenerateText(
-                "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":20,\"total_tokens\":25,\"completion_tokens\":5}}"
+                "{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":20,\"total_tokens\":25,\"completion_tokens\":5}}"
             )
         ).Usage;
         Assert.Equal(20, usage.InputTokens);
@@ -115,7 +115,7 @@ public sealed class OpenAIChatRequestTests
     public async Task SendsResponseInformation()
     {
         var result = await GenerateText(
-            "{\"id\":\"test-id\",\"created\":123,\"model\":\"test-model\",\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":4,\"total_tokens\":34,\"completion_tokens\":30}}"
+            "{\"id\":\"test-id\",\"created\":123,\"model\":\"test-model\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":4,\"total_tokens\":34,\"completion_tokens\":30}}"
         );
         Assert.Equal("test-id", result.ResponseId);
         Assert.Equal("test-model", result.ResponseModelId);
@@ -128,7 +128,7 @@ public sealed class OpenAIChatRequestTests
     {
         var usage = (
             await GenerateText(
-                "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":20,\"total_tokens\":20}}"
+                "{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":20,\"total_tokens\":20}}"
             )
         ).Usage;
         Assert.Equal(20, usage.InputTokens);
@@ -147,7 +147,7 @@ public sealed class OpenAIChatRequestTests
     public async Task ExtractsLogprobs()
     {
         var result = await GenerateText(
-            "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"logprobs\":{\"content\":[{\"token\":\"Hi\",\"logprob\":-0.1}]},\"finish_reason\":\"stop\"}]}",
+            "{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"logprobs\":{\"content\":[{\"token\":\"Hi\",\"logprob\":-0.1,\"top_logprobs\":[]}]},\"finish_reason\":\"stop\"}]}",
             OpenAITestSupport.Hello(),
             OpenAITestSupport.OpenAIOptionsJson("{\"logprobs\":1}")
         );
@@ -166,7 +166,7 @@ public sealed class OpenAIChatRequestTests
     public async Task ExtractsFinishReason()
     {
         var result = await GenerateText(
-            "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}]}"
+            "{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}]}"
         );
         Assert.Equal(FinishReason.Stop, result.FinishReason);
         Assert.Equal("stop", result.RawFinishReason);
@@ -180,7 +180,7 @@ public sealed class OpenAIChatRequestTests
     public async Task SupportsUnknownFinishReason()
     {
         var result = await GenerateText(
-            "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"eos\"}]}"
+            "{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"eos\"}]}"
         );
         Assert.Equal(FinishReason.Other, result.FinishReason);
         Assert.Equal("eos", result.RawFinishReason);
@@ -397,7 +397,7 @@ public sealed class OpenAIChatRequestTests
     {
         var usage = (
             await GenerateText(
-                "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2000,\"completion_tokens\":20,\"total_tokens\":2020,\"prompt_tokens_details\":{\"cached_tokens\":1152,\"cache_write_tokens\":256}}}"
+                "{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2000,\"completion_tokens\":20,\"total_tokens\":2020,\"prompt_tokens_details\":{\"cached_tokens\":1152,\"cache_write_tokens\":256}}}"
             )
         ).Usage;
         Assert.Equal(2000, usage.InputTokens);

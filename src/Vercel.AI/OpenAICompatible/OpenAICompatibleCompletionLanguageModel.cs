@@ -87,13 +87,7 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var root = ResponseHandlers.ParseJsonResponse(response, value =>
-            value.ValueKind == JsonValueKind.Object
-            && value.TryGetProperty("choices", out var items)
-            && items.ValueKind == JsonValueKind.Array
-                ? value
-                : throw new InvalidDataException("choices must be an array.")
-        );
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateResponse);
         var choices = root.GetProperty("choices");
         if (choices.GetArrayLength() == 0)
         {
@@ -132,6 +126,28 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
             Timestamp(root),
             response.Headers
         );
+    }
+
+    // Maps to the choices of openaiCompatibleCompletionResponseSchema.
+    private static JsonElement ValidateResponse(JsonElement value)
+    {
+        ZodFields.Object(value, "response");
+        if (
+            !value.TryGetProperty("choices", out var choices)
+            || choices.ValueKind != JsonValueKind.Array
+        )
+        {
+            throw ZodFields.Expected("choices", "array");
+        }
+
+        foreach (var choice in choices.EnumerateArray())
+        {
+            ZodFields.Object(choice, "choices");
+            ZodFields.String(choice, "text");
+            ZodFields.String(choice, "finish_reason");
+        }
+
+        return value;
     }
 
     /// <inheritdoc />

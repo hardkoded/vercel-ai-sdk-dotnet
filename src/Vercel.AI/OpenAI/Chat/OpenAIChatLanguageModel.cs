@@ -462,15 +462,104 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var root = ResponseHandlers.ParseJsonResponse(response, value =>
-            value.ValueKind == JsonValueKind.Object
-            && value.TryGetProperty("choices", out var items)
-            && items.ValueKind == JsonValueKind.Array
-                ? value
-                : throw new InvalidDataException("choices must be an array.")
-        );
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateResponse);
         return Parse(root, prepared.Warnings, response.Body, response.Headers);
     }
+
+    // Maps to the choices of openaiChatResponseSchema.
+    private static JsonElement ValidateResponse(JsonElement value)
+    {
+        ZodFields.Object(value, "response");
+        foreach (var choice in Items(value, "choices"))
+        {
+            ZodFields.Object(choice, "choices");
+            ZodFields.Number(choice, "index");
+            ZodFields.NullishString(choice, "finish_reason");
+            if (ZodFields.NullishObject(choice, "logprobs") is { } logprobs)
+            {
+                ValidateLogprobs(logprobs, "content");
+                ValidateLogprobs(logprobs, "refusal");
+            }
+
+            var message = choice.TryGetProperty("message", out var found) ? found : default;
+            ZodFields.Object(message, "message");
+            if (ZodFields.NullishString(message, "role") is not (null or "assistant"))
+            {
+                throw ZodFields.Expected("role", "\"assistant\"");
+            }
+
+            ZodFields.NullishString(message, "content");
+            ZodFields.NullishString(message, "refusal");
+            if (ZodFields.NullishObject(message, "audio") is { } audio)
+            {
+                ZodFields.NullishString(audio, "transcript");
+            }
+
+            foreach (var toolCall in NullishItems(message, "tool_calls"))
+            {
+                ZodFields.Object(toolCall, "tool_calls");
+                ZodFields.NullishString(toolCall, "id");
+                RequireLiteral(toolCall, "type", "function");
+                var function = toolCall.TryGetProperty("function", out var call) ? call : default;
+                ZodFields.Object(function, "function");
+                ZodFields.String(function, "name");
+                ZodFields.String(function, "arguments");
+            }
+
+            foreach (var annotation in NullishItems(message, "annotations"))
+            {
+                ZodFields.Object(annotation, "annotations");
+                RequireLiteral(annotation, "type", "url_citation");
+                var citation = annotation.TryGetProperty("url_citation", out var url)
+                    ? url
+                    : default;
+                ZodFields.Object(citation, "url_citation");
+                ZodFields.Number(citation, "start_index");
+                ZodFields.Number(citation, "end_index");
+                ZodFields.String(citation, "url");
+                ZodFields.String(citation, "title");
+            }
+        }
+
+        return value;
+    }
+
+    private static void ValidateLogprobs(JsonElement logprobs, string name)
+    {
+        foreach (var token in NullishItems(logprobs, name))
+        {
+            ValidateToken(token, name);
+            foreach (var top in Items(token, "top_logprobs"))
+            {
+                ValidateToken(top, "top_logprobs");
+            }
+        }
+    }
+
+    private static void ValidateToken(JsonElement token, string name)
+    {
+        ZodFields.Object(token, name);
+        ZodFields.String(token, "token");
+        ZodFields.Number(token, "logprob");
+    }
+
+    private static void RequireLiteral(JsonElement value, string name, string literal)
+    {
+        if (ZodFields.String(value, name) != literal)
+        {
+            throw ZodFields.Expected(name, "\"" + literal + "\"");
+        }
+    }
+
+    private static JsonElement.ArrayEnumerator Items(JsonElement value, string name) =>
+        value.TryGetProperty(name, out var items) && items.ValueKind == JsonValueKind.Array
+            ? items.EnumerateArray()
+            : throw ZodFields.Expected(name, "array");
+
+    private static IEnumerable<JsonElement> NullishItems(JsonElement value, string name) =>
+        value.TryGetProperty(name, out var items) && items.ValueKind != JsonValueKind.Null
+            ? Items(value, name)
+            : [];
 
     /// <inheritdoc />
     public async Task<LanguageModelStreamResult> DoStreamAsync(

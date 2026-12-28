@@ -1267,6 +1267,15 @@ public sealed class GatewayEmbeddingModel : IEmbeddingModel
             throw GatewayProvider.MapFailure(exception, requestHeaders);
         }
 
+        try
+        {
+            ResponseHandlers.ParseJsonResponse(response, GatewayWarningSchema.Validate);
+        }
+        catch (ApiException exception)
+        {
+            throw GatewayProvider.MapFailure(exception, requestHeaders);
+        }
+
         using (var document = ResponseHandlers.ParseJsonResponseDocument(response))
         {
             var vectors = new List<float[]>();
@@ -1525,6 +1534,7 @@ public sealed class GatewayImageModel : IImageModel
                     )
                     .ConfigureAwait(false);
                 responseHeaders = response.Headers;
+                ResponseHandlers.ParseJsonResponse(response, GatewayWarningSchema.Validate);
                 document = ResponseHandlers.ParseJsonResponseDocument(response);
                 root = document.RootElement;
             }
@@ -1558,6 +1568,19 @@ public sealed class GatewayImageModel : IImageModel
         var images = new List<object?>();
         if (streamingImageDecoding)
         {
+            try
+            {
+                GatewayWarningSchema.Validate(root);
+            }
+            catch (InvalidDataException exception)
+            {
+                throw new GatewayResponseError(
+                    "Invalid JSON response",
+                    validationError: exception.Message,
+                    cause: exception
+                );
+            }
+
             images.AddRange(ReadStreamedImages(root, binaries));
         }
         else if (

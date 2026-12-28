@@ -248,55 +248,56 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
 
         var headers = await BatchHeadersAsync(call, null, uri, cancellationToken)
             .ConfigureAwait(false);
-        JsonElement page;
-        using (
-            var document = await _provider
-                .Http.SendJsonAsync(HttpMethod.Get, uri, null, headers, cancellationToken)
-                .ConfigureAwait(false)
-        )
+        var response = await _provider
+            .Http.SendJsonStringAsync(HttpMethod.Get, uri, null, headers, cancellationToken)
+            .ConfigureAwait(false);
+        var page = ResponseHandlers.ParseJsonResponse(response, ValidateList);
+        var batches = new List<ListedBatch>();
+        foreach (var batch in page.GetProperty("data").EnumerateArray())
         {
-            page = document.RootElement.Clone();
+            batches.Add(Fill(new ListedBatch { Id = Str(batch, "id")! }, batch));
         }
 
-        return RequestBodies.Read(RequestBodies.NoBody, () =>
-        {
-            if (
-                !page.TryGetProperty("data", out var data)
-                || data.ValueKind != JsonValueKind.Array
-                || !page.TryGetProperty("has_more", out var hasMore)
-                || (
-                    hasMore.ValueKind != JsonValueKind.True
-                    && hasMore.ValueKind != JsonValueKind.False
-                )
-                || (
-                    page.TryGetProperty("last_id", out var lastIdValue)
-                    && lastIdValue.ValueKind != JsonValueKind.Null
-                    && lastIdValue.ValueKind != JsonValueKind.String
-                )
+        var lastId = Str(page, "last_id");
+        return new BatchListResult(
+            batches,
+            page.GetProperty("has_more").GetBoolean() && lastId != null ? lastId : null
+        );
+    }
+
+    // Upstream's batch list response schema.
+    private static JsonElement ValidateList(JsonElement page)
+    {
+        if (
+            page.ValueKind != JsonValueKind.Object
+            || !page.TryGetProperty("data", out var data)
+            || data.ValueKind != JsonValueKind.Array
+            || !page.TryGetProperty("has_more", out var hasMore)
+            || (hasMore.ValueKind != JsonValueKind.True && hasMore.ValueKind != JsonValueKind.False)
+            || (
+                page.TryGetProperty("last_id", out var lastId)
+                && lastId.ValueKind != JsonValueKind.Null
+                && lastId.ValueKind != JsonValueKind.String
             )
-            {
-                throw new ApiException("Invalid JSON response", 200, page.GetRawText());
-            }
+        )
+        {
+            throw new InvalidDataException("Invalid message batch list.");
+        }
 
-            var batches = new List<ListedBatch>();
-            foreach (var batch in data.EnumerateArray())
-            {
-                batches.Add(Fill(new ListedBatch { Id = Str(Validate(batch), "id")! }, batch));
-            }
+        foreach (var batch in data.EnumerateArray())
+        {
+            Validate(batch);
+        }
 
-            var lastId = Str(page, "last_id");
-            return new BatchListResult(
-                batches,
-                hasMore.GetBoolean() && lastId != null ? lastId : null
-            );
-        });
+        return page;
     }
 
     // Upstream's batch response schema.
     private static JsonElement Validate(JsonElement batch)
     {
         var valid =
-            Str(batch, "id") != null
+            batch.ValueKind == JsonValueKind.Object
+            && Str(batch, "id") != null
             && Str(batch, "type") == "message_batch"
             && Str(batch, "processing_status") != null
             && Str(batch, "created_at") != null
@@ -314,7 +315,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
             );
         if (!valid)
         {
-            throw new ApiException("Invalid JSON response", 200, batch.GetRawText());
+            throw new InvalidDataException("Invalid message batch.");
         }
 
         return batch;
@@ -404,8 +405,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
         var response = await _provider
             .Http.SendJsonStringAsync(method, uri, body, headers, cancellationToken)
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        return response.Read(() => Validate(document.RootElement.Clone()));
+        return ResponseHandlers.ParseJsonResponse(response, Validate);
     }
 
     private async Task<JsonElement> RetrieveBatchAsync(

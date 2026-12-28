@@ -259,8 +259,7 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var document = ResponseHandlers.ParseJsonResponseDocument(response);
-        var root = document.RootElement;
+        var root = ResponseHandlers.ParseJsonResponse(response, ValidateResponse);
         var choice = root.GetProperty("choices")[0];
         var text = choice.TryGetProperty("text", out var textElement)
             ? textElement.GetStringValue() ?? string.Empty
@@ -295,6 +294,61 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
             response.Headers,
             request: LanguageModelStreamRequest.FromJson(prepared.Body.StringifyJson())
         );
+    }
+
+    // Maps to the choices and usage of openaiCompletionResponseSchema.
+    private static JsonElement ValidateResponse(JsonElement value)
+    {
+        ZodFields.Object(value, "response");
+        if (
+            !value.TryGetProperty("choices", out var choices)
+            || choices.ValueKind != JsonValueKind.Array
+        )
+        {
+            throw ZodFields.Expected("choices", "array");
+        }
+
+        foreach (var choice in choices.EnumerateArray())
+        {
+            ZodFields.Object(choice, "choices");
+            ZodFields.String(choice, "text");
+            ZodFields.String(choice, "finish_reason");
+            if (ZodFields.NullishObject(choice, "logprobs") is { } logprobs)
+            {
+                RequireArray(logprobs, "tokens", JsonValueKind.String);
+                RequireArray(logprobs, "token_logprobs", JsonValueKind.Number);
+                if (
+                    logprobs.TryGetProperty("top_logprobs", out var top)
+                    && top.ValueKind != JsonValueKind.Null
+                    && (
+                        top.ValueKind != JsonValueKind.Array
+                        || top.EnumerateArray()
+                            .Any(item =>
+                                item.ValueKind != JsonValueKind.Object
+                                || item.EnumerateObject()
+                                    .Any(pair => pair.Value.ValueKind != JsonValueKind.Number)
+                            )
+                    )
+                )
+                {
+                    throw ZodFields.Expected("top_logprobs", "array");
+                }
+            }
+        }
+
+        return value;
+    }
+
+    private static void RequireArray(JsonElement value, string name, JsonValueKind kind)
+    {
+        if (
+            !value.TryGetProperty(name, out var items)
+            || items.ValueKind != JsonValueKind.Array
+            || items.EnumerateArray().Any(item => item.ValueKind != kind)
+        )
+        {
+            throw ZodFields.Expected(name, "array");
+        }
     }
 
     /// <inheritdoc />

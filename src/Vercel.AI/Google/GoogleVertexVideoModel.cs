@@ -138,7 +138,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
             )
             .ConfigureAwait(false);
 
-        var operationName = response.Read(() => ReadOperation(response.Body)).Name;
+        var operationName = ResponseHandlers.ParseJsonResponse(response, ReadOperation).Name;
         if (string.IsNullOrEmpty(operationName))
         {
             throw new AiSdkException("No operation name returned from API");
@@ -181,7 +181,7 @@ public sealed class GoogleVertexVideoModel : IVideoModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var statusOperation = response.Read(() => ReadOperation(response.Body));
+        var statusOperation = ResponseHandlers.ParseJsonResponse(response, ReadOperation);
 
         if (!statusOperation.Done)
         {
@@ -275,36 +275,38 @@ public sealed class GoogleVertexVideoModel : IVideoModel
             : null;
     }
 
-    private static Operation ReadOperation(string text)
+    // Maps to googleVertexOperationSchema.
+    private static Operation ReadOperation(JsonElement root)
     {
-        try
+        GoogleVideoOperationSchema.Validate(root);
+        if (ZodFields.NullishObject(root, "response") is { } response)
         {
-            using var document = SecureJson.ParseDocument(text);
-            var root = document.RootElement;
-            if (root.ValueKind != JsonValueKind.Object)
+            ZodFields.NullishNumber(response, "raiMediaFilteredCount");
+            if (
+                response.TryGetProperty("videos", out var videos)
+                && videos.ValueKind != JsonValueKind.Null
+            )
             {
-                throw new JsonException("The operation is not an object.");
+                foreach (var video in GoogleVideoOperationSchema.Items(videos, "videos"))
+                {
+                    ZodFields.Object(video, "videos");
+                    ZodFields.NullishString(video, "bytesBase64Encoded");
+                    ZodFields.NullishString(video, "gcsUri");
+                    ZodFields.NullishString(video, "mimeType");
+                }
             }
+        }
 
-            return new Operation
-            {
-                Name = String(root, "name"),
-                Done =
-                    root.TryGetProperty("done", out var done)
-                    && done.ValueKind == JsonValueKind.True,
-                ErrorMessage =
-                    root.TryGetProperty("error", out var error)
-                    && error.ValueKind == JsonValueKind.Object
-                        ? String(error, "message")
-                            ?? throw new JsonException("The operation error has no message.")
-                        : null,
-                Raw = root.Clone(),
-            };
-        }
-        catch (JsonException)
+        return new Operation
         {
-            throw new ApiException("Invalid JSON response", 200, text);
-        }
+            Name = String(root, "name"),
+            Done =
+                root.TryGetProperty("done", out var done) && done.ValueKind == JsonValueKind.True,
+            ErrorMessage = ZodFields.NullishObject(root, "error") is { } error
+                ? String(error, "message")
+                : null,
+            Raw = root.Clone(),
+        };
     }
 
     private (

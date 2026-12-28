@@ -413,13 +413,16 @@ public static class GoogleResponse
             return;
         }
 
+        // Upstream's inlineData variant needs string mimeType and data. Other shapes match its text variant.
         if (
             part.TryGetProperty("inlineData", out var inline)
             && inline.ValueKind == JsonValueKind.Object
+            && GoogleJson.String(inline, "mimeType") is { } media
+            && inline.TryGetProperty("data", out var inlineData)
+            && inlineData.ValueKind == JsonValueKind.String
         )
         {
             var bytes = Decode(inline);
-            var media = GoogleJson.String(inline, "mimeType") ?? "application/octet-stream";
             var thought =
                 part.TryGetProperty("thought", out var thoughtValue)
                 && thoughtValue.ValueKind == JsonValueKind.True;
@@ -682,19 +685,8 @@ public static class GoogleResponse
 
     private static byte[] Decode(JsonElement inline)
     {
-        // Upstream requires inlineData.data to be a string and decodes it when the file is used.
-        if (
-            !inline.TryGetProperty("data", out var value)
-            || value.ValueKind != JsonValueKind.String
-        )
-        {
-            throw new InvalidResponseDataException(
-                inline.GetRawText(),
-                "Invalid Google response: inlineData.data must be a string."
-            );
-        }
-
-        var data = value.GetStringValue()!;
+        // Upstream decodes the data when the file is used.
+        var data = inline.GetProperty("data").GetStringValue()!;
         try
         {
             return Convert.FromBase64String(data);

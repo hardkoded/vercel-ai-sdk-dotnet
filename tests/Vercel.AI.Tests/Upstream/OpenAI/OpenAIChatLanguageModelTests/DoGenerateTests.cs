@@ -233,7 +233,7 @@ public sealed class DoGenerateTests
     public async Task ParsesAnnotations()
     {
         const string json =
-            "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Based on the search results [doc1], I found information.\",\"annotations\":[{\"type\":\"url_citation\",\"url_citation\":{\"url\":\"https://example.com/doc1.pdf\",\"title\":\"Document 1\"}}]},\"finish_reason\":\"stop\"}]}";
+            "{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Based on the search results [doc1], I found information.\",\"annotations\":[{\"type\":\"url_citation\",\"url_citation\":{\"start_index\":0,\"end_index\":5,\"url\":\"https://example.com/doc1.pdf\",\"title\":\"Document 1\"}}]},\"finish_reason\":\"stop\"}]}";
         var result = await SendResult("gpt-3.5-turbo", OpenAITestSupport.Hello(), json);
         var text = Assert.IsType<GeneratedText>(result.Content[0]);
         var source = Assert.IsType<GeneratedSource>(result.Content[1]);
@@ -278,7 +278,7 @@ public sealed class DoGenerateTests
     public async Task ReturnsPredictionTokens()
     {
         const string json =
-            "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":15,\"completion_tokens\":20,\"total_tokens\":35,\"completion_tokens_details\":{\"accepted_prediction_tokens\":123,\"rejected_prediction_tokens\":456}}}";
+            "{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":15,\"completion_tokens\":20,\"total_tokens\":35,\"completion_tokens_details\":{\"accepted_prediction_tokens\":123,\"rejected_prediction_tokens\":456}}}";
         var result = await SendResult("gpt-4o-mini", OpenAITestSupport.Hello(), json);
         var openai = result.ProviderMetadata!.Value.GetProperty("openai");
         Assert.Equal(123, openai.GetProperty("acceptedPredictionTokens").GetInt32());
@@ -448,7 +448,7 @@ public sealed class DoGenerateTests
     public async Task ReturnsReasoningTokens()
     {
         const string json =
-            "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":15,\"completion_tokens\":20,\"total_tokens\":35,\"completion_tokens_details\":{\"reasoning_tokens\":10}}}";
+            "{\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":15,\"completion_tokens\":20,\"total_tokens\":35,\"completion_tokens_details\":{\"reasoning_tokens\":10}}}";
         var usage = (await SendResult("o4-mini", OpenAITestSupport.Hello(), json)).Usage;
         Assert.Equal(15, usage.InputTokens);
         Assert.Equal(15, usage.NoCacheInputTokens);

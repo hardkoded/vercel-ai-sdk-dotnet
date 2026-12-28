@@ -102,12 +102,9 @@ public sealed class GoogleEmbeddingModel : IEmbeddingModel
             ApplyEmbeddingOptions(body, callOptions, dimensions);
             var single = await PostTextAsync(":embedContent", body, headers, cancellationToken)
                 .ConfigureAwait(false);
-            using var document = ResponseHandlers.ParseJsonResponseDocument(single);
+            var response = ResponseHandlers.ParseJsonResponse(single, ValidateSingleResponse);
             return new EmbeddingResult(
-                new[]
-                {
-                    ReadVector(document.RootElement.GetProperty("embedding").GetProperty("values")),
-                },
+                new[] { ReadVector(response.GetProperty("embedding").GetProperty("values")) },
                 null,
                 null,
                 new EmbeddingResponseInfo(single.Headers, single.Body)
@@ -137,9 +134,9 @@ public sealed class GoogleEmbeddingModel : IEmbeddingModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        using var batch = ResponseHandlers.ParseJsonResponseDocument(batchResponse);
+        var batch = ResponseHandlers.ParseJsonResponse(batchResponse, ValidateBatchResponse);
         var vectors = new List<float[]>();
-        foreach (var embedding in batch.RootElement.GetProperty("embeddings").EnumerateArray())
+        foreach (var embedding in batch.GetProperty("embeddings").EnumerateArray())
         {
             vectors.Add(ReadVector(embedding.GetProperty("values")));
         }
@@ -150,6 +147,47 @@ public sealed class GoogleEmbeddingModel : IEmbeddingModel
             null,
             new EmbeddingResponseInfo(batchResponse.Headers, batchResponse.Body)
         );
+    }
+
+    // Maps to googleGenerativeAISingleEmbeddingResponseSchema.
+    private static JsonElement ValidateSingleResponse(JsonElement value)
+    {
+        ZodFields.Object(value, "response");
+        ValidateEmbedding(value.TryGetProperty("embedding", out var found) ? found : default);
+        return value;
+    }
+
+    // Maps to googleGenerativeAITextEmbeddingResponseSchema.
+    private static JsonElement ValidateBatchResponse(JsonElement value)
+    {
+        ZodFields.Object(value, "response");
+        if (
+            !value.TryGetProperty("embeddings", out var embeddings)
+            || embeddings.ValueKind != JsonValueKind.Array
+        )
+        {
+            throw ZodFields.Expected("embeddings", "array");
+        }
+
+        foreach (var embedding in embeddings.EnumerateArray())
+        {
+            ValidateEmbedding(embedding);
+        }
+
+        return value;
+    }
+
+    private static void ValidateEmbedding(JsonElement embedding)
+    {
+        ZodFields.Object(embedding, "embedding");
+        if (
+            !embedding.TryGetProperty("values", out var values)
+            || values.ValueKind != JsonValueKind.Array
+            || values.EnumerateArray().Any(item => item.ValueKind != JsonValueKind.Number)
+        )
+        {
+            throw ZodFields.Expected("values", "array");
+        }
     }
 
     private async Task<ProviderTextResponse> PostTextAsync(
