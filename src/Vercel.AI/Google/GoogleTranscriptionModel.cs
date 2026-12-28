@@ -320,7 +320,6 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         return body;
     }
 
-    /// <summary>Builds Google's <c>AudioTranscriptionConfig</c> from provider options, or null when none are set.</summary>
     // Maps to googleInteractionsTranscriptionResponseSchema.
     private static JsonElement ValidateResponse(JsonElement value)
     {
@@ -366,6 +365,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         return [.. items.EnumerateArray()];
     }
 
+    /// <summary>Builds Google's <c>AudioTranscriptionConfig</c> from provider options, or null when none are set.</summary>
     private static JsonObject? BuildAudioTranscriptionConfig(JsonElement providerOptions)
     {
         if (!GoogleJson.TryObject(providerOptions, "google", out var options))

@@ -54,6 +54,12 @@ internal static class GatewayWarningSchema
                     warning.ValueKind != JsonValueKind.Object
                     || Text(warning, "type") is not { } type
                     || Known(warning, type) is null
+                    // z.optional rejects null.
+                    || (
+                        type is "unsupported" or "compatibility"
+                        && warning.TryGetProperty("details", out var details)
+                        && details.ValueKind != JsonValueKind.String
+                    )
                 )
         )
         {

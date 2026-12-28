@@ -259,60 +259,58 @@ internal static class KlingAIV4Tasks
     /// <summary>Parses the task creation response. Maps to <c>klingaiV4CreateTaskSchema</c>.</summary>
     internal static KlingAIV4CreateTaskResponse ParseCreateTaskResponse(JsonElement root)
     {
+        var code = RequiredCode(root);
+        var message = RequiredString(root, "message");
+        string? taskId = null;
+        if (root.TryGetProperty("data", out var data) && data.ValueKind != JsonValueKind.Null)
         {
-            var code = RequiredCode(root);
-            var message = RequiredString(root, "message");
-            string? taskId = null;
-            if (root.TryGetProperty("data", out var data) && data.ValueKind != JsonValueKind.Null)
+            if (data.ValueKind != JsonValueKind.Object)
             {
-                if (data.ValueKind != JsonValueKind.Object)
-                {
-                    throw Invalid();
-                }
-
-                taskId = RequiredString(data, "id");
-                OptionalString(data, "status");
-                OptionalString(data, "external_id");
+                throw Invalid();
             }
 
-            OptionalString(root, "request_id");
-            return new KlingAIV4CreateTaskResponse
-            {
-                Code = code,
-                Message = message,
-                TaskId = taskId,
-            };
+            taskId = RequiredString(data, "id");
+            OptionalString(data, "status");
+            OptionalNumber(data, "create_time");
+            OptionalNumber(data, "update_time");
+            OptionalString(data, "external_id");
         }
+
+        OptionalString(root, "request_id");
+        return new KlingAIV4CreateTaskResponse
+        {
+            Code = code,
+            Message = message,
+            TaskId = taskId,
+        };
     }
 
     /// <summary>Parses the <c>GET /tasks</c> response. Maps to <c>klingaiV4TaskQuerySchema</c>.</summary>
     internal static KlingAIV4TaskQueryResponse ParseTaskQueryResponse(JsonElement root)
     {
+        var code = RequiredCode(root);
+        var message = RequiredString(root, "message");
+        List<KlingAIV4TaskItem>? tasks = null;
+        if (root.TryGetProperty("data", out var data) && data.ValueKind != JsonValueKind.Null)
         {
-            var code = RequiredCode(root);
-            var message = RequiredString(root, "message");
-            List<KlingAIV4TaskItem>? tasks = null;
-            if (root.TryGetProperty("data", out var data) && data.ValueKind != JsonValueKind.Null)
+            if (data.ValueKind != JsonValueKind.Array)
             {
-                if (data.ValueKind != JsonValueKind.Array)
-                {
-                    throw Invalid();
-                }
-
-                tasks = [];
-                foreach (var item in data.EnumerateArray())
-                {
-                    tasks.Add(ParseTask(item));
-                }
+                throw Invalid();
             }
 
-            return new KlingAIV4TaskQueryResponse
+            tasks = [];
+            foreach (var item in data.EnumerateArray())
             {
-                Code = code,
-                Message = message,
-                Data = tasks,
-            };
+                tasks.Add(ParseTask(item));
+            }
         }
+
+        return new KlingAIV4TaskQueryResponse
+        {
+            Code = code,
+            Message = message,
+            Data = tasks,
+        };
     }
 
     /// <summary>
@@ -431,6 +429,10 @@ internal static class KlingAIV4Tasks
                 );
             }
         }
+
+        OptionalNumber(item, "create_time");
+        OptionalNumber(item, "update_time");
+        OptionalString(item, "external_id");
 
         return new KlingAIV4TaskItem
         {

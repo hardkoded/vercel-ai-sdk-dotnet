@@ -453,6 +453,7 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
                 var tokens = 0d;
                 if (
                     root.TryGetProperty("usage", out var usage)
+                    && usage.ValueKind == JsonValueKind.Object
                     && usage.TryGetProperty("total_tokens", out var total)
                     && total.TryGetDouble(out var count)
                 )
@@ -615,7 +616,6 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
             );
         }
 
-        // Maps to voyageRerankingModelOptionsSchema: { returnDocuments?: boolean, truncation?: boolean }.
         // Maps to voyageRerankingResponseSchema.
         private static bool ParseRerankingResponse(JsonElement value)
         {
@@ -629,6 +629,7 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
             return true;
         }
 
+        // Maps to voyageRerankingModelOptionsSchema: { returnDocuments?: boolean, truncation?: boolean }.
         private static (bool? ReturnDocuments, bool? Truncation) ParseRerankingOptions(
             IReadOnlyDictionary<string, JsonElement>? providerOptions
         )

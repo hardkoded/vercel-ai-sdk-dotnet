@@ -1269,7 +1269,7 @@ public sealed class GatewayEmbeddingModel : IEmbeddingModel
 
         try
         {
-            ResponseHandlers.ParseJsonResponse(response, GatewayWarningSchema.Validate);
+            ResponseHandlers.ParseJsonResponse(response, GatewayResponseSchemas.Embedding);
         }
         catch (ApiException exception)
         {
@@ -1534,7 +1534,7 @@ public sealed class GatewayImageModel : IImageModel
                     )
                     .ConfigureAwait(false);
                 responseHeaders = response.Headers;
-                ResponseHandlers.ParseJsonResponse(response, GatewayWarningSchema.Validate);
+                ResponseHandlers.ParseJsonResponse(response, GatewayResponseSchemas.Image);
                 document = ResponseHandlers.ParseJsonResponseDocument(response);
                 root = document.RootElement;
             }
@@ -1570,7 +1570,7 @@ public sealed class GatewayImageModel : IImageModel
         {
             try
             {
-                GatewayWarningSchema.Validate(root);
+                GatewayResponseSchemas.Image(root);
             }
             catch (InvalidDataException exception)
             {

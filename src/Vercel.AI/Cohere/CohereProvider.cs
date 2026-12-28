@@ -869,7 +869,7 @@ public sealed class CohereRerankingModel : IRerankingModel, Operations.IRerankCa
             var relevantSpansMetadata = new JsonArray();
             foreach (var item in root.GetProperty("results").EnumerateArray())
             {
-                var index = item.GetProperty("index").GetInt32();
+                var index = (int)item.GetProperty("index").GetDouble();
                 ranking.Add(new RerankItem(index, item.GetProperty("relevance_score").GetDouble()));
 
                 // Only returned for documents with at least one relevant span.
@@ -884,8 +884,8 @@ public sealed class CohereRerankingModel : IRerankingModel, Operations.IRerankCa
                         spans.Add(
                             new JsonObject
                             {
-                                ["start"] = span.GetProperty("start").GetInt32(),
-                                ["end"] = span.GetProperty("end").GetInt32(),
+                                ["start"] = (int)span.GetProperty("start").GetDouble(),
+                                ["end"] = (int)span.GetProperty("end").GetDouble(),
                                 ["score"] = span.GetProperty("score").GetDouble(),
                             }
                         );
@@ -1071,14 +1071,16 @@ public sealed class CohereRerankingProviderMetadata
             {
                 spans.Add(
                     new CohereRelevantSpan(
-                        span.GetProperty("start").GetInt32(),
-                        span.GetProperty("end").GetInt32(),
+                        (int)span.GetProperty("start").GetDouble(),
+                        (int)span.GetProperty("end").GetDouble(),
                         span.GetProperty("score").GetDouble()
                     )
                 );
             }
 
-            result.Add(new CohereRelevantSpansEntry(entry.GetProperty("index").GetInt32(), spans));
+            result.Add(
+                new CohereRelevantSpansEntry((int)entry.GetProperty("index").GetDouble(), spans)
+            );
         }
 
         return new CohereRerankingProviderMetadata { RelevantSpans = result };

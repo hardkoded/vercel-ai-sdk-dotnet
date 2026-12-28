@@ -646,6 +646,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
 
                 if (
                     element.TryGetProperty("end_ts", out var endValue)
+                    && endValue.ValueKind == JsonValueKind.Number
                     && endValue.TryGetDouble(out var end)
                     && end > duration
                 )
@@ -656,6 +657,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 if (
                     !startedSegment
                     && element.TryGetProperty("ts", out var startValue)
+                    && startValue.ValueKind == JsonValueKind.Number
                     && startValue.TryGetDouble(out var start)
                 )
                 {
@@ -666,6 +668,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 if (
                     startedSegment
                     && element.TryGetProperty("end_ts", out var endTs)
+                    && endTs.ValueKind == JsonValueKind.Number
                     && endTs.TryGetDouble(out var segmentEnd)
                 )
                 {
