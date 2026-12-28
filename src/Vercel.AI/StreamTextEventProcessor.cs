@@ -404,7 +404,7 @@ internal sealed class StreamTextEventProcessor
         }
 
         var toolCalls = new List<GeneratedToolCall>();
-        var sources = new List<GeneratedSource>();
+        var sources = new List<Source>();
         var files = new List<GeneratedFile>();
         var text = new StringBuilder();
         var reasoningText = new StringBuilder();
@@ -419,7 +419,7 @@ internal sealed class StreamTextEventProcessor
                 case GeneratedToolCall call:
                     toolCalls.Add(call);
                     break;
-                case GeneratedSource source:
+                case Source source:
                     sources.Add(source);
                     break;
                 case GeneratedReasoning generatedReasoning:

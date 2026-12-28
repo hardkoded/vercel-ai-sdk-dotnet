@@ -53,14 +53,17 @@ public sealed class PerplexityLiveTests
 
         Assert.False(string.IsNullOrWhiteSpace(await result.Text));
         Assert.Equal(FinishReason.Stop, await result.FinishReason);
-        var sources = new List<GeneratedSource>();
+        var sources = new List<Source>();
         foreach (var step in await result.Steps)
         {
             sources.AddRange(step.Sources);
         }
 
         Assert.NotEmpty(sources);
-        Assert.Equal(sources.Count, sources.Select(source => source.Url).Distinct().Count());
+        Assert.Equal(
+            sources.Count,
+            sources.Cast<GeneratedSource>().Select(source => source.Url).Distinct().Count()
+        );
         Assert.True((await result.Usage).TotalTokens > 0);
     }
 

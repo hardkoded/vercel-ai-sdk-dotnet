@@ -419,8 +419,32 @@ public class GeneratedReasoning : GeneratedContent
     public JsonElement? ProviderMetadata { get; }
 }
 
+/// <summary>
+/// A source the model used to generate text, upstream's <c>Source</c>: a <see cref="GeneratedSource"/> (URL) or a
+/// <see cref="GeneratedDocumentSource"/>.
+/// </summary>
+public abstract class Source : GeneratedContent
+{
+    private protected Source(string id, string? title, JsonElement? providerMetadata)
+        : base("source")
+    {
+        Id = id;
+        Title = title;
+        ProviderMetadata = providerMetadata;
+    }
+
+    /// <summary>Source id. Search results keep the provider result id so citations can be correlated.</summary>
+    public string Id { get; }
+
+    /// <summary>Source title. A URL source may have none.</summary>
+    public string? Title { get; }
+
+    /// <summary>Provider-specific source metadata, such as a snippet, a file id or a page range.</summary>
+    public JsonElement? ProviderMetadata { get; }
+}
+
 /// <summary>A URL source cited by the model.</summary>
-public sealed class GeneratedSource : GeneratedContent
+public sealed class GeneratedSource : Source
 {
     /// <summary>Creates a source.</summary>
     public GeneratedSource(
@@ -429,29 +453,17 @@ public sealed class GeneratedSource : GeneratedContent
         string? title,
         JsonElement? providerMetadata = null
     )
-        : base("source")
+        : base(id, title, providerMetadata)
     {
-        Id = id;
         Url = url;
-        Title = title;
-        ProviderMetadata = providerMetadata;
     }
-
-    /// <summary>Source id. Search results keep the provider result id so citations can be correlated.</summary>
-    public string Id { get; }
 
     /// <summary>Source URL.</summary>
     public string Url { get; }
-
-    /// <summary>Optional title.</summary>
-    public string? Title { get; }
-
-    /// <summary>Provider-specific source metadata, such as a snippet or search-result id.</summary>
-    public JsonElement? ProviderMetadata { get; }
 }
 
 /// <summary>A document source, such as a retrieved file or a cited document.</summary>
-public sealed class GeneratedDocumentSource : GeneratedContent
+public sealed class GeneratedDocumentSource : Source
 {
     /// <summary>Creates a document source.</summary>
     public GeneratedDocumentSource(
@@ -461,29 +473,24 @@ public sealed class GeneratedDocumentSource : GeneratedContent
         string? filename = null,
         JsonElement? providerMetadata = null
     )
-        : base("source")
+        : base(
+            id ?? throw new ArgumentNullException(nameof(id)),
+            title ?? throw new ArgumentNullException(nameof(title)),
+            providerMetadata
+        )
     {
-        Id = id ?? throw new ArgumentNullException(nameof(id));
         MediaType = mediaType ?? throw new ArgumentNullException(nameof(mediaType));
-        Title = title ?? throw new ArgumentNullException(nameof(title));
         Filename = filename;
-        ProviderMetadata = providerMetadata;
     }
-
-    /// <summary>Source id.</summary>
-    public string Id { get; }
 
     /// <summary>IANA media type of the document.</summary>
     public string MediaType { get; }
 
     /// <summary>Document title.</summary>
-    public string Title { get; }
+    public new string Title => base.Title!;
 
     /// <summary>Optional file name.</summary>
     public string? Filename { get; }
-
-    /// <summary>Provider-specific source metadata, such as a file id or a page range.</summary>
-    public JsonElement? ProviderMetadata { get; }
 }
 
 /// <summary>
@@ -492,25 +499,13 @@ public sealed class GeneratedDocumentSource : GeneratedContent
 /// </summary>
 public sealed class Citation
 {
-    /// <summary>Creates a citation for a URL source.</summary>
+    /// <summary>Creates a citation.</summary>
     public Citation(
-        GeneratedSource source,
+        Source source,
         int? startIndex = null,
         int? endIndex = null,
         string? citedText = null
     )
-        : this((GeneratedContent)source, startIndex, endIndex, citedText) { }
-
-    /// <summary>Creates a citation for a document source.</summary>
-    public Citation(
-        GeneratedDocumentSource source,
-        int? startIndex = null,
-        int? endIndex = null,
-        string? citedText = null
-    )
-        : this((GeneratedContent)source, startIndex, endIndex, citedText) { }
-
-    private Citation(GeneratedContent source, int? startIndex, int? endIndex, string? citedText)
     {
         Source = source ?? throw new ArgumentNullException(nameof(source));
         StartIndex = startIndex;
@@ -519,7 +514,7 @@ public sealed class Citation
     }
 
     /// <summary>The referenced source: a <see cref="GeneratedSource"/> (URL) or a <see cref="GeneratedDocumentSource"/>.</summary>
-    public GeneratedContent Source { get; }
+    public Source Source { get; }
 
     /// <summary>Start offset in the containing generated text, when the provider supplied one.</summary>
     public int? StartIndex { get; }
