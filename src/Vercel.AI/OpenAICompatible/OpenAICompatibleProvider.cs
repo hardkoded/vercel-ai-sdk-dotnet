@@ -265,11 +265,39 @@ public class OpenAICompatibleProvider : ProviderBase
         }
     }
 
-    /// <summary>Posts JSON and opens an SSE response. The caller disposes the result.</summary>
-    public async Task<OpenAICompatibleSseResponse> PostSseAsync(
+    /// <summary>
+    /// <see cref="PostJsonAsync(Uri, string, IReadOnlyDictionary{string, string?}?, CancellationToken)"/> for a model whose
+    /// upstream class passes its own <c>failedResponseHandler</c> to <c>postJsonToApi</c>.
+    /// </summary>
+    internal async Task<ProviderTextResponse> PostJsonAsync(
         Uri uri,
         string json,
         IReadOnlyDictionary<string, string?>? headers,
+        ResponseHandler<Exception> failedResponseHandler,
+        CancellationToken cancellationToken
+    )
+    {
+        return await Http.WithFailedResponseHandler(failedResponseHandler)
+            .SendJsonStringAsync(HttpMethod.Post, uri, json, headers, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>Posts JSON and opens an SSE response. The caller disposes the result.</summary>
+    public Task<OpenAICompatibleSseResponse> PostSseAsync(
+        Uri uri,
+        string json,
+        IReadOnlyDictionary<string, string?>? headers,
+        CancellationToken cancellationToken
+    )
+    {
+        return PostSseAsync(uri, json, headers, null, cancellationToken);
+    }
+
+    internal async Task<OpenAICompatibleSseResponse> PostSseAsync(
+        Uri uri,
+        string json,
+        IReadOnlyDictionary<string, string?>? headers,
+        ResponseHandler<Exception>? failedResponseHandler,
         CancellationToken cancellationToken
     )
     {
@@ -293,6 +321,20 @@ public class OpenAICompatibleProvider : ProviderBase
         catch (HttpRequestException exception)
         {
             throw new ApiConnectionException("The connection to the provider failed.", exception);
+        }
+
+        if (!response.IsSuccessStatusCode && failedResponseHandler is not null)
+        {
+            using (response)
+            {
+                throw await failedResponseHandler(
+                        response,
+                        uri.ToString(),
+                        RequestBodies.FromJson(json),
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false);
+            }
         }
 
         if (!response.IsSuccessStatusCode)
