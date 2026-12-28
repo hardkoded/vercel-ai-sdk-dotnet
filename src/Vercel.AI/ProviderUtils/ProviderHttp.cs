@@ -627,7 +627,15 @@ public sealed class ProviderHttp
             }
 
             var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-            return ReadJsonLinesAsync(response, stream, limit, uri, cancellationToken);
+            // The iterator disposes the response when it ends. Cancelling one that was never read does it here.
+            return new Util.CancelUnreadEnumerable<JsonElement>(
+                ReadJsonLinesAsync(response, stream, limit, uri, cancellationToken),
+                () =>
+                {
+                    response.Dispose();
+                    return Task.CompletedTask;
+                }
+            );
         }
         catch
         {

@@ -471,7 +471,7 @@ public sealed class BatchTypesTests
         Assert.Equal(typeof(Task<BatchCancelResult>), BatchApi_Return("CancelBatchAsync"));
         Assert.Equal(typeof(Task<BatchListResult>), BatchApi_Return("ListBatchesAsync"));
         Assert.Equal(
-            typeof(IAsyncEnumerable<BatchItemResult>),
+            typeof(Vercel.AI.Util.AsyncIterableStream<BatchItemResult>),
             typeof(BatchApi)
                 .GetMethods()
                 .Single(m => m.Name == "GetBatchResults" && !m.IsGenericMethodDefinition)
