@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Text.Json;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
 
@@ -499,9 +500,11 @@ public static class Embed
         ValidateEmbeddingDimensions(request.Dimensions);
         var model = request.Model
             ?? throw new InvalidArgumentException("model", null, "model is required");
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
-            : cancellationToken;
+        using var cancellation = MergeAbortSignals.Merge(
+            request.CancellationToken,
+            cancellationToken
+        );
+        var token = cancellation.Token;
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
         var callId = (request.GenerateCallId ?? DefaultCallId)();
@@ -713,9 +716,11 @@ public static class EmbedMany
         Embed.ValidateEmbeddingDimensions(request.Dimensions);
         var model = request.Model
             ?? throw new InvalidArgumentException("model", null, "model is required");
-        var token = request.CancellationToken.CanBeCanceled
-            ? request.CancellationToken
-            : cancellationToken;
+        using var cancellation = MergeAbortSignals.Merge(
+            request.CancellationToken,
+            cancellationToken
+        );
+        var token = cancellation.Token;
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
         var callId = (request.GenerateCallId ?? Embed.DefaultCallId)();

@@ -3226,7 +3226,7 @@ A failed response throws the error of the failed handler. A handler that throws 
 
 ### Retries
 
-A provider model sends each request once, as upstream's providers do. A direct `DoGenerateAsync`, `DoStreamAsync`, `DoEmbedAsync` or other model call makes one attempt, and the `ApiException` it throws says in `IsRetryable` whether another attempt may succeed. The functions that call a model retry it: `generateText`, `streamText`, `embed`, `embedMany`, `generateImage`, `generateSpeech`, `transcribe`, `rerank`, `decide`, `extract`, `generateVideo` and the batch reads retry `maxRetries` times (2 by default), so `MaxRetries` limits the number of requests. `AiClient` retries with the default.
+A provider model sends each request once, as upstream's providers do. A direct `DoGenerateAsync`, `DoStreamAsync`, `DoEmbedAsync` or other model call makes one attempt, and the `ApiException` it throws says in `IsRetryable` whether another attempt may succeed. The functions that call a model retry it: `generateText`, `streamText`, `embed`, `embedMany`, `generateImage`, `generateSpeech`, `transcribe`, `rerank`, `decide`, `extract`, `generateVideo` and the batch reads retry `maxRetries` times (2 by default), so `MaxRetries` limits the number of requests. `AiClient` retries the same way: the options of `EmbedAsync`, `EmbedManyAsync`, `RerankAsync`, `GenerateImageAsync`, `GenerateSpeechAsync`, `TranscribeAsync`, `TranslateAsync`, `GenerateVideoAsync` and `EvaluateAsync` have their own `MaxRetries` (2 by default, 0 disables retries, a negative value throws an `InvalidArgumentException`).
 
 A call with no such function, such as a file or skill upload or a realtime client secret, is sent once.
 
@@ -3238,7 +3238,7 @@ A call with no such function, such as a file or skill upload or a realtime clien
 
 ## Embedding dimensions
 
-`Embed.EmbedAsync`, `EmbedMany.EmbedManyAsync`, and `AiClient.EmbedAsync` / `EmbedManyAsync` take an optional `Dimensions` setting. It requests an output vector size and must be a positive integer. Any other value throws an `InvalidArgumentException` for parameter `dimensions` before the model runs. `EmbedMany` sends the same value to every chunk and every retry, and the start events and the `OnEmbedStart` telemetry callback carry it. `AiClient` retries a retryable error with the default `maxRetries` of 2, but takes no `MaxRetries` setting and does not raise those events. Provider options are not changed.
+`Embed.EmbedAsync`, `EmbedMany.EmbedManyAsync`, and `AiClient.EmbedAsync` / `EmbedManyAsync` take an optional `Dimensions` setting. It requests an output vector size and must be a positive integer. Any other value throws an `InvalidArgumentException` for parameter `dimensions` before the model runs. `EmbedMany` sends the same value to every chunk and every retry, and the start events and the `OnEmbedStart` telemetry callback carry it. `AiClient` retries a retryable error `EmbedOptions.MaxRetries` times (2 by default), but does not raise those events. Provider options are not changed.
 
 A provider option for the same setting wins over `Dimensions`. When both are unset, the field is left out of the request.
 
