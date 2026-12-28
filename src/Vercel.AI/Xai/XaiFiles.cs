@@ -530,7 +530,8 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         );
     }
 
-    // HttpClient.Timeout stops at the headers of a streamed request, so it is applied to the error body here.
+    // A streamed request skips HttpClient.Timeout and MaxResponseContentBufferSize for the body, so the
+    // error body gets both here.
     private async Task<Exception> DownloadFailedResponseHandlerAsync(
         HttpResponseMessage response,
         string url,
@@ -543,13 +544,20 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         try
         {
             return await XaiError
-                .FailedResponseHandlerAsync(response, url, requestBodyValues, timeout.Token)
+                .FailedResponseHandlerAsync(
+                    response,
+                    url,
+                    requestBodyValues,
+                    _httpClient.MaxResponseContentBufferSize,
+                    timeout.Token
+                )
                 .ConfigureAwait(false);
         }
         catch (OperationCanceledException exception)
             when (!cancellationToken.IsCancellationRequested)
         {
-            throw new ApiTimeoutException("The provider call timed out.", exception);
+            // returned, not thrown: ProcessResponseAsync would wrap a thrown one
+            return new ApiTimeoutException("The provider call timed out.", exception);
         }
     }
 

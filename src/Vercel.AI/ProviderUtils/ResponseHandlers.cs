@@ -409,7 +409,9 @@ public static class ResponseHandlers
                 throw new InvalidOperationException("Empty response body");
             }
 
-            var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+            var stream = await CancellableReads
+                .ReadAsStreamAsync(response.Content, cancellationToken)
+                .ConfigureAwait(false);
             var headers = JsonStreams.ExtractResponseHeaders(response);
             var body = WrapResponseBodyStream(
                 stream,
