@@ -6,6 +6,7 @@ using System.Text;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.Tests.MoreProviders;
+using Vercel.AI.Tests.Streaming;
 using Vercel.AI.Xai;
 
 namespace Vercel.AI.Tests;
@@ -456,23 +457,23 @@ public sealed class XaiParityTests
     public async Task Download_gets_the_content_route()
     {
         var payload = Encoding.UTF8.GetBytes("{\"result\":\"ok\"}\n");
-        var handler = new ParityHandler(_ =>
-            ParityHandler.Bytes(payload, "application/octet-stream")
-        );
+        // the body is not written yet, so the call returns only if it does not read it first
+        var handler = new GatedStreamHandler("application/octet-stream");
         var files = Client(handler);
         var result = await files
             .DownloadAsync(
                 new Dictionary<string, string?> { ["xai"] = "file-abc123" },
                 CancellationToken.None
             )
+            .WaitAsync(TimeSpan.FromSeconds(10))
             .ConfigureAwait(false);
-        Assert.Equal(
-            "https://api.x.ai/v1/files/file-abc123/content",
-            handler.Calls[0].Uri.AbsoluteUri
-        );
-        Assert.Equal(HttpMethod.Get, handler.Calls[0].Method);
+        Assert.Equal("https://api.x.ai/v1/files/file-abc123/content", handler.RequestUri);
+        Assert.Equal(HttpMethod.Get, handler.RequestMethod);
+        handler.Body.Write(payload);
+        handler.Body.Complete();
+        using var content = result.Content;
         using var buffer = new MemoryStream();
-        await result.Content.CopyToAsync(buffer).ConfigureAwait(false);
+        await content.CopyToAsync(buffer).ConfigureAwait(false);
         Assert.Equal(payload, buffer.ToArray());
     }
 
