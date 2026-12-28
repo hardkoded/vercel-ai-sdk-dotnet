@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.Gateway;
-using Vercel.AI.Provider;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Prompt;
 
@@ -14,6 +14,7 @@ public static class GatewayErrorWrappers
 
     /// <summary>
     /// Returns <paramref name="error"/> unchanged unless it is a <see cref="GatewayAuthenticationError"/>.
+    /// The replacement is an <see cref="AiSdkError"/> named <c>GatewayAuthenticationError</c>, or <c>GatewayError</c> in production.
     /// Maps to <c>wrapGatewayError</c>.
     /// </summary>
     public static Exception WrapGatewayError(Exception error)
@@ -25,13 +26,15 @@ public static class GatewayErrorWrappers
 
         if (IsProductionEnvironment())
         {
-            return new AiSdkException(
+            return new AiSdkError(
+                "GatewayError",
                 "Unauthenticated. Configure AI_GATEWAY_API_KEY or use a provider module. Learn more: "
                     + MoreInfoUrl
             );
         }
 
-        return new Exception(
+        return new AiSdkError(
+            "GatewayAuthenticationError",
             "\u001b[1m\u001b[31mUnauthenticated request to AI Gateway.\u001b[0m\n\n"
                 + "To authenticate, set the \u001b[33mAI_GATEWAY_API_KEY\u001b[0m environment variable with your API key.\n\n"
                 + "Alternatively, you can use a provider module instead of the AI Gateway.\n\n"

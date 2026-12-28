@@ -39,6 +39,7 @@ public static Exception WrapGatewayError(Exception error)
 
 
 Returns `error` unchanged unless it is a [GatewayAuthenticationError](/api/Vercel.AI.Gateway/GatewayAuthenticationError/).
+The replacement is an [AiSdkError](/api/Vercel.AI.Util/AiSdkError/) named `GatewayAuthenticationError`, or `GatewayError` in production.
 Maps to `wrapGatewayError`.
 
 **Parameters**
@@ -49,4 +50,4 @@ Maps to `wrapGatewayError`.
 
 **Returns:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/WrapGatewayError.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/WrapGatewayError.cs#L20)

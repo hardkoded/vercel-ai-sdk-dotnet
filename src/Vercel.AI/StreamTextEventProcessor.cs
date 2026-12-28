@@ -53,6 +53,7 @@ internal sealed class StreamTextEventProcessor
     // when the stream ends before the step produces a result:
     private GenerateTextStepStartEvent? _openStep;
     private Exception? _openStepError;
+    private Exception? _openStepRawError;
 
     public StreamTextEventProcessor(
         StreamTextOptions options,
@@ -221,10 +222,11 @@ internal sealed class StreamTextEventProcessor
             _stepsSource.TrySetException(exception);
             var streamError = exception;
             // an erroring stream skips the flush: report the failed step, then the error to telemetry:
+            var wrappedError = GatewayErrorWrappers.WrapGatewayError(exception);
             if (!_abort.Stopped && _abort.Error == null)
             {
                 await Generation
-                    .NotifyStepErrorAsync(_options, _openStep, exception)
+                    .NotifyStepErrorAsync(_options, _openStep, wrappedError)
                     .ConfigureAwait(false);
             }
 
@@ -233,10 +235,11 @@ internal sealed class StreamTextEventProcessor
                 await StreamTextErrorHandling
                     .InvokeOnErrorAsync(
                         _options,
-                        exception,
+                        wrappedError,
                         CancellationToken.None,
                         swallow: false,
-                        callId: CallId
+                        callId: CallId,
+                        telemetryError: exception
                     )
                     .ConfigureAwait(false);
             }
@@ -275,15 +278,21 @@ internal sealed class StreamTextEventProcessor
 
                 if (!handledForRetry)
                 {
-                    _openStepError = error.Error ?? new AiSdkException(error.Message);
+                    // The part on the stream and telemetry keep the raw error. The step and onError get the wrapped one.
+                    _openStepRawError = error.Error;
+                    var wrappedError = GatewayErrorWrappers.WrapGatewayError(
+                        error.Error ?? new AiSdkException(error.Message)
+                    );
+                    _openStepError = wrappedError;
 
-                    await NotifyErrorAsync(error).ConfigureAwait(false);
+                    await NotifyErrorAsync(wrappedError).ConfigureAwait(false);
                 }
 
                 break;
             case StartStepPart start:
                 // reset the recorded data when a new step starts:
                 _openStepError = null;
+                _openStepRawError = null;
                 _stepContentAccumulator.Reset();
                 _executedResults = [];
                 _recordedRequest = start.Request;
@@ -347,16 +356,10 @@ internal sealed class StreamTextEventProcessor
         }
     }
 
-    private async Task NotifyErrorAsync(ErrorPart error)
+    private async Task NotifyErrorAsync(Exception error)
     {
         await StreamTextErrorHandling
-            .InvokeOnErrorAsync(
-                _options,
-                error.Error ?? new AiSdkException(error.Message),
-                Token,
-                swallow: false,
-                reportToTelemetry: false
-            )
+            .InvokeOnErrorAsync(_options, error, Token, swallow: false, reportToTelemetry: false)
             .ConfigureAwait(false);
     }
 
@@ -625,7 +628,7 @@ internal sealed class StreamTextEventProcessor
                             telemetryOnError(
                                 new TelemetryErrorEvent(
                                     CallId,
-                                    _recordedNoOutputError ?? stepError
+                                    _recordedNoOutputError ?? _openStepRawError ?? stepError
                                 ),
                                 Token
                             ),
