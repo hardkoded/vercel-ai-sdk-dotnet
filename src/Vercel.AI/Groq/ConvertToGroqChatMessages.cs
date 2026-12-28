@@ -51,6 +51,8 @@ internal static class ConvertToGroqChatMessages
                         }
                     );
                     break;
+                case ToolApprovalResponseModelMessage:
+                    break;
                 default:
                     throw new AiSdkException("Unsupported role: " + message.Role);
             }

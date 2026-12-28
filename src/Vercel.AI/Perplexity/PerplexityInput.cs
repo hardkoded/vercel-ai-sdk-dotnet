@@ -48,6 +48,11 @@ internal static class PerplexityInput
                         )
                     );
                     break;
+                case ToolApprovalResponseModelMessage:
+                    throw new UnsupportedFunctionalityException(
+                        "tool approval responses",
+                        "'tool approval responses' functionality not supported."
+                    );
                 default:
                     throw new AiSdkException("Unsupported prompt role '" + message.Role + "'.");
             }

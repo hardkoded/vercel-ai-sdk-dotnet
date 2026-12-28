@@ -2209,10 +2209,13 @@ public sealed class ToolApprovalResponseModelMessage : ModelMessage
     public bool ProviderExecuted { get; }
 
     /// <summary>
-    /// For a denied provider-executed call, the <c>execution-denied</c> result sent in the same tool message, after the response.
-    /// The generation loop sets it while it prepares the prompt.
+    /// For a denied provider-executed call, the <c>execution-denied</c> result that goes with the response.
+    /// The generation loop sets it while it prepares the prompt. The model receives it as a result of the tool message.
     /// </summary>
     public ToolModelMessage? DeniedToolResult { get; init; }
+
+    /// <summary>How many results of the carrying tool message come before this response. Keeps the part order of upstream's tool content.</summary>
+    internal int PrecedingResults { get; init; }
 
     /// <summary>Provider options of the tool message that carried this response and no results. They are combined with the next tool message.</summary>
     internal IReadOnlyDictionary<string, JsonElement>? MessageProviderOptions
@@ -2453,7 +2456,7 @@ public class ToolModelMessage : ModelMessage
         }
     }
 
-    /// <summary>The <c>tool-approval-response</c> parts of this tool message, which come before its results. Maps to the <c>tool-approval-response</c> parts of upstream's tool content.</summary>
+    /// <summary>The <c>tool-approval-response</c> parts of this tool message. They come before its results, except in a prompt where consecutive tool messages were combined, which keeps the order of the parts. Maps to the <c>tool-approval-response</c> parts of upstream's tool content.</summary>
     public IReadOnlyList<ToolApprovalResponseModelMessage> ApprovalResponses
     {
         get => _approvalResponses ?? [];
@@ -2536,9 +2539,17 @@ public class ToolModelMessage : ModelMessage
             }
 
             var responses = tool.ApprovalResponses;
+            var sent = 0;
             for (var i = 0; i < responses.Count; i++)
             {
                 var response = responses[i];
+                var preceding = Math.Min(response.PrecedingResults, tool.Results.Count);
+                if (preceding > sent)
+                {
+                    expanded.Add(tool.Slice(sent, preceding));
+                    sent = preceding;
+                }
+
                 if (
                     i == responses.Count - 1
                     && tool.Results.Count == 0
@@ -2560,13 +2571,50 @@ public class ToolModelMessage : ModelMessage
                 expanded.Add(response);
             }
 
-            if (tool.Results.Count > 0)
+            if (tool.Results.Count > sent)
             {
-                expanded.Add(tool.WithoutApprovalResponses());
+                expanded.Add(
+                    sent == 0
+                        ? tool.WithoutApprovalResponses()
+                        : tool.Slice(sent, tool.Results.Count)
+                );
             }
         }
 
         return expanded;
+    }
+
+    // The approval responses and the results of this message, in the order of upstream's tool content.
+    internal IEnumerable<ModelMessage> OrderedParts()
+    {
+        var approvals = ApprovalResponses;
+        var next = 0;
+        for (var index = 0; index < Results.Count; index++)
+        {
+            while (next < approvals.Count && approvals[next].PrecedingResults <= index)
+            {
+                yield return approvals[next++];
+            }
+
+            yield return Results[index];
+        }
+
+        while (next < approvals.Count)
+        {
+            yield return approvals[next++];
+        }
+    }
+
+    // The results between two approval responses. The options of the message stay with its last result.
+    private ToolModelMessage Slice(int start, int end)
+    {
+        var options = end == Results.Count ? MessageProviderOptions : null;
+        return end - start == 1 && options == null
+            ? Results[start]
+            : new ToolModelMessage(Results.Skip(start).Take(end - start).ToArray())
+            {
+                MessageProviderOptions = options,
+            };
     }
 
     // The results without the approval responses. They are the results of this message, so no result is rebuilt.
@@ -2581,7 +2629,7 @@ public class ToolModelMessage : ModelMessage
     /// <summary>The tool results this message carries, one per executed call. A single-result message lists itself.</summary>
     public IReadOnlyList<ToolModelMessage> Results => _results ??= new[] { this };
 
-    /// <summary>Splits grouped tool messages into one message per result, in order, after the approval responses they carry. Other messages pass through.</summary>
+    /// <summary>Splits grouped tool messages into one message per result, in order, with the approval responses they carry in their places. Other messages pass through.</summary>
     public static IReadOnlyList<ModelMessage> Flatten(IReadOnlyList<ModelMessage> messages)
     {
         messages = ExpandApprovalResponses(messages);

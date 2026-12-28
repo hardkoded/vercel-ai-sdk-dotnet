@@ -515,6 +515,7 @@ public sealed class OpenAICompatibleCompletionLanguageModel : ILanguageModel
                     text.Append("\n\n");
                     break;
                 case ToolModelMessage:
+                case ToolApprovalResponseModelMessage:
                     throw OpenAICompatibleChat.Unsupported("tool messages");
                 default:
                     throw new AiSdkException("Unsupported role: " + messages[i].Role + ".");

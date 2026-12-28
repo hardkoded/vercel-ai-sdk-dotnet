@@ -68,11 +68,12 @@ internal static class StringifyForTelemetry
                         ["type"] = "tool-result",
                         ["toolCallId"] = tool.ToolCallId,
                         ["toolName"] = tool.ToolName,
-                        ["output"] = tool.OutputContent is { } content
-                            ? Gateway.V4Json.ToolContentOutput(content)
-                            : Gateway.V4Json.ToolOutput(tool.OutputJson, tool.IsError),
+                        ["output"] = Gateway.V4Json.ToolMessageOutput(tool),
                     },
                 };
+                break;
+            case ToolApprovalResponseModelMessage approval:
+                node["content"] = new JsonArray { Gateway.V4Json.ApprovalResponsePart(approval) };
                 break;
         }
 

@@ -1029,7 +1029,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
 
     private static bool HasToolContent(IReadOnlyList<ModelMessage> prompt) =>
         prompt.Any(message =>
-            message is ToolModelMessage
+            message is ToolModelMessage { Results.Count: > 0 }
             || (
                 message is AssistantModelMessage assistant
                 && assistant.Parts.Any(part =>

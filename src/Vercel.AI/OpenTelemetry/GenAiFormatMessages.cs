@@ -345,12 +345,16 @@ internal static class GenAiFormatMessages
                 break;
             case ToolModelMessage tool:
                 var parts = new List<Dictionary<string, object?>>();
-                parts.AddRange(tool.ApprovalResponses.Select(ApprovalResponse));
-                if (tool.ApprovalResponses.Count == 0 || tool.Results.Count > 0)
+                foreach (var part in tool.OrderedParts())
                 {
-                    parts.AddRange(
-                        tool.Results.Where(r => r.ToolCallId.Length > 0).Select(ToolResult)
-                    );
+                    if (part is ToolApprovalResponseModelMessage response)
+                    {
+                        parts.Add(ApprovalResponse(response));
+                    }
+                    else if (part is ToolModelMessage { ToolCallId.Length: > 0 } result)
+                    {
+                        parts.Add(ToolResult(result));
+                    }
                 }
 
                 yield return Message("tool", parts);

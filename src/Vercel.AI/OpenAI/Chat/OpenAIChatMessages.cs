@@ -191,6 +191,8 @@ public static class OpenAIChatMessages
                     }
 
                     break;
+                case ToolApprovalResponseModelMessage:
+                    break;
                 default:
                     throw new AiSdkException("Unsupported message role '" + message.Role + "'.");
             }

@@ -26,7 +26,8 @@ public static class V4Json
     internal static string CallOptions(LanguageModelCallOptions options, bool stream)
     {
         var prompt = new JsonArray();
-        foreach (var message in ToolModelMessage.Flatten(options.Prompt))
+        // Upstream sends the prompt as it is, so a tool message stays one message with all its parts.
+        foreach (var message in options.Prompt)
         {
             prompt.Add(Message(message));
         }
@@ -564,19 +565,12 @@ public static class V4Json
 
                 return new JsonObject { ["role"] = "assistant", ["content"] = assistantParts };
             case ToolModelMessage tool:
+                return new JsonObject { ["role"] = "tool", ["content"] = ToolParts(tool) };
+            case ToolApprovalResponseModelMessage approval:
                 return new JsonObject
                 {
                     ["role"] = "tool",
-                    ["content"] = new JsonArray
-                    {
-                        new JsonObject
-                        {
-                            ["type"] = "tool-result",
-                            ["toolCallId"] = tool.ToolCallId,
-                            ["toolName"] = tool.ToolName,
-                            ["output"] = ToolMessageOutput(tool),
-                        },
-                    },
+                    ["content"] = new JsonArray { ApprovalResponsePart(approval) },
                 };
             default:
                 throw new AiSdkException("Unsupported message role '" + message.Role + "'.");
@@ -943,8 +937,61 @@ public static class V4Json
         return part;
     }
 
-    private static JsonNode ToolMessageOutput(ToolModelMessage tool)
+    private static JsonArray ToolParts(ToolModelMessage tool)
     {
+        var parts = new JsonArray();
+        foreach (var part in tool.OrderedParts())
+        {
+            parts.Add(
+                part is ToolModelMessage result
+                    ? new JsonObject
+                    {
+                        ["type"] = "tool-result",
+                        ["toolCallId"] = result.ToolCallId,
+                        ["toolName"] = result.ToolName,
+                        ["output"] = ToolMessageOutput(result),
+                    }
+                    : ApprovalResponsePart((ToolApprovalResponseModelMessage)part)
+            );
+        }
+
+        return parts;
+    }
+
+    internal static JsonObject ApprovalResponsePart(ToolApprovalResponseModelMessage approval)
+    {
+        var part = new JsonObject
+        {
+            ["type"] = "tool-approval-response",
+            ["approvalId"] = approval.ApprovalId,
+            ["approved"] = approval.Approved,
+        };
+        if (approval.Reason != null)
+        {
+            part["reason"] = approval.Reason;
+        }
+
+        return part;
+    }
+
+    internal static JsonNode ToolMessageOutput(ToolModelMessage tool)
+    {
+        if (tool.OutputType == "execution-denied")
+        {
+            var denied = new JsonObject { ["type"] = "execution-denied" };
+            if (tool.ExecutionDeniedReason != null)
+            {
+                denied["reason"] = tool.ExecutionDeniedReason;
+            }
+
+            if (tool.OutputProviderOptionsElement is { } providerOptions)
+            {
+                denied["providerOptions"] = providerOptions.ToNode();
+            }
+
+            return denied;
+        }
+
         return tool.OutputContent is { } content
             ? ToolContentOutput(content)
             : ToolOutput(tool.OutputJson, tool.IsError);
