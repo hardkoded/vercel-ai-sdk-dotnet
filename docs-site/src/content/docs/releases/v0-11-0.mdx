@@ -1,0 +1,198 @@
+---
+title: "v0.11.0"
+description: "Vercel AI SDK for .NET v0.11.0: AI Gateway Auto Routing with vercel/auto, Claude Opus 5.6 and Sonnet 5.6 with async tools, typed tool schemas and results, Gateway webhook verification, Open Responses parity, GPT-Live-1.2, ElevenLabs Scribe v3, and Gateway retries."
+sidebar:
+  label: "v0.11.0"
+  order: 1
+editUrl: "https://github.com/hardkoded/vercel-ai-sdk-dotnet/edit/main/docs-site/src/content/docs/releases/v0-11-0.mdx"
+---
+
+_Released December 28, 2026_
+
+The headline of v0.11.0 is **AI Gateway Auto Routing**: call `vercel/auto` and the Gateway picks a model for each request, cheap models for easy prompts and the strongest one for hard work, with no routing code on your side. **Claude Opus 5.6** and **Sonnet 5.6** arrive with **async tools**, so Claude keeps working while a slow tool runs. Tools, tool results, and `GenerateObjectAsync<T>` now take their **schemas from your .NET types**, so you never write a JSON string. The Gateway adds **webhook verification** and finally **retries** retryable errors. This release also removes every deprecated alias, so read the [breaking changes](#breaking-changes) before you upgrade.
+
+```bash
+dotnet add package Vercel.AI --version 0.11.0
+```
+
+The full changelog is on the [GitHub release](https://github.com/hardkoded/vercel-ai-sdk-dotnet/releases/tag/v0.11.0). Compare: [v0.10.0...v0.11.0](https://github.com/hardkoded/vercel-ai-sdk-dotnet/compare/v0.10.0...v0.11.0).
+
+## AI Gateway Auto Routing with `vercel/auto`
+
+[Auto Routing](https://vercel.com/docs/ai-gateway/models-and-providers/auto-routing) is a router model on the AI Gateway, in public beta. Send a text request to `vercel/auto` and a small decision model rates how hard the request is (Light, Standard, Advanced, or Frontier). The Gateway then ranks its target models by capability and price and sends the request to the best fit. Routine prompts land on lower-cost models and hard prompts on the most capable one, and your code keeps calling a single model ID.
+
+v0.11.0 adds `GatewayModelId.VercelAuto` and the router to the Gateway model catalog ([#3105](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3105), [#3137](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3137)). It is a normal language model ID, so it works with `GenerateTextAsync`, `StreamTextAsync`, and agents:
+
+```csharp
+using Vercel.AI;
+using Vercel.AI.Gateway;
+
+var client = new AiClient(GatewayProvider.Create());
+var conversationId = $"sess_{Guid.NewGuid()}";
+
+var result = await client.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        ModelId = GatewayModelId.VercelAuto, // "vercel/auto"
+        Prompt = "Explain the difference between optimistic and pessimistic locking.",
+        // One ID per conversation keeps it on its model and the prompt cache warm.
+        ProviderOptions = new GatewayProviderOptions { SessionId = conversationId },
+    }
+);
+
+Console.WriteLine(result.Text);
+
+// Which model and provider actually answered?
+if (
+    result.ProviderMetadata is { } metadata
+    && metadata.TryGetProperty("gateway", out var gateway)
+    && gateway.TryGetProperty("routing", out var routing)
+)
+{
+    Console.WriteLine($"Model: {routing.GetProperty("canonicalSlug")}");
+    Console.WriteLine($"Provider: {routing.GetProperty("finalProvider")}");
+}
+```
+
+What to know:
+
+- **See every decision.** `providerMetadata.gateway.routing` names the served model (`canonicalSlug`) and provider (`finalProvider`). `providerMetadata.gateway.router` holds the ranked `candidates`, anything `dropped`, and `decision.outcome` (`rated`, `pin`, `skipped`, `timeout`, `unavailable`, or `failed`). The same decision shows in the AI Gateway logs.
+- **Session affinity keeps a conversation on its model.** With `SessionId`, follow-up turns stay on the pinned model and reuse its warm cache. A new message can only move the conversation up to a more capable model while the cache is warm. Tool-result turns never trigger a new rating. Set `SessionAffinity = false` to rate every request.
+- **Users can steer it in plain words.** A message like "use your smartest model for this" or "switch to a cheaper model" steps the conversation up or down one target model, or to the strongest. "Go back to picking the model automatically" resets it. With a `SessionId`, the choice holds across turns.
+- **Pricing.** There is no routing surcharge. A request is billed as up to two standard requests: the decision call (logged as `vercel/decision`) and the routed request at the served model's rates.
+- **Compliance.** `vercel/auto` doesn't require ZDR for target models by default. Set `ZeroDataRetention = true` and `DisallowPromptTraining = true` in `GatewayProviderOptions` when your team qualifies. Team model and provider allowlists narrow the targets. Auto Routing uses Vercel's credentials, so BYOK doesn't apply.
+- **When not to use it.** Call a model directly when every request must hit the same model, such as evals or reproducible output.
+
+`GatewayModelCapabilitiesLookup.Get("vercel/auto")` returns the router entry: it lists no providers and no per-model options, because the router picks the model per request. `gateway` provider options still apply. See the [Auto Routing guide](/auto-routing/), which we ran against the live Gateway, and [Vercel AI Gateway](/models/vercel-ai-gateway/).
+
+The same catalog update adds the Gateway's new models as `Gateway*ModelId` constants and removes 11 retired ones (see [breaking changes](#breaking-changes)). A string ID still works for any model.
+
+## Claude Opus 5.6 and Sonnet 5.6, with async tools
+
+`claude-opus-5-6` and `claude-sonnet-5-6` are available on Anthropic and Amazon Bedrock, and as `anthropic/claude-opus-5.6` and `anthropic/claude-sonnet-5.6` (`GatewayModelId.AnthropicClaudeSonnet56`) on the AI Gateway, with adaptive thinking ([#2917](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2917)). When the model reports `schema_enforcement_failed`, the call now finishes with `FinishReason.Error` and the tool call doesn't run.
+
+Claude 5.6 also supports **async tools**: Claude gets a `running` result at once, keeps working, and receives the final result in a later step ([#2921](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2921), [#2942](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2942), [#2945](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2945), [#2948](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2948)). Mark a tool `Async` and add Claude's wait tool:
+
+```csharp
+using Vercel.AI;
+using Vercel.AI.Anthropic;
+using Vercel.AI.Gateway;
+
+var runTests = Tool.Function(
+    "run_tests",
+    "Run a package test suite. A run takes minutes.",
+    async (RunTestsInput input, CancellationToken cancellationToken) =>
+    {
+        await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
+        return $"{input.Package}: 227 passed, 1 failed (test_login)";
+    }
+);
+runTests.ProviderOptions = new AnthropicToolOptions { Async = true };
+
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = GatewayProvider.Create().LanguageModel(GatewayModelId.AnthropicClaudeSonnet56),
+        Tools = [runTests, AnthropicTools.Wait20261101(maxWaitSeconds: 600)],
+        Prompt = "Run the tests of the api package and tell me what failed.",
+        StopWhen = StopWhen.IsStepCount(10),
+    }
+);
+
+Console.WriteLine(result.Text);
+
+record RunTestsInput(string Package);
+```
+
+`GenerateTextAsync`, `StreamTextAsync`, `Agent`, and the UI message history all handle it. The [Async tools guide](/async-tools/) walks through a real run, step by step. See also the [async tool examples](https://github.com/hardkoded/vercel-ai-sdk-dotnet/tree/main/examples/UIMessageStreamAnthropicAsyncToolCalling), which include a Blazor chat page ([#2992](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2992)).
+
+## Typed tools and objects: no more JSON strings
+
+Tool input and output schemas, inputs, and results are now typed ([#2988](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2988), [#2989](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2989)). The schema comes from your type, the input arrives deserialized, and the result is serialized for you, on `net10.0` and `netstandard2.0`:
+
+```csharp
+using Vercel.AI;
+using Vercel.AI.Gateway;
+
+var weather = Tool.Function(
+    "weather",
+    "Returns a short forecast.",
+    (CityInput input, CancellationToken cancellationToken) =>
+        Task.FromResult(new { city = input.City, forecast = "sunny" })
+);
+
+var client = new AiClient(GatewayProvider.Create());
+var result = await client.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        ModelId = "openai/gpt-6.2-sol",
+        Prompt = "Weather in Lisbon?",
+        Tools = [weather],
+        StopWhen = StopWhen.IsStepCount(4),
+    }
+);
+
+Console.WriteLine(result.Text);
+
+record CityInput(string City);
+```
+
+`GenerateObjectAsync<T>` and `StreamObjectAsync<T>` derive the schema from `T` when you don't set `Schema` ([#3038](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3038)):
+
+```csharp
+using Vercel.AI;
+using Vercel.AI.Gateway;
+using Vercel.AI.GenerateObject;
+
+var client = new AiClient(GatewayProvider.Create());
+var result = await client.GenerateObjectAsync(
+    new GenerateObjectOptions<Recipe> { ModelId = "openai/gpt-6.2-sol", Prompt = "A lasagna recipe" }
+);
+
+Console.WriteLine($"{result.Object.Name}: {result.Object.Steps.Count} steps");
+
+record Recipe(string Name, List<string> Steps);
+```
+
+## AI Gateway: webhooks and retries
+
+`GatewayWebhook.VerifyGatewayWebhookAsync` verifies the signed webhook the Gateway sends when a batch or async video job finishes ([#3032](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3032)). It checks the HMAC, the timestamp (300 s by default), and the body size (64 KiB), then returns a typed `GatewayBatchWebhookEvent` or `GatewayVideoWebhookEvent`. On failure it throws `GatewayWebhookVerificationError` with the status to answer (401, 413, or 400). It reads an ASP.NET Core `HttpRequest` or an `HttpRequestMessage`. The [Gateway webhooks guide](/gateway-webhooks/) builds the whole flow in ASP.NET Core, from starting a batch to verifying the delivery.
+
+Gateway calls that fail with a retryable error (408, 409, 429, or 5xx) are now retried up to `MaxRetries` and honor `retry-after` ([#3251](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3251)). Before, they threw after one request. Gateway generate and stream results now keep every part and field ([#3247](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3247), [#3280](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3280)), and batch results keep every content part ([#3214](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3214)).
+
+## More new models and features
+
+- **Open Responses** reaches parity with the HTTP `/v1/responses` spec: `store`, `previousResponseId`, `promptCacheKey`, `serviceTier`, URL citations, and more ([#3103](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3103)). The Meta Responses model moves to it, with its own web search tool ([#3107](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3107)).
+- **OpenAI**: GPT-Live-1.2 and the `speechEagerness` Live option ([#2926](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2926)), image results and typed output in the web search tool ([#3024](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3024), [#3079](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3079)), and `execute`, `needsApproval`, and async on the local shell, computer, custom, and tool search tools ([#3117](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3117)).
+- **ElevenLabs Scribe v3** transcription models, options, and response metadata ([#3022](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3022)).
+- **Google Vertex AI**: the full model matrix and catalog with model ID constants ([#2940](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2940), [#2973](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2973)), edge providers with an auth token generator ([#3120](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3120)), and manual activity detection in live transcription ([#2964](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2964)).
+- **Typed provider options** for every remaining provider ([#2891](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2891), [#2914](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2914), [#2938](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2938)), and every request's `ProviderOptions` accepts a `ToProviderOptions()` result ([#2893](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2893)).
+- The **`reset-step`** stream part ([#2930](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2930)), `VideoPrompt` from a plain string ([#2881](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2881)), and video models without a cast ([#2882](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2882)).
+- Capability tables for every provider are now generated from their catalogs ([#3013](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3013), [#3061](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3061)).
+
+## Fixes
+
+- MCP tool calls retry only when they're repeatable ([#2897](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2897)), and tools found by `ToolSearch` stay loaded in later turns ([#3076](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3076)).
+- Anthropic: tool calls cut off by `max_tokens` are reported ([#2898](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2898)), and MCP connector betas, images, and tool listings are kept ([#3100](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3100)).
+- A stopped chat no longer sends an answered tool approval, and `StopAsync` no longer misses a request about to start ([#2991](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2991), [#3040](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3040)).
+- Realtime sockets send nothing after a cancel ([#2905](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2905), [#2907](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2907), [#2951](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2951)).
+- Streams stop and dispose their source when cancelled, and follow the web streams standard for cancel and read-ahead ([#2999](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2999), [#3050](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3050), [#3142](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3142), [#3237](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3237)).
+- Emoji split across stream chunks (lone surrogates) survive every reader, writer, and envelope ([#3001](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3001), [#3048](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3048), [#3093](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3093)).
+- Provider responses go through the secure JSON parser and are validated against upstream's schemas, and API errors carry the request body values ([#3125](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3125), [#3195](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3195), [#3228](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3228)).
+- Large JSON responses no longer fail on a regex timeout ([#2932](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2932)), and xAI file uploads stream instead of buffering ([#3003](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3003)).
+- Provider-specific fixes for Amazon Bedrock, DeepInfra, Hume, Deepgram, fal, Fish Audio, Hugging Face, ByteDance, and Alibaba. See the [full changelog](https://github.com/hardkoded/vercel-ai-sdk-dotnet/releases/tag/v0.11.0).
+
+## Breaking changes
+
+The port is v0, and this release lines its public API up with upstream:
+
+- **Deprecated aliases are gone.** Every `[Obsolete]` member is removed ([#3115](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3115)), and so are aliases that were never marked ([#3159](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3159)). Use `Decide*` / `Decision*` instead of `Evaluate*` / `Evaluation*`, and the current callback names instead of `OnStepFinish`, `OnFinish`, and `ExperimentalOn*`.
+- `StreamTranscribe` is now **`StreamTranscription`** (`StreamTranscriptionRequest`, `StreamTranscriptionResult`) ([#3056](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3056)).
+- **Gateway catalog:** the constants for `meta/muse-spark-1.2-contributor`, `meta/muse-spark-1.3-contributor`, `minimax/minimax-m2.7`, `moonshotai/kimi-k2`, `moonshotai/kimi-k2.7-code`, `moonshotai/kimi-k2.7-code-highspeed`, `nace-ai/drex-max-v1.2`, `openai/o1`, `openai/o4-mini`, `subquadratic/subq-snap-1.2`, and `thinkingmachines/inkling` are removed ([#3137](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3137)).
+- `result.Sources` is a list of `Source` and includes document sources. Read URLs with `result.Sources.OfType<GeneratedSource>()` ([#3287](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3287)).
+- Anthropic results return `GeneratedReasoning` and `GeneratedCustom` and keep thinking in `Response.Messages`. `AnthropicReasoningContent` and `AnthropicCustomContent` are removed ([#3145](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3145)).
+- The OpenAI, Azure, Meta, and Mistral provider tool factories return `Tool` ([#3067](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3067)), and OpenAI `customTool` takes upstream's text format ([#3160](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3160)). Google and Hugging Face tool results are `GeneratedToolResult` ([#3180](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3180)).
+- Batches take `Tool`, reject a tool result without a call, give status, cancel, list, and results their own options types, and let unread results be cancelled ([#3154](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3154), [#3188](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3188), [#3219](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3219)).
+- Token and character counts can be fractional, and response time fields match upstream ([#3234](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3234), [#3268](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3268), [#3176](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3176)).
+- `ElementStream()` throws when the output has no elements ([#3136](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3136)), custom element transforms receive the `EnrichedStreamPart` ([#3084](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3084)), and the port-only `Vercel.AI.Util.TextStreamPart` is removed ([#2995](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2995)).
+- OpenAI and xAI file, skill, and image responses are validated against upstream's schemas ([#3204](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/3204)).

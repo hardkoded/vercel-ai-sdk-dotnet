@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <PropertyGroup>
+        <Description>Starts an AI Gateway batch with a webhook and verifies the signed delivery in an ASP.NET Core endpoint.</Description>
+    </PropertyGroup>
+</Project>

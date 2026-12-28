@@ -57,10 +57,13 @@ export default defineConfig({
                     items: [
                         { label: "Quickstart", slug: "quickstart" },
                         { label: "Tools", slug: "tools" },
+                        { label: "Async tools", slug: "async-tools" },
                         { label: "Compaction", slug: "compaction" },
                         { label: "Speech", slug: "speech" },
                         { label: "Streaming", slug: "streaming" },
                         { label: "Providers", slug: "providers" },
+                        { label: "Auto Routing", slug: "auto-routing" },
+                        { label: "Gateway webhooks", slug: "gateway-webhooks" },
                         { label: "TypeSafe", slug: "typesafe-ai" },
                         { label: "ScaleDown", slug: "scaledown" },
                         { label: "Realtime", slug: "realtime" },
@@ -76,6 +79,7 @@ export default defineConfig({
                     label: "Releases",
                     items: [
                         { label: "Overview", slug: "releases" },
+                        { label: "v0.11.0", slug: "releases/v0-11-0" },
                         { label: "v0.10.0", slug: "releases/v0-10-0" },
                         { label: "v0.8.0", slug: "releases/v0-8-0" },
                         { label: "v0.7.0", slug: "releases/v0-7-0" },

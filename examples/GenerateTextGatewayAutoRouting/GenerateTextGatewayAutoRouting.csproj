@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Lets the AI Gateway pick the model of each request with vercel/auto, and reads which model answered.</Description>
+    </PropertyGroup>
+</Project>

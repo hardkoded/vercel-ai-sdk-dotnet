@@ -88,6 +88,27 @@ const pages = [
         legacy: "articles/parallel.html",
         target: "/parallel/",
     },
+    {
+        source: "docs/articles/auto-routing.md",
+        output: "auto-routing.md",
+        title: "Auto Routing",
+        label: "Auto Routing",
+        target: "/auto-routing/",
+    },
+    {
+        source: "docs/articles/async-tools.md",
+        output: "async-tools.md",
+        title: "Async tools",
+        label: "Async tools",
+        target: "/async-tools/",
+    },
+    {
+        source: "docs/articles/gateway-webhooks.md",
+        output: "gateway-webhooks.md",
+        title: "Gateway webhooks",
+        label: "Gateway webhooks",
+        target: "/gateway-webhooks/",
+    },
 ];
 
 // docs/articles/models/*.md: one page per provider, hand-written, with MarkdownSnippets examples.
