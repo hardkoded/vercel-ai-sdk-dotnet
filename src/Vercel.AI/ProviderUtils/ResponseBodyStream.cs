@@ -97,6 +97,14 @@ internal sealed class ResponseBodyStream(
         base.Dispose(disposing);
     }
 
+#if NET
+    public override async ValueTask DisposeAsync()
+    {
+        await inner.DisposeAsync().ConfigureAwait(false);
+        GC.SuppressFinalize(this);
+    }
+#endif
+
     // A cancelled read stays as it is, as upstream passes an abort error through.
     private bool IsReadFailure(Exception error, CancellationToken cancellationToken) =>
         ResponseHandlers.IsReadFailure(error)

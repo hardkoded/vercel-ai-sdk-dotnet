@@ -99,9 +99,15 @@ public static class AmazonBedrockErrors
         try
         {
             using var document = SecureJson.ParseDocument(body!);
-            return FormatMessage(document.RootElement) is null
+            var root = document.RootElement;
+            return
+                FormatMessage(root) is null
+                || (
+                    root.TryGetProperty("type", out var type)
+                    && type.ValueKind is not (JsonValueKind.String or JsonValueKind.Null)
+                )
                 ? null
-                : document.RootElement.Clone();
+                : root.Clone();
         }
         catch (JsonException)
         {
