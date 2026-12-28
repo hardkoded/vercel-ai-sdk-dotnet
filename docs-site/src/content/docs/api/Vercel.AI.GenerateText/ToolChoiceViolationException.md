@@ -68,7 +68,7 @@ public IReadOnlyList<GeneratedContent> Content { get; }
 ```
 
 
-Content from the rejected model call.
+Content of the rejected model call, as the model sent it. A tool call here is not parsed, repaired or refined. Maps to `content`.
 
 **Value:** [IReadOnlyList&lt;GeneratedContent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 

@@ -7,6 +7,7 @@ using Vercel.AI.Gateway;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
 using Vercel.AI.Testing;
+using Vercel.AI.Tests.Upstream.Telemetry;
 
 namespace Vercel.AI.Tests.Upstream.GenerateText;
 
@@ -336,6 +337,57 @@ public sealed class GenerateTextBehaviorTests
         Assert.Same(result.Steps[result.Steps.Count - 1], result.FinalStep);
     }
 
+    [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/generate-text.test.ts::generateText > result.steps::should calculate throughput from response time and track tool execution time",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_calculate_throughput_from_response_time_and_track_tool_execution_time()
+    {
+        // Step start, model response, tool start, tool end, step end. Upstream times the tool with performance.now.
+        var clock = new Queue<double>([1000, 1500, 1500, 1800, 2000]);
+        var model = new TestLanguageModel
+        {
+            OnGenerate = _ => new LanguageModelGenerateResult(
+                new GeneratedContent[]
+                {
+                    new GeneratedToolCall("call-1", "tool1", "{ \"value\": \"value\" }"),
+                },
+                FinishReason.ToolCalls,
+                new LanguageModelUsage(3, 10, 13)
+            ),
+        };
+
+        var result = await Client()
+            .GenerateTextAsync(
+                new GenerateTextOptions
+                {
+                    Model = model,
+                    Prompt = "test-input",
+                    Tools = new[]
+                    {
+                        Tool.Function(
+                            "tool1",
+                            null,
+                            "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}}}",
+                            (_, _) => Task.FromResult("result1")
+                        ),
+                    },
+                    NowMs = () => clock.Dequeue(),
+                }
+            );
+
+        var performance = result.FinalStep.Performance;
+        Assert.Equal(20, performance.EffectiveOutputTokensPerSecond);
+        Assert.Null(performance.OutputTokensPerSecond);
+        Assert.Null(performance.InputTokensPerSecond);
+        Assert.Equal(26, performance.EffectiveTotalTokensPerSecond);
+        Assert.Equal(1000, performance.StepTimeMs);
+        Assert.Equal(500, performance.ResponseTimeMs);
+        Assert.Equal(300, Assert.Single(performance.ToolExecutionMs, t => t.Key == "call-1").Value);
+        Assert.Null(performance.TimeToFirstOutputMs);
+    }
+
     public static IEnumerable<object[]> NoneToolChoiceCases() =>
         [
             [ToolChoice.None, null!, FinishReason.Stop],
@@ -580,6 +632,110 @@ public sealed class GenerateTextBehaviorTests
         Assert.Equal("I will not call the tool.", ((GeneratedReasoning)error.Content[0]).Text);
         Assert.Equal("text", error.Content[1].Type);
         Assert.Equal("No tool call.", ((GeneratedText)error.Content[1]).Text);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/generate-text.test.ts::generateText > tool choice enforcement::should report the completed model call before rejecting a tool choice violation",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_report_the_completed_model_call_before_rejecting_a_tool_choice_violation()
+    {
+        var starts = 0;
+        var telemetryStarts = 0;
+        var ends = new List<LanguageModelCallEndEvent>();
+        var telemetryEnds = new List<LanguageModelCallEndEvent>();
+        using var metadata = JsonDocument.Parse("{\"testProvider\":{\"requestId\":\"request-1\"}}");
+        var clock = new Queue<double>([1000, 1500]);
+        var model = new TestLanguageModel
+        {
+            OnGenerate = _ => new LanguageModelGenerateResult(
+                new GeneratedContent[] { new GeneratedText("No tool call.") },
+                FinishReason.Stop,
+                new LanguageModelUsage(3, 10, 13),
+                "stop",
+                responseId: "response-1",
+                providerMetadata: metadata.RootElement.Clone(),
+                responseModelId: "response-model-id"
+            ),
+        };
+
+        await Assert.ThrowsAsync<ToolChoiceViolationException>(() =>
+            Client()
+                .GenerateTextAsync(
+                    new GenerateTextOptions
+                    {
+                        Model = model,
+                        Prompt = "test-input",
+                        ToolChoice = ToolChoice.Required,
+                        Tools = new[]
+                        {
+                            Tool.Function(
+                                "tool1",
+                                null,
+                                "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}}}",
+                                null
+                            ),
+                        },
+                        OnLanguageModelCallStart = (_, _) =>
+                        {
+                            starts++;
+                            return Task.CompletedTask;
+                        },
+                        OnLanguageModelCallEnd = (e, _) =>
+                        {
+                            ends.Add(e);
+                            return Task.CompletedTask;
+                        },
+                        Telemetry = new TelemetryOptions
+                        {
+                            Integrations =
+                            [
+                                new TestTelemetry
+                                {
+                                    OnLanguageModelCallStart = (_, _) =>
+                                    {
+                                        telemetryStarts++;
+                                        return Task.CompletedTask;
+                                    },
+                                    OnLanguageModelCallEnd = (e, _) =>
+                                    {
+                                        telemetryEnds.Add(e);
+                                        return Task.CompletedTask;
+                                    },
+                                },
+                            ],
+                        },
+                        GenerateCallId = () => "test-call-id",
+                        NowMs = () => clock.Dequeue(),
+                    }
+                )
+        );
+
+        Assert.Equal(1, starts);
+        Assert.Equal(1, telemetryStarts);
+        foreach (var end in new[] { Assert.Single(ends), Assert.Single(telemetryEnds) })
+        {
+            Assert.Equal("test-call-id", end.CallId);
+            Assert.Equal("test", end.Provider);
+            Assert.Equal("response-model-id", end.ModelId);
+            Assert.Equal(FinishReason.Stop, end.FinishReason);
+            Assert.Equal(
+                "No tool call.",
+                Assert.IsType<GeneratedText>(Assert.Single(end.Content)).Text
+            );
+            Assert.Equal("response-1", end.ResponseId);
+            Assert.Equal(
+                "request-1",
+                end.ProviderMetadata!.Value.GetProperty("testProvider")
+                    .GetProperty("requestId")
+                    .GetString()
+            );
+            Assert.Equal(500, end.Performance!.ResponseTimeMs);
+            Assert.Equal(3, end.Usage.InputTokens);
+            Assert.Equal(10, end.Usage.OutputTokens);
+            Assert.Equal(13, end.Usage.TotalTokens);
+        }
     }
 
     [Fact]

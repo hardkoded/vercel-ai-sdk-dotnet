@@ -154,6 +154,7 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
                     },
                     GenerateCallId = () => "test-telemetry-call-id",
                     Prompt = "test-input",
+                    NowMs = () => 0,
                 }
             );
 
@@ -169,5 +170,13 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
         Assert.Equal("test", end.Provider);
         Assert.Equal("response-1", end.ResponseId);
         Assert.Equal(13, end.Usage.TotalTokens);
+        var performance = end.Performance!;
+        Assert.Equal(0, performance.ResponseTimeMs);
+        Assert.Equal(0, performance.EffectiveOutputTokensPerSecond);
+        Assert.Equal(0, performance.EffectiveTotalTokensPerSecond);
+        Assert.Null(performance.OutputTokensPerSecond);
+        Assert.Null(performance.InputTokensPerSecond);
+        Assert.Null(performance.TimeToFirstOutputMs);
+        Assert.Null(performance.TimeBetweenOutputChunksMs);
     }
 }

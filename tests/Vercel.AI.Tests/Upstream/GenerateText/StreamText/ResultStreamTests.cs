@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Gateway;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
 using Vercel.AI.Testing;
 
@@ -115,6 +116,100 @@ public sealed class ResultStreamTests
                 JsonDocument.Parse(toolExecutionStartEvents[0].ToolCall.ArgumentsJson).RootElement
             )
         );
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should send tool calls", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_send_tool_calls()
+    {
+        using var metadata = JsonDocument.Parse("{\"testProvider\":{\"signature\":\"sig\"}}");
+        var model = new TestLanguageModel
+        {
+            StreamParts = new LanguageModelStreamPart[]
+            {
+                new ResponseMetadataStreamPart("id-0", "mock-model-id", DateTimeOffset.UnixEpoch),
+                new ToolCallStreamPart(
+                    "call-1",
+                    "tool1",
+                    "{ \"value\": \"value\" }",
+                    metadata.RootElement.Clone()
+                ),
+                new FinishStreamPart(FinishReason.Stop, new LanguageModelUsage(3, 10, 13), "stop"),
+            },
+        };
+        var tool = Tool.Function(
+            "tool1",
+            null,
+            "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}},\"required\":[\"value\"],\"additionalProperties\":false}",
+            null
+        );
+        tool.Title = "Tool 1";
+        var result = new AiClient(
+            GatewayProvider.Create(new GatewayOptions { ApiKey = "test" })
+        ).StreamTextAsync(
+            new StreamTextOptions
+            {
+                Model = model,
+                Tools = new[] { tool },
+                ToolChoice = ToolChoice.Required,
+                Prompt = "test-input",
+                NowMs = () => 0,
+            }
+        );
+
+        var parts = new List<TextStreamPart>();
+        await foreach (var part in result.Stream())
+        {
+            parts.Add(part);
+        }
+
+        var options = Assert.Single(model.Calls);
+        var offered = Assert.Single(options.Tools!);
+        Assert.Equal("tool1", offered.Name);
+        Assert.Equal("required", options.ToolChoice!.Type);
+        var message = Assert.Single(options.Prompt);
+        Assert.Equal("user", message.Role);
+
+        Assert.Equal(
+            ["start", "start-step", "tool-call", "finish-step", "finish"],
+            parts.Select(part => part.Type)
+        );
+        var call = Assert.IsType<ToolCallPart>(parts[2]).ToolCall;
+        Assert.Equal("call-1", call.ToolCallId);
+        Assert.Equal("tool1", call.ToolName);
+        Assert.Equal("Tool 1", call.Title);
+        Assert.False(call.ProviderExecuted);
+        Assert.Equal(
+            "value",
+            JsonDocument.Parse(call.ArgumentsJson).RootElement.GetProperty("value").GetString()
+        );
+        Assert.Equal(
+            "sig",
+            call.ProviderMetadata!.Value.GetProperty("testProvider")
+                .GetProperty("signature")
+                .GetString()
+        );
+        var finishStep = Assert.IsType<StepFinishPart>(parts[3]);
+        Assert.Equal(FinishReason.Stop, finishStep.Step.FinishReason);
+        Assert.Equal("stop", finishStep.RawFinishReason);
+        Assert.Equal(13, finishStep.Step.Usage.TotalTokens);
+        Assert.Equal("id-0", finishStep.Step.Response.Id);
+        Assert.Equal("mock-model-id", finishStep.Step.Response.ModelId);
+        Assert.Equal(DateTimeOffset.UnixEpoch, finishStep.Step.Response.Timestamp);
+        var performance = finishStep.Performance;
+        Assert.Equal(0, performance.EffectiveOutputTokensPerSecond);
+        Assert.Equal(0, performance.EffectiveTotalTokensPerSecond);
+        Assert.Equal(0, performance.InputTokensPerSecond);
+        Assert.Equal(0, performance.OutputTokensPerSecond);
+        Assert.Equal(0, performance.ResponseTimeMs);
+        Assert.Equal(0, performance.StepTimeMs);
+        Assert.Equal(0, performance.TimeToFirstOutputMs);
+        Assert.Null(performance.TimeBetweenOutputChunksMs);
+        Assert.Empty(performance.ToolExecutionMs);
+        var finish = Assert.IsType<FinishPart>(parts[4]);
+        Assert.Equal(FinishReason.Stop, finish.FinishReason);
+        Assert.Equal(Vercel.AI.GenerateText.StoppedBy.ToolWithoutExecute, finish.StoppedBy);
+        Assert.Equal(13, finish.Usage.TotalTokens);
     }
 
     [Fact]

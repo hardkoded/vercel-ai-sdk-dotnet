@@ -42,6 +42,6 @@ public sealed class ToolChoiceViolationException : AiSdkException
     /// <summary>Model id.</summary>
     public string ModelId { get; }
 
-    /// <summary>Content from the rejected model call.</summary>
+    /// <summary>Content of the rejected model call, as the model sent it. A tool call here is not parsed, repaired or refined. Maps to <c>content</c>.</summary>
     public IReadOnlyList<GeneratedContent> Content { get; }
 }

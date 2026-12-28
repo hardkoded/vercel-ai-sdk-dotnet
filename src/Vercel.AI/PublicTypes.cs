@@ -2426,7 +2426,7 @@ public sealed class LanguageModelCallEndEvent
     /// <summary>Request of the model call. Only <see cref="LanguageModelStreamRequest.Url"/> is set, reduced to its origin. Maps to <c>request</c>.</summary>
     public LanguageModelStreamRequest? Request { get; init; }
 
-    /// <summary>Performance of the model call. Set for streamed calls. Maps to <c>performance</c>.</summary>
+    /// <summary>Performance of the model call. A call without streaming has no output rate, input rate, or output timing. Maps to <c>performance</c>.</summary>
     public Vercel.AI.GenerateText.ModelCallPerformance? Performance { get; init; }
 
     /// <summary>Whether input recording was enabled for the call, as <see cref="TelemetryOptions.RecordInputs"/> set it. Set only on events sent to telemetry integrations. Maps to <c>recordInputs</c>.</summary>
