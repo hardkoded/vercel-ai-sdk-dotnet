@@ -13,6 +13,7 @@ namespace Vercel.AI.Tests.Upstream.GenerateText.StreamText;
 /// <summary>
 /// Port of <c>stream-text.test.ts</c> &gt; <c>streamText &gt; errors &gt; pre-output stream retries</c>.
 /// </summary>
+[Collection(FakeClock.Collection)]
 public sealed class ErrorsPreOutputStreamRetriesTests
 {
     private const string Prefix =

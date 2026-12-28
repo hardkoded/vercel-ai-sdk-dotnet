@@ -10,6 +10,7 @@ using static Vercel.AI.Tests.Upstream.GenerateText.OptionsTimeoutSupport;
 namespace Vercel.AI.Tests.StreamTextTimeout;
 
 /// <summary>Port of <c>stream-text-timeout.test.ts</c> &gt; <c>streamText chunk timeout</c>.</summary>
+[Collection(FakeClock.Collection)]
 public sealed class StreamTextChunkTimeoutTests
 {
     [Theory]

@@ -15,7 +15,7 @@ using static Vercel.AI.Tests.ElevenLabsTranscriptionModel.ElevenLabsTranscriptio
 namespace Vercel.AI.Tests.ElevenLabsTranscriptionModel;
 
 /// <summary>Port of <c>elevenlabs-transcription-model.test.ts</c> &gt; <c>doStream</c>.</summary>
-[Collection("MockWebSocket")]
+[Collection(Upstream.GenerateText.FakeClock.Collection)]
 public sealed class DoStreamTests
 {
     private const string Prefix =

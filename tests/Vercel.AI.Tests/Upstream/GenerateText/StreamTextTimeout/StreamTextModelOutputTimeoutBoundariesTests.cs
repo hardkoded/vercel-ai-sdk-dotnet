@@ -15,6 +15,7 @@ namespace Vercel.AI.Tests.StreamTextTimeout;
 /// Port of <c>stream-text-timeout.test.ts</c> &gt; <c>streamText model output timeout boundaries</c>.
 /// The tests use a fake clock with upstream's budgets. Like upstream, the totalMs and toolMs tests use real timers.
 /// </summary>
+[Collection(FakeClock.Collection)]
 public sealed class StreamTextModelOutputTimeoutBoundariesTests
 {
     private const string Prefix =
