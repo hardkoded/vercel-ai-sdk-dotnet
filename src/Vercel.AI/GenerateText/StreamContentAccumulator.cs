@@ -203,13 +203,23 @@ internal sealed class StreamContentAccumulator
                 delta: p.Text
             ),
             ReasoningEndPart p => _blocks.Update(true, BlockPhase.End, p.Id, p.ProviderMetadata),
-            FilePart p => Add(p.File),
+            FilePart p => Add(ToFileContent(p.File, p.ProviderMetadata)),
             SourcePart p => Add(p.Source),
             DocumentSourcePart p => Add(p.Source),
             ToolResultPart p => AddToolResult(p.Result),
             ToolErrorPart p => AddToolResult(p.Result),
             _ => null,
         };
+
+    // .NET-only: upstream's file content part holds the file and the part's metadata. A GeneratedFile is both here,
+    // so the content gets a copy with the metadata and the stream part's file stays without it, as upstream's does.
+    internal static GeneratedFile ToFileContent(
+        GeneratedFile file,
+        JsonElement? providerMetadata
+    ) =>
+        providerMetadata is null
+            ? file
+            : new GeneratedFile(file.Data, file.MediaType) { ProviderMetadata = providerMetadata };
 
     // A preliminary result is content only when includePreliminaryToolResults is set.
     private string? AddToolResult(ExecutedTool result)

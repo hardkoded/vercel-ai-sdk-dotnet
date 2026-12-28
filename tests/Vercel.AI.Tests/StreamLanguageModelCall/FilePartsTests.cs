@@ -107,6 +107,7 @@ public sealed class FilePartsTests
         var file = Assert.IsType<FilePart>(result[0]);
         Assert.Equal(HelloWorld, file.File.Data);
         Assert.Equal("text/plain", file.File.MediaType);
+        Assert.Null(file.File.ProviderMetadata);
         Assert.Equal(
             "{\"testProvider\":{\"signature\":\"test-signature\"}}",
             file.ProviderMetadata!.Value.GetRawText()
