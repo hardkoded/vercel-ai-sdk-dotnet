@@ -909,6 +909,9 @@ public interface IBatchApi
     /// <summary>
     /// Opens the result stream. Errors found while opening, such as a batch that is not complete, throw from the task.
     /// Errors found while reading, such as a malformed row, throw from the stream.
+    /// Results that are cancelled before the first read get one enumerator that is disposed without being moved. A
+    /// sequence that already holds a resource, such as an HTTP response, releases it in that disposal. A C# iterator
+    /// does not: disposing one that never started runs none of its code.
     /// </summary>
     Task<IAsyncEnumerable<BatchItem>> DoGetResultsAsync(
         BatchOperationCall call,
@@ -1332,9 +1335,11 @@ public static class Batch
 
     /// <summary>
     /// Opens results immediately and normalizes them as they are read. Each item is read from the provider only when
-    /// the caller asks for it. Use <see cref="GetAllBatchResultsAsync"/> to read every result into a list.
+    /// the caller asks for it. Stopping the enumeration early releases the provider response. A caller that does not
+    /// read the results calls <see cref="AsyncIterableStream{T}.CancelAsync"/> to release it. While the results are
+    /// still opening, that call aborts the opening and does not wait for it. The results can be read once. Use <see cref="GetAllBatchResultsAsync"/> to read every result into a list.
     /// </summary>
-    public static IAsyncEnumerable<BatchItemResult> GetBatchResults(
+    public static AsyncIterableStream<BatchItemResult> GetBatchResults(
         GetBatchResultsOptions options,
         CancellationToken cancellationToken = default
     )
@@ -1344,33 +1349,17 @@ public static class Batch
             throw new ArgumentNullException(nameof(options));
         }
 
-        var api = Resolve(options.Provider);
-        ValidateReference(api, options.Batch);
-        var scope = Token(options, cancellationToken);
-        var token = scope.Token;
-        var opening = OperationRetry.ExecuteAsync(
-            options.MaxRetries,
-            token,
-            options.AbortReason,
-            ct =>
-                api.DoGetResultsAsync(
-                    Call(api, options, options.ProviderOptions, ct, options.Batch!.Id),
-                    ct
-                ),
-            null
-        );
-        return ReadResults(opening, options, options.Output, scope, token);
+        return OpenResults(options, options.Output, static item => item, cancellationToken);
     }
 
     /// <summary>
     /// Like <see cref="GetBatchResults(GetBatchResultsOptions, CancellationToken)"/>, but parses each text result with
     /// <paramref name="output"/> and exposes it as <typeparamref name="TOutput"/>.
     /// </summary>
-    public static async IAsyncEnumerable<BatchItemResult<TOutput>> GetBatchResults<TOutput>(
+    public static AsyncIterableStream<BatchItemResult<TOutput>> GetBatchResults<TOutput>(
         GetBatchResultsOptions options,
         OutputSpec<TOutput> output,
-        [System.Runtime.CompilerServices.EnumeratorCancellation]
-            CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default
     )
     {
         if (options == null)
@@ -1391,29 +1380,12 @@ public static class Batch
             );
         }
 
-        var api = Resolve(options.Provider);
-        ValidateReference(api, options.Batch);
-        var scope = Token(options, cancellationToken);
-        var token = scope.Token;
-        var opening = OperationRetry.ExecuteAsync(
-            options.MaxRetries,
-            token,
-            options.AbortReason,
-            ct =>
-                api.DoGetResultsAsync(
-                    Call(api, options, options.ProviderOptions, ct, options.Batch!.Id),
-                    ct
-                ),
-            null
+        return OpenResults(
+            options,
+            output,
+            item => BatchItemResult<TOutput>.From(item, output),
+            cancellationToken
         );
-        await foreach (
-            var item in ReadResults(opening, options, output, scope, token)
-                .WithCancellation(cancellationToken)
-                .ConfigureAwait(false)
-        )
-        {
-            yield return BatchItemResult<TOutput>.From(item, output);
-        }
     }
 
     /// <summary>Reads every result of <see cref="GetBatchResults"/> into a list.</summary>
@@ -1433,29 +1405,102 @@ public static class Batch
         return results;
     }
 
-    private static async IAsyncEnumerable<BatchItemResult> ReadResults(
-        Task<IAsyncEnumerable<BatchItem>> opening,
+    private static AsyncIterableStream<TResult> OpenResults<TResult>(
         GetBatchResultsOptions options,
         OutputSpec? output,
-        BatchTokenScope scope,
-        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken
+        Func<BatchItemResult, TResult> map,
+        CancellationToken cancellationToken
     )
     {
-        try
+        var api = Resolve(options.Provider);
+        ValidateReference(api, options.Batch);
+        // A bad retry count throws from the retry call itself, so check it before there is a scope to dispose.
+        OperationRetry.ResolveMaxRetries(options.MaxRetries);
+        // Cancelling the results aborts the operation, so the scope always has a source to cancel.
+        var scope = Token(options, cancellationToken, cancellable: true);
+        var token = scope.Token;
+        var opening = OperationRetry.ExecuteAsync(
+            options.MaxRetries,
+            token,
+            options.AbortReason,
+            ct =>
+                api.DoGetResultsAsync(
+                    Call(api, options, options.ProviderOptions, ct, options.Batch!.Id),
+                    ct
+                ),
+            null
+        );
+        opening.Observe();
+
+        // The provider's results belong to whoever claims them first: the reader, or an abort before the first read.
+        var claimed = 0;
+
+        async Task ReleaseUnreadAsync()
         {
-            var items = await opening.ConfigureAwait(false);
-            await foreach (
-                var item in items.WithCancellation(cancellationToken).ConfigureAwait(false)
-            )
+            IAsyncEnumerable<BatchItem> items;
+            try
             {
-                yield return await ConvertAsync(item, options, output, cancellationToken)
-                    .ConfigureAwait(false);
+                items = await opening.ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                // Nothing was opened. A reader gets this error from the opening.
+                return;
+            }
+
+            if (Interlocked.Exchange(ref claimed, 1) == 0)
+            {
+                await CancelUnreadEnumerable.CancelSourceAsync(items).ConfigureAwait(false);
+                scope.Dispose();
             }
         }
-        finally
+
+        async IAsyncEnumerable<TResult> ReadResults(
+            [System.Runtime.CompilerServices.EnumeratorCancellation]
+                CancellationToken readCancellation = default
+        )
         {
-            scope.Dispose();
+            try
+            {
+                var items = await opening.ConfigureAwait(false);
+                if (Interlocked.Exchange(ref claimed, 1) != 0)
+                {
+                    throw new OperationCanceledException(token);
+                }
+
+                using var linked = CancellationTokenSource.CreateLinkedTokenSource(
+                    token,
+                    readCancellation
+                );
+                await foreach (
+                    var item in items.WithCancellation(linked.Token).ConfigureAwait(false)
+                )
+                {
+                    var result = await ConvertAsync(item, options, output, linked.Token)
+                        .ConfigureAwait(false);
+                    yield return map(result);
+                }
+            }
+            finally
+            {
+                scope.Dispose();
+            }
         }
+
+        var results = ReadableStream<TResult>.From(ReadResults(), _ =>
+        {
+            scope.Cancel();
+            return Task.CompletedTask;
+        });
+        token.Register(() => ReleaseUnreadAsync().Observe());
+        // A failed open holds nothing to read, and a caller may never read or cancel to end the scope.
+        _ = opening.ContinueWith(
+            _ => scope.Dispose(),
+            CancellationToken.None,
+            TaskContinuationOptions.NotOnRanToCompletion,
+            TaskScheduler.Default
+        );
+        return new AsyncIterableStream<TResult>(results);
     }
 
     private static async Task<BatchItemResult> ConvertAsync(
@@ -1839,13 +1884,18 @@ public static class Batch
 
     private static BatchTokenScope Token(
         BatchCallOptions options,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool cancellable = false
     )
     {
-        return options.TimeoutMs is int timeout
-            ? new BatchTokenScope(options.CancellationToken, cancellationToken, timeout)
-            : new BatchTokenScope(
+        return options.TimeoutMs is null && !cancellable
+            ? new BatchTokenScope(
                 MergeAbortSignals.Merge(options.CancellationToken, cancellationToken)
+            )
+            : new BatchTokenScope(
+                options.CancellationToken,
+                cancellationToken,
+                options.TimeoutMs ?? Timeout.Infinite
             );
     }
 
@@ -1874,6 +1924,18 @@ public static class Batch
         }
 
         public CancellationToken Token { get; }
+
+        public void Cancel()
+        {
+            try
+            {
+                _linked?.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+                // The read ended first.
+            }
+        }
 
         public void Dispose()
         {

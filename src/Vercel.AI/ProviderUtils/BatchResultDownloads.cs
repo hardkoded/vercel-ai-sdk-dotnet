@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.ProviderUtils;
 
@@ -76,10 +77,21 @@ public abstract class BatchResultsApiBase : IBatchApi
     }
 
     /// <summary>Converts each row of a JSON Lines download as it is read.</summary>
-    protected static async IAsyncEnumerable<BatchItem> ConvertRows(
+    protected static IAsyncEnumerable<BatchItem> ConvertRows(
         IAsyncEnumerable<JsonElement> rows,
         Func<JsonElement, BatchItem> convert,
-        [EnumeratorCancellation] CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default
+    ) =>
+        // Results that are cancelled before the first read cancel the rows, which releases the response.
+        new CancelUnreadEnumerable<BatchItem>(
+            ConvertEachRow(rows, convert, cancellationToken),
+            () => CancelUnreadEnumerable.CancelSourceAsync(rows)
+        );
+
+    private static async IAsyncEnumerable<BatchItem> ConvertEachRow(
+        IAsyncEnumerable<JsonElement> rows,
+        Func<JsonElement, BatchItem> convert,
+        [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
         await foreach (var row in rows.WithCancellation(cancellationToken).ConfigureAwait(false))
