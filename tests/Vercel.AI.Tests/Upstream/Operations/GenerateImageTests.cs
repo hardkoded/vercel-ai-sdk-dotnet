@@ -329,6 +329,13 @@ public sealed class GenerateImageTests
             var helper = await Client().GenerateImageAsync(Options(model, count: 4));
             Assert.Equal(new[] { 2, 2 }, model.Calls.Select(item => item.N));
             Assert.Equal(4, helper.Images.Count);
+
+            // The argument takes precedence over the model's limit.
+            model.Calls.Clear();
+            var options = Options(model, count: 4);
+            options.MaxImagesPerCall = 3;
+            await Client().GenerateImageAsync(options);
+            Assert.Equal(new[] { 3, 1 }, model.Calls.Select(item => item.N));
         }
     }
 
@@ -542,13 +549,24 @@ public sealed class GenerateImageTests
         {
             Next = () =>
                 new ImageModelResult(
-                    new object?[] { Png },
+                    new object?[] { Png, Png },
                     providerMetadata: OperationJson.Parse(
-                        "{\"testProvider\":{\"images\":[{\"revisedPrompt\":\"beach\"}]}}"
+                        "{\"testProvider\":{\"images\":[{\"revisedPrompt\":\"beach\"},null]}}"
                     )
                 ),
         };
         var result = await Generate(model);
+        Assert.Null(result.Images[1].ProviderMetadata);
+        var helper = await Client().GenerateImageAsync(Options(model));
+        Assert.Equal(
+            "beach",
+            helper
+                .Images[0]
+                .ProviderMetadata!.Value.GetProperty("testProvider")
+                .GetProperty("revisedPrompt")
+                .GetString()
+        );
+        Assert.Null(helper.Images[1].ProviderMetadata);
         Assert.Equal(
             "beach",
             result
@@ -590,6 +608,35 @@ public sealed class GenerateImageTests
                 .GetString()
         );
         Assert.Single(result.Calls);
+
+        var turn = 0;
+        var helper = await Client()
+            .GenerateImageAsync(
+                Options(
+                    new ImageFake
+                    {
+                        MaxImagesPerCall = 1,
+                        Next = () =>
+                            new ImageModelResult(
+                                new object?[] { Png },
+                                providerMetadata: OperationJson.Parse(
+                                    "{\"gateway\":{\"images\":[]},\"openai\":{\"images\":[{\"revisedPrompt\":\"prompt-"
+                                        + ++turn
+                                        + "\"}]}}"
+                                )
+                            ),
+                    },
+                    count: 2
+                )
+            );
+        Assert.Equal(
+            new[]
+            {
+                "{\"openai\":{\"revisedPrompt\":\"prompt-1\"}}",
+                "{\"openai\":{\"revisedPrompt\":\"prompt-2\"}}",
+            },
+            helper.Images.Select(image => image.ProviderMetadata!.Value.GetRawText())
+        );
     }
 
     [Fact]

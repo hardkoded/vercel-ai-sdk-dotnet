@@ -705,7 +705,7 @@ public sealed class AiClient : IAiClient
             .AI.Operations.GenerateImage.GenerateCallsAsync(
                 model,
                 options.Count,
-                null,
+                options.MaxImagesPerCall,
                 options.MaxRetries,
                 null,
                 (count, token) =>
@@ -1014,6 +1014,11 @@ public sealed class GenerateImageOptions
 
     /// <summary>Image count.</summary>
     public int Count { get; set; } = 1;
+
+    /// <summary>
+    /// Maximum number of images to generate in a single call. Null uses the model's limit. Maps to <c>maxImagesPerCall</c>.
+    /// </summary>
+    public int? MaxImagesPerCall { get; set; }
 
     /// <summary>Size.</summary>
     public string? Size { get; set; }

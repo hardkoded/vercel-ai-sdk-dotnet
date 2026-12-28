@@ -567,8 +567,9 @@ public static class GenerateImage
 
     /// <summary>
     /// Collects the call results of <see cref="AiClient.GenerateImageAsync"/> as <c>generateImage</c> does: logs the
-    /// warnings, throws when no call produced an image, and combines the images, warnings, usage and provider metadata.
-    /// A single result is returned as the model created it.
+    /// warnings, throws when no call produced an image, attaches the per-image provider metadata, and combines the images,
+    /// warnings, usage and provider metadata. A single result without per-image metadata is returned as the model
+    /// created it.
     /// </summary>
     internal static ImageGenerationResult CombineResults(
         IImageModel model,
@@ -597,6 +598,7 @@ public static class GenerateImage
             );
         }
 
+        results = results.Select(AttachImageMetadata).ToList();
         if (results.Count == 1)
         {
             return results[0];
@@ -748,6 +750,26 @@ public static class GenerateImage
         return (media.Length == 0 ? null : media, payload);
     }
 
+    private static ImageGenerationResult AttachImageMetadata(ImageGenerationResult result)
+    {
+        var attached = false;
+        var images = result
+            .Images.Select(
+                (image, index) =>
+                {
+                    if (ImageMetadata(result.ProviderMetadata, index) is not { } metadata)
+                    {
+                        return image;
+                    }
+
+                    attached = true;
+                    return image.WithProviderMetadata(metadata);
+                }
+            )
+            .ToList();
+        return attached ? result.WithImages(images) : result;
+    }
+
     private static JsonElement? ImageMetadata(JsonElement? providerMetadata, int index)
     {
         if (providerMetadata is not JsonElement root || root.ValueKind != JsonValueKind.Object)
@@ -759,7 +781,8 @@ public static class GenerateImage
         foreach (var provider in root.EnumerateObject())
         {
             if (
-                !provider.Value.TryGetProperty("images", out var images)
+                provider.Value.ValueKind != JsonValueKind.Object
+                || !provider.Value.TryGetProperty("images", out var images)
                 || images.ValueKind != JsonValueKind.Array
                 || index >= images.GetArrayLength()
             )
