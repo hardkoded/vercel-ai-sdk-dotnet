@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using Vercel.AI.GenerateText;
 using Vercel.AI.Google;
 
 namespace Vercel.AI.Tests.Upstream.Google.ParseGoogleInteractionsOutputs;
@@ -43,9 +44,9 @@ public sealed class ParseGoogleInteractionsOutputsImageContentInModelOutputSteps
             """[{"type":"model_output","content":[{"type":"image","mime_type":"image/jpeg","uri":"https://example.test/img.jpg"}]}]"""
         );
 
-        var file = Assert.IsType<GoogleGeneratedFile>(content[0]);
+        var file = Assert.IsType<GeneratedFileUrl>(content[0]);
         Assert.Equal("image/jpeg", file.MediaType);
-        Assert.Equal("https://example.test/img.jpg", file.Url!.ToString());
+        Assert.Equal("https://example.test/img.jpg", file.Url.ToString());
     }
 
     [Fact]

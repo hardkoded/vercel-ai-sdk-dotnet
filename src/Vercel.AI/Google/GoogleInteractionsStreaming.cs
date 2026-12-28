@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
@@ -456,10 +457,19 @@ internal sealed class GoogleInteractionsStreamTransform
                 case GeneratedCustom custom:
                     yield return new CustomStreamPart(custom.Kind, custom.ProviderMetadata);
                     break;
-                case GoogleGeneratedFile file:
-                    yield return file.Url != null
-                        ? new FileStreamPart(file.Url, file.MediaType, file.ProviderMetadata)
-                        : new FileStreamPart(file.Data, file.MediaType, file.ProviderMetadata);
+                case GeneratedFile file:
+                    yield return new FileStreamPart(
+                        file.Data,
+                        file.MediaType,
+                        file.ProviderMetadata
+                    );
+                    break;
+                case GeneratedFileUrl file:
+                    yield return new FileStreamPart(
+                        file.Url,
+                        file.MediaType,
+                        file.ProviderMetadata
+                    );
                     break;
                 case GeneratedSource source:
                     yield return new SourceStreamPart(

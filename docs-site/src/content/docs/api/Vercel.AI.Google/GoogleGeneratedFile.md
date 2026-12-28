@@ -23,7 +23,7 @@ A generated file. Files the model marks as thoughts are [GeneratedReasoningFile]
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GeneratedContent](/api/Vercel.AI.Provider/GeneratedContent/) → [GeneratedFile](/api/Vercel.AI.Provider/GeneratedFile/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L867)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L851)
 
 ## Constructors
 
@@ -48,62 +48,4 @@ Creates a file.
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L870)
-
-<a id="Vercel_AI_Google_GoogleGeneratedFile__ctor_System_Uri_System_String_System_Nullable_System_Text_Json_JsonElement__"></a>
-
-### GoogleGeneratedFile(Uri, string, JsonElement?)
-
-
-```csharp
-public GoogleGeneratedFile(Uri url, string mediaType, JsonElement? providerMetadata)
-```
-
-
-Creates a file the provider returned as a URL. [Data](/api/Vercel.AI.Provider/GeneratedFile/#Vercel_AI_Provider_GeneratedFile_Data) is empty and [Url](#Vercel_AI_Google_GoogleGeneratedFile_Url) holds the location.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `url` | [Uri](https://learn.microsoft.com/dotnet/api/system.uri) |  |
-| `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L877)
-
-## Properties
-
-<a id="Vercel_AI_Google_GoogleGeneratedFile_ProviderMetadata_"></a>
-<a id="Vercel_AI_Google_GoogleGeneratedFile_ProviderMetadata"></a>
-
-### ProviderMetadata
-
-
-```csharp
-public JsonElement? ProviderMetadata { get; }
-```
-
-
-Provider metadata.
-
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L887)
-
-<a id="Vercel_AI_Google_GoogleGeneratedFile_Url_"></a>
-<a id="Vercel_AI_Google_GoogleGeneratedFile_Url"></a>
-
-### Url
-
-
-```csharp
-public Uri? Url { get; }
-```
-
-
-The file URL, or null when the file is inline.
-
-**Value:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L884)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L854)

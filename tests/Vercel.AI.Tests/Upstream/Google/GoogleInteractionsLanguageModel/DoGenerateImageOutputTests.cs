@@ -45,7 +45,6 @@ public sealed class DoGenerateImageOutputTests
         );
         Assert.Equal("file", filePart.Type);
         Assert.Matches("^image/", filePart.MediaType);
-        Assert.Null(filePart.Url);
         Assert.True(filePart.Data.Length > 0);
         Assert.Matches(
             "^v1_",

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Google;
 using Vercel.AI.Provider;
 
@@ -80,16 +81,18 @@ internal static class ParseGoogleInteractionsOutputsSupport
 
                 Metadata(node, toolResult.ProviderMetadata);
                 break;
-            case GoogleGeneratedFile file:
+            case GeneratedFile file:
                 node["mediaType"] = file.MediaType;
-                node["data"] =
-                    file.Url != null
-                        ? new JsonObject { ["type"] = "url", ["url"] = file.Url.ToString() }
-                        : new JsonObject
-                        {
-                            ["type"] = "data",
-                            ["data"] = System.Convert.ToBase64String(file.Data),
-                        };
+                node["data"] = new JsonObject
+                {
+                    ["type"] = "data",
+                    ["data"] = System.Convert.ToBase64String(file.Data),
+                };
+                Metadata(node, file.ProviderMetadata);
+                break;
+            case GeneratedFileUrl file:
+                node["mediaType"] = file.MediaType;
+                node["data"] = new JsonObject { ["type"] = "url", ["url"] = file.Url.ToString() };
                 Metadata(node, file.ProviderMetadata);
                 break;
             case GeneratedCustom custom:
