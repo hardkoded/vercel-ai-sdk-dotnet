@@ -63,7 +63,11 @@ public sealed class LumaImageGeneration : ImageGenerationResult
         string modelId,
         IReadOnlyDictionary<string, string> headers
     )
-        : base(images, warnings.Select(ToCallWarning).ToList())
+        : base(
+            images,
+            warnings.Select(ToCallWarning).ToList(),
+            new ImageResponseInfo(timestamp, modelId, headers)
+        )
     {
         Warnings = warnings;
         Timestamp = timestamp;

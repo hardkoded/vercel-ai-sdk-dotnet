@@ -86,24 +86,6 @@ IANA media type. Null when the provider did not report one, like an absent `medi
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L124)
 
-<a id="Vercel_AI_Provider_GeneratedImage_ProviderMetadata_"></a>
-<a id="Vercel_AI_Provider_GeneratedImage_ProviderMetadata"></a>
-
-### ProviderMetadata
-
-
-```csharp
-public JsonElement? ProviderMetadata { get; }
-```
-
-
-Provider metadata of this image, keyed by provider name. Set on the images [GenerateImageAsync(GenerateImageOptions, CancellationToken)](/api/Vercel.AI/AiClient/#Vercel_AI_AiClient_GenerateImageAsync_Vercel_AI_GenerateImageOptions_System_Threading_CancellationToken_)
-returns; null on the images a model returns. Maps to `providerMetadata` of `GeneratedFile`.
-
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L136)
-
 <a id="Vercel_AI_Provider_GeneratedImage_Url_"></a>
 <a id="Vercel_AI_Provider_GeneratedImage_Url"></a>
 

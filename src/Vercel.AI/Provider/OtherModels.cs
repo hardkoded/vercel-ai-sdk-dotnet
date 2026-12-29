@@ -128,15 +128,6 @@ public sealed class GeneratedImage
 
     /// <summary>Remote URL.</summary>
     public string? Url { get; }
-
-    /// <summary>
-    /// Provider metadata of this image, keyed by provider name. Set on the images <see cref="AiClient.GenerateImageAsync"/>
-    /// returns; null on the images a model returns. Maps to <c>providerMetadata</c> of <c>GeneratedFile</c>.
-    /// </summary>
-    public JsonElement? ProviderMetadata { get; private set; }
-
-    internal GeneratedImage WithProviderMetadata(JsonElement? providerMetadata) =>
-        new(MediaType, Data, Url) { ProviderMetadata = providerMetadata };
 }
 
 /// <summary>Response metadata of an image call. Maps to <c>response</c> of <c>doGenerate</c> on an image model.</summary>
@@ -224,7 +215,7 @@ public class ImageGenerationResult
     }
 
     /// <summary>Generated images.</summary>
-    public IReadOnlyList<GeneratedImage> Images { get; private set; }
+    public IReadOnlyList<GeneratedImage> Images { get; }
 
     /// <summary>Warnings of this call. Maps to <c>warnings</c>.</summary>
     public IReadOnlyList<CallWarning> CallWarnings { get; }
@@ -241,13 +232,11 @@ public class ImageGenerationResult
     /// <summary><see langword="false"/> when an empty result must not be retried. Maps to <c>isRetryable</c>.</summary>
     public bool? IsRetryable { get; }
 
-    /// <summary>A copy with other images, of the same type as this result.</summary>
-    internal ImageGenerationResult WithImages(IReadOnlyList<GeneratedImage> images)
-    {
-        var copy = (ImageGenerationResult)MemberwiseClone();
-        copy.Images = images;
-        return copy;
-    }
+    /// <summary>
+    /// The media types the provider reported, by image index. Null when it reported none, so <c>generateImage</c>
+    /// detects them. Maps to <c>mediaTypes</c>.
+    /// </summary>
+    internal IReadOnlyList<string?>? MediaTypes { get; init; }
 }
 
 /// <summary>Image model specification.</summary>

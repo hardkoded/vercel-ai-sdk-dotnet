@@ -313,7 +313,12 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             new ImageResponseInfo(result.Timestamp, result.ModelId, result.Headers),
             usage,
             result.ProviderMetadata
-        );
+        )
+        {
+            MediaTypes = result.Images.All(image => image.MediaType is null)
+                ? null
+                : result.Images.Select(image => image.MediaType).ToList(),
+        };
     }
 
     private static bool? EditingSupport(string modelId)

@@ -162,7 +162,8 @@ internal static class ImageModelBridge
             usage,
             result.ProviderMetadata,
             response,
-            result.IsRetryable
+            result.IsRetryable,
+            result.MediaTypes
         );
     }
 
