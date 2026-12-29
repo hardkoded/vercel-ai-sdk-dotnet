@@ -380,7 +380,7 @@ public static class ResponseHandlers
         }
 
         var headers = JsonStreams.ExtractResponseHeaders(response);
-        if (IsEmptyBody(response))
+        if (HasNullBody(response))
         {
             throw new ApiException("Response body is empty", (int)response.StatusCode, null)
             {
@@ -427,7 +427,6 @@ public static class ResponseHandlers
     > CreateBinaryStreamResponseHandler() =>
         async (response, url, requestBodyValues, cancellationToken) =>
         {
-            // Upstream throws only for a null body: an empty file still has one, so the length is not checked.
             if (HasNullBody(response))
             {
                 throw new InvalidOperationException("Empty response body");
@@ -478,7 +477,7 @@ public static class ResponseHandlers
             throw new ArgumentNullException(nameof(response));
         }
 
-        if (IsEmptyBody(response))
+        if (HasNullBody(response))
         {
             throw new InvalidOperationException("Empty response body");
         }
@@ -770,8 +769,9 @@ public static class ResponseHandlers
         return Encoding.UTF8.GetString(bytes);
     }
 
+    // Upstream's `response.body == null`. An empty body is still a body, so the length is not checked.
     // net5.0 and later never return a null Content: an unset one reads back as a placeholder type of its own.
-    private static bool HasNullBody(HttpResponseMessage response) =>
+    internal static bool HasNullBody(HttpResponseMessage response) =>
         response.Content is null
         || response.Content.GetType() == s_unsetContentType
         || (int)response.StatusCode is 204 or 205;
@@ -780,10 +780,5 @@ public static class ResponseHandlers
     {
         using var response = new HttpResponseMessage();
         return response.Content?.GetType();
-    }
-
-    private static bool IsEmptyBody(HttpResponseMessage response)
-    {
-        return response.Content is null || response.Content.Headers.ContentLength == 0;
     }
 }

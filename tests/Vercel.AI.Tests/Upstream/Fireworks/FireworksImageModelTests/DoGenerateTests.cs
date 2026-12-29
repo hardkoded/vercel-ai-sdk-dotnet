@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Net;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Fireworks;
 using Vercel.AI.OpenAICompatible;
@@ -65,12 +66,15 @@ public sealed class DoGenerateTests
     )]
     public async Task An_empty_image_body_fails()
     {
-        var capture = new RequestCaptureHandler { ResponseBody = string.Empty };
+        var capture = new RequestCaptureHandler { NullBody = true };
         var error = await Assert.ThrowsAsync<ApiException>(() =>
             Image(capture, Flux)
                 .DoGenerateAsync(new ImageCallOptions("draw"), CancellationToken.None)
         );
         Assert.Equal("Response body is empty", error.Message);
+        Assert.Equal(200, error.StatusCode);
+        Assert.Equal(capture.Requests[0].Uri!.AbsoluteUri, error.Url);
+        Assert.Contains("draw", JsonSerializer.Serialize(error.RequestBodyValues));
     }
 
     [Fact]
