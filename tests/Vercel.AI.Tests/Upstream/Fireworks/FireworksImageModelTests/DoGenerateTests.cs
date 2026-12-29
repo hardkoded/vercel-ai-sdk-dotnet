@@ -74,7 +74,8 @@ public sealed class DoGenerateTests
         Assert.Equal("Response body is empty", error.Message);
         Assert.Equal(200, error.StatusCode);
         Assert.Equal(capture.Requests[0].Uri!.AbsoluteUri, error.Url);
-        Assert.Contains("draw", JsonSerializer.Serialize(error.RequestBodyValues));
+        var values = Assert.IsType<JsonElement>(error.RequestBodyValues);
+        Assert.Equal("draw", values.GetProperty("prompt").GetString());
     }
 
     [Fact]
