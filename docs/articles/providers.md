@@ -3075,6 +3075,8 @@ A `text` `BatchRequest` takes either `Prompt` (a string) or `Messages` (a `Model
 
 Pass the same tools to `GetBatchResultsOptions.Tools` when you read the results, so tool calls are parsed and validated against them. As in `generateText`, a call to an unknown tool, or with input that does not match the schema, is a `GeneratedToolCall` with `Invalid` set and the reason in `Error`. A call that the provider ran and marked as dynamic needs no definition.
 
+`BatchRequest.ToolChoice` takes a `ToolChoice`, as `GenerateTextOptions.ToolChoice` does: `ToolChoice.Auto`, `ToolChoice.None`, `ToolChoice.Required`, or `ToolChoice.Tool(name)` to require one tool. Unset is `auto`.
+
 A tool result must answer a tool call of the same response. Otherwise reading the results throws `AiSdkException` (`Tool call <id> not found.`), unless `Tools` has a provider-defined tool with that name and `SupportsDeferredResults` set, such as the Anthropic code execution tool.
 
 ## Structured output in batches

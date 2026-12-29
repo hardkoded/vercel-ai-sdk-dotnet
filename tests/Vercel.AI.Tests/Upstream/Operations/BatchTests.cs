@@ -473,7 +473,7 @@ public sealed class BatchTests
                     {
                         Prompt = "hi",
                         Tools = new[] { tool },
-                        ToolChoice = "required",
+                        ToolChoice = ToolChoice.Required,
                     },
                 },
             }
