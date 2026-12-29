@@ -101,6 +101,10 @@ public sealed class WordChunkingTests
     private static string Delay => "delay 10";
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > word chunking::forwards pings without flushing a partial word",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ForwardsPingsWithoutFlushingAPartialWord()
     {
         await Run(
@@ -112,6 +116,10 @@ public sealed class WordChunkingTests
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > word chunking::should combine partial words",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldCombinePartialWords()
     {
         await Run([Start, D("Hello"), D(", "), D("world!"), End]);
@@ -119,6 +127,10 @@ public sealed class WordChunkingTests
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > word chunking::should split larger text chunks",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldSplitLargerTextChunks()
     {
         await Run([Start, D("Hello, World! This is an example text."), End]);
@@ -142,6 +154,10 @@ public sealed class WordChunkingTests
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > word chunking::should keep longer whitespace sequences together",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldKeepLongerWhitespaceSequencesTogether()
     {
         await Run([
@@ -169,6 +185,10 @@ public sealed class WordChunkingTests
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > word chunking::should send remaining text buffer before tool call starts",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldSendRemainingTextBufferBeforeToolCallStarts()
     {
         var call = new ToolCallPart(new GeneratedToolCall("1", "weather", "{\"city\":\"London\"}"));
@@ -194,6 +214,10 @@ public sealed class WordChunkingTests
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > word chunking::should send remaining text buffer before tool call starts and tool call streaming is enabled",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldSendRemainingTextBufferBeforeToolCallStartsAndToolCallStreamingIsEnabled()
     {
         var call = new ToolCallPart(new GeneratedToolCall("1", "weather", "{\"city\":\"London\"}"));
@@ -235,6 +259,10 @@ public sealed class WordChunkingTests
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > word chunking::doesn't return chunks with just spaces",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task DoesntReturnChunksWithJustSpaces()
     {
         await Run([Start, D(" "), D(" "), D(" "), D("foo"), End]);

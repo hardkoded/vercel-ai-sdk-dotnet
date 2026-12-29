@@ -8,6 +8,7 @@ using Editor = Examples.Lib.ApplyPatchFileEditor;
 namespace Vercel.AI.Examples.Tests.ApplyPatchFileEditor;
 
 // examples/ai-functions/src/lib/apply-patch-file-editor.test.ts, describe "apply patch file editor"
+// The catalog lists only packages/*.test.ts files, so these methods carry no UpstreamTest attribute.
 public sealed class ApplyPatchFileEditorTests : IAsyncLifetime
 {
     private string _temporaryRoot = string.Empty;

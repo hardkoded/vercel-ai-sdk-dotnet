@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Azure;
 using Vercel.AI.Operations;
 using static Vercel.AI.Tests.Upstream.Azure.AzureTranscriptionTestSupport;
@@ -200,14 +201,26 @@ public sealed class SpeechRequestsTests
     public async Task Serializes_all_options_with_timestamps(string timestamps)
     {
         var harness = Setup();
-        var azure =
-            "{\"azure\":{\"timestamps\":\""
-            + timestamps
-            + "\",\"transcribeStyle\":\"clean\",\"locales\":[\"en\"],\"diarization\":{\"enabled\":true},\"phraseList\":{\"phrases\":[\"Vercel\"]}}}";
+        var azure = new AzureTranscriptionModelOptions
+        {
+            Timestamps = timestamps switch
+            {
+                "word" => AzureTranscriptionTimestamps.Word,
+                "segment" => AzureTranscriptionTimestamps.Segment,
+                _ => AzureTranscriptionTimestamps.None,
+            },
+            TranscribeStyle = AzureTranscriptionStyle.Clean,
+            Locales = ["en"],
+            Diarization = new AzureTranscriptionDiarization { Enabled = true },
+            PhraseList = new AzureTranscriptionPhraseList { Phrases = ["Vercel"] },
+        };
 
         var result = await harness
             .Transcription("mai-transcribe-2")
-            .DoGenerateAsync(Call(azure), CancellationToken.None);
+            .DoGenerateAsync(
+                Call(JsonSerializer.Serialize(azure.ToProviderOptions())),
+                CancellationToken.None
+            );
 
         Assert.Empty(result.Warnings);
         AssertJson(

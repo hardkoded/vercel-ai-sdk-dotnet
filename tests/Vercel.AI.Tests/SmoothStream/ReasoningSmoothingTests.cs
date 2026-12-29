@@ -16,6 +16,10 @@ public sealed class ReasoningSmoothingTests : SmoothStreamTestBase
     private static ReasoningEndPart End => new("1");
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > reasoning smoothing::should combine partial reasoning words",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldCombinePartialReasoningWords()
     {
         await Run([Start, R("Let"), R(" me "), R("think..."), End]);
@@ -23,6 +27,10 @@ public sealed class ReasoningSmoothingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > reasoning smoothing::should split larger reasoning chunks",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldSplitLargerReasoningChunks()
     {
         await Run([Start, R("First I need to analyze the problem. Then I will solve it."), End]);
@@ -56,6 +64,10 @@ public sealed class ReasoningSmoothingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > reasoning smoothing::should flush reasoning buffer before tool call",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldFlushReasoningBufferBeforeToolCall()
     {
         var call = new ToolCallPart(new GeneratedToolCall("1", "weather", "{\"city\":\"London\"}"));
@@ -77,6 +89,10 @@ public sealed class ReasoningSmoothingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > reasoning smoothing::should use line chunking for reasoning",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldUseLineChunkingForReasoning()
     {
         await Run(

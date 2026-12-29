@@ -9,6 +9,7 @@ using RefreshToken = Vercel.AI.Gateway.VercelOidc.Token;
 namespace Vercel.AI.Tests.VercelOidc.Token;
 
 /// <summary>Port of <c>token.test.ts</c> &gt; <c>refreshToken</c> (in <c>@vercel/oidc</c>).</summary>
+// The catalog covers vercel/ai only, and upstream is vercel/vercel packages/oidc, so these methods carry no UpstreamTest attribute.
 public sealed class RefreshTokenTests : VercelOidcTestBase
 {
     public RefreshTokenTests()

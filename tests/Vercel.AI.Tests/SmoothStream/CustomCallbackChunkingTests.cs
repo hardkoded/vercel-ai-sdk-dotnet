@@ -16,6 +16,10 @@ public sealed class CustomCallbackChunkingTests : SmoothStreamTestBase
     private static TextEndPart End => new("1");
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > custom callback chunking::should support custom chunking callback",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldSupportCustomChunkingCallback()
     {
         var pattern = new Regex("[^_]*_");
@@ -34,6 +38,10 @@ public sealed class CustomCallbackChunkingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > custom callback chunking > throws errors if the chunking function invalid matches::throws empty match error",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ThrowsEmptyMatchError()
     {
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
@@ -46,6 +54,10 @@ public sealed class CustomCallbackChunkingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > custom callback chunking > throws errors if the chunking function invalid matches::throws match prefix error",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ThrowsMatchPrefixError()
     {
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>

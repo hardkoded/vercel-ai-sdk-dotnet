@@ -16,6 +16,10 @@ public sealed class DelayTests : SmoothStreamTestBase
     private static TextEndPart End => new("1");
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > delay::should default to 10ms",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldDefaultTo10ms()
     {
         await Run([Start, D("Hello, world!"), End]);
@@ -23,6 +27,10 @@ public sealed class DelayTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > delay::should support different number of milliseconds delay",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldSupportDifferentNumberOfMillisecondsDelay()
     {
         await Run([Start, D("Hello, world!"), End], new SmoothStreamOptions { DelayInMs = 20 });
@@ -30,6 +38,10 @@ public sealed class DelayTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > delay::should support null delay",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldSupportNullDelay()
     {
         await Run([Start, D("Hello, world!"), End], new SmoothStreamOptions { DelayInMs = null });
