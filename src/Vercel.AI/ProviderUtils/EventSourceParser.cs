@@ -51,8 +51,9 @@ public sealed class ParseError : Exception
 
 /// <summary>
 /// Incremental Server-Sent Events parser. A UTF-8 BOM is ignored at the start of the
-/// stream. A trailing carriage return is held until the next chunk so it can form
-/// a <c>\r\n</c> line ending. <c>[DONE]</c> is ordinary data.
+/// stream. A line that ends in a trailing carriage return, which can be half of a
+/// <c>\r\n</c> line ending, is held until a later chunk has a line break.
+/// <c>[DONE]</c> is ordinary data.
 /// </summary>
 public sealed class EventSourceParser
 {
@@ -124,11 +125,9 @@ public sealed class EventSourceParser
             }
         }
 
-        // A chunk without a line break completes no line: buffer it without copying the pending text.
-        if (
-            (_pending.Length == 0 || _pending[_pending.Length - 1] != '\r')
-            && chunk!.IndexOfAny(LineBreaks) < 0
-        )
+        // A chunk without a line break is buffered without copying the pending text. A line that
+        // the pending text ends with a carriage return waits too, as in `eventsource-parser`.
+        if (chunk!.IndexOfAny(LineBreaks) < 0)
         {
             _pending.Append(chunk);
             CheckBufferSize(_pending.Length);
