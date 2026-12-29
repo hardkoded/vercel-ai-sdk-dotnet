@@ -1,6 +1,6 @@
 ---
 title: "GeneratedReasoningFileUrl"
-description: "A reasoning file that still points at a URL. Maps to a V4 reasoning-file part with URL data. Generation downloads it into a GeneratedReasoningFile."
+description: "A reasoning file that still points at a URL. Maps to a V4 reasoning-file part with URL data. Generation downloads it into a ReasoningFileOutput."
 editUrl: false
 prev: false
 next: false
@@ -20,7 +20,7 @@ public sealed class GeneratedReasoningFileUrl : GeneratedContent
 
 
 A reasoning file that still points at a URL. Maps to a V4 `reasoning-file` part with URL data. Generation downloads it
-into a [GeneratedReasoningFile](/api/Vercel.AI.Provider/GeneratedReasoningFile/).
+into a [ReasoningFileOutput](/api/Vercel.AI.GenerateText/ReasoningFileOutput/).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GeneratedContent](/api/Vercel.AI.Provider/GeneratedContent/)
 

@@ -23,18 +23,18 @@ One language-model step, including any tool results from that step.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L466)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L468)
 
 ## Constructors
 
 <a id="Vercel_AI_StepResult__ctor_"></a>
-<a id="Vercel_AI_StepResult__ctor_System_String_System_String_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_GeneratedToolCall__System_Collections_Generic_IReadOnlyList_Vercel_AI_ExecutedTool__Vercel_AI_Provider_FinishReason_Vercel_AI_Provider_LanguageModelUsage_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_GeneratedSource__System_Nullable_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_CallWarning__System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_GeneratedFile__System_String_System_String_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_GeneratedContent__Vercel_AI_StepPerformance_Vercel_AI_LanguageModelRequestMetadata_Vercel_AI_StepResponse_System_String_"></a>
+<a id="Vercel_AI_StepResult__ctor_System_String_System_String_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_GeneratedToolCall__System_Collections_Generic_IReadOnlyList_Vercel_AI_ExecutedTool__Vercel_AI_Provider_FinishReason_Vercel_AI_Provider_LanguageModelUsage_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_Source__System_Nullable_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_CallWarning__System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_GeneratedFile__System_String_System_String_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_GeneratedContent__Vercel_AI_StepPerformance_Vercel_AI_LanguageModelRequestMetadata_Vercel_AI_StepResponse_System_String_"></a>
 
-### `StepResult(string, string?, IReadOnlyList<GeneratedToolCall>, IReadOnlyList<ExecutedTool>, FinishReason, LanguageModelUsage, IReadOnlyList<GeneratedSource>, JsonElement?, IReadOnlyList<CallWarning>?, IReadOnlyList<GeneratedFile>?, string?, string?, IReadOnlyList<GeneratedContent>?, StepPerformance?, LanguageModelRequestMetadata?, StepResponse?, string?)`
+### `StepResult(string, string?, IReadOnlyList<GeneratedToolCall>, IReadOnlyList<ExecutedTool>, FinishReason, LanguageModelUsage, IReadOnlyList<Source>, JsonElement?, IReadOnlyList<CallWarning>?, IReadOnlyList<GeneratedFile>?, string?, string?, IReadOnlyList<GeneratedContent>?, StepPerformance?, LanguageModelRequestMetadata?, StepResponse?, string?)`
 
 
 ```csharp
-public StepResult(string text, string? reasoningText, IReadOnlyList<GeneratedToolCall> toolCalls, IReadOnlyList<ExecutedTool> toolResults, FinishReason finishReason, LanguageModelUsage usage, IReadOnlyList<GeneratedSource> sources, JsonElement? providerMetadata = null, IReadOnlyList<CallWarning>? warnings = null, IReadOnlyList<GeneratedFile>? files = null, string? provider = null, string? modelId = null, IReadOnlyList<GeneratedContent>? content = null, StepPerformance? performance = null, LanguageModelRequestMetadata? request = null, StepResponse? response = null, string? rawFinishReason = null)
+public StepResult(string text, string? reasoningText, IReadOnlyList<GeneratedToolCall> toolCalls, IReadOnlyList<ExecutedTool> toolResults, FinishReason finishReason, LanguageModelUsage usage, IReadOnlyList<Source> sources, JsonElement? providerMetadata = null, IReadOnlyList<CallWarning>? warnings = null, IReadOnlyList<GeneratedFile>? files = null, string? provider = null, string? modelId = null, IReadOnlyList<GeneratedContent>? content = null, StepPerformance? performance = null, LanguageModelRequestMetadata? request = null, StepResponse? response = null, string? rawFinishReason = null)
 ```
 
 
@@ -50,7 +50,7 @@ Creates a step result.
 | `toolResults` | [IReadOnlyList&lt;ExecutedTool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `finishReason` | [FinishReason](/api/Vercel.AI.Provider/FinishReason/) |  |
 | `usage` | [LanguageModelUsage](/api/Vercel.AI.Provider/LanguageModelUsage/) |  |
-| `sources` | [IReadOnlyList&lt;GeneratedSource&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
+| `sources` | [IReadOnlyList&lt;Source&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `warnings` | [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `files` | [IReadOnlyList&lt;GeneratedFile&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
@@ -62,7 +62,7 @@ Creates a step result.
 | `response` | [StepResponse](/api/Vercel.AI/StepResponse/) |  |
 | `rawFinishReason` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L469)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L471)
 
 ## Properties
 
@@ -81,7 +81,7 @@ Unique identifier of the generation call this step belongs to. Maps to `callId`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L510)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L512)
 
 <a id="Vercel_AI_StepResult_Content_"></a>
 <a id="Vercel_AI_StepResult_Content"></a>
@@ -100,7 +100,7 @@ A [GeneratedText](/api/Vercel.AI.Provider/GeneratedText/) carries its [Citations
 
 **Value:** [IReadOnlyList&lt;GeneratedContent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L573)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L575)
 
 <a id="Vercel_AI_StepResult_DynamicToolCalls_"></a>
 <a id="Vercel_AI_StepResult_DynamicToolCalls"></a>
@@ -117,7 +117,7 @@ Dynamic tool calls from this step. Maps to `dynamicToolCalls`.
 
 **Value:** [IReadOnlyList&lt;GeneratedToolCall&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L596)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L601)
 
 <a id="Vercel_AI_StepResult_DynamicToolResults_"></a>
 <a id="Vercel_AI_StepResult_DynamicToolResults"></a>
@@ -134,7 +134,7 @@ Dynamic tool results from this step. Maps to `dynamicToolResults`.
 
 **Value:** [IReadOnlyList&lt;ExecutedTool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L604)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L609)
 
 <a id="Vercel_AI_StepResult_ExperimentalSteeringMessages_"></a>
 <a id="Vercel_AI_StepResult_ExperimentalSteeringMessages"></a>
@@ -152,7 +152,7 @@ Null when the step received no steering messages. Maps to `experimental_steering
 
 **Value:** [IReadOnlyList&lt;UserModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L563)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L565)
 
 <a id="Vercel_AI_StepResult_Files_"></a>
 <a id="Vercel_AI_StepResult_Files"></a>
@@ -169,7 +169,7 @@ Files generated in this step.
 
 **Value:** [IReadOnlyList&lt;GeneratedFile&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L626)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L631)
 
 <a id="Vercel_AI_StepResult_FinishReason_"></a>
 <a id="Vercel_AI_StepResult_FinishReason"></a>
@@ -186,7 +186,7 @@ Finish reason.
 
 **Value:** [FinishReason](/api/Vercel.AI.Provider/FinishReason/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L608)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L613)
 
 <a id="Vercel_AI_StepResult_Model_"></a>
 <a id="Vercel_AI_StepResult_Model"></a>
@@ -203,7 +203,7 @@ Information about the model that produced this step. Maps to `model`.
 
 **Value:** [StepModel](/api/Vercel.AI/StepModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L583)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L588)
 
 <a id="Vercel_AI_StepResult_ModelId_"></a>
 <a id="Vercel_AI_StepResult_ModelId"></a>
@@ -220,7 +220,7 @@ Model id of the model that produced this step, when known.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L632)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L637)
 
 <a id="Vercel_AI_StepResult_Performance_"></a>
 <a id="Vercel_AI_StepResult_Performance"></a>
@@ -237,7 +237,7 @@ Performance metrics of this step. Streaming-only metrics are &lt;a href="https:/
 
 **Value:** [StepPerformance](/api/Vercel.AI/StepPerformance/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L635)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L640)
 
 <a id="Vercel_AI_StepResult_Provider_"></a>
 <a id="Vercel_AI_StepResult_Provider"></a>
@@ -254,7 +254,7 @@ Provider id of the model that produced this step, when known.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L629)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L634)
 
 <a id="Vercel_AI_StepResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_StepResult_ProviderMetadata"></a>
@@ -271,7 +271,7 @@ Provider metadata for this step, including cost and native-tool counts when the 
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L620)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L625)
 
 <a id="Vercel_AI_StepResult_RawFinishReason_"></a>
 <a id="Vercel_AI_StepResult_RawFinishReason"></a>
@@ -288,7 +288,7 @@ The finish reason exactly as the provider reported it, or &lt;a href="https://le
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L611)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L616)
 
 <a id="Vercel_AI_StepResult_Reasoning_"></a>
 <a id="Vercel_AI_StepResult_Reasoning"></a>
@@ -301,11 +301,12 @@ public IReadOnlyList<GeneratedContent> Reasoning { get; }
 ```
 
 
-The reasoning parts and reasoning files generated in this step, in order. Maps to `reasoning`.
+The [GeneratedReasoning](/api/Vercel.AI.Provider/GeneratedReasoning/) and [ReasoningFileOutput](/api/Vercel.AI.GenerateText/ReasoningFileOutput/) parts generated in this step, in order.
+Maps to `reasoning`.
 
 **Value:** [IReadOnlyList&lt;GeneratedContent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L579)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L584)
 
 <a id="Vercel_AI_StepResult_ReasoningText_"></a>
 <a id="Vercel_AI_StepResult_ReasoningText"></a>
@@ -322,7 +323,7 @@ Reasoning text generated in this step.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L576)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L578)
 
 <a id="Vercel_AI_StepResult_Request_"></a>
 <a id="Vercel_AI_StepResult_Request"></a>
@@ -340,7 +341,7 @@ are set only when [Include](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_Genera
 
 **Value:** [LanguageModelRequestMetadata](/api/Vercel.AI/LanguageModelRequestMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L641)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L646)
 
 <a id="Vercel_AI_StepResult_Response_"></a>
 <a id="Vercel_AI_StepResult_Response"></a>
@@ -357,7 +358,7 @@ Additional response information for this step, with the messages this step added
 
 **Value:** [StepResponse](/api/Vercel.AI/StepResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L644)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L649)
 
 <a id="Vercel_AI_StepResult_RuntimeContext_"></a>
 <a id="Vercel_AI_StepResult_RuntimeContext"></a>
@@ -374,7 +375,7 @@ The user-defined runtime context of this step. Empty when none was set. Maps to 
 
 **Value:** [IReadOnlyDictionary&lt;string, object&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L520)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L522)
 
 <a id="Vercel_AI_StepResult_Sources_"></a>
 <a id="Vercel_AI_StepResult_Sources"></a>
@@ -383,15 +384,15 @@ The user-defined runtime context of this step. Empty when none was set. Maps to 
 
 
 ```csharp
-public IReadOnlyList<GeneratedSource> Sources { get; }
+public IReadOnlyList<Source> Sources { get; }
 ```
 
 
 Sources cited in this step.
 
-**Value:** [IReadOnlyList&lt;GeneratedSource&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+**Value:** [IReadOnlyList&lt;Source&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L617)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L622)
 
 <a id="Vercel_AI_StepResult_StaticToolCalls_"></a>
 <a id="Vercel_AI_StepResult_StaticToolCalls"></a>
@@ -408,7 +409,7 @@ Static tool calls from this step. Maps to `staticToolCalls`.
 
 **Value:** [IReadOnlyList&lt;GeneratedToolCall&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L592)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L597)
 
 <a id="Vercel_AI_StepResult_StaticToolResults_"></a>
 <a id="Vercel_AI_StepResult_StaticToolResults"></a>
@@ -425,7 +426,7 @@ Static tool results from this step. Maps to `staticToolResults`.
 
 **Value:** [IReadOnlyList&lt;ExecutedTool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L600)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L605)
 
 <a id="Vercel_AI_StepResult_StepNumber_"></a>
 <a id="Vercel_AI_StepResult_StepNumber"></a>
@@ -442,7 +443,7 @@ Zero-based index of this step. Maps to `stepNumber`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L513)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L515)
 
 <a id="Vercel_AI_StepResult_Text_"></a>
 <a id="Vercel_AI_StepResult_Text"></a>
@@ -459,7 +460,7 @@ Text generated in this step.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L554)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L556)
 
 <a id="Vercel_AI_StepResult_Timestamp_"></a>
 <a id="Vercel_AI_StepResult_Timestamp"></a>
@@ -476,7 +477,7 @@ Time at which the event occurred, in milliseconds since the Unix epoch. Set when
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L557)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L559)
 
 <a id="Vercel_AI_StepResult_ToolCalls_"></a>
 <a id="Vercel_AI_StepResult_ToolCalls"></a>
@@ -493,7 +494,7 @@ Tool calls from this step.
 
 **Value:** [IReadOnlyList&lt;GeneratedToolCall&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L586)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L591)
 
 <a id="Vercel_AI_StepResult_ToolResults_"></a>
 <a id="Vercel_AI_StepResult_ToolResults"></a>
@@ -510,7 +511,7 @@ Tool results from this step.
 
 **Value:** [IReadOnlyList&lt;ExecutedTool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L589)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L594)
 
 <a id="Vercel_AI_StepResult_ToolsContext_"></a>
 <a id="Vercel_AI_StepResult_ToolsContext"></a>
@@ -527,7 +528,7 @@ The context of each tool in this step, keyed by tool name. Empty when none was s
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L516)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L518)
 
 <a id="Vercel_AI_StepResult_Usage_"></a>
 <a id="Vercel_AI_StepResult_Usage"></a>
@@ -544,7 +545,7 @@ Usage for this step.
 
 **Value:** [LanguageModelUsage](/api/Vercel.AI.Provider/LanguageModelUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L614)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L619)
 
 <a id="Vercel_AI_StepResult_Warnings_"></a>
 <a id="Vercel_AI_StepResult_Warnings"></a>
@@ -561,4 +562,4 @@ Warnings reported for this step.
 
 **Value:** [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L623)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L628)

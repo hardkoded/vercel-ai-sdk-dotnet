@@ -193,12 +193,12 @@ internal static class ToResponseMessages
                         )
                     );
                     break;
-                case GeneratedReasoningFile reasoningFile:
+                case ReasoningFileOutput reasoningFile:
                     content.Add(
                         new AssistantReasoningFilePart(
-                            reasoningFile.MediaType,
+                            reasoningFile.File.MediaType,
                             null,
-                            reasoningFile.Data,
+                            reasoningFile.File.Data,
                             Generation.ToProviderOptions(reasoningFile.ProviderMetadata)
                         )
                     );

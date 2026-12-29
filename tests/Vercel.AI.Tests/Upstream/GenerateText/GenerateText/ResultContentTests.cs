@@ -149,9 +149,10 @@ public sealed class ResultContentTests
             "Here is a thought image:",
             Assert.IsType<GeneratedText>(result.Content[0]).Text
         );
-        var reasoningFile = Assert.IsType<GeneratedReasoningFile>(result.Content[1]);
-        Assert.Equal(new byte[] { 10, 20, 30 }, reasoningFile.Data);
-        Assert.Equal("image/png", reasoningFile.MediaType);
+        var reasoningFile = Assert.IsType<ReasoningFileOutput>(result.Content[1]);
+        Assert.Equal(new byte[] { 10, 20, 30 }, reasoningFile.File.Data);
+        Assert.Equal("image/png", reasoningFile.File.MediaType);
+        Assert.Null(reasoningFile.File.ProviderMetadata);
         Assert.Equal(
             "sig123",
             reasoningFile

@@ -5,6 +5,7 @@
 using System.Text;
 using System.Text.Json;
 using Vercel.AI.Gateway;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
 using Vercel.AI.Testing;
 
@@ -55,17 +56,17 @@ public sealed class ResultStepsTests
         var step = Assert.Single(await result.Steps);
 
         Assert.Equal(4, step.Content.Count);
-        var firstFile = Assert.IsType<GeneratedReasoningFile>(step.Content[0]);
-        Assert.Equal("reasoning-file-data-1", Encoding.UTF8.GetString(firstFile.Data));
-        Assert.Equal("image/png", firstFile.MediaType);
+        var firstFile = Assert.IsType<ReasoningFileOutput>(step.Content[0]);
+        Assert.Equal("reasoning-file-data-1", Encoding.UTF8.GetString(firstFile.File.Data));
+        Assert.Equal("image/png", firstFile.File.MediaType);
         Assert.Null(firstFile.ProviderMetadata);
         Assert.Equal(
             "Some reasoning text.",
             Assert.IsType<GeneratedReasoning>(step.Content[1]).Text
         );
-        var secondFile = Assert.IsType<GeneratedReasoningFile>(step.Content[2]);
-        Assert.Equal("reasoning-file-data-2", Encoding.UTF8.GetString(secondFile.Data));
-        Assert.Equal("image/jpeg", secondFile.MediaType);
+        var secondFile = Assert.IsType<ReasoningFileOutput>(step.Content[2]);
+        Assert.Equal("reasoning-file-data-2", Encoding.UTF8.GetString(secondFile.File.Data));
+        Assert.Equal("image/jpeg", secondFile.File.MediaType);
         Assert.Equal(
             "rf-sig-1",
             secondFile

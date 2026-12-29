@@ -685,7 +685,10 @@ public class GeneratedFile : GeneratedContent
     public string Text => field ??= Encoding.UTF8.GetString(Data);
 }
 
-/// <summary>A file the model produced as part of its reasoning. Maps to the <c>reasoning-file</c> content part.</summary>
+/// <summary>
+/// A file the model produced as part of its reasoning. Maps to <c>LanguageModelV4ReasoningFile</c>. In the content of a result,
+/// it is a <see cref="GenerateText.ReasoningFileOutput"/> instead.
+/// </summary>
 public sealed class GeneratedReasoningFile : GeneratedContent
 {
     /// <summary>Creates reasoning-file content.</summary>
@@ -1937,13 +1940,23 @@ public class AssistantModelMessage : ModelMessage
                         )
                     );
                     break;
-                case GeneratedReasoningFile reasoningFile:
+                case GenerateText.ReasoningFileOutput reasoningFile:
                     parts.Add(
                         new AssistantReasoningFilePart(
-                            reasoningFile.MediaType,
+                            reasoningFile.File.MediaType,
                             null,
-                            reasoningFile.Data,
+                            reasoningFile.File.Data,
                             MetadataToOptions(reasoningFile.ProviderMetadata)
+                        )
+                    );
+                    break;
+                case GeneratedReasoningFile modelFile:
+                    parts.Add(
+                        new AssistantReasoningFilePart(
+                            modelFile.MediaType,
+                            null,
+                            modelFile.Data,
+                            MetadataToOptions(modelFile.ProviderMetadata)
                         )
                     );
                     break;

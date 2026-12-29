@@ -267,7 +267,7 @@ public sealed class GenerateTextBehaviorTests
             var data = part switch
             {
                 GeneratedFileContent file => file.File.Data,
-                GeneratedReasoningFile file => file.Data,
+                ReasoningFileOutput file => file.File.Data,
                 _ => throw new InvalidOperationException("Expected a generated file"),
             };
             Assert.Equal("SGVsbG8gV29ybGQ=", Convert.ToBase64String(data));

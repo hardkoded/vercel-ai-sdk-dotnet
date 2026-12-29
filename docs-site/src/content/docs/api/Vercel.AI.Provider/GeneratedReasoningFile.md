@@ -1,6 +1,6 @@
 ---
 title: "GeneratedReasoningFile"
-description: "A file the model produced as part of its reasoning. Maps to the reasoning-file content part."
+description: "A file the model produced as part of its reasoning. Maps to LanguageModelV4ReasoningFile. In the content of a result, it is a ReasoningFileOutput instead."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,12 @@ public sealed class GeneratedReasoningFile : GeneratedContent
 ```
 
 
-A file the model produced as part of its reasoning. Maps to the `reasoning-file` content part.
+A file the model produced as part of its reasoning. Maps to `LanguageModelV4ReasoningFile`. In the content of a result,
+it is a [ReasoningFileOutput](/api/Vercel.AI.GenerateText/ReasoningFileOutput/) instead.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GeneratedContent](/api/Vercel.AI.Provider/GeneratedContent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L675)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L692)
 
 ## Constructors
 
@@ -48,7 +49,7 @@ Creates reasoning-file content.
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L678)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L695)
 
 ## Properties
 
@@ -67,7 +68,7 @@ File bytes.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L691)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L708)
 
 <a id="Vercel_AI_Provider_GeneratedReasoningFile_MediaType_"></a>
 <a id="Vercel_AI_Provider_GeneratedReasoningFile_MediaType"></a>
@@ -84,7 +85,7 @@ IANA media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L694)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L711)
 
 <a id="Vercel_AI_Provider_GeneratedReasoningFile_ProviderMetadata_"></a>
 <a id="Vercel_AI_Provider_GeneratedReasoningFile_ProviderMetadata"></a>
@@ -101,4 +102,4 @@ Provider metadata for this part, keyed by provider name.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L697)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L714)
