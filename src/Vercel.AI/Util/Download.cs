@@ -293,6 +293,11 @@ public static class Download
 
     private const int MaxRedirects = 10;
 
+    private static readonly char[] C0ControlOrSpace =
+    [
+        .. Enumerable.Range(0, 0x21).Select(code => (char)code),
+    ];
+
     private static readonly string[] SafeUntrustedFirstHopHeaders =
     [
         "accept",
@@ -787,20 +792,40 @@ public static class Download
         return body;
     }
 
+    // The `data:` URL processor of `fetch` (https://fetch.spec.whatwg.org/#data-url-processor).
     private static DownloadResult DecodeDataUrl(string urlText, long maxBytes)
     {
-        var comma = urlText.IndexOf(',');
-        var header = comma < 0 ? urlText : urlText.Substring(0, comma);
-        var payload = comma < 0 ? string.Empty : urlText.Substring(comma + 1);
-        var mediaType = header.Substring("data:".Length).Split(';')[0];
-        byte[] data;
-        if (header.IndexOf(";base64", StringComparison.OrdinalIgnoreCase) >= 0)
+        // The URL parser drops tabs, newlines, and surrounding spaces and controls. `fetch` also drops the fragment.
+        var url = urlText
+            .Replace("\t", "")
+            .Replace("\n", "")
+            .Replace("\r", "")
+            .Trim(C0ControlOrSpace);
+        var fragment = url.IndexOf('#');
+        if (fragment >= 0)
         {
-            data = Convert.FromBase64String(payload);
+            url = url.Substring(0, fragment);
         }
-        else
+
+        var comma = url.IndexOf(',');
+        if (comma < 0)
         {
-            data = Encoding.UTF8.GetBytes(Uri.UnescapeDataString(payload));
+            throw new FormatException("A data URL needs a comma before its data.");
+        }
+
+        var start = "data:".Length;
+        var mimeType = PercentEncodeNonPrintable(url.Substring(start, comma - start)).Trim(' ');
+        var data = PercentDecode(url.Substring(comma + 1));
+
+        // Only a last `;base64`, with optional spaces after the semicolon, marks base64 data.
+        if (mimeType.EndsWith("base64", StringComparison.OrdinalIgnoreCase))
+        {
+            var rest = mimeType.Substring(0, mimeType.Length - "base64".Length).TrimEnd(' ');
+            if (rest.EndsWith(";", StringComparison.Ordinal))
+            {
+                mimeType = rest.Substring(0, rest.Length - 1);
+                data = ByteEncoding.Atob(new string(Array.ConvertAll(data, value => (char)value)));
+            }
         }
 
         if (data.LongLength > maxBytes)
@@ -811,7 +836,179 @@ public static class Download
             );
         }
 
-        return new DownloadResult(data, mediaType);
+        if (mimeType.StartsWith(";", StringComparison.Ordinal))
+        {
+            mimeType = "text/plain" + mimeType;
+        }
+
+        return new DownloadResult(
+            data,
+            SerializeMimeType(mimeType) ?? "text/plain;charset=US-ASCII"
+        );
+    }
+
+    // The URL parser percent-encodes controls and non-ASCII characters.
+    private static string PercentEncodeNonPrintable(string text)
+    {
+        var result = new StringBuilder();
+        foreach (var b in Encoding.UTF8.GetBytes(text))
+        {
+            if (b is >= 0x20 and <= 0x7e)
+            {
+                result.Append((char)b);
+            }
+            else
+            {
+                result.Append('%').Append(b.ToString("X2", CultureInfo.InvariantCulture));
+            }
+        }
+
+        return result.ToString();
+    }
+
+    // Percent-decodes to bytes. A `%` without two hex digits stays as it is.
+    private static byte[] PercentDecode(string text)
+    {
+        var bytes = Encoding.UTF8.GetBytes(text);
+        var length = 0;
+        for (var i = 0; i < bytes.Length; i++)
+        {
+            if (
+                bytes[i] == '%'
+                && i + 2 < bytes.Length
+                && Uri.IsHexDigit((char)bytes[i + 1])
+                && Uri.IsHexDigit((char)bytes[i + 2])
+            )
+            {
+                bytes[length++] = (byte)(
+                    (Uri.FromHex((char)bytes[i + 1]) << 4) | Uri.FromHex((char)bytes[i + 2])
+                );
+                i += 2;
+            }
+            else
+            {
+                bytes[length++] = bytes[i];
+            }
+        }
+
+        Array.Resize(ref bytes, length);
+        return bytes;
+    }
+
+    // Parses and serializes a MIME type (https://mimesniff.spec.whatwg.org/#parsing-a-mime-type),
+    // or returns null when it is not one.
+    private static string? SerializeMimeType(string input)
+    {
+        input = input.Trim(' ');
+        var slash = input.IndexOf('/');
+        if (slash < 0)
+        {
+            return null;
+        }
+
+        var position = IndexOfOrEnd(input, ';', slash + 1);
+        var type = input.Substring(0, slash);
+        var subtype = input.Substring(slash + 1, position - slash - 1).TrimEnd(' ');
+        if (!IsHttpToken(type) || !IsHttpToken(subtype))
+        {
+            return null;
+        }
+
+        var result = new StringBuilder((type + "/" + subtype).ToLowerInvariant());
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        while (position < input.Length)
+        {
+            position++;
+            while (position < input.Length && input[position] == ' ')
+            {
+                position++;
+            }
+
+            var nameStart = position;
+            while (position < input.Length && input[position] != ';' && input[position] != '=')
+            {
+                position++;
+            }
+
+            var name = input.Substring(nameStart, position - nameStart).ToLowerInvariant();
+            if (position >= input.Length)
+            {
+                break;
+            }
+
+            if (input[position] == ';')
+            {
+                continue;
+            }
+
+            // Skip the `=`.
+            if (++position >= input.Length)
+            {
+                break;
+            }
+
+            string value;
+            if (input[position] == '"')
+            {
+                var quoted = new StringBuilder();
+                for (position++; position < input.Length && input[position] != '"'; position++)
+                {
+                    if (input[position] == '\\' && position + 1 < input.Length)
+                    {
+                        position++;
+                    }
+
+                    quoted.Append(input[position]);
+                }
+
+                value = quoted.ToString();
+                position = IndexOfOrEnd(input, ';', position);
+            }
+            else
+            {
+                var valueStart = position;
+                position = IndexOfOrEnd(input, ';', position);
+                value = input.Substring(valueStart, position - valueStart).TrimEnd(' ');
+                if (value.Length == 0)
+                {
+                    continue;
+                }
+            }
+
+            if (!IsHttpToken(name) || !value.All(IsQuotedStringCharacter) || !names.Add(name))
+            {
+                continue;
+            }
+
+            if (!IsHttpToken(value))
+            {
+                value = "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+            }
+
+            result.Append(';').Append(name).Append('=').Append(value);
+        }
+
+        return result.ToString();
+    }
+
+    private static int IndexOfOrEnd(string text, char value, int start)
+    {
+        var index = start < text.Length ? text.IndexOf(value, start) : -1;
+        return index < 0 ? text.Length : index;
+    }
+
+    private static bool IsHttpToken(string text)
+    {
+        return text.Length > 0
+            && text.All(c =>
+                c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9'
+                || "!#$%&'*+-.^_`|~".IndexOf(c) >= 0
+            );
+    }
+
+    private static bool IsQuotedStringCharacter(char c)
+    {
+        return c is '\t' or >= ' ' and <= '~';
     }
 
     private static bool IsRedirectStatus(int status)

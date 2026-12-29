@@ -533,6 +533,13 @@ public static class ByteEncoding
             throw new ArgumentNullException(nameof(text));
         }
 
+        return Atob(text.Replace('-', '+').Replace('_', '/'));
+    }
+
+    // The platform `atob`, also the base64 step of a `fetch` of a `data:` URL: standard base64 only, with
+    // complete or no padding, ignoring ASCII whitespace.
+    internal static byte[] Atob(string text)
+    {
         if (text.Length == 0)
         {
             return Array.Empty<byte>();
@@ -549,12 +556,7 @@ public static class ByteEncoding
                 continue;
             }
 
-            normalized[length++] = c switch
-            {
-                '-' => '+',
-                '_' => '/',
-                _ => c,
-            };
+            normalized[length++] = c;
         }
 
         // `atob` adds no padding to text that already has some, so "Zg=" is rejected.
