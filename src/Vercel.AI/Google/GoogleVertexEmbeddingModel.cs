@@ -172,7 +172,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             response.Warnings.Select(warning => warning.ToCallWarning()).ToList(),
             new EmbeddingResponseInfo(
                 response.Response?.Headers,
-                response.Response?.Body?.GetRawText()
+                response.Response?.Body?.SourceText()
             ),
             response.ProviderMetadata
         );

@@ -727,13 +727,13 @@ public sealed class HttpMcpTransport
             var messages = new List<JsonElement>();
             foreach (var item in root.EnumerateArray())
             {
-                messages.Add(JsonRpcMessages.Parse(item.GetRawText()));
+                messages.Add(JsonRpcMessages.Parse(item.SourceText()));
             }
 
             return messages;
         }
 
-        return [JsonRpcMessages.Parse(root.GetRawText())];
+        return [JsonRpcMessages.Parse(root.SourceText())];
     }
 
     private static bool IsMessageEvent(string? eventName) =>

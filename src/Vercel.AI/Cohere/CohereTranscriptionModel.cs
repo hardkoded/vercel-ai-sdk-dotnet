@@ -140,7 +140,7 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
                         )
                         .ConfigureAwait(false);
                     ResponseHandlers.ParseJsonResponse(
-                        handled.RawValue.GetRawText(),
+                        handled.RawValue.SourceText(),
                         (int)message.StatusCode,
                         url,
                         handled.ResponseHeaders,

@@ -118,7 +118,7 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             new List<CallWarning>(),
             new EmbeddingResponseInfo(
                 response.Response?.Headers,
-                response.Response?.Body?.GetRawText()
+                response.Response?.Body?.SourceText()
             )
         );
     }

@@ -53,7 +53,7 @@ public static class SecureJson
         }
 
         // JSON.parse accepts a lone surrogate. System.Text.Json cannot read a raw one, or one in a property name.
-        text = JsonStrings.Readable(text);
+        text = JsonStrings.ReadableInput(text);
 
         var suspect = SuspectProto.IsMatch(text) || SuspectConstructor.IsMatch(text);
         if (ParseUniqueNames(text) is { } unique)

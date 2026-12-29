@@ -115,7 +115,7 @@ public sealed class MistralEmbeddingModel : IEmbeddingModel
             .ConfigureAwait(false);
 
         var root = ResponseHandlers.ParseJsonResponse(
-            response.RawValue.GetRawText(),
+            response.RawValue.SourceText(),
             200,
             url.ToString(),
             response.ResponseHeaders,
@@ -151,7 +151,7 @@ public sealed class MistralEmbeddingModel : IEmbeddingModel
             vectors,
             tokens,
             new List<CallWarning>(),
-            new EmbeddingResponseInfo(response.ResponseHeaders, response.RawValue.GetRawText())
+            new EmbeddingResponseInfo(response.ResponseHeaders, response.RawValue.SourceText())
         );
     }
 }

@@ -393,7 +393,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
                         var parsed = await json(response, requestUrl, requestBodyValues, token)
                             .ConfigureAwait(false);
                         return ResponseHandlers.ParseJsonResponse(
-                            parsed.RawValue.GetRawText(),
+                            parsed.RawValue.SourceText(),
                             (int)response.StatusCode,
                             requestUrl,
                             parsed.ResponseHeaders,

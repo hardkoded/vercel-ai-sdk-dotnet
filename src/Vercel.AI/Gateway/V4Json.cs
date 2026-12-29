@@ -321,7 +321,7 @@ public static class V4Json
             case "raw":
                 return new RawStreamPart(
                     root.TryGetProperty("rawValue", out var rawValue)
-                        ? rawValue.GetRawText()
+                        ? rawValue.SourceText()
                         : "null"
                 );
             case "response-metadata":

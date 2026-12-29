@@ -85,7 +85,7 @@ public sealed class CohereLanguageModel : ILanguageModel
         try
         {
             var root = ResponseHandlers.ParseJsonResponse(
-                response.RawValue.GetRawText(),
+                response.RawValue.SourceText(),
                 200,
                 ChatUri.ToString(),
                 response.ResponseHeaders,
@@ -193,7 +193,7 @@ public sealed class CohereLanguageModel : ILanguageModel
                 warnings,
                 String(root, "id") ?? String(root, "generation_id"),
                 providerMetadata,
-                rawResponse: response.RawValue.GetRawText(),
+                rawResponse: response.RawValue.SourceText(),
                 responseHeaders: response.ResponseHeaders,
                 request: LanguageModelStreamRequest.FromJson(body.StringifyJson())
             );
@@ -201,7 +201,7 @@ public sealed class CohereLanguageModel : ILanguageModel
         catch (TypeValidationException error)
         {
             throw ResponseHandlers.InvalidJsonResponse(
-                response.RawValue.GetRawText(),
+                response.RawValue.SourceText(),
                 200,
                 ChatUri.ToString(),
                 response.ResponseHeaders,
@@ -702,7 +702,7 @@ public sealed class CohereLanguageModel : ILanguageModel
             var parts = new List<LanguageModelStreamPart>();
             if (_includeRawChunks)
             {
-                parts.Add(new RawStreamPart(parsed.RawValue?.GetRawText() ?? string.Empty));
+                parts.Add(new RawStreamPart(parsed.RawValue?.SourceText() ?? string.Empty));
             }
 
             if (!parsed.Success)

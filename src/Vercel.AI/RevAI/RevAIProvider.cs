@@ -447,7 +447,7 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                         validateUrl: false
                     )
                     .ConfigureAwait(false);
-                var transcriptBody = transcript.RawValue.GetRawText();
+                var transcriptBody = transcript.RawValue.SourceText();
                 var transcriptHeaders = transcript.ResponseHeaders;
 
 #pragma warning disable RS0030 // Text that was already parsed and checked.

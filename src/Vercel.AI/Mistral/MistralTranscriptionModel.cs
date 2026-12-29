@@ -127,7 +127,7 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
                         )
                         .ConfigureAwait(false);
                     ResponseHandlers.ParseJsonResponse(
-                        handled.RawValue.GetRawText(),
+                        handled.RawValue.SourceText(),
                         (int)message.StatusCode,
                         requestUrl,
                         handled.ResponseHeaders,
