@@ -219,6 +219,11 @@ public sealed class GenerateImageTests
             new[] { "image/svg+xml", "image/jpeg", "image/gif", "image/png" },
             result.Images.Select(item => item.MediaType)
         );
+        var helper = await Client().GenerateImageAsync(Options(model));
+        Assert.Equal(
+            result.Images.Select(item => item.MediaType),
+            helper.Images.Select(item => item.MediaType)
+        );
     }
 
     [Fact]
@@ -536,6 +541,10 @@ public sealed class GenerateImageTests
         Assert.Equal("response", result.Responses[0].Id);
         Assert.Equal((DateTime?)timestamp, result.Responses[0].Timestamp);
         Assert.Equal("image-model", result.Responses[0].ModelId);
+
+        var helper = await Client().GenerateImageAsync(Options(model));
+        Assert.Equal("response", Assert.Single(helper.Responses).Id);
+        Assert.Equal((DateTime?)timestamp, Assert.Single(helper.Calls).Response.Timestamp);
     }
 
     [Fact]
@@ -637,6 +646,8 @@ public sealed class GenerateImageTests
             },
             helper.Images.Select(image => image.ProviderMetadata!.Value.GetRawText())
         );
+        Assert.Equal(2, helper.Calls.Count);
+        Assert.Equal(helper.Images, helper.Calls.SelectMany(call => call.Images));
     }
 
     [Fact]
@@ -764,7 +775,7 @@ public sealed class GenerateImageTests
 
         turn = 0;
         var helper = await Client().GenerateImageAsync(Options(model, count: 2));
-        var combined = helper.ProviderMetadata!.Value.GetProperty("gateway");
+        var combined = helper.ProviderMetadata.GetProperty("gateway");
         Assert.Equal("0.03", combined.GetProperty("cost").GetString());
         Assert.False(combined.TryGetProperty("images", out _));
     }
@@ -1185,7 +1196,7 @@ public sealed class GenerateImageTests
         );
     }
 
-    // The AiClient helper runs the same loop as the operation.
+    // The AiClient helper runs the same code as the operation.
     private static AiClient Client() =>
         new(GatewayProvider.Create(new GatewayOptions { ApiKey = "k" }));
 

@@ -184,7 +184,10 @@ public sealed class AzureImageModel : IImageModel, IImageCallOptionsModel
             result.Usage,
             result.ProviderMetadata,
             result.IsRetryable
-        );
+        )
+        {
+            MediaTypes = result.MediaTypes,
+        };
     }
 
     /// <inheritdoc />

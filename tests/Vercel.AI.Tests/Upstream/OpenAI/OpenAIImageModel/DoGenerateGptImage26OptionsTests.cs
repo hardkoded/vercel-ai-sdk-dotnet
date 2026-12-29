@@ -12,6 +12,30 @@ public sealed class DoGenerateGptImage26OptionsTests
     private const string Id =
         "packages/openai/src/image/openai-image-model.test.ts::doGenerate - GPT Image 2.6 options::";
 
+    private static Task<Vercel.AI.Operations.ImageModelResult> DoGenerateAsync(
+        Vercel.AI.OpenAI.OpenAIImageModel model,
+        string outputFormat
+    ) =>
+        model.DoGenerateAsync(
+            new Vercel.AI.Operations.ImageModelCall(
+                "A cute baby sea otter",
+                null,
+                null,
+                1,
+                "1024x1024",
+                null,
+                null,
+                Vercel.AI.Operations.OperationJson.ToDictionary(
+                    OpenAITestSupport.Json(
+                        "{\"openai\":{\"outputFormat\":\"" + outputFormat + "\"}}"
+                    )
+                ),
+                new Dictionary<string, string>(),
+                CancellationToken.None
+            ),
+            CancellationToken.None
+        );
+
     [Fact]
     [UpstreamTest(
         Id + "should map complexity, gif and safety options for /images/generations",
@@ -204,6 +228,13 @@ public sealed class DoGenerateGptImage26OptionsTests
         Assert.Equal(
             new[] { "image/svg+xml", "image/svg+xml" },
             svgResult.Images.Select(image => image.MediaType)
+        );
+
+        // doGenerate, which generateImage calls, reports the same media types.
+        Assert.Null((await DoGenerateAsync(model, "webp")).MediaTypes);
+        Assert.Equal(
+            new[] { "image/svg+xml", "image/svg+xml" },
+            (await DoGenerateAsync(model, "svg")).MediaTypes
         );
     }
 
