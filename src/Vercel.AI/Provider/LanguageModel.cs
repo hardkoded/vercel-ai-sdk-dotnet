@@ -2204,6 +2204,14 @@ public sealed class ToolApprovalResponseModelMessage : ModelMessage
     public bool ProviderExecuted { get; }
 
     /// <summary>
+    /// Provider options of the response part, as on upstream's <c>LanguageModelV4ToolApprovalResponsePart</c>.
+    /// A provider model that you call directly receives them. When the SDK combines consecutive tool messages, it moves
+    /// the options of the earlier message onto this part if it is the last one. Options that you set on an input of
+    /// <c>GenerateText</c> or <c>StreamText</c> are dropped, as upstream drops them.
+    /// </summary>
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+
+    /// <summary>
     /// For a denied provider-executed call, the <c>execution-denied</c> result that goes with the response.
     /// The generation loop sets it while it prepares the prompt. The model receives it as a result of the tool message.
     /// </summary>
@@ -2559,6 +2567,7 @@ public class ToolModelMessage : ModelMessage
                     )
                     {
                         DeniedToolResult = response.DeniedToolResult,
+                        ProviderOptions = response.ProviderOptions,
                         MessageProviderOptions = tool.MessageProviderOptions,
                     };
                 }

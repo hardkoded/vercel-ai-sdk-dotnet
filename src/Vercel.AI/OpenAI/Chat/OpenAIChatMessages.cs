@@ -54,6 +54,9 @@ public sealed class OpenAIChatPromptMessage
     /// Other roles read <see cref="ProviderOptions"/>.
     /// </summary>
     public IReadOnlyDictionary<string, JsonElement>? MessageProviderOptions { get; set; }
+
+    // A tool message with approval responses only. It is not sent, but its options are still read.
+    internal bool ApprovalResponsesOnly { get; init; }
 }
 
 /// <summary>One user or assistant content part.</summary>
@@ -190,8 +193,14 @@ public static class OpenAIChatMessages
                         first = false;
                     }
 
+                    if (first)
+                    {
+                        messages.Add(ApprovalResponsesOnly(tool.MessageProviderOptions));
+                    }
+
                     break;
-                case ToolApprovalResponseModelMessage:
+                case ToolApprovalResponseModelMessage approval:
+                    messages.Add(ApprovalResponsesOnly(approval.MessageProviderOptions));
                     break;
                 default:
                     throw new AiSdkException("Unsupported message role '" + message.Role + "'.");
@@ -243,7 +252,11 @@ public static class OpenAIChatMessages
                         );
                     }
 
-                    messages.Add(ConvertTool(message, namespaces));
+                    if (!message.ApprovalResponsesOnly)
+                    {
+                        messages.Add(ConvertTool(message, namespaces));
+                    }
+
                     break;
                 default:
                     throw new AiSdkException("Unsupported role: " + message.Role);
@@ -252,6 +265,15 @@ public static class OpenAIChatMessages
 
         return new OpenAIChatMessageResult(messages, warnings);
     }
+
+    private static OpenAIChatPromptMessage ApprovalResponsesOnly(
+        IReadOnlyDictionary<string, JsonElement>? messageProviderOptions
+    ) =>
+        new("tool")
+        {
+            MessageProviderOptions = messageProviderOptions,
+            ApprovalResponsesOnly = true,
+        };
 
     private static void ConvertSystem(
         JsonArray messages,
