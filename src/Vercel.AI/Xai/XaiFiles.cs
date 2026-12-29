@@ -349,7 +349,8 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
             throw;
         }
 
-        var fileName = string.IsNullOrEmpty(upload.FileName) ? "blob" : upload.FileName!;
+        // an unnamed Blob is sent as "blob"; an empty name is sent as it is
+        var fileName = upload.FileName ?? "blob";
         var fields = new List<MultipartStreamFieldPart>();
         if (upload.ExpiresAfter is { } expires)
         {

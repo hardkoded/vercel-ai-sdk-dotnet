@@ -1837,7 +1837,7 @@ internal static class AnthropicAssertions
         Assert.Equal("version-1", PathSegments.Encode("version-1"));
     }
 
-    public static async Task SkillMultipart(bool displayTitle)
+    public static async Task SkillMultipart(string? displayTitle)
     {
         var handler = new CaptureHandler
         {
@@ -1863,11 +1863,11 @@ internal static class AnthropicAssertions
                     new[]
                     {
                         new AnthropicSkillFile(
-                            "index.ts",
+                            "caf\u00e9/index.ts",
                             System.Text.Encoding.UTF8.GetBytes("console.log(\"hello\")")
                         ),
                     },
-                    displayTitle ? "Title" : null,
+                    displayTitle,
                     CancellationToken.None
                 )
                 .ConfigureAwait(false);
@@ -1886,10 +1886,12 @@ internal static class AnthropicAssertions
         Assert.Contains("skills-2025-10-02", handler.Headers["anthropic-beta"]);
         Assert.Equal("test-api-key", handler.Headers["x-api-key"]);
         Assert.Contains("files[]", handler.Body);
-        if (displayTitle)
+        // the path is written as UTF-8, as FormData writes it
+        Assert.Contains("filename=\"caf\u00e9/index.ts\"", handler.Body);
+        if (displayTitle != null)
         {
             Assert.Contains("display_title", handler.Body);
-            Assert.Contains("Title", handler.Body);
+            Assert.Contains(displayTitle, handler.Body);
         }
         else
         {

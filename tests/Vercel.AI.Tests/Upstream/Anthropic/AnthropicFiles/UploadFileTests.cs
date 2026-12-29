@@ -209,6 +209,23 @@ public sealed class UploadFileTests
             .ConfigureAwait(false);
         Assert.Contains("filename=blob", handler.Calls[0].Text.Replace("\"", string.Empty));
         Assert.Null(result.Filename);
+
+        // an empty name is sent as it is and kept in the result
+        var unnamed = await files
+            .UploadFileAsync(
+                new UploadFileCall(
+                    new UploadData("data", Bytes),
+                    "application/octet-stream",
+                    string.Empty,
+                    CancellationToken.None,
+                    null,
+                    null
+                ),
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
+        Assert.Contains("filename=\"\"", handler.Calls[1].Text);
+        Assert.Equal(string.Empty, unnamed.Filename);
     }
 
     [Fact]
@@ -233,6 +250,18 @@ public sealed class UploadFileTests
             "filename=custom-name.pdf",
             handler.Calls[0].Text.Replace("\"", string.Empty)
         );
+
+        // a quote and non-ASCII text in the name are written as FormData writes them
+        await files
+            .UploadAsync(
+                "caf\u00e9 \"x\".pdf",
+                Bytes,
+                "application/octet-stream",
+                null,
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
+        Assert.Contains("filename=\"caf\u00e9 %22x%22.pdf\"", handler.Calls[1].Text);
     }
 
     [Fact]
