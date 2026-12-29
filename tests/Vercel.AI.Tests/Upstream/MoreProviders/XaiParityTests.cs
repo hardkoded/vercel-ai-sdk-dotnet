@@ -395,14 +395,14 @@ public sealed class XaiParityTests
         {
             var (files, _) = Files(FileJson);
             var error = await Assert
-                .ThrowsAsync<ArgumentException>(() =>
+                .ThrowsAsync<InvalidArgumentException>(() =>
                     files.GetMetadataAsync(
                         new Dictionary<string, string?> { ["xai"] = fileId },
                         CancellationToken.None
                     )
                 )
                 .ConfigureAwait(false);
-            Assert.Equal("file reference is missing an 'xai' file id.", error.Message);
+            Assert.Contains("file reference is missing an 'xai' file id.", error.Message);
         }
     }
 
@@ -441,14 +441,14 @@ public sealed class XaiParityTests
     {
         var (files, _) = Files(FileJson);
         var error = await Assert
-            .ThrowsAsync<ArgumentException>(() =>
+            .ThrowsAsync<InvalidArgumentException>(() =>
                 files.GetMetadataAsync(
                     new Dictionary<string, string?> { ["openai"] = "file-abc123" },
                     CancellationToken.None
                 )
             )
             .ConfigureAwait(false);
-        Assert.Equal("file reference is missing an 'xai' file id.", error.Message);
+        Assert.Contains("file reference is missing an 'xai' file id.", error.Message);
     }
 
     [Fact]
