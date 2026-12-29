@@ -38,8 +38,6 @@ app.MapPost("/batches", async (HttpContext context) =>
                 new BatchRequest("holiday-1", "text", "anthropic/claude-haiku-5.5-batch")
                 {
                     Prompt = "Invent a new holiday in one sentence.",
-                    // v0.11.0 sends unset options as null, and the Gateway rejects that (#3293).
-                    ProviderOptions = new GatewayProviderOptions(),
                 },
             ],
             WebhookUrl = $"{publicBaseUrl}/api/batch-webhook?token={token}",

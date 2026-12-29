@@ -151,27 +151,30 @@ public sealed class BatchTests
     public async Task Normalizes_image_requests()
     {
         var api = new BatchFake();
-        var request = new BatchRequest("image-1", "image", "image-model")
-        {
-            Prompt = "a cat",
-            N = 2,
-            Size = "1024x1024",
-            AspectRatio = "1:1",
-            Seed = 4,
-        };
         await Batch.StartBatchAsync(
             new StartBatchOptions
             {
                 Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(api),
-                Requests = new[] { request },
+                Requests = new[]
+                {
+                    new BatchRequest("request-1", "image", "image-model")
+                    {
+                        Prompt = "A red panda",
+                        N = 2,
+                        AspectRatio = "16:9",
+                    },
+                },
             }
         );
-        var options = api.Last!.Requests![0].Options;
-        Assert.Equal("image", api.Last.Requests[0].Type);
-        Assert.Equal("a cat", options.GetProperty("prompt").GetString());
-        Assert.Equal(2, options.GetProperty("n").GetInt32());
-        Assert.Equal("1024x1024", options.GetProperty("size").GetString());
-        Assert.Equal(JsonValueKind.Null, options.GetProperty("files").ValueKind);
+
+        var request = Assert.Single(api.Last!.Requests!);
+        Assert.Equal("request-1", request.Id);
+        Assert.Equal("image", request.Type);
+        Assert.Equal("image-model", request.ModelId);
+        AssertJson(
+            """{"prompt":"A red panda","n":2,"aspectRatio":"16:9","providerOptions":{}}""",
+            request.Options
+        );
     }
 
     [Fact]
@@ -232,41 +235,98 @@ public sealed class BatchTests
     )]
     public async Task Normalizes_text_requests_and_returns_the_batch()
     {
-        var api = new BatchFake();
-        var request = new BatchRequest("text-1", "text", "language-model")
+        var api = new BatchFake
         {
-            Prompt = "Hello",
-            MaxOutputTokens = 16,
-            Temperature = 0.2,
-            TopP = null,
-            Seed = 3,
+            Started = new BatchStartResult
+            {
+                Id = "batch-456",
+                Status = "pending",
+                RawStatus = "validating",
+                RequestCounts = new BatchRequestCounts(1, 1, 0, 0),
+                CreatedAt = "2026-08-03T12:00:00.000Z",
+            },
         };
         var started = await Batch.StartBatchAsync(
             new StartBatchOptions
             {
                 Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(api),
-                Requests = new[] { request },
-                Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
+                Requests = new[]
+                {
+                    new BatchRequest("request-1", "text", "request-model-id")
+                    {
+                        Prompt = "What is the capital of France?",
+                        MaxOutputTokens = 100,
+                        Temperature = 0,
+                        TopP = 0.9,
+                        TopK = 10,
+                        PresencePenalty = 0.1,
+                        FrequencyPenalty = 0.2,
+                        StopSequences = new[] { "STOP" },
+                        Seed = 42,
+                        Reasoning = "low",
+                        ProviderOptions = new Dictionary<string, JsonElement>
+                        {
+                            ["mock"] = OperationJson.Parse("""{"perRequest":true}"""),
+                        },
+                    },
+                },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["mock"] = OperationJson.Parse("""{"batch":true}"""),
+                },
+                Headers = new Dictionary<string, string> { ["x-test"] = "test-value" },
             }
         );
-        var options = api.Last!.Requests![0].Options;
-        Assert.Equal("user", options.GetProperty("prompt")[0].GetProperty("role").GetString());
-        Assert.Equal(
-            "Hello",
-            options
-                .GetProperty("prompt")[0]
-                .GetProperty("content")[0]
-                .GetProperty("text")
-                .GetString()
-        );
-        Assert.Equal(16, options.GetProperty("maxOutputTokens").GetInt32());
-        Assert.Equal(JsonValueKind.Null, options.GetProperty("topP").ValueKind);
-        Assert.Equal("batch-1", started.Id);
+
         Assert.Equal(2, started.Version);
+        Assert.Equal("batch-456", started.Id);
         Assert.Equal("test", started.Provider);
-        Assert.Equal("1", api.Last.Headers["x-test"]);
-        Assert.Contains("ai/", api.Last.Headers["user-agent"]);
+        Assert.Equal("pending", started.Status);
+        Assert.Equal("validating", started.RawStatus);
+        Assert.Equal(1, started.RequestCounts!.Total);
+        Assert.Equal(1, started.RequestCounts.Pending);
+        Assert.Equal(0, started.RequestCounts.Completed);
+        Assert.Equal(0, started.RequestCounts.Failed);
+        Assert.Equal("2026-08-03T12:00:00.000Z", started.CreatedAt);
+        Assert.Empty(started.Warnings);
+        var request = Assert.Single(api.Last!.Requests!);
+        Assert.Equal("request-1", request.Id);
+        Assert.Equal("text", request.Type);
+        Assert.Equal("request-model-id", request.ModelId);
+        AssertJson(
+            """
+            {
+              "prompt": [
+                {
+                  "role": "user",
+                  "content": [{ "type": "text", "text": "What is the capital of France?" }]
+                }
+              ],
+              "maxOutputTokens": 100,
+              "temperature": 0,
+              "topP": 0.9,
+              "topK": 10,
+              "presencePenalty": 0.1,
+              "frequencyPenalty": 0.2,
+              "stopSequences": ["STOP"],
+              "seed": 42,
+              "reasoning": "low",
+              "providerOptions": { "mock": { "perRequest": true } },
+              "toolChoice": { "type": "auto" }
+            }
+            """,
+            request.Options
+        );
+        Assert.True(api.Last.ProviderOptions!["mock"].GetProperty("batch").GetBoolean());
+        Assert.Equal("test-value", api.Last.Headers["x-test"]);
+        Assert.StartsWith("ai/", api.Last.Headers["user-agent"]);
     }
+
+    private static void AssertJson(string expected, JsonElement actual) =>
+        Assert.True(
+            JsonElement.DeepEquals(OperationJson.Parse(expected), actual),
+            actual.GetRawText()
+        );
 
     [Fact]
     [UpstreamTest(
@@ -898,6 +958,8 @@ public sealed class BatchTests
 
         public BatchOperationCall? Last { get; private set; }
 
+        public BatchStartResult? Started { get; set; }
+
         public int ResultOpens { get; private set; }
 
         public IReadOnlyList<BatchRequestWarning> StartWarnings { get; set; } =
@@ -930,13 +992,14 @@ public sealed class BatchTests
         {
             Last = call;
             return Task.FromResult(
-                new BatchStartResult
-                {
-                    Id = "batch-1",
-                    Status = "submitted",
-                    Warnings = StartWarnings,
-                    ProviderMetadata = OperationJson.Parse("{\"provider\":\"test\"}"),
-                }
+                Started
+                    ?? new BatchStartResult
+                    {
+                        Id = "batch-1",
+                        Status = "submitted",
+                        Warnings = StartWarnings,
+                        ProviderMetadata = OperationJson.Parse("{\"provider\":\"test\"}"),
+                    }
             );
         }
 
