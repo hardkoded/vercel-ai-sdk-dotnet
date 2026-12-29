@@ -91,8 +91,8 @@ public class BatchRequest
     /// <summary>Controls the order in which tools are sent to the provider. See <see cref="GenerateTextOptions.ToolOrder"/>. Maps to <c>toolOrder</c>.</summary>
     public IReadOnlyList<string>? ToolOrder { get; set; }
 
-    /// <summary>Tool choice such as <c>required</c>.</summary>
-    public string? ToolChoice { get; set; }
+    /// <summary>Tool choice. Unset is <c>auto</c>. Maps to <c>toolChoice</c>.</summary>
+    public ToolChoice? ToolChoice { get; set; }
 }
 
 /// <summary>One text generation request within a batch. Maps to <c>TextBatchRequest</c>.</summary>
@@ -2173,11 +2173,14 @@ public static class Batch
             options["tools"] = tools;
         }
 
-        // Maps to prepareToolChoice: an unset tool choice is "auto", with or without tools.
-        options["toolChoice"] = new JsonObject
+        var toolChoice = ToolChoices.PrepareToolChoice(request.ToolChoice);
+        var choice = new JsonObject { ["type"] = JsonStrings.Node(toolChoice.Type) };
+        if (toolChoice.ToolName != null)
         {
-            ["type"] = JsonStrings.Node(request.ToolChoice ?? "auto"),
-        }.ToElement();
+            choice["toolName"] = JsonStrings.Node(toolChoice.ToolName);
+        }
+
+        options["toolChoice"] = choice.ToElement();
 
         return OperationJson.Serialize(options);
     }
