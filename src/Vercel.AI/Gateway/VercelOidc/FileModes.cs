@@ -45,6 +45,9 @@ internal static class FileModes
             {
                 writer.Write(content);
             }
+
+            // The umask narrows the mode of a new file. Upstream chmods after it writes, so the mode is exact.
+            SetMode(temp, mode);
 #else
             // netstandard2.0 has no create-with-mode API. The file is staged in a new directory that is restricted to its owner
             // (mode 0700) before the file exists, so no other user can reach it while its own mode is still the default.

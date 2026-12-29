@@ -2,10 +2,13 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Diagnostics;
 using System.Net;
 using System.Text;
 using System.Text.Json;
 using Vercel.AI.Gateway;
+using Vercel.AI.Gateway.VercelCliConfig;
+using Vercel.AI.Gateway.VercelCliExec;
 using Vercel.AI.Gateway.VercelOidc;
 
 namespace Vercel.AI.Tests.VercelOidc;
@@ -17,14 +20,24 @@ public abstract class VercelOidcTestBase : IDisposable
     protected const string ProjectId = "prj_test123";
     protected const string TeamId = "team_test456";
 
-    private readonly string? _previousToken;
+    private static readonly string[] EnvironmentVariables =
+    [
+        VercelEnvironment.OidcTokenEnvironmentVariable,
+        "VERCEL_OIDC_TOKEN_FILE",
+        "VERCEL_TOKEN_STORAGE",
+        "__VERCEL_FF_DPOP",
+    ];
+
+    private readonly Dictionary<string, string?> _previousEnvironment = [];
 
     protected VercelOidcTestBase()
     {
-        _previousToken = Environment.GetEnvironmentVariable(
-            VercelEnvironment.OidcTokenEnvironmentVariable
-        );
-        Environment.SetEnvironmentVariable(VercelEnvironment.OidcTokenEnvironmentVariable, null);
+        foreach (var name in EnvironmentVariables)
+        {
+            _previousEnvironment[name] = Environment.GetEnvironmentVariable(name);
+            Environment.SetEnvironmentVariable(name, null);
+        }
+
         RootDir = Path.Combine(Path.GetTempPath(), "test-" + Guid.NewGuid());
         UserDataDir = Path.Combine(RootDir, "data");
         CliDataDir = Path.Combine(UserDataDir, "com.vercel.cli");
@@ -34,9 +47,49 @@ public abstract class VercelOidcTestBase : IDisposable
         Directory.CreateDirectory(Path.Combine(RootDir, ".vercel"));
         TokenIo.FindRootDirOverride = () => RootDir;
         TokenIo.GetUserDataDirOverride = () => UserDataDir;
+        Paths.GlobalPathConfigOverride = CliDataDir;
         Handler = new ScriptedHandler();
         OAuth.HandlerOverride = Handler;
         OAuth.ResetTokenEndpointCache();
+
+        // A global Vercel CLI install outside the project. Nothing is run: the process is scripted.
+        ToolsDir = Path.Combine(Path.GetTempPath(), "test-tools-" + Guid.NewGuid());
+        GlobalCli = CreateFakeCli(ToolsDir);
+        Lookup.CwdOverride = RootDir;
+        Lookup.PathOverride = ToolsDir;
+        Exec.RunOverride = (start, _) =>
+        {
+            CliRuns.Add(start);
+            return CliRun();
+        };
+    }
+
+    private string ToolsDir { get; }
+
+    /// <summary>The <c>vercel</c> executable on PATH.</summary>
+    protected string GlobalCli { get; }
+
+    /// <summary>The CLI processes that were started.</summary>
+    protected List<ProcessStartInfo> CliRuns { get; } = [];
+
+    /// <summary>What the scripted CLI prints, or throws.</summary>
+    private protected Func<Task<ExecVercelCliResult>> CliRun { get; set; } =
+        () => Task.FromResult(new ExecVercelCliResult("{\"token\":\"cli-token\"}", ""));
+
+    /// <summary>The arguments of the single CLI run.</summary>
+    protected IEnumerable<string> CliArguments() => Assert.Single(CliRuns).ArgumentList;
+
+    protected static string CreateFakeCli(string directory)
+    {
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, OperatingSystem.IsWindows() ? "vercel.exe" : "vercel");
+        File.WriteAllText(path, "");
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        }
+
+        return path;
     }
 
     protected string RootDir { get; }
@@ -53,12 +106,18 @@ public abstract class VercelOidcTestBase : IDisposable
     {
         TokenIo.FindRootDirOverride = null;
         TokenIo.GetUserDataDirOverride = null;
+        Paths.GlobalPathConfigOverride = null;
         OAuth.HandlerOverride = null;
         OAuth.ResetTokenEndpointCache();
-        Environment.SetEnvironmentVariable(
-            VercelEnvironment.OidcTokenEnvironmentVariable,
-            _previousToken
-        );
+        Lookup.CwdOverride = null;
+        Lookup.PathOverride = null;
+        Exec.RunOverride = null;
+        foreach (var pair in _previousEnvironment)
+        {
+            Environment.SetEnvironmentVariable(pair.Key, pair.Value);
+        }
+
+        Directory.Delete(ToolsDir, recursive: true);
         if (Directory.Exists(RootDir))
         {
             Directory.Delete(RootDir, recursive: true);
@@ -67,6 +126,9 @@ public abstract class VercelOidcTestBase : IDisposable
 
     protected void WriteAuthJson(string json) =>
         File.WriteAllText(Path.Combine(CliDataDir, "auth.json"), json);
+
+    protected void WriteConfigJson(string json) =>
+        File.WriteAllText(Path.Combine(CliDataDir, "config.json"), json);
 
     protected void WriteProjectJson(string json) =>
         File.WriteAllText(Path.Combine(RootDir, ".vercel", "project.json"), json);

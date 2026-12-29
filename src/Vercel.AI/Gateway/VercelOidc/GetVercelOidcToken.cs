@@ -17,10 +17,13 @@ internal sealed class VercelOidcTokenOptions
     public string? Team { get; set; }
 }
 
-/// <summary>Maps to <c>get-vercel-oidc-token.ts</c> in <c>@vercel/oidc</c>.</summary>
+/// <summary>Maps to <c>get-vercel-oidc-token-with-refresh.ts</c> in <c>@vercel/oidc</c>.</summary>
 internal static class VercelOidcToken
 {
-    /// <summary>Returns the OIDC token, refreshing it through the Vercel CLI credentials when it is missing or expired.</summary>
+    /// <summary>
+    /// Returns the OIDC token, refreshing it through the Vercel CLI credentials when it is missing or expired. The token
+    /// comes from the request context, else the file named by <c>VERCEL_OIDC_TOKEN_FILE</c>, else <c>VERCEL_OIDC_TOKEN</c>.
+    /// </summary>
     public static async Task<string> GetVercelOidcTokenAsync(
         VercelOidcTokenOptions? options,
         CancellationToken cancellationToken
@@ -28,9 +31,14 @@ internal static class VercelOidcToken
     {
         var token = "";
         Exception? err = null;
+        var tokenFromFile = string.IsNullOrEmpty(
+            VercelEnvironment.GetContextHeader("x-vercel-oidc-token")
+        )
+            ? await TryOidcTokenFromFileAsync(cancellationToken).ConfigureAwait(false)
+            : null;
         try
         {
-            token = GetVercelOidcTokenSync();
+            token = tokenFromFile ?? GetVercelOidcTokenSync();
         }
         catch (InvalidOperationException error)
         {
@@ -86,5 +94,31 @@ internal static class VercelOidcToken
         }
 
         return token!;
+    }
+
+    private static async Task<string?> TryOidcTokenFromFileAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        var tokenFile = Environment.GetEnvironmentVariable("VERCEL_OIDC_TOKEN_FILE");
+        if (string.IsNullOrEmpty(tokenFile))
+        {
+            return null;
+        }
+
+#if NET
+        var text = await File.ReadAllTextAsync(tokenFile, cancellationToken).ConfigureAwait(false);
+#else
+        using var reader = new StreamReader(tokenFile);
+        cancellationToken.ThrowIfCancellationRequested();
+        var text = await reader.ReadToEndAsync().ConfigureAwait(false);
+#endif
+        var token = text.Trim();
+        if (token.Length == 0)
+        {
+            throw new VercelOidcTokenError($"The Vercel OIDC token file is empty: {tokenFile}");
+        }
+
+        return token;
     }
 }
