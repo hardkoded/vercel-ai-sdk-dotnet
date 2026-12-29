@@ -31,7 +31,7 @@ public sealed class GeneratedFileUrl : GeneratedContent
 
 /// <summary>
 /// A reasoning file that still points at a URL. Maps to a V4 <c>reasoning-file</c> part with URL data. Generation downloads it
-/// into a <see cref="GeneratedReasoningFile"/>.
+/// into a <see cref="ReasoningFileOutput"/>.
 /// </summary>
 public sealed class GeneratedReasoningFileUrl : GeneratedContent
 {

@@ -2376,9 +2376,8 @@ internal static class Generation
                                 break;
                             case ReasoningFilePart reasoningFilePart:
                                 contentOrder.Add(
-                                    new GeneratedReasoningFile(
-                                        reasoningFilePart.File.Data,
-                                        reasoningFilePart.File.MediaType,
+                                    new ReasoningFileOutput(
+                                        reasoningFilePart.File,
                                         reasoningFilePart.ProviderMetadata
                                     )
                                 );
@@ -3128,6 +3127,10 @@ internal static class Generation
                             .ConfigureAwait(false),
                         remote.ProviderMetadata
                     ),
+                    GeneratedReasoningFile file => new ReasoningFileOutput(
+                        new GeneratedFile(file.Data, file.MediaType),
+                        file.ProviderMetadata
+                    ),
                     GeneratedReasoningFileUrl remote when resolveFiles =>
                         await ResolveGeneratedReasoningFileAsync(
                                 remote,
@@ -3245,7 +3248,7 @@ internal static class Generation
     }
 
     // The reasoning-file case of convertLanguageModelContent: the same download, kept as a reasoning file.
-    internal static async Task<GeneratedReasoningFile> ResolveGeneratedReasoningFileAsync(
+    internal static async Task<ReasoningFileOutput> ResolveGeneratedReasoningFileAsync(
         GeneratedReasoningFileUrl remote,
         Func<IReadOnlyList<DownloadRequestItem>, Task<IReadOnlyList<DownloadResult>>>? download,
         CancellationToken cancellationToken
@@ -3257,7 +3260,7 @@ internal static class Generation
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return new GeneratedReasoningFile(file.Data, file.MediaType, remote.ProviderMetadata);
+        return new ReasoningFileOutput(file, remote.ProviderMetadata);
     }
 
     // Maps to resolveGeneratedFileData. A generated file has no model to pass the URL through to, so a null result from a custom

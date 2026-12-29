@@ -55,7 +55,7 @@ public sealed class FormatOutputContentTests
             Formatter.FormatOutputContent(
                 [
                     new GeneratedReasoning(""),
-                    new GeneratedReasoningFile(file, "image/png"),
+                    new ReasoningFileOutput(new GeneratedFile(file, "image/png")),
                     new GeneratedCustom("anthropic.compaction"),
                     new GeneratedFileContent(new GeneratedFile(file, "image/png")),
                     new GeneratedSource("source-1", "https://example.com", null),

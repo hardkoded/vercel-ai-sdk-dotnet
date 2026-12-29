@@ -1801,9 +1801,8 @@ public static class Batch
                     part.ProviderMetadata
                 );
             case "reasoning-file":
-                return new GeneratedReasoningFile(
-                    part.FileBytes ?? [],
-                    part.MediaType ?? string.Empty,
+                return new ReasoningFileOutput(
+                    new GeneratedFile(part.FileBytes ?? [], part.MediaType ?? string.Empty),
                     part.ProviderMetadata
                 );
             case "source":

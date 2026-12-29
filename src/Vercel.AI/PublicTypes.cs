@@ -577,9 +577,12 @@ public sealed class StepResult
     /// <summary>Reasoning text generated in this step.</summary>
     public string? ReasoningText { get; }
 
-    /// <summary>The reasoning parts and reasoning files generated in this step, in order. Maps to <c>reasoning</c>.</summary>
+    /// <summary>
+    /// The <see cref="GeneratedReasoning"/> and <see cref="ReasoningFileOutput"/> parts generated in this step, in order.
+    /// Maps to <c>reasoning</c>.
+    /// </summary>
     public IReadOnlyList<GeneratedContent> Reasoning =>
-        Content.Where(part => part is GeneratedReasoning or GeneratedReasoningFile).ToArray();
+        Content.Where(part => part is GeneratedReasoning or ReasoningFileOutput).ToArray();
 
     /// <summary>Information about the model that produced this step. Maps to <c>model</c>.</summary>
     public StepModel Model => new(Provider ?? string.Empty, ModelId ?? string.Empty);

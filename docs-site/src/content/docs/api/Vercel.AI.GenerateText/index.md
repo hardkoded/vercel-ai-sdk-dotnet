@@ -31,7 +31,7 @@ Public types in the `Vercel.AI.GenerateText` namespace.
 | [FingerprintTool](/api/Vercel.AI.GenerateText/FingerprintTool/) | A tool definition pinned by FingerprintTools(IReadOnlyDictionary&lt;string, FingerprintTool&gt;). |
 | [GeneratedFileContent](/api/Vercel.AI.GenerateText/GeneratedFileContent/) | A file in the content of a generation result or step. It keeps the provider metadata apart from the file, so File has none. Maps to the file part of ContentPart. A model returns a GeneratedFile instead. |
 | [GeneratedFileUrl](/api/Vercel.AI.GenerateText/GeneratedFileUrl/) | A generated file that still points at a URL. |
-| [GeneratedReasoningFileUrl](/api/Vercel.AI.GenerateText/GeneratedReasoningFileUrl/) | A reasoning file that still points at a URL. Maps to a V4 reasoning-file part with URL data. Generation downloads it into a GeneratedReasoningFile. |
+| [GeneratedReasoningFileUrl](/api/Vercel.AI.GenerateText/GeneratedReasoningFileUrl/) | A reasoning file that still points at a URL. Maps to a V4 reasoning-file part with URL data. Generation downloads it into a ReasoningFileOutput. |
 | [GenericToolApprovalOptions](/api/Vercel.AI.GenerateText/GenericToolApprovalOptions/) | The options a GenericToolApprovalFunction receives. Maps to the options of GenericToolApprovalFunction. |
 | [InvalidToolApproval](/api/Vercel.AI.GenerateText/InvalidToolApproval/) | An approved tool call whose input failed validation. Maps to a collected approval with an error. |
 | [InvalidToolApprovalException](/api/Vercel.AI.GenerateText/InvalidToolApprovalException/) | An approval response names an unknown approval id. |
@@ -47,6 +47,7 @@ Public types in the `Vercel.AI.GenerateText` namespace.
 | [PruneMessagesOptions](/api/Vercel.AI.GenerateText/PruneMessagesOptions/) | Options of PruneMessages(PruneMessagesOptions). |
 | [PruneToolCallsRule](/api/Vercel.AI.GenerateText/PruneToolCallsRule/) | One rule for pruning tool calls, results, errors, and approvals. Maps to an entry of the toolCalls array, { type: 'all' \| 'before-last-message' \| 'before-last-N-messages', tools }. |
 | [QueueOptions](/api/Vercel.AI.GenerateText/QueueOptions/) | Options of QueueAsync. Queued messages wait for the task, so they cannot interrupt. |
+| [ReasoningFileOutput](/api/Vercel.AI.GenerateText/ReasoningFileOutput/) | A reasoning file in the content of a generation result or step: a file generated as part of reasoning. It keeps the provider metadata apart from the file, so File has none. Maps to ReasoningFileOutput. A model returns a GeneratedReasoningFile instead. |
 | [SingleToolApprovalOptions](/api/Vercel.AI.GenerateText/SingleToolApprovalOptions/) | The options a SingleToolApprovalFunction receives. Maps to the second argument of SingleToolApprovalFunction. |
 | [SmoothStream](/api/Vercel.AI.GenerateText/SmoothStream/) | Smooths text and reasoning streaming output. Maps to smoothStream. |
 | [SmoothStreamOptions](/api/Vercel.AI.GenerateText/SmoothStreamOptions/) | Options of Create(SmoothStreamOptions). Maps to the options of smoothStream. |

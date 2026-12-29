@@ -803,7 +803,7 @@ public sealed class BatchTests
             var bytes = file switch
             {
                 GeneratedFileContent generated => generated.File.Data,
-                GeneratedReasoningFile reasoning => reasoning.Data,
+                ReasoningFileOutput reasoning => reasoning.File.Data,
                 _ => throw new InvalidOperationException("Unexpected content " + file.GetType()),
             };
             Assert.Equal("Hello World", Encoding.UTF8.GetString(bytes));

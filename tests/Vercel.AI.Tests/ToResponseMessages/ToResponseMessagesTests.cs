@@ -280,9 +280,8 @@ public sealed class ToResponseMessagesTests
     {
         var result = ToResponse(
             [
-                new GeneratedReasoningFile(
-                    PngBytes,
-                    "image/png",
+                new ReasoningFileOutput(
+                    new GeneratedFile(PngBytes, "image/png"),
                     Json("{\"testProvider\":{\"signature\":\"sig\"}}")
                 ),
                 new GeneratedText("Here is my analysis"),

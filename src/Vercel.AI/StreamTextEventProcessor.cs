@@ -300,9 +300,8 @@ internal sealed class StreamTextEventProcessor
                 break;
             case ReasoningFilePart reasoningFilePart:
                 _stepContentAccumulator.AddContent(
-                    new GeneratedReasoningFile(
-                        reasoningFilePart.File.Data,
-                        reasoningFilePart.File.MediaType,
+                    new ReasoningFileOutput(
+                        reasoningFilePart.File,
                         reasoningFilePart.ProviderMetadata
                     )
                 );

@@ -616,12 +616,9 @@ internal static class LanguageModelCallStreaming
                                 cancellationToken
                             )
                             .ConfigureAwait(false);
-                    var generatedReasoningFile = new GeneratedReasoningFile(
-                        reasoningFile.Data,
-                        reasoningFile.MediaType,
-                        reasoningFilePart.ProviderMetadata
+                    _modelCallContent.AddContent(
+                        new ReasoningFileOutput(reasoningFile, reasoningFilePart.ProviderMetadata)
                     );
-                    _modelCallContent.AddContent(generatedReasoningFile);
                     controller.Add(
                         new ReasoningFilePart(reasoningFile, reasoningFilePart.ProviderMetadata)
                     );
