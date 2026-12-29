@@ -324,7 +324,12 @@ public sealed class DoEmbedTests
     private static BedrockProvider Provider(BedrockRecordingHandler handler)
     {
         return BedrockProvider.Create(
-            new AmazonBedrockOptions { AccessKeyId = "AKIA", SecretAccessKey = "secret" },
+            new AmazonBedrockOptions
+            {
+                Region = "us-east-1",
+                AccessKeyId = "AKIA",
+                SecretAccessKey = "secret",
+            },
             handler
         );
     }

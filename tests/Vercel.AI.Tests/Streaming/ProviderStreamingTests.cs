@@ -97,7 +97,10 @@ public sealed class ProviderStreamingTests
 
     private static ILanguageModel BedrockAnthropic(GatedStreamHandler handler) =>
         AmazonBedrockAnthropicProvider
-            .Create(new AmazonBedrockAnthropicOptions { ApiKey = "test-key" }, handler)
+            .Create(
+                new AmazonBedrockAnthropicOptions { Region = "us-east-1", ApiKey = "test-key" },
+                handler
+            )
             .LanguageModel("anthropic.claude-test");
 
     private static byte[] AnthropicChunk(string anthropicEvent) =>
@@ -199,7 +202,7 @@ public sealed class ProviderStreamingTests
 
     private static ILanguageModel Mantle(GatedStreamHandler handler) =>
         BedrockMantleProvider
-            .Create(new BedrockMantleOptions { ApiKey = "test-key" }, handler)
+            .Create(new BedrockMantleOptions { Region = "us-east-1", ApiKey = "test-key" }, handler)
             .LanguageModel("openai.gpt-oss-120b");
 
     private static string MantleEvent(string json) => "data: " + json + "\n\n";
@@ -258,7 +261,7 @@ public sealed class ProviderStreamingTests
     {
         var handler = new GatedStreamHandler();
         var model = BedrockMantleProvider
-            .Create(new BedrockMantleOptions { ApiKey = "test-key" }, handler)
+            .Create(new BedrockMantleOptions { Region = "us-east-1", ApiKey = "test-key" }, handler)
             .Responses("openai.gpt-oss-120b");
         handler.Body.Write(
             MantleEvent(

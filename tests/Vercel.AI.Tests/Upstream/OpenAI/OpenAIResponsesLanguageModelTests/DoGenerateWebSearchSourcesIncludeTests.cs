@@ -47,7 +47,12 @@ public sealed class DoGenerateWebSearchSourcesIncludeTests
         ILanguageModel model = mantle
             ? BedrockMantleProvider
                 .Create(
-                    new BedrockMantleOptions { AccessKeyId = "k", SecretAccessKey = "s" },
+                    new BedrockMantleOptions
+                    {
+                        Region = "us-east-1",
+                        AccessKeyId = "k",
+                        SecretAccessKey = "s",
+                    },
                     capture
                 )
                 .Responses("gpt-5")

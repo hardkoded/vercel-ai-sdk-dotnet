@@ -24,6 +24,7 @@ public sealed class CreateAmazonBedrockTests : BedrockEndpointEnvironment
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
             {
+                Region = "us-east-1",
                 AccessKeyId = "test-access-key",
                 SecretAccessKey = "test-secret",
                 Headers = new Dictionary<string, string?> { ["x-custom-header"] = "custom-value" },
@@ -75,6 +76,7 @@ public sealed class CreateAmazonBedrockTests : BedrockEndpointEnvironment
         var handler = await SendAsync(
             new AmazonBedrockOptions
             {
+                Region = "us-east-1",
                 AccessKeyId = "test-access-key",
                 SecretAccessKey = "test-secret",
             }
@@ -119,7 +121,11 @@ public sealed class CreateAmazonBedrockTests : BedrockEndpointEnvironment
     public async Task Should_accept_a_credentialProvider_in_options()
     {
         var handler = await SendAsync(
-            new AmazonBedrockOptions { CredentialProvider = DynamicCredentials() }
+            new AmazonBedrockOptions
+            {
+                Region = "us-east-1",
+                CredentialProvider = DynamicCredentials(),
+            }
         );
 
         Assert.StartsWith(
@@ -142,6 +148,7 @@ public sealed class CreateAmazonBedrockTests : BedrockEndpointEnvironment
         var handler = await SendAsync(
             new AmazonBedrockOptions
             {
+                Region = "us-east-1",
                 AccessKeyId = "static-access-key",
                 SecretAccessKey = "static-secret-key",
                 SessionToken = "static-session-token",

@@ -32,6 +32,7 @@ public sealed class ApplicationInferenceProfileStructuredOutputTests
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
             {
+                Region = "us-east-1",
                 AccessKeyId = "test-access-key",
                 SecretAccessKey = "test-secret",
                 UtcNow = () => new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero),

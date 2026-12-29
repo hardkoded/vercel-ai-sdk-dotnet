@@ -28,7 +28,12 @@ internal static class BedrockImageTestSupport
         Action<AmazonBedrockOptions>? configure = null
     )
     {
-        var options = new AmazonBedrockOptions { AccessKeyId = "AKIA", SecretAccessKey = "secret" };
+        var options = new AmazonBedrockOptions
+        {
+            Region = "us-east-1",
+            AccessKeyId = "AKIA",
+            SecretAccessKey = "secret",
+        };
         configure?.Invoke(options);
         return BedrockProvider.Create(options, handler);
     }

@@ -59,6 +59,7 @@ Call Amazon Ergo with an inference profile id such as `us.amazon.ergo-1.0` or `g
 `AmazonBedrockOptions` signs requests with SigV4 unless an API key is set.
 
 - `ApiKey` (or the `AWS_BEARER_TOKEN_BEDROCK` environment variable) sends a bearer token and takes precedence over SigV4.
+- `Region` falls back to the `AWS_REGION` environment variable. There is no default region. SigV4 signing, a built host name and a reranking model need one, and throw `LoadSettingError` when neither is set. A bearer token sent to a `BaseUrl` needs none, except for reranking.
 - `AccessKeyId`, `SecretAccessKey` and `SessionToken` fall back to the `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN` environment variables. When both `AccessKeyId` and `SecretAccessKey` are set in the options, only `SessionToken` from the options is used, and `AWS_SESSION_TOKEN` is ignored.
 - `CredentialProvider` is the C# name of upstream `credentialProvider`. It resolves the keys before each request, and its keys replace the three static settings. The region still comes from `Region`. A failure is reported as `AWS credential provider failed: ...`.
 
