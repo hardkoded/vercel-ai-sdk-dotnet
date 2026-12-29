@@ -155,13 +155,23 @@ def scope_of(path: str) -> str:
     return collector.scope_for(parts[1])[0]
 
 
-def resolve_constant(name: str, constants: dict[str, str], stack: tuple[str, ...] = ()) -> str | None:
-    """Value of a C# string constant, or None when a name in its chain is unknown."""
-    if name not in constants or name in stack:
-        return None
+def resolve_expression(
+    expression: str, constants: dict[str, str], classes: set[str], stack: tuple[str, ...] = ()
+) -> str | None:
+    """Value of a concatenation of C# strings and constants, or None when a name
+    in its chain is unknown. Type.Member is known only when Type is in classes,
+    so another class's constant of the same name never stands in for it."""
     parts = []
-    for literal, ident in report.TERM_RE.findall(constants[name]):
-        value = report.unescape(literal[1:-1]) if literal else resolve_constant(ident, constants, stack + (name,))
+    for literal, ident in report.TERM_RE.findall(expression):
+        if literal:
+            parts.append(report.unescape(literal[1:-1]))
+            continue
+        qualifier, _, name = ident.rpartition(".")
+        if qualifier and qualifier.rsplit(".", 1)[-1] not in classes:
+            return None
+        if name not in constants or name in stack:
+            return None
+        value = resolve_expression(constants[name], constants, classes, stack + (name,))
         if value is None:
             return None
         parts.append(value)
@@ -186,6 +196,7 @@ def diff_links(diff: str) -> list[dict[str, str]]:
             elif line.startswith(" "):
                 text += line[1:] + "\n"
         constants = dict(report.CONST_RE.findall(text))
+        classes = set(report.CLASS_RE.findall(text))
         for match in report.ATTR.finditer(text):
             line_start = text.rfind("\n", 0, match.start()) + 1
             if text[line_start:match.start()].strip():
@@ -194,16 +205,16 @@ def diff_links(diff: str) -> list[dict[str, str]]:
                 continue
             if report.METHOD_RE.search(text, match.end()) is None:
                 continue
-            upstream_id = report.unescape(match.group("id"))
-            for literal in re.findall(report.STRING, match.group("more")):
-                upstream_id += report.unescape(literal[1:-1])
-            prefix = match.group("prefix")
+            expression = match.group("id")
             link = {"coverage": "Covered" if "UpstreamCoverage.Covered" in match.group("rest") else "Partial"}
-            resolved = resolve_constant(prefix, constants) if prefix else ""
-            if resolved is None:
-                link["suffix"] = upstream_id
+            upstream_id = resolve_expression(expression, constants, classes)
+            if upstream_id is not None:
+                link["upstreamId"] = upstream_id
             else:
-                link["upstreamId"] = resolved + upstream_id
+                literals = re.findall(report.STRING, expression)
+                if not literals:
+                    continue  # nothing to match by
+                link["suffix"] = "".join(report.unescape(literal[1:-1]) for literal in literals)
             links.append(link)
     return links
 
@@ -311,6 +322,11 @@ def self_test() -> None:
         "diff --git a/T.cs b/T.cs\n"
         + "+    private const string TestFile = \"a.test.ts\";\n"
         + "+    private const string Prefix = TestFile + \"::\";\n"
+        + "+    class T {}\n"
+        + "+    [UpstreamTest(T.Prefix + \"own\")]\n"
+        + "+    public void Own() {}\n"
+        + "+    [UpstreamTest(Other.Prefix + \"other\")]\n"
+        + "+    public void Other() {}\n"
         + "+    [UpstreamTest(Prefix + \"ok\", Coverage = UpstreamCoverage.Covered)]\n"
         + "+    public void Ok() {}\n"
         + "+    // [UpstreamTest(\"commented\")]\n"
@@ -320,7 +336,7 @@ def self_test() -> None:
         + "+    [UpstreamTest(\"orphan\")]\n"
     )
     ids = [link.get("upstreamId") or "~" + link["suffix"] for link in diff_links(diff)]
-    assert ids == ["a.test.ts::ok", "~far"], ids
+    assert ids == ["a.test.ts::own", "~other", "a.test.ts::ok", "~far"], ids
     entries = not_ported_entries("## Not ported\n- `should pass correct event information on success`: no hook\n- `suite A > should x`\n## Tests\n- other\n")
     test = {"title": "should pass correct event information", "suite": "suite B"}
     assert not acknowledged(test, entries)
