@@ -137,7 +137,13 @@ Deletes a file with `DELETE /files/{id}`.
 
 **Returns:** [Task&lt;AnthropicFileDeleteResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L226)
+**Exceptions**
+
+| Type | Condition |
+| --- | --- |
+| [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | The reference has no `anthropic` file id. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L229)
 
 <a id="Vercel_AI_Anthropic_AnthropicFiles_DownloadFileAsync_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicFiles_DownloadFileAsync_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
@@ -162,7 +168,13 @@ Downloads file bytes from `GET /files/{id}/content`.
 
 **Returns:** [Task&lt;AnthropicFileDownload&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L193)
+**Exceptions**
+
+| Type | Condition |
+| --- | --- |
+| [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | The reference has no `anthropic` file id. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L195)
 
 <a id="Vercel_AI_Anthropic_AnthropicFiles_GetFileMetadataAsync_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicFiles_GetFileMetadataAsync_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
@@ -187,7 +199,13 @@ Reads file metadata from `GET /files/{id}`.
 
 **Returns:** [Task&lt;AnthropicUploadedFile&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L173)
+**Exceptions**
+
+| Type | Condition |
+| --- | --- |
+| [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | The reference has no `anthropic` file id. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L169)
 
 <a id="Vercel_AI_Anthropic_AnthropicFiles_UploadAsync_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicFiles_UploadAsync_System_String_System_Byte___System_String_System_Nullable_System_Boolean__System_Threading_CancellationToken_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
@@ -215,7 +233,7 @@ Uploads a file and returns the parsed Files API body.
 
 **Returns:** [Task&lt;AnthropicUploadedFile&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L130)
 
 <a id="Vercel_AI_Anthropic_AnthropicFiles_UploadFileAsync_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicFiles_UploadFileAsync_System_String_System_Byte___System_String_System_Threading_CancellationToken_"></a>
@@ -265,4 +283,4 @@ Maps to `uploadFile` with `convertInlineFileDataToUint8Array`.
 
 **Returns:** [Task&lt;UploadFileModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L68)

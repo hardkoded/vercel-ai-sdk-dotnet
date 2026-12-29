@@ -4,6 +4,7 @@
 
 using System.Text;
 using Vercel.AI.Anthropic;
+using Vercel.AI.Operations;
 using Vercel.AI.Tests.MoreProviders;
 
 namespace Vercel.AI.Tests.Anthropic.AnthropicFiles;
@@ -87,11 +88,12 @@ public sealed class GetFileMetadataTests
     {
         var (files, _) = FilesFixture.Json("{}");
         var error = await Assert
-            .ThrowsAsync<ArgumentException>(() =>
+            .ThrowsAsync<InvalidArgumentException>(() =>
                 files.GetFileMetadataAsync(FilesFixture.Ref(""), CancellationToken.None)
             )
             .ConfigureAwait(false);
         Assert.Contains("file reference is missing an 'anthropic' file id.", error.Message);
+        Assert.Equal("file", error.Parameter);
     }
 
     [Fact]
@@ -104,11 +106,12 @@ public sealed class GetFileMetadataTests
     {
         var (files, _) = FilesFixture.Json("{}");
         var error = await Assert
-            .ThrowsAsync<ArgumentException>(() =>
+            .ThrowsAsync<InvalidArgumentException>(() =>
                 files.GetFileMetadataAsync(FilesFixture.Ref("   "), CancellationToken.None)
             )
             .ConfigureAwait(false);
         Assert.Contains("file reference is missing an 'anthropic' file id.", error.Message);
+        Assert.Equal("file", error.Parameter);
     }
 
     [Fact]
@@ -121,7 +124,7 @@ public sealed class GetFileMetadataTests
     {
         var (files, _) = FilesFixture.Json("{}");
         var error = await Assert
-            .ThrowsAsync<ArgumentException>(() =>
+            .ThrowsAsync<InvalidArgumentException>(() =>
                 files.GetFileMetadataAsync(
                     new Dictionary<string, string?> { ["other"] = "file-abc123" },
                     CancellationToken.None
@@ -129,6 +132,7 @@ public sealed class GetFileMetadataTests
             )
             .ConfigureAwait(false);
         Assert.Contains("file reference is missing an 'anthropic' file id.", error.Message);
+        Assert.Equal("file", error.Parameter);
     }
 
     [Fact]
