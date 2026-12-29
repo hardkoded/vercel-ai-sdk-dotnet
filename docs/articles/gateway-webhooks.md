@@ -34,8 +34,6 @@ app.MapPost("/batches", async (HttpContext context) =>
                 new BatchRequest("holiday-1", "text", "anthropic/claude-haiku-5.5-batch")
                 {
                     Prompt = "Invent a new holiday in one sentence.",
-                    // v0.11.0 sends unset options as null, and the Gateway rejects that (#3293).
-                    ProviderOptions = new GatewayProviderOptions(),
                 },
             ],
             WebhookUrl = $"{publicBaseUrl}/api/batch-webhook?token={token}",
@@ -53,7 +51,7 @@ app.MapPost("/batches", async (HttpContext context) =>
     return Results.Ok(new { batchId = batch.Id, status = batch.Status });
 });
 ```
-<sup><a href='/examples/GatewayBatchWebhook/Program.cs#L22-L59' title='Snippet source file'>snippet source</a> | <a href='#snippet-gateway-webhook-start' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/GatewayBatchWebhook/Program.cs#L22-L57' title='Snippet source file'>snippet source</a> | <a href='#snippet-gateway-webhook-start' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The job record:
@@ -63,12 +61,12 @@ The job record:
 ```cs
 sealed record BatchJob(BatchReference Batch, string SigningSecret);
 ```
-<sup><a href='/examples/GatewayBatchWebhook/Program.cs#L105-L107' title='Snippet source file'>snippet source</a> | <a href='#snippet-gateway-webhook-job' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/GatewayBatchWebhook/Program.cs#L103-L105' title='Snippet source file'>snippet source</a> | <a href='#snippet-gateway-webhook-job' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - The secret is sensitive. Store it, don't log it, and don't send it to the browser.
 - A video job works the same way: set `WebhookUrl` on `StartVideo.StartVideoAsync` with a Gateway video model.
-- In v0.11.0, a Gateway batch request without `ProviderOptions` fails with "Invalid providerOptions namespaces", because unset options are sent as `null`. Set `ProviderOptions = new GatewayProviderOptions()` until [#3293](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/3293) is fixed.
+- v0.11.0 sends unset options of a batch request as `null`, and the Gateway rejects it with "Invalid providerOptions namespaces". On v0.11.0, set `ProviderOptions = new GatewayProviderOptions()` on each request.
 
 ## Verify the delivery
 
@@ -117,7 +115,7 @@ app.MapPost("/api/batch-webhook", async (string token, HttpContext context) =>
     }
 });
 ```
-<sup><a href='/examples/GatewayBatchWebhook/Program.cs#L61-L101' title='Snippet source file'>snippet source</a> | <a href='#snippet-gateway-webhook-verify' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/GatewayBatchWebhook/Program.cs#L59-L99' title='Snippet source file'>snippet source</a> | <a href='#snippet-gateway-webhook-verify' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `VerifyGatewayWebhookAsync` reads the raw body once, up to `MaxBodyBytes`, checks the `x-ai-gateway-signature` header (`t=<unix seconds>,v1=<hex>`, an HMAC-SHA256 of `<t>.<body>`), rejects a timestamp outside `MaxAgeSeconds`, and parses the event. When a check fails, it throws `GatewayWebhookVerificationError`, whose `StatusCode` is the status to answer:

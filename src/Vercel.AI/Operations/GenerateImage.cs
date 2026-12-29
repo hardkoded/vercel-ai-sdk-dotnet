@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
@@ -54,21 +55,27 @@ public sealed class ImageModelFile
     public string Type { get; }
 
     /// <summary>URL when <see cref="Type"/> is <c>url</c>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Url { get; }
 
     /// <summary>Bytes when <see cref="Type"/> is <c>file</c>. Decoded from <see cref="Base64"/> when the file was created from base64 text.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public byte[]? Data => _data ??= Base64 is null ? null : ByteEncoding.FromBase64(Base64);
 
     /// <summary>Base64 text when the file was created with <see cref="FromBase64"/>; otherwise null.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Base64 { get; private set; }
 
     /// <summary>Media type of a file image.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? MediaType { get; }
 
     /// <summary>File name used when a provider uploads the file as multipart form data.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? FileName { get; set; }
 
     /// <summary>Provider options for this file, keyed by provider id.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 }
 

@@ -2125,6 +2125,13 @@ public static class Batch
                 Messages = request.Messages,
             }
         );
+        LanguageModelCallPreparation.PrepareLanguageModelCallOptions(
+            new LanguageModelCallOptionsInput
+            {
+                MaxOutputTokens = request.MaxOutputTokens,
+                Seed = request.Seed,
+            }
+        );
         var messages = new List<ModelMessage>(
             Generation.InstructionMessages(standardized.Instructions)
         );
@@ -2145,20 +2152,17 @@ public static class Batch
         using var document = JsonStrings.ParseDocument(callOptions);
 #pragma warning restore RS0030
         var prompt = document.RootElement.GetProperty("prompt").Clone();
-        var options = new Dictionary<string, object?>
-        {
-            ["prompt"] = prompt,
-            ["maxOutputTokens"] = request.MaxOutputTokens,
-            ["temperature"] = request.Temperature,
-            ["topP"] = request.TopP,
-            ["topK"] = request.TopK,
-            ["presencePenalty"] = request.PresencePenalty,
-            ["frequencyPenalty"] = request.FrequencyPenalty,
-            ["stopSequences"] = request.StopSequences,
-            ["seed"] = request.Seed,
-            ["reasoning"] = request.Reasoning,
-            ["providerOptions"] = request.ProviderOptions,
-        };
+        var options = new Dictionary<string, object?> { ["prompt"] = prompt };
+        AddIfSet(options, "maxOutputTokens", request.MaxOutputTokens);
+        AddIfSet(options, "temperature", request.Temperature);
+        AddIfSet(options, "topP", request.TopP);
+        AddIfSet(options, "topK", request.TopK);
+        AddIfSet(options, "presencePenalty", request.PresencePenalty);
+        AddIfSet(options, "frequencyPenalty", request.FrequencyPenalty);
+        AddIfSet(options, "stopSequences", request.StopSequences);
+        AddIfSet(options, "seed", request.Seed);
+        AddIfSet(options, "reasoning", request.Reasoning);
+        AddIfSet(options, "providerOptions", request.ProviderOptions);
         if (output != null)
         {
             options["responseFormat"] = ResponseFormat(output);
@@ -2167,14 +2171,13 @@ public static class Batch
         if (tools.Count > 0)
         {
             options["tools"] = tools;
-            options["toolChoice"] =
-                request.ToolChoice == null
-                    ? null
-                    : new JsonObject
-                    {
-                        ["type"] = JsonStrings.Node(request.ToolChoice),
-                    }.ToElement();
         }
+
+        // Maps to prepareToolChoice: an unset tool choice is "auto", with or without tools.
+        options["toolChoice"] = new JsonObject
+        {
+            ["type"] = JsonStrings.Node(request.ToolChoice ?? "auto"),
+        }.ToElement();
 
         return OperationJson.Serialize(options);
     }
@@ -2187,13 +2190,20 @@ public static class Batch
             return new Dictionary<string, object?> { ["type"] = "text" };
         }
 
-        return new Dictionary<string, object?>
+        var format = new Dictionary<string, object?> { ["type"] = "json" };
+        AddIfSet(format, "schema", output.Schema);
+        AddIfSet(format, "name", output.SchemaName);
+        AddIfSet(format, "description", output.SchemaDescription);
+        return format;
+    }
+
+    // JSON.stringify leaves out an undefined value. A null inside a value the caller gave is kept.
+    private static void AddIfSet(Dictionary<string, object?> options, string name, object? value)
+    {
+        if (value != null)
         {
-            ["type"] = "json",
-            ["schema"] = output.Schema,
-            ["name"] = output.SchemaName,
-            ["description"] = output.SchemaDescription,
-        };
+            options[name] = value;
+        }
     }
 
     // Maps to parseBatchOutput. Failures are reported as OutputError so that one malformed item does not affect the
@@ -2243,19 +2253,18 @@ public static class Batch
 
     private static JsonElement ImageOptions(BatchRequest request, ImagePromptParts parts)
     {
-        return OperationJson.Serialize(
-            new Dictionary<string, object?>
-            {
-                ["prompt"] = parts.Prompt,
-                ["n"] = request.N ?? 1,
-                ["size"] = request.Size,
-                ["aspectRatio"] = request.AspectRatio,
-                ["seed"] = request.Seed,
-                ["files"] = parts.Files,
-                ["mask"] = parts.Mask,
-                ["providerOptions"] = OperationJson.ToElement(request.ProviderOptions)
-                    ?? JsonValues.EmptyObject(),
-            }
-        );
+        var options = new Dictionary<string, object?>
+        {
+            ["n"] = request.N ?? 1,
+            ["providerOptions"] = OperationJson.ToElement(request.ProviderOptions)
+                ?? JsonValues.EmptyObject(),
+        };
+        AddIfSet(options, "prompt", parts.Prompt);
+        AddIfSet(options, "size", request.Size);
+        AddIfSet(options, "aspectRatio", request.AspectRatio);
+        AddIfSet(options, "seed", request.Seed);
+        AddIfSet(options, "files", parts.Files);
+        AddIfSet(options, "mask", parts.Mask);
+        return OperationJson.Serialize(options);
     }
 }
