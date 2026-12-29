@@ -6,20 +6,23 @@ using Vercel.AI.Tests.Upstream;
 
 namespace Vercel.AI.Tests.BasetenChatLanguageModel;
 
-/// <summary>Port of <c>baseten-chat-language-model.test.ts</c> &gt; <c>doGenerate</c>.</summary>
-public sealed class DoGenerateTests
+/// <summary>Port of <c>baseten-chat-language-model.test.ts</c> &gt; <c>describe.each(['doGenerate', 'doStream'])</c>.</summary>
+public sealed class BasetenChatLanguageModelTests
 {
-    private const bool Stream = false;
     private const string P = "packages/baseten/src/baseten-chat-language-model.test.ts::%s::";
 
-    [Fact]
+    [Theory]
+    [InlineData("doGenerate")]
+    [InlineData("doStream")]
     [UpstreamTest(
         P + "should use the schema in the prompt without JSON mode when reasoning is enabled",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Should_use_the_schema_in_the_prompt_without_JSON_mode_when_reasoning_is_enabled()
+    public async Task Should_use_the_schema_in_the_prompt_without_JSON_mode_when_reasoning_is_enabled(
+        string method
+    )
     {
-        var (body, warnings) = await BasetenChatCalls.Call(Stream, BasetenChatCalls.Options());
+        var (body, warnings) = await BasetenChatCalls.Call(method, BasetenChatCalls.Options());
 
         Assert.Null(body["response_format"]);
         Assert.Equal("high", body["reasoning_effort"]!.GetValue<string>());
@@ -43,15 +46,19 @@ public sealed class DoGenerateTests
         );
     }
 
-    [Fact]
+    [Theory]
+    [InlineData("doGenerate")]
+    [InlineData("doStream")]
     [UpstreamTest(
         P + "should omit JSON mode without a schema when reasoning uses its default",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Should_omit_JSON_mode_without_a_schema_when_reasoning_uses_its_default()
+    public async Task Should_omit_JSON_mode_without_a_schema_when_reasoning_uses_its_default(
+        string method
+    )
     {
         var (body, _) = await BasetenChatCalls.Call(
-            Stream,
+            method,
             BasetenChatCalls.Options(schema: false, reasoning: null)
         );
 
@@ -63,14 +70,20 @@ public sealed class DoGenerateTests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(2)]
+    [InlineData("doGenerate", 0)]
+    [InlineData("doGenerate", 1)]
+    [InlineData("doGenerate", 2)]
+    [InlineData("doStream", 0)]
+    [InlineData("doStream", 1)]
+    [InlineData("doStream", 2)]
     [UpstreamTest(
         P + "should retain JSON Schema when reasoning is disabled with %j",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Should_retain_JSON_Schema_when_reasoning_is_disabled(int variant)
+    public async Task Should_retain_JSON_Schema_when_reasoning_is_disabled(
+        string method,
+        int variant
+    )
     {
         var options = BasetenChatCalls.Options(reasoning: variant == 0 ? "none" : null);
         if (variant == 1)
@@ -88,7 +101,7 @@ public sealed class DoGenerateTests
             );
         }
 
-        var (body, warnings) = await BasetenChatCalls.Call(Stream, options);
+        var (body, warnings) = await BasetenChatCalls.Call(method, options);
 
         Assert.Equal("json_schema", body["response_format"]!["type"]!.GetValue<string>());
         Assert.Equal("none", body["reasoning_effort"]!.GetValue<string>());
@@ -96,12 +109,14 @@ public sealed class DoGenerateTests
         Assert.Empty(warnings);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData("doGenerate")]
+    [InlineData("doStream")]
     [UpstreamTest(P + "should leave text requests unchanged", Coverage = UpstreamCoverage.Covered)]
-    public async Task Should_leave_text_requests_unchanged()
+    public async Task Should_leave_text_requests_unchanged(string method)
     {
         var (body, warnings) = await BasetenChatCalls.Call(
-            Stream,
+            method,
             BasetenChatCalls.Options(json: false)
         );
 
@@ -110,15 +125,17 @@ public sealed class DoGenerateTests
         Assert.Empty(warnings);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData("doGenerate")]
+    [InlineData("doStream")]
     [UpstreamTest(
         P + "should retain JSON Schema for other models",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Should_retain_JSON_Schema_for_other_models()
+    public async Task Should_retain_JSON_Schema_for_other_models(string method)
     {
         var (body, warnings) = await BasetenChatCalls.Call(
-            Stream,
+            method,
             BasetenChatCalls.Options(),
             id: "zai-org/GLM-4.7"
         );
@@ -128,15 +145,17 @@ public sealed class DoGenerateTests
         Assert.Empty(warnings);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData("doGenerate")]
+    [InlineData("doStream")]
     [UpstreamTest(
         P + "should leave dedicated deployments unchanged",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Should_leave_dedicated_deployments_unchanged()
+    public async Task Should_leave_dedicated_deployments_unchanged(string method)
     {
         var (body, warnings) = await BasetenChatCalls.Call(
-            Stream,
+            method,
             BasetenChatCalls.Options(),
             dedicated: true
         );

@@ -745,7 +745,7 @@ public static class V4Json
             part["reason"] = reason;
         }
 
-        return part;
+        return WithProviderOptions(part, response.ProviderOptions);
     }
 
     internal static JsonObject ToolResultPart(

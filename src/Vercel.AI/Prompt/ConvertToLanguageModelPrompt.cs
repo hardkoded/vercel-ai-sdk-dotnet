@@ -68,6 +68,42 @@ public static class LanguageModelPrompts
         ModelMessage? only = null;
         var open = false;
 
+        // The options of the combined message so far move onto its last part, before more parts follow it.
+        void MoveOptionsToLastPart(bool lastPartIsResult)
+        {
+            if (options == null)
+            {
+                return;
+            }
+
+            if (lastPartIsResult)
+            {
+                var last = results.Count - 1;
+                results[last] = WithProviderOptions(
+                    results[last],
+                    Generation.MergeProviderOptions(options, results[last].ProviderOptions)
+                );
+            }
+            else if (approvals.Count > 0)
+            {
+                var last = approvals.Count - 1;
+                var response = approvals[last];
+                approvals[last] = new ToolApprovalResponseModelMessage(
+                    response.ApprovalId,
+                    response.Approved,
+                    response.Reason,
+                    response.ProviderExecuted
+                )
+                {
+                    PrecedingResults = response.PrecedingResults,
+                    ProviderOptions = Generation.MergeProviderOptions(
+                        options,
+                        response.ProviderOptions
+                    ),
+                };
+            }
+        }
+
         void Join(
             IReadOnlyList<ToolModelMessage> next,
             ToolApprovalResponseModelMessage? approval,
@@ -83,13 +119,9 @@ public static class LanguageModelPrompts
                     || approvals[approvals.Count - 1].PrecedingResults < results.Count
                 );
             only = open ? null : source;
-            if (open && lastPartIsResult && options != null)
+            if (open)
             {
-                var last = results.Count - 1;
-                results[last] = WithProviderOptions(
-                    results[last],
-                    Generation.MergeProviderOptions(options, results[last].ProviderOptions)
-                );
+                MoveOptionsToLastPart(lastPartIsResult);
             }
 
             results.AddRange(next);
@@ -122,6 +154,19 @@ public static class LanguageModelPrompts
 
         void Flush()
         {
+            // Upstream combines the message that carries the denied results too, so the options move first.
+            if (denied.Count > 0 && (results.Count > 0 || approvals.Count > 0))
+            {
+                MoveOptionsToLastPart(
+                    results.Count > 0
+                        && (
+                            approvals.Count == 0
+                            || approvals[approvals.Count - 1].PrecedingResults < results.Count
+                        )
+                );
+                options = null;
+            }
+
             results.AddRange(denied);
             if (open && (results.Count > 0 || approvals.Count > 0))
             {
@@ -282,6 +327,18 @@ public static class LanguageModelPrompts
                 provider,
                 warnings
             ),
+            ToolApprovalResponseModelMessage { ProviderOptions: not null } approval =>
+                new ToolApprovalResponseModelMessage(
+                    approval.ApprovalId,
+                    approval.Approved,
+                    approval.Reason,
+                    approval.ProviderExecuted
+                )
+                {
+                    DeniedToolResult = approval.DeniedToolResult,
+                    MessageProviderOptions = approval.MessageProviderOptions,
+                    PrecedingResults = approval.PrecedingResults,
+                },
             _ => ConvertOtherMessage(message),
         };
         if (warnings.Count > 0)
@@ -293,7 +350,8 @@ public static class LanguageModelPrompts
         return converted.Summary is null ? converted : converted.CopyWithSummary(null);
     }
 
-    // System messages and approval responses pass through unchanged. Upstream switches on the
+    // System messages pass through unchanged, and so do approval responses without provider options. Upstream builds a new
+    // approval response part without the options of the input. Upstream switches on the
     // role string and throws InvalidMessageRoleError for any other role.
     private static ModelMessage ConvertOtherMessage(ModelMessage message)
     {

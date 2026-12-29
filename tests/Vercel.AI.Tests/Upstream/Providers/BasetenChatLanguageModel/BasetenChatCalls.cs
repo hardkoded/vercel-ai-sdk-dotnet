@@ -41,12 +41,13 @@ internal static class BasetenChatCalls
     }
 
     public static async Task<(JsonObject Body, IReadOnlyList<CallWarning> Warnings)> Call(
-        bool stream,
+        string method,
         LanguageModelCallOptions options,
         string id = ModelId,
         bool dedicated = false
     )
     {
+        var stream = method == "doStream";
         var capture = new RequestCaptureHandler();
         if (stream)
         {

@@ -12,6 +12,10 @@ namespace Vercel.AI.Tests.SmoothStream;
 public sealed class InterleavedTextAndReasoningTests : SmoothStreamTestBase
 {
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > interleaved text and reasoning::should flush text buffer when switching to reasoning",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldFlushTextBufferWhenSwitchingToReasoning()
     {
         await Run([
@@ -41,6 +45,10 @@ public sealed class InterleavedTextAndReasoningTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > interleaved text and reasoning::should flush reasoning buffer when switching to text",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldFlushReasoningBufferWhenSwitchingToText()
     {
         await Run([
@@ -72,6 +80,10 @@ public sealed class InterleavedTextAndReasoningTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > interleaved text and reasoning::should handle multiple switches between text and reasoning",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldHandleMultipleSwitchesBetweenTextAndReasoning()
     {
         await Run([

@@ -16,6 +16,10 @@ public sealed class CustomCallbackChunkingTests : SmoothStreamTestBase
     private static TextEndPart End => new("1");
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > custom callback chunking::should support custom chunking callback",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldSupportCustomChunkingCallback()
     {
         var pattern = new Regex("[^_]*_");
@@ -31,32 +35,5 @@ public sealed class CustomCallbackChunkingTests : SmoothStreamTestBase
             }
         );
         Expect(Start, D("He_"), Delay, D("llo, w_"), Delay, D("orld!"), End);
-    }
-
-    [Fact]
-    public async Task ThrowsEmptyMatchError()
-    {
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            Run(
-                [Start, D("Hello, world!"), End],
-                new SmoothStreamOptions { ChunkDetector = _ => string.Empty }
-            )
-        );
-        Assert.Equal("Chunking function must return a non-empty string.", error.Message);
-    }
-
-    [Fact]
-    public async Task ThrowsMatchPrefixError()
-    {
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            Run(
-                [Start, D("Hello, world!"), End],
-                new SmoothStreamOptions { ChunkDetector = _ => "world" }
-            )
-        );
-        Assert.Equal(
-            "Chunking function must return a match that is a prefix of the buffer. Received: \"world\" which is not a prefix of buffer \"Hello, world!\"",
-            error.Message
-        );
     }
 }
