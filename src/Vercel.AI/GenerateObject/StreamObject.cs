@@ -867,14 +867,13 @@ internal static class StreamObject
                 }
             }
 
-            var callOptions = new StreamLanguageModelCallOptions
+            // Maps to streamObject, which calls doStream itself and not streamLanguageModelCall.
+            var settings = new GenerateTextOptions
             {
-                Model = model,
                 Instructions = options.Instructions,
                 Prompt = options.Prompt,
                 Messages = options.Messages,
                 AllowSystemInMessages = options.AllowSystemInMessages,
-                ExperimentalDownload = options.ExperimentalDownload,
                 Output = ResponseFormat(jsonSchema),
                 MaxOutputTokens = options.MaxOutputTokens,
                 Temperature = options.Temperature,
@@ -886,38 +885,55 @@ internal static class StreamObject
                 Reasoning = options.Reasoning,
                 Headers = options.Headers,
                 ProviderOptions = options.ProviderOptions,
-                CallId = callId,
-                NowMs = options.NowMs,
-                // Maps to onStepStart, which runs once the prompt is converted and before doStream.
-                OnStart =
-                    options.OnStepStart == null && _telemetryDispatcher.OnObjectStepStart == null
-                        ? null
-                        : async (start, token) =>
+            };
+            var callOptions = Generation.CallOptions(
+                settings,
+                Generation.BuildPrompt(settings).ToArray(),
+                selectTools: false
+            );
+            callOptions.Prompt = await LanguageModelPrompts
+                .ConvertToLanguageModelPromptAsync(
+                    callOptions.Prompt,
+                    model.SupportedUrls,
+                    options.ExperimentalDownload,
+                    _cancellationToken,
+                    model.Provider.Split('.')[0]
+                )
+                .ConfigureAwait(false);
+
+            if (options.OnStepStart != null || _telemetryDispatcher.OnObjectStepStart != null)
+            {
+                var stepStartEvent = new GenerateObjectStepStartEvent(
+                    callId,
+                    model.Provider,
+                    model.ModelId
+                )
+                {
+                    ProviderOptions = options.ProviderOptions,
+                    Headers = options.Headers,
+                    PromptMessages = callOptions.Prompt,
+                };
+                await Generation
+                    .NotifyAsync(
+                        async () =>
                         {
-                            var stepStartEvent = new GenerateObjectStepStartEvent(
-                                callId,
-                                model.Provider,
-                                model.ModelId
-                            )
-                            {
-                                ProviderOptions = options.ProviderOptions,
-                                Headers = options.Headers,
-                                PromptMessages = start.PromptMessages,
-                            };
                             if (options.OnStepStart != null)
                             {
                                 await options
-                                    .OnStepStart(stepStartEvent, token)
+                                    .OnStepStart(stepStartEvent, _cancellationToken)
                                     .ConfigureAwait(false);
                             }
 
                             if (_telemetryDispatcher.OnObjectStepStart is { } telemetryOnStepStart)
                             {
-                                await telemetryOnStepStart(stepStartEvent, token)
+                                await telemetryOnStepStart(stepStartEvent, _cancellationToken)
                                     .ConfigureAwait(false);
                             }
                         },
-            };
+                        _cancellationToken
+                    )
+                    .ConfigureAwait(false);
+            }
 
             var now = options.NowMs ?? Generation.DefaultNowMs;
             var startTimestampMs = now();
@@ -926,16 +942,12 @@ internal static class StreamObject
             using var providerCancellation = CancellationTokenSource.CreateLinkedTokenSource(
                 _cancellationToken
             );
-            var call = await OperationRetry
+            var streamResult = await OperationRetry
                 .ExecuteAsync(
                     options.MaxRetries,
                     _cancellationToken,
                     null,
-                    _ =>
-                        LanguageModelCallStreaming.StreamLanguageModelCall(
-                            callOptions,
-                            providerCancellation.Token
-                        ),
+                    _ => model.DoStreamAsync(callOptions, providerCancellation.Token),
                     null
                 )
                 .ConfigureAwait(false);
@@ -949,14 +961,20 @@ internal static class StreamObject
 
                 // Maps to the cancel of the stitchable stream, which cancels the provider stream, even during a read.
                 using var readerCancel = buffer.Cancelled.Register(providerCancellation.Cancel);
-                await ProcessAsync(call, callId, now, startTimestampMs, providerCancellation.Token)
+                await ProcessAsync(
+                        streamResult,
+                        callId,
+                        now,
+                        startTimestampMs,
+                        providerCancellation.Token
+                    )
                     .ConfigureAwait(false);
             }
             finally
             {
                 try
                 {
-                    await call.Disposal.DisposeAsync().ConfigureAwait(false);
+                    await streamResult.DisposeAsync().ConfigureAwait(false);
                 }
                 // As upstream, the error of a cancel is dropped.
                 catch (Exception) when (buffer.IsCancelled) { }
@@ -988,7 +1006,7 @@ internal static class StreamObject
         }
 
         private async Task ProcessAsync(
-            StreamLanguageModelCallResult call,
+            LanguageModelStreamResult call,
             string callId,
             Func<double> now,
             double startTimestampMs,
@@ -1048,7 +1066,28 @@ internal static class StreamObject
                         break;
                     }
 
-                    if (chunk is not ModelCallStartPart && isFirstChunk)
+                    if (chunk is StreamStartStreamPart start)
+                    {
+                        warnings = start.Warnings;
+                        continue;
+                    }
+
+                    // As upstream's first transform: reasoning, sources, files, tool parts, raw chunks and unknown parts
+                    // are dropped here. The default case of its second transform never sees them.
+                    if (
+                        chunk
+                        is not (
+                            TextDeltaStreamPart
+                            or ResponseMetadataStreamPart
+                            or ErrorStreamPart
+                            or FinishStreamPart
+                        )
+                    )
+                    {
+                        continue;
+                    }
+
+                    if (isFirstChunk)
                     {
                         msToFirstChunk = now() - startTimestampMs;
                         isFirstChunk = false;
@@ -1056,18 +1095,14 @@ internal static class StreamObject
 
                     switch (chunk)
                     {
-                        case ModelCallStartPart start:
-                            warnings = start.Warnings;
-                            continue;
-
-                        case TextDeltaPart delta:
+                        case TextDeltaStreamPart delta:
                         {
-                            accumulatedText.Append(delta.Text);
-                            textDelta.Append(delta.Text);
+                            accumulatedText.Append(delta.Delta);
+                            textDelta.Append(delta.Delta);
 
                             if (arrayStreamParser != null)
                             {
-                                var parsed = arrayStreamParser(delta.Text);
+                                var parsed = arrayStreamParser(delta.Delta);
                                 if (!ReferenceEquals(parsed, ArrayOutputSnapshot.Fallback))
                                 {
                                     if (parsed != null)
@@ -1149,7 +1184,7 @@ internal static class StreamObject
                             break;
                         }
 
-                        case ModelCallResponseMetadataPart metadata:
+                        case ResponseMetadataStreamPart metadata:
                             fullResponse = new LanguageModelResponseMetadata(
                                 metadata.Id ?? fullResponse.Id,
                                 metadata.Timestamp ?? fullResponse.Timestamp,
@@ -1157,22 +1192,32 @@ internal static class StreamObject
                             );
                             break;
 
-                        case ErrorPart errorPart:
+                        case ErrorStreamPart errorPart:
+                            // A structured provider error is not an exception, so it is turned into one.
+                            var providerError = (
+                                errorPart.Error != null
+                                    ? StreamErrors.NormalizeStreamProviderError(errorPart.Error)
+                                        as Exception
+                                    : null
+                            )
+                                ?? errorPart.Exception
+                                ?? new AiSdkException(errorPart.Message);
                             if (terminalError == null)
                             {
                                 terminalError = GatewayErrorWrappers.WrapGatewayError(
-                                    errorPart.Error ?? new AiSdkException(errorPart.Message)
+                                    providerError
                                 );
                                 error = terminalError;
                                 finishReason = FinishReason.Error;
                                 result.RejectResultPromises(terminalError);
                             }
 
-                            await EmitAsync(new ObjectStreamErrorPart(terminalError))
+                            // As upstream, each error part keeps its own error; onError gets it wrapped.
+                            await EmitAsync(new ObjectStreamErrorPart(providerError))
                                 .ConfigureAwait(false);
                             break;
 
-                        case ModelCallEndPart end:
+                        case FinishStreamPart end:
                         {
                             isFinished = true;
                             if (textDelta.Length > 0)
