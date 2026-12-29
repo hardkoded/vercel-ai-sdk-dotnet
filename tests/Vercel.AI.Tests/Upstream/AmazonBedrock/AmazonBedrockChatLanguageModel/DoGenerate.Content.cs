@@ -41,6 +41,7 @@ public sealed partial class DoGenerateTests
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
             {
+                Region = "us-east-1",
                 AccessKeyId = "test-access-key",
                 SecretAccessKey = "test-secret",
                 GenerateId = () => "test-id",

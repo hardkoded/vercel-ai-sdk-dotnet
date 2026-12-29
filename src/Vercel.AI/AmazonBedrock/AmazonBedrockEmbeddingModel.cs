@@ -155,7 +155,7 @@ public sealed class AmazonBedrockEmbeddingModel : IEmbeddingModel
         var uri = new Uri(
             AmazonBedrockEndpoints.Resolve(
                 _provider.Options.BaseUrl,
-                _provider.Options.Region,
+                () => AmazonBedrockEndpoints.LoadRegion(_provider.Options.Region),
                 "bedrock-runtime"
             )
                 + "/model/"

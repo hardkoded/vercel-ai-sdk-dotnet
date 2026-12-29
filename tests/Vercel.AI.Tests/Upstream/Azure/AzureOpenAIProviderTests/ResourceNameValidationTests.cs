@@ -40,25 +40,21 @@ public sealed class ResourceNameValidationTests
 
     [Theory]
     [MemberData(nameof(InvalidResourceNames))]
-    [UpstreamTest(
-        Id + "rejects %j before sending a request",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "The port validates the resource name when the provider is created, so creating the provider and calling the model are one step of the assertion."
-    )]
+    [UpstreamTest(Id + "rejects %j before sending a request", Coverage = UpstreamCoverage.Covered)]
     public async Task Rejects_resourceName_before_sending_a_request(string resourceName)
     {
         var handler = new BedrockRecordingHandler("{}");
 
-        var exception = await Assert.ThrowsAsync<ArgumentException>(async () =>
-        {
-            var provider = AzureProvider.Create(
-                new AzureOpenAIOptions { ResourceName = resourceName, ApiKey = "test-key" },
-                handler
-            );
-            await provider
+        var provider = AzureProvider.Create(
+            new AzureOpenAIOptions { ResourceName = resourceName, ApiKey = "test-key" },
+            handler
+        );
+
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
+            provider
                 .LanguageModel("test-deployment")
-                .DoGenerateAsync(Prompt(), CancellationToken.None);
-        });
+                .DoGenerateAsync(Prompt(), CancellationToken.None)
+        );
 
         Assert.Equal("ResourceName", exception.ParamName);
         Assert.Equal(0, handler.Calls);
@@ -112,8 +108,7 @@ public sealed class ResourceNameValidationTests
     [Fact]
     [UpstreamTest(
         Id + "rejects an invalid AZURE_RESOURCE_NAME for non-language models",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "The port validates the resource name when the provider is created, so creating the provider and calling the model are one step of the assertion."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Rejects_an_invalid_AZURE_RESOURCE_NAME_for_non_language_models()
     {
@@ -123,16 +118,16 @@ public sealed class ResourceNameValidationTests
         {
             var handler = new BedrockRecordingHandler("{}");
 
-            var exception = await Assert.ThrowsAsync<ArgumentException>(async () =>
-            {
-                var provider = AzureProvider.Create(
-                    new AzureOpenAIOptions { ApiKey = "test-key" },
-                    handler
-                );
-                await provider
+            var provider = AzureProvider.Create(
+                new AzureOpenAIOptions { ApiKey = "test-key" },
+                handler
+            );
+
+            var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
+                provider
                     .EmbeddingModel("test-deployment")
-                    .DoEmbedAsync(new[] { "hi" }, null, CancellationToken.None);
-            });
+                    .DoEmbedAsync(new[] { "hi" }, null, CancellationToken.None)
+            );
 
             Assert.Equal("ResourceName", exception.ParamName);
             Assert.Equal(0, handler.Calls);

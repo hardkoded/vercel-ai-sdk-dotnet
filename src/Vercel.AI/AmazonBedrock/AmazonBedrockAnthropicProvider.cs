@@ -14,14 +14,11 @@ namespace Vercel.AI.AmazonBedrock;
 /// <summary>Settings for Anthropic Messages on Amazon Bedrock InvokeModel.</summary>
 public sealed class AmazonBedrockAnthropicOptions
 {
-    /// <summary>AWS region. Falls back to <c>AWS_REGION</c>, then <c>us-east-1</c>.</summary>
-    public string Region
-    {
-        get => _region ?? AmazonBedrockEndpoints.DefaultRegion();
-        set => _region = value;
-    }
-
-    private string? _region;
+    /// <summary>
+    /// AWS region. Falls back to <c>AWS_REGION</c>. A call that needs a region throws <see cref="Util.LoadSettingError"/>
+    /// when neither is set.
+    /// </summary>
+    public string? Region { get; set; }
 
     /// <summary>Bearer token. When set, SigV4 is not used. Falls back to <c>AWS_BEARER_TOKEN_BEDROCK</c>. A callback is resolved before each request and must return a non-empty key.</summary>
     public Resolvable<string>? ApiKey { get; set; }
@@ -295,7 +292,11 @@ public sealed class AmazonBedrockAnthropicProvider : ProviderBase
     /// <summary>Bedrock Runtime origin for these options.</summary>
     public string ResolveBaseUrl()
     {
-        return AmazonBedrockEndpoints.Resolve(Options.BaseUrl, Options.Region, "bedrock-runtime");
+        return AmazonBedrockEndpoints.Resolve(
+            Options.BaseUrl,
+            () => AmazonBedrockEndpoints.LoadRegion(Options.Region),
+            "bedrock-runtime"
+        );
     }
 
     /// <inheritdoc />

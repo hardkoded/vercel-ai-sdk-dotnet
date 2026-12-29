@@ -16,6 +16,10 @@ public sealed class CustomChunkingTests : SmoothStreamTestBase
     private static TextEndPart End => new("1");
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > custom chunking::should return correct result for regexes that don't match from the exact start onwards",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldReturnCorrectResultForRegexesThatDontMatchFromTheExactStartOnwards()
     {
         await Run(
@@ -26,6 +30,10 @@ public sealed class CustomChunkingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > custom chunking::should support custom chunking regexps (character-level)",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldSupportCustomChunkingRegexpsCharacterLevel()
     {
         await Run(
@@ -65,6 +73,10 @@ public sealed class CustomChunkingTests : SmoothStreamTestBase
     }
 
     [Theory]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > custom chunking::should preserve chunk boundaries for %s regexps",
+        Note = "A .NET Regex has no lastIndex, so the upstream lastIndex assertion has no form. \\G stands for the sticky flag."
+    )]
     [InlineData("global", @"\S+\s+")]
     [InlineData("sticky", @"\G\S+\s+")]
     public async Task ShouldPreserveChunkBoundariesForRegexps(string kind, string pattern)
@@ -87,6 +99,10 @@ public sealed class CustomChunkingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > custom chunking::throws when a regexp produces an empty match",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ThrowsWhenARegexpProducesAnEmptyMatch()
     {
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>

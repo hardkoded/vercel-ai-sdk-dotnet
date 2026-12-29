@@ -40,7 +40,21 @@ public class OpenAICompatibleOptions
     public string ProviderName { get; set; } = "openai-compatible";
 
     /// <summary>API origin, without a trailing slash. Chat calls append <see cref="ChatCompletionsPath"/>.</summary>
-    public string BaseUrl { get; set; } = "https://api.openai.com/v1";
+    public string BaseUrl
+    {
+        get => BaseUrlResolver is { } resolve ? resolve() : field;
+        set
+        {
+            field = value;
+            BaseUrlResolver = null;
+        }
+    } = "https://api.openai.com/v1";
+
+    /// <summary>
+    /// When set, <see cref="BaseUrl"/> is resolved on each read, as upstream builds the URL per request.
+    /// Azure uses it to load the resource name.
+    /// </summary>
+    internal Func<string>? BaseUrlResolver { get; set; }
 
     /// <summary>Explicit API key. Wins over the environment variable.</summary>
     public Resolvable<string>? ApiKey { get; set; }

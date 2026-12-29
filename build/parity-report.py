@@ -20,16 +20,15 @@ PARITY = ROOT / "tests" / "parity"
 GENERATED = PARITY / "generated"
 TEST_DIR = ROOT / "tests" / "Vercel.AI.Tests"
 
-ATTR = re.compile(
-    r'\[UpstreamTest\(\s*(?:(?P<prefix>[A-Za-z_][A-Za-z0-9_]*)\s*\+\s*)?"(?P<id>(?:\\.|[^"\\])*)"'
-    r'(?P<more>(?:\s*\+\s*"(?:\\.|[^"\\])*")*)'
-    r'(?P<rest>.*?)\)\]',
-    re.S,
-)
 STRING = r'"(?:\\.|[^"\\])*"'
-# Allow Type.Member so Prefix = WebFetchToolFixture.FilePath + "..." resolves.
+# Allow Type.Member so an id or a constant such as WebFetchToolFixture.FilePath + "..." resolves.
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*"
 TERM = rf"(?:{STRING}|{IDENT})"
+# The id is any concatenation of string literals and constants.
+ATTR = re.compile(
+    rf"\[UpstreamTest\(\s*(?P<id>{TERM}(?:\s*\+\s*{TERM})*)(?P<rest>\s*(?:,.*?)?)\)\]",
+    re.S,
+)
 CONST_RE = re.compile(rf'const\s+string\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*({TERM}(?:\s*\+\s*{TERM})*)\s*;')
 TERM_RE = re.compile(rf"({STRING})|({IDENT})")
 USING_STATIC_RE = re.compile(r"using\s+static\s+(?:[\w.]*\.)?(\w+)\s*;")
@@ -45,6 +44,14 @@ def unescape(value: str) -> str:
     return json.loads('"' + value + '"')
 
 
+def join_terms(expression: str, resolve: Callable[[str], str]) -> str:
+    """Value of a concatenation of string literals and constant names."""
+    return "".join(
+        unescape(literal[1:-1]) if literal else resolve(ident)
+        for literal, ident in TERM_RE.findall(expression)
+    )
+
+
 def constant_resolver(
     paths: list[Path], all_raw: dict[Path, dict[str, str]]
 ) -> Callable[[Path, str], str]:
@@ -58,10 +65,22 @@ def constant_resolver(
     raw = {path: all_raw[path] for path in paths}
     resolved: dict[tuple[Path, str], str] = {}
 
+    def classes(path: Path) -> list[str]:
+        return CLASS_RE.findall(path.read_text(encoding="utf-8"))
+
     def resolve(path: Path, name: str, stack: tuple[tuple[Path, str], ...] = ()) -> str:
-        # Type.Member references look up Member in this folder (own file first).
-        simple = name.rsplit(".", 1)[-1]
-        if simple in raw[path]:
+        # Type.Member looks in the files that declare Type, this folder first.
+        # A bare name looks in this folder, its own file first.
+        qualifier, _, simple = name.rpartition(".")
+        typed = []
+        if qualifier:
+            type_name = qualifier.rsplit(".", 1)[-1]
+            typed = [p for p, consts in all_raw.items() if simple in consts and type_name in classes(p)]
+            typed = [p for p in typed if p == path] or [p for p in typed if p in paths] or typed
+        if typed:
+            owner = typed[0]
+            raw.setdefault(owner, all_raw[owner])
+        elif simple in raw[path]:
             owner = path
         else:
             # Partial classes share constants; prefer a file that declares the same class.
@@ -88,10 +107,7 @@ def constant_resolver(
         if key in stack:
             raise SystemExit(f"Circular string constant {name} in {owner}")
         if key not in resolved:
-            resolved[key] = "".join(
-                unescape(literal[1:-1]) if literal else resolve(owner, ident, stack + (key,))
-                for literal, ident in TERM_RE.findall(raw[owner][simple])
-            )
+            resolved[key] = join_terms(raw[owner][simple], lambda ident: resolve(owner, ident, stack + (key,)))
         return resolved[key]
 
     return resolve
@@ -123,12 +139,7 @@ def load_links() -> list[dict[str, str]]:
             coverage = COVERAGE_RE.search(rest)
             note = NOTE_RE.search(rest)
             commit = COMMIT_ARGUMENT_RE.search(rest)
-            upstream_id = unescape(match.group("id"))
-            for literal in re.findall(STRING, match.group("more")):
-                upstream_id += unescape(literal[1:-1])
-            prefix_name = match.group("prefix")
-            if prefix_name:
-                upstream_id = resolve_constant(path, prefix_name) + upstream_id
+            upstream_id = join_terms(match.group("id"), lambda name: resolve_constant(path, name))
             link = {
                 "upstreamId": upstream_id,
                 "dotnetTest": f"Vercel.AI.Tests.{class_name}.{method.group(1)}",

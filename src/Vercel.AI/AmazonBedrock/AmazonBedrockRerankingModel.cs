@@ -14,12 +14,16 @@ namespace Vercel.AI.AmazonBedrock;
 public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IRerankCaller
 {
     private readonly AmazonBedrockProvider _provider;
+    private readonly string _region;
 
     /// <summary>Creates a reranking model.</summary>
     public AmazonBedrockRerankingModel(AmazonBedrockProvider provider, string modelId)
     {
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
+
+        // The model ARN names the region, so upstream loads it when the model is created.
+        _region = AmazonBedrockEndpoints.LoadRegion(provider.Options.Region);
     }
 
     /// <inheritdoc />
@@ -130,8 +134,7 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
         var options = ReadOptions(call.ProviderOptionsElement);
         var modelConfiguration = new JsonObject
         {
-            ["modelArn"] =
-                "arn:aws:bedrock:" + _provider.Options.Region + "::foundation-model/" + ModelId,
+            ["modelArn"] = "arn:aws:bedrock:" + _region + "::foundation-model/" + ModelId,
         };
         if (options.AdditionalModelRequestFields != null)
         {
@@ -171,7 +174,7 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
         var uri = new Uri(
             AmazonBedrockEndpoints.Resolve(
                 _provider.Options.AgentRuntimeBaseUrl,
-                _provider.Options.Region,
+                _region,
                 "bedrock-agent-runtime"
             ) + "/rerank"
         );

@@ -1308,10 +1308,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             CancellationToken cancellationToken
         )
         {
-            var url = ApiKeys.Combine(
-                _provider.Options.BaseUrl,
-                "/v2/transcript/" + Uri.EscapeDataString(transcriptId)
-            );
+            var url = ApiKeys.Combine(_provider.Options.BaseUrl, "/v2/transcript/" + transcriptId);
             while (true)
             {
                 var response = await SendAsync(

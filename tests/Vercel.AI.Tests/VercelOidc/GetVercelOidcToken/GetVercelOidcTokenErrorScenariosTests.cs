@@ -9,6 +9,7 @@ using Vercel.AI.Tests.VercelOidc;
 namespace Vercel.AI.Tests.VercelOidc.GetVercelOidcToken;
 
 /// <summary>Port of <c>get-vercel-oidc-token.test.ts</c> &gt; <c>getVercelOidcToken - Error Scenarios</c> (in <c>@vercel/oidc</c>).</summary>
+// The catalog covers vercel/ai only, and upstream is vercel/vercel packages/oidc, so these methods carry no UpstreamTest attribute.
 public sealed class GetVercelOidcTokenErrorScenariosTests : VercelOidcTestBase
 {
     private static Task<string> GetAsync(VercelOidcTokenOptions? options = null) =>

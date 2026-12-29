@@ -585,7 +585,12 @@ public sealed class BedrockMantleRouteTests
     public void Aliases_language_model_to_chat()
     {
         var provider = BedrockMantleProvider.Create(
-            new BedrockMantleOptions { AccessKeyId = "test-key", SecretAccessKey = "test-secret" }
+            new BedrockMantleOptions
+            {
+                Region = "us-east-1",
+                AccessKeyId = "test-key",
+                SecretAccessKey = "test-secret",
+            }
         );
         var model = provider.LanguageModel("test-model");
         Assert.Equal("bedrock-mantle.chat", model.Provider);
@@ -600,7 +605,12 @@ public sealed class BedrockMantleRouteTests
     public void Creates_a_responses_model()
     {
         var provider = BedrockMantleProvider.Create(
-            new BedrockMantleOptions { AccessKeyId = "test-key", SecretAccessKey = "test-secret" }
+            new BedrockMantleOptions
+            {
+                Region = "us-east-1",
+                AccessKeyId = "test-key",
+                SecretAccessKey = "test-secret",
+            }
         );
         Assert.Equal("bedrock-mantle.responses", provider.Responses("test-model").Provider);
     }
@@ -613,7 +623,12 @@ public sealed class BedrockMantleRouteTests
     public void Exposes_specification_version_v4()
     {
         var provider = BedrockMantleProvider.Create(
-            new BedrockMantleOptions { AccessKeyId = "k", SecretAccessKey = "s" }
+            new BedrockMantleOptions
+            {
+                Region = "us-east-1",
+                AccessKeyId = "k",
+                SecretAccessKey = "s",
+            }
         );
         Assert.Equal("v4", provider.SpecificationVersion);
     }
@@ -626,7 +641,12 @@ public sealed class BedrockMantleRouteTests
     public void Rejects_embedding_models()
     {
         var provider = BedrockMantleProvider.Create(
-            new BedrockMantleOptions { AccessKeyId = "k", SecretAccessKey = "s" }
+            new BedrockMantleOptions
+            {
+                Region = "us-east-1",
+                AccessKeyId = "k",
+                SecretAccessKey = "s",
+            }
         );
         Assert.Throws<NoSuchModelError>(() => provider.EmbeddingModel("invalid-model-id"));
     }
@@ -639,7 +659,12 @@ public sealed class BedrockMantleRouteTests
     public void Rejects_image_models()
     {
         var provider = BedrockMantleProvider.Create(
-            new BedrockMantleOptions { AccessKeyId = "k", SecretAccessKey = "s" }
+            new BedrockMantleOptions
+            {
+                Region = "us-east-1",
+                AccessKeyId = "k",
+                SecretAccessKey = "s",
+            }
         );
         Assert.Throws<NoSuchModelError>(() => provider.ImageModel("invalid-model-id"));
     }
@@ -652,7 +677,12 @@ public sealed class BedrockMantleRouteTests
     public void Throws_an_error_when_using_new_keyword()
     {
         var provider = BedrockMantleProvider.Create(
-            new BedrockMantleOptions { AccessKeyId = "k", SecretAccessKey = "s" }
+            new BedrockMantleOptions
+            {
+                Region = "us-east-1",
+                AccessKeyId = "k",
+                SecretAccessKey = "s",
+            }
         );
         var exception = Assert.Throws<InvalidOperationException>(() =>
             provider.New("test-model-id")

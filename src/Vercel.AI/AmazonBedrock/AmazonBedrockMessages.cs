@@ -278,13 +278,7 @@ public static class AmazonBedrockMessages
                         );
                     }
 
-                    var partOptions =
-                        part
-                            is AssistantToolResultPart { Output.ProviderOptions: { } outputOptions }
-                        && CachePoint(part.ProviderOptions) is null
-                            ? outputOptions
-                            : part.ProviderOptions;
-                    if (CachePoint(partOptions) is { } partCachePoint)
+                    if (CachePoint(part.ProviderOptions) is { } partCachePoint)
                     {
                         if (part is AssistantToolResultPart)
                         {

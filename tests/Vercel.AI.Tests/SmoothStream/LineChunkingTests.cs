@@ -16,6 +16,10 @@ public sealed class LineChunkingTests : SmoothStreamTestBase
     private static TextEndPart End => new("1");
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > line chunking::should split text by lines when using line chunking mode",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldSplitTextByLinesWhenUsingLineChunkingMode()
     {
         await Run(
@@ -45,6 +49,10 @@ public sealed class LineChunkingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > line chunking::should handle text without line endings in line chunking mode",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldHandleTextWithoutLineEndingsInLineChunkingMode()
     {
         await Run(

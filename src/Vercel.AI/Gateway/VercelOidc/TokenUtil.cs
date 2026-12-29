@@ -46,17 +46,23 @@ internal static class TokenUtil
     )
     {
         var authConfig = AuthConfigStore.ReadAuthConfig();
-        if (string.IsNullOrEmpty(authConfig?.Token))
+        if (
+            authConfig is null
+            || (
+                string.IsNullOrEmpty(authConfig.Token)
+                && string.IsNullOrEmpty(authConfig.RefreshToken)
+            )
+        )
         {
             throw new AccessTokenMissingError();
         }
 
-        if (AuthConfigStore.IsValidAccessToken(authConfig!, options?.ExpirationBufferMs ?? 0))
+        if (AuthConfigStore.IsValidAccessToken(authConfig, options?.ExpirationBufferMs ?? 0))
         {
-            return authConfig!.Token!;
+            return authConfig.Token!;
         }
 
-        if (string.IsNullOrEmpty(authConfig!.RefreshToken))
+        if (string.IsNullOrEmpty(authConfig.RefreshToken))
         {
             AuthConfigStore.WriteAuthConfig(new AuthConfig());
             throw new RefreshAccessTokenFailedError("No refresh token available");
@@ -76,17 +82,18 @@ internal static class TokenUtil
                 throw new RefreshAccessTokenFailedError(tokensError);
             }
 
+            // A refresh response can omit refresh_token (RFC 6749, section 6). Keep the
+            // stored one then, because WriteAuthConfig replaces the file.
             var updatedConfig = new AuthConfig
             {
                 Token = tokens.AccessToken,
                 ExpiresAt =
                     Math.Floor((double)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000)
                     + tokens.ExpiresIn,
+                RefreshToken = string.IsNullOrEmpty(tokens.RefreshToken)
+                    ? authConfig.RefreshToken
+                    : tokens.RefreshToken,
             };
-            if (!string.IsNullOrEmpty(tokens.RefreshToken))
-            {
-                updatedConfig.RefreshToken = tokens.RefreshToken;
-            }
 
             AuthConfigStore.WriteAuthConfig(updatedConfig);
             return updatedConfig.Token;
