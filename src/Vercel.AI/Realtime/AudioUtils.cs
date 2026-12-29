@@ -2,6 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using Vercel.AI.ProviderUtils;
+
 namespace Vercel.AI;
 
 /// <summary>PCM16 audio helpers. Maps to <c>audio-utils.ts</c>.</summary>
@@ -44,7 +46,7 @@ public static class AudioUtils
             throw new ArgumentNullException(nameof(base64Audio));
         }
 
-        var bytes = Convert.FromBase64String(base64Audio);
+        var bytes = ByteEncoding.Atob(base64Audio);
         if (bytes.Length % 2 != 0)
         {
             // `new Int16Array(buffer)` throws a RangeError for a partial sample.
