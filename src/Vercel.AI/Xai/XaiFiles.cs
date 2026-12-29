@@ -366,10 +366,11 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
             fields.Add(new MultipartStreamFieldPart("team_id", upload.TeamId));
         }
 
-        var headers = ProviderExchange.Merge(
-            await _headers(cancellationToken).ConfigureAwait(false),
-            upload.Headers
-        );
+        var headers = await GetHeadersAsync(
+                upload.Headers?.ToDictionary(pair => pair.Key, pair => (string?)pair.Value),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
         var url = ApiKeys.Combine(_baseUrl, "/files");
         if (upload.Stream != null)
         {
@@ -440,12 +441,17 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
     }
 
     /// <summary>Reads file metadata.</summary>
+    /// <param name="file">Reference containing the <c>xai</c> file id.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <param name="callHeaders">Headers merged over the provider headers for this call.</param>
+    /// <exception cref="InvalidArgumentException">The reference has no <c>xai</c> file id.</exception>
     public async Task<XaiFileResult> GetMetadataAsync(
         IReadOnlyDictionary<string, string?> file,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        IReadOnlyDictionary<string, string?>? callHeaders = null
     )
     {
-        var id = RequireId(file);
+        var id = GetFileId(file);
         var url = ApiKeys.Combine(_baseUrl, "/files/" + PathSegments.Encode(id));
         var response = await ProviderExchange
             .SendAsync(
@@ -453,7 +459,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
                 HttpMethod.Get,
                 url,
                 null,
-                await _headers(cancellationToken).ConfigureAwait(false),
+                await GetHeadersAsync(callHeaders, cancellationToken).ConfigureAwait(false),
                 cancellationToken,
                 XaiError.FailedResponseHandler
             )
@@ -466,12 +472,17 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
     /// <see cref="XaiFileDownload.Content"/>; dispose it to release the response. The token also cancels its async reads.
     /// <see cref="HttpClient.Timeout"/> does not cover reading the content.
     /// </summary>
+    /// <param name="file">Reference containing the <c>xai</c> file id.</param>
+    /// <param name="cancellationToken">Cancels the request and the reads of the content.</param>
+    /// <param name="callHeaders">Headers merged over the provider headers for this call.</param>
+    /// <exception cref="InvalidArgumentException">The reference has no <c>xai</c> file id.</exception>
     public async Task<XaiFileDownload> DownloadAsync(
         IReadOnlyDictionary<string, string?> file,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        IReadOnlyDictionary<string, string?>? callHeaders = null
     )
     {
-        var id = RequireId(file);
+        var id = GetFileId(file);
         var response = await GetFromApi
             .GetFromApiAsync(
                 ApiKeys
@@ -479,7 +490,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
                     .AbsoluteUri,
                 ResponseHandlers.CreateBinaryStreamResponseHandler(),
                 DownloadFailedResponseHandlerAsync,
-                await _headers(cancellationToken).ConfigureAwait(false),
+                await GetHeadersAsync(callHeaders, cancellationToken).ConfigureAwait(false),
                 cancellationToken,
                 new ProviderHttp(_httpClient).ToFetchFunction(
                     HttpCompletionOption.ResponseHeadersRead
@@ -505,12 +516,17 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
     }
 
     /// <summary>Deletes a file.</summary>
+    /// <param name="file">Reference containing the <c>xai</c> file id.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <param name="callHeaders">Headers merged over the provider headers for this call.</param>
+    /// <exception cref="InvalidArgumentException">The reference has no <c>xai</c> file id.</exception>
     public async Task<XaiFileDeleteResult> DeleteAsync(
         IReadOnlyDictionary<string, string?> file,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        IReadOnlyDictionary<string, string?>? callHeaders = null
     )
     {
-        var id = RequireId(file);
+        var id = GetFileId(file);
         var url = ApiKeys.Combine(_baseUrl, "/files/" + PathSegments.Encode(id));
         var response = await ProviderExchange
             .SendAsync(
@@ -518,7 +534,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
                 HttpMethod.Delete,
                 url,
                 null,
-                await _headers(cancellationToken).ConfigureAwait(false),
+                await GetHeadersAsync(callHeaders, cancellationToken).ConfigureAwait(false),
                 cancellationToken,
                 XaiError.FailedResponseHandler
             )
@@ -634,20 +650,41 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         }
     }
 
-    private static string RequireId(IReadOnlyDictionary<string, string?> file)
+    private static string GetFileId(IReadOnlyDictionary<string, string?> file)
     {
-        if (file == null)
+        if (file == null || !file.TryGetValue("xai", out var id) || string.IsNullOrWhiteSpace(id))
         {
-            throw new ArgumentException("file reference is missing an 'xai' file id.");
-        }
-
-        string? id;
-        if (!file.TryGetValue("xai", out id) || string.IsNullOrWhiteSpace(id))
-        {
-            throw new ArgumentException("file reference is missing an 'xai' file id.");
+            throw new InvalidArgumentException(
+                "file",
+                file,
+                "file reference is missing an 'xai' file id."
+            );
         }
 
         return id!;
+    }
+
+    // Provider headers, then the per-call headers, as upstream's combineHeaders does.
+    private async Task<Dictionary<string, string?>> GetHeadersAsync(
+        IReadOnlyDictionary<string, string?>? callHeaders,
+        CancellationToken cancellationToken
+    )
+    {
+        var headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pair in await _headers(cancellationToken).ConfigureAwait(false))
+        {
+            headers[pair.Key] = pair.Value;
+        }
+
+        if (callHeaders != null)
+        {
+            foreach (var pair in callHeaders)
+            {
+                headers[pair.Key] = pair.Value;
+            }
+        }
+
+        return headers;
     }
 
     private static T Validate<T>(

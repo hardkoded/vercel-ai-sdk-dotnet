@@ -84,6 +84,9 @@ public delegate Task<TResult> ResponseHandler<TResult>(
 /// </summary>
 public static class ResponseHandlers
 {
+    // The Content type of a response that was given none, or null where Content stays null.
+    private static readonly Type? s_unsetContentType = CreateUnsetContentType();
+
     /// <summary>
     /// Parses and validates a response body that was already read, for a provider with its own HTTP calls. A body
     /// that fails throws the <c>Invalid JSON response</c> error of <c>createJsonResponseHandler</c>.
@@ -408,12 +411,6 @@ public static class ResponseHandlers
             throw new ArgumentNullException(nameof(response));
         }
 
-        // A null Content reads back as an empty one, so a caller-built response is judged by its length.
-        if (IsEmptyBody(response))
-        {
-            throw new InvalidOperationException("Empty response body");
-        }
-
         var uri = response.RequestMessage?.RequestUri;
         return await CreateBinaryStreamResponseHandler()(
             response,
@@ -431,7 +428,7 @@ public static class ResponseHandlers
         async (response, url, requestBodyValues, cancellationToken) =>
         {
             // Upstream throws only for a null body: an empty file still has one, so the length is not checked.
-            if (response.Content is null || (int)response.StatusCode is 204 or 205)
+            if (HasNullBody(response))
             {
                 throw new InvalidOperationException("Empty response body");
             }
@@ -771,6 +768,18 @@ public static class ResponseHandlers
             .ReadResponseWithSizeLimitAsync(response, url, cancellationToken: cancellationToken)
             .ConfigureAwait(false);
         return Encoding.UTF8.GetString(bytes);
+    }
+
+    // net5.0 and later never return a null Content: an unset one reads back as a placeholder type of its own.
+    private static bool HasNullBody(HttpResponseMessage response) =>
+        response.Content is null
+        || response.Content.GetType() == s_unsetContentType
+        || (int)response.StatusCode is 204 or 205;
+
+    private static Type? CreateUnsetContentType()
+    {
+        using var response = new HttpResponseMessage();
+        return response.Content?.GetType();
     }
 
     private static bool IsEmptyBody(HttpResponseMessage response)
