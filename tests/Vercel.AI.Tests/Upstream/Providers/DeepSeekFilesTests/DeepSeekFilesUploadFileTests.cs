@@ -156,6 +156,16 @@ public sealed class DeepSeekFilesUploadFileTests
         Assert.Equal("request-filename.png", result.Filename);
         Assert.Equal("image/png", result.MediaType);
         JsonAssert.Equal(result.ProviderMetadata!.Value, "{\"deepseek\":{}}");
+
+        // an empty request name is sent as it is and left out of the result
+        var capture = FileResponse(body);
+        var unnamed = await Store(capture)
+            .UploadFileAsync(
+                Call(new byte[] { 1, 2, 3 }, "image/png", string.Empty),
+                CancellationToken.None
+            );
+        Assert.Null(unnamed.Filename);
+        Assert.Contains("filename=\"\"", capture.Requests[0].Body);
     }
 
     [Theory]
@@ -209,6 +219,7 @@ public sealed class DeepSeekFilesUploadFileTests
             );
         Assert.Equal("file-api-abc123", result.ProviderReference.Id);
         Assert.Contains("image bytes", capture.Requests[0].Body);
+        Assert.Contains("filename=\"blob\"", capture.Requests[0].Body);
     }
 
     [Theory]
@@ -383,6 +394,13 @@ public sealed class DeepSeekFilesUploadFileTests
         Assert.Equal(512, name.Length);
         Assert.Equal("file_1", file.Id);
         Assert.Single(capture.Requests);
+        // the limit counts code points, as Array.from(filename) does
+        DeepSeekFileStore.Validate(
+            Png.Length,
+            string.Concat(Enumerable.Repeat("\U0001F600", 512)),
+            "image/png",
+            Png
+        );
     }
 
     [Fact]

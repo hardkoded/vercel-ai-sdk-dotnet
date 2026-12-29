@@ -222,7 +222,8 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         }
 
         using var content = NewMultipartContent();
-        var fileName = string.IsNullOrEmpty(call.Filename) ? "blob" : call.Filename!;
+        // an empty name is sent as it is
+        var fileName = call.Filename ?? "blob";
         switch (call.Data.Type)
         {
             case "data":
@@ -280,10 +281,11 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
                 replayableBody: call.Data.Type != "stream"
             )
             .ConfigureAwait(false);
+        var name = metadata.Filename ?? call.Filename;
         return new UploadFileModelResult(
             new ProviderFileReference(metadata.Id, "openai"),
             call.MediaType,
-            metadata.Filename ?? call.Filename,
+            string.IsNullOrEmpty(name) ? null : name,
             metadata.Bytes,
             metadata.CreatedAt?.UtcDateTime,
             metadata.ExpiresAt?.UtcDateTime,
@@ -349,7 +351,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         CancellationToken cancellationToken
     )
     {
-        using var content = new MultipartFormDataContent();
+        using var content = NewMultipartContent();
         AddFile(content, new ByteArrayContent(data), mediaType, fileName);
         AddFields(content, purpose, expiresAfterSeconds);
         return await SendUploadAsync(content, cancellationToken).ConfigureAwait(false);
@@ -389,6 +391,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         content.Headers.ContentType = MediaTypeHeaderValue.Parse(
             "multipart/form-data; boundary=" + boundary
         );
+        MultipartForm.UseUtf8Headers(content);
         return content;
     }
 
@@ -420,7 +423,26 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         var configured = FileContent(file, mediaType);
         try
         {
-            content.Add(configured, "file", fileName);
+            // MultipartFormDataContent.Add rejects a blank name and a quote, which upstream sends
+            MultipartForm.AddFile(
+                content,
+                configured,
+                "file",
+                MultipartForm.Utf8HeaderValue(fileName)
+            );
+            if (configured is StreamContent)
+            {
+                // upstream's streamed body escapes names with backslashes, not as FormData does
+                configured.Headers.Remove("Content-Disposition");
+                configured.Headers.TryAddWithoutValidation(
+                    "Content-Disposition",
+                    "form-data; name=\"file\"; filename=\""
+                        + MultipartForm.Utf8HeaderValue(
+                            PostMultipartStreamToApi.EscapeMultipartHeaderValue(fileName)
+                        )
+                        + "\""
+                );
+            }
         }
         catch
         {
