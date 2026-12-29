@@ -24,18 +24,18 @@ public sealed class GetFileMetadataTests
         foreach (var id in new[] { string.Empty, "   " })
         {
             var capture = new OpenAICapture { ResponseJson = "{\"id\":\"file\"}" };
-            var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
+            var exception = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
                 new OpenAIFileStore(OpenAITestSupport.Provider(capture)).GetMetadataAsync(
                     new OpenAIFileReference(id),
                     CancellationToken.None
                 )
             );
-            Assert.StartsWith(
+            Assert.EndsWith(
                 "file reference is missing an 'openai' file id.",
                 exception.Message,
                 StringComparison.Ordinal
             );
-            Assert.Equal("file", exception.ParamName);
+            Assert.Equal("file", exception.Parameter);
             Assert.Empty(capture.Uri);
         }
     }
@@ -48,18 +48,18 @@ public sealed class GetFileMetadataTests
     public async Task RejectsMissingFileId()
     {
         var capture = new OpenAICapture { ResponseJson = "{\"id\":\"file\"}" };
-        var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
+        var exception = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
             new OpenAIFileStore(OpenAITestSupport.Provider(capture)).GetMetadataAsync(
                 new OpenAIFileReference(null),
                 CancellationToken.None
             )
         );
-        Assert.StartsWith(
+        Assert.EndsWith(
             "file reference is missing an 'openai' file id.",
             exception.Message,
             StringComparison.Ordinal
         );
-        Assert.Equal("file", exception.ParamName);
+        Assert.Equal("file", exception.Parameter);
         Assert.Empty(capture.Uri);
     }
 

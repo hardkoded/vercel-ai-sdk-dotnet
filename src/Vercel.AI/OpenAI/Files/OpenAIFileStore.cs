@@ -520,6 +520,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     }
 
     /// <summary>Reads file metadata.</summary>
+    /// <exception cref="InvalidArgumentException">The reference has no OpenAI file id.</exception>
     public async Task<OpenAIFileMetadata> GetMetadataAsync(
         OpenAIFileReference file,
         CancellationToken cancellationToken
@@ -544,6 +545,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     /// Downloads file content as a stream. The stream owns the response and releases it when disposed.
     /// The media type has parameters removed.
     /// </summary>
+    /// <exception cref="InvalidArgumentException">The reference has no OpenAI file id.</exception>
     public async Task<OpenAIFileDownload> DownloadAsync(
         OpenAIFileReference file,
         CancellationToken cancellationToken
@@ -581,6 +583,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     }
 
     /// <summary>Deletes a file.</summary>
+    /// <exception cref="InvalidArgumentException">The reference has no OpenAI file id.</exception>
     public async Task<OpenAIFileDeleteResult> DeleteAsync(
         OpenAIFileReference file,
         CancellationToken cancellationToken
@@ -606,11 +609,16 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     }
 
     /// <summary>Returns the OpenAI file id or throws when it is missing.</summary>
+    /// <exception cref="InvalidArgumentException">The reference has no OpenAI file id.</exception>
     public static string RequireId(OpenAIFileReference file)
     {
         if (file == null || string.IsNullOrWhiteSpace(file.OpenAI))
         {
-            throw new ArgumentException("file reference is missing an 'openai' file id.", "file");
+            throw new InvalidArgumentException(
+                "file",
+                file,
+                "file reference is missing an 'openai' file id."
+            );
         }
 
         return file.OpenAI!;

@@ -165,6 +165,7 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
     }
 
     /// <summary>Reads file metadata from <c>GET /files/{id}</c>.</summary>
+    /// <exception cref="InvalidArgumentException">The reference has no <c>anthropic</c> file id.</exception>
     public async Task<AnthropicUploadedFile> GetFileMetadataAsync(
         IReadOnlyDictionary<string, string?> file,
         CancellationToken cancellationToken,
@@ -190,6 +191,7 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
     }
 
     /// <summary>Downloads file bytes from <c>GET /files/{id}/content</c>.</summary>
+    /// <exception cref="InvalidArgumentException">The reference has no <c>anthropic</c> file id.</exception>
     public async Task<AnthropicFileDownload> DownloadFileAsync(
         IReadOnlyDictionary<string, string?> file,
         CancellationToken cancellationToken,
@@ -223,6 +225,7 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
     }
 
     /// <summary>Deletes a file with <c>DELETE /files/{id}</c>.</summary>
+    /// <exception cref="InvalidArgumentException">The reference has no <c>anthropic</c> file id.</exception>
     public async Task<AnthropicFileDeleteResult> DeleteFileAsync(
         IReadOnlyDictionary<string, string?> file,
         CancellationToken cancellationToken,
@@ -270,7 +273,11 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
             || string.IsNullOrWhiteSpace(id)
         )
         {
-            throw new ArgumentException("file reference is missing an 'anthropic' file id.");
+            throw new InvalidArgumentException(
+                "file",
+                file,
+                "file reference is missing an 'anthropic' file id."
+            );
         }
 
         return id!;
