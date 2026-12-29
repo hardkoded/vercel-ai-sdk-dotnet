@@ -335,6 +335,21 @@ def self_test() -> None:
     )
     names = [name for _, _, name in report.type_names(report.mask_code(source))]
     assert names == ["A.B.Outer", "A.B.Outer+Nested", "A.B.Next`2"], names
+    source = (
+        "class First\n"
+        "{\n"
+        "#if false\n"
+        "    this isn't \"compiled\n"
+        "#endif\n"
+        '    string a = $$\"\"\"{{Get(\"\"\"}\"\"\")}}\"\"\";\n'
+        '    string b = $"{true:\'}}}" + $"{global::X.Y(a ? b : c):N}";\n'
+        "    class Box<[Attr(typeof(Map<int, string>), 2)] T> { }\n"
+        "}\n"
+    )
+    names = [name for _, _, name in report.type_names(report.mask_code(source))]
+    assert names == ["First", "First+Box`1"], names
+    assert report.NOTE_RE.search(", Note = null") is None
+    assert report.unescape(r"\x41\u0042\U00000043\uD83D\uDE00\\n\"") == 'ABC\U0001F600\\n"'
     assert hunk_ranges("@@ -10,2 +9,0 @@\n@@ -20 +18,3 @@\n") == [(9, 9), (18, 20)]
     diff = (
         "diff --git a/T.cs b/T.cs\n"
