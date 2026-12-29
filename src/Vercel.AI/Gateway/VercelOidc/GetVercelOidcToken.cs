@@ -7,11 +7,20 @@ namespace Vercel.AI.Gateway.VercelOidc;
 /// <summary>Options for <see cref="VercelOidcToken.GetVercelOidcTokenAsync"/>. Maps to the <c>options</c> of <c>getVercelOidcToken</c>.</summary>
 internal sealed class VercelOidcTokenOptions
 {
+    /// <summary>Exchange the token for one with this audience.</summary>
+    public string? Audience { get; set; }
+
     /// <summary>Treat the token as expired this many milliseconds before it is.</summary>
     public double? ExpirationBufferMs { get; set; }
 
+    /// <summary>JTI of the exchanged token. Used only with <see cref="Audience"/>.</summary>
+    public string? Jti { get; set; }
+
     /// <summary>Project id. Read from <c>.vercel/project.json</c> when unset.</summary>
     public string? Project { get; set; }
+
+    /// <summary>Exchange again even when a cached token exists. Used only with <see cref="Audience"/>.</summary>
+    public bool SkipCache { get; set; }
 
     /// <summary>Team id. Read from <c>.vercel/project.json</c> when unset.</summary>
     public string? Team { get; set; }
@@ -65,6 +74,22 @@ internal static class VercelOidcToken
                 (err is null ? "" : err.Message + "\n") + error.Message,
                 error
             );
+        }
+
+        if (!string.IsNullOrEmpty(options?.Audience))
+        {
+            token = await VercelOidcTokenExchange
+                .ExchangeVercelOidcTokenAsync(
+                    new ExchangeVercelOidcTokenOptions
+                    {
+                        Token = token,
+                        Audience = options!.Audience,
+                        Jti = options.Jti,
+                        SkipCache = options.SkipCache,
+                    },
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
         }
 
         return token;

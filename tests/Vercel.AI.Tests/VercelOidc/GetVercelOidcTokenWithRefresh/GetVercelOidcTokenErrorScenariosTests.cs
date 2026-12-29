@@ -363,4 +363,43 @@ public sealed class GetVercelOidcTokenErrorScenariosTests : VercelOidcTestBase
             request.RequestUri!.AbsoluteUri
         );
     }
+
+    [Fact]
+    public async Task Refreshes_a_file_token_within_the_expiration_buffer_before_audience_exchange()
+    {
+        VercelOidcTokenExchange.ResetTokenCache();
+        File.WriteAllText(
+            TokenFile(),
+            CreateToken(DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 30, "near-expiry")
+        );
+        WriteAuthJson("{\"token\":\"test-auth-token\"}");
+        var refreshedToken = CreateValidToken("refreshed");
+        Handler.OidcResponse = () => ScriptedHandler.Json(OidcJson(refreshedToken));
+        Handler.ExchangeResponse = () => ScriptedHandler.Json(OidcJson("audience-specific-token"));
+
+        var token = await GetAsync(
+            new VercelOidcTokenOptions
+            {
+                Team = TeamId,
+                Project = ProjectId,
+                ExpirationBufferMs = 60_000,
+                Audience = "custom-audience",
+                Jti = "custom-jti",
+                SkipCache = true,
+            }
+        );
+
+        Assert.Equal("audience-specific-token", token);
+        Assert.Equal(HttpMethod.Post, Handler.Requests.Last().Method);
+        Assert.Equal(
+            "https://oidc.vercel.com/~token",
+            Handler.Requests.Last().RequestUri!.AbsoluteUri
+        );
+        Assert.Equal(
+            "{\"token\":\""
+                + refreshedToken
+                + "\",\"aud\":\"custom-audience\",\"jti\":\"custom-jti\"}",
+            Handler.Bodies.Last()
+        );
+    }
 }
