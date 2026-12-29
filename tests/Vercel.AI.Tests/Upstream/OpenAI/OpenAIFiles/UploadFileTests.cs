@@ -91,6 +91,21 @@ public sealed class UploadFileTests
         var file = Assert.Single(capture.Parts, part => part.Name == "file");
         Assert.Equal(new byte[] { 1, 2, 3 }, file.Data);
         Assert.Equal("application/octet-stream", file.MediaType);
+
+        // a quote and non-ASCII text in the name are written as FormData writes them
+        var named = new OpenAICapture { ResponseJson = UploadResponse };
+        await new OpenAIFileStore(OpenAITestSupport.Provider(named)).UploadFileAsync(
+            new Vercel.AI.Operations.UploadFileCall(
+                new Vercel.AI.Operations.UploadData("data", new byte[] { 1 }),
+                "application/octet-stream",
+                "caf\u00e9 \"x\".csv",
+                CancellationToken.None,
+                null,
+                null
+            ),
+            CancellationToken.None
+        );
+        Assert.Contains("filename=\"caf\u00e9 %22x%22.csv\"", named.Body, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -190,5 +205,21 @@ public sealed class UploadFileTests
             "hello world",
             Encoding.UTF8.GetString(Assert.Single(capture.Parts, part => part.Name == "file").Data)
         );
+
+        // an empty name is sent as it is, and an empty result name is left out
+        var empty = new OpenAICapture { ResponseJson = "{\"id\":\"file-abc123\"}" };
+        var unnamed = await new OpenAIFileStore(OpenAITestSupport.Provider(empty)).UploadFileAsync(
+            new Vercel.AI.Operations.UploadFileCall(
+                new Vercel.AI.Operations.UploadData("data", new byte[] { 1 }),
+                "application/octet-stream",
+                string.Empty,
+                CancellationToken.None,
+                null,
+                null
+            ),
+            CancellationToken.None
+        );
+        Assert.Null(unnamed.Filename);
+        Assert.Contains("filename=\"\"", empty.Body, StringComparison.Ordinal);
     }
 }

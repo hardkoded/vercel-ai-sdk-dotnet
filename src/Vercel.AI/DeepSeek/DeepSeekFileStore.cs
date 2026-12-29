@@ -103,21 +103,23 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
             throw ExpiryError();
         }
 
-        var form = new MultipartFormDataContent();
         var file = new ByteArrayContent(data);
         file.Headers.ContentType = new MediaTypeHeaderValue(
             string.IsNullOrEmpty(mediaType) ? "application/octet-stream" : mediaType
         );
-        form.Add(file, "file", string.IsNullOrEmpty(fileName) ? "file" : fileName);
-        form.Add(new StringContent("user_data"), "purpose");
+        var fields = new List<KeyValuePair<string, object?>>
+        {
+            // an unnamed Blob is sent as "blob"; an empty name is sent as it is
+            new("file", new MultipartFile(file, fileName ?? "blob")),
+            new("purpose", "user_data"),
+        };
         if (expiresAfter is { } seconds)
         {
-            form.Add(new StringContent("created_at"), "expires_after[anchor]");
-            form.Add(
-                new StringContent(seconds.ToString(CultureInfo.InvariantCulture)),
-                "expires_after[seconds]"
-            );
+            fields.Add(new("expires_after[anchor]", "created_at"));
+            fields.Add(new("expires_after[seconds]", seconds));
         }
+
+        var form = MultipartForm.ConvertToFormData(fields);
 
         var headers = await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false);
         if (callHeaders != null)
@@ -148,13 +150,12 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
             AddCount(metadata, root, "bytes", "bytes", response);
             AddCount(metadata, root, "created_at", "createdAt", response);
             AddCount(metadata, root, "expires_at", "expiresAt", response);
-            var returnedName = metadata["filename"]?.GetValue<string>();
+            // an empty response name still wins over the request name, and is then omitted
+            var name = metadata["filename"]?.GetValue<string>() ?? fileName;
             return new UploadFileModelResult(
                 new ProviderFileReference(id.GetStringValue()!, "deepseek"),
                 mediaType,
-                string.IsNullOrEmpty(returnedName)
-                    ? (string.IsNullOrEmpty(fileName) ? null : fileName)
-                    : returnedName,
+                string.IsNullOrEmpty(name) ? null : name,
                 providerMetadata: JsonStrings.SerializeToElement(
                     new JsonObject { ["deepseek"] = metadata }
                 )
@@ -292,6 +293,20 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
         return ResponseHandlers.InvalidJsonResponse(response, cause);
     }
 
+    private static int CountCodePoints(string value)
+    {
+        var count = value.Length;
+        for (var i = 1; i < value.Length; i++)
+        {
+            if (char.IsSurrogatePair(value[i - 1], value[i]))
+            {
+                count--;
+            }
+        }
+
+        return count;
+    }
+
     /// <summary>Checks size, filename, media type, and magic bytes before any request is sent.</summary>
     public static void Validate(long length, string? fileName, string mediaType, byte[]? data)
     {
@@ -306,13 +321,15 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
             );
         }
 
-        if (fileName != null && fileName.Length > MaxFileNameLength)
+        // code points, not UTF-16 units
+        var fileNameLength = fileName == null ? 0 : CountCodePoints(fileName);
+        if (fileNameLength > MaxFileNameLength)
         {
             throw new AiSdkException(
                 "DeepSeek filenames must not exceed "
                     + MaxFileNameLength.ToString(CultureInfo.InvariantCulture)
                     + " characters. Received "
-                    + fileName.Length.ToString(CultureInfo.InvariantCulture)
+                    + fileNameLength.ToString(CultureInfo.InvariantCulture)
                     + " characters."
             );
         }

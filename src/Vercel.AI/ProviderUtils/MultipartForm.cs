@@ -42,6 +42,31 @@ internal static class MultipartForm
     }
 
     /// <summary>
+    /// Makes a header value reach the wire as UTF-8, like the <c>FormData</c> encoder that upstream uses. The
+    /// form must also pass through <see cref="UseUtf8Headers"/>.
+    /// </summary>
+    public static string Utf8HeaderValue(string value)
+    {
+#if NET
+        return value;
+#else
+        // netstandard2.0 writes headers as Latin-1 and has no HeaderEncodingSelector. Re-read the UTF-8 bytes as
+        // Latin-1 characters so the wire bytes are UTF-8.
+        return System
+            .Text.Encoding.GetEncoding("ISO-8859-1")
+            .GetString(System.Text.Encoding.UTF8.GetBytes(value));
+#endif
+    }
+
+    /// <summary>Writes the part headers as UTF-8 where the default is Latin-1.</summary>
+    public static void UseUtf8Headers(MultipartFormDataContent form)
+    {
+#if NET
+        form.HeaderEncodingSelector = static (_, _) => System.Text.Encoding.UTF8;
+#endif
+    }
+
+    /// <summary>
     /// Converts an input dictionary to multipart form data. Maps to <c>convertToFormData</c>. A null value is
     /// skipped, a single-element array is added as a single value, and a multi-element array is added with a
     /// <c>[]</c> suffix unless <paramref name="useArrayBrackets"/> is false. A value is an
@@ -59,10 +84,7 @@ internal static class MultipartForm
         }
 
         var formData = new MultipartFormDataContent();
-#if NET
-        // The WHATWG FormData encoder that upstream uses writes names as UTF-8; the default is Latin-1.
-        formData.HeaderEncodingSelector = static (_, _) => System.Text.Encoding.UTF8;
-#endif
+        UseUtf8Headers(formData);
         try
         {
             foreach (var pair in input)
@@ -105,13 +127,7 @@ internal static class MultipartForm
 
     private static void Append(MultipartFormDataContent formData, string name, object? value)
     {
-#if !NET
-        // netstandard2.0 writes headers as Latin-1 and has no HeaderEncodingSelector. Re-read the UTF-8 bytes of
-        // the name as Latin-1 characters so the wire bytes are UTF-8, like the FormData encoder upstream uses.
-        name = System
-            .Text.Encoding.GetEncoding("ISO-8859-1")
-            .GetString(System.Text.Encoding.UTF8.GetBytes(name));
-#endif
+        name = Utf8HeaderValue(name);
         if (value is HttpContent blob)
         {
             value = new MultipartFile(blob);
@@ -119,13 +135,7 @@ internal static class MultipartForm
 
         if (value is MultipartFile file)
         {
-            var fileName = file.FileName;
-#if !NET
-            fileName = System
-                .Text.Encoding.GetEncoding("ISO-8859-1")
-                .GetString(System.Text.Encoding.UTF8.GetBytes(fileName));
-#endif
-            AddFile(formData, file.Content, name, fileName);
+            AddFile(formData, file.Content, name, Utf8HeaderValue(file.FileName));
             return;
         }
 

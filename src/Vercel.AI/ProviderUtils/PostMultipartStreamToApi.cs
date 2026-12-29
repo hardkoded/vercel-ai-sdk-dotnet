@@ -168,6 +168,16 @@ public static class PostMultipartStreamToApi
         }
     }
 
+    // Header parameter values must not smuggle CR/LF or break the quoted-string.
+    internal static string EscapeMultipartHeaderValue(string value)
+    {
+        return value
+            .Replace("\r", string.Empty)
+            .Replace("\n", string.Empty)
+            .Replace("\\", "\\\\")
+            .Replace("\"", "\\\"");
+    }
+
     /// <summary>Maps to <c>createMultipartBody</c>: the request content and its <c>dispose</c>.</summary>
     private sealed class MultipartBody : HttpContent
     {
@@ -349,16 +359,6 @@ public static class PostMultipartStreamToApi
         {
             var bytes = Encoding.UTF8.GetBytes(text);
             return output.WriteAsync(bytes, 0, bytes.Length, token);
-        }
-
-        // Header parameter values must not smuggle CR/LF or break the quoted-string.
-        private static string EscapeMultipartHeaderValue(string value)
-        {
-            return value
-                .Replace("\r", string.Empty)
-                .Replace("\n", string.Empty)
-                .Replace("\\", "\\\\")
-                .Replace("\"", "\\\"");
         }
     }
 }

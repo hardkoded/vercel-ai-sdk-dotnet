@@ -60,6 +60,14 @@ public sealed class UploadFileStreamDataTests
     {
         var capture = await UploadStream(null);
         Assert.Equal("blob", Assert.Single(capture.Parts, part => part.Name == "file").FileName);
+
+        // a streamed body escapes a name with backslashes
+        var quoted = await UploadStream("caf\u00e9 \"x\".jsonl");
+        Assert.Contains(
+            "filename=\"caf\u00e9 \\\"x\\\".jsonl\"",
+            quoted.Body,
+            StringComparison.Ordinal
+        );
     }
 
     [Fact]
