@@ -5,12 +5,20 @@
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
-namespace Vercel.AI.Tests;
+namespace Vercel.AI.Tests.Upstream.GeneratedAudioFile;
 
-public sealed class GeneratedAudioTests
+/// <summary>Port of <c>generated-audio-file.test.ts</c> &gt; <c>DefaultGeneratedAudioFile</c>.</summary>
+public sealed class DefaultGeneratedAudioFileTests
 {
+    private const string Prefix =
+        "packages/ai/src/generate-speech/generated-audio-file.test.ts::DefaultGeneratedAudioFile::";
+
     [Fact]
-    public void ShouldThrowAnSdkErrorWhenTheAudioSubtypeIsEmpty()
+    [UpstreamTest(
+        Prefix + "should throw an SDK error when the audio subtype is empty",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_throw_an_SDK_error_when_the_audio_subtype_is_empty()
     {
         var error = Assert.ThrowsAny<AiSdkException>(() =>
             new GeneratedAudio(new byte[] { 0 }, "audio/")
@@ -28,7 +36,11 @@ public sealed class GeneratedAudioTests
     [InlineData("", "mp3")]
     [InlineData("audio", "mp3")]
     [InlineData("audio/mp3/extra", "mp3")]
-    public void ShouldDeriveFormatFromMediaType(string mediaType, string format)
+    [UpstreamTest(
+        Prefix + "should derive $format from \"$mediaType\"",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_derive_format_from_mediaType(string mediaType, string format)
     {
         var data = new byte[] { 0 };
         var audio = new GeneratedAudio(data, mediaType);

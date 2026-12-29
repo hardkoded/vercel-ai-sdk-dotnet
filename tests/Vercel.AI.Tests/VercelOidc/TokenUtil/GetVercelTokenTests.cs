@@ -11,6 +11,7 @@ using GatewayTokenUtil = Vercel.AI.Gateway.VercelOidc.TokenUtil;
 namespace Vercel.AI.Tests.VercelOidc.TokenUtil;
 
 /// <summary>Port of <c>token-util.test.ts</c> &gt; <c>getVercelToken</c> (in <c>@vercel/oidc</c>).</summary>
+// The catalog covers vercel/ai only, and upstream is vercel/vercel packages/oidc, so these methods carry no UpstreamTest attribute.
 public sealed class GetVercelTokenTests : VercelOidcTestBase
 {
     private static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -67,6 +68,17 @@ public sealed class GetVercelTokenTests : VercelOidcTestBase
         Assert.Equal("new-access-token", (string?)written["token"]);
         Assert.Equal("new-refresh-token", (string?)written["refreshToken"]);
         Assert.NotNull(written["expiresAt"]);
+    }
+
+    [Fact]
+    public async Task Should_refresh_token_when_only_refreshToken_is_present()
+    {
+        WriteAuthJson("{\"refreshToken\":\"valid-refresh-token\"}");
+        Handler.TokenEndpointResponse = () => TokenResponse();
+
+        Assert.Equal("new-access-token", await GetAsync());
+
+        Assert.Contains("refresh_token=valid-refresh-token", Handler.Bodies.Last());
     }
 
     [Fact]
@@ -140,7 +152,7 @@ public sealed class GetVercelTokenTests : VercelOidcTestBase
     }
 
     [Fact]
-    public async Task Should_not_overwrite_refresh_token_if_not_provided_in_response()
+    public async Task Should_preserve_refresh_token_if_not_provided_in_response()
     {
         WriteAuthJson(
             "{\"token\":\"expired-access-token\",\"refreshToken\":\"existing-refresh-token\",\"expiresAt\":"
@@ -151,7 +163,7 @@ public sealed class GetVercelTokenTests : VercelOidcTestBase
 
         await GetAsync();
 
-        Assert.False(WrittenAuth().ContainsKey("refreshToken"));
+        Assert.Equal("existing-refresh-token", (string?)WrittenAuth()["refreshToken"]);
     }
 
     [Fact]

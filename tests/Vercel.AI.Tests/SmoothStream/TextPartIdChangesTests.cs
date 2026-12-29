@@ -12,6 +12,10 @@ namespace Vercel.AI.Tests.SmoothStream;
 public sealed class TextPartIdChangesTests : SmoothStreamTestBase
 {
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > text part id changes::should change the id when the text part id changes",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldChangeTheIdWhenTheTextPartIdChanges()
     {
         await Run([

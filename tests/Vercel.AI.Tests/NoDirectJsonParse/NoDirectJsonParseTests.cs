@@ -12,6 +12,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace Vercel.AI.Tests.NoDirectJsonParse;
 
 /// <summary>Port of <c>tools/oxlint-plugin-ai-sdk/no-direct-json-parse.test.mjs</c> &gt; <c>no-direct-json-parse</c>.</summary>
+// The catalog lists only packages/*.test.ts files, so these methods carry no UpstreamTest attribute.
 public sealed class NoDirectJsonParseTests
 {
     [Fact]

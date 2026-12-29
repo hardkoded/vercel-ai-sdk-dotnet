@@ -32,6 +32,11 @@ public sealed class SegmenterChunkingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > Intl.Segmenter chunking::should segment English text using Intl.Segmenter",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "IcuWordSegmenter stands for Intl.Segmenter."
+    )]
     public async Task ShouldSegmentEnglishTextUsingIntlSegmenter()
     {
         await Run([Start, D("Hello, world!"), End], Options("en"));
@@ -39,6 +44,11 @@ public sealed class SegmenterChunkingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > Intl.Segmenter chunking::should segment Japanese text using Intl.Segmenter",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "IcuWordSegmenter stands for Intl.Segmenter."
+    )]
     public async Task ShouldSegmentJapaneseTextUsingIntlSegmenter()
     {
         await Run([Start, D("こんにちは世界"), End], Options("ja"));
@@ -46,6 +56,11 @@ public sealed class SegmenterChunkingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > Intl.Segmenter chunking::should segment Chinese text using Intl.Segmenter",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "IcuWordSegmenter stands for Intl.Segmenter."
+    )]
     public async Task ShouldSegmentChineseTextUsingIntlSegmenter()
     {
         await Run([Start, D("你好世界"), End], Options("zh"));
@@ -53,6 +68,11 @@ public sealed class SegmenterChunkingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > Intl.Segmenter chunking::should handle mixed CJK and Latin content",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "IcuWordSegmenter stands for Intl.Segmenter."
+    )]
     public async Task ShouldHandleMixedCjkAndLatinContent()
     {
         await Run([Start, D("Hello こんにちは World"), End], Options("ja"));
@@ -60,6 +80,11 @@ public sealed class SegmenterChunkingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > Intl.Segmenter chunking::should combine partial chunks with Intl.Segmenter",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "IcuWordSegmenter stands for Intl.Segmenter."
+    )]
     public async Task ShouldCombinePartialChunksWithIntlSegmenter()
     {
         await Run([Start, D("こんに"), D("ちは"), D("世界"), End], Options("ja"));
@@ -69,6 +94,11 @@ public sealed class SegmenterChunkingTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > Intl.Segmenter chunking::should segment longer Japanese sentence with mixed content",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "IcuWordSegmenter stands for Intl.Segmenter."
+    )]
     public async Task ShouldSegmentLongerJapaneseSentenceWithMixedContent()
     {
         await Run(

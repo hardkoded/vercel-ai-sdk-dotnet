@@ -19,6 +19,10 @@ public sealed class ProviderMetadataPreservationTests : SmoothStreamTestBase
         Run(parts, new SmoothStreamOptions { DelayInMs = null });
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > providerMetadata preservation::should preserve metadata from an empty delta when the buffer is empty",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldPreserveMetadataFromAnEmptyDeltaWhenTheBufferIsEmpty()
     {
         var metadata = Meta("sig_abc123");
@@ -49,6 +53,10 @@ public sealed class ProviderMetadataPreservationTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > providerMetadata preservation::should preserve providerMetadata on reasoning-delta chunks (signature for Anthropic thinking)",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldPreserveProviderMetadataOnReasoningDeltaChunksSignatureForAnthropicThinking()
     {
         var metadata = Meta("sig_abc123");
@@ -72,6 +80,10 @@ public sealed class ProviderMetadataPreservationTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > providerMetadata preservation::should preserve an empty metadata delta after an exact boundary",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldPreserveAnEmptyMetadataDeltaAfterAnExactBoundary()
     {
         await SmoothParts(R("Done "), R(string.Empty, "1", s_metadataA), new ReasoningEndPart("1"));
@@ -79,6 +91,10 @@ public sealed class ProviderMetadataPreservationTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > providerMetadata preservation::should not carry metadata to a metadata-free delta with the same id",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldNotCarryMetadataToAMetadataFreeDeltaWithTheSameId()
     {
         await SmoothParts(R("Signed", "1", s_metadataA), R(" plain "));
@@ -86,6 +102,10 @@ public sealed class ProviderMetadataPreservationTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > providerMetadata preservation::should keep different metadata values with their source deltas",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldKeepDifferentMetadataValuesWithTheirSourceDeltas()
     {
         await SmoothParts(R("First", "1", s_metadataA), R(" second ", "1", s_metadataB));
@@ -93,6 +113,10 @@ public sealed class ProviderMetadataPreservationTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > providerMetadata preservation::should not carry word-chunk metadata to a subsequent delta type",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldNotCarryWordChunkMetadataToASubsequentDeltaType()
     {
         var metadata = Meta("sig_abc123");
@@ -101,6 +125,10 @@ public sealed class ProviderMetadataPreservationTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > providerMetadata preservation::should not carry line-chunk metadata to a subsequent delta id",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldNotCarryLineChunkMetadataToASubsequentDeltaId()
     {
         var metadata = Meta("sig_abc123");
@@ -112,6 +140,10 @@ public sealed class ProviderMetadataPreservationTests : SmoothStreamTestBase
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > providerMetadata preservation::should preserve providerMetadata on reasoning-start for redacted thinking",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldPreserveProviderMetadataOnReasoningStartForRedactedThinking()
     {
         var metadata = System.Text.Json.JsonSerializer.SerializeToElement(
@@ -132,6 +164,10 @@ public sealed class ProviderMetadataPreservationTests : SmoothStreamTestBase
     }
 
     [Theory]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/smooth-stream.test.ts::smoothStream > providerMetadata preservation::should preserve providerMetadata on every $chunking-chunked $deltaType part",
+        Coverage = UpstreamCoverage.Covered
+    )]
     [InlineData(
         SmoothStreamChunking.Word,
         true,
