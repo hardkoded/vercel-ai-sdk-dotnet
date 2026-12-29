@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using System.Text;
 
 namespace Vercel.AI.ProviderUtils;
@@ -60,6 +61,7 @@ public sealed class EventSourceParser
     private readonly StringBuilder _pending = new StringBuilder();
     private readonly StringBuilder _data = new StringBuilder();
     private bool _firstChunk = true;
+    private bool _terminated;
     private int _dataLines;
     private string? _id;
     private string? _eventType;
@@ -69,14 +71,23 @@ public sealed class EventSourceParser
     /// <param name="maxBufferSize">
     /// Maximum number of characters buffered for one event (the <c>maxBufferSize</c> option of
     /// <c>eventsource-parser</c>). <see cref="Feed"/> throws a <see cref="ParseError"/> of type
-    /// <c>max-buffer-size-exceeded</c> when it is exceeded. Null means no limit.
+    /// <c>max-buffer-size-exceeded</c> when it is exceeded, and every later call throws until
+    /// <see cref="Reset"/>. Null means no limit.
     /// </param>
     public EventSourceParser(int? maxBufferSize = null)
     {
         _maxBufferSize = maxBufferSize;
     }
 
-    /// <summary>Feeds the next text chunk. Callbacks run for events completed by this chunk.</summary>
+    /// <summary>
+    /// Feeds the next text chunk. Callbacks run for events completed by this chunk. The maximum
+    /// buffer size is checked after each line, so the callbacks of earlier events in the chunk
+    /// run before a <see cref="ParseError"/> is thrown. As in <c>eventsource-parser</c>, a single
+    /// <c>data:</c> line that a blank line follows, in text without a carriage return, is not checked.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The parser exceeded its maximum buffer size and was not reset.
+    /// </exception>
     public void Feed(
         string? chunk,
         Action<EventSourceMessage> onEvent,
@@ -88,6 +99,14 @@ public sealed class EventSourceParser
         if (onEvent is null)
         {
             throw new ArgumentNullException(nameof(onEvent));
+        }
+
+        if (_terminated)
+        {
+            throw new InvalidOperationException(
+                "Cannot feed parser: it was terminated after exceeding the configured max buffer size. "
+                    + "Call `reset()` to resume parsing."
+            );
         }
 
         if (string.IsNullOrEmpty(chunk))
@@ -112,12 +131,13 @@ public sealed class EventSourceParser
         )
         {
             _pending.Append(chunk);
-            ThrowIfBufferExceeded();
+            CheckBufferSize(_pending.Length);
             return;
         }
 
         _pending.Append(chunk);
         var text = _pending.ToString();
+        var hasCarriageReturn = text.IndexOf('\r') >= 0;
         var index = 0;
         while (index < text.Length)
         {
@@ -132,7 +152,21 @@ public sealed class EventSourceParser
                 break;
             }
 
+            // A first `data:` line that a blank line follows is dispatched without a check.
+            var isSingleDataLine =
+                !hasCarriageReturn
+                && _dataLines == 0
+                && lineEnd + 1 < text.Length
+                && text[lineEnd + 1] == '\n'
+                && string.CompareOrdinal(text, index, "data:", 0, 5) == 0;
+
             ParseLine(text, index, lineEnd, onEvent, onRetry, onComment, onError);
+            if (!isSingleDataLine)
+            {
+                // The lines still to parse are not buffered data.
+                CheckBufferSize(pendingLength: 0);
+            }
+
             index = lineEnd + 1;
             if (
                 lineEnd < text.Length
@@ -151,7 +185,7 @@ public sealed class EventSourceParser
             _pending.Append(text, index, text.Length - index);
         }
 
-        ThrowIfBufferExceeded();
+        CheckBufferSize(_pending.Length);
     }
 
     /// <summary>
@@ -178,20 +212,25 @@ public sealed class EventSourceParser
         _id = null;
         _eventType = null;
         _firstChunk = true;
+        _terminated = false;
     }
 
-    private void ThrowIfBufferExceeded()
+    private void CheckBufferSize(int pendingLength)
     {
-        if (_maxBufferSize is int max && (long)_pending.Length + _data.Length > max)
+        if (_maxBufferSize is int max && (long)pendingLength + _data.Length > max)
         {
-            var error = new ParseError(
+            _terminated = true;
+            _pending.Clear();
+            _data.Clear();
+            _dataLines = 0;
+            _id = null;
+            _eventType = null;
+            throw new ParseError(
                 "Buffered data exceeded max buffer size of "
                     + max.ToString(CultureInfo.InvariantCulture)
                     + " characters",
                 ParseError.MaxBufferSizeExceeded
             );
-            Reset();
-            throw error;
         }
     }
 
@@ -399,6 +438,7 @@ internal static class EventSourceParserStream
         var decoder = Encoding.UTF8.GetDecoder();
         var bytes = new byte[4096];
         var chars = new char[Encoding.UTF8.GetMaxCharCount(bytes.Length)];
+        ExceptionDispatchInfo? failure = null;
         while (true)
         {
             // A cancelled token still reaches the next read, so that the stream sees the cancel,
@@ -413,7 +453,27 @@ internal static class EventSourceParserStream
             }
 
             var length = decoder.GetChars(bytes, 0, count, chars, 0);
-            parser.Feed(new string(chars, 0, length), events.Enqueue);
+            try
+            {
+                parser.Feed(new string(chars, 0, length), events.Enqueue);
+            }
+            catch (ParseError error)
+            {
+                failure = ExceptionDispatchInfo.Capture(error);
+            }
+
+            if (failure != null)
+            {
+                // Upstream's stream hands the first event of the chunk to the waiting reader
+                // before the error discards the rest of its queue.
+                if (events.Count > 0)
+                {
+                    yield return events.Dequeue();
+                }
+
+                failure.Throw();
+            }
+
             while (events.Count > 0)
             {
                 yield return events.Dequeue();
