@@ -340,6 +340,9 @@ def self_test() -> None:
         "{\n"
         "#if false\n"
         "    this isn't \"compiled\n"
+        "#if X\n"
+        "#endif\n"
+        "    /* { class Skipped {\n"
         "#endif\n"
         '    string a = $$\"\"\"{{Get(\"\"\"}\"\"\")}}\"\"\";\n'
         '    string b = $"{true:\'}}}" + $"{global::X.Y(a ? b : c):N}";\n'

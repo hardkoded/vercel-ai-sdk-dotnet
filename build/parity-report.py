@@ -40,6 +40,8 @@ ESCAPE_RE = re.compile(r"\\(x[0-9a-fA-F]{1,4}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|.)
 ESCAPES = {"0": "\0", "a": "\a", "b": "\b", "e": "\x1b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v"}
 # A character literal ends on its own line.
 CHAR_RE = re.compile(r"(?:\\.[^'\n]*|[^'\\\n])'")
+IF_FALSE_RE = re.compile(r"[ \t]*if[ \t]+false[ \t]*(?=\r?$|//)", re.M)
+DIRECTIVE_RE = re.compile(r"^[ \t]*#[ \t]*(if|elif|else|endif)\b", re.M)
 # Where a comment, a string, a character or a preprocessor line can start.
 TOKEN_RE = re.compile(r"""//|/\*|\$*"{3,}|[$@]*"|'|^[ \t]*#""", re.M)
 NAMESPACE_RE = re.compile(r"\bnamespace\s+([\w.]+)\s*([;{])")
@@ -90,10 +92,12 @@ def skip_token(text: str, token: re.Match[str]) -> int:
     """The end of the comment, literal or preprocessor line that a token starts.
 
     A character or regular string literal never runs past its line, so a stray
-    quote in code that the compiler skips (`#if false`) hides only that line.
+    quote in code that the compiler skips hides only that line.
     """
     start = token.group()
     i = token.end()
+    if start.endswith("#") and (disabled := IF_FALSE_RE.match(text, i)):
+        return skip_disabled(text, disabled.end())
     if start == "//" or start.endswith("#"):
         end = text.find("\n", i)
         return len(text) if end < 0 else end
@@ -124,6 +128,23 @@ def skip_token(text: str, token: re.Match[str]) -> int:
         else:
             i += 1
     return i
+
+
+def skip_disabled(text: str, i: int) -> int:
+    """The end of an `#if false` block, or its `#else` or `#elif`.
+
+    The compiler does not read the lines in it, so nothing there opens a comment.
+    """
+    depth = 0
+    for directive in DIRECTIVE_RE.finditer(text, i):
+        name = directive.group(1)
+        if name == "if":
+            depth += 1
+        elif depth == 0:
+            return directive.start()
+        elif name == "endif":
+            depth -= 1
+    return len(text)
 
 
 def skip_raw(text: str, i: int, dollars: int, quotes: int) -> int:
