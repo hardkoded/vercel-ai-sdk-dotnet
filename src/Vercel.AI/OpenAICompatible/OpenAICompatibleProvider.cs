@@ -577,7 +577,7 @@ public class OpenAICompatibleProvider : ProviderBase
     /// <summary>Chat Completions URL for a model. Azure deployment routes include the model id.</summary>
     public Uri ChatUri(string modelId)
     {
-        if (!string.IsNullOrEmpty(Options.AzureApiVersion))
+        if (Options.AzureApiVersion is not null)
         {
             return AzureUri("chat/completions", modelId);
         }
@@ -588,7 +588,7 @@ public class OpenAICompatibleProvider : ProviderBase
     /// <summary>Completions URL.</summary>
     public Uri CompletionsUri(string modelId)
     {
-        if (!string.IsNullOrEmpty(Options.AzureApiVersion))
+        if (Options.AzureApiVersion is not null)
         {
             return AzureUri("completions", modelId);
         }
@@ -599,7 +599,7 @@ public class OpenAICompatibleProvider : ProviderBase
     /// <summary>Embeddings URL.</summary>
     public Uri EmbeddingsUri(string modelId)
     {
-        if (!string.IsNullOrEmpty(Options.AzureApiVersion))
+        if (Options.AzureApiVersion is not null)
         {
             return AzureUri("embeddings", modelId);
         }

@@ -17,14 +17,6 @@ namespace Vercel.AI.Google;
 /// <summary>Gemini language model. Posts to <c>models/{id}:generateContent</c>.</summary>
 public sealed partial class GoogleLanguageModel : ILanguageModel
 {
-    /// <summary>The most requests that follow a CONTINUATION response. A model that never stops continuing would loop forever.</summary>
-    internal const int MaxContinuationHops = 64;
-
-    private static readonly string ContinuationLimitMessage =
-        "The Gemini model kept answering with CONTINUATION after "
-        + MaxContinuationHops
-        + " continuation requests. Giving up.";
-
     private readonly GoogleProvider _provider;
     private readonly GoogleLanguageModelConfig? _config;
 
@@ -328,7 +320,6 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         JsonElement? usage = null;
         double? firstPromptTokenCount = null;
         var isContinued = false;
-        var hops = 0;
         string? candidateToken;
         JsonNode? last;
         while (true)
@@ -375,12 +366,6 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                 break;
             }
 
-            if (hops == MaxContinuationHops)
-            {
-                throw new AiSdkException(ContinuationLimitMessage);
-            }
-
-            hops++;
             content.AddRange(GoogleResponse.Parse(root, context).Content);
             isContinued = true;
             var body = (JsonObject)prepared.Body.DeepClone();
@@ -1065,14 +1050,6 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
 
             if (pendingToken == null)
             {
-                break;
-            }
-
-            if (hop == MaxContinuationHops)
-            {
-                // Same shape as a failed continuation: an error part, then the finish part with the last token so the caller can resume.
-                finish = FinishReason.Error;
-                yield return new ErrorStreamPart(ContinuationLimitMessage);
                 break;
             }
 

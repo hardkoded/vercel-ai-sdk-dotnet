@@ -32,7 +32,7 @@ public sealed class AzureOpenAIOptions
     /// </summary>
     public Resolvable<string>? ApiKey { get; set; }
 
-    /// <summary>API version query parameter. Defaults to <c>v1</c>, also when set to null or empty.</summary>
+    /// <summary>API version query parameter. Defaults to <c>v1</c>, also when set to null. An empty value is sent as is.</summary>
     public string ApiVersion { get; set; } = "v1";
 
     /// <summary>
@@ -517,7 +517,7 @@ public sealed class AzureOpenAIProvider : OpenAICompatibleProvider
             ApiKeyStyle =
                 options.TokenProvider == null ? ApiKeyStyle.ApiKeyHeader : ApiKeyStyle.Bearer,
             ApiKeyHeaderName = "api-key",
-            AzureApiVersion = string.IsNullOrEmpty(options.ApiVersion) ? "v1" : options.ApiVersion,
+            AzureApiVersion = options.ApiVersion ?? "v1",
             AzureUseDeploymentBasedUrls = options.UseDeploymentBasedUrls,
             SupportsEmbeddings = true,
             SupportsImages = false,

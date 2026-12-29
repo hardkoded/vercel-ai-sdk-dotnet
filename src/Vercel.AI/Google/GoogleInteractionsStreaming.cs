@@ -351,10 +351,7 @@ internal sealed class GoogleInteractionsStreamTransform
             }
         }
 
-        foreach (var part in Flush())
-        {
-            yield return part;
-        }
+        yield return Flush();
     }
 
     /// <summary>
@@ -491,7 +488,7 @@ internal sealed class GoogleInteractionsStreamTransform
             }
         }
 
-        yield return Finish();
+        yield return Flush();
     }
 
     private string NextBlockId(ref int block)
@@ -566,24 +563,7 @@ internal sealed class GoogleInteractionsStreamTransform
         return parts;
     }
 
-    internal IEnumerable<LanguageModelStreamPart> Flush()
-    {
-        // A feed that ends or fails mid-block leaves text blocks open. Close them so consumers see matching start and end parts.
-        foreach (
-            var open in _openBlocks
-                .OrderBy(pair => pair.Key)
-                .Select(pair => pair.Value)
-                .Where(block => block.Kind == OpenBlockKind.Text)
-        )
-        {
-            yield return new TextEndStreamPart(open.Id, null, GoogleMetadata());
-        }
-
-        _openBlocks.Clear();
-        yield return Finish();
-    }
-
-    private FinishStreamPart Finish()
+    internal FinishStreamPart Flush()
     {
         // A feed that ends cleanly without a completion event, while the interaction is still running, was interrupted.
         var interrupted =
