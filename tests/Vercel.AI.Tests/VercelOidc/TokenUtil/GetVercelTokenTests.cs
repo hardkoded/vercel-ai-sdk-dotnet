@@ -88,7 +88,7 @@ public sealed class GetVercelTokenTests : VercelOidcTestBase
 
         await Assert.ThrowsAsync<RefreshAccessTokenFailedError>(() => GetAsync());
 
-        Assert.Equal("{}", File.ReadAllText(AuthPath));
+        Assert.Equal("{}\n", File.ReadAllText(AuthPath));
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class GetVercelTokenTests : VercelOidcTestBase
 
         await Assert.ThrowsAsync<RefreshAccessTokenFailedError>(() => GetAsync());
 
-        Assert.Equal("{}", File.ReadAllText(AuthPath));
+        Assert.Equal("{}\n", File.ReadAllText(AuthPath));
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class GetVercelTokenTests : VercelOidcTestBase
 
         await Assert.ThrowsAsync<RefreshAccessTokenFailedError>(() => GetAsync());
 
-        Assert.Equal("{}", File.ReadAllText(AuthPath));
+        Assert.Equal("{}\n", File.ReadAllText(AuthPath));
     }
 
     [Fact]

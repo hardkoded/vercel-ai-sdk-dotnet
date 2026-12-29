@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Vercel.AI.Gateway.VercelCliConfig;
 using Vercel.AI.Gateway.VercelCliExec;
 using Vercel.AI.ProviderUtils;
 
@@ -122,7 +123,8 @@ internal static class TokenUtil
         CancellationToken cancellationToken
     )
     {
-        var authConfig = AuthConfigStore.ReadAuthConfig();
+        var configDir = Paths.GetGlobalPathConfig();
+        var authConfig = CliFiles.TryReadAuthConfig(configDir);
         if (
             authConfig is null
             || (
@@ -134,14 +136,14 @@ internal static class TokenUtil
             throw new AccessTokenMissingError();
         }
 
-        if (AuthConfigStore.IsValidAccessToken(authConfig, options?.ExpirationBufferMs ?? 0))
+        if (IsValidAccessToken(authConfig, options?.ExpirationBufferMs ?? 0))
         {
             return authConfig.Token!;
         }
 
         if (string.IsNullOrEmpty(authConfig.RefreshToken))
         {
-            AuthConfigStore.WriteAuthConfig(new AuthConfig());
+            CliFiles.WriteAuthConfig(configDir, new AuthConfig());
             throw new RefreshAccessTokenFailedError("No refresh token available");
         }
 
@@ -155,7 +157,7 @@ internal static class TokenUtil
                 .ConfigureAwait(false);
             if (tokensError is not null || tokens is null)
             {
-                AuthConfigStore.WriteAuthConfig(new AuthConfig());
+                CliFiles.WriteAuthConfig(configDir, new AuthConfig());
                 throw new RefreshAccessTokenFailedError(tokensError);
             }
 
@@ -172,12 +174,12 @@ internal static class TokenUtil
                     : tokens.RefreshToken,
             };
 
-            AuthConfigStore.WriteAuthConfig(updatedConfig);
+            CliFiles.WriteAuthConfig(configDir, updatedConfig);
             return updatedConfig.Token;
         }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested)
         {
-            AuthConfigStore.WriteAuthConfig(new AuthConfig());
+            CliFiles.WriteAuthConfig(configDir, new AuthConfig());
             if (error is AccessTokenMissingError or RefreshAccessTokenFailedError)
             {
                 throw;
@@ -230,15 +232,13 @@ internal static class TokenUtil
     {
         if (response is not JsonObject obj)
         {
-            throw new InvalidDataException(
-                "Vercel OIDC token is malformed. Expected an object. Please run `vc env pull` and try again"
-            );
+            throw new InvalidDataException("Vercel OIDC token is malformed. Expected an object.");
         }
 
         if (obj["token"] is not JsonValue value || !value.TryGetValue<string>(out var token))
         {
             throw new InvalidDataException(
-                "Vercel OIDC token is malformed. Expected a string-valued token property. Please run `vc env pull` and try again"
+                "Vercel OIDC token is malformed. Expected a string-valued token property."
             );
         }
 
@@ -324,7 +324,7 @@ internal static class TokenUtil
         var tokenParts = token.Split('.');
         if (tokenParts.Length != 3)
         {
-            throw new VercelOidcTokenError("Invalid token. Please run `vc env pull` and try again");
+            throw new VercelOidcTokenError("Invalid token.");
         }
 
         var base64 = tokenParts[1].Replace('-', '+').Replace('_', '/');
@@ -347,6 +347,26 @@ internal static class TokenUtil
     /// <summary>True when the token expires within the buffer. A token without an expiry never counts as expired, as in JS where <c>NaN</c> compares false.</summary>
     public static bool IsExpired(TokenPayload token, double bufferMs = 0) =>
         token.Exp * 1000 < DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + bufferMs;
+
+    // A token without an expiry is valid: `--token` saves none.
+    private static bool IsValidAccessToken(AuthConfig authConfig, double expirationBufferMs)
+    {
+        if (string.IsNullOrEmpty(authConfig.Token))
+        {
+            return false;
+        }
+
+        if (authConfig.ExpiresAt is not { } expiresAt)
+        {
+            return true;
+        }
+
+        var nowInSeconds = Math.Floor(
+            (double)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000
+        );
+        var bufferInSeconds = expirationBufferMs / 1000;
+        return expiresAt >= nowInSeconds + bufferInSeconds;
+    }
 
     private static void AssertCliId(string value, string kind)
     {
