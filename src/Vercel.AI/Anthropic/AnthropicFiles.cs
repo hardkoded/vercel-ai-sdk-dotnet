@@ -137,15 +137,17 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
     )
     {
         using var form = new MultipartFormDataContent();
+        MultipartForm.UseUtf8Headers(form);
         var content = new ByteArrayContent(data ?? Array.Empty<byte>());
         content.Headers.ContentType = new MediaTypeHeaderValue(
             string.IsNullOrEmpty(mediaType) ? "application/octet-stream" : mediaType
         );
+        // an unnamed Blob is sent as "blob"; an empty name is sent as it is
         MultipartForm.AddFile(
             form,
             content,
             "file",
-            string.IsNullOrEmpty(fileName) ? "blob" : fileName
+            MultipartForm.Utf8HeaderValue(fileName ?? "blob")
         );
         if (downloadable != null)
         {

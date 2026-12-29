@@ -108,16 +108,22 @@ public sealed class AnthropicSkills
     )
     {
         using var form = new MultipartFormDataContent();
-        if (!string.IsNullOrEmpty(displayTitle))
+        MultipartForm.UseUtf8Headers(form);
+        if (displayTitle != null)
         {
-            form.Add(new StringContent(displayTitle!), "display_title");
+            form.Add(new StringContent(displayTitle), "display_title");
         }
 
         foreach (var file in files)
         {
             var content = new ByteArrayContent(file.Data);
             content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-            MultipartForm.AddFile(form, content, "files[]", file.Path);
+            MultipartForm.AddFile(
+                form,
+                content,
+                "files[]",
+                MultipartForm.Utf8HeaderValue(file.Path)
+            );
         }
 
         var headers = WithBeta(await _headers(cancellationToken).ConfigureAwait(false));

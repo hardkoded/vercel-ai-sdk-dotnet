@@ -97,6 +97,13 @@ public sealed class XaiParityTests
             .ConfigureAwait(false);
         Assert.Equal("blob", Part(handler.Calls[0], "file").FileName);
         Assert.Null(result.FileName);
+
+        // an empty name is sent as it is and left out of the result
+        var empty = Bytes(new byte[] { 1, 2, 3 });
+        empty.FileName = string.Empty;
+        var unnamed = await files.UploadAsync(empty, CancellationToken.None).ConfigureAwait(false);
+        Assert.Equal(string.Empty, Part(handler.Calls[1], "file").FileName);
+        Assert.Null(unnamed.FileName);
     }
 
     [Fact]
