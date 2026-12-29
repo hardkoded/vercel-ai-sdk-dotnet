@@ -351,7 +351,7 @@ public static class ResponseHandlers
             )
                 .ConfigureAwait(false);
             var value = ParseJsonResponse(
-                read.RawValue.GetRawText(),
+                read.RawValue.SourceText(),
                 (int)response.StatusCode,
                 url,
                 read.ResponseHeaders,

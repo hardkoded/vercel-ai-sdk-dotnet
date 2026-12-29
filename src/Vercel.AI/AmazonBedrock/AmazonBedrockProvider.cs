@@ -559,7 +559,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         {
             if (options.IncludeRawChunks && chunk.Success)
             {
-                yield return new RawStreamPart(chunk.RawValue.GetRawText());
+                yield return new RawStreamPart(chunk.RawValue.SourceText());
             }
 
             if (!chunk.Success)

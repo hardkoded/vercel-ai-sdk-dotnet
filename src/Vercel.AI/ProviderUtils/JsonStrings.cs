@@ -18,11 +18,12 @@ namespace Vercel.AI.ProviderUtils;
 /// surrogate (<c>"\ud83d"</c>), for example a text delta split inside an emoji. <see cref="System.Text.Json"/> throws when
 /// it decodes such an escape, and writes U+FFFD for such a character. It cannot look up or list the members of an object
 /// that has one in a property name, so parsing encodes it there as U+FDD0 (a noncharacter) and its four hex digits, and
-/// writing turns that back into the surrogate. .NET-only: a JavaScript object holds the name as it is.
+/// writing turns that back into the surrogate. Parsing of input (<see cref="SecureJson"/>) encodes a U+FDD0 that the name
+/// already holds in the same way, so the two names stay distinct. .NET-only: a JavaScript object holds the name as it is.
 /// </summary>
 internal static class JsonStrings
 {
-    // Starts an encoded surrogate in a property name. Unicode reserves it, so no name that is interchanged holds it.
+    // Starts an encoded character in a property name. Unicode reserves it, so it is not meant to be interchanged.
     private const char NameMarker = '\uFDD0';
 
     private static readonly JsonTypeInfo<string> EscapedString =
@@ -66,7 +67,45 @@ internal static class JsonStrings
         // JsonDocument reports a null argument itself.
         json is null
             ? json!
-            : EncodeLoneSurrogatesInNames(EscapeLoneSurrogates(json));
+            : EncodeNames(EscapeLoneSurrogates(json), literalMarker: false);
+
+    /// <summary>
+    /// <see cref="Readable"/> for input, which holds no encoded name yet: also encodes a U+FDD0 in a property name. Do not
+    /// pass it the text of an element or node, which holds names in the encoded form; use <see cref="SourceText"/> first.
+    /// </summary>
+    public static string ReadableInput(string json) =>
+        json is null ? json! : EncodeNames(EscapeLoneSurrogates(json), literalMarker: true);
+
+    /// <summary>
+    /// <see cref="JsonElement.GetRawText"/> with each encoded name turned back into the escapes of the input, so that
+    /// <see cref="SecureJson"/> can parse the text again.
+    /// </summary>
+    public static string SourceText(this JsonElement element)
+    {
+        var raw = element.GetRawText();
+        if (!MayHaveMarker(raw))
+        {
+            return raw;
+        }
+
+        return RewriteNames(raw, (string json, int position, int end, out string? replacement) =>
+        {
+            replacement = null;
+            var length = MarkerLength(json, position);
+            if (
+                length == 0
+                || position + length + 4 > end
+                || !TryReadHex(json, position + length, out var code)
+                || !IsEncodable(code)
+            )
+            {
+                return 0;
+            }
+
+            replacement = "\\u" + json.Substring(position + length, 4);
+            return length + 4;
+        });
+    }
 
     /// <summary><c>JSON.parse</c> to a node tree, keeping lone surrogates in string values.</summary>
     public static JsonNode? ParseNode(string json)
@@ -113,7 +152,7 @@ internal static class JsonStrings
         }
 
         // An element from another parser can still hold one in a name.
-        var readable = EncodeLoneSurrogatesInNames(raw);
+        var readable = EncodeNames(raw, literalMarker: false);
         if (!ReferenceEquals(readable, raw))
         {
             using var document = JsonDocument.Parse(readable);
@@ -811,15 +850,54 @@ internal static class JsonStrings
         return builder.ToString();
     }
 
-    // A name is a string that a colon follows. Each lone surrogate escape in one becomes the marker and its digits.
-    private static string EncodeLoneSurrogatesInNames(string json)
+    // Each lone surrogate escape in a name becomes the marker and its digits, as does the marker itself in input.
+    private static string EncodeNames(string json, bool literalMarker)
     {
-        if (json.IndexOf("\\ud", StringComparison.OrdinalIgnoreCase) < 0)
+        if (
+            json.IndexOf("\\ud", StringComparison.OrdinalIgnoreCase) < 0
+            && !(literalMarker && MayHaveMarker(json))
+        )
         {
             return json;
         }
 
-        StringBuilder? result = null;
+        return RewriteNames(json, (string text, int position, int _, out string? replacement) =>
+        {
+            replacement = null;
+            if (literalMarker && MarkerLength(text, position) is > 0 and var length)
+            {
+                replacement = "\\ufdd0" + Hex(NameMarker);
+                return length;
+            }
+
+            if (!TryReadSurrogate(text, position, out var surrogate))
+            {
+                return 0;
+            }
+
+            if (
+                char.IsHighSurrogate(surrogate)
+                && TryReadSurrogate(text, position + 6, out var low)
+                && char.IsLowSurrogate(low)
+            )
+            {
+                // A pair stays as it is.
+                return 12;
+            }
+
+            replacement = "\\ufdd0" + Hex(surrogate);
+            return 6;
+        });
+    }
+
+    // What replaces the text at position in a name that ends at end, and how much of the text that is. Without a
+    // replacement the text stays: that much of it, or with zero the character or escape there.
+    private delegate int NameRewriter(string json, int position, int end, out string? replacement);
+
+    // A name is a string that a colon follows.
+    private static string RewriteNames(string json, NameRewriter rewrite)
+    {
+        var result = new StringBuilder(json.Length + 4);
         var copied = 0;
         for (var index = 0; index < json.Length; index++)
         {
@@ -844,28 +922,18 @@ internal static class JsonStrings
                 var position = index + 1;
                 while (position < end)
                 {
-                    if (json[position] != '\\')
+                    var consumed = rewrite(json, position, end, out var replacement);
+                    if (replacement is null)
                     {
-                        position++;
-                    }
-                    else if (!TryReadSurrogate(json, position, out var surrogate))
-                    {
-                        position += 2;
-                    }
-                    else if (
-                        char.IsHighSurrogate(surrogate)
-                        && TryReadSurrogate(json, position + 6, out var low)
-                        && char.IsLowSurrogate(low)
-                    )
-                    {
-                        position += 12;
+                        position +=
+                            consumed > 0 ? consumed
+                            : json[position] == '\\' ? 2
+                            : 1;
                     }
                     else
                     {
-                        result ??= new StringBuilder(json.Length + 4);
-                        result.Append(json, copied, position - copied).Append("\\ufdd0");
-                        result.Append(Hex(surrogate));
-                        position += 6;
+                        result.Append(json, copied, position - copied).Append(replacement);
+                        position += consumed;
                         copied = position;
                     }
                 }
@@ -874,7 +942,44 @@ internal static class JsonStrings
             index = end;
         }
 
-        return result is null ? json : result.Append(json, copied, json.Length - copied).ToString();
+        return copied == 0 ? json : result.Append(json, copied, json.Length - copied).ToString();
+    }
+
+    private static bool MayHaveMarker(string json) =>
+        json.IndexOf(NameMarker) >= 0
+        || json.IndexOf("\\ufdd0", StringComparison.OrdinalIgnoreCase) >= 0;
+
+    // The length of the marker at position, raw or as an escape, or zero.
+    private static int MarkerLength(string json, int position)
+    {
+        if (json[position] == NameMarker)
+        {
+            return 1;
+        }
+
+        return
+            position + 6 <= json.Length
+            && json[position] == '\\'
+            && json[position + 1] == 'u'
+            && TryReadHex(json, position + 2, out var code)
+            && code == NameMarker
+            ? 6
+            : 0;
+    }
+
+    // The characters that a name holds as the marker and four hex digits.
+    private static bool IsEncodable(char code) => code == NameMarker || char.IsSurrogate(code);
+
+    private static bool TryReadHex(string text, int index, out char code)
+    {
+        var read = int.TryParse(
+            text.Substring(index, 4),
+            NumberStyles.AllowHexSpecifier,
+            CultureInfo.InvariantCulture,
+            out var value
+        );
+        code = (char)value;
+        return read;
     }
 
     // A .NET name with its lone surrogates encoded, as parsing encodes them.
@@ -905,7 +1010,7 @@ internal static class JsonStrings
         return builder.ToString();
     }
 
-    // The name with each encoded surrogate turned back.
+    // The name with each encoded character turned back.
     private static string DecodeName(string name)
     {
         var builder = new StringBuilder(name.Length);
@@ -914,16 +1019,11 @@ internal static class JsonStrings
             if (
                 name[index] == NameMarker
                 && index + 4 < name.Length
-                && int.TryParse(
-                    name.Substring(index + 1, 4),
-                    NumberStyles.AllowHexSpecifier,
-                    CultureInfo.InvariantCulture,
-                    out var code
-                )
-                && char.IsSurrogate((char)code)
+                && TryReadHex(name, index + 1, out var code)
+                && IsEncodable(code)
             )
             {
-                builder.Append((char)code);
+                builder.Append(code);
                 index += 4;
             }
             else

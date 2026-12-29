@@ -109,7 +109,7 @@ public static class GoogleResponse
             CallWarnings(context.Warnings),
             root.TryGetProperty("responseId", out var id) ? id.GetStringValue() : null,
             metadata,
-            root.GetRawText()
+            root.SourceText()
         );
     }
 
@@ -402,7 +402,7 @@ public static class GoogleResponse
             var response =
                 serverResult.TryGetProperty("response", out var responseValue)
                 && responseValue.ValueKind != JsonValueKind.Null
-                    ? responseValue.GetRawText()
+                    ? responseValue.SourceText()
                     : "{}";
             content.Add(
                 new GeneratedToolResult(id, "server:" + toolType, response)

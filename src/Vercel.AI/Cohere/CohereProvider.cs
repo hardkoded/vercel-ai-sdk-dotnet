@@ -354,7 +354,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             () => body,
             () =>
             {
-                var responseBody = response.RawValue.GetRawText();
+                var responseBody = response.RawValue.SourceText();
                 var schema = EmbeddingResponseSchema(embeddingType);
                 var root = ResponseHandlers.ParseJsonResponse(
                     responseBody,
@@ -858,7 +858,7 @@ public sealed class CohereRerankingModel : IRerankingModel, Operations.IRerankCa
             .ConfigureAwait(false);
         {
             var root = ResponseHandlers.ParseJsonResponse(
-                response.RawValue.GetRawText(),
+                response.RawValue.SourceText(),
                 200,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "rerank").ToString(),
                 response.ResponseHeaders,

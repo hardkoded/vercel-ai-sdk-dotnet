@@ -1048,7 +1048,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                     )
                     .ConfigureAwait(false);
                 var response = new ProviderExchangeResult(
-                    polled.RawValue.GetRawText(),
+                    polled.RawValue.SourceText(),
                     Array.Empty<byte>(),
                     polled.ResponseHeaders
                 );
