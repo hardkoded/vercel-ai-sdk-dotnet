@@ -85,7 +85,7 @@ internal static class GoogleInteractionsStreamSupport
             parts.AddRange(transform.Transform(new GoogleInteractionsEvent(json)));
         }
 
-        parts.AddRange(transform.Flush());
+        parts.Add(transform.Flush());
         return parts;
     }
 
