@@ -52,7 +52,7 @@ internal static class Token
                 )
             )
             {
-                var configDir = TokenUtil.GetVercelDataDir()!;
+                var configDir = Paths.GetGlobalPathConfig();
                 if (
                     CredStorage.GetLikelyEffectiveCredStorage(configDir) == "keyring"
                     || IsDpopLoginEnabled()

@@ -7,6 +7,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using Vercel.AI.Gateway;
+using Vercel.AI.Gateway.VercelCliConfig;
 using Vercel.AI.Gateway.VercelCliExec;
 using Vercel.AI.Gateway.VercelOidc;
 
@@ -46,6 +47,7 @@ public abstract class VercelOidcTestBase : IDisposable
         Directory.CreateDirectory(Path.Combine(RootDir, ".vercel"));
         TokenIo.FindRootDirOverride = () => RootDir;
         TokenIo.GetUserDataDirOverride = () => UserDataDir;
+        Paths.GlobalPathConfigOverride = CliDataDir;
         Handler = new ScriptedHandler();
         OAuth.HandlerOverride = Handler;
         OAuth.ResetTokenEndpointCache();
@@ -104,6 +106,7 @@ public abstract class VercelOidcTestBase : IDisposable
     {
         TokenIo.FindRootDirOverride = null;
         TokenIo.GetUserDataDirOverride = null;
+        Paths.GlobalPathConfigOverride = null;
         OAuth.HandlerOverride = null;
         OAuth.ResetTokenEndpointCache();
         Lookup.CwdOverride = null;

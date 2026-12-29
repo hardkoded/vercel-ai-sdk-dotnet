@@ -19,6 +19,9 @@ internal sealed record VercelCliInvocation(
 /// </summary>
 internal static class Lookup
 {
+    // The limit of links one path can follow, as Linux has, so a cycle ends.
+    private const int MaxLinks = 40;
+
     private static readonly AsyncLocal<string?> s_cwdOverride = new();
     private static readonly AsyncLocal<string?> s_pathOverride = new();
 
@@ -192,7 +195,7 @@ internal static class Lookup
             {
                 if (File.Exists(candidate) && IsExecutable(candidate))
                 {
-                    return ResolveLink(new FileInfo(candidate));
+                    return GetCanonicalPath(candidate);
                 }
             }
             catch (Exception exception)
@@ -226,38 +229,77 @@ internal static class Lookup
 #endif
     }
 
-    // realpath: resolves the links of every component. A component that cannot be resolved is kept as written.
+    // Node's realpath: resolves the links of every component, those inside a link target included.
     private static string GetCanonicalPath(string path)
     {
         var full = Path.GetFullPath(path);
-        var parent = Path.GetDirectoryName(full);
-        if (parent is null)
+        var current = Path.GetPathRoot(full)!;
+        var pending = new Stack<string>();
+        Push(pending, full.Substring(current.Length));
+        var links = 0;
+        while (pending.Count > 0)
         {
-            return full;
+            var segment = pending.Pop();
+            if (segment == ".")
+            {
+                continue;
+            }
+
+            if (segment == "..")
+            {
+                current = Path.GetDirectoryName(current) ?? current;
+                continue;
+            }
+
+            var next = Path.Combine(current, segment);
+            var target = links < MaxLinks ? LinkTarget(next) : null;
+            if (target is null)
+            {
+                current = next;
+                continue;
+            }
+
+            links++;
+            if (Path.IsPathRooted(target))
+            {
+                current = Path.GetPathRoot(Path.GetFullPath(target))!;
+                target = Path.GetFullPath(target).Substring(current.Length);
+            }
+
+            Push(pending, target);
         }
 
-        var current = Path.Combine(GetCanonicalPath(parent), Path.GetFileName(full));
-        try
+        return current;
+    }
+
+    private static void Push(Stack<string> pending, string path)
+    {
+        var segments = path.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+            StringSplitOptions.RemoveEmptyEntries
+        );
+        for (var index = segments.Length - 1; index >= 0; index--)
         {
-            return ResolveLink(new DirectoryInfo(current));
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            return current;
+            pending.Push(segments[index]);
         }
     }
 
-    private static string ResolveLink(FileSystemInfo info)
+    // A component that cannot be read is kept as written.
+    private static string? LinkTarget(string path)
     {
+        try
+        {
 #if NET
-        var target = info.ResolveLinkTarget(returnFinalTarget: true);
+            return new FileInfo(path).LinkTarget;
 #else
-        // netstandard2.0 has no link API; .NET 6 and later has it.
-        var target =
-            typeof(FileSystemInfo)
-                .GetMethod("ResolveLinkTarget", [typeof(bool)])
-                ?.Invoke(info, [true]) as FileSystemInfo;
+            // netstandard2.0 has no link API; .NET 6 and later has it.
+            return typeof(FileSystemInfo).GetProperty("LinkTarget")?.GetValue(new FileInfo(path))
+                as string;
 #endif
-        return target?.FullName ?? info.FullName;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 }

@@ -116,13 +116,6 @@ internal static class TokenUtil
         }
     }
 
-    /// <summary>The Vercel CLI data directory, or null when the user data directory is unknown.</summary>
-    public static string? GetVercelDataDir()
-    {
-        var dataDir = TokenIo.GetUserDataDir();
-        return dataDir is null ? null : Path.Combine(dataDir, "com.vercel.cli");
-    }
-
     /// <summary>Returns a valid Vercel CLI access token, refreshing it when it has expired.</summary>
     public static async Task<string> GetVercelTokenAsync(
         VercelOidcTokenOptions? options,

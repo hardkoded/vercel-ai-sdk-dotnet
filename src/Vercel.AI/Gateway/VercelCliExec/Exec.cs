@@ -74,6 +74,11 @@ internal static class Exec
             RedirectStandardError = true,
         };
         start.Environment["PATH"] = invocation.ChildPath;
+        // .NET-only: the npm vercel.cmd shim calls a bare "node", which cmd.exe would look up in the project first.
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            start.Environment["NoDefaultCurrentDirectoryInExePath"] = "1";
+        }
 
         // cross-spawn: a .cmd shim needs cmd.exe and its escaping.
         if (

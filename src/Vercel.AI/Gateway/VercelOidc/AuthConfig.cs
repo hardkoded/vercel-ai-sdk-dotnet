@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Gateway.VercelCliConfig;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway.VercelOidc;
@@ -121,14 +122,6 @@ internal static class AuthConfigStore
         return expiresAt >= nowInSeconds + bufferInSeconds;
     }
 
-    private static string GetAuthConfigPath()
-    {
-        var dataDir = TokenUtil.GetVercelDataDir()
-            ?? throw new InvalidOperationException(
-                "Unable to find Vercel CLI data directory. Your platform: "
-                    + System.Runtime.InteropServices.RuntimeInformation.OSDescription
-                    + ". Supported: darwin, linux, win32."
-            );
-        return Path.Combine(dataDir, "auth.json");
-    }
+    private static string GetAuthConfigPath() =>
+        Path.Combine(Paths.GetGlobalPathConfig(), "auth.json");
 }
