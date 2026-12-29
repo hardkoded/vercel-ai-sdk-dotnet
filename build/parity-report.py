@@ -35,7 +35,11 @@ USING_STATIC_RE = re.compile(r"using\s+static\s+(?:[\w.]*\.)?(\w+)\s*;")
 CLASS_RE = re.compile(r"\bclass\s+(\w+)")
 METHOD_RE = re.compile(r"public\s+(?:async\s+)?(?:Task|void)\s+(\w+)\s*\(")
 COVERAGE_RE = re.compile(r"Coverage\s*=\s*UpstreamCoverage\.(Covered|Partial)")
-NOTE_RE = re.compile(r'Note\s*=\s*"((?:\\.|[^"\\])*)"')
+NOTE_RE = re.compile(rf"Note\s*=\s*(?P<value>{TERM}(?:\s*\+\s*{TERM})*)")
+# Where a comment, a string, a character or a preprocessor line can start.
+TOKEN_RE = re.compile(r"""//|/\*|\$*"{3,}|[$@]*"|'|^[ \t]*#""", re.M)
+NAMESPACE_RE = re.compile(r"\bnamespace\s+([\w.]+)\s*([;{])")
+TYPE_RE = re.compile(r"\b(?:class|struct|interface|record(?:\s+(?:class|struct))?)\s+(?!where\b)(\w+)\s*(<[^<>]*>)?")
 COMMIT_ARGUMENT_RE = re.compile(rf"Commit\s*=\s*(?P<value>{TERM})")
 COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
@@ -50,6 +54,112 @@ def join_terms(expression: str, resolve: Callable[[str], str]) -> str:
         unescape(literal[1:-1]) if literal else resolve(ident)
         for literal, ident in TERM_RE.findall(expression)
     )
+
+
+def mask_code(text: str) -> str:
+    """The C# source with comments, literals and preprocessor lines blanked.
+
+    Offsets and line breaks stay, so a position in the result is one in the text.
+    Holes of an interpolated string are blanked with the string.
+    """
+    pieces = []
+    done = 0
+    while (token := TOKEN_RE.search(text, done)) is not None:
+        end = skip_token(text, token)
+        pieces.append(text[done : token.start()])
+        pieces.append(re.sub(r"[^\n]", " ", text[token.start() : end]))
+        done = end
+    pieces.append(text[done:])
+    return "".join(pieces)
+
+
+def skip_token(text: str, token: re.Match[str]) -> int:
+    """The end of the comment, literal or preprocessor line that a token starts."""
+    start = token.group()
+    i = token.end()
+    if start == "//" or start.endswith("#"):
+        end = text.find("\n", i)
+        return len(text) if end < 0 else end
+    if start == "/*":
+        return text.index("*/", i) + 2
+    if start == "'":
+        while text[i] != "'":
+            i += 2 if text[i] == "\\" else 1
+        return i + 1
+    if start.endswith('""\"'):
+        quotes = start.lstrip("$")
+        return text.index(quotes, i) + len(quotes)
+    verbatim = "@" in start
+    interpolated = "$" in start
+    while True:
+        char = text[i]
+        if char == "\\" and not verbatim:
+            i += 2
+        elif char == '"':
+            if not (verbatim and text.startswith('""', i)):
+                return i + 1
+            i += 2
+        elif interpolated and text.startswith(("{{", "}}"), i):
+            i += 2
+        elif interpolated and char == "{":
+            i = skip_hole(text, i + 1)
+        else:
+            i += 1
+
+
+def skip_hole(text: str, i: int) -> int:
+    """The end of an interpolation hole, whose code can hold more literals."""
+    depth = 1
+    while depth:
+        token = TOKEN_RE.match(text, i)
+        if token is not None:
+            i = skip_token(text, token)
+            continue
+        depth += {"{": 1, "}": -1}.get(text[i], 0)
+        i += 1
+    return i
+
+
+def block_end(code: str, opening: int) -> int:
+    """The position of the brace that closes the one at opening."""
+    depth = 0
+    for brace in re.compile(r"[{}]").finditer(code, opening):
+        depth += 1 if brace.group() == "{" else -1
+        if depth == 0:
+            return brace.start()
+    return len(code)
+
+
+def type_names(code: str) -> list[tuple[int, int, str]]:
+    """Start, end and reflection full name of each type in masked C# source."""
+    namespaces = [
+        (m.start(), block_end(code, m.end() - 1) if m.group(2) == "{" else len(code), m.group(1))
+        for m in NAMESPACE_RE.finditer(code)
+    ]
+    types: list[tuple[int, int, str]] = []
+    for match in TYPE_RE.finditer(code):
+        # The body starts at the first brace outside a primary constructor or base call.
+        depth = 0
+        body = None
+        for mark in re.compile(r"[(){;]").finditer(code, match.end()):
+            if mark.group() in "()":
+                depth += 1 if mark.group() == "(" else -1
+            elif depth == 0:
+                body = mark
+                break
+        if body is None or body.group() == ";":
+            continue
+        name = match.group(1)
+        if match.group(2):
+            name += f"`{match.group(2).count(',') + 1}"
+        outer = [full for start, end, full in types if start < match.start() < end]
+        if outer:
+            full_name = f"{outer[-1]}+{name}"
+        else:
+            spaces = [space for start, end, space in namespaces if start < match.start() < end]
+            full_name = ".".join([*spaces, name])
+        types.append((match.start(), block_end(code, body.start()), full_name))
+    return types
 
 
 def constant_resolver(
@@ -124,16 +234,14 @@ def load_links() -> list[dict[str, str]]:
     for path in paths:
         text = path.read_text(encoding="utf-8")
         resolve_constant = resolvers[path.parent]
-        class_name = "Tests"
-        cursor = 0
+        code = mask_code(text)
+        types = type_names(code)
         for match in ATTR.finditer(text):
-            class_match = None
-            for candidate in CLASS_RE.finditer(text, cursor, match.start()):
-                class_match = candidate
-            if class_match is not None:
-                class_name = class_match.group(1)
-            method = METHOD_RE.search(text, match.end())
-            if method is None:
+            if code[match.start()] != "[":
+                continue  # inside a comment or a string
+            method = METHOD_RE.search(code, match.end())
+            containing = [name for start, end, name in types if start < match.start() < end]
+            if method is None or not containing:
                 raise SystemExit(f"No test method after UpstreamTest in {path}")
             rest = match.group("rest")
             coverage = COVERAGE_RE.search(rest)
@@ -142,11 +250,11 @@ def load_links() -> list[dict[str, str]]:
             upstream_id = join_terms(match.group("id"), lambda name: resolve_constant(path, name))
             link = {
                 "upstreamId": upstream_id,
-                "dotnetTest": f"Vercel.AI.Tests.{class_name}.{method.group(1)}",
+                "dotnetTest": f"{containing[-1]}.{method.group(1)}",
                 "coverage": coverage.group(1) if coverage else "Partial",
             }
             if note:
-                link["note"] = unescape(note.group(1))
+                link["note"] = join_terms(note.group("value"), lambda name: resolve_constant(path, name))
             if commit:
                 value = commit.group("value")
                 link["commit"] = (
@@ -155,7 +263,6 @@ def load_links() -> list[dict[str, str]]:
                     else resolve_constant(path, value)
                 )
             links.append(link)
-            cursor = match.end()
     seen: dict[str, str] = {}
     duplicates: list[str] = []
     for link in links:

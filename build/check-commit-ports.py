@@ -316,7 +316,25 @@ def acknowledged(test: dict[str, object], entries: set[str]) -> bool:
 
 
 def self_test() -> None:
-    """Checks of the diff and body logic that need no upstream clone."""
+    """Checks of the diff, type name and body logic that need no upstream clone."""
+    source = (
+        "namespace A.B;\n"
+        '// class Comment {\n'
+        '/* class Block { */\n'
+        'class Outer(string s = "class Primary {") : Base\n'
+        "{\n"
+        '    string a = @"class Verbatim { "" }";\n'
+        '    string b = $"{Get("}")} class Hole {{";\n'
+        '    string c = """\n        class Raw { "\n        """;\n'
+        "    char d = '}';\n"
+        "    void M<T>() where T : class { }\n"
+        "    record Inner<T>;\n"
+        "    private sealed class Nested { }\n"
+        "}\n"
+        "class Next<T, U> { }\n"
+    )
+    names = [name for _, _, name in report.type_names(report.mask_code(source))]
+    assert names == ["A.B.Outer", "A.B.Outer+Nested", "A.B.Next`2"], names
     assert hunk_ranges("@@ -10,2 +9,0 @@\n@@ -20 +18,3 @@\n") == [(9, 9), (18, 20)]
     diff = (
         "diff --git a/T.cs b/T.cs\n"
