@@ -2,11 +2,11 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using Vercel.AI.Gateway.VercelCliConfig;
+using Vercel.AI.Gateway.VercelOidc;
 
 namespace Vercel.AI.Tests.VercelCliConfig.CliConfig;
 
-/// <summary>Port of <c>cli-config.test.ts</c> &gt; <c>cli-config schema</c> (in <c>@vercel/cli-config</c>), for the credential storage tests.</summary>
+/// <summary>Port of <c>cli-config.test.ts</c> &gt; <c>cli-config schema</c> (in <c>@vercel/cli-config</c>), for the credential storage tests. Since <c>@vercel/oidc</c> 6.0.4 the code under test is its <c>cli-files.ts</c>.</summary>
 // The catalog covers vercel/ai only, and upstream is vercel/vercel packages/cli-config, so these methods carry no UpstreamTest attribute.
 [Collection("GatewayAuthEnvironment")]
 public sealed class CliConfigSchemaTests : IDisposable
@@ -35,7 +35,7 @@ public sealed class CliConfigSchemaTests : IDisposable
     private void Write(string name, string json) =>
         File.WriteAllText(Path.Combine(_configDir, name), json);
 
-    private string Storage() => CredStorage.GetLikelyEffectiveCredStorage(_configDir);
+    private string Storage() => CliFiles.GetLikelyEffectiveCredStorage(_configDir);
 
     [Fact]
     public void Treats_keyring_as_the_likely_backend_when_explicitly_configured()

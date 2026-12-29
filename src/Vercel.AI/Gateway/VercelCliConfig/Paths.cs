@@ -70,6 +70,10 @@ internal static class Paths
         return possibleConfigPaths.FirstOrDefault(IsReadableDirectory) ?? vercelDirectories[0];
     }
 
+    /// <summary>The path of the CLI's <c>config.json</c> in its directory.</summary>
+    public static string GetConfigFilePath(string configDir) =>
+        Path.Combine(configDir, "config.json");
+
     // lstat: a link to a directory does not count.
     private static bool IsReadableDirectory(string targetPath)
     {
