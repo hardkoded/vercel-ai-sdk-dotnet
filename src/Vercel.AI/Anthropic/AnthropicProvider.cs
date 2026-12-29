@@ -58,7 +58,10 @@ public class AnthropicOptions
         Dictionary<string, string?>
     >? TransformRequestHeaders { get; set; }
 
-    /// <summary>AWS region. Used when the AWS base URL is not set explicitly.</summary>
+    /// <summary>
+    /// AWS region of Claude Platform on AWS. Defaults to the <c>AWS_REGION</c> environment variable. Required to build
+    /// the default host and to sign with SigV4; there is no default region.
+    /// </summary>
     public string? Region { get; set; }
 
     /// <summary>Claude Platform workspace id.</summary>
@@ -73,7 +76,7 @@ public class AnthropicOptions
     /// <summary>AWS session token.</summary>
     public string? SessionToken { get; set; }
 
-    /// <summary>Supplies SigV4 credentials for one request.</summary>
+    /// <summary>Supplies SigV4 credentials for one request. Their region is ignored: the request is signed with <see cref="Region"/> or <c>AWS_REGION</c>.</summary>
     public Func<CancellationToken, Task<AnthropicAwsCredentials>>? CredentialProvider { get; set; }
 
     /// <summary>Clock used when signing. Tests pin this.</summary>
@@ -451,8 +454,16 @@ public class AnthropicProvider
             }
             else if (Aws && body != null)
             {
-                var credentials = await ResolveCredentialsAsync(cancellationToken)
+                // As upstream, the region setting wins over the one a credential provider returns.
+                var region = LoadRegion();
+                var resolved = await ResolveCredentialsAsync(cancellationToken)
                     .ConfigureAwait(false);
+                var credentials = new AnthropicAwsCredentials(
+                    region,
+                    resolved.AccessKeyId,
+                    resolved.SecretAccessKey,
+                    resolved.SessionToken
+                );
                 var signed = AnthropicAwsFetch.Prepare(
                     (signingUri ?? MessagesUri()).AbsoluteUri,
                     "POST",
@@ -539,27 +550,20 @@ public class AnthropicProvider
         return string.IsNullOrEmpty(env) ? null : env;
     }
 
+    // Maps loadSetting for the region: the SigV4 credentials callback uses it as it is.
+    private string LoadRegion() =>
+        SettingLoader.LoadSetting(Options.Region, "AWS_REGION", "region", "AWS region");
+
+    // Maps getRegion: only a region that goes into the default host is validated.
     private string ResolveRegion()
     {
-        var region = Options.Region;
-        if (string.IsNullOrEmpty(region))
-        {
-            region = Environment.GetEnvironmentVariable("AWS_REGION");
-        }
-
-        if (string.IsNullOrEmpty(region))
-        {
-            throw new ArgumentException(
-                "AWS region setting is missing. Pass it using the 'region' parameter or the AWS_REGION environment variable."
-            );
-        }
-
+        var region = LoadRegion();
         if (!HostnameParts.IsValidHostnamePart(region))
         {
             throw new ArgumentException("region is not a valid DNS label.", nameof(region));
         }
 
-        return region!;
+        return region;
     }
 
     private async Task<AnthropicAwsCredentials> ResolveCredentialsAsync(
@@ -597,12 +601,8 @@ public class AnthropicProvider
             );
         }
 
-        return new AnthropicAwsCredentials(
-            ExplicitBaseUrl ? Options.Region ?? "us-east-1" : ResolveRegion(),
-            accessKey!,
-            secret!,
-            token
-        );
+        // The signing branch sets the region.
+        return new AnthropicAwsCredentials(string.Empty, accessKey!, secret!, token);
     }
 
     private static Dictionary<string, string?> ToStringMap(Dictionary<string, string?> headers)
@@ -1062,34 +1062,15 @@ public sealed class AnthropicAwsProvider : AnthropicProvider
         : base(httpClient, PrepareAws(options))
     {
         Aws = true;
-        if (options == null)
-        {
-            ExplicitBaseUrl = true;
-        }
-        else
-        {
-            var trimmed = Options.BaseUrl.Trim().TrimEnd('/');
-            ExplicitBaseUrl =
-                !trimmed.Equals("https://api.anthropic.com", StringComparison.OrdinalIgnoreCase)
-                && !trimmed.Equals(
-                    "https://api.anthropic.com/v1",
-                    StringComparison.OrdinalIgnoreCase
-                );
-        }
+        var trimmed = Options.BaseUrl.Trim().TrimEnd('/');
+        ExplicitBaseUrl =
+            !trimmed.Equals("https://api.anthropic.com", StringComparison.OrdinalIgnoreCase)
+            && !trimmed.Equals("https://api.anthropic.com/v1", StringComparison.OrdinalIgnoreCase);
     }
 
     private static AnthropicOptions PrepareAws(AnthropicOptions? options)
     {
-        if (options == null)
-        {
-            return new AnthropicOptions
-            {
-                BaseUrl = "https://aws-external-anthropic.us-east-1.api.aws",
-                ApiKeyEnvironmentVariable = "ANTHROPIC_AWS_API_KEY",
-            };
-        }
-
-        var copy = options.Copy();
+        var copy = options?.Copy() ?? new AnthropicOptions();
         if (copy.ApiKeyEnvironmentVariable == "ANTHROPIC_API_KEY")
         {
             copy.ApiKeyEnvironmentVariable = "ANTHROPIC_AWS_API_KEY";
@@ -1145,7 +1126,6 @@ public static class AnthropicServiceCollectionExtensions
         {
             var options = new AnthropicOptions
             {
-                BaseUrl = "https://aws-external-anthropic.us-east-1.api.aws",
                 ApiKeyEnvironmentVariable = "ANTHROPIC_AWS_API_KEY",
             };
             configure?.Invoke(options);
