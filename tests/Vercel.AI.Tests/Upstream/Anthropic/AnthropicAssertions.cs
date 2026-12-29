@@ -1863,9 +1863,10 @@ internal static class AnthropicAssertions
                     new[]
                     {
                         new AnthropicSkillFile(
-                            "caf\u00e9/index.ts",
+                            "index.ts",
                             System.Text.Encoding.UTF8.GetBytes("console.log(\"hello\")")
                         ),
+                        new AnthropicSkillFile("caf\u00e9.ts", System.Array.Empty<byte>()),
                     },
                     displayTitle,
                     CancellationToken.None
@@ -1887,11 +1888,16 @@ internal static class AnthropicAssertions
         Assert.Equal("test-api-key", handler.Headers["x-api-key"]);
         Assert.Contains("files[]", handler.Body);
         // the path is written as UTF-8, as FormData writes it
-        Assert.Contains("filename=\"caf\u00e9/index.ts\"", handler.Body);
+        Assert.Contains("filename=\"caf\u00e9.ts\"", handler.Body);
         if (displayTitle != null)
         {
-            Assert.Contains("display_title", handler.Body);
-            Assert.Contains(displayTitle, handler.Body);
+            // the whole value of the part, so an empty title differs from a default one
+            Assert.Matches(
+                "name=\"?display_title\"?\r\n\r\n"
+                    + System.Text.RegularExpressions.Regex.Escape(displayTitle)
+                    + "\r\n--",
+                handler.Body
+            );
         }
         else
         {
