@@ -2,6 +2,15 @@
 
 `AnthropicAwsProvider` in the `Vercel.AI.Anthropic` namespace creates the Claude Platform on AWS models. They use the Anthropic Messages API, so they take the Anthropic model ids and the `anthropic` provider options. See [Anthropic](anthropic.md) for the provider options and [Providers](providers.md) for authentication.
 
+## Region
+
+Set `AnthropicOptions.Region` or the `AWS_REGION` environment variable. There is no default region. A missing region throws `LoadSettingError`:
+
+- Without a `BaseUrl`, the host is `https://aws-external-anthropic.{region}.api.aws/v1`, so the region is needed when the model is created. It must be a single DNS label.
+- With a `BaseUrl`, an API key needs no region. SigV4 signing needs one for each signed request.
+
+The same region signs the request. It wins over the `Region` of the credentials that `CredentialProvider` returns.
+
 ## Model capabilities
 
 Use `AnthropicAwsModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Anthropic` to look up a model's declared capabilities and provider options, grouped by endpoint.

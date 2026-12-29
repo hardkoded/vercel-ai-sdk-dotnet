@@ -9,6 +9,7 @@ using Vercel.AI.Anthropic;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests;
 
@@ -1038,7 +1039,7 @@ internal static class AnthropicAssertions
                 AnthropicParity.Ok(),
                 new AnthropicOptions { WorkspaceId = "wrkspc_test", ApiKey = "test-api-key" }
             );
-            var exception = Assert.Throws<ArgumentException>(() =>
+            var exception = Assert.Throws<LoadSettingError>(() =>
                 provider.LanguageModel("claude-sonnet-4-6")
             );
             Assert.Contains("region", exception.Message, StringComparison.OrdinalIgnoreCase);
