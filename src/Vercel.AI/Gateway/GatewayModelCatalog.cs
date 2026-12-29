@@ -522,23 +522,6 @@ internal static class GatewayModelCatalog
                     },
                 },
             },
-            ["anthropic/claude-opus-4.8-fast"] = new()
-            {
-                Providers = ["anthropic", "bedrock", "claudeaws", "vertex"],
-                Variant = GatewayModelVariant.Fast,
-                Reasoning = true,
-                Fast = true,
-                AutoCache = AutoCacheKind.Anthropic,
-                BedrockAnthropic = true,
-                VertexAnthropic = true,
-                Overrides = new Dictionary<string, IReadOnlyDictionary<string, ModelCapability>>
-                {
-                    ["anthropic"] = new Dictionary<string, ModelCapability>
-                    {
-                        ["taskBudget"] = ModelCapability.Unknown,
-                    },
-                },
-            },
             ["anthropic/claude-opus-5"] = new()
             {
                 Providers = ["anthropic", "bedrock", "claudeaws", "vertex"],
@@ -1486,7 +1469,6 @@ internal static class GatewayModelCatalog
                 Reasoning = true,
             },
             ["humansand/ampersand-v0.1"] = new() { Providers = ["humansand"], Reasoning = true },
-            ["inception/mercury-3"] = new() { Providers = ["inception"], Reasoning = true },
             ["inclusionai/ling-3.0-flash"] = new() { Providers = ["novita"], Reasoning = true },
             ["inclusionai/ling-3.0-flash-fin"] = new() { Providers = ["novita"], Reasoning = true },
             ["inclusionai/ling-3.0-flash-sante"] = new()
@@ -1679,6 +1661,7 @@ internal static class GatewayModelCatalog
                     },
                 },
             },
+            ["moonshotai/kimi-k3.2-flash"] = new() { Providers = ["moonshotai"], Reasoning = true },
             ["morph/morph-v3-fast"] = new() { Providers = ["morph"], Reasoning = false },
             ["morph/morph-v3-large"] = new() { Providers = ["morph"], Reasoning = false },
             ["nvidia/nemotron-3-super-120b-a12b"] = new()
@@ -3503,6 +3486,7 @@ internal static class GatewayModelCatalog
             },
             ["modaic/mo"] = new() { Providers = ["modaic"] },
             ["nace-ai/drex-max-v2"] = new() { Providers = ["nace-ai"] },
+            ["nace-ai/drex-max-v2.5"] = new() { Providers = ["nace-ai"] },
             ["openai/gpt-6-luna-decisions"] = new() { Providers = ["openai"] },
             ["parallel/parallel-decisions-fast"] = new() { Providers = ["parallel"] },
             ["perplexity/pplx-decider-flash-v1.2"] = new() { Providers = ["perplexity"] },

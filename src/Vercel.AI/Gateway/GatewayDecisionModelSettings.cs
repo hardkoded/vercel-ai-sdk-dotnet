@@ -62,6 +62,9 @@ public static class GatewayDecisionModelId
     /// <summary><c>nace-ai/drex-max-v2</c>.</summary>
     public const string NaceAiDrexMaxV2 = "nace-ai/drex-max-v2";
 
+    /// <summary><c>nace-ai/drex-max-v2.5</c>.</summary>
+    public const string NaceAiDrexMaxV25 = "nace-ai/drex-max-v2.5";
+
     /// <summary><c>openai/gpt-6-luna-decisions</c>.</summary>
     public const string OpenaiGpt6LunaDecisions = "openai/gpt-6-luna-decisions";
 

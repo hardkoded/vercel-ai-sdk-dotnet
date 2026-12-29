@@ -152,9 +152,6 @@ public static class GatewayModelId
     /// <summary><c>anthropic/claude-opus-4.8-batch</c>.</summary>
     public const string AnthropicClaudeOpus48Batch = "anthropic/claude-opus-4.8-batch";
 
-    /// <summary><c>anthropic/claude-opus-4.8-fast</c>.</summary>
-    public const string AnthropicClaudeOpus48Fast = "anthropic/claude-opus-4.8-fast";
-
     /// <summary><c>anthropic/claude-opus-5</c>.</summary>
     public const string AnthropicClaudeOpus5 = "anthropic/claude-opus-5";
 
@@ -370,9 +367,6 @@ public static class GatewayModelId
     /// <summary><c>humansand/ampersand-v0.1</c>.</summary>
     public const string HumansandAmpersandV01 = "humansand/ampersand-v0.1";
 
-    /// <summary><c>inception/mercury-3</c>.</summary>
-    public const string InceptionMercury3 = "inception/mercury-3";
-
     /// <summary><c>inclusionai/ling-3.0-flash</c>.</summary>
     public const string InclusionaiLing30Flash = "inclusionai/ling-3.0-flash";
 
@@ -522,6 +516,9 @@ public static class GatewayModelId
 
     /// <summary><c>moonshotai/kimi-k3.1-pro-highspeed</c>.</summary>
     public const string MoonshotaiKimiK31ProHighspeed = "moonshotai/kimi-k3.1-pro-highspeed";
+
+    /// <summary><c>moonshotai/kimi-k3.2-flash</c>.</summary>
+    public const string MoonshotaiKimiK32Flash = "moonshotai/kimi-k3.2-flash";
 
     /// <summary><c>morph/morph-v3-fast</c>.</summary>
     public const string MorphMorphV3Fast = "morph/morph-v3-fast";
