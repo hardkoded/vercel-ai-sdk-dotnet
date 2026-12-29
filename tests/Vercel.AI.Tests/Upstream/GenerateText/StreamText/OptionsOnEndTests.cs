@@ -4,6 +4,7 @@
 
 using System.Text;
 using System.Text.Json;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
 using static Vercel.AI.Tests.Upstream.GenerateText.StreamText.ToolExecutionApprovalStreamSupport;
 
@@ -405,11 +406,11 @@ public sealed class OptionsOnEndTests
     private static void AssertFilesContent(IReadOnlyList<GeneratedContent> content)
     {
         Assert.Equal(3, content.Count);
-        var first = Assert.IsType<GeneratedFile>(content[0]);
+        var first = Assert.IsType<GeneratedFileContent>(content[0]).File;
         Assert.Equal("Hello World", Encoding.UTF8.GetString(first.Data));
         Assert.Equal("text/plain", first.MediaType);
         Assert.Equal("Hello!", Assert.IsType<GeneratedText>(content[1]).Text);
-        var second = Assert.IsType<GeneratedFile>(content[2]);
+        var second = Assert.IsType<GeneratedFileContent>(content[2]).File;
         Assert.Equal("QkFVRw==", Convert.ToBase64String(second.Data));
         Assert.Equal("image/jpeg", second.MediaType);
     }

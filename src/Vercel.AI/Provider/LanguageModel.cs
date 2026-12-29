@@ -665,8 +665,18 @@ public class GeneratedFile : GeneratedContent
     /// <summary>IANA media type.</summary>
     public string MediaType { get; }
 
-    /// <summary>Provider metadata for this file, keyed by provider name.</summary>
+    /// <summary>
+    /// Provider metadata for this file, keyed by provider name. A model sets it on the files it returns. In the content of a result,
+    /// it is on <see cref="GenerateText.GeneratedFileContent"/> instead, and the file has none.
+    /// </summary>
     public JsonElement? ProviderMetadata { get; init; }
+
+    // Maps to the `new DefaultGeneratedFile({ data, mediaType })` of convertLanguageModelContent: the file of a content part
+    // has no provider metadata. The data is passed on as it is, without a conversion.
+    internal GeneratedFile WithoutProviderMetadata() =>
+        ProviderMetadata is null ? this
+        : _data is { } data ? new GeneratedFile(data, MediaType)
+        : new GeneratedFile(_base64!, MediaType);
 
     /// <summary>
     /// File decoded as a UTF-8 string. Useful for text-based files such as SVGs. Decoded on first read and cached.

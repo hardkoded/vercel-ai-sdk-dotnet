@@ -29,7 +29,9 @@ Public types in the `Vercel.AI.GenerateText` namespace.
 | [DownloadException](/api/Vercel.AI.GenerateText/DownloadException/) | A download failed or the URL is not safe to fetch. Maps to DownloadError. |
 | [DownloadUrls](/api/Vercel.AI.GenerateText/DownloadUrls/) | Rejects unsafe file URLs before a download starts. Maps to validateDownloadUrl. |
 | [FingerprintTool](/api/Vercel.AI.GenerateText/FingerprintTool/) | A tool definition pinned by FingerprintTools(IReadOnlyDictionary&lt;string, FingerprintTool&gt;). |
+| [GeneratedFileContent](/api/Vercel.AI.GenerateText/GeneratedFileContent/) | A file in the content of a generation result or step. It keeps the provider metadata apart from the file, so File has none. Maps to the file part of ContentPart. A model returns a GeneratedFile instead. |
 | [GeneratedFileUrl](/api/Vercel.AI.GenerateText/GeneratedFileUrl/) | A generated file that still points at a URL. |
+| [GeneratedReasoningFileUrl](/api/Vercel.AI.GenerateText/GeneratedReasoningFileUrl/) | A reasoning file that still points at a URL. Maps to a V4 reasoning-file part with URL data. Generation downloads it into a GeneratedReasoningFile. |
 | [GenericToolApprovalOptions](/api/Vercel.AI.GenerateText/GenericToolApprovalOptions/) | The options a GenericToolApprovalFunction receives. Maps to the options of GenericToolApprovalFunction. |
 | [InvalidToolApproval](/api/Vercel.AI.GenerateText/InvalidToolApproval/) | An approved tool call whose input failed validation. Maps to a collected approval with an error. |
 | [InvalidToolApprovalException](/api/Vercel.AI.GenerateText/InvalidToolApprovalException/) | An approval response names an unknown approval id. |

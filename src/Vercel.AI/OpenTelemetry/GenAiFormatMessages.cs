@@ -83,8 +83,8 @@ internal static class GenAiFormatMessages
                 case GeneratedReasoning reasoning:
                     parts.Add(Reasoning(reasoning.Text));
                     break;
-                case GeneratedFile file:
-                    parts.Add(File(file.MediaType, null, Convert.ToBase64String(file.Data)));
+                case GeneratedFileContent file:
+                    parts.Add(File(file.File.MediaType, null, file.File.Base64));
                     break;
                 case GeneratedFileUrl file:
                     parts.Add(Uri(Modality(file.MediaType), file.MediaType, file.Url.ToString()));

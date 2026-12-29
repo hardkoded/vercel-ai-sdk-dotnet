@@ -2367,7 +2367,7 @@ internal static class Generation
                                 break;
                             case FilePart filePart:
                                 contentOrder.Add(
-                                    StreamContentAccumulator.ToFileContent(
+                                    new GeneratedFileContent(
                                         filePart.File,
                                         filePart.ProviderMetadata
                                     )
@@ -3115,13 +3115,19 @@ internal static class Generation
                     GeneratedToolApprovalRequest { ToolCall: null } request =>
                         ResolveApprovalRequest(request, toolCalls),
                     GeneratedToolCall => toolCalls[nextToolCall++],
-                    GeneratedFileUrl remote when resolveFiles =>
+                    GeneratedFile file => new GeneratedFileContent(
+                        file.WithoutProviderMetadata(),
+                        file.ProviderMetadata
+                    ),
+                    GeneratedFileUrl remote when resolveFiles => new GeneratedFileContent(
                         await ResolveGeneratedFileDataAsync(
                                 remote,
                                 options.ExperimentalDownload,
                                 cancellationToken
                             )
                             .ConfigureAwait(false),
+                        remote.ProviderMetadata
+                    ),
                     GeneratedReasoningFileUrl remote when resolveFiles =>
                         await ResolveGeneratedReasoningFileAsync(
                                 remote,
@@ -3268,10 +3274,7 @@ internal static class Generation
             var downloaded = await Download
                 .GetAsync(remote.Url, null, cancellationToken)
                 .ConfigureAwait(false);
-            return new GeneratedFile(downloaded.Data, remote.MediaType)
-            {
-                ProviderMetadata = remote.ProviderMetadata,
-            };
+            return new GeneratedFile(downloaded.Data, remote.MediaType);
         }
 
         var results = await download(
@@ -3292,10 +3295,7 @@ internal static class Generation
             );
         }
 
-        return new GeneratedFile(result.Data, remote.MediaType)
-        {
-            ProviderMetadata = remote.ProviderMetadata,
-        };
+        return new GeneratedFile(result.Data, remote.MediaType);
     }
 
     private static async Task<StepResult> FinishStepAsync(
@@ -3351,8 +3351,8 @@ internal static class Generation
                     reasoningParts.Add(generatedReasoning.Text);
                     reasoningMetadata.Add(generatedReasoning.ProviderMetadata);
                     break;
-                case GeneratedFile file:
-                    files.Add(file);
+                case GeneratedFileContent file:
+                    files.Add(file.File);
                     break;
             }
         }

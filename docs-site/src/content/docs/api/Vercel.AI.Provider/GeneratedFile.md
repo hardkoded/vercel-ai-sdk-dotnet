@@ -25,7 +25,7 @@ A generated file.
 
 **Derived:** [GoogleGeneratedFile](/api/Vercel.AI.Google/GoogleGeneratedFile/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L637)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L638)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates file content from bytes. Maps to `new DefaultGeneratedFile({ data: Uint8
 | `data` | [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte) |  |
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L640)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L641)
 
 <a id="Vercel_AI_Provider_GeneratedFile__ctor_System_String_System_String_"></a>
 
@@ -70,7 +70,7 @@ Creates file content from a base64 string. Maps to `new DefaultGeneratedFile({ d
 | `base64` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L648)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L649)
 
 ## Properties
 
@@ -89,7 +89,7 @@ File as a base64 string. Encoded on first read and cached. Maps to `DefaultGener
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L662)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L663)
 
 <a id="Vercel_AI_Provider_GeneratedFile_Data_"></a>
 <a id="Vercel_AI_Provider_GeneratedFile_Data"></a>
@@ -106,7 +106,7 @@ File bytes. Decoded from base64 on first read and cached. Maps to `DefaultGenera
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L659)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L660)
 
 <a id="Vercel_AI_Provider_GeneratedFile_MediaType_"></a>
 <a id="Vercel_AI_Provider_GeneratedFile_MediaType"></a>
@@ -123,7 +123,25 @@ IANA media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L665)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L666)
+
+<a id="Vercel_AI_Provider_GeneratedFile_ProviderMetadata_"></a>
+<a id="Vercel_AI_Provider_GeneratedFile_ProviderMetadata"></a>
+
+### ProviderMetadata
+
+
+```csharp
+public JsonElement? ProviderMetadata { get; init; }
+```
+
+
+Provider metadata for this file, keyed by provider name. A model sets it on the files it returns. In the content of a result,
+it is on [GeneratedFileContent](/api/Vercel.AI.GenerateText/GeneratedFileContent/) instead, and the file has none.
+
+**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L672)
 
 <a id="Vercel_AI_Provider_GeneratedFile_Text_"></a>
 <a id="Vercel_AI_Provider_GeneratedFile_Text"></a>
@@ -141,4 +159,4 @@ Maps to `DefaultGeneratedFile.text`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L671)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L685)

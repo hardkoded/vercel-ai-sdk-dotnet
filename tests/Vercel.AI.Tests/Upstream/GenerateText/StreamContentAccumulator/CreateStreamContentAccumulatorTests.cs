@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
 using Accumulator = Vercel.AI.GenerateText.StreamContentAccumulator;
 
@@ -170,7 +171,9 @@ public sealed class CreateStreamContentAccumulatorTests
         accumulator.AddPart(new TextDeltaPart("1", "next"));
         accumulator.AddPart(new TextEndPart("1"));
 
-        Assert.Same(file, Assert.Single(firstContent));
+        var first = Assert.IsType<GeneratedFileContent>(Assert.Single(firstContent));
+        Assert.Same(file, first.File);
+        Assert.Null(first.ProviderMetadata);
         var next = Assert.IsType<GeneratedText>(Assert.Single(accumulator.Content));
         Assert.Equal("next", next.Text);
     }
