@@ -1,6 +1,6 @@
 ---
 title: "EventSourceParser"
-description: "Incremental Server-Sent Events parser. A UTF-8 BOM is ignored at the start of the stream. A trailing carriage return is held until the next chunk so it can f..."
+description: "Incremental Server-Sent Events parser. A UTF-8 BOM is ignored at the start of the stream. A line that ends in a trailing carriage return, which can be half o..."
 editUrl: false
 prev: false
 next: false
@@ -20,12 +20,13 @@ public sealed class EventSourceParser
 
 
 Incremental Server-Sent Events parser. A UTF-8 BOM is ignored at the start of the
-stream. A trailing carriage return is held until the next chunk so it can form
-a `\r\n` line ending. `[DONE]` is ordinary data.
+stream. A line that ends in a trailing carriage return, which can be half of a
+`\r\n` line ending, is held until a later chunk has a line break.
+`[DONE]` is ordinary data.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L58)
 
 ## Constructors
 
@@ -46,9 +47,9 @@ Creates a parser.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `maxBufferSize` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) | Maximum number of characters buffered for one event (the `maxBufferSize` option of `eventsource-parser`). [Feed(string, Action&lt;EventSourceMessage&gt;, Action&lt;int&gt;, Action&lt;string&gt;, Action&lt;string&gt;)](#Vercel_AI_ProviderUtils_EventSourceParser_Feed_System_String_System_Action_Vercel_AI_ProviderUtils_EventSourceMessage__System_Action_System_Int32__System_Action_System_String__System_Action_System_String__) throws a [ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) of type `max-buffer-size-exceeded` when it is exceeded. Null means no limit. |
+| `maxBufferSize` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) | Maximum number of characters buffered for one event (the `maxBufferSize` option of `eventsource-parser`). [Feed(string, Action&lt;EventSourceMessage&gt;, Action&lt;int&gt;, Action&lt;string&gt;, Action&lt;string&gt;)](#Vercel_AI_ProviderUtils_EventSourceParser_Feed_System_String_System_Action_Vercel_AI_ProviderUtils_EventSourceMessage__System_Action_System_Int32__System_Action_System_String__System_Action_System_String__) throws a [ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) of type `max-buffer-size-exceeded` when it is exceeded, and every later call throws until [Reset(bool, Action&lt;int&gt;, Action&lt;string&gt;, Action&lt;string&gt;)](#Vercel_AI_ProviderUtils_EventSourceParser_Reset_System_Boolean_System_Action_System_Int32__System_Action_System_String__System_Action_System_String__). Null means no limit. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L78)
 
 ## Methods
 
@@ -63,7 +64,10 @@ public void Feed(string? chunk, Action<EventSourceMessage> onEvent, Action<int>?
 ```
 
 
-Feeds the next text chunk. Callbacks run for events completed by this chunk.
+Feeds the next text chunk. Callbacks run for events completed by this chunk. The maximum
+buffer size is checked after each line, so the callbacks of earlier events in the chunk
+run before a [ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) is thrown. As in `eventsource-parser`, a single
+`data:` line that a blank line follows, in text without a carriage return, is not checked.
 
 **Parameters**
 
@@ -75,7 +79,13 @@ Feeds the next text chunk. Callbacks run for events completed by this chunk.
 | `onComment` | [Action&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
 | `onError` | [Action&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L79)
+**Exceptions**
+
+| Type | Condition |
+| --- | --- |
+| [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception) | The parser exceeded its maximum buffer size and was not reset. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L92)
 
 <a id="Vercel_AI_ProviderUtils_EventSourceParser_Reset_"></a>
 <a id="Vercel_AI_ProviderUtils_EventSourceParser_Reset_System_Boolean_System_Action_System_Int32__System_Action_System_String__System_Action_System_String__"></a>
@@ -101,4 +111,4 @@ It does not dispatch a data event.
 | `onComment` | [Action&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
 | `onError` | [Action&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L161)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L195)
