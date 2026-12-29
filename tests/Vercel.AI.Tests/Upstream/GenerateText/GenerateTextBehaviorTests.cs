@@ -266,7 +266,7 @@ public sealed class GenerateTextBehaviorTests
             var part = Assert.Single(result.Content, part => part.Type == type);
             var data = part switch
             {
-                GeneratedFile file => file.Data,
+                GeneratedFileContent file => file.File.Data,
                 GeneratedReasoningFile file => file.Data,
                 _ => throw new InvalidOperationException("Expected a generated file"),
             };
@@ -278,6 +278,42 @@ public sealed class GenerateTextBehaviorTests
         {
             Vercel.AI.Util.Download.Fetch = previous;
         }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/generate-text.test.ts::generateText > result.files::should contain files",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_contain_files()
+    {
+        var result = await Client()
+            .GenerateTextAsync(
+                new GenerateTextOptions
+                {
+                    Model = new TestLanguageModel
+                    {
+                        OnGenerate = _ => new LanguageModelGenerateResult(
+                            new GeneratedContent[]
+                            {
+                                new GeneratedText("Hello, world!"),
+                                new GeneratedFile(new byte[] { 1, 2, 3 }, "image/png"),
+                                new GeneratedFile("QkFVRw==", "image/jpeg"),
+                            },
+                            FinishReason.Stop,
+                            new LanguageModelUsage(3, 10, 13),
+                            "stop"
+                        ),
+                    },
+                    Prompt = "prompt",
+                }
+            );
+
+        Assert.Equal(
+            new[] { ("AQID", "image/png"), ("QkFVRw==", "image/jpeg") },
+            result.Files.Select(file => (file.Base64, file.MediaType)).ToArray()
+        );
+        Assert.All(result.Files, file => Assert.Null(file.ProviderMetadata));
     }
 
     [Fact]
@@ -311,13 +347,16 @@ public sealed class GenerateTextBehaviorTests
             files0: new[] { File("c3RlcC0w") },
             files1: new[] { File("c3RlcC0x") }
         );
-        var fileParts = result.Content.OfType<GeneratedFile>().ToArray();
+        var fileParts = result
+            .Content.OfType<GeneratedFileContent>()
+            .Select(part => part.File)
+            .ToArray();
         Assert.Equal(
             new[] { "c3RlcC0w", "c3RlcC0x" },
             fileParts.Select(part => Convert.ToBase64String(part.Data)).ToArray()
         );
         Assert.All(fileParts, part => Assert.Equal("text/plain", part.MediaType));
-        Assert.Single(result.FinalStep.Content.OfType<GeneratedFile>());
+        Assert.Single(result.FinalStep.Content.OfType<GeneratedFileContent>());
     }
 
     [Fact]

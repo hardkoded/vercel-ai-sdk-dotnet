@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using static Vercel.AI.Tests.ToResponseMessages.ResponseMessagesAssert;
@@ -307,7 +308,10 @@ public sealed class ToResponseMessagesTests
     public void Should_include_images_in_the_assistant_message()
     {
         var result = ToResponse(
-            [new GeneratedText("Here is an image"), new GeneratedFile(PngBytes, "image/png")],
+            [
+                new GeneratedText("Here is an image"),
+                new GeneratedFileContent(new GeneratedFile(PngBytes, "image/png")),
+            ],
             []
         );
 
@@ -330,8 +334,8 @@ public sealed class ToResponseMessagesTests
         var result = ToResponse(
             [
                 new GeneratedText("Here are multiple images"),
-                new GeneratedFile(PngBytes, "image/png"),
-                new GeneratedFile(jpegBytes, "image/jpeg"),
+                new GeneratedFileContent(new GeneratedFile(PngBytes, "image/png")),
+                new GeneratedFileContent(new GeneratedFile(jpegBytes, "image/jpeg")),
             ],
             []
         );
@@ -349,7 +353,10 @@ public sealed class ToResponseMessagesTests
     public void Should_handle_Uint8Array_images()
     {
         var result = ToResponse(
-            [new GeneratedText("Here is a binary image"), new GeneratedFile(PngBytes, "image/png")],
+            [
+                new GeneratedText("Here is a binary image"),
+                new GeneratedFileContent(new GeneratedFile(PngBytes, "image/png")),
+            ],
             []
         );
 
@@ -373,7 +380,7 @@ public sealed class ToResponseMessagesTests
                     "Thinking text",
                     Json("{\"testProvider\":{\"signature\":\"sig\"}}")
                 ),
-                new GeneratedFile(PngBytes, "image/png"),
+                new GeneratedFileContent(new GeneratedFile(PngBytes, "image/png")),
                 new GeneratedText("Combined response"),
                 new GeneratedToolCall("123", "testTool", "{}"),
             ],

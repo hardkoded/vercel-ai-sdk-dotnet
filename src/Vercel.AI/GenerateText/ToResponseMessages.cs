@@ -151,12 +151,12 @@ internal static class ToResponseMessages
                         )
                     );
                     break;
-                case GeneratedFile file:
+                case GeneratedFileContent file:
                     content.Add(
                         new AssistantFilePart(
-                            file.MediaType,
+                            file.File.MediaType,
                             null,
-                            file.Data,
+                            file.File.Data,
                             providerOptions: Generation.ToProviderOptions(file.ProviderMetadata)
                         )
                     );

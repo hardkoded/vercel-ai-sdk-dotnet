@@ -597,7 +597,7 @@ internal static class LanguageModelCallStreaming
                             )
                             .ConfigureAwait(false);
                     _modelCallContent.AddContent(
-                        StreamContentAccumulator.ToFileContent(file, filePart.ProviderMetadata)
+                        new GeneratedFileContent(file, filePart.ProviderMetadata)
                     );
 
                     controller.Add(new FilePart(file, filePart.ProviderMetadata));

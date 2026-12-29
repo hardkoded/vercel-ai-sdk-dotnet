@@ -4,6 +4,7 @@
 
 using System.Text;
 using System.Text.Json;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
@@ -741,7 +742,7 @@ public sealed class BatchTests
             Assert.Equal(type, file.Type);
             var bytes = file switch
             {
-                GeneratedFile generated => generated.Data,
+                GeneratedFileContent generated => generated.File.Data,
                 GeneratedReasoningFile reasoning => reasoning.Data,
                 _ => throw new InvalidOperationException("Unexpected content " + file.GetType()),
             };

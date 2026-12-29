@@ -57,7 +57,7 @@ public sealed class FormatOutputContentTests
                     new GeneratedReasoning(""),
                     new GeneratedReasoningFile(file, "image/png"),
                     new GeneratedCustom("anthropic.compaction"),
-                    new GeneratedFile(file, "image/png"),
+                    new GeneratedFileContent(new GeneratedFile(file, "image/png")),
                     new GeneratedSource("source-1", "https://example.com", null),
                     GeneratedToolResult.Create("call-1", "search", new { hits = 1 }),
                     new GeneratedToolResult("call-3", "search", "null", isError: true)

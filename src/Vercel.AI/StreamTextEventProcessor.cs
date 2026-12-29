@@ -380,13 +380,16 @@ internal sealed class StreamTextEventProcessor
                     break;
                 case GeneratedFileUrl remote:
                     content.Add(
-                        await Generation
-                            .ResolveGeneratedFileDataAsync(
-                                remote,
-                                _options.ExperimentalDownload,
-                                Token
-                            )
-                            .ConfigureAwait(false)
+                        new GeneratedFileContent(
+                            await Generation
+                                .ResolveGeneratedFileDataAsync(
+                                    remote,
+                                    _options.ExperimentalDownload,
+                                    Token
+                                )
+                                .ConfigureAwait(false),
+                            remote.ProviderMetadata
+                        )
                     );
                     break;
                 case GeneratedReasoningFileUrl remote:
@@ -428,8 +431,8 @@ internal sealed class StreamTextEventProcessor
                 case GeneratedReasoning generatedReasoning:
                     reasoningText.Append(generatedReasoning.Text);
                     break;
-                case GeneratedFile file:
-                    files.Add(file);
+                case GeneratedFileContent file:
+                    files.Add(file.File);
                     break;
             }
         }
