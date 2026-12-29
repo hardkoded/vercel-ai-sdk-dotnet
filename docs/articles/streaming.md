@@ -283,7 +283,7 @@ A chat transport sends the conversation to a chat endpoint and returns the respo
 - `DefaultChatTransport` reads the UI message stream protocol (server-sent events). `ResumeStreamIsReplay` defaults to `true`. Set it to `false` for endpoints that only continue the interrupted response.
 - `TextStreamChatTransport` reads a plain text stream and wraps it in UI message chunks.
 
-A failed response throws an `ApiException`. An empty body throws `EmptyResponseBodyError`. A reconnect request goes to `{Api}/{chatId}/stream`. The chat ID is percent-encoded as one path segment, and `.` and `..` throw `InvalidArgumentError`.
+A failed response throws an `ApiException`. A response without a body throws `EmptyResponseBodyError`. A reconnect request goes to `{Api}/{chatId}/stream`. The chat ID is percent-encoded as one path segment, and `.` and `..` throw `InvalidArgumentError`.
 
 ### DirectChatTransport
 

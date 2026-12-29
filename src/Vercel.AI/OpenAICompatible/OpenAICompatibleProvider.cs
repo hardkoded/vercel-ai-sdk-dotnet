@@ -441,8 +441,10 @@ public class OpenAICompatibleProvider : ProviderBase
         IReadOnlyDictionary<string, string> copied;
         int status;
         bool success;
+        bool hasNullBody;
         try
         {
+            hasNullBody = ResponseHandlers.HasNullBody(response);
             bytes = await CancellableReads
                 .ReadAsByteArrayAsync(response.Content, cancellationToken)
                 .ConfigureAwait(false);
@@ -472,6 +474,7 @@ public class OpenAICompatibleProvider : ProviderBase
 
         return new OpenAICompatibleBinaryResponse(bytes, copied, status)
         {
+            HasNullBody = hasNullBody,
             RequestBodyValues = bodyValues,
         };
     }
@@ -1403,6 +1406,9 @@ public sealed class OpenAICompatibleBinaryResponse
 
     /// <summary>Request body values of the call, for an error about the bytes. Read only when that error is built.</summary>
     internal Func<object?>? RequestBodyValues { get; init; }
+
+    /// <summary>The response had no body, unlike one with an empty body.</summary>
+    internal bool HasNullBody { get; init; }
 }
 
 /// <summary>An open SSE response. The caller disposes it.</summary>

@@ -49,6 +49,9 @@ internal sealed class RequestCaptureHandler : HttpMessageHandler
     /// <summary>A streamed body that replaces the scripted response.</summary>
     public HttpContent? ResponseContent { get; set; }
 
+    /// <summary>Answers without a body, as <c>new Response(null)</c> does.</summary>
+    public bool NullBody { get; set; }
+
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken
@@ -91,6 +94,11 @@ internal sealed class RequestCaptureHandler : HttpMessageHandler
             {
                 message.Content.Headers.TryAddWithoutValidation(pair.Key, pair.Value);
             }
+        }
+
+        if (NullBody)
+        {
+            message.Content = null;
         }
 
         return message;

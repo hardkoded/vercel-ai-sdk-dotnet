@@ -164,8 +164,7 @@ public static class CallCompletionApi
                     .ConfigureAwait(false);
             }
 
-            // HttpResponseMessage has no null body: an absent body reads as a zero-length content.
-            if (response.Content is null || response.Content.Headers.ContentLength == 0)
+            if (ResponseHandlers.HasNullBody(response))
             {
                 throw new EmptyResponseBodyError("The response body is empty.");
             }

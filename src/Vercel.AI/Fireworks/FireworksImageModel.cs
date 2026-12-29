@@ -174,12 +174,7 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
         var binary = await _provider
             .PostBinaryAsync(RequestUri(), body.StringifyJson(), headers, cancellationToken)
             .ConfigureAwait(false);
-        if (binary.Body.Length == 0)
-        {
-            var error = new ApiException("Response body is empty", binary.StatusCode, string.Empty);
-            error.SetRequestBodyValues(binary.RequestBodyValues?.Invoke());
-            throw error;
-        }
+        ThrowIfNullBody(binary, RequestUri());
 
         return new ImageGenerationResult(
             new[] { new GeneratedImage("image/png", binary.Body, null) },
@@ -240,6 +235,7 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
                         cancellationToken
                     )
                     .ConfigureAwait(false);
+                ThrowIfNullBody(image, new Uri(sample!));
                 return new ImageGenerationResult(
                     new[] { new GeneratedImage("image/png", image.Body, sample) },
                     warnings,
@@ -256,6 +252,23 @@ public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
 
             await Task.Delay(PollInterval, cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    // The null-body check of upstream's createBinaryResponseHandler. An empty image is returned as is.
+    private static void ThrowIfNullBody(OpenAICompatibleBinaryResponse response, Uri uri)
+    {
+        if (!response.HasNullBody)
+        {
+            return;
+        }
+
+        var error = new ApiException("Response body is empty", response.StatusCode, null)
+        {
+            Url = uri.AbsoluteUri,
+            ResponseHeaders = response.Headers,
+        };
+        error.SetRequestBodyValues(response.RequestBodyValues?.Invoke());
+        throw error;
     }
 
     // Maps to asyncSubmitResponseSchema.
