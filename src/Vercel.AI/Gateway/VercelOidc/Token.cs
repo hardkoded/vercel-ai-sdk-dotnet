@@ -2,6 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using Vercel.AI.Gateway.VercelCliConfig;
+
 namespace Vercel.AI.Gateway.VercelOidc;
 
 /// <summary>Maps to <c>token.ts</c> in <c>@vercel/oidc</c>.</summary>
@@ -10,7 +12,7 @@ internal static class Token
     // .NET-only: concurrent refreshes would each spend the same refresh token, and a rejected one clears auth.json.
     private static readonly SemaphoreSlim s_refreshLock = new(1, 1);
 
-    /// <summary>Refreshes the OIDC token from the cache or the Vercel API and publishes it in <c>VERCEL_OIDC_TOKEN</c>.</summary>
+    /// <summary>Refreshes the OIDC token from the cache, the Vercel API or the Vercel CLI and publishes it in <c>VERCEL_OIDC_TOKEN</c>.</summary>
     public static async Task RefreshTokenAsync(
         VercelOidcTokenOptions? options,
         CancellationToken cancellationToken
@@ -50,12 +52,26 @@ internal static class Token
                 )
             )
             {
-                var authToken = await TokenUtil
-                    .GetVercelTokenAsync(options, cancellationToken)
-                    .ConfigureAwait(false);
-                maybeToken = await TokenUtil
-                    .GetVercelOidcTokenAsync(authToken, projectId!, teamId, cancellationToken)
-                    .ConfigureAwait(false);
+                var configDir = TokenUtil.GetVercelDataDir()!;
+                if (
+                    CredStorage.GetLikelyEffectiveCredStorage(configDir) == "keyring"
+                    || IsDpopLoginEnabled()
+                )
+                {
+                    maybeToken = await TokenUtil
+                        .GetVercelOidcTokenFromCliAsync(projectId!, teamId, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+                else
+                {
+                    var authToken = await TokenUtil
+                        .GetVercelTokenAsync(options, cancellationToken)
+                        .ConfigureAwait(false);
+                    maybeToken = await TokenUtil
+                        .GetVercelOidcTokenAsync(authToken, projectId!, teamId, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+
                 TokenUtil.SaveToken(maybeToken, projectId!);
             }
 
@@ -69,4 +85,11 @@ internal static class Token
             s_refreshLock.Release();
         }
     }
+
+    /// <summary>
+    /// With <c>__VERCEL_FF_DPOP=1</c> the CLI uses its DPoP login, whose token is bound to a key only the CLI holds and
+    /// is rejected when sent as <c>Bearer</c>. So the CLI is asked for the OIDC token, and it signs the request.
+    /// </summary>
+    private static bool IsDpopLoginEnabled() =>
+        Environment.GetEnvironmentVariable("__VERCEL_FF_DPOP") == "1";
 }

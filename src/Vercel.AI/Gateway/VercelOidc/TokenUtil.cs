@@ -5,6 +5,8 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Vercel.AI.Gateway.VercelCliExec;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Gateway.VercelOidc;
@@ -32,6 +34,88 @@ internal sealed record ProjectInfo(string? ProjectId, string? TeamId);
 /// <summary>Maps to <c>token-util.ts</c> in <c>@vercel/oidc</c>.</summary>
 internal static class TokenUtil
 {
+    /// <summary>
+    /// Project and team IDs and slugs, such as <c>prj_abc</c>, <c>team_abc</c>, or <c>my-app</c>. They come from
+    /// <c>.vercel/project.json</c>, which can arrive with a cloned repository, and are passed to the CLI as arguments.
+    /// Anything else, such as <c>--api=https://example.com</c>, would be read by the CLI as an option.
+    /// </summary>
+    private static readonly Regex CliIdPattern = new(
+        @"^[A-Za-z0-9][A-Za-z0-9._-]*\z",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1)
+    );
+
+    private static readonly AsyncLocal<Action<VercelTokenResponse, string>?> s_saveTokenOverride =
+        new();
+
+    /// <summary>Test seam that replaces <see cref="SaveToken"/>.</summary>
+    internal static Action<VercelTokenResponse, string>? SaveTokenOverride
+    {
+        get => s_saveTokenOverride.Value;
+        set => s_saveTokenOverride.Value = value;
+    }
+
+    /// <summary>Asks the Vercel CLI for a fresh OIDC token for the project.</summary>
+    public static async Task<VercelTokenResponse> GetVercelOidcTokenFromCliAsync(
+        string projectId,
+        string? teamId,
+        CancellationToken cancellationToken
+    )
+    {
+        AssertCliId(projectId, "project");
+        if (!string.IsNullOrEmpty(teamId))
+        {
+            AssertCliId(teamId!, "team");
+        }
+
+        List<string> args = ["project", "token", projectId, "--format=json"];
+        if (!string.IsNullOrEmpty(teamId))
+        {
+            args.Add("--scope");
+            args.Add(teamId!);
+        }
+
+        try
+        {
+            // A project-local CLI comes from the checkout, so it is not trusted here.
+            var result = await Exec.ExecVercelCliAsync(args, cancellationToken)
+                .ConfigureAwait(false);
+            JsonNode? parsedOutput;
+            try
+            {
+#pragma warning disable RS0030 // Upstream's @vercel/oidc uses JSON.parse.
+                parsedOutput = JsonStrings.ParseNode(result.Stdout);
+#pragma warning restore RS0030
+            }
+            catch (JsonException)
+            {
+                throw new VercelOidcTokenError(
+                    "Failed to refresh OIDC token: `vercel project token` returned invalid JSON: "
+                        + result.Stdout
+                );
+            }
+
+            return AssertVercelOidcTokenResponse(parsedOutput);
+        }
+        catch (Exception error)
+            when (error is not VercelOidcTokenError && !cancellationToken.IsCancellationRequested)
+        {
+            var message = error.Message;
+            var stderr = (error as VercelCliError)?.Stderr?.Trim();
+            if (!string.IsNullOrEmpty(stderr) && !message.Contains(stderr!))
+            {
+                message = $"{message}\n{stderr}".Trim();
+            }
+
+            throw new VercelOidcTokenError(
+                message.Length == 0
+                    ? "Failed to refresh OIDC token with the Vercel CLI"
+                    : "Failed to refresh OIDC token with the Vercel CLI: " + message,
+                error
+            );
+        }
+    }
+
     /// <summary>The Vercel CLI data directory, or null when the user data directory is unknown.</summary>
     public static string? GetVercelDataDir()
     {
@@ -201,11 +285,18 @@ internal static class TokenUtil
     /// <summary>Caches the OIDC token response for the project.</summary>
     public static void SaveToken(VercelTokenResponse token, string projectId)
     {
+        var saveOverride = SaveTokenOverride;
+        if (saveOverride is not null)
+        {
+            saveOverride(token, projectId);
+            return;
+        }
+
         var dir = TokenIo.GetUserDataDir()
             ?? throw new VercelOidcTokenError(
                 "Unable to find user data directory. Please reach out to Vercel support."
             );
-        var tokenPath = Path.Combine(dir, "com.vercel.token", projectId + ".json");
+        var tokenPath = GetTokenCachePath(dir, projectId);
         var tokenDir = Path.GetDirectoryName(tokenPath)!;
         if (!Directory.Exists(tokenDir))
         {
@@ -223,7 +314,7 @@ internal static class TokenUtil
             ?? throw new VercelOidcTokenError(
                 "Unable to find user data directory. Please reach out to Vercel support."
             );
-        var tokenPath = Path.Combine(dir, "com.vercel.token", projectId + ".json");
+        var tokenPath = GetTokenCachePath(dir, projectId);
         if (!File.Exists(tokenPath))
         {
             return null;
@@ -263,6 +354,22 @@ internal static class TokenUtil
     /// <summary>True when the token expires within the buffer. A token without an expiry never counts as expired, as in JS where <c>NaN</c> compares false.</summary>
     public static bool IsExpired(TokenPayload token, double bufferMs = 0) =>
         token.Exp * 1000 < DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + bufferMs;
+
+    private static void AssertCliId(string value, string kind)
+    {
+        if (!CliIdPattern.IsMatch(value))
+        {
+            throw new VercelOidcTokenError(
+                $"Failed to refresh OIDC token: {JsonValue.Create(value)!.StringifyJson()} is not a valid {kind} ID or name. Try re-linking your project with `vc link`"
+            );
+        }
+    }
+
+    private static string GetTokenCachePath(string dir, string projectId)
+    {
+        AssertCliId(projectId, "project");
+        return Path.Combine(dir, "com.vercel.token", projectId + ".json");
+    }
 
     private static string? StringProperty(JsonObject? obj, string name) =>
         obj?[name] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;

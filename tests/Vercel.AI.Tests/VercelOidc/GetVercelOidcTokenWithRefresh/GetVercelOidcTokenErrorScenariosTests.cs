@@ -3,12 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Net;
+using Vercel.AI.Gateway;
 using Vercel.AI.Gateway.VercelOidc;
 using Vercel.AI.Tests.VercelOidc;
+using GatewayTokenUtil = Vercel.AI.Gateway.VercelOidc.TokenUtil;
 
-namespace Vercel.AI.Tests.VercelOidc.GetVercelOidcToken;
+namespace Vercel.AI.Tests.VercelOidc.GetVercelOidcTokenWithRefresh;
 
-/// <summary>Port of <c>get-vercel-oidc-token.test.ts</c> &gt; <c>getVercelOidcToken - Error Scenarios</c> (in <c>@vercel/oidc</c>).</summary>
+/// <summary>Port of <c>get-vercel-oidc-token-with-refresh.test.ts</c> &gt; <c>getVercelOidcToken - Error Scenarios</c> (in <c>@vercel/oidc</c>).</summary>
 // The catalog covers vercel/ai only, and upstream is vercel/vercel packages/oidc, so these methods carry no UpstreamTest attribute.
 public sealed class GetVercelOidcTokenErrorScenariosTests : VercelOidcTestBase
 {
@@ -141,14 +143,20 @@ public sealed class GetVercelOidcTokenErrorScenariosTests : VercelOidcTestBase
         WriteAuthJson("{\"token\":\"test-auth-token\"}");
         WriteProjectJson("{\"projectId\":\"" + ProjectId + "\",\"orgId\":\"" + TeamId + "\"}");
         Handler.OidcResponse = () => ScriptedHandler.Json(OidcJson("new-valid-token"));
-        // A file where the token directory should be makes saving fail.
-        Directory.Delete(TokenDataDir);
-        File.WriteAllText(TokenDataDir, "blocked");
+        // A seam, because file modes do not stop a test that runs as root.
+        GatewayTokenUtil.SaveTokenOverride = (_, _) =>
+            throw new UnauthorizedAccessException("EACCES: permission denied");
         SetEnv(CreateExpiredToken());
+        try
+        {
+            var error = await Assert.ThrowsAsync<VercelOidcTokenError>(() => GetAsync());
 
-        var error = await Assert.ThrowsAsync<VercelOidcTokenError>(() => GetAsync());
-
-        Assert.NotEmpty(error.Message);
+            Assert.Matches("(?i)EACCES|permission", error.Message);
+        }
+        finally
+        {
+            GatewayTokenUtil.SaveTokenOverride = null;
+        }
     }
 
     [Fact]
@@ -244,5 +252,115 @@ public sealed class GetVercelOidcTokenErrorScenariosTests : VercelOidcTestBase
 
         Assert.Equal(validToken, token);
         Assert.Empty(Handler.Requests);
+    }
+
+    private string TokenFile()
+    {
+        var path = Path.Combine(RootDir, "oidc-token");
+        Environment.SetEnvironmentVariable("VERCEL_OIDC_TOKEN_FILE", path);
+        return path;
+    }
+
+    [Fact]
+    public async Task Reads_the_Vercel_OIDC_token_file_on_each_call_after_rotation()
+    {
+        var tokenFile = TokenFile();
+        var firstToken = CreateValidToken("first");
+        var secondToken = CreateValidToken("second");
+
+        File.WriteAllText(tokenFile, firstToken + "\n");
+        Assert.Equal(firstToken, await GetAsync());
+        File.WriteAllText(tokenFile, secondToken + "\n");
+        Assert.Equal(secondToken, await GetAsync());
+    }
+
+    [Fact]
+    public async Task Prefers_the_advertised_file_over_a_static_environment_token()
+    {
+        SetEnv(CreateValidToken("stale"));
+        var currentToken = CreateValidToken("current");
+        File.WriteAllText(TokenFile(), currentToken);
+
+        var token = await GetAsync(
+            new VercelOidcTokenOptions
+            {
+                Team = TeamId,
+                Project = ProjectId,
+                ExpirationBufferMs = 60_000,
+            }
+        );
+
+        Assert.Equal(currentToken, token);
+        Assert.Empty(Handler.Requests);
+    }
+
+    [Fact]
+    public async Task Keeps_the_request_token_ahead_of_the_advertised_file()
+    {
+        var requestToken = CreateValidToken("request");
+        using var scope = VercelRequestContext.Use(
+            new Dictionary<string, string?> { ["x-vercel-oidc-token"] = requestToken }
+        );
+        Environment.SetEnvironmentVariable(
+            "VERCEL_OIDC_TOKEN_FILE",
+            Path.Combine(RootDir, "missing-token")
+        );
+
+        var token = await GetAsync(
+            new VercelOidcTokenOptions
+            {
+                Team = TeamId,
+                Project = ProjectId,
+                ExpirationBufferMs = 60_000,
+            }
+        );
+
+        Assert.Equal(requestToken, token);
+        Assert.Empty(Handler.Requests);
+    }
+
+    [Fact]
+    public async Task Includes_the_file_path_when_the_Vercel_OIDC_token_file_is_empty()
+    {
+        var tokenFile = TokenFile();
+        File.WriteAllText(tokenFile, " \n");
+
+        var error = await Assert.ThrowsAsync<VercelOidcTokenError>(() => GetAsync());
+
+        Assert.Contains("The Vercel OIDC token file is empty: " + tokenFile, error.Message);
+    }
+
+    [Fact]
+    public async Task Rejects_a_missing_advertised_token_file_instead_of_using_the_environment_token()
+    {
+        SetEnv(CreateValidToken("environment"));
+        TokenFile();
+
+        // Upstream matches ENOENT, which .NET reports as this exception.
+        await Assert.ThrowsAsync<FileNotFoundException>(() => GetAsync());
+    }
+
+    [Fact]
+    public async Task Refreshes_an_expired_file_token_using_the_provided_team_and_project()
+    {
+        File.WriteAllText(TokenFile(), CreateExpiredToken());
+        WriteAuthJson("{\"token\":\"test-auth-token\"}");
+        var refreshedToken = CreateValidToken("refreshed");
+        Handler.OidcResponse = () => ScriptedHandler.Json(OidcJson(refreshedToken));
+
+        var token = await GetAsync(
+            new VercelOidcTokenOptions { Team = TeamId, Project = ProjectId }
+        );
+
+        Assert.Equal(refreshedToken, token);
+        var request = Handler.Requests.Last();
+        Assert.Equal(HttpMethod.Post, request.Method);
+        Assert.Equal(
+            "https://api.vercel.com/v1/projects/"
+                + ProjectId
+                + "/token?source=vercel-oidc-refresh&teamId="
+                + TeamId,
+            request.RequestUri!.AbsoluteUri
+        );
     }
 }
