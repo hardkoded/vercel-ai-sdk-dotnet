@@ -131,7 +131,7 @@ public sealed class AzureOpenAIProvider : OpenAICompatibleProvider
     {
         return !string.IsNullOrEmpty(_azure.SpeechBaseUrl)
             ? _azure.SpeechBaseUrl!.TrimEnd('/')
-            : "https://" + ResourceName() + ".cognitiveservices.azure.com";
+            : "https://" + ResourceName(_azure) + ".cognitiveservices.azure.com";
     }
 
     /// <summary>MAI URL prefix without a trailing slash. Maps to <c>maiBaseURL()</c>.</summary>
@@ -139,7 +139,7 @@ public sealed class AzureOpenAIProvider : OpenAICompatibleProvider
     {
         return !string.IsNullOrEmpty(_azure.MaiBaseUrl)
             ? _azure.MaiBaseUrl!.TrimEnd('/')
-            : "https://" + ResourceName() + ".services.ai.azure.com/mai/v1";
+            : "https://" + ResourceName(_azure) + ".services.ai.azure.com/mai/v1";
     }
 
     /// <summary>
@@ -261,30 +261,6 @@ public sealed class AzureOpenAIProvider : OpenAICompatibleProvider
         }
 
         return Create(options, handler);
-    }
-
-    private string ResourceName()
-    {
-        var resource = !string.IsNullOrEmpty(_azure.ResourceName)
-            ? _azure.ResourceName
-            : Environment.GetEnvironmentVariable("AZURE_RESOURCE_NAME");
-        if (string.IsNullOrEmpty(resource))
-        {
-            throw new ArgumentException(
-                "Azure OpenAI resource name is missing. Pass it in AzureOpenAIOptions.ResourceName or set the AZURE_RESOURCE_NAME environment variable.",
-                nameof(AzureOpenAIOptions.ResourceName)
-            );
-        }
-
-        if (!IsValidHostnamePart(resource))
-        {
-            throw new ArgumentException(
-                "An Azure resource name must be a single DNS label (letters, digits, and hyphens). Custom endpoints belong in BaseUrl.",
-                nameof(AzureOpenAIOptions.ResourceName)
-            );
-        }
-
-        return resource;
     }
 
     /// <summary>Creates a provider.</summary>
@@ -530,11 +506,9 @@ public sealed class AzureOpenAIProvider : OpenAICompatibleProvider
             );
         }
 
-        var baseUrl = ResolveBaseUrl(options);
         var prepared = new OpenAICompatibleOptions
         {
             ProviderName = ProviderId,
-            BaseUrl = baseUrl,
             ApiKey =
                 options.TokenProvider == null
                     ? options.ApiKey
@@ -555,30 +529,39 @@ public sealed class AzureOpenAIProvider : OpenAICompatibleProvider
             prepared.Headers[pair.Key] = pair.Value;
         }
 
+        if (!string.IsNullOrEmpty(options.BaseUrl))
+        {
+            prepared.BaseUrl = options.BaseUrl!;
+        }
+        else
+        {
+            // Resolved per request, so a missing resource name fails the call that needs it.
+            prepared.BaseUrlResolver = () =>
+                "https://" + ResourceName(options) + ".openai.azure.com/openai";
+        }
+
         return prepared;
     }
 
-    private static string ResolveBaseUrl(AzureOpenAIOptions options)
+    // ResourceName is concatenated into the host. A value such as user@internal:8080/# would send
+    // the request somewhere else. Maps to <c>getResourceName</c> in <c>createAzure</c>.
+    private static string ResourceName(AzureOpenAIOptions options)
     {
-        if (!string.IsNullOrEmpty(options.BaseUrl))
-        {
-            return options.BaseUrl;
-        }
-
-        // ResourceName is concatenated into the host. A value such as
-        // user@internal:8080/# would send the request somewhere else.
-        var resource = options.ResourceName
-            ?? Environment.GetEnvironmentVariable("AZURE_RESOURCE_NAME")
-            ?? "resource";
+        var resource = SettingLoader.LoadSetting(
+            options.ResourceName,
+            "AZURE_RESOURCE_NAME",
+            "resourceName",
+            "Azure OpenAI resource name"
+        );
         if (!IsValidHostnamePart(resource))
         {
             throw new ArgumentException(
                 "An Azure resource name must be a single DNS label (letters, digits, and hyphens). Custom endpoints belong in BaseUrl.",
-                nameof(options.ResourceName)
+                nameof(AzureOpenAIOptions.ResourceName)
             );
         }
 
-        return "https://" + resource + ".openai.azure.com/openai";
+        return resource;
     }
 
     /// <summary>

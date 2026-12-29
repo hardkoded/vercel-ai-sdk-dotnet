@@ -18,14 +18,11 @@ namespace Vercel.AI.AmazonBedrock;
 /// <summary>Amazon Bedrock settings.</summary>
 public sealed class AmazonBedrockOptions
 {
-    /// <summary>AWS region. Falls back to <c>AWS_REGION</c>, then <c>us-east-1</c>.</summary>
-    public string Region
-    {
-        get => _region ?? AmazonBedrockEndpoints.DefaultRegion();
-        set => _region = value;
-    }
-
-    private string? _region;
+    /// <summary>
+    /// AWS region. Falls back to <c>AWS_REGION</c>. A call that needs a region throws <see cref="Util.LoadSettingError"/>
+    /// when neither is set.
+    /// </summary>
+    public string? Region { get; set; }
 
     /// <summary>
     /// Bedrock Runtime origin. Falls back to <c>AWS_ENDPOINT_URL_BEDROCK_RUNTIME</c>, then <c>AWS_ENDPOINT_URL</c>.
@@ -216,6 +213,10 @@ public sealed class AmazonBedrockProvider : ProviderBase
         var accessKeyId = Options.AccessKeyId;
         var secretAccessKey = Options.SecretAccessKey;
         var sessionToken = Options.SessionToken;
+
+        // Only SigV4 needs a region. It is loaded before the credentials, as upstream does.
+        var region =
+            apiKey == null ? AmazonBedrockEndpoints.LoadRegion(Options.Region) : string.Empty;
         if (Options.CredentialProvider is { } credentialProvider && apiKey == null)
         {
             AmazonBedrockCredentials credentials;
@@ -245,7 +246,7 @@ public sealed class AmazonBedrockProvider : ProviderBase
         AmazonBedrockSigner.Apply(
             request,
             payload,
-            Options.Region,
+            region,
             "bedrock",
             apiKey,
             accessKeyId,
@@ -302,7 +303,11 @@ public sealed class AmazonBedrockProvider : ProviderBase
     internal Uri ConverseUri(string modelId, string operation = "converse")
     {
         return new Uri(
-            AmazonBedrockEndpoints.Resolve(Options.BaseUrl, Options.Region, "bedrock-runtime")
+            AmazonBedrockEndpoints.Resolve(
+                Options.BaseUrl,
+                () => AmazonBedrockEndpoints.LoadRegion(Options.Region),
+                "bedrock-runtime"
+            )
                 + "/model/"
                 + Uri.EscapeDataString(modelId)
                 + "/"

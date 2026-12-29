@@ -122,9 +122,12 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         _providerName = provider.Name;
         _providerOptionsName = "azure";
         _url = () => provider.AzureUri("responses", deploymentId);
-        _explicitMessageItemType = Azure
-            .AzureOpenAIProvider.GetAzureOpenAIBaseURLInfo(provider.Options.BaseUrl)
-            .IsFoundryProject;
+        // A resolved base URL is built from a resource name, so it is never a Foundry project.
+        _explicitMessageItemType =
+            provider.Options.BaseUrlResolver is null
+            && Azure
+                .AzureOpenAIProvider.GetAzureOpenAIBaseURLInfo(provider.Options.BaseUrl)
+                .IsFoundryProject;
         _headers = provider.CreateHeadersAsync;
     }
 

@@ -55,7 +55,12 @@ public sealed class DimensionsTests
             family == "titan" ? TitanResponse : "{\"embeddings\":{\"float\":[[-0.09,0.05]]}}"
         );
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
-            new AmazonBedrockOptions { AccessKeyId = "AKIA", SecretAccessKey = "secret" },
+            new AmazonBedrockOptions
+            {
+                Region = "us-east-1",
+                AccessKeyId = "AKIA",
+                SecretAccessKey = "secret",
+            },
             handler
         );
         var model = provider.EmbeddingModel(

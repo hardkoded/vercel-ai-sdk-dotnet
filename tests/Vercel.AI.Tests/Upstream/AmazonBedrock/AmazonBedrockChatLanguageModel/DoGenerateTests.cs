@@ -1095,6 +1095,7 @@ public sealed partial class DoGenerateTests
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
             {
+                Region = "us-east-1",
                 AccessKeyId = "test-access-key",
                 SecretAccessKey = "test-secret",
                 UtcNow = () => new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero),
@@ -1157,6 +1158,7 @@ public sealed partial class DoGenerateTests
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
             {
+                Region = "us-east-1",
                 AccessKeyId = "test-access-key",
                 SecretAccessKey = "test-secret",
                 UtcNow = () => new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero),
@@ -1356,6 +1358,7 @@ public sealed partial class DoGenerateTests
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
             {
+                Region = "us-east-1",
                 AccessKeyId = "test-access-key",
                 SecretAccessKey = "test-secret",
                 UtcNow = () => new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero),
@@ -1446,6 +1449,7 @@ public sealed partial class DoGenerateTests
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
             {
+                Region = "us-east-1",
                 AccessKeyId = "test-access-key",
                 SecretAccessKey = "test-secret",
                 UtcNow = () => new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero),
@@ -1479,6 +1483,7 @@ internal static class HeadersTestHelper
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
             {
+                Region = "us-east-1",
                 AccessKeyId = "test-access-key",
                 SecretAccessKey = "test-secret",
                 Headers = (Dictionary<string, string?>)providerHeaders,

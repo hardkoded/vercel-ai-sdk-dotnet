@@ -236,26 +236,23 @@ public sealed class SpeechRequestsTests
     [UpstreamTest(
         Prefix + "rejects a resourceName that would rewrite the Speech host",
         Coverage = UpstreamCoverage.Covered,
-        Note = "The provider rejects the resource name when it is created, before any model call. No request is sent.",
         Commit = "6400cf8b881c1167e97d09be7f1bc74c97781d9d"
     )]
-    public void Rejects_a_resourceName_that_would_rewrite_the_Speech_host()
+    public async Task Rejects_a_resourceName_that_would_rewrite_the_Speech_host()
     {
-        var handler = new AzureTranscriptionHandler(_ => Json("{}"));
+        var harness = Setup(
+            options => options.ResourceName = "user@internal:8080/#",
+            defaultResource: false
+        );
 
-        var error = Assert.Throws<ArgumentException>(() =>
-            AzureOpenAIProvider.Create(
-                new AzureOpenAIOptions
-                {
-                    ApiKey = "test-key",
-                    ResourceName = "user@internal:8080/#",
-                },
-                handler
-            )
+        var error = await Assert.ThrowsAsync<ArgumentException>(() =>
+            harness
+                .Transcription("mai-transcribe-2")
+                .DoGenerateAsync(Call(), CancellationToken.None)
         );
 
         Assert.Equal("ResourceName", error.ParamName);
-        Assert.Empty(handler.Requests);
+        Assert.Empty(harness.Handler.Requests);
     }
 
     [Fact]

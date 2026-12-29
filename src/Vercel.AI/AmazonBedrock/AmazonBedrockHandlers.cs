@@ -50,7 +50,7 @@ internal sealed class HttpClientMessageHandler : HttpMessageHandler
 /// </summary>
 internal sealed class AmazonBedrockSigningHandler : DelegatingHandler
 {
-    private readonly string _region;
+    private readonly string? _region;
     private readonly string _service;
     private readonly Resolvable<string>? _apiKey;
     private readonly string? _accessKeyId;
@@ -61,7 +61,7 @@ internal sealed class AmazonBedrockSigningHandler : DelegatingHandler
 
     public AmazonBedrockSigningHandler(
         HttpMessageHandler inner,
-        string region,
+        string? region,
         string service,
         Resolvable<string>? apiKey,
         string? accessKeyId,
@@ -136,6 +136,9 @@ internal sealed class AmazonBedrockSigningHandler : DelegatingHandler
         var accessKeyId = _accessKeyId;
         var secretAccessKey = _secretAccessKey;
         var sessionToken = _sessionToken;
+
+        // Only SigV4 needs a region. It is loaded before the credentials, as upstream does.
+        var region = apiKey == null ? AmazonBedrockEndpoints.LoadRegion(_region) : string.Empty;
         if (_credentialProvider != null && apiKey == null)
         {
             // The region always comes from the options. The provider supplies only the keys.
@@ -162,7 +165,7 @@ internal sealed class AmazonBedrockSigningHandler : DelegatingHandler
         AmazonBedrockSigner.Apply(
             request,
             payload,
-            _region,
+            region,
             _service,
             apiKey,
             accessKeyId,
