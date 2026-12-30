@@ -10,6 +10,7 @@ using Vercel.AI.Util;
 namespace Vercel.AI.Tests.Upstream.ProcessUiMessageStream;
 
 /// <summary>Port of <c>process-ui-message-stream.test.ts</c> &gt; <c>processUIMessageStream</c> &gt; <c>tool input error</c>.</summary>
+[Collection("LogWarnings")]
 public sealed class ToolInputErrorTests
 {
     private const string Prefix =
