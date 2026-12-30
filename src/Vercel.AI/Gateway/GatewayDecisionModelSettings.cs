@@ -71,9 +71,6 @@ public static class GatewayDecisionModelId
     /// <summary><c>parallel/parallel-decisions-fast</c>.</summary>
     public const string ParallelParallelDecisionsFast = "parallel/parallel-decisions-fast";
 
-    /// <summary><c>perplexity/pplx-decider-flash-v1.2</c>.</summary>
-    public const string PerplexityPplxDeciderFlashV12 = "perplexity/pplx-decider-flash-v1.2";
-
     /// <summary><c>perplexity/pplx-decider-flash-v1.3</c>.</summary>
     public const string PerplexityPplxDeciderFlashV13 = "perplexity/pplx-decider-flash-v1.3";
 
