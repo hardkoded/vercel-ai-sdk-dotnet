@@ -118,6 +118,10 @@ public abstract class VercelOidcTestBase : IDisposable
         Paths.GlobalPathConfigOverride = null;
         OAuth.HandlerOverride = null;
         OAuth.ResetTokenEndpointCache();
+        OidcRuntime.NowOverride = null;
+        OidcRuntime.RandomOverride = null;
+        OidcRuntime.DelayOverride = null;
+        OidcRuntime.TimeoutOverride = null;
         Lookup.CwdOverride = null;
         Lookup.PathOverride = null;
         Exec.RunOverride = null;
@@ -171,6 +175,9 @@ public abstract class VercelOidcTestBase : IDisposable
         /// <summary>Response for the OIDC refresh call to <c>api.vercel.com</c>.</summary>
         public Func<HttpResponseMessage>? OidcResponse { get; set; }
 
+        /// <summary>Response for the audience exchange at <c>oidc.vercel.com</c>.</summary>
+        public Func<HttpResponseMessage>? ExchangeResponse { get; set; }
+
         /// <summary>Response for the OAuth token endpoint.</summary>
         public Func<HttpResponseMessage>? TokenEndpointResponse { get; set; }
 
@@ -207,6 +214,11 @@ public abstract class VercelOidcTestBase : IDisposable
             )
             {
                 return OidcResponse();
+            }
+
+            if (url == "https://oidc.vercel.com/~token" && ExchangeResponse is not null)
+            {
+                return ExchangeResponse();
             }
 
             throw new HttpRequestException("Unexpected request: " + url);
