@@ -114,7 +114,7 @@ internal static class VercelOidcToken
         if (string.IsNullOrEmpty(token))
         {
             throw new InvalidOperationException(
-                "The 'x-vercel-oidc-token' header is missing from the request. Do you have the OIDC option enabled in the Vercel project settings?"
+                "The 'x-vercel-oidc-token' header is missing from the request."
             );
         }
 

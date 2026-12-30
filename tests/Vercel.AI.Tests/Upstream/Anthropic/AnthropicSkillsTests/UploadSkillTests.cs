@@ -78,6 +78,9 @@ public sealed class UploadSkillTests
                 "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should send display_title in form data when displayTitle is provided"
             )
             .ConfigureAwait(false);
+
+        // an empty title is provided, so it is sent
+        await AnthropicAssertions.SkillMultipart(string.Empty).ConfigureAwait(false);
     }
 
     [Fact]

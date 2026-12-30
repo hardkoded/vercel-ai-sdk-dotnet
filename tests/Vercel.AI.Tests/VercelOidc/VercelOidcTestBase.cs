@@ -76,6 +76,15 @@ public abstract class VercelOidcTestBase : IDisposable
     private protected Func<Task<ExecVercelCliResult>> CliRun { get; set; } =
         () => Task.FromResult(new ExecVercelCliResult("{\"token\":\"cli-token\"}", ""));
 
+    /// <summary>Makes the CLI unavailable, so a login in <c>auth.json</c> is read instead.</summary>
+    private protected void RemoveCli() =>
+        CliRun = () =>
+            throw new VercelCliError("VERCEL_CLI_NOT_FOUND", "Unable to find Vercel CLI command");
+
+    /// <summary>Makes the CLI answer with a token again.</summary>
+    private protected void InstallCli() =>
+        CliRun = () => Task.FromResult(new ExecVercelCliResult("{\"token\":\"cli-token\"}", ""));
+
     /// <summary>The arguments of the single CLI run.</summary>
     protected IEnumerable<string> CliArguments() => Assert.Single(CliRuns).ArgumentList;
 

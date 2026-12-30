@@ -14,6 +14,8 @@ namespace Vercel.AI.Tests.VercelOidc.GetVercelOidcTokenWithRefresh;
 // The catalog covers vercel/ai only, and upstream is vercel/vercel packages/oidc, so these methods carry no UpstreamTest attribute.
 public sealed class GetVercelOidcTokenErrorScenariosTests : VercelOidcTestBase
 {
+    public GetVercelOidcTokenErrorScenariosTests() => RemoveCli();
+
     private static Task<string> GetAsync(VercelOidcTokenOptions? options = null) =>
         VercelOidcToken.GetVercelOidcTokenAsync(options, CancellationToken.None);
 
@@ -101,7 +103,7 @@ public sealed class GetVercelOidcTokenErrorScenariosTests : VercelOidcTestBase
         var error = await Assert.ThrowsAsync<VercelOidcTokenError>(() => GetAsync());
 
         Assert.Contains(
-            "Vercel OIDC token is malformed. Expected a string-valued token property. Please run `vc env pull` and try again",
+            "Vercel OIDC token is malformed. Expected a string-valued token property.",
             error.Message
         );
     }
@@ -113,7 +115,7 @@ public sealed class GetVercelOidcTokenErrorScenariosTests : VercelOidcTestBase
 
         var error = await Assert.ThrowsAsync<VercelOidcTokenError>(() => GetAsync());
 
-        Assert.Contains("Invalid token. Please run `vc env pull` and try again", error.Message);
+        Assert.Contains("Invalid token.", error.Message);
     }
 
     [Fact]
@@ -123,7 +125,7 @@ public sealed class GetVercelOidcTokenErrorScenariosTests : VercelOidcTestBase
 
         var error = await Assert.ThrowsAsync<VercelOidcTokenError>(() => GetAsync());
 
-        Assert.Contains("Invalid token. Please run `vc env pull` and try again", error.Message);
+        Assert.Contains("Invalid token.", error.Message);
     }
 
     [Fact]

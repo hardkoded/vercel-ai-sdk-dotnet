@@ -15,6 +15,7 @@ public sealed class RefreshTokenTests : VercelOidcTestBase
 {
     public RefreshTokenTests()
     {
+        RemoveCli();
         WriteAuthJson("{\"token\":\"test\"}");
         WriteProjectJson("{\"projectId\":\"" + ProjectId + "\"}");
         Handler.OidcResponse = () => ScriptedHandler.Json("{\"token\":\"" + FreshToken + "\"}");
@@ -169,10 +170,17 @@ public sealed class RefreshTokenTests : VercelOidcTestBase
         Assert.Equal(cached, Env);
     }
 
-    private void UseKeyring() => WriteConfigJson("{\"credStorage\":\"keyring\"}");
+    private void UseKeyring()
+    {
+        InstallCli();
+        WriteConfigJson("{\"credStorage\":\"keyring\"}");
+    }
 
-    private static void UseDpopLogin(string value = "1") =>
+    private void UseDpopLogin(string value = "1")
+    {
+        InstallCli();
         Environment.SetEnvironmentVariable("__VERCEL_FF_DPOP", value);
+    }
 
     [Fact]
     public async Task Should_use_cli_exec_when_keyring_backed_credentials_are_likely()
@@ -217,10 +225,12 @@ public sealed class RefreshTokenTests : VercelOidcTestBase
     public async Task Should_read_auth_json_directly_unless_VERCEL_FF_DPOP_is_exactly_1()
     {
         UseDpopLogin("0");
+        RemoveCli();
 
         await RefreshAsync();
 
-        Assert.Empty(CliRuns);
+        // Since @vercel/oidc 6.0.2 the CLI is tried first. auth.json is the fallback.
+        Assert.Single(CliRuns);
         Assert.Equal(
             "Bearer test",
             Handler.Requests.Last().Headers.GetValues("Authorization").Single()

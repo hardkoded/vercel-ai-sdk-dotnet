@@ -630,11 +630,11 @@ internal static class AnthropicCaseRegistration
         );
         AnthropicCases.Add(
             "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should send files as multipart form data",
-            static () => AnthropicAssertions.SkillMultipart(false).GetAwaiter().GetResult()
+            static () => AnthropicAssertions.SkillMultipart(null).GetAwaiter().GetResult()
         );
         AnthropicCases.Add(
             "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should include anthropic-beta header",
-            static () => AnthropicAssertions.SkillMultipart(false).GetAwaiter().GetResult()
+            static () => AnthropicAssertions.SkillMultipart(null).GetAwaiter().GetResult()
         );
         AnthropicCases.Add(
             "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should map response to providerReference",
@@ -642,11 +642,11 @@ internal static class AnthropicCaseRegistration
         );
         AnthropicCases.Add(
             "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should send display_title in form data when displayTitle is provided",
-            static () => AnthropicAssertions.SkillMultipart(true).GetAwaiter().GetResult()
+            static () => AnthropicAssertions.SkillMultipart("Title").GetAwaiter().GetResult()
         );
         AnthropicCases.Add(
             "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should not send display_title when displayTitle is not provided",
-            static () => AnthropicAssertions.SkillMultipart(false).GetAwaiter().GetResult()
+            static () => AnthropicAssertions.SkillMultipart(null).GetAwaiter().GetResult()
         );
         AnthropicCases.Add(
             "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should return no warnings",
