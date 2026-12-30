@@ -14,6 +14,7 @@
   - A class holds every `it` of its upstream `describe`, not only the ones the commit adds.
   - Tests outside any `describe` go in `<Directory>/<Directory>Tests.cs`.
   - The directory sits in the test project that runs the test, and the namespace follows it.
+- A test that sets `LogWarnings.Logger` or another static `LogWarnings` member, directly or through a support helper, goes in a class with `[Collection("LogWarnings")]`. Without it, parallel tests write to its recorder.
 - Every test ports an upstream `it`. Do not keep a test that has no upstream `it`, even for .NET-only code. If an upstream `it` covers the behavior, port that `it` instead. The one exception is `tests/Vercel.AI.Tests/UpstreamParityTests.cs`, which checks the parity catalog and the `[UpstreamTest]` links themselves.
 - The parity catalog lists only `*.test.ts` files under upstream `packages/`. A port of a `*.test-d.ts` check, of an `examples/` or `tools/` test, or of an `@vercel/oidc` test (`vercel/vercel`, `packages/oidc`) has no `[UpstreamTest]` link. Put a comment on the class that names the upstream file.
 - A ported test checks everything its upstream `it` checks. If a part needs a feature the port does not have, name it in the PR report. Do not keep an upstream name on a test that checks only part of it.

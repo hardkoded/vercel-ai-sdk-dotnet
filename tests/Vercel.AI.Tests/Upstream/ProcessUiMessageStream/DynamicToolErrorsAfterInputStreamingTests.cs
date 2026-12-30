@@ -10,6 +10,7 @@ using Vercel.AI.Util;
 namespace Vercel.AI.Tests.Upstream.ProcessUiMessageStream;
 
 /// <summary>Port of <c>process-ui-message-stream.test.ts</c> &gt; <c>processUIMessageStream</c> &gt; <c>dynamic tool errors after input streaming</c>.</summary>
+[Collection("LogWarnings")]
 public sealed class DynamicToolErrorsAfterInputStreamingTests
 {
     private const string Prefix =
