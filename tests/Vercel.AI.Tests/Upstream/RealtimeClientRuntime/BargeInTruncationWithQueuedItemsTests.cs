@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Text;
 using Vercel.AI.Provider;
@@ -21,8 +22,13 @@ public sealed class BargeInTruncationWithQueuedItemsTests : IDisposable
 
     private const string Commit = "ac22e592ff7e0a92797f8054d2ff5d8cccb5d3a9";
 
+    private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
+
     private readonly LiveBrowser _browser = new();
     private readonly List<Session> _sessions = [];
+
+    // One release for each server event the session has handled.
+    private readonly SemaphoreSlim _handled = new(0);
 
     public BargeInTruncationWithQueuedItemsTests()
     {
@@ -45,6 +51,8 @@ public sealed class BargeInTruncationWithQueuedItemsTests : IDisposable
         {
             session.Dispose();
         }
+
+        _handled.Dispose();
     }
 
     [Fact]
@@ -60,7 +68,7 @@ public sealed class BargeInTruncationWithQueuedItemsTests : IDisposable
         await AudioDelta("answer", 12.95);
         playback.CurrentTime = 1.5 + 12.457;
         await Emit("""{"type":"speech-started","raw":{}}""");
-        AssertTruncate("answer", 12457);
+        await AssertTruncate("answer", 12457);
         Assert.Empty(errors);
     }
 
@@ -77,7 +85,7 @@ public sealed class BargeInTruncationWithQueuedItemsTests : IDisposable
         await AudioDelta("answer", 12.95);
         playback.CurrentTime = 1;
         await Emit("""{"type":"speech-started","raw":{}}""");
-        AssertTruncate("preamble", 1000);
+        await AssertTruncate("preamble", 1000);
     }
 
     [Fact]
@@ -97,7 +105,7 @@ public sealed class BargeInTruncationWithQueuedItemsTests : IDisposable
 
         playback.CurrentTime = 1.5 + 2.5;
         await Emit("""{"type":"speech-started","raw":{}}""");
-        AssertTruncate("answer", 2500);
+        await AssertTruncate("answer", 2500);
     }
 
     [Fact]
@@ -116,7 +124,7 @@ public sealed class BargeInTruncationWithQueuedItemsTests : IDisposable
         Assert.Equal(1.2, playback.Sources[1].StartTimes[0]);
         playback.CurrentTime = 1.7;
         await Emit("""{"type":"speech-started","raw":{}}""");
-        AssertTruncate("answer", 1500);
+        await AssertTruncate("answer", 1500);
     }
 
     [Fact]
@@ -133,7 +141,7 @@ public sealed class BargeInTruncationWithQueuedItemsTests : IDisposable
         // Playback finished on the audio thread, but `ended` has not fired yet.
         playback.CurrentTime = 1.05;
         await Emit("""{"type":"speech-started","raw":{}}""");
-        AssertTruncate("answer", 1000);
+        await AssertTruncate("answer", 1000);
         Assert.Empty(errors);
     }
 
@@ -152,7 +160,7 @@ public sealed class BargeInTruncationWithQueuedItemsTests : IDisposable
         await AudioDelta("answer", 1);
         Assert.Equal(1d, playback.Sources[1].StartTimes[0]);
         await Emit("""{"type":"speech-started","raw":{}}""");
-        AssertTruncate("answer", 0);
+        await AssertTruncate("answer", 0);
     }
 
     [Fact]
@@ -176,11 +184,32 @@ public sealed class BargeInTruncationWithQueuedItemsTests : IDisposable
         Assert.Null(playback.Sources[0].OnEnded);
     }
 
-    private void AssertTruncate(string itemId, int audioEndMs) =>
+    // The session sends the truncation from its outgoing queue, after it has handled the event.
+    private async Task AssertTruncate(string itemId, int audioEndMs)
+    {
+        var sent = _browser.Socket.Sent;
+        string Last()
+        {
+            lock (sent)
+            {
+                return sent.LastOrDefault()?.ToJsonString() ?? string.Empty;
+            }
+        }
+
+        var timeout = Stopwatch.StartNew();
+        while (
+            !Last().Contains("conversation-item-truncate", StringComparison.Ordinal)
+            && timeout.Elapsed < s_timeout
+        )
+        {
+            await Task.Delay(10);
+        }
+
         Assert.Equal(
             $$"""{"type":"conversation-item-truncate","itemId":"{{itemId}}","contentIndex":0,"audioEndMs":{{audioEndMs}}}""",
-            _browser.Socket.Sent[^1]!.ToJsonString()
+            Last()
         );
+    }
 
     private Task AudioDelta(string itemId, double seconds)
     {
@@ -194,7 +223,8 @@ public sealed class BargeInTruncationWithQueuedItemsTests : IDisposable
     private async Task Emit(string json)
     {
         _browser.Socket.Receive(json);
-        await FakeRealtime.FlushEvents();
+        // Upstream's flushEvents drains the microtasks. Here the event queue runs on the thread pool.
+        Assert.True(await _handled.WaitAsync(s_timeout), "The session did not handle the event");
     }
 
     private async Task<(
@@ -213,6 +243,7 @@ public sealed class BargeInTruncationWithQueuedItemsTests : IDisposable
             new RealtimeSessionOptions(model, new RealtimeSessionApi { Token = "/token" })
             {
                 OnError = errors.Enqueue,
+                OnEvent = _ => _handled.Release(),
                 HttpClient = _browser.CreateHttpClient(),
                 AudioEnvironment = _browser.Environment,
                 CreateWebSocket = _browser.CreateWebSocket,
