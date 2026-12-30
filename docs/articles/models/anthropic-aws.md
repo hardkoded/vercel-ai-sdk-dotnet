@@ -11,6 +11,10 @@ Set `AnthropicOptions.Region` or the `AWS_REGION` environment variable. There is
 
 The same region signs the request. It wins over the `Region` of the credentials that `CredentialProvider` returns.
 
+## Workspace ID
+
+Set `AnthropicOptions.WorkspaceId` or the `ANTHROPIC_AWS_WORKSPACE_ID` environment variable. It is sent as the `anthropic-workspace-id` header on every request, also with a custom `BaseUrl`. A request without it throws `LoadSettingError`. An `anthropic-workspace-id` entry in `AnthropicOptions.Headers` replaces the header value.
+
 ## Model capabilities
 
 Use `AnthropicAwsModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Anthropic` to look up a model's declared capabilities and provider options, grouped by endpoint.

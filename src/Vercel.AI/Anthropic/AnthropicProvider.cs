@@ -64,7 +64,10 @@ public class AnthropicOptions
     /// </summary>
     public string? Region { get; set; }
 
-    /// <summary>Claude Platform workspace id.</summary>
+    /// <summary>
+    /// Claude Platform on AWS workspace id, sent as <c>anthropic-workspace-id</c>. Defaults to <c>ANTHROPIC_AWS_WORKSPACE_ID</c>.
+    /// Required for every request, also with a custom <see cref="BaseUrl"/>.
+    /// </summary>
     public string? WorkspaceId { get; set; }
 
     /// <summary>AWS access key. Used when no Anthropic API key is configured.</summary>
@@ -407,29 +410,27 @@ public class AnthropicProvider
         CancellationToken cancellationToken
     )
     {
-        var headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        var headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["anthropic-version"] = Options.Version,
+        };
+        if (Aws)
+        {
+            headers["anthropic-workspace-id"] = SettingLoader.LoadSetting(
+                Options.WorkspaceId,
+                "ANTHROPIC_AWS_WORKSPACE_ID",
+                "workspaceId",
+                "Anthropic AWS workspace ID"
+            );
+        }
+
+        // As upstream, the configured headers win over the two above.
         foreach (var pair in Options.Headers)
         {
             headers[pair.Key] = pair.Value;
         }
 
-        headers["anthropic-version"] = Options.Version;
         headers["user-agent"] = Aws ? AnthropicAwsFetch.UserAgent : UserAgent;
-        if (Aws)
-        {
-            var workspace = WorkspaceId();
-            if (!ExplicitBaseUrl && string.IsNullOrEmpty(workspace))
-            {
-                throw new ArgumentException(
-                    "workspaceId is missing. Pass it using the 'workspaceId' parameter or the ANTHROPIC_AWS_WORKSPACE_ID environment variable."
-                );
-            }
-
-            if (!string.IsNullOrEmpty(workspace))
-            {
-                headers["anthropic-workspace-id"] = workspace;
-            }
-        }
 
         if (betas != null && betas.Count > 0)
         {
@@ -536,17 +537,6 @@ public class AnthropicProvider
         }
 
         var env = Environment.GetEnvironmentVariable(Options.ApiKeyEnvironmentVariable);
-        return string.IsNullOrEmpty(env) ? null : env;
-    }
-
-    private string? WorkspaceId()
-    {
-        if (!string.IsNullOrEmpty(Options.WorkspaceId))
-        {
-            return Options.WorkspaceId;
-        }
-
-        var env = Environment.GetEnvironmentVariable("ANTHROPIC_AWS_WORKSPACE_ID");
         return string.IsNullOrEmpty(env) ? null : env;
     }
 

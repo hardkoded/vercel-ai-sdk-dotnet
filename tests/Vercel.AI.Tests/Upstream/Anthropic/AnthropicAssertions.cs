@@ -1018,16 +1018,29 @@ internal static class AnthropicAssertions
     {
         using (new EnvScope().Set("ANTHROPIC_AWS_WORKSPACE_ID", null))
         {
-            var provider = AnthropicParity.Aws(
-                AnthropicParity.Ok(),
-                new AnthropicOptions { Region = "us-west-2", ApiKey = "test-api-key" }
-            );
-            var exception = await Assert
-                .ThrowsAsync<ArgumentException>(() =>
-                    AnthropicParity.Generate(provider, "claude-sonnet-4-6")
-                )
-                .ConfigureAwait(false);
-            Assert.Contains("workspace", exception.Message, StringComparison.OrdinalIgnoreCase);
+            // The second URL checks that a custom base URL needs the workspace id too.
+            foreach (var baseUrl in new[] { null, "https://proxy.example.com/v1" })
+            {
+                var options = new AnthropicOptions
+                {
+                    Region = "us-west-2",
+                    ApiKey = "test-api-key",
+                };
+                if (baseUrl is not null)
+                {
+                    options.BaseUrl = baseUrl;
+                }
+
+                var handler = AnthropicParity.Ok();
+                var provider = AnthropicParity.Aws(handler, options);
+                var exception = await Assert
+                    .ThrowsAsync<LoadSettingError>(() =>
+                        AnthropicParity.Generate(provider, "claude-sonnet-4-6")
+                    )
+                    .ConfigureAwait(false);
+                Assert.Contains("workspace", exception.Message, StringComparison.OrdinalIgnoreCase);
+                Assert.Empty(handler.Uri);
+            }
         }
     }
 
