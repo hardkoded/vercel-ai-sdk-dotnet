@@ -197,6 +197,9 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     /// Uploads tagged inline data with <c>providerOptions.openai</c> (<c>purpose</c>, <c>expiresAfter</c>).
     /// Maps to <c>uploadFile</c>. Invalid options cancel an <see cref="UploadStream"/> before any request.
     /// </summary>
+    /// <exception cref="InvalidArgumentException">
+    /// <c>providerOptions.openai</c> is not an object, or an option has the wrong type or is null.
+    /// </exception>
     public async Task<UploadFileModelResult> UploadFileAsync(
         UploadFileCall call,
         CancellationToken cancellationToken
@@ -213,7 +216,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         {
             (purpose, expiresAfter) = ParseOptions(call.ProviderOptionsElement);
         }
-        catch (ArgumentException error)
+        catch (Exception error)
         {
             // rejected before any request: release the caller's stream
             (call.Data.Data as UploadStream)?.Cancel(error);
@@ -308,26 +311,20 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
 
         if (openAI.ValueKind != JsonValueKind.Object)
         {
-            throw new ArgumentException("providerOptions.openai must be an object.");
+            throw InvalidOptions(openAI, "expected an object");
         }
 
         string? purpose = null;
-        if (
-            openAI.TryGetProperty("purpose", out var purposeElement)
-            && purposeElement.ValueKind != JsonValueKind.Null
-        )
+        if (openAI.TryGetProperty("purpose", out var purposeElement))
         {
             purpose =
                 purposeElement.ValueKind == JsonValueKind.String
                     ? purposeElement.GetStringValue()
-                    : throw new ArgumentException("openai.purpose must be a string.");
+                    : throw InvalidOptions(openAI, "purpose must be a string");
         }
 
         double? expiresAfter = null;
-        if (
-            openAI.TryGetProperty("expiresAfter", out var expiresElement)
-            && expiresElement.ValueKind != JsonValueKind.Null
-        )
+        if (openAI.TryGetProperty("expiresAfter", out var expiresElement))
         {
             expiresAfter =
                 expiresElement.ValueKind == JsonValueKind.Number
@@ -335,11 +332,14 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
                 && !double.IsNaN(seconds)
                 && !double.IsInfinity(seconds)
                     ? seconds
-                    : throw new ArgumentException("openai.expiresAfter must be a number.");
+                    : throw InvalidOptions(openAI, "expiresAfter must be a number");
         }
 
         return (purpose, expiresAfter);
     }
+
+    private static InvalidArgumentException InvalidOptions(JsonElement value, string reason) =>
+        new("providerOptions", value, "invalid openai provider options: " + reason);
 
     /// <summary>Uploads a file. <paramref name="expiresAfterSeconds"/> sends <c>expires_after</c>.</summary>
     public async Task<OpenAIFileMetadata> UploadAsync(
