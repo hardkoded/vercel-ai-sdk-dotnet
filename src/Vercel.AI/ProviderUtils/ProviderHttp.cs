@@ -61,6 +61,12 @@ public sealed class ProviderHttp
         Task<HttpResponseMessage>
     >? Fetch { get; set; }
 
+    /// <summary>
+    /// Rewrites a request just before each send, on every path of this client. Maps to a <c>config.fetch</c> that wraps the
+    /// transport, such as <c>createSigV4FetchFunction</c>.
+    /// </summary>
+    internal Func<HttpRequestMessage, CancellationToken, Task>? PrepareRequest { get; set; }
+
     /// <summary>Creates a provider HTTP client. A null <paramref name="retry"/> means no retries.</summary>
     public ProviderHttp(HttpClient httpClient, RetryPolicy? retry = null, TimeSpan? timeout = null)
     {
@@ -94,6 +100,7 @@ public sealed class ProviderHttp
             ErrorToMessage = ErrorToMessage,
             IsRetryableStatus = IsRetryableStatus,
             OnRequest = OnRequest,
+            PrepareRequest = PrepareRequest,
             AnnotateRequestBody = annotate,
             FailedResponseHandler = failedResponseHandler ?? FailedResponseHandler,
         };
@@ -1010,6 +1017,13 @@ public sealed class ProviderHttp
                 ApplyHeaders(request, headers);
                 request.Content = attempt == 0 ? content : rebuild?.Invoke();
                 OnRequest?.Invoke(cancellationToken);
+                if (PrepareRequest is { } prepare)
+                {
+                    // A signature needs the absolute uri, which HttpClient resolves only when it sends.
+                    request.RequestUri = new Uri(RequestUrl(uri));
+                    await prepare(request, token).ConfigureAwait(false);
+                }
+
                 var response = await (
                     Fetch?.Invoke(request, token)
                     ?? _httpClient.SendAsync(request, completionOption, token)

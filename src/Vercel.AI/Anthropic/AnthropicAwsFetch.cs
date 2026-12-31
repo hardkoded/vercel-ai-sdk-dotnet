@@ -125,8 +125,66 @@ public static class AnthropicAwsFetch
             return new AnthropicAwsPreparedCall(verb, url, text, merged, false);
         }
 
-        Sign(url, verb, text, merged, credentials, utcNow ?? DateTimeOffset.UtcNow);
+        Sign(
+            url,
+            verb,
+            Encoding.UTF8.GetBytes(text),
+            merged,
+            credentials,
+            utcNow ?? DateTimeOffset.UtcNow
+        );
         return new AnthropicAwsPreparedCall(verb, url, text, merged, true);
+    }
+
+    // Signs an outgoing request with the exact bytes of its body, and adds only the signing headers.
+    internal static void SignRequest(
+        HttpRequestMessage request,
+        byte[] body,
+        AnthropicAwsCredentials credentials,
+        DateTimeOffset utcNow
+    )
+    {
+        request.Headers.Remove("authorization");
+        request.Headers.Remove("x-amz-date");
+        request.Headers.Remove("x-amz-security-token");
+        var headers = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var header in request.Headers)
+        {
+            var name = header.Key.ToLowerInvariant();
+            var value = string.Join(", ", header.Value);
+            // As aws4fetch, these are never signed: the transport can rewrite them on the way out.
+            if (
+                value.Length > 0
+                && name
+                    is not (
+                        "user-agent"
+                        or "connection"
+                        or "expect"
+                        or "range"
+                        or "x-amzn-trace-id"
+                    )
+            )
+            {
+                headers[name] = value;
+            }
+        }
+
+        Sign(
+            request.RequestUri!.AbsoluteUri,
+            request.Method.Method,
+            body,
+            headers,
+            credentials,
+            utcNow
+        );
+        // As aws4fetch behind fetch, the URL's host is signed and sent, whatever Host the caller set.
+        request.Headers.Host = headers["host"];
+        request.Headers.TryAddWithoutValidation("authorization", headers["authorization"]);
+        request.Headers.TryAddWithoutValidation("x-amz-date", headers["x-amz-date"]);
+        if (headers.TryGetValue("x-amz-security-token", out var token))
+        {
+            request.Headers.TryAddWithoutValidation("x-amz-security-token", token);
+        }
     }
 
     /// <summary>
@@ -183,7 +241,7 @@ public static class AnthropicAwsFetch
     private static void Sign(
         string url,
         string method,
-        string body,
+        byte[] body,
         Dictionary<string, string> headers,
         AnthropicAwsCredentials credentials,
         DateTimeOffset utcNow
@@ -204,7 +262,7 @@ public static class AnthropicAwsFetch
             headers["x-amz-security-token"] = credentials.SessionToken!;
         }
 
-        var payloadHash = Hex(Sha256(Encoding.UTF8.GetBytes(body)));
+        var payloadHash = Hex(Sha256(body));
         var names = new List<string>(headers.Keys);
         names.Sort(StringComparer.Ordinal);
         var canonicalHeaders = new StringBuilder();
