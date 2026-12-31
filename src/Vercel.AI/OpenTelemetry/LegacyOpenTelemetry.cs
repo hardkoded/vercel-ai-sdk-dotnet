@@ -425,14 +425,17 @@ public class LegacyOpenTelemetry : ITelemetry
             ? value.StringifyJson()
             : null;
 
-    private static string? Joined(IReadOnlyList<GeneratedContent> reasoning)
+    private static string? Joined(IReadOnlyList<AssistantContentPart> reasoning)
     {
         if (reasoning.Count == 0)
         {
             return null;
         }
 
-        return string.Join("\n", reasoning.OfType<GeneratedReasoning>().Select(part => part.Text));
+        return string.Join(
+            "\n",
+            reasoning.OfType<AssistantReasoningPart>().Select(part => part.Text)
+        );
     }
 
     private static string? ToolCallsJson(IReadOnlyList<GeneratedToolCall> toolCalls)
