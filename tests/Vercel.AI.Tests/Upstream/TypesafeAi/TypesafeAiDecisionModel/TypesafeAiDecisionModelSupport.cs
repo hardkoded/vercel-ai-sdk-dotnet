@@ -38,6 +38,9 @@ internal sealed class TypeSafeAiServerCall
         new(StringComparer.OrdinalIgnoreCase);
 
     public List<TypeSafeAiFormPart> Form { get; init; } = new();
+
+    /// <summary>A multipart body as sent, headers included.</summary>
+    public string RawForm { get; init; } = string.Empty;
 }
 
 /// <summary>Stands in for <c>createTestServer</c>: records calls and answers with a configured response.</summary>
@@ -64,6 +67,12 @@ internal sealed class TypeSafeAiServer : HttpMessageHandler
                 request.Content == null || request.Content is MultipartContent
                     ? string.Empty
                     : await request.Content.ReadAsStringAsync().ConfigureAwait(false),
+            RawForm =
+                request.Content is MultipartContent
+                    ? Encoding.UTF8.GetString(
+                        await request.Content.ReadAsByteArrayAsync().ConfigureAwait(false)
+                    )
+                    : string.Empty,
         };
         if (request.Content is MultipartContent multipart)
         {

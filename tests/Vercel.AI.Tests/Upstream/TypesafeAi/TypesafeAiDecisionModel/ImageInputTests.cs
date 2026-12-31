@@ -410,6 +410,21 @@ public sealed class ImageInputTests
         Assert.Equal(new byte[] { 255, 216, 255, 224 }, jpeg.Bytes);
         Assert.StartsWith("multipart/form-data; boundary=", call.Headers["content-type"]);
         Assert.Equal("true", call.Headers["typesafe-danger-zone-images"]);
+
+        // a quote, non-ASCII text and an empty name are written as FormData writes them
+        await Decide(
+            server,
+            new List<object?>
+            {
+                FilePart("image/png", "iVBORw==", filename: "caf\u00e9 \"x\".png"),
+                FilePart("image/png", "iVBORw==", filename: string.Empty),
+            }
+        );
+        Assert.Contains(
+            "name=\"image-0\"; filename=\"caf\u00e9 %22x%22.png\"\r\n",
+            server.Calls[1].RawForm
+        );
+        Assert.Contains("name=\"image-1\"; filename=\"\"\r\n", server.Calls[1].RawForm);
     }
 
     [Fact]

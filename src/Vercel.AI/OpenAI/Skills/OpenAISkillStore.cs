@@ -124,13 +124,19 @@ public sealed class OpenAISkillStore : ISkillStore
         }
 
         using var content = new MultipartFormDataContent();
+        MultipartForm.UseUtf8Headers(content);
         foreach (var file in files)
         {
             var bytes = new ByteArrayContent(file.Data);
             bytes.Headers.ContentType = new MediaTypeHeaderValue(
                 string.IsNullOrEmpty(file.MediaType) ? "application/octet-stream" : file.MediaType
             );
-            content.Add(bytes, "files[]", file.Path);
+            MultipartForm.AddFile(
+                content,
+                bytes,
+                "files[]",
+                MultipartForm.Utf8HeaderValue(file.Path)
+            );
         }
 
         var response = await _provider

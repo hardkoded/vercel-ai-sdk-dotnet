@@ -1227,6 +1227,27 @@ public sealed class OpenAIMediaTests
             "SKILL.md",
             Assert.Single(capture.Parts, part => part.Name == "files[]").FileName
         );
+
+        // a quote, non-ASCII text and an empty name are written as FormData writes them
+        await new OpenAISkillStore(OpenAITestSupport.Provider(capture)).UploadAsync(
+            new[]
+            {
+                new OpenAISkillFile("caf\u00e9 \"x\".md", new byte[] { 1 }, "text/markdown"),
+                new OpenAISkillFile(string.Empty, new byte[] { 2 }, "text/markdown"),
+            },
+            null,
+            CancellationToken.None
+        );
+        Assert.Contains(
+            "name=\"files[]\"; filename=\"caf\u00e9 %22x%22.md\"\r\n",
+            capture.Body,
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "name=\"files[]\"; filename=\"\"\r\n",
+            capture.Body,
+            StringComparison.Ordinal
+        );
     }
 
     [Fact]
