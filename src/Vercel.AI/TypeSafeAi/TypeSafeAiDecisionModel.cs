@@ -719,14 +719,20 @@ public class TypeSafeAiDecisionModel : IDecisionCaller
         }
 
         var form = new MultipartFormDataContent();
-        form.Add(ProviderExchange.Json(requestBody), "request", "request.json");
+        MultipartForm.UseUtf8Headers(form);
+        MultipartForm.AddFile(form, ProviderExchange.Json(requestBody), "request", "request.json");
         foreach (var image in images)
         {
             var part = new ByteArrayContent(image.Bytes);
             part.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
                 image.MediaType
             );
-            form.Add(part, "image-" + image.Index, image.FileName);
+            MultipartForm.AddFile(
+                form,
+                part,
+                "image-" + image.Index,
+                MultipartForm.Utf8HeaderValue(image.FileName)
+            );
         }
 
         return form;
@@ -943,9 +949,7 @@ public class TypeSafeAiDecisionModel : IDecisionCaller
                         "TypeSafe image data must be a base64 string or bytes."
                     )
             );
-        var fileName = part.FileName is { Length: > 0 } name
-            ? name
-            : "image-" + index + "." + extension;
+        var fileName = part.FileName ?? "image-" + index + "." + extension;
         assets[reference] = new JsonObject { ["type"] = "image", ["part"] = "image-" + index };
         return new StateImage(index, reference, insertReference, mediaType, fileName, bytes);
     }
