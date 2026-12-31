@@ -5873,7 +5873,7 @@ public class StreamTextResult
         Content = FromAllSteps(steps, step => step.Content);
         Warnings = FromAllSteps(steps, step => step.Warnings);
         ReasoningText = FromFinalStep(steps, step => step.ReasoningText);
-        Reasoning = FromFinalStep(steps, step => step.Reasoning);
+        Reasoning = FromFinalStep(steps, step => ReasoningOutputs.FromContent(step.Content));
         Sources = FromAllSteps(steps, step => step.Sources);
         ToolCalls = FromAllSteps(steps, step => step.ToolCalls);
         StaticToolCalls = FromAllSteps(steps, step => step.StaticToolCalls);

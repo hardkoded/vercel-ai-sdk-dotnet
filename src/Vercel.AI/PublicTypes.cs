@@ -578,11 +578,13 @@ public sealed class StepResult
     public string? ReasoningText { get; }
 
     /// <summary>
-    /// The <see cref="GeneratedReasoning"/> and <see cref="ReasoningFileOutput"/> parts generated in this step, in order.
+    /// The reasoning generated in this step, in order, as model message parts: an <see cref="AssistantReasoningPart"/> or an
+    /// <see cref="AssistantReasoningFilePart"/> with <see cref="AssistantFilePart.Base64"/> data. The provider metadata of each part is
+    /// its <see cref="AssistantContentPart.ProviderOptions"/>. <see cref="Content"/> holds the same reasoning as content parts.
     /// Maps to <c>reasoning</c>.
     /// </summary>
-    public IReadOnlyList<GeneratedContent> Reasoning =>
-        Content.Where(part => part is GeneratedReasoning or ReasoningFileOutput).ToArray();
+    public IReadOnlyList<AssistantContentPart> Reasoning =>
+        ReasoningOutputs.ConvertFromReasoningOutputs(Content);
 
     /// <summary>Information about the model that produced this step. Maps to <c>model</c>.</summary>
     public StepModel Model => new(Provider ?? string.Empty, ModelId ?? string.Empty);
@@ -2723,8 +2725,12 @@ public class GenerateTextResult : IOperationEndEvent
     /// <summary>Information about the model that produced the final step. Maps to <c>model</c>.</summary>
     public StepModel Model => FinalStep.Model;
 
-    /// <summary>The reasoning parts and reasoning files of the final step. Deprecated upstream: use <c>FinalStep.Reasoning</c>. Maps to <c>reasoning</c>.</summary>
-    public IReadOnlyList<GeneratedContent> Reasoning => FinalStep.Reasoning;
+    /// <summary>
+    /// The <see cref="GeneratedReasoning"/> and <see cref="ReasoningFileOutput"/> parts of the final step, also on the <c>OnEnd</c> event.
+    /// Deprecated upstream: use <c>FinalStep.Reasoning</c>, which holds them as model message parts. Maps to <c>reasoning</c>.
+    /// </summary>
+    public IReadOnlyList<GeneratedContent> Reasoning =>
+        ReasoningOutputs.FromContent(FinalStep.Content);
 
     /// <summary>Tool context from the final step. Deprecated upstream: use <c>FinalStep.ToolsContext</c>. Maps to <c>toolsContext</c>.</summary>
     public IReadOnlyDictionary<string, JsonElement> ToolsContext => FinalStep.ToolsContext;

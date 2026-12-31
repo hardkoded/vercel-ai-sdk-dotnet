@@ -502,7 +502,11 @@ A provider opens the HTTP response when `DoStreamAsync` returns, so HTTP errors 
 
 ## Result tasks
 
-`StreamTextResult` exposes the completed call as tasks that finish when the stream finishes, as upstream's `DefaultStreamTextResult` getters do. They come from the recorded steps. `FinalStep` is the last step (maps to `finalStep`). `Content`, `Warnings`, `Sources`, `Files`, `ToolCalls`, `StaticToolCalls`, `DynamicToolCalls`, `ToolResults`, `StaticToolResults`, and `DynamicToolResults` join the values of every step. `Text`, `ReasoningText`, `Reasoning`, `RawFinishReason`, `ProviderMetadata`, `Request`, and `Response` come from the last step. Awaiting any of them throws the failure of the stream. `StreamTextSingleConsumerResult` has none of the content tasks, as upstream's `StreamTextSingleConsumerResult` has none.
+`StreamTextResult` exposes the completed call as tasks that finish when the stream finishes, as upstream's `DefaultStreamTextResult` getters do. They come from the recorded steps. `FinalStep` is the last step (maps to `finalStep`). `Content`, `Warnings`, `Sources`, `Files`, `ToolCalls`, `StaticToolCalls`, `DynamicToolCalls`, `ToolResults`, `StaticToolResults`, and `DynamicToolResults` join the values of every step. `Text`, `ReasoningText`, `Reasoning`, `RawFinishReason`, `ProviderMetadata`, `Request`, and `Response` come from the last step. Awaiting any of them throws the failure of the stream.
+
+`Reasoning` of the result (also on `GenerateTextResult`) holds content parts: `GeneratedReasoning` and `ReasoningFileOutput`. `Reasoning` of a step, such as `FinalStep.Reasoning`, holds model message parts, as upstream's `StepResult.reasoning` does: `AssistantReasoningPart` and `AssistantReasoningFilePart` (base64 data), with the provider metadata as `ProviderOptions`. A step's `Content` holds the same reasoning as content parts.
+
+`StreamTextSingleConsumerResult` has none of the content tasks, as upstream's `StreamTextSingleConsumerResult` has none.
 
 ### Why the tool loop stopped
 
