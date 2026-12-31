@@ -154,6 +154,10 @@ Not emitted yet, because the core stream does not surface them:
 
 `StitchableStream<T>.Stream` reads one chunk ahead of its reader, as upstream's `createStitchableStream` does. The port holds that chunk until a read asks for it, so `Terminate()` always drops it. Upstream queues it a microtask later: a `terminate()` right after a read drops it too, but a `terminate()` that comes later leaves it readable. .NET has no microtask order, so the port cannot tell the two apart. `Close()` keeps the chunk in both.
 
+## Stop right after send
+
+Upstream runs a `stop()` that directly follows `sendMessage()` before the message is pushed, because the send continues in a microtask. .NET has no microtask queue, so `SendMessageAsync` waits 1 ms before it prepares a text message. A `StopAsync()` that comes within that time drops the message. A later one aborts the request and keeps the message. A test that needs this order holds the wait with the internal `AbstractChat.YieldToStop` (issue #3348).
+
 ## Numbers, strings and key order in JSON
 
 The port's `JSON.stringify` (request bodies, tool results and tool arguments it serializes, `JsonSchemas.Stringify` and the UI message stream frames) writes JSON as JavaScript does. A number is written from its value, not from its source text: `5.0` and `5e0` are written as `5`, `-0` as `0`, and `1E-07` as `1e-7`. Object keys that are array indexes (`"0"`, `"2"`, `"10"`) come first, in ascending order, then the other keys in insertion order.

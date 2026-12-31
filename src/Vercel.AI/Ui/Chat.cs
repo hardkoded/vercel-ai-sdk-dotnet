@@ -275,6 +275,10 @@ public abstract class AbstractChat
         _queueEnabled = init.ExperimentalQueue;
     }
 
+    // the wait that lets a StopAsync which follows SendMessageAsync run before the message is pushed. It is only
+    // as long as this delay, because .NET has no microtask queue. A test sets it to order the two itself:
+    internal Func<Task> YieldToStop { get; set; } = static () => Task.Delay(1);
+
     /// <summary>A unique identifier for the chat. It is generated when first accessed.</summary>
     public string Id
     {
@@ -414,9 +418,9 @@ public abstract class AbstractChat
 
         // Upstream continues each sendMessage() in a microtask, after the caller's synchronous code and in call
         // order. A stop() right after sendMessage() therefore lands before the message is pushed, and a message
-        // sent right after another one sees that request in progress. Each text send takes a turn here to get the
-        // same two guarantees: the tick lets a following StopAsync run first, and the turn is released once the
-        // previous send has started its request.
+        // sent right after another one sees that request in progress. Each text send takes a turn here: YieldToStop
+        // gives a following StopAsync the time to run first, and the turn is released once the previous send has
+        // started its request.
         TaskCompletionSource<bool>? turn = null;
 
         try
@@ -441,7 +445,7 @@ public abstract class AbstractChat
                     if (message.Files == null)
                     {
                         // upstream awaits convertFileListToFileUIParts here, which yields to a stop
-                        await Task.Delay(1).ConfigureAwait(false);
+                        await YieldToStop().ConfigureAwait(false);
                     }
 
                     await previousTurn.ConfigureAwait(false);

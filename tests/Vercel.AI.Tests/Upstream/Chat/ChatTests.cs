@@ -469,8 +469,13 @@ public sealed class ChatTests
             }
         );
 
+        // upstream's one thread always runs stop() before the preparation continues. here the test holds it:
+        var preparation = new ResolvablePromise<bool>();
+        chat.YieldToStop = () => preparation.Promise;
+
         var sendTask = chat.SendMessageAsync(new SendMessageInput { Text = "Hello, world!" });
         await chat.StopAsync();
+        preparation.Resolve(true);
         await WithTimeout(sendTask);
 
         Assert.Equal(0, sendMessagesCalls);
