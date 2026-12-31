@@ -162,6 +162,7 @@ public class AnthropicProvider
             AnnotateRequestBody = static body =>
                 RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(body),
         };
+        Http.PrepareRequest = SignRequestAsync;
     }
 
     /// <summary>Options.</summary>
@@ -172,8 +173,6 @@ public class AnthropicProvider
 
     /// <summary>True for Claude Platform on AWS.</summary>
     protected bool Aws { get; set; }
-
-    internal bool UsesAws => Aws;
 
     /// <summary>True when the caller supplied a base URL other than the public Anthropic host.</summary>
     protected bool ExplicitBaseUrl { get; set; }
@@ -390,23 +389,14 @@ public class AnthropicProvider
             .GetResult();
     }
 
-    /// <summary>Headers for a Messages call. Signs the body when AWS credentials are used.</summary>
-    public virtual Task<Dictionary<string, string?>> CreateHeadersAsync(
+    /// <summary>
+    /// Headers for a Messages call. They carry no SigV4 signature: <see cref="AnthropicAwsProvider"/> signs each POST with a
+    /// body as <see cref="Http"/> sends it. <paramref name="body"/> is for providers that override this method.
+    /// </summary>
+    public virtual async Task<Dictionary<string, string?>> CreateHeadersAsync(
         IReadOnlyList<string> betas,
         IReadOnlyDictionary<string, string?>? callHeaders,
         string? body,
-        CancellationToken cancellationToken
-    )
-    {
-        return CreateSignedHeadersAsync(betas, callHeaders, body, null, cancellationToken);
-    }
-
-    /// <summary>Headers for a call to <paramref name="signingUri"/> (the Messages URL when null). AWS credentials sign that URL and <paramref name="body"/>.</summary>
-    internal async Task<Dictionary<string, string?>> CreateSignedHeadersAsync(
-        IReadOnlyList<string> betas,
-        IReadOnlyDictionary<string, string?>? callHeaders,
-        string? body,
-        Uri? signingUri,
         CancellationToken cancellationToken
     )
     {
@@ -453,41 +443,9 @@ public class AnthropicProvider
             {
                 headers["x-api-key"] = apiKey;
             }
-            else if (Aws && body != null)
-            {
-                // As upstream, the region setting wins over the one a credential provider returns.
-                var region = LoadRegion();
-                var resolved = await ResolveCredentialsAsync(cancellationToken)
-                    .ConfigureAwait(false);
-                var credentials = new AnthropicAwsCredentials(
-                    region,
-                    resolved.AccessKeyId,
-                    resolved.SecretAccessKey,
-                    resolved.SessionToken
-                );
-                var signed = AnthropicAwsFetch.Prepare(
-                    (signingUri ?? MessagesUri()).AbsoluteUri,
-                    "POST",
-                    body,
-                    null,
-                    null,
-                    ToStringMap(headers),
-                    null,
-                    credentials,
-                    Options.UtcNow == null ? (DateTimeOffset?)null : Options.UtcNow()
-                );
-                foreach (var pair in signed.Headers)
-                {
-                    headers[pair.Key] = pair.Value;
-                }
-            }
             else if (!Aws)
             {
                 headers["x-api-key"] = ApiKeys.Require(null, Options.ApiKeyEnvironmentVariable);
-            }
-            else
-            {
-                await ResolveCredentialsAsync(cancellationToken).ConfigureAwait(false);
             }
         }
 
@@ -540,6 +498,63 @@ public class AnthropicProvider
         return string.IsNullOrEmpty(env) ? null : env;
     }
 
+    /// <summary>
+    /// Signs a POST that has a body with SigV4. Any other request is sent as it is, and loads no credentials.
+    /// Maps to <c>createSigV4FetchFunction</c>.
+    /// </summary>
+    private async Task SignRequestAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken
+    )
+    {
+        if (
+            !Aws
+            || request.Method != HttpMethod.Post
+            || request.Content is null
+            || Options.AuthTokenProvider != null
+            || !string.IsNullOrEmpty(Options.AuthToken)
+        )
+        {
+            return;
+        }
+
+        // Upstream picks the API key fetch function instead. A key callback that resolved to a blank key added no header.
+        if (
+            request.Headers.Contains("x-api-key")
+            && (
+                Options.ApiKey is not null
+                || !string.IsNullOrEmpty(
+                    Environment.GetEnvironmentVariable(Options.ApiKeyEnvironmentVariable)
+                )
+            )
+        )
+        {
+            return;
+        }
+
+        // Buffers the content, so the signed bytes are the bytes that are sent. This also covers multipart uploads.
+        var body = await request.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+        if (body.Length == 0)
+        {
+            return;
+        }
+
+        // As upstream, the region setting wins over the one a credential provider returns.
+        var region = LoadRegion();
+        var resolved = await ResolveCredentialsAsync(cancellationToken).ConfigureAwait(false);
+        AnthropicAwsFetch.SignRequest(
+            request,
+            body,
+            new AnthropicAwsCredentials(
+                region,
+                resolved.AccessKeyId,
+                resolved.SecretAccessKey,
+                resolved.SessionToken
+            ),
+            Options.UtcNow?.Invoke() ?? DateTimeOffset.UtcNow
+        );
+    }
+
     // Maps loadSetting for the region: the SigV4 credentials callback uses it as it is.
     private string LoadRegion() =>
         SettingLoader.LoadSetting(Options.Region, "AWS_REGION", "region", "AWS region");
@@ -566,7 +581,8 @@ public class AnthropicProvider
             {
                 return await Options.CredentialProvider(cancellationToken).ConfigureAwait(false);
             }
-            catch (Exception exception) when (!(exception is AiSdkException))
+            catch (Exception exception)
+                when (exception is not (AiSdkException or OperationCanceledException))
             {
                 throw new AiSdkException(
                     "AWS credential provider failed: " + exception.Message,
@@ -593,11 +609,6 @@ public class AnthropicProvider
 
         // The signing branch sets the region.
         return new AnthropicAwsCredentials(string.Empty, accessKey!, secret!, token);
-    }
-
-    private static Dictionary<string, string?> ToStringMap(Dictionary<string, string?> headers)
-    {
-        return new Dictionary<string, string?>(headers, StringComparer.OrdinalIgnoreCase);
     }
 
     private static bool IsOfficial(string url)

@@ -883,6 +883,41 @@ internal static class AnthropicAssertions
         );
         Assert.False(handler.Headers.ContainsKey("x-api-key"));
         Assert.Equal("20240315T000000Z", handler.Headers["x-amz-date"]);
+
+        // Upstream wraps fetch, so every POST of the provider is signed, multipart uploads too.
+        handler.ResponseBody = "{\"id\":\"file_1\"}";
+        await provider
+            .Files()
+            .UploadFileAsync("a.bin", new byte[] { 0xff, 0x00 }, "image/png", default)
+            .ConfigureAwait(false);
+        AssertSigned(handler);
+
+        handler.ResponseBody = "{\"id\":\"skill_1\",\"latest_version\":\"v1\"}";
+        handler.Authorizations.Clear();
+        await provider
+            .Skills()
+            .UploadSkillAsync(
+                new[] { new AnthropicSkillFile("index.ts", new byte[] { 1 }) },
+                null,
+                default
+            )
+            .ConfigureAwait(false);
+        Assert.StartsWith("AWS4-HMAC-SHA256 ", handler.Authorizations[0]);
+        Assert.Null(handler.Authorizations[1]);
+
+        handler.ResponseBody = AnthropicParity
+            .Ok()
+            .ResponseBody.Replace("\"Hi\"", "\"{\\\"q0\\\":1}\"");
+        await new AnthropicEvaluationModel(provider, "claude-sonnet-4-6")
+            .DoEvaluateAsync("rubric", "candidate", default)
+            .ConfigureAwait(false);
+        AssertSigned(handler);
+    }
+
+    private static void AssertSigned(CaptureHandler handler)
+    {
+        Assert.Equal("POST", handler.Method);
+        Assert.Contains("/aws-external-anthropic/aws4_request", handler.Headers["Authorization"]);
     }
 
     public static async Task AwsCredentialProvider()
@@ -1272,8 +1307,30 @@ internal static class AnthropicAssertions
         Assert.Equal("test-api-key", handler.Headers["x-api-key"]);
     }
 
-    public static void FetchBypassGet()
+    public static async Task FetchBypassGet()
     {
+        // As upstream, a GET through the provider loads no credentials.
+        var handler = AnthropicParity.Ok("{\"data\":[],\"has_more\":false}");
+        var provider = AnthropicParity.Aws(
+            handler,
+            new AnthropicOptions
+            {
+                Region = "us-west-2",
+                WorkspaceId = "wrkspc_test",
+                CredentialProvider = _ =>
+                    throw new InvalidOperationException("credentials were loaded"),
+            }
+        );
+        await provider
+            .ExperimentalBatch()!
+            .DoListAsync(
+                new BatchOperationCall(null, null, new Dictionary<string, string>(), default),
+                default
+            )
+            .ConfigureAwait(false);
+        Assert.Equal("GET", handler.Method);
+        Assert.False(handler.Headers.ContainsKey("authorization"));
+
         var call = AnthropicAwsFetch.Prepare(
             "http://example.com",
             "GET",

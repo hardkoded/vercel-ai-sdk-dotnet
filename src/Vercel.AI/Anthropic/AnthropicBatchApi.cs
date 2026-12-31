@@ -170,19 +170,9 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
         var batchUri = new Uri(baseUrl + "/messages/batches");
         var payload = new JsonObject { ["requests"] = prepared }.StringifyJson();
         var callHeaders = call.Headers.ToDictionary(pair => pair.Key, pair => (string?)pair.Value);
-        var headers = _provider.UsesAws
-            ? await _provider
-                .CreateSignedHeadersAsync(
-                    batchBetas,
-                    callHeaders,
-                    payload,
-                    batchUri,
-                    cancellationToken
-                )
-                .ConfigureAwait(false)
-            : await _provider
-                .CreateHeadersAsync(batchBetas, callHeaders, payload, cancellationToken)
-                .ConfigureAwait(false);
+        var headers = await _provider
+            .CreateHeadersAsync(batchBetas, callHeaders, payload, cancellationToken)
+            .ConfigureAwait(false);
         var batch = await SendBatchAsync(
                 HttpMethod.Post,
                 batchUri,
@@ -216,8 +206,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
     )
     {
         var uri = GetBatchUrl("/" + Uri.EscapeDataString(call.BatchId ?? string.Empty) + "/cancel");
-        var headers = await BatchHeadersAsync(call, "{}", uri, cancellationToken)
-            .ConfigureAwait(false);
+        var headers = await BatchHeadersAsync(call, "{}", cancellationToken).ConfigureAwait(false);
         await SendBatchAsync(HttpMethod.Post, uri, "{}", headers, cancellationToken)
             .ConfigureAwait(false);
         return new BatchCancelResult();
@@ -246,8 +235,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
             uri = new Uri(uri.AbsoluteUri + "?" + string.Join("&", query));
         }
 
-        var headers = await BatchHeadersAsync(call, null, uri, cancellationToken)
-            .ConfigureAwait(false);
+        var headers = await BatchHeadersAsync(call, null, cancellationToken).ConfigureAwait(false);
         var response = await _provider
             .Http.SendJsonStringAsync(HttpMethod.Get, uri, null, headers, cancellationToken)
             .ConfigureAwait(false);
@@ -369,29 +357,19 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
     private Uri GetBatchUrl(string path) =>
         new Uri(_provider.NormalizedBase().TrimEnd('/') + "/messages/batches" + path);
 
-    // Like upstream's AWS fetch wrapper, only POST requests with a body are signed. GETs go out unsigned.
     private Task<Dictionary<string, string?>> BatchHeadersAsync(
         BatchOperationCall call,
         string? body,
-        Uri signingUri,
         CancellationToken cancellationToken
     )
     {
         var callHeaders = call.Headers.ToDictionary(pair => pair.Key, pair => (string?)pair.Value);
-        return _provider.UsesAws
-            ? _provider.CreateSignedHeadersAsync(
-                Array.Empty<string>(),
-                callHeaders,
-                body,
-                signingUri,
-                cancellationToken
-            )
-            : _provider.CreateHeadersAsync(
-                Array.Empty<string>(),
-                callHeaders,
-                body,
-                cancellationToken
-            );
+        return _provider.CreateHeadersAsync(
+            Array.Empty<string>(),
+            callHeaders,
+            body,
+            cancellationToken
+        );
     }
 
     private async Task<JsonElement> SendBatchAsync(
@@ -414,8 +392,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
     )
     {
         var uri = GetBatchUrl("/" + Uri.EscapeDataString(call.BatchId ?? string.Empty));
-        var headers = await BatchHeadersAsync(call, null, uri, cancellationToken)
-            .ConfigureAwait(false);
+        var headers = await BatchHeadersAsync(call, null, cancellationToken).ConfigureAwait(false);
         return await SendBatchAsync(HttpMethod.Get, uri, null, headers, cancellationToken)
             .ConfigureAwait(false);
     }
@@ -516,8 +493,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
             );
         }
 
-        var headers = await BatchHeadersAsync(call, null, new Uri(url), cancellationToken)
-            .ConfigureAwait(false);
+        var headers = await BatchHeadersAsync(call, null, cancellationToken).ConfigureAwait(false);
 
         // The results URL comes from the response. Off the provider origin it must pass download validation and gets no credentials.
         if (!ProviderValues.IsSameOrigin(url, baseUrl))
