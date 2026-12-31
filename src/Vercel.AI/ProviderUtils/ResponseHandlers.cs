@@ -401,7 +401,7 @@ public static class ResponseHandlers
     /// <see cref="ApiException"/>. The stream owns the response and releases it when disposed.
     /// Maps to <c>createBinaryStreamResponseHandler</c>.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The response has no body.</exception>
+    /// <exception cref="Util.EmptyResponseBodyError">The response has no body.</exception>
     public static async Task<ResponseHandlerResult<Stream>> CreateBinaryStreamResponseAsync(
         HttpResponseMessage response
     )
@@ -429,7 +429,7 @@ public static class ResponseHandlers
         {
             if (HasNullBody(response))
             {
-                throw new InvalidOperationException("Empty response body");
+                throw new Util.EmptyResponseBodyError();
             }
 
             var stream = await CancellableReads
@@ -460,7 +460,7 @@ public static class ResponseHandlers
     /// <see cref="ParseError"/> and releases the response.
     /// Maps to <c>createEventSourceResponseHandler</c>.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The response has no body.</exception>
+    /// <exception cref="Util.EmptyResponseBodyError">The response has no body.</exception>
     public static async Task<
         ResponseHandlerResult<IAsyncEnumerable<JsonParseResult>>
     > CreateEventSourceResponseAsync(
@@ -479,7 +479,7 @@ public static class ResponseHandlers
 
         if (HasNullBody(response))
         {
-            throw new InvalidOperationException("Empty response body");
+            throw new Util.EmptyResponseBodyError();
         }
 
         var headers = JsonStreams.ExtractResponseHeaders(response);

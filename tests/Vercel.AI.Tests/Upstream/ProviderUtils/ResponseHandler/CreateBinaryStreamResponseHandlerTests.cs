@@ -4,6 +4,7 @@
 
 using System.Net;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests.Upstream.ProviderUtils.ResponseHandler;
 
@@ -39,10 +40,10 @@ public sealed class CreateBinaryStreamResponseHandlerTests
     {
         var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = null };
 
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        var error = await Assert.ThrowsAsync<EmptyResponseBodyError>(() =>
             ResponseHandlers.CreateBinaryStreamResponseAsync(response)
         );
 
-        Assert.Contains("Empty response body", error.Message);
+        Assert.Equal("Empty response body", error.Message);
     }
 }

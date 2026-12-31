@@ -4,6 +4,7 @@
 
 using System.Text;
 using System.Text.Json;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Tests;
 using Vercel.AI.Util;
@@ -91,11 +92,25 @@ public sealed class CreateJsonLinesResponseHandlerTests
     )]
     public async Task Json_lines_reject_a_missing_body()
     {
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        var error = await Assert.ThrowsAsync<EmptyResponseBodyError>(async () =>
         {
             await foreach (var _ in JsonStreams.ReadJsonLinesAsync(null)) { }
         });
-        Assert.Contains("Empty response body", error.Message);
+        Assert.Equal("Empty response body", error.Message);
+
+        // The handler gets a response, so also send one without a body through the request path.
+        using var client = new HttpClient(new RequestCaptureHandler { NullBody = true });
+        var wrapped = await Assert.ThrowsAsync<ApiException>(() =>
+            new ProviderHttp(client).OpenJsonLinesAsync(
+                HttpMethod.Get,
+                new Uri("https://example.test/test-url"),
+                null,
+                null,
+                null,
+                CancellationToken.None
+            )
+        );
+        Assert.IsType<EmptyResponseBodyError>(wrapped.InnerException);
     }
 
     [Theory]

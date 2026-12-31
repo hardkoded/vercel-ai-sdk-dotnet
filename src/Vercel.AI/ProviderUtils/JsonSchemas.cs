@@ -826,6 +826,7 @@ public static class JsonStreams
     /// A row longer than <paramref name="maxLineBytes"/> UTF-8 bytes (the newline excluded) throws a
     /// <see cref="Util.DownloadError"/> for <paramref name="url"/> and cancels the body.
     /// </summary>
+    /// <exception cref="Util.EmptyResponseBodyError">The <paramref name="stream"/> is null.</exception>
     public static async IAsyncEnumerable<JsonElement> ReadJsonLinesAsync(
         Stream? stream,
         JsonNode? schema = null,
@@ -846,7 +847,7 @@ public static class JsonStreams
 
         if (stream is null)
         {
-            throw new InvalidOperationException("Empty response body");
+            throw new Util.EmptyResponseBodyError();
         }
 
         var finished = false;

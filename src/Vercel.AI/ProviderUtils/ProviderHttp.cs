@@ -755,6 +755,22 @@ public sealed class ProviderHttp
                 );
             }
 
+            if (ResponseHandlers.HasNullBody(response))
+            {
+                // Upstream's createJsonLinesResponseHandler, wrapped as its getFromApi wraps it.
+                throw new ApiException(
+                    "Failed to process successful response",
+                    (int)response.StatusCode,
+                    null,
+                    new Util.EmptyResponseBodyError()
+                )
+                {
+                    Url = RequestUrl(uri),
+                    ResponseHeaders = CopyHeaders(response),
+                    RequestBodyValues = RequestBodyValues(jsonBody),
+                };
+            }
+
             var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
             // The iterator disposes the response when it ends. Cancelling one that was never read does it here.
             return new Util.CancelUnreadEnumerable<JsonElement>(

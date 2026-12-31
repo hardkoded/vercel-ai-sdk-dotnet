@@ -317,10 +317,7 @@ internal static class AmazonBedrockEventStreamResponseHandler
         var headers = JsonStreams.ExtractResponseHeaders(response);
         if (ResponseHandlers.HasNullBody(response))
         {
-            throw new ApiException("Response body is empty", (int)response.StatusCode, null)
-            {
-                ResponseHeaders = headers,
-            };
+            throw new Util.EmptyResponseBodyError();
         }
 
         var body = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
