@@ -186,12 +186,7 @@ internal sealed class CaptureHandler : HttpMessageHandler
         Method = request.Method.Method;
         Uri = request.RequestUri?.AbsoluteUri ?? string.Empty;
         Uris.Add(Uri);
-        // The typed Authorization property cannot parse a SigV4 value, so read the raw header.
-        Authorizations.Add(
-            request.Headers.TryGetValues("Authorization", out var authorization)
-                ? string.Join(",", authorization)
-                : null
-        );
+        Authorizations.Add(request.Headers.Authorization?.ToString());
         if (request.Content != null)
         {
             var text = await request.Content.ReadAsStringAsync().ConfigureAwait(false);

@@ -1019,6 +1019,8 @@ public sealed class ProviderHttp
                 OnRequest?.Invoke(cancellationToken);
                 if (PrepareRequest is { } prepare)
                 {
+                    // A signature needs the absolute uri, which HttpClient resolves only when it sends.
+                    request.RequestUri = new Uri(RequestUrl(uri));
                     await prepare(request, token).ConfigureAwait(false);
                 }
 

@@ -533,7 +533,9 @@ public class AnthropicProvider
         }
 
         // Buffers the content, so the signed bytes are the bytes that are sent. This also covers multipart uploads.
-        var body = await request.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+        var body = await CancellableReads
+            .ReadAsByteArrayAsync(request.Content, cancellationToken)
+            .ConfigureAwait(false);
         if (body.Length == 0)
         {
             return;

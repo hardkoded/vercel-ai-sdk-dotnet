@@ -177,6 +177,8 @@ public static class AnthropicAwsFetch
             credentials,
             utcNow
         );
+        // As aws4fetch behind fetch, the URL's host is signed and sent, whatever Host the caller set.
+        request.Headers.Host = headers["host"];
         request.Headers.TryAddWithoutValidation("authorization", headers["authorization"]);
         request.Headers.TryAddWithoutValidation("x-amz-date", headers["x-amz-date"]);
         if (headers.TryGetValue("x-amz-security-token", out var token))
