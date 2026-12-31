@@ -2730,7 +2730,7 @@ public class GenerateTextResult : IOperationEndEvent
     /// Deprecated upstream: use <c>FinalStep.Reasoning</c>, which holds them as model message parts. Maps to <c>reasoning</c>.
     /// </summary>
     public IReadOnlyList<GeneratedContent> Reasoning =>
-        ReasoningOutputs.ConvertToReasoningOutputs(FinalStep.Reasoning);
+        ReasoningOutputs.FromContent(FinalStep.Content);
 
     /// <summary>Tool context from the final step. Deprecated upstream: use <c>FinalStep.ToolsContext</c>. Maps to <c>toolsContext</c>.</summary>
     public IReadOnlyDictionary<string, JsonElement> ToolsContext => FinalStep.ToolsContext;

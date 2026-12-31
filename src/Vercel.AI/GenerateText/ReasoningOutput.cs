@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.GenerateText;
@@ -44,36 +43,11 @@ internal static class ReasoningOutputs
         return converted;
     }
 
-    // Maps to `convertToReasoningOutputs`.
-    public static IReadOnlyList<GeneratedContent> ConvertToReasoningOutputs(
-        IReadOnlyList<AssistantContentPart> parts
-    )
-    {
-        var converted = new List<GeneratedContent>();
-        foreach (var part in parts)
-        {
-            var metadata = OperationJson.ToElement(part.ProviderOptions);
-            switch (part)
-            {
-                case AssistantReasoningPart reasoning:
-                    converted.Add(new GeneratedReasoning(reasoning.Text, metadata));
-                    break;
-                case AssistantReasoningFilePart file:
-                    converted.Add(
-                        new ReasoningFileOutput(
-                            file.Data is { } data
-                                ? new GeneratedFile(data, file.MediaType)
-                                // Upstream passes a URL on as the data string.
-                                : new GeneratedFile(file.Base64 ?? file.Url!, file.MediaType),
-                            metadata
-                        )
-                    );
-                    break;
-            }
-        }
-
-        return converted;
-    }
+    // The result-level `reasoning`. Upstream rebuilds it with `convertToReasoningOutputs`. The port reads the content parts themselves,
+    // which keeps provider types such as `XaiReasoning`.
+    public static IReadOnlyList<GeneratedContent> FromContent(
+        IReadOnlyList<GeneratedContent> content
+    ) => content.Where(part => part is GeneratedReasoning or ReasoningFileOutput).ToArray();
 }
 
 /// <summary>
