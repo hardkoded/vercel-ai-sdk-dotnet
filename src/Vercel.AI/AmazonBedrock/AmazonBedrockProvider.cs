@@ -478,10 +478,21 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     )
                     .ConfigureAwait(false);
             }
-            catch (ApiException error)
+            catch (Exception error)
+                when (error is not ApiException && !AbortErrors.IsAbortError(error))
             {
-                error.SetRequestBodyValues(RequestBodies.FromJson(requestBody));
-                throw;
+                // Upstream's postToApi wraps an error of the successful response handler.
+                throw new ApiException(
+                    "Failed to process successful response",
+                    (int)response.StatusCode,
+                    null,
+                    error
+                )
+                {
+                    Url = request.RequestUri!.AbsoluteUri,
+                    ResponseHeaders = JsonStreams.ExtractResponseHeaders(response),
+                    RequestBodyValues = RequestBodies.FromJson(requestBody),
+                };
             }
             return new LanguageModelStreamResult(
                 new ReleasingAsyncEnumerable<LanguageModelStreamPart>(

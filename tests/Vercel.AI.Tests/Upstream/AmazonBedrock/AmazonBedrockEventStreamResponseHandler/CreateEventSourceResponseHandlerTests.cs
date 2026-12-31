@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.AmazonBedrock;
 using Vercel.AI.Provider;
+using Vercel.AI.Util;
 using ResponseHandler = Vercel.AI.AmazonBedrock.AmazonBedrockEventStreamResponseHandler;
 
 namespace Vercel.AI.Tests.Upstream.AmazonBedrock.AmazonBedrockEventStreamResponseHandler;
@@ -55,10 +56,9 @@ public sealed class CreateEventSourceResponseHandlerTests
             Content = null,
         };
 
-        var error = await Assert.ThrowsAsync<ApiException>(() =>
+        await Assert.ThrowsAsync<EmptyResponseBodyError>(() =>
             ResponseHandler.HandleAsync(response, TestSchema)
         );
-        Assert.Equal("Response body is empty", error.Message);
     }
 
     [Fact]
