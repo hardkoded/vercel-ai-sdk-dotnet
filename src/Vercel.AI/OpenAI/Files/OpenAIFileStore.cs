@@ -526,7 +526,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         CancellationToken cancellationToken
     )
     {
-        var id = RequireId(file);
+        var id = GetFileId(file);
         var response = await _provider
             .Http.SendJsonStringAsync(
                 HttpMethod.Get,
@@ -551,7 +551,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         CancellationToken cancellationToken
     )
     {
-        var id = RequireId(file);
+        var id = GetFileId(file);
         var response = await _provider
             .Http.OpenBinaryStreamAsync(
                 HttpMethod.Get,
@@ -589,7 +589,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         CancellationToken cancellationToken
     )
     {
-        var id = RequireId(file);
+        var id = GetFileId(file);
         var response = await _provider
             .Http.SendJsonStringAsync(
                 HttpMethod.Delete,
@@ -608,9 +608,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         );
     }
 
-    /// <summary>Returns the OpenAI file id or throws when it is missing.</summary>
-    /// <exception cref="InvalidArgumentException">The reference has no OpenAI file id.</exception>
-    public static string RequireId(OpenAIFileReference file)
+    private static string GetFileId(OpenAIFileReference file)
     {
         if (file == null || string.IsNullOrWhiteSpace(file.OpenAI))
         {
