@@ -179,35 +179,6 @@ Reads file metadata.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L524)
 
-<a id="Vercel_AI_OpenAI_OpenAIFileStore_RequireId_"></a>
-<a id="Vercel_AI_OpenAI_OpenAIFileStore_RequireId_Vercel_AI_OpenAI_OpenAIFileReference_"></a>
-
-### RequireId(OpenAIFileReference)
-
-
-```csharp
-public static string RequireId(OpenAIFileReference file)
-```
-
-
-Returns the OpenAI file id or throws when it is missing.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `file` | [OpenAIFileReference](/api/Vercel.AI.OpenAI/OpenAIFileReference/) |  |
-
-**Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-**Exceptions**
-
-| Type | Condition |
-| --- | --- |
-| [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | The reference has no OpenAI file id. |
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L613)
-
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_UploadAsync_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_UploadAsync_System_IO_Stream_System_String_System_String_System_String_System_Nullable_System_Int32__System_Threading_CancellationToken_"></a>
 
@@ -313,4 +284,10 @@ Maps to `uploadFile`. Invalid options cancel an [UploadStream](/api/Vercel.AI.Op
 
 **Returns:** [Task&lt;UploadFileModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L200)
+**Exceptions**
+
+| Type | Condition |
+| --- | --- |
+| [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | `providerOptions.openai` is not an object, or an option has the wrong type or is null. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L203)
