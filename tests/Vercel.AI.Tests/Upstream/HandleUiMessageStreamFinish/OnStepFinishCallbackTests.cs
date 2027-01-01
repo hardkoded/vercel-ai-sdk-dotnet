@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.AspNetCore;
 using Vercel.AI.Ui;
@@ -357,5 +358,61 @@ public sealed class OnStepFinishCallbackTests
 
         HandleUIMessageStreamFinishHarness.AssertChunks(inputChunks, result);
         Assert.Empty(harness.Errors);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should replay thousands of refused tool calls with originalMessages and onEnd without quadratic slowdown",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "fec9dbf2e8f2efd7308224948150276f47a65199"
+    )]
+    public async Task Should_replay_thousands_of_refused_tool_calls_with_originalMessages_and_onEnd_without_quadratic_slowdown()
+    {
+        const int count = 4000;
+        var harness = new HandleUIMessageStreamFinishHarness();
+        var parts = new List<UIMessagePart>(count);
+        var chunks = new List<string> { """{"type":"start"}""" };
+
+        for (var i = 0; i < count; i++)
+        {
+            var id = $"call-{i}";
+            parts.Add(
+                new ToolUIPart("a", id, ToolUIPartState.ApprovalResponded, isDynamic: true)
+                {
+                    Input = JsonDocument.Parse("0").RootElement,
+                    Approval = new ToolUIApproval(id) { Approved = false },
+                }
+            );
+            chunks.Add($$"""{"type":"tool-output-denied","toolCallId":"{{id}}"}""");
+        }
+
+        chunks.Add("""{"type":"finish"}""");
+
+        var onEndCalls = new List<UIMessageStreamOnEndEvent>();
+        var resultStream = harness.Handle(
+            HandleUIMessageStreamFinishHarness.CreateUIMessageStream([.. chunks]),
+            originalMessages:
+            [
+                new UIMessage(UIMessageRole.Assistant, parts) { Id = "assistant-1" },
+            ],
+            onEnd: e =>
+            {
+                onEndCalls.Add(e);
+                return Task.CompletedTask;
+            }
+        );
+
+        await HandleUIMessageStreamFinishHarness.ToArray(resultStream);
+
+        Assert.Empty(harness.Errors);
+        var savedMessage = Assert.Single(onEndCalls).ResponseMessage;
+        Assert.Equal(count, savedMessage.Parts.Count);
+        Assert.All(savedMessage.Parts, part =>
+        {
+            var tool = Assert.IsType<ToolUIPart>(part);
+            Assert.True(tool.IsDynamic);
+            Assert.Equal(ToolUIPartState.OutputDenied, tool.State);
+        });
     }
 }

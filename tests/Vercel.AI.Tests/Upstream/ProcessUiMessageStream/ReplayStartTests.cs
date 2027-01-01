@@ -46,7 +46,6 @@ public sealed class ReplayStartTests
         harness.State.PartialToolCalls["old"] = new PartialToolCall
         {
             Text = "{",
-            Index = 0,
             ToolName = "old",
         };
         harness.State.FinishReason = "length";
