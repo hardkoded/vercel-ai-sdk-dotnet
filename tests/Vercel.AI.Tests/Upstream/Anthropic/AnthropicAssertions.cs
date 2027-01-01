@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Anthropic;
@@ -1272,7 +1273,7 @@ internal static class AnthropicAssertions
         Assert.Equal("test-api-key", handler.Headers["x-api-key"]);
     }
 
-    public static void FetchBypassGet()
+    public static async Task FetchBypassGet()
     {
         var call = AnthropicAwsFetch.Prepare(
             "http://example.com",
@@ -1288,9 +1289,13 @@ internal static class AnthropicAssertions
         Assert.Equal("GET", call.Method);
         Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
         Assert.False(call.Headers.ContainsKey("authorization"));
+
+        var sent = await SendSigV4("GET", null).ConfigureAwait(false);
+        Assert.Equal("GET", sent.Method);
+        Assert.False(sent.Headers.ContainsKey("authorization"));
     }
 
-    public static void FetchBypassEmptyPost()
+    public static async Task FetchBypassEmptyPost()
     {
         var call = AnthropicAwsFetch.Prepare(
             "http://example.com",
@@ -1305,9 +1310,13 @@ internal static class AnthropicAssertions
         Assert.False(call.Signed);
         Assert.Equal("POST", call.Method);
         Assert.False(call.Headers.ContainsKey("authorization"));
+
+        var sent = await SendSigV4("POST", null).ConfigureAwait(false);
+        Assert.Equal("POST", sent.Method);
+        Assert.False(sent.Headers.ContainsKey("authorization"));
     }
 
-    public static void FetchStringBody()
+    public static async Task FetchStringBody()
     {
         var headers = new Dictionary<string, string?>
         {
@@ -1345,9 +1354,23 @@ internal static class AnthropicAssertions
             call.Headers["user-agent"]
         );
         Assert.Equal("{\"test\": \"data\"}", call.Body);
+
+        var sent = await SendSigV4(
+                "POST",
+                new StringContent("{\"test\": \"data\"}", Encoding.UTF8, "application/json"),
+                headers,
+                "test-session-token"
+            )
+            .ConfigureAwait(false);
+        Assert.StartsWith("application/json", sent.Headers["content-type"]);
+        Assert.Equal("value", sent.Headers["custom-header"]);
+        Assert.False(sent.Headers.ContainsKey("empty-header"));
+        AssertSigned(sent);
+        Assert.Equal("test-session-token", sent.Headers["x-amz-security-token"]);
+        Assert.Equal("{\"test\": \"data\"}", sent.Body);
     }
 
-    public static void FetchRequestMerge()
+    public static async Task FetchRequestMerge()
     {
         var requestHeaders = new Dictionary<string, string?>
         {
@@ -1375,9 +1398,26 @@ internal static class AnthropicAssertions
         Assert.Equal("value", call.Headers["custom-header"]);
         Assert.Equal("from-request", call.Headers["x-from-request"]);
         Assert.True(call.Signed);
+
+        var sent = await SendSigV4(
+                "POST",
+                new StringContent("{\"test\": \"data\"}", Encoding.UTF8, "application/json"),
+                new Dictionary<string, string?>
+                {
+                    ["Custom-Header"] = "value",
+                    ["X-From-Request"] = "from-request",
+                }
+            )
+            .ConfigureAwait(false);
+        Assert.Equal("http://example.com/", sent.Uri);
+        Assert.Equal("{\"test\": \"data\"}", sent.Body);
+        Assert.StartsWith("application/json", sent.Headers["content-type"]);
+        Assert.Equal("value", sent.Headers["custom-header"]);
+        Assert.Equal("from-request", sent.Headers["x-from-request"]);
+        AssertSigned(sent);
     }
 
-    public static void FetchRequestOnly()
+    public static async Task FetchRequestOnly()
     {
         var requestHeaders = new Dictionary<string, string?>
         {
@@ -1408,9 +1448,20 @@ internal static class AnthropicAssertions
             call.Headers["user-agent"]
         );
         Assert.True(call.Signed);
+
+        var sent = await SendSigV4(
+                "POST",
+                new StringContent("{\"test\": \"data\"}", Encoding.UTF8, "application/json"),
+                requestHeaders
+            )
+            .ConfigureAwait(false);
+        Assert.Equal("{\"test\": \"data\"}", sent.Body);
+        Assert.StartsWith("application/json", sent.Headers["content-type"]);
+        Assert.Equal("from-request", sent.Headers["x-from-request"]);
+        AssertSigned(sent);
     }
 
-    public static void FetchObjectBody()
+    public static async Task FetchObjectBody()
     {
         var call = AnthropicAwsFetch.Prepare(
             "http://example.com",
@@ -1424,9 +1475,17 @@ internal static class AnthropicAssertions
         );
         Assert.Equal("{\"field\":\"value\"}", call.Body);
         Assert.True(call.Signed);
+
+        var sent = await SendSigV4(
+                "POST",
+                new StringContent(JsonNode.Parse("{\"field\":\"value\"}")!.StringifyJson())
+            )
+            .ConfigureAwait(false);
+        Assert.Equal("{\"field\":\"value\"}", sent.Body);
+        AssertSigned(sent);
     }
 
-    public static void FetchBytes()
+    public static async Task FetchBytes()
     {
         var call = AnthropicAwsFetch.Prepare(
             "http://example.com",
@@ -1439,9 +1498,14 @@ internal static class AnthropicAssertions
             Creds()
         );
         Assert.Equal("binaryTest", call.Body);
+
+        var sent = await SendSigV4("POST", new ByteArrayContent(EncodingUtf8("binaryTest")))
+            .ConfigureAwait(false);
+        Assert.Equal("binaryTest", sent.Body);
+        AssertSigned(sent);
     }
 
-    public static void FetchBuffer()
+    public static async Task FetchBuffer()
     {
         var call = AnthropicAwsFetch.Prepare(
             "http://example.com",
@@ -1454,9 +1518,14 @@ internal static class AnthropicAssertions
             Creds()
         );
         Assert.Equal("bufferTest", call.Body);
+
+        var sent = await SendSigV4("POST", new ByteArrayContent(EncodingUtf8("bufferTest")))
+            .ConfigureAwait(false);
+        Assert.Equal("bufferTest", sent.Body);
+        AssertSigned(sent);
     }
 
-    public static void FetchHeaderMap()
+    public static async Task FetchHeaderMap()
     {
         var headers = new Dictionary<string, string?> { ["A"] = "value-a", ["B"] = "value-b" };
         var call = AnthropicAwsFetch.Prepare(
@@ -1472,9 +1541,15 @@ internal static class AnthropicAssertions
         Assert.Equal("value-a", call.Headers["a"]);
         Assert.Equal("value-b", call.Headers["b"]);
         Assert.True(call.Signed);
+
+        var sent = await SendSigV4("POST", new StringContent("{\"test\": \"data\"}"), headers)
+            .ConfigureAwait(false);
+        Assert.Equal("value-a", sent.Headers["a"]);
+        Assert.Equal("value-b", sent.Headers["b"]);
+        AssertSigned(sent);
     }
 
-    public static void FetchHeaderList()
+    public static async Task FetchHeaderList()
     {
         var headers = new Dictionary<string, string?>
         {
@@ -1499,9 +1574,15 @@ internal static class AnthropicAssertions
             "Credential=test-access-key/20240315/us-west-2/aws-external-anthropic/aws4_request",
             call.Headers["authorization"]
         );
+
+        var sent = await SendSigV4("POST", new StringContent("{\"test\": \"data\"}"), headers)
+            .ConfigureAwait(false);
+        Assert.Equal("array-value", sent.Headers["array-header"]);
+        Assert.Equal("another-value", sent.Headers["another-header"]);
+        AssertSigned(sent);
     }
 
-    public static void FetchNonAsciiHeader()
+    public static async Task FetchNonAsciiHeader()
     {
         var headers = new Dictionary<string, string?>
         {
@@ -1529,9 +1610,16 @@ internal static class AnthropicAssertions
         Assert.Equal(new[] { "host", "user-agent", "x-amz-date", "x-ascii" }, signedHeaders);
         Assert.Equal("plain", call.Headers["x-ascii"]);
         Assert.Equal("Example \u00B7 App", call.Headers["x-title"]);
+
+        var sent = await SendSigV4("POST", new StringContent("{\"test\": \"data\"}"), headers)
+            .ConfigureAwait(false);
+        // The send path leaves out user-agent, as aws4fetch does.
+        Assert.Contains("SignedHeaders=host;x-amz-date;x-ascii,", sent.Headers["authorization"]);
+        Assert.Equal("plain", sent.Headers["x-ascii"]);
+        Assert.Equal("Example \u00B7 App", sent.Headers["x-title"]);
     }
 
-    public static void FetchUndefinedInit()
+    public static async Task FetchUndefinedInit()
     {
         var call = AnthropicAwsFetch.Prepare(
             "http://example.com",
@@ -1545,6 +1633,10 @@ internal static class AnthropicAssertions
         );
         Assert.Equal("GET", call.Method);
         Assert.False(call.Signed);
+
+        var sent = await SendSigV4("GET", null).ConfigureAwait(false);
+        Assert.Equal("GET", sent.Method);
+        Assert.False(sent.Headers.ContainsKey("authorization"));
     }
 
     public static async Task FetchAsyncProvider()
@@ -2544,6 +2636,55 @@ internal static class AnthropicAssertions
                 () => new Dictionary<string, string?>(),
                 "anthropic.messages"
             ).SpecificationVersion
+        );
+    }
+
+    // Sends as the provider does, so the request goes through the hook that stands in for createSigV4FetchFunction.
+    private static async Task<CaptureHandler> SendSigV4(
+        string method,
+        HttpContent? content,
+        IReadOnlyDictionary<string, string?>? headers = null,
+        string? sessionToken = null
+    )
+    {
+        var handler = AnthropicParity.Ok();
+        var provider = AnthropicParity.Aws(
+            handler,
+            new AnthropicOptions
+            {
+                Region = "us-west-2",
+                WorkspaceId = "wrkspc_test",
+                UtcNow = () => new DateTimeOffset(2024, 3, 15, 0, 0, 0, TimeSpan.Zero),
+                CredentialProvider = _ =>
+                    Task.FromResult(
+                        new AnthropicAwsCredentials(
+                            "us-west-2",
+                            "test-access-key",
+                            "test-secret",
+                            sessionToken
+                        )
+                    ),
+            }
+        );
+        using var response = await provider
+            .Http.SendUncheckedAsync(
+                new HttpMethod(method),
+                new Uri("http://example.com"),
+                content,
+                headers,
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
+        Assert.Equal(1, handler.Calls);
+        return handler;
+    }
+
+    private static void AssertSigned(CaptureHandler sent)
+    {
+        Assert.Equal("20240315T000000Z", sent.Headers["x-amz-date"]);
+        Assert.Contains(
+            "Credential=test-access-key/20240315/us-west-2/aws-external-anthropic/aws4_request",
+            sent.Headers["authorization"]
         );
     }
 
