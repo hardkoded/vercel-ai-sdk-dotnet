@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.GmiCloud](/api/Vercel.AI.GmiCloud/)
 
 
 ```csharp
-public sealed class GmiCloudProvider : OpenAICompatibleProvider
+public sealed class GmiCloudProvider : OpenAICompatibleProvider, ISkillStoreProvider
 ```
 
 
 GmiCloud provider. OpenAI Chat Completions compatible at `https://api.gmi-serving.com/v1`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GmiCloud/GmiCloudProvider.cs#L11)
 

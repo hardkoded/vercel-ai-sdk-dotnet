@@ -300,8 +300,14 @@ public class AnthropicProvider
             Http,
             NormalizedBase,
             ProviderHeadersAsync,
-            Aws ? "anthropic-aws.skills" : "anthropic.skills"
+            ModelProvider.Replace(".messages", string.Empty) + ".skills"
         );
+    }
+
+    /// <inheritdoc />
+    public override Operations.ISkillStore? SkillStore()
+    {
+        return Skills();
     }
 
     /// <summary>Messages URL for the resolved base.</summary>

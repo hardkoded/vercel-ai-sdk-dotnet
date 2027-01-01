@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Gateway](/api/Vercel.AI.Gateway/)
 
 
 ```csharp
-public sealed class GatewayProvider : ProviderBase, IBatchProvider, IDecisionProvider, IExtractionProvider
+public sealed class GatewayProvider : ProviderBase, ISkillStoreProvider, IBatchProvider, IDecisionProvider, IExtractionProvider
 ```
 
 
@@ -24,7 +24,7 @@ Vercel AI Gateway provider. Language, embedding, image, and video calls use the 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
-**Implements:** [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L59)
 
@@ -103,7 +103,7 @@ HTTP helper.
 
 **Value:** [ProviderHttp](/api/Vercel.AI.ProviderUtils/ProviderHttp/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L103)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_Options_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_Options"></a>
@@ -120,7 +120,7 @@ Options.
 
 **Value:** [GatewayOptions](/api/Vercel.AI.Gateway/GatewayOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L94)
 
 ## Methods
 
@@ -146,7 +146,7 @@ Creates a provider. Pass a handler from tests.
 
 **Returns:** [GatewayProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L106)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_DecisionModel_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_DecisionModel_System_String_"></a>
@@ -169,7 +169,7 @@ Decision model routed through `/decision-model`.
 
 **Returns:** [GatewayDecisionModel](/api/Vercel.AI.Gateway/GatewayDecisionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L271)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L275)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_EmbeddingModel_System_String_"></a>
@@ -192,7 +192,7 @@ Returns an embedding model.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L128)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L132)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_ExperimentalBatch_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_ExperimentalBatch"></a>
@@ -209,7 +209,7 @@ Gateway batch API. Downloads batch results.
 
 **Returns:** [IBatchApi](/api/Vercel.AI.Operations/IBatchApi/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L97)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_ExperimentalRealtime_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_ExperimentalRealtime_System_String_Vercel_AI_Gateway_GatewayRealtimeOptions_"></a>
@@ -234,7 +234,7 @@ Returns a turn-based realtime model or, for Live model ids or [Live](/api/Vercel
 
 **Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L177)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L181)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_ExperimentalRealtimeGetTokenAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_ExperimentalRealtimeGetTokenAsync_System_String_System_Nullable_System_Int32__System_Threading_CancellationToken_Vercel_AI_Gateway_GatewayRealtimeOptions_"></a>
@@ -262,7 +262,7 @@ secret (`routeKind: 'live'`); realtime mints omit `routeKind`. Maps to
 
 **Returns:** [Task&lt;GatewayRealtimeClientSecret&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L187)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L191)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_ExperimentalSpeechGetTokenAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_ExperimentalSpeechGetTokenAsync_System_String_System_Nullable_System_Int32__System_Threading_CancellationToken_"></a>
@@ -288,7 +288,7 @@ WebSocket without holding the Gateway credential. Server-side only. Maps to `exp
 
 **Returns:** [Task&lt;GatewaySpeechFactoryGetTokenResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L250)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L254)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_ExperimentalTranscription_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_ExperimentalTranscription_System_String_"></a>
@@ -311,7 +311,7 @@ Returns a streaming transcription model. Maps to `experimental_transcription(mod
 
 **Returns:** [GatewayTranscriptionModel](/api/Vercel.AI.Gateway/GatewayTranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L216)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L220)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_ExperimentalTranscriptionGetTokenAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_ExperimentalTranscriptionGetTokenAsync_System_String_System_Nullable_System_Int32__System_Threading_CancellationToken_"></a>
@@ -338,7 +338,7 @@ transcription WebSocket without holding the Gateway credential. Server-side only
 
 **Returns:** [Task&lt;GatewayTranscriptionFactoryGetTokenResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L226)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L230)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_Extraction_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_Extraction_System_String_"></a>
@@ -361,7 +361,7 @@ Alias of [ExtractionModel(string)](#Vercel_AI_Gateway_GatewayProvider_Extraction
 
 **Returns:** [GatewayExtractionModel](/api/Vercel.AI.Gateway/GatewayExtractionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L301)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L305)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_ExtractionModel_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_ExtractionModel_System_String_"></a>
@@ -384,7 +384,7 @@ Extraction model routed through `/extraction-model`. Maps to `extractionModel`.
 
 **Returns:** [GatewayExtractionModel](/api/Vercel.AI.Gateway/GatewayExtractionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L295)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L299)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_GetAvailableModelsAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_GetAvailableModelsAsync_System_Threading_CancellationToken_"></a>
@@ -408,7 +408,7 @@ Gets the models the Gateway offers (upstream `getAvailableModels`). The result i
 
 **Returns:** [Task&lt;GatewayFetchMetadataResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L416)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L420)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_GetCreditsAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_GetCreditsAsync_System_Threading_CancellationToken_"></a>
@@ -431,7 +431,7 @@ Gets the credit balance of the account (upstream `getCredits`).
 
 **Returns:** [Task&lt;GatewayCreditsResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L458)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L462)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_GetGenerationInfoAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_GetGenerationInfoAsync_Vercel_AI_Gateway_GatewayGenerationInfoParams_System_Threading_CancellationToken_"></a>
@@ -455,7 +455,7 @@ Gets the info of one generation, including its cost breakdown.
 
 **Returns:** [Task&lt;GatewayGenerationInfo&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L479)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L483)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_GetSpendReportAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_GetSpendReportAsync_Vercel_AI_Gateway_GatewaySpendReportParams_System_Threading_CancellationToken_"></a>
@@ -479,7 +479,7 @@ Gets the spend report of the account (upstream `getSpendReport`).
 
 **Returns:** [Task&lt;GatewaySpendReportResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L468)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L472)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_ImageModel_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_ImageModel_System_String_"></a>
@@ -502,7 +502,7 @@ Returns an image model.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L134)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L138)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_LanguageModel_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_LanguageModel_System_String_"></a>
@@ -525,7 +525,7 @@ Returns a language model.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L118)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_New_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_New_System_String_"></a>
@@ -548,7 +548,7 @@ Throws because the JavaScript provider function rejects `new`.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L124)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_RealtimeModel_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_RealtimeModel_System_String_"></a>
@@ -573,7 +573,7 @@ only minting a client secret and server connections resolve the Gateway credenti
 
 **Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L172)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_Reranking_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_Reranking_System_String_"></a>
@@ -596,7 +596,7 @@ Alias of [RerankingModel(string)](#Vercel_AI_Gateway_GatewayProvider_RerankingMo
 
 **Returns:** [GatewayRerankingModel](/api/Vercel.AI.Gateway/GatewayRerankingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L289)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L293)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_RerankingModel_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_RerankingModel_System_String_"></a>
@@ -619,7 +619,7 @@ Reranking model routed through `/reranking-model`.
 
 **Returns:** [IRerankingModel](/api/Vercel.AI.Provider/IRerankingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L283)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L287)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_Speech_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_Speech_System_String_"></a>
@@ -642,7 +642,7 @@ Alias of [SpeechModel(string)](#Vercel_AI_Gateway_GatewayProvider_SpeechModel_Sy
 
 **Returns:** [GatewaySpeechModel](/api/Vercel.AI.Gateway/GatewaySpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L152)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L156)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_SpeechModel_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_SpeechModel_System_String_"></a>
@@ -665,7 +665,7 @@ Returns a speech model.
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L146)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L150)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_Transcription_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_Transcription_System_String_"></a>
@@ -688,7 +688,7 @@ Alias of [TranscriptionModel(string)](#Vercel_AI_Gateway_GatewayProvider_Transcr
 
 **Returns:** [GatewayTranscriptionModel](/api/Vercel.AI.Gateway/GatewayTranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L208)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L212)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_TranscriptionModel_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_TranscriptionModel_System_String_"></a>
@@ -711,7 +711,7 @@ Returns a transcription model.
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L158)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L162)
 
 <a id="Vercel_AI_Gateway_GatewayProvider_VideoModel_"></a>
 <a id="Vercel_AI_Gateway_GatewayProvider_VideoModel_System_String_"></a>
@@ -734,4 +734,4 @@ Returns a video model.
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L144)

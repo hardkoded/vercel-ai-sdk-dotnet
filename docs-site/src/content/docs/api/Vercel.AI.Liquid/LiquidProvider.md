@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Liquid](/api/Vercel.AI.Liquid/)
 
 
 ```csharp
-public sealed class LiquidProvider : OpenAICompatibleProvider, IDecisionProvider
+public sealed class LiquidProvider : OpenAICompatibleProvider, ISkillStoreProvider, IDecisionProvider
 ```
 
 
@@ -23,7 +23,7 @@ Liquid provider. It supports experimental decision models.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
 
-**Implements:** [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/)
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Liquid/LiquidProvider.cs#L12)
 

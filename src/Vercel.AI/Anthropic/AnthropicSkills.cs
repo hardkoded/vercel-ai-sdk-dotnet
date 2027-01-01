@@ -4,82 +4,15 @@
 
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Anthropic;
 
-/// <summary>A skill file sent as multipart <c>files[]</c>.</summary>
-public sealed class AnthropicSkillFile
-{
-    /// <summary>Creates a skill file.</summary>
-    public AnthropicSkillFile(string path, byte[] data)
-    {
-        Path = path ?? "skill";
-        Data = data ?? Array.Empty<byte>();
-    }
-
-    /// <summary>Relative path inside the skill.</summary>
-    public string Path { get; }
-
-    /// <summary>File bytes.</summary>
-    public byte[] Data { get; }
-}
-
-/// <summary>Result of uploading a skill.</summary>
-public sealed class AnthropicSkillUpload
-{
-    /// <summary>Creates an upload result.</summary>
-    public AnthropicSkillUpload(
-        string id,
-        string? name,
-        IReadOnlyDictionary<string, string> providerReference,
-        string? displayTitle = null,
-        string? description = null,
-        string? latestVersion = null,
-        JsonElement? providerMetadata = null,
-        IReadOnlyList<AnthropicWarning>? warnings = null
-    )
-    {
-        Id = id;
-        Name = name;
-        ProviderReference = providerReference
-            ?? throw new ArgumentNullException(nameof(providerReference));
-        DisplayTitle = displayTitle;
-        Description = description;
-        LatestVersion = latestVersion;
-        ProviderMetadata = providerMetadata;
-        Warnings = warnings ?? Array.Empty<AnthropicWarning>();
-    }
-
-    /// <summary>Skill id.</summary>
-    public string Id { get; }
-
-    /// <summary>Skill name from the version metadata, or from the skill response when the metadata has none.</summary>
-    public string? Name { get; }
-
-    /// <summary>Map from provider name to the skill id. <c>anthropic</c> is set to the skill id.</summary>
-    public IReadOnlyDictionary<string, string> ProviderReference { get; }
-
-    /// <summary>Human-readable title of the skill.</summary>
-    public string? DisplayTitle { get; }
-
-    /// <summary>Description from the version metadata, or from the skill response when the metadata has none.</summary>
-    public string? Description { get; }
-
-    /// <summary>Latest version of the skill.</summary>
-    public string? LatestVersion { get; }
-
-    /// <summary>Metadata under <c>anthropic</c>: <c>source</c>, <c>createdAt</c> and <c>updatedAt</c>.</summary>
-    public JsonElement? ProviderMetadata { get; }
-
-    /// <summary>Warnings of the call. The upload produces none.</summary>
-    public IReadOnlyList<AnthropicWarning> Warnings { get; }
-}
-
 /// <summary>Anthropic Skills API.</summary>
-public sealed class AnthropicSkills
+public sealed class AnthropicSkills : ISkillStore
 {
     private readonly ProviderHttp _http;
     private readonly Func<CancellationToken, Task<IReadOnlyDictionary<string, string?>>> _headers;
@@ -127,28 +60,34 @@ public sealed class AnthropicSkills
     }
 
     /// <summary>Uploads skill files, then reads the metadata of the latest version when the response names one.</summary>
-    public async Task<AnthropicSkillUpload> UploadSkillAsync(
-        IReadOnlyList<AnthropicSkillFile> files,
-        string? displayTitle,
+    public async Task<UploadSkillResult> UploadSkillAsync(
+        UploadSkillCall call,
         CancellationToken cancellationToken
     )
     {
-        using var form = new MultipartFormDataContent();
-        MultipartForm.UseUtf8Headers(form);
-        if (displayTitle != null)
+        if (call is null)
         {
-            form.Add(new StringContent(displayTitle), "display_title");
+            throw new ArgumentNullException(nameof(call));
         }
 
-        foreach (var file in files)
+        using var form = new MultipartFormDataContent();
+        MultipartForm.UseUtf8Headers(form);
+        if (call.DisplayTitle != null)
         {
-            var content = new ByteArrayContent(file.Data);
+            form.Add(new StringContent(call.DisplayTitle), "display_title");
+        }
+
+        foreach (var file in call.Files)
+        {
+            var content = new ByteArrayContent(
+                FileDataConversions.ConvertInlineFileDataToUint8Array(file.Data)
+            );
             content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
             MultipartForm.AddFile(
                 form,
                 content,
                 "files[]",
-                MultipartForm.Utf8HeaderValue(file.Path)
+                MultipartForm.Utf8HeaderValue(file.Path ?? "blob")
             );
         }
 
@@ -191,11 +130,10 @@ public sealed class AnthropicSkills
             },
         };
 
-        return new AnthropicSkillUpload(
-            response.Id,
-            versionMetadata?.Name ?? response.Name,
+        return new UploadSkillResult(
             new Dictionary<string, string> { ["anthropic"] = response.Id },
             response.DisplayTitle,
+            versionMetadata?.Name ?? response.Name,
             versionMetadata?.Description ?? response.Description,
             response.LatestVersion,
             JsonStrings.SerializeToElement(providerMetadata)

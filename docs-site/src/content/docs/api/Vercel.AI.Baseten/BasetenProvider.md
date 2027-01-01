@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.Baseten](/api/Vercel.AI.Baseten/)
 
 
 ```csharp
-public sealed class BasetenProvider : OpenAICompatibleProvider
+public sealed class BasetenProvider : OpenAICompatibleProvider, ISkillStoreProvider
 ```
 
 
 Baseten provider. OpenAI Chat Completions compatible at `https://inference.baseten.co/v1`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Baseten/BasetenProvider.cs#L15)
 

@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.ElevenLabs](/api/Vercel.AI.ElevenLabs/)
 
 
 ```csharp
-public sealed class ElevenLabsProvider : OpenAICompatibleProvider
+public sealed class ElevenLabsProvider : OpenAICompatibleProvider, ISkillStoreProvider
 ```
 
 
 ElevenLabs provider.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L719)
 

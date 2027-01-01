@@ -75,7 +75,7 @@ public static class WrapProvider
 
         public override Provider.IFileStore? FileStore() => inner.FileStore();
 
-        public override Provider.ISkillStore? SkillStore() => inner.SkillStore();
+        public override Operations.ISkillStore? SkillStore() => inner.SkillStore();
 
         public override IRealtimeModel RealtimeModel(string modelId) =>
             inner.RealtimeModel(modelId);

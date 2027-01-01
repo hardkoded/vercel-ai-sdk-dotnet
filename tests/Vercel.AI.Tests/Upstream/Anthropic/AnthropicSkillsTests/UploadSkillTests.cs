@@ -6,6 +6,7 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using Vercel.AI.Anthropic;
+using Vercel.AI.Operations;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tests.AnthropicSkillsTests;
@@ -85,15 +86,17 @@ public sealed class UploadSkillTests
         await Provider(handler)
             .Skills()
             .UploadSkillAsync(
-                [
-                    new AnthropicSkillFile("index.ts", s_testFileContent),
-                    new AnthropicSkillFile("caf\u00e9.ts", []),
-                ],
-                null,
+                new UploadSkillCall(
+                    [TestFile("index.ts"), TestFile("caf\u00e9.ts", string.Empty)],
+                    null,
+                    null
+                ),
                 CancellationToken.None
             );
 
         Assert.Matches("name=\"?files\\[\\]\"?; filename=\"?index.ts", handler.Bodies[0]);
+        // base64 data is decoded
+        Assert.Contains("console.log(\"hello\")", handler.Bodies[0]);
         // the path is written as UTF-8, as FormData writes it
         Assert.Contains("filename=\"caf\u00e9.ts\"", handler.Bodies[0]);
     }
@@ -231,7 +234,11 @@ public sealed class UploadSkillTests
             handler
         );
 
-    private static Task<AnthropicSkillUpload> UploadAsync(
+    // the file of the upstream tests: base64 data
+    private static SkillFilePayload TestFile(string path, string? base64 = null) =>
+        new(path, new UploadData("data", base64 ?? Convert.ToBase64String(s_testFileContent)));
+
+    private static Task<UploadSkillResult> UploadAsync(
         SkillsHandler handler,
         string? displayTitle = null,
         AnthropicOptions? options = null
@@ -239,8 +246,7 @@ public sealed class UploadSkillTests
         Provider(handler, options)
             .Skills()
             .UploadSkillAsync(
-                [new AnthropicSkillFile("index.ts", s_testFileContent)],
-                displayTitle,
+                new UploadSkillCall([TestFile("index.ts")], displayTitle, null),
                 CancellationToken.None
             );
 

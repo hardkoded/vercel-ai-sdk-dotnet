@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.OpenAI](/api/Vercel.AI.OpenAI/)
 
 
 ```csharp
-public sealed class OpenAIProvider : OpenAICompatibleProvider, IBatchProvider, IExtractionProvider
+public sealed class OpenAIProvider : OpenAICompatibleProvider, ISkillStoreProvider, IBatchProvider, IExtractionProvider
 ```
 
 
@@ -23,7 +23,7 @@ OpenAI provider: Chat Completions, Responses, embeddings, images, speech, transc
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
 
-**Implements:** [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L98)
 
@@ -216,7 +216,7 @@ The user-agent suffix is appended after that, and per-call headers override the 
 
 **Returns:** [Task&lt;Dictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L290)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L296)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_DecisionModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_DecisionModel_System_String_"></a>
@@ -307,7 +307,7 @@ Mints a short-lived client secret for a Realtime model. A Live model is rejected
 
 **Returns:** [Task&lt;OpenAIRealtimeClientSecret&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L268)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L274)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ExtractionModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ExtractionModel_System_String_"></a>
@@ -416,7 +416,7 @@ Returns a realtime model.
 
 **Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L248)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L254)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_RealtimeModel_System_String_Vercel_AI_OpenAI_OpenAIRealtimeOptions_"></a>
 
@@ -442,7 +442,7 @@ Maps to `experimental_realtime`.
 
 **Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L259)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L265)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ResponsesModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_ResponsesModel_System_String_"></a>
@@ -480,9 +480,26 @@ public override ISkillStore SkillStore()
 
 Returns a skill store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt; when the provider has none (upstream's optional `skills`).
 
-**Returns:** [ISkillStore](/api/Vercel.AI.Provider/ISkillStore/)
+**Returns:** [ISkillStore](/api/Vercel.AI.Operations/ISkillStore/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L242)
+
+<a id="Vercel_AI_OpenAI_OpenAIProvider_Skills_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIProvider_Skills"></a>
+
+### Skills()
+
+
+```csharp
+public OpenAISkills Skills()
+```
+
+
+Skills API client.
+
+**Returns:** [OpenAISkills](/api/Vercel.AI.OpenAI/OpenAISkills/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L248)
 
 <a id="Vercel_AI_OpenAI_OpenAIProvider_SpeechModel_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIProvider_SpeechModel_System_String_"></a>

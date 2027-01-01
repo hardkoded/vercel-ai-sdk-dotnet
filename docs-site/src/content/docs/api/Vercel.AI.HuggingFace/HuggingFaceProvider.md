@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.HuggingFace](/api/Vercel.AI.HuggingFace/)
 
 
 ```csharp
-public sealed class HuggingFaceProvider : OpenAICompatibleProvider
+public sealed class HuggingFaceProvider : OpenAICompatibleProvider, ISkillStoreProvider
 ```
 
 
 HuggingFace provider. OpenAI Chat Completions compatible at `https://router.huggingface.co/v1`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HuggingFace/HuggingFaceProvider.cs#L12)
 

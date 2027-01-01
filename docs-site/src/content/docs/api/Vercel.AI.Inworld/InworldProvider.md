@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Inworld](/api/Vercel.AI.Inworld/)
 
 
 ```csharp
-public sealed class InworldProvider : OpenAICompatibleProvider
+public sealed class InworldProvider : OpenAICompatibleProvider, ISkillStoreProvider
 ```
 
 
@@ -23,6 +23,8 @@ Inworld provider. Maps to `createInworld` in `inworld-provider.ts`. The API key 
 copied from the Inworld Portal and is sent verbatim as `Authorization: Basic`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L19)
 

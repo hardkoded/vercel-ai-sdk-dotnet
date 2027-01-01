@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Xai](/api/Vercel.AI.Xai/)
 
 
 ```csharp
-public sealed class XaiProvider : OpenAICompatibleProvider, IBatchProvider
+public sealed class XaiProvider : OpenAICompatibleProvider, ISkillStoreProvider, IBatchProvider
 ```
 
 
@@ -23,7 +23,7 @@ xAI provider at `https://api.x.ai/v1`. [LanguageModel(string)](#Vercel_AI_Xai_Xa
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
 
-**Implements:** [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/)
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiProvider.cs#L27)
 

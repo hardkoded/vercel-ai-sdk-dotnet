@@ -5,6 +5,8 @@
 using System.Text;
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests;
 
@@ -361,7 +363,11 @@ public sealed class UploadAndSpeechTests
             }
         );
         Assert.Equal("Demo", store.Call!.DisplayTitle);
-        Assert.Equal("data", store.Call.Files[0].Data.Type);
+        var file = Assert.Single(store.Call.Files);
+        Assert.Equal("SKILL.md", file.Path);
+        Assert.Equal("data", file.Data.Type);
+        Assert.Equal(new byte[] { 1 }, file.Data.Data);
+        Assert.Null(store.Call.ProviderOptions);
     }
 
     [Fact]
@@ -374,8 +380,9 @@ public sealed class UploadAndSpeechTests
         var store = new RecordingSkills
         {
             Result = new UploadSkillResult(
-                new ProviderFileReference("skill-1"),
-                new[] { OperationWarning.Other("named") }
+                new Dictionary<string, string> { ["mock-provider"] = "skill_123" },
+                providerMetadata: JsonStrings.SerializeToElement(new { foo = "bar" }),
+                warnings: [OperationWarning.Unsupported("displayTitle")]
             ),
         };
         var result = await UploadSkill.UploadSkillAsync(
@@ -385,8 +392,11 @@ public sealed class UploadAndSpeechTests
                 Files = new[] { new SkillFile("SKILL.md", "hello") },
             }
         );
-        Assert.Equal("skill-1", result.ProviderReference.Id);
-        Assert.Equal("named", result.Warnings[0].Message);
+        Assert.Equal("skill_123", Assert.Single(result.ProviderReference).Value);
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("displayTitle", warning.Feature);
+        Assert.Equal("bar", result.ProviderMetadata!.Value.GetProperty("foo").GetStringValue());
     }
 
     [Fact]
@@ -401,12 +411,13 @@ public sealed class UploadAndSpeechTests
             new UploadSkillRequest
             {
                 Api = ApiOrProvider<ISkillStore, ISkillStoreProvider>.FromProvider(
-                    new SkillsProvider(store)
+                    new CustomProvider { Skills = store }
                 ),
                 Files = new[] { new SkillFile("SKILL.md", new byte[] { 1 }) },
             }
         );
-        Assert.Equal("skill-1", result.ProviderReference.Id);
+        Assert.NotNull(store.Call);
+        Assert.Equal("skill-1", result.ProviderReference["mock-provider"]);
     }
 
     [Fact]
@@ -421,7 +432,7 @@ public sealed class UploadAndSpeechTests
                 new UploadSkillRequest
                 {
                     Api = ApiOrProvider<ISkillStore, ISkillStoreProvider>.FromProvider(
-                        new EmptyProvider()
+                        new CustomProvider()
                     ),
                     Files = Array.Empty<SkillFile>(),
                 }
@@ -765,14 +776,9 @@ public sealed class UploadAndSpeechTests
         Assert.Equal("speech-model", result.Responses[0].ModelId);
     }
 
-    private sealed class EmptyProvider : IFileStoreProvider, ISkillStoreProvider
+    private sealed class EmptyProvider : IFileStoreProvider
     {
         public IFileStore? Files()
-        {
-            return null;
-        }
-
-        public ISkillStore? Skills()
         {
             return null;
         }
@@ -788,21 +794,6 @@ public sealed class UploadAndSpeechTests
         }
 
         public IFileStore? Files()
-        {
-            return _store;
-        }
-    }
-
-    private sealed class SkillsProvider : ISkillStoreProvider
-    {
-        private readonly ISkillStore _store;
-
-        public SkillsProvider(ISkillStore store)
-        {
-            _store = store;
-        }
-
-        public ISkillStore? Skills()
         {
             return _store;
         }
@@ -836,8 +827,12 @@ public sealed class UploadAndSpeechTests
     {
         public UploadSkillCall? Call { get; private set; }
 
+        public string SpecificationVersion => "v4";
+
+        public string Provider => "mock-provider";
+
         public UploadSkillResult Result { get; set; } =
-            new UploadSkillResult(new ProviderFileReference("skill-1"));
+            new UploadSkillResult(new Dictionary<string, string> { ["mock-provider"] = "skill-1" });
 
         public Task<UploadSkillResult> UploadSkillAsync(
             UploadSkillCall call,

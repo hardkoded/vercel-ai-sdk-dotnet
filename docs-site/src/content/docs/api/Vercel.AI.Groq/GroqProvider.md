@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.Groq](/api/Vercel.AI.Groq/)
 
 
 ```csharp
-public sealed class GroqProvider : OpenAICompatibleProvider
+public sealed class GroqProvider : OpenAICompatibleProvider, ISkillStoreProvider
 ```
 
 
 Groq provider. OpenAI Chat Completions compatible at `https://api.groq.com/openai/v1`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqProvider.cs#L14)
 

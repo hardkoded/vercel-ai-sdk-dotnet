@@ -140,9 +140,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIShellOutputItem](/api/Vercel.AI.OpenAI/OpenAIShellOutputItem/) | The output of one shell command. |
 | [OpenAIShellSkillReference](/api/Vercel.AI.OpenAI/OpenAIShellSkillReference/) | A skillReference skill of a containerAuto shell environment. |
 | [OpenAIShellToolOptions](/api/Vercel.AI.OpenAI/OpenAIShellToolOptions/) | Options of Shell(OpenAIShellToolOptions). |
-| [OpenAISkillFile](/api/Vercel.AI.OpenAI/OpenAISkillFile/) | One file uploaded as part of a skill. |
-| [OpenAISkillStore](/api/Vercel.AI.OpenAI/OpenAISkillStore/) | OpenAI skill store. |
-| [OpenAISkillUpload](/api/Vercel.AI.OpenAI/OpenAISkillUpload/) | Skill upload result. |
+| [OpenAISkills](/api/Vercel.AI.OpenAI/OpenAISkills/) | OpenAI Skills API. |
 | [OpenAISpeechCall](/api/Vercel.AI.OpenAI/OpenAISpeechCall/) | Speech synthesis settings. |
 | [OpenAISpeechModel](/api/Vercel.AI.OpenAI/OpenAISpeechModel/) | OpenAI speech model. |
 | [OpenAISpeechModelOptions](/api/Vercel.AI.OpenAI/OpenAISpeechModelOptions/) | OpenAI speech model options. Assign it to ProviderOptions as it is. Routers that also call the OpenAI speech API (Azure) accept the same options under their own key. Maps to OpenAISpeechModelOptions of openai-speech-model-options.ts. |

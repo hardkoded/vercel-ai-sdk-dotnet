@@ -164,11 +164,14 @@ public sealed class WrapProviderTests
         ) => throw new NotSupportedException();
     }
 
-    private sealed class StubSkillStore : ISkillStore
+    private sealed class StubSkillStore : Vercel.AI.Operations.ISkillStore
     {
-        public Task<UploadedSkill> UploadSkillAsync(
-            string name,
-            string instructions,
+        public string SpecificationVersion => "v4";
+
+        public string Provider => "mock-provider";
+
+        public Task<Vercel.AI.Operations.UploadSkillResult> UploadSkillAsync(
+            Vercel.AI.Operations.UploadSkillCall call,
             CancellationToken cancellationToken
         ) => throw new NotSupportedException();
     }
@@ -182,7 +185,7 @@ public sealed class WrapProviderTests
 
         public IFileStore? Files { get; init; }
 
-        public ISkillStore? Skills { get; init; }
+        public Vercel.AI.Operations.ISkillStore? Skills { get; init; }
 
         public override ILanguageModel LanguageModel(string modelId) => LanguageModels[modelId];
 
@@ -190,6 +193,7 @@ public sealed class WrapProviderTests
 
         public override IFileStore? FileStore() => Files ?? base.FileStore();
 
-        public override ISkillStore? SkillStore() => Skills ?? base.SkillStore();
+        public override Vercel.AI.Operations.ISkillStore? SkillStore() =>
+            Skills ?? base.SkillStore();
     }
 }

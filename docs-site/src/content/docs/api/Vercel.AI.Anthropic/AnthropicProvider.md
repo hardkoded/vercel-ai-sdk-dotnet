@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Anthropic](/api/Vercel.AI.Anthropic/)
 
 
 ```csharp
-public class AnthropicProvider : ProviderBase, IBatchProvider, IDecisionProvider, IExtractionProvider
+public class AnthropicProvider : ProviderBase, ISkillStoreProvider, IBatchProvider, IDecisionProvider, IExtractionProvider
 ```
 
 
@@ -23,7 +23,7 @@ Anthropic Messages provider.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
-**Implements:** [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
 
 **Derived:** [AnthropicAwsProvider](/api/Vercel.AI.Anthropic/AnthropicAwsProvider/), [GoogleVertexAnthropicProvider](/api/Vercel.AI.Google/GoogleVertexAnthropicProvider/)
 
@@ -189,7 +189,7 @@ URL patterns that models of this provider accept for images and PDFs.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L350)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L356)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_SupportsNativeStructuredOutput_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_SupportsNativeStructuredOutput"></a>
@@ -206,7 +206,7 @@ False when the host does not accept the native output format. Structured output 
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L340)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L346)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_SupportsStrictTools_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_SupportsStrictTools"></a>
@@ -223,7 +223,7 @@ False when the host does not accept `strict` on tool definitions.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L347)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L353)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_Tools_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_Tools"></a>
@@ -290,7 +290,7 @@ Headers for a Messages call that already has an API key or auth token.
 
 **Returns:** [Dictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L389)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L395)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_CreateHeadersAsync_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_CreateHeadersAsync_System_Collections_Generic_IReadOnlyList_System_String__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_String_System_Threading_CancellationToken_"></a>
@@ -317,7 +317,7 @@ body as [Http](#Vercel_AI_Anthropic_AnthropicProvider_Http) sends it. `body` is 
 
 **Returns:** [Task&lt;Dictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L403)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L409)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_DecisionModel_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_DecisionModel_System_String_"></a>
@@ -484,7 +484,7 @@ Messages URL for the resolved base.
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L308)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L314)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_New_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_New_System_String_"></a>
@@ -524,7 +524,7 @@ Resolved API origin, including `/v1` when the host is the public Anthropic API o
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L358)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L364)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_RequestUri_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_RequestUri_System_String_System_Boolean_"></a>
@@ -548,7 +548,7 @@ URL for one model call. Defaults to [MessagesUri()](#Vercel_AI_Anthropic_Anthrop
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L320)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L326)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_RubricModel_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_RubricModel_System_String_"></a>
@@ -572,6 +572,23 @@ Returns a model that scores a candidate against a rubric.
 **Returns:** [IRubricModel](/api/Vercel.AI.Provider/IRubricModel/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L250)
+
+<a id="Vercel_AI_Anthropic_AnthropicProvider_SkillStore_"></a>
+<a id="Vercel_AI_Anthropic_AnthropicProvider_SkillStore"></a>
+
+### SkillStore()
+
+
+```csharp
+public override ISkillStore? SkillStore()
+```
+
+
+Returns a skill store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt; when the provider has none (upstream's optional `skills`).
+
+**Returns:** [ISkillStore](/api/Vercel.AI.Operations/ISkillStore/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L308)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_Skills_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_Skills"></a>
@@ -611,7 +628,7 @@ Per-model form of [SupportsNativeStructuredOutput](#Vercel_AI_Anthropic_Anthropi
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L343)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L349)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_TransformRequestBody_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_TransformRequestBody_System_Text_Json_Nodes_JsonObject_System_Collections_Generic_IReadOnlyList_System_String__"></a>
@@ -635,4 +652,4 @@ Rewrites the Messages body just before it is sent. Defaults to [TransformRequest
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L326)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L332)

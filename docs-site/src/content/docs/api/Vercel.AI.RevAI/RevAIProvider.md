@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.RevAI](/api/Vercel.AI.RevAI/)
 
 
 ```csharp
-public sealed class RevAIProvider : OpenAICompatibleProvider
+public sealed class RevAIProvider : OpenAICompatibleProvider, ISkillStoreProvider
 ```
 
 
 Rev.ai speech-to-text provider.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/RevAI/RevAIProvider.cs#L184)
 

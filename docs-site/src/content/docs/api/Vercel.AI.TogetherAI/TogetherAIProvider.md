@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.TogetherAI](/api/Vercel.AI.TogetherAI/)
 
 
 ```csharp
-public sealed class TogetherAIProvider : OpenAICompatibleProvider
+public sealed class TogetherAIProvider : OpenAICompatibleProvider, ISkillStoreProvider
 ```
 
 
 TogetherAI provider. OpenAI Chat Completions compatible at `https://api.together.xyz/v1`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIProvider.cs#L13)
 

@@ -79,7 +79,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
             warnings.Add(new OperationWarning("unsupported", feature: "filename"));
         }
 
-        var fileBytes = ConvertInlineFileDataToBytes(call.Data);
+        var fileBytes = FileDataConversions.ConvertInlineFileDataToUint8Array(call.Data);
 
         // Upstream calls its configured fetch directly: one attempt and no status mapping.
         var http = _provider.Http.WithErrorDataParser(GoogleError.ParseErrorData);
@@ -345,26 +345,6 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
 
     private static string? HeaderValue(HttpResponseMessage response, string name) =>
         response.Headers.TryGetValues(name, out var values) ? values.FirstOrDefault() : null;
-
-    // Maps to convertInlineFileDataToUint8Array. A stream is not inline data: it is cancelled and rejected.
-    private static byte[] ConvertInlineFileDataToBytes(UploadData data)
-    {
-        switch (data.Type)
-        {
-            case "data":
-                return data.Data as byte[]
-                    ?? ByteEncoding.FromBase64(data.Data as string ?? string.Empty);
-            case "text":
-                return Encoding.UTF8.GetBytes(data.Data as string ?? string.Empty);
-            default:
-                var error = new UnsupportedFunctionalityException(
-                    "streaming file upload",
-                    "'streaming file upload' functionality not supported."
-                );
-                (data.Data as UploadStream)?.Cancel(error);
-                throw error;
-        }
-    }
 
     // Maps to googleFilesUploadOptionsSchema: a loose object. Unknown properties are accepted.
     private static GoogleFilesUploadOptions ParseUploadOptions(JsonElement? providerOptions)

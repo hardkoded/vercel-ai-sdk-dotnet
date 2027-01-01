@@ -960,11 +960,11 @@ public sealed class ProviderRegistry
     }
 
     /// <summary>Returns the skill store of the provider registered under <paramref name="providerId"/>.</summary>
-    public ISkillStore SkillStore(string providerId)
+    public Operations.ISkillStore SkillStore(string providerId)
     {
         return Provider(providerId, "languageModel").SkillStore()
             ?? throw new AiSdkException(
-                $"The provider \"{providerId}\" does not support skill uploads. Make sure it exposes a SkillStore() method."
+                $"The provider \"{providerId}\" does not support skills. Make sure it exposes a skills() method."
             );
     }
 
@@ -1054,7 +1054,7 @@ public sealed class CustomProvider
     public IFileStore? Files { get; set; }
 
     /// <summary>Skill store. When null, the fallback provider's skill store is used.</summary>
-    public ISkillStore? Skills { get; set; }
+    public Operations.ISkillStore? Skills { get; set; }
 
     /// <summary>Registers a language model under its own model id.</summary>
     public CustomProvider AddLanguageModel(ILanguageModel model)
@@ -1444,7 +1444,7 @@ public sealed class CustomProvider
     }
 
     /// <inheritdoc />
-    public override ISkillStore? SkillStore()
+    public override Operations.ISkillStore? SkillStore()
     {
         return Skills ?? FallbackProvider?.SkillStore();
     }

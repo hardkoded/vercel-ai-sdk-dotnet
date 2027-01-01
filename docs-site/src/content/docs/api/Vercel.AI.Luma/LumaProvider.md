@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.Luma](/api/Vercel.AI.Luma/)
 
 
 ```csharp
-public sealed class LumaProvider : OpenAICompatibleProvider
+public sealed class LumaProvider : OpenAICompatibleProvider, ISkillStoreProvider
 ```
 
 
 Luma provider.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Luma/LumaProvider.cs#L14)
 

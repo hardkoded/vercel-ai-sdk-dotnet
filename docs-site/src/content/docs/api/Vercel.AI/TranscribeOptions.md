@@ -23,7 +23,7 @@ Transcription options.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1056)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1084)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Audio.
 
 **Value:** [AudioInput](/api/Vercel.AI.Provider/AudioInput/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1065)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1093)
 
 <a id="Vercel_AI_TranscribeOptions_MaxRetries_"></a>
 <a id="Vercel_AI_TranscribeOptions_MaxRetries"></a>
@@ -59,7 +59,7 @@ Maximum number of retries. Set to 0 to disable retries. The default is 2. Maps t
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1070)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1098)
 
 <a id="Vercel_AI_TranscribeOptions_Model_"></a>
 <a id="Vercel_AI_TranscribeOptions_Model"></a>
@@ -76,7 +76,7 @@ Transcription model.
 
 **Value:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1059)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1087)
 
 <a id="Vercel_AI_TranscribeOptions_ModelId_"></a>
 <a id="Vercel_AI_TranscribeOptions_ModelId"></a>
@@ -93,4 +93,4 @@ Gateway transcription model id. Used when [Model](#Vercel_AI_TranscribeOptions_M
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1062)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1090)

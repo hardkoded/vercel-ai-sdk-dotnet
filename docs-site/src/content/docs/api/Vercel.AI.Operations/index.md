@@ -146,7 +146,7 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/) | Shared request fields for an operation call. |
 | [OperationRetry](/api/Vercel.AI.Operations/OperationRetry/) | Retries a provider call the way prepareRetries does. |
 | [OperationRetryException](/api/Vercel.AI.Operations/OperationRetryException/) | Retries were exhausted. LastError is the final attempt. |
-| [OperationUsage](/api/Vercel.AI.Operations/OperationUsage/) | Token counts for an image or evaluation call. |
+| [OperationUsage](/api/Vercel.AI.Operations/OperationUsage/) | Token counts for a decision, extraction, embedding, transcription or translation call. |
 | [OperationWarning](/api/Vercel.AI.Operations/OperationWarning/) | A warning returned by a model call. |
 | [PartQueue&lt;T&gt;](/api/Vercel.AI.Operations/PartQueue-1/) | Async queue used to hand stream parts to one consumer. |
 | [PendingPromise&lt;T&gt;](/api/Vercel.AI.Operations/PendingPromise-1/) | A promise that can be resolved once. |
@@ -227,7 +227,7 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [UploadSkill](/api/Vercel.AI.Operations/UploadSkill/) | Uploads a skill. Maps to uploadSkill. |
 | [UploadSkillCall](/api/Vercel.AI.Operations/UploadSkillCall/) | Arguments for a skill upload. |
 | [UploadSkillRequest](/api/Vercel.AI.Operations/UploadSkillRequest/) | Options for UploadSkillAsync(UploadSkillRequest, CancellationToken). |
-| [UploadSkillResult](/api/Vercel.AI.Operations/UploadSkillResult/) | Skill upload result. |
+| [UploadSkillResult](/api/Vercel.AI.Operations/UploadSkillResult/) | Skill upload result. Maps to SkillsV4UploadSkillResult. |
 | [UploadStream](/api/Vercel.AI.Operations/UploadStream/) | A stream the provider may take ownership of. |
 | [ValidateExtraction](/api/Vercel.AI.Operations/ValidateExtraction/) | Validates extraction input and answers. Maps to validate-extraction.ts. |
 | [VideoCallInputs](/api/Vercel.AI.Operations/VideoCallInputs/) | Normalized prompt, frames, and references. |
@@ -260,7 +260,7 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [IFileStore](/api/Vercel.AI.Operations/IFileStore/) | Files API. |
 | [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/) | Provider that can expose a files API. |
 | [IRerankCaller](/api/Vercel.AI.Operations/IRerankCaller/) | Reranking model used by Rerank. |
-| [ISkillStore](/api/Vercel.AI.Operations/ISkillStore/) | Skills API. |
+| [ISkillStore](/api/Vercel.AI.Operations/ISkillStore/) | Skills API. Maps to SkillsV4. |
 | [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/) | Provider that can expose a skills API. |
 | [ISpeechTranslationCaller](/api/Vercel.AI.Operations/ISpeechTranslationCaller/) | Speech translation model used by StreamTranslate. |
 | [IStreamingSpeechCaller](/api/Vercel.AI.Operations/IStreamingSpeechCaller/) | A speech model that can also stream speech audio for streamed text input. Maps to Experimental_StreamingSpeechModelV4. |
