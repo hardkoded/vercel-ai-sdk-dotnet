@@ -580,7 +580,8 @@ public sealed class ProviderHttp
         string jsonBody,
         IReadOnlyDictionary<string, string?>? headers,
         CancellationToken cancellationToken,
-        int maxEventSize = JsonStreams.DefaultMaxEventSize
+        int maxEventSize = JsonStreams.DefaultMaxEventSize,
+        string? nullBodyMessage = null
     )
     {
         return OpenSseResponseAsync(
@@ -589,18 +590,23 @@ public sealed class ProviderHttp
             jsonBody,
             headers,
             cancellationToken,
-            maxEventSize
+            maxEventSize,
+            nullBodyMessage
         );
     }
 
-    /// <summary>Opens an SSE response with the method of your choice. A GET sends no body.</summary>
+    /// <summary>
+    /// Opens an SSE response with the method of your choice. A GET sends no body. <paramref name="nullBodyMessage"/> is for a
+    /// caller whose upstream handler throws its own error on a response without a body.
+    /// </summary>
     internal async Task<ProviderSseResponse> OpenSseResponseAsync(
         HttpMethod method,
         Uri uri,
         string? jsonBody,
         IReadOnlyDictionary<string, string?>? headers,
         CancellationToken cancellationToken,
-        int maxEventSize = JsonStreams.DefaultMaxEventSize
+        int maxEventSize = JsonStreams.DefaultMaxEventSize,
+        string? nullBodyMessage = null
     )
     {
         var response = await SendAsync(
@@ -627,6 +633,15 @@ public sealed class ProviderHttp
                     RequestUrl(uri),
                     RequestBodyValues(jsonBody)
                 );
+            }
+
+            if (nullBodyMessage is not null && ResponseHandlers.HasNullBody(response))
+            {
+                throw new ApiException(nullBodyMessage, (int)response.StatusCode, null)
+                {
+                    Url = RequestUrl(uri),
+                    RequestBodyValues = RequestBodyValues(jsonBody),
+                };
             }
 
             ThrowIfNullBody(response, RequestUrl(uri), () => RequestBodyValues(jsonBody));

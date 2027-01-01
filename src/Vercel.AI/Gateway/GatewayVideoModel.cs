@@ -128,7 +128,8 @@ public sealed class GatewayVideoModel : IVideoModel
                     body,
                     headers,
                     cancellationToken,
-                    MaxResultEventSize
+                    MaxResultEventSize,
+                    "SSE response body is empty"
                 )
                 .ConfigureAwait(false);
             using (sse.Resource)
