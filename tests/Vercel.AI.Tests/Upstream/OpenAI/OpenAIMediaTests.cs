@@ -1223,10 +1223,9 @@ public sealed class OpenAIMediaTests
             CancellationToken.None
         );
         Assert.Contains("/skills", capture.Uri, StringComparison.Ordinal);
-        Assert.Equal(
-            "SKILL.md",
-            Assert.Single(capture.Parts, part => part.Name == "files[]").FileName
-        );
+        var part = Assert.Single(capture.Parts, part => part.Name == "files[]");
+        Assert.Equal("SKILL.md", part.FileName);
+        Assert.Equal("application/octet-stream", part.MediaType);
 
         // a quote, non-ASCII text and an empty name are written as FormData writes them
         await new OpenAISkillStore(OpenAITestSupport.Provider(capture)).UploadAsync(

@@ -26,7 +26,7 @@ public sealed class OpenAISkillFile
     /// <summary>File bytes.</summary>
     public byte[] Data { get; }
 
-    /// <summary>IANA media type.</summary>
+    /// <summary>IANA media type. Not sent: each part is <c>application/octet-stream</c>, as upstream.</summary>
     public string MediaType { get; }
 }
 
@@ -128,9 +128,7 @@ public sealed class OpenAISkillStore : ISkillStore
         foreach (var file in files)
         {
             var bytes = new ByteArrayContent(file.Data);
-            bytes.Headers.ContentType = new MediaTypeHeaderValue(
-                string.IsNullOrEmpty(file.MediaType) ? "application/octet-stream" : file.MediaType
-            );
+            bytes.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
             MultipartForm.AddFile(
                 content,
                 bytes,
