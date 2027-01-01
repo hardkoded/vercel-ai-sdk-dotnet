@@ -4,9 +4,9 @@
 
 using System.Net;
 using System.Text;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using Vercel.AI.Anthropic;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tests.AnthropicSkillsTests;
 
@@ -44,7 +44,7 @@ public sealed class UploadSkillTests
     )
     {
         var handler = new SkillsHandler(
-            JsonSerializer.Serialize(
+            JsonStrings.Serialize(
                 new
                 {
                     id = skillId,
@@ -54,7 +54,7 @@ public sealed class UploadSkillTests
                     updated_at = "2026-08-24T00:00:00Z",
                 }
             ),
-            JsonSerializer.Serialize(
+            JsonStrings.Serialize(
                 new
                 {
                     type = "skill_version",
