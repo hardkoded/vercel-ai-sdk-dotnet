@@ -173,22 +173,8 @@ internal sealed class MiniMaxMessagesProvider : AnthropicProvider
 
     protected internal override IReadOnlyDictionary<string, string> SupportedUrls => NoUrls;
 
-    public override async Task<Dictionary<string, string?>> CreateHeadersAsync(
-        IReadOnlyList<string> betas,
-        IReadOnlyDictionary<string, string?>? callHeaders,
-        string? body,
-        CancellationToken cancellationToken
-    )
-    {
-        var headers = await base.CreateHeadersAsync(betas, callHeaders, body, cancellationToken)
-            .ConfigureAwait(false);
-        if (callHeaders == null || !callHeaders.ContainsKey("user-agent"))
-        {
-            headers["user-agent"] = "ai-sdk/minimax/" + Operations.AiSdkVersion.Version;
-        }
-
-        return headers;
-    }
+    private protected override string UserAgentSuffix =>
+        "ai-sdk-minimax/" + Operations.AiSdkVersion.Version;
 }
 
 /// <summary>Registers <see cref="MiniMaxProvider"/>.</summary>

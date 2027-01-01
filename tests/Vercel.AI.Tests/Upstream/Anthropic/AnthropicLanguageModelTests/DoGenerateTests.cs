@@ -250,7 +250,7 @@ public sealed partial class DoGenerateTests
                 )
                 .OrderBy(pair => pair.Key)
         );
-        Assert.Contains("ai-sdk/anthropic/", handler.Headers["user-agent"]);
+        Assert.Contains("ai-sdk-anthropic/", handler.Headers["user-agent"]);
     }
 
     [Fact]

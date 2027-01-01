@@ -44,7 +44,11 @@ public class AnthropicOptions
     /// <summary>Model provider id. Defaults to <c>anthropic.messages</c>.</summary>
     public string? Name { get; set; }
 
-    /// <summary>Headers merged into every request.</summary>
+    /// <summary>
+    /// Headers merged into every request. They replace the <c>anthropic-version</c>, <c>x-api-key</c> and <c>Authorization</c>
+    /// headers the provider sets, and <c>user-agent</c> keeps its value with the SDK suffix appended.
+    /// Claude Platform on AWS differs: its API key or auth token wins, and it replaces <c>user-agent</c>.
+    /// </summary>
     public Dictionary<string, string?> Headers { get; private set; } =
         new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 
@@ -134,8 +138,8 @@ public class AnthropicProvider
             "anthropic.tool_search_bm25_20251119",
         };
 
-    /// <summary>User agent for the Messages API.</summary>
-    public static readonly string UserAgent = "ai-sdk/anthropic/" + Operations.AiSdkVersion.Version;
+    /// <summary>User agent suffix for the Messages API.</summary>
+    public static readonly string UserAgent = "ai-sdk-anthropic/" + Operations.AiSdkVersion.Version;
 
     /// <summary>Creates a provider.</summary>
     public AnthropicProvider(HttpClient httpClient, AnthropicOptions? options = null)
@@ -167,6 +171,9 @@ public class AnthropicProvider
 
     /// <summary>Options.</summary>
     public AnthropicOptions Options { get; }
+
+    // The suffix of `withUserAgentSuffix`. A provider built on Messages names its own package.
+    private protected virtual string UserAgentSuffix => UserAgent;
 
     /// <summary>HTTP helper.</summary>
     public ProviderHttp Http { get; }
@@ -414,17 +421,11 @@ public class AnthropicProvider
             );
         }
 
-        // As upstream, the configured headers win over the two above.
-        foreach (var pair in Options.Headers)
+        // As upstream, the configured headers win over the headers above. On AWS the API key is added by
+        // the fetch function, so it wins over them.
+        if (Aws)
         {
-            headers[pair.Key] = pair.Value;
-        }
-
-        headers["user-agent"] = Aws ? AnthropicAwsFetch.UserAgent : UserAgent;
-
-        if (betas != null && betas.Count > 0)
-        {
-            headers["anthropic-beta"] = string.Join(",", betas);
+            AddConfiguredHeaders(headers);
         }
 
         if (Options.AuthTokenProvider != null)
@@ -449,6 +450,27 @@ public class AnthropicProvider
             }
         }
 
+        if (Aws)
+        {
+            headers["user-agent"] = AnthropicAwsFetch.UserAgent;
+        }
+        else
+        {
+            AddConfiguredHeaders(headers);
+            headers = ProviderValues
+                .WithUserAgentSuffix(headers, UserAgentSuffix)
+                .ToDictionary(
+                    pair => pair.Key,
+                    pair => (string?)pair.Value,
+                    StringComparer.OrdinalIgnoreCase
+                );
+        }
+
+        if (betas != null && betas.Count > 0)
+        {
+            headers["anthropic-beta"] = string.Join(",", betas);
+        }
+
         if (callHeaders != null)
         {
             foreach (var pair in callHeaders)
@@ -468,6 +490,14 @@ public class AnthropicProvider
         }
 
         return headers;
+    }
+
+    private void AddConfiguredHeaders(Dictionary<string, string?> headers)
+    {
+        foreach (var pair in Options.Headers)
+        {
+            headers[pair.Key] = pair.Value;
+        }
     }
 
     internal static CallWarning ToCallWarning(AnthropicWarning warning)

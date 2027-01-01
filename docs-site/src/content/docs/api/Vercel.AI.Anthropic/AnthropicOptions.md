@@ -42,7 +42,7 @@ AWS access key. Used when no Anthropic API key is configured.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L78)
 
 <a id="Vercel_AI_Anthropic_AnthropicOptions_ApiKey_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicOptions_ApiKey"></a>
@@ -158,11 +158,11 @@ public Func<CancellationToken, Task<AnthropicAwsCredentials>>? CredentialProvide
 ```
 
 
-Supplies SigV4 credentials for one request.
+Supplies SigV4 credentials for one request. Their region is ignored: the request is signed with [Region](#Vercel_AI_Anthropic_AnthropicOptions_Region) or `AWS_REGION`.
 
 **Value:** [Func&lt;CancellationToken, Task&lt;AnthropicAwsCredentials&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L87)
 
 <a id="Vercel_AI_Anthropic_AnthropicOptions_GenerateId_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicOptions_GenerateId"></a>
@@ -192,11 +192,13 @@ public Dictionary<string, string?> Headers { get; }
 ```
 
 
-Headers merged into every request.
+Headers merged into every request. They replace the `anthropic-version`, `x-api-key` and `Authorization`
+headers the provider sets, and `user-agent` keeps its value with the SDK suffix appended.
+Claude Platform on AWS differs: its API key or auth token wins, and it replaces `user-agent`.
 
 **Value:** [Dictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L52)
 
 <a id="Vercel_AI_Anthropic_AnthropicOptions_Name_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicOptions_Name"></a>
@@ -226,11 +228,12 @@ public string? Region { get; set; }
 ```
 
 
-AWS region. Used when the AWS base URL is not set explicitly.
+AWS region of Claude Platform on AWS. Defaults to the `AWS_REGION` environment variable. Required to build
+the default host and to sign with SigV4; there is no default region.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L69)
 
 <a id="Vercel_AI_Anthropic_AnthropicOptions_SecretAccessKey_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicOptions_SecretAccessKey"></a>
@@ -247,7 +250,7 @@ AWS secret key.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L81)
 
 <a id="Vercel_AI_Anthropic_AnthropicOptions_SessionToken_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicOptions_SessionToken"></a>
@@ -264,7 +267,7 @@ AWS session token.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L84)
 
 <a id="Vercel_AI_Anthropic_AnthropicOptions_TransformRequestBody_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicOptions_TransformRequestBody"></a>
@@ -281,7 +284,7 @@ Optional rewrite of the JSON body before it is sent. Receives the body and the b
 
 **Value:** [Func&lt;JsonObject, ISet&lt;string&gt;, JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L56)
 
 <a id="Vercel_AI_Anthropic_AnthropicOptions_TransformRequestHeaders_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicOptions_TransformRequestHeaders"></a>
@@ -298,7 +301,7 @@ Optional rewrite of the combined request headers. Receives the call's provider o
 
 **Value:** [Func&lt;Dictionary&lt;string, string&gt;, IReadOnlyDictionary&lt;string, JsonElement&gt;, Dictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L59)
 
 <a id="Vercel_AI_Anthropic_AnthropicOptions_UtcNow_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicOptions_UtcNow"></a>
@@ -315,7 +318,7 @@ Clock used when signing. Tests pin this.
 
 **Value:** [Func&lt;DateTimeOffset&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L90)
 
 <a id="Vercel_AI_Anthropic_AnthropicOptions_Version_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicOptions_Version"></a>
@@ -345,8 +348,9 @@ public string? WorkspaceId { get; set; }
 ```
 
 
-Claude Platform workspace id.
+Claude Platform on AWS workspace id, sent as `anthropic-workspace-id`. Defaults to `ANTHROPIC_AWS_WORKSPACE_ID`.
+Required for every request, also with a custom [BaseUrl](#Vercel_AI_Anthropic_AnthropicOptions_BaseUrl).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L75)
