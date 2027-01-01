@@ -378,10 +378,8 @@ public sealed class OpenAIMediaTests
             },
             CancellationToken.None
         );
-        Assert.Contains("/images/edits", capture.Uri, StringComparison.Ordinal);
-        Assert.Contains(capture.Parts, part =>
-            part.Name == "image" && part.FileName == "otter.png"
-        );
+        Assert.Equal("https://api.openai.com/v1/images/edits", capture.Uri);
+        Assert.Contains(capture.Parts, part => part.Name == "image" && part.FileName == "blob");
         Assert.Contains(capture.Parts, part =>
             part.Name == "prompt" && Encoding.UTF8.GetString(part.Data) == "edit"
         );
@@ -594,6 +592,7 @@ public sealed class OpenAIMediaTests
         var image = Assert.Single(capture.Parts, part => part.Name == "image");
         Assert.Equal(new byte[] { 137, 80, 78, 71 }, image.Data);
         Assert.Equal("image/png", image.MediaType);
+        Assert.Equal("blob", image.FileName);
     }
 
     [Fact]
@@ -622,7 +621,10 @@ public sealed class OpenAIMediaTests
             },
             CancellationToken.None
         );
-        Assert.Equal(2, capture.Parts.Count(part => part.Name == "image[]"));
+        Assert.Equal(
+            ["blob", "blob"],
+            capture.Parts.Where(part => part.Name == "image[]").Select(part => part.FileName)
+        );
         Assert.DoesNotContain(capture.Parts, part => part.Name == "image");
     }
 

@@ -96,7 +96,7 @@ public sealed class DoGenerateImageEditingTests
             "gpt-image-1",
             Encoding.UTF8.GetString(capture.Parts.Single(part => part.Name == "model").Data)
         );
-        Assert.Contains(capture.Parts, part => part.Name == "image");
+        Assert.Equal("blob", capture.Parts.Single(part => part.Name == "image").FileName);
     }
 
     private sealed class BlockingHandler(HttpMessageHandler api) : HttpMessageHandler

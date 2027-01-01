@@ -429,7 +429,8 @@ public sealed class DoGenerateGptImage26OptionsTests
         Assert.Equal("medium", fields["complexity"]);
         Assert.Equal("hashed-user", fields["safety_identifier"]);
         var markup = Assert.Single(capture.Parts, part => part.Name == "markup");
-        Assert.NotNull(markup.FileName);
+        Assert.Equal("blob", markup.FileName);
+        Assert.Equal("image/png", markup.MediaType);
         Assert.Equal(new byte[] { 137, 80, 78, 71 }, markup.Data);
     }
 

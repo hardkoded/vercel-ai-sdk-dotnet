@@ -84,7 +84,10 @@ public sealed class OpenAIImageFile
     /// <summary>IANA media type.</summary>
     public string MediaType { get; }
 
-    /// <summary>File name used in the multipart body.</summary>
+    /// <summary>
+    /// File name given by the caller. It is not sent: upstream passes blobs, so the multipart part is named
+    /// <c>blob</c>.
+    /// </summary>
     public string? FileName { get; }
 }
 
@@ -639,61 +642,43 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             );
         }
 
-        using var content = new MultipartFormDataContent();
-        content.Add(new StringContent(ModelId), "model");
-        content.Add(new StringContent(call.Prompt), "prompt");
-        content.Add(
-            new StringContent(
-                call.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            ),
-            "n"
-        );
-        if (call.Size != null)
-        {
-            content.Add(new StringContent(call.Size), "size");
-        }
-
-        Add(content, "quality", OpenAIJson.String(openai, "quality"));
-        Add(content, "background", OpenAIJson.String(openai, "background"));
-        Add(content, "output_format", OpenAIJson.String(openai, "outputFormat"));
-        Add(
-            content,
-            "output_compression",
-            OpenAIJson
-                .Int(openai, "outputCompression")
-                ?.ToString(System.Globalization.CultureInfo.InvariantCulture)
-        );
-        Add(content, "complexity", OpenAIJson.String(openai, "complexity"));
-        Add(content, "svg[model]", svg?.Model);
-        Add(content, "svg[reasoning][effort]", svg?.Effort);
-        Add(content, "input_fidelity", OpenAIJson.String(openai, "inputFidelity"));
-        Add(content, "moderation", OpenAIJson.String(openai, "moderation"));
-        Add(content, "user", OpenAIJson.String(openai, "user"));
-        Add(content, "safety_identifier", OpenAIJson.String(openai, "safetyIdentifier"));
-
-        // Several source images are sent as an image[] array.
-        var imageField = call.Files!.Count > 1 ? "image[]" : "image";
         var images = await Task.WhenAll(
-                call.Files!.Select(file => ResolveFileAsync(file, "image.png", cancellationToken))
+                call.Files!.Select(file => ResolveFileAsync(file, cancellationToken))
             )
             .ConfigureAwait(false);
-        foreach (var image in images)
-        {
-            content.Add(ToContent(image), imageField, image.FileName);
-        }
+        var mask =
+            call.Mask == null
+                ? null
+                : await ResolveFileAsync(call.Mask, cancellationToken).ConfigureAwait(false);
+        var markupBlob =
+            markup == null
+                ? null
+                : await MarkupToBlobAsync(markup, cancellationToken).ConfigureAwait(false);
 
-        if (call.Mask != null)
-        {
-            var mask = await ResolveFileAsync(call.Mask, "mask.png", cancellationToken)
-                .ConfigureAwait(false);
-            content.Add(ToContent(mask), "mask", mask.FileName);
-        }
-
-        if (markup != null)
-        {
-            var blob = await MarkupToBlobAsync(markup, cancellationToken).ConfigureAwait(false);
-            content.Add(ToContent(blob), "markup", blob.FileName);
-        }
+        // As upstream, the images are blobs, so every file part is named `blob`.
+        using var content = MultipartForm.ConvertToFormData(
+            new Dictionary<string, object?>
+            {
+                ["model"] = ModelId,
+                ["prompt"] = call.Prompt,
+                ["image"] = images.Select(ToContent).ToList(),
+                ["mask"] = mask == null ? null : ToContent(mask),
+                ["markup"] = markupBlob == null ? null : ToContent(markupBlob),
+                ["n"] = call.Count,
+                ["size"] = call.Size,
+                ["quality"] = OpenAIJson.String(openai, "quality"),
+                ["background"] = OpenAIJson.String(openai, "background"),
+                ["output_format"] = OpenAIJson.String(openai, "outputFormat"),
+                ["output_compression"] = OpenAIJson.Int(openai, "outputCompression"),
+                ["complexity"] = OpenAIJson.String(openai, "complexity"),
+                ["svg[model]"] = svg?.Model,
+                ["svg[reasoning][effort]"] = svg?.Effort,
+                ["input_fidelity"] = OpenAIJson.String(openai, "inputFidelity"),
+                ["moderation"] = OpenAIJson.String(openai, "moderation"),
+                ["user"] = OpenAIJson.String(openai, "user"),
+                ["safety_identifier"] = OpenAIJson.String(openai, "safetyIdentifier"),
+            }
+        );
 
         var response = await _provider
             .Http.SendBinaryAsync(
@@ -734,17 +719,15 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
 
     private async Task<ImageBlob> ResolveFileAsync(
         OpenAIImageFile file,
-        string defaultName,
         CancellationToken cancellationToken
     )
     {
         if (file.Url == null)
         {
-            return new ImageBlob(file.Data!, file.MediaType, file.FileName ?? defaultName);
+            return new ImageBlob(file.Data!, file.MediaType);
         }
 
-        return await DownloadBlobAsync(file.Url, defaultName, cancellationToken)
-            .ConfigureAwait(false);
+        return await DownloadBlobAsync(file.Url, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -758,8 +741,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         var dataUrl = MarkupDataUrl.Match(markup);
         if (!dataUrl.Success)
         {
-            return await DownloadBlobAsync(markup, "markup.png", cancellationToken)
-                .ConfigureAwait(false);
+            return await DownloadBlobAsync(markup, cancellationToken).ConfigureAwait(false);
         }
 
         if (!dataUrl.Groups[2].Success)
@@ -786,18 +768,14 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             );
         }
 
-        return new ImageBlob(decoded, mediaType, "markup.png");
+        return new ImageBlob(decoded, mediaType);
     }
 
     /// <summary>
     /// Maps to <c>downloadBlob</c> with <c>downloadFetch</c>: the URL is untrusted, so the request carries only the user agent,
     /// never the provider credentials, and every redirect hop is validated before it is requested.
     /// </summary>
-    private async Task<ImageBlob> DownloadBlobAsync(
-        string url,
-        string defaultName,
-        CancellationToken cancellationToken
-    )
+    private async Task<ImageBlob> DownloadBlobAsync(string url, CancellationToken cancellationToken)
     {
         var (data, mediaType) = await ImageFileDownload
             .DownloadBlobAsync(
@@ -807,7 +785,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return new ImageBlob(data, mediaType, defaultName);
+        return new ImageBlob(data, mediaType);
     }
 
     private OpenAIImageGeneration Read(
@@ -980,15 +958,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         }
     }
 
-    private static void Add(MultipartFormDataContent content, string name, string? value)
-    {
-        if (value != null)
-        {
-            content.Add(new StringContent(value), name);
-        }
-    }
-
     private sealed record SvgOptions(string? Model, string? Effort);
 
-    private sealed record ImageBlob(byte[] Data, string MediaType, string FileName);
+    private sealed record ImageBlob(byte[] Data, string MediaType);
 }
