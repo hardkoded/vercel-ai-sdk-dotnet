@@ -80,7 +80,7 @@ public string MediaType { get; }
 ```
 
 
-IANA media type.
+IANA media type. Not sent: each part is `application/octet-stream`, as upstream.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
