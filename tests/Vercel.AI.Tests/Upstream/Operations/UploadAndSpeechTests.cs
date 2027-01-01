@@ -5,6 +5,8 @@
 using System.Text;
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests;
 
@@ -379,7 +381,7 @@ public sealed class UploadAndSpeechTests
         {
             Result = new UploadSkillResult(
                 new Dictionary<string, string> { ["mock-provider"] = "skill_123" },
-                providerMetadata: JsonSerializer.SerializeToElement(new { foo = "bar" }),
+                providerMetadata: JsonStrings.SerializeToElement(new { foo = "bar" }),
                 warnings: [OperationWarning.Unsupported("displayTitle")]
             ),
         };
@@ -394,7 +396,7 @@ public sealed class UploadAndSpeechTests
         var warning = Assert.Single(result.Warnings);
         Assert.Equal("unsupported", warning.Type);
         Assert.Equal("displayTitle", warning.Feature);
-        Assert.Equal("bar", result.ProviderMetadata!.Value.GetProperty("foo").GetString());
+        Assert.Equal("bar", result.ProviderMetadata!.Value.GetProperty("foo").GetStringValue());
     }
 
     [Fact]
