@@ -2276,7 +2276,7 @@ internal static class AnthropicAssertions
         Assert.Equal("test-api-key", handler.Headers["x-api-key"]);
         Assert.Equal("2023-06-01", handler.Headers["anthropic-version"]);
         Assert.StartsWith(
-            "ai-sdk/anthropic/" + AiSdkVersion.Version,
+            "ai-sdk-anthropic/" + AiSdkVersion.Version,
             handler.Headers["user-agent"]
         );
     }

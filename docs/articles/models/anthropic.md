@@ -210,6 +210,24 @@ To let Anthropic reuse the recorded tools on the next turn, keep the same connec
 
 The provider keeps only the fields of a response, stream event or batch result that it knows, so a field Anthropic adds later is not in the content or the provider metadata. `usage`, tool inputs and the tools of an MCP listing keep every key. To read a whole payload, use the response body of a generate call, or include the raw chunks of a stream.
 
+## Request headers
+
+`AnthropicOptions.Headers` are added to every request of the provider.
+
+- They replace the `anthropic-version`, `x-api-key` and `Authorization` headers that the provider sets. Use this to send a proxy its own credentials. An API key or auth token is still required.
+- A header with a `null` value removes the header that the provider sets.
+- A configured `user-agent` keeps its value, and `ai-sdk-anthropic/<version>` is appended to it.
+- The headers of one call replace the configured headers. The `anthropic-beta` values are merged.
+
+```cs
+var options = new AnthropicOptions { ApiKey = "unused" };
+options.Headers["x-api-key"] = "proxy-key";
+options.Headers["user-agent"] = "my-app/1.0";
+var model = AnthropicProvider.Create(options).LanguageModel("claude-sonnet-5-6");
+```
+
+[Claude Platform on AWS](anthropic-aws.md) differs.
+
 ## Typed provider options
 
 `AnthropicLanguageModelOptions` sets the Anthropic options as typed members. Assign it to the `ProviderOptions` of a call, a message or a message part as it is, and it throws `InvalidArgumentException` for a value Anthropic does not accept. It covers `Thread` (`AnthropicThread`: create, or continue from a `PreviousMessageId`), `SendReasoning`, `StructuredOutputMode`, `IncludePings`, `MidConversationSystemMessages`, `Thinking` (`AnthropicAdaptiveThinking`, `AnthropicEnabledThinking`, `AnthropicDisabledThinking`, `AnthropicBetweenToolsThinking` or `AnthropicBlockBindingThinking`), `DisableParallelToolUse`, `CacheControl`, `MetadataUserId`, `McpServers`, `Container`, `ToolStreaming`, `Effort`, `TaskBudget`, `Speed`, `ServiceTier`, `InferenceGeo`, `Fallbacks`, `AnthropicBeta`, `Safeguards`, `Compaction` and `ContextManagement` (`AnthropicClearToolUsesEdit`, `AnthropicClearThinkingEdit` and `AnthropicCompactEdit`).
