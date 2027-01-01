@@ -98,6 +98,20 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
             new AudioInput(call.Audio, call.MediaType, null),
             TranscriptionConfig(call.ProviderOptionsElement)
         );
+        if (
+            GoogleJson.TryObject(call.ProviderOptionsElement, "google", out var googleOptions)
+            && googleOptions.TryGetProperty("store", out var store)
+        )
+        {
+            body["store"] = store.ValueKind is JsonValueKind.True or JsonValueKind.False
+                ? store.GetBoolean()
+                : throw new InvalidArgumentException(
+                    "providerOptions",
+                    googleOptions.GetRawText(),
+                    "invalid google provider options"
+                );
+        }
+
         var headers = await _provider.HeadersAsync(cancellationToken).ConfigureAwait(false);
         foreach (var header in call.Headers)
         {
@@ -171,8 +185,10 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         }
 
         JsonElement? metadata = null;
+        JsonElement? rawUsage = null;
         if (GoogleJson.TryObject(root, "usage", out var usage))
         {
+            rawUsage = usage.Clone();
             metadata = JsonStrings.SerializeToElement(
                 new JsonObject { ["google"] = new JsonObject { ["usage"] = usage.ToNode() } }
             );
@@ -187,7 +203,8 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
                 root.Clone(),
                 timestamp: timestamp.UtcDateTime,
                 modelId: ModelId
-            )
+            ),
+            usage: rawUsage
         );
     }
 

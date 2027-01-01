@@ -114,6 +114,23 @@ Output formatting. The default is [Verbatim](/api/Vercel.AI.Google/GoogleTranscr
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L103)
 
+<a id="Vercel_AI_Google_GoogleTranscriptionModelOptions_Store_"></a>
+<a id="Vercel_AI_Google_GoogleTranscriptionModelOptions_Store"></a>
+
+### Store
+
+
+```csharp
+public bool? Store { get; set; }
+```
+
+
+Whether the server keeps the interaction. The server default is &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool"&gt;true&lt;/a&gt;. Live transcription models do not use it.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L106)
+
 <a id="Vercel_AI_Google_GoogleTranscriptionModelOptions_Streaming_"></a>
 <a id="Vercel_AI_Google_GoogleTranscriptionModelOptions_Streaming"></a>
 
@@ -129,7 +146,7 @@ Options of live transcription models.
 
 **Value:** [GoogleTranscriptionStreamingOptions](/api/Vercel.AI.Google/GoogleTranscriptionStreamingOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L109)
 
 <a id="Vercel_AI_Google_GoogleTranscriptionModelOptions_WordTimestamp_"></a>
 <a id="Vercel_AI_Google_GoogleTranscriptionModelOptions_WordTimestamp"></a>
@@ -165,4 +182,4 @@ Builds the provider options entry. Options that are not set are omitted.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L112)
