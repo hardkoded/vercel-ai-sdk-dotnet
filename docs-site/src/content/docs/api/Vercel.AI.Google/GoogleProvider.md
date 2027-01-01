@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Google](/api/Vercel.AI.Google/)
 
 
 ```csharp
-public class GoogleProvider : ProviderBase, IBatchProvider, IExtractionProvider
+public class GoogleProvider : ProviderBase, ISkillStoreProvider, IBatchProvider, IExtractionProvider
 ```
 
 
@@ -23,7 +23,7 @@ Google Gemini provider.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
-**Implements:** [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
 
 **Derived:** [GoogleVertexProvider](/api/Vercel.AI.Google/GoogleVertexProvider/)
 

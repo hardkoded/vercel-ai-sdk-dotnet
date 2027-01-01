@@ -127,11 +127,9 @@ public interface IAiClient
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>Uploads a skill through <paramref name="store"/>.</summary>
-    Task<UploadedSkill> UploadSkillAsync(
-        ISkillStore store,
-        string name,
-        string instructions,
+    /// <summary>Uploads a skill. Calls <see cref="Operations.UploadSkill.UploadSkillAsync"/>.</summary>
+    Task<Operations.UploadSkillResult> UploadSkillAsync(
+        Operations.UploadSkillRequest request,
         CancellationToken cancellationToken = default
     );
 }
@@ -925,19 +923,12 @@ public sealed class AiClient : IAiClient
     }
 
     /// <inheritdoc />
-    public Task<UploadedSkill> UploadSkillAsync(
-        ISkillStore store,
-        string name,
-        string instructions,
+    public Task<Operations.UploadSkillResult> UploadSkillAsync(
+        Operations.UploadSkillRequest request,
         CancellationToken cancellationToken = default
     )
     {
-        if (store is null)
-        {
-            throw new ArgumentNullException(nameof(store));
-        }
-
-        return store.UploadSkillAsync(name, instructions, cancellationToken);
+        return Operations.UploadSkill.UploadSkillAsync(request, cancellationToken);
     }
 
     private ILanguageModel ResolveLanguage(ILanguageModel? model, string? modelId)

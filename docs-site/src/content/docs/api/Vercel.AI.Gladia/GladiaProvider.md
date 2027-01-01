@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.Gladia](/api/Vercel.AI.Gladia/)
 
 
 ```csharp
-public sealed class GladiaProvider : OpenAICompatibleProvider
+public sealed class GladiaProvider : OpenAICompatibleProvider, ISkillStoreProvider
 ```
 
 
 Gladia pre-recorded transcription provider.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gladia/GladiaProvider.cs#L234)
 

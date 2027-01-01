@@ -432,7 +432,7 @@ public sealed class SkillFile
 public sealed class SkillFilePayload
 {
     /// <summary>Creates a payload.</summary>
-    public SkillFilePayload(string? path, UploadData data, string? mediaType)
+    public SkillFilePayload(string? path, UploadData data, string? mediaType = null)
     {
         Path = path;
         Data = data;
@@ -477,30 +477,62 @@ public sealed class UploadSkillCall
     internal JsonElement? ProviderOptionsElement { get; }
 }
 
-/// <summary>Skill upload result.</summary>
+/// <summary>Skill upload result. Maps to <c>SkillsV4UploadSkillResult</c>.</summary>
 public sealed class UploadSkillResult
 {
     /// <summary>Creates a skill result.</summary>
     public UploadSkillResult(
-        ProviderFileReference providerReference,
+        IReadOnlyDictionary<string, string> providerReference,
+        string? displayTitle = null,
+        string? name = null,
+        string? description = null,
+        string? latestVersion = null,
+        JsonElement? providerMetadata = null,
         IReadOnlyList<OperationWarning>? warnings = null
     )
     {
-        ProviderReference = providerReference;
+        ProviderReference = providerReference
+            ?? throw new ArgumentNullException(nameof(providerReference));
+        DisplayTitle = displayTitle;
+        Name = name;
+        Description = description;
+        LatestVersion = latestVersion;
+        ProviderMetadata = providerMetadata;
         Warnings = warnings ?? Array.Empty<OperationWarning>();
     }
 
-    /// <summary>Provider reference.</summary>
-    public ProviderFileReference ProviderReference { get; }
+    /// <summary>Map from provider name to that provider's skill id.</summary>
+    public IReadOnlyDictionary<string, string> ProviderReference { get; }
 
-    /// <summary>Warnings.</summary>
+    /// <summary>Human-readable title of the uploaded skill.</summary>
+    public string? DisplayTitle { get; }
+
+    /// <summary>Name of the uploaded skill.</summary>
+    public string? Name { get; }
+
+    /// <summary>Description of what the skill does.</summary>
+    public string? Description { get; }
+
+    /// <summary>Latest version identifier of the skill.</summary>
+    public string? LatestVersion { get; }
+
+    /// <summary>Provider-specific metadata.</summary>
+    public JsonElement? ProviderMetadata { get; }
+
+    /// <summary>Warnings of the call, such as unsupported settings.</summary>
     public IReadOnlyList<OperationWarning> Warnings { get; }
 }
 
-/// <summary>Skills API.</summary>
+/// <summary>Skills API. Maps to <c>SkillsV4</c>.</summary>
 public interface ISkillStore
 {
-    /// <summary>Uploads a skill.</summary>
+    /// <summary>Specification version. <c>v4</c>.</summary>
+    string SpecificationVersion { get; }
+
+    /// <summary>Provider id.</summary>
+    string Provider { get; }
+
+    /// <summary>Uploads a new skill from the given files.</summary>
     Task<UploadSkillResult> UploadSkillAsync(
         UploadSkillCall call,
         CancellationToken cancellationToken

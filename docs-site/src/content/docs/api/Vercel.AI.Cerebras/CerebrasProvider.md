@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.Cerebras](/api/Vercel.AI.Cerebras/)
 
 
 ```csharp
-public sealed class CerebrasProvider : OpenAICompatibleProvider
+public sealed class CerebrasProvider : OpenAICompatibleProvider, ISkillStoreProvider
 ```
 
 
 Cerebras provider. OpenAI Chat Completions compatible at `https://api.cerebras.ai/v1`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasProvider.cs#L16)
 

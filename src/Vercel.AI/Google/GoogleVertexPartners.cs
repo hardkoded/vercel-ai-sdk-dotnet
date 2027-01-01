@@ -186,6 +186,12 @@ public sealed class GoogleVertexAnthropicProvider : AnthropicProvider
     /// <summary>Publisher base URL.</summary>
     public string BaseUrl => Options.BaseUrl;
 
+    /// <summary>Returns null: Vertex has no Skills API.</summary>
+    public override Operations.ISkillStore? SkillStore()
+    {
+        return null;
+    }
+
     /// <inheritdoc />
     protected internal override bool SupportsNativeStructuredOutput =>
         _vertex.SupportsNativeStructuredOutput;

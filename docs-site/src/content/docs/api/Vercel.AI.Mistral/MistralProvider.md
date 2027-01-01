@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.Mistral](/api/Vercel.AI.Mistral/)
 
 
 ```csharp
-public sealed class MistralProvider : ProviderBase
+public sealed class MistralProvider : ProviderBase, ISkillStoreProvider
 ```
 
 
 Mistral provider. OpenAI Chat Completions compatible at `https://api.mistral.ai/v1`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L24)
 

@@ -319,10 +319,9 @@ public sealed class RegistryTests
     {
         var registry = new ProviderRegistry();
         registry.Register("provider", new StubProvider(null));
-        Assert.Contains(
-            "does not support skill uploads",
-            Assert.Throws<AiSdkException>(() => registry.SkillStore("provider")).Message,
-            StringComparison.Ordinal
+        Assert.Equal(
+            "The provider \"provider\" does not support skills. Make sure it exposes a skills() method.",
+            Assert.Throws<AiSdkException>(() => registry.SkillStore("provider")).Message
         );
     }
 
@@ -737,7 +736,7 @@ public sealed class RegistryTests
 
         public IFileStore? Files { get; set; }
 
-        public ISkillStore? Skills { get; set; }
+        public Vercel.AI.Operations.ISkillStore? Skills { get; set; }
 
         public override ILanguageModel LanguageModel(string modelId) =>
             Get<ILanguageModel>(modelId)!;
@@ -759,7 +758,8 @@ public sealed class RegistryTests
 
         public override IFileStore? FileStore() => Files ?? base.FileStore();
 
-        public override ISkillStore? SkillStore() => Skills ?? base.SkillStore();
+        public override Vercel.AI.Operations.ISkillStore? SkillStore() =>
+            Skills ?? base.SkillStore();
 
         private T? Get<T>(string modelId)
             where T : class
@@ -884,7 +884,7 @@ public sealed class RegistryTests
         ) => throw new NotSupportedException();
     }
 
-    private sealed class FakeStore : IFileStore, ISkillStore
+    private sealed class FakeStore : IFileStore, Vercel.AI.Operations.ISkillStore
     {
         public Task<UploadedFile> UploadFileAsync(
             string fileName,
@@ -893,9 +893,12 @@ public sealed class RegistryTests
             CancellationToken cancellationToken
         ) => throw new NotSupportedException();
 
-        public Task<UploadedSkill> UploadSkillAsync(
-            string name,
-            string instructions,
+        public string SpecificationVersion => "v4";
+
+        public string Provider => "mock-provider";
+
+        public Task<Vercel.AI.Operations.UploadSkillResult> UploadSkillAsync(
+            Vercel.AI.Operations.UploadSkillCall call,
             CancellationToken cancellationToken
         ) => throw new NotSupportedException();
     }

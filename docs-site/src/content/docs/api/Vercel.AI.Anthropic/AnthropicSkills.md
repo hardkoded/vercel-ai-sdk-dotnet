@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Anthropic](/api/Vercel.AI.Anthropic/)
 
 
 ```csharp
-public sealed class AnthropicSkills
+public sealed class AnthropicSkills : ISkillStore
 ```
 
 
@@ -23,7 +23,9 @@ Anthropic Skills API.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicSkills.cs#L56)
+**Implements:** [ISkillStore](/api/Vercel.AI.Operations/ISkillStore/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicSkills.cs#L15)
 
 ## Constructors
 
@@ -49,7 +51,7 @@ Creates a skills client.
 | `headers` | [Func&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
 | `provider` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicSkills.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicSkills.cs#L22)
 
 <a id="Vercel_AI_Anthropic_AnthropicSkills__ctor_Vercel_AI_ProviderUtils_ProviderHttp_System_Func_System_String__System_Func_System_Threading_CancellationToken_System_Threading_Tasks_Task_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String____System_String_"></a>
 
@@ -72,7 +74,7 @@ Creates a skills client whose provider headers resolve asynchronously on every c
 | `headers` | [Func&lt;CancellationToken, Task&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 | `provider` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicSkills.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicSkills.cs#L31)
 
 ## Properties
 
@@ -91,7 +93,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicSkills.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicSkills.cs#L48)
 
 <a id="Vercel_AI_Anthropic_AnthropicSkills_SpecificationVersion_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicSkills_SpecificationVersion"></a>
@@ -108,31 +110,30 @@ Specification version.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicSkills.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicSkills.cs#L45)
 
 ## Methods
 
 <a id="Vercel_AI_Anthropic_AnthropicSkills_UploadSkillAsync_"></a>
-<a id="Vercel_AI_Anthropic_AnthropicSkills_UploadSkillAsync_System_Collections_Generic_IReadOnlyList_Vercel_AI_Anthropic_AnthropicSkillFile__System_String_System_Threading_CancellationToken_"></a>
+<a id="Vercel_AI_Anthropic_AnthropicSkills_UploadSkillAsync_Vercel_AI_Operations_UploadSkillCall_System_Threading_CancellationToken_"></a>
 
-### `UploadSkillAsync(IReadOnlyList<AnthropicSkillFile>, string?, CancellationToken)`
+### UploadSkillAsync(UploadSkillCall, CancellationToken)
 
 
 ```csharp
-public Task<AnthropicSkillUpload> UploadSkillAsync(IReadOnlyList<AnthropicSkillFile> files, string? displayTitle, CancellationToken cancellationToken)
+public Task<UploadSkillResult> UploadSkillAsync(UploadSkillCall call, CancellationToken cancellationToken)
 ```
 
 
-Uploads skill files, then reads the latest version metadata.
+Uploads skill files, then reads the metadata of the latest version when the response names one.
 
 **Parameters**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `files` | [IReadOnlyList&lt;AnthropicSkillFile&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
-| `displayTitle` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `call` | [UploadSkillCall](/api/Vercel.AI.Operations/UploadSkillCall/) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 
-**Returns:** [Task&lt;AnthropicSkillUpload&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+**Returns:** [Task&lt;UploadSkillResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicSkills.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicSkills.cs#L63)

@@ -813,34 +813,6 @@ public interface IFileStore
     );
 }
 
-/// <summary>An uploaded skill.</summary>
-public sealed class UploadedSkill
-{
-    /// <summary>Creates an uploaded skill.</summary>
-    public UploadedSkill(string id, string name)
-    {
-        Id = id;
-        Name = name;
-    }
-
-    /// <summary>Provider skill id.</summary>
-    public string Id { get; }
-
-    /// <summary>Skill name.</summary>
-    public string Name { get; }
-}
-
-/// <summary>Skill store used by <c>uploadSkill</c>.</summary>
-public interface ISkillStore
-{
-    /// <summary>Uploads a skill document.</summary>
-    Task<UploadedSkill> UploadSkillAsync(
-        string name,
-        string instructions,
-        CancellationToken cancellationToken
-    );
-}
-
 /// <summary>A realtime session.</summary>
 public interface IRealtimeSession : IAsyncDisposable
 {
@@ -871,7 +843,7 @@ public interface IRealtimeModel
 /// Provider factory. Maps to <c>ProviderV4</c>. Modalities a provider does not implement throw
 /// <see cref="AiSdkException"/>.
 /// </summary>
-public abstract class ProviderBase
+public abstract class ProviderBase : Operations.ISkillStoreProvider
 {
     /// <summary>Creates a provider.</summary>
     protected ProviderBase(string name)
@@ -949,9 +921,15 @@ public abstract class ProviderBase
     }
 
     /// <summary>Returns a skill store, or <see langword="null"/> when the provider has none (upstream's optional <c>skills</c>).</summary>
-    public virtual ISkillStore? SkillStore()
+    public virtual Operations.ISkillStore? SkillStore()
     {
         return null;
+    }
+
+    // uploadSkill takes a provider: upstream calls its skills()
+    Operations.ISkillStore? Operations.ISkillStoreProvider.Skills()
+    {
+        return SkillStore();
     }
 
     /// <summary>Returns a realtime model.</summary>

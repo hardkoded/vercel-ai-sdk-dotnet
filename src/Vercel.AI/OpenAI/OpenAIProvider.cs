@@ -239,9 +239,15 @@ public sealed class OpenAIProvider
     }
 
     /// <inheritdoc />
-    public override ISkillStore SkillStore()
+    public override Operations.ISkillStore SkillStore()
     {
-        return new OpenAISkillStore(this);
+        return Skills();
+    }
+
+    /// <summary>Skills API client.</summary>
+    public OpenAISkills Skills()
+    {
+        return new OpenAISkills(this);
     }
 
     /// <inheritdoc />

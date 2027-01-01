@@ -15,13 +15,15 @@ Namespace: [Vercel.AI.Voyage](/api/Vercel.AI.Voyage/)
 
 
 ```csharp
-public sealed class VoyageProvider : OpenAICompatibleProvider
+public sealed class VoyageProvider : OpenAICompatibleProvider, ISkillStoreProvider
 ```
 
 
 Voyage embeddings and reranking.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+
+**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L150)
 

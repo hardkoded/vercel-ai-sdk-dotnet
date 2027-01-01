@@ -25,7 +25,7 @@ Default [IAiClient](/api/Vercel.AI/IAiClient/). String model ids are resolved by
 
 **Implements:** [IAiClient](/api/Vercel.AI/IAiClient/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L138)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a client.
 | `gateway` | [GatewayProvider](/api/Vercel.AI.Gateway/GatewayProvider/) |  |
 | `telemetry` | [IAiTelemetry](/api/Vercel.AI/IAiTelemetry/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L146)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L144)
 
 ## Methods
 
@@ -75,7 +75,7 @@ Embeds one value. Maps to `embed`.
 
 **Returns:** [Task&lt;float\[\]&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L618)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L616)
 
 <a id="Vercel_AI_AiClient_EmbedManyAsync_"></a>
 <a id="Vercel_AI_AiClient_EmbedManyAsync_Vercel_AI_EmbedOptions_System_Threading_CancellationToken_"></a>
@@ -99,7 +99,7 @@ Embeds many values. Maps to `embedMany`.
 
 **Returns:** [Task&lt;EmbeddingResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L633)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L631)
 
 <a id="Vercel_AI_AiClient_EvaluateAsync_"></a>
 <a id="Vercel_AI_AiClient_EvaluateAsync_Vercel_AI_EvaluateOptions_System_Threading_CancellationToken_"></a>
@@ -123,7 +123,7 @@ Scores a candidate against a rubric. Uses [RubricModel](/api/Vercel.AI/EvaluateO
 
 **Returns:** [Task&lt;RubricResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L846)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L844)
 
 <a id="Vercel_AI_AiClient_GenerateImageAsync_"></a>
 <a id="Vercel_AI_AiClient_GenerateImageAsync_Vercel_AI_GenerateImageOptions_System_Threading_CancellationToken_"></a>
@@ -155,7 +155,7 @@ The result is that of [GenerateImageAsync(GenerateImageRequest, CancellationToke
 | --- | --- |
 | [NoImageGeneratedException](/api/Vercel.AI.Operations/NoImageGeneratedException/) | No call produced an image. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L687)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L685)
 
 <a id="Vercel_AI_AiClient_GenerateObjectAsync_"></a>
 <a id="Vercel_AI_AiClient_GenerateObjectAsync__1_Vercel_AI_GenerateObject_GenerateObjectOptions___0__System_Threading_CancellationToken_"></a>
@@ -185,7 +185,7 @@ Generates a typed object. Maps to the deprecated `generateObject`.
 
 **Returns:** [Task&lt;GenerateObjectResult&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L189)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L187)
 
 <a id="Vercel_AI_AiClient_GenerateSpeechAsync_"></a>
 <a id="Vercel_AI_AiClient_GenerateSpeechAsync_Vercel_AI_GenerateSpeechOptions_System_Threading_CancellationToken_"></a>
@@ -209,7 +209,7 @@ Generates speech. Maps to `generateSpeech`.
 
 **Returns:** [Task&lt;SpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L737)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L735)
 
 <a id="Vercel_AI_AiClient_GenerateTextAsync_"></a>
 <a id="Vercel_AI_AiClient_GenerateTextAsync_Vercel_AI_GenerateTextOptions_System_Threading_CancellationToken_"></a>
@@ -234,7 +234,7 @@ Generates text and runs tools. Without [Output](/api/Vercel.AI/GenerateTextOptio
 
 **Returns:** [Task&lt;GenerateTextResult&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L153)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L151)
 
 <a id="Vercel_AI_AiClient_GenerateTextAsync__1_Vercel_AI_GenerateTextOptions_Vercel_AI_OutputSpec___0__System_Threading_CancellationToken_"></a>
 
@@ -265,7 +265,7 @@ Maps to `generateText` with `output`.
 
 **Returns:** [Task&lt;GenerateTextResult&lt;TOutput&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L537)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L535)
 
 <a id="Vercel_AI_AiClient_GenerateVideoAsync_"></a>
 <a id="Vercel_AI_AiClient_GenerateVideoAsync_Vercel_AI_GenerateVideoOptions_System_Threading_CancellationToken_"></a>
@@ -289,7 +289,7 @@ Generates video. Maps to `generateVideo`.
 
 **Returns:** [Task&lt;VideoResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L823)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L821)
 
 <a id="Vercel_AI_AiClient_RerankAsync_"></a>
 <a id="Vercel_AI_AiClient_RerankAsync_Vercel_AI_RerankOptions_System_Threading_CancellationToken_"></a>
@@ -313,7 +313,7 @@ Reranks documents. Maps to `rerank`.
 
 **Returns:** [Task&lt;RerankResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L660)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L658)
 
 <a id="Vercel_AI_AiClient_StreamObjectAsync_"></a>
 <a id="Vercel_AI_AiClient_StreamObjectAsync__1_Vercel_AI_GenerateObject_StreamObjectOptions___0__System_Threading_CancellationToken_"></a>
@@ -343,7 +343,7 @@ Streams a typed object. Maps to the deprecated `streamObject`.
 
 **Returns:** `StreamObjectResult&lt;T&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L470)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L468)
 
 <a id="Vercel_AI_AiClient_StreamTextAsync_"></a>
 <a id="Vercel_AI_AiClient_StreamTextAsync_Vercel_AI_StreamTextOptions_System_Threading_CancellationToken_"></a>
@@ -367,7 +367,7 @@ Streams text and runs tools. Maps to `streamText`.
 
 **Returns:** [StreamTextResult](/api/Vercel.AI/StreamTextResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L515)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L513)
 
 <a id="Vercel_AI_AiClient_StreamTextAsync__1_Vercel_AI_StreamTextOptions_Vercel_AI_OutputSpec___0__System_Threading_CancellationToken_"></a>
 
@@ -398,7 +398,7 @@ Maps to `streamText` with `output`.
 
 **Returns:** `StreamTextResult&lt;TOutput&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L571)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L569)
 
 <a id="Vercel_AI_AiClient_StreamTextLowMemoryAsync_"></a>
 <a id="Vercel_AI_AiClient_StreamTextLowMemoryAsync_Vercel_AI_StreamTextOptions_System_Threading_CancellationToken_"></a>
@@ -423,7 +423,7 @@ Streams text with a single consumer, without replay or final content members. It
 
 **Returns:** [StreamTextSingleConsumerResult](/api/Vercel.AI/StreamTextSingleConsumerResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L596)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L594)
 
 <a id="Vercel_AI_AiClient_TranscribeAsync_"></a>
 <a id="Vercel_AI_AiClient_TranscribeAsync_Vercel_AI_TranscribeOptions_System_Threading_CancellationToken_"></a>
@@ -447,7 +447,7 @@ Transcribes audio. Maps to `transcribe`.
 
 **Returns:** [Task&lt;TranscriptionResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L774)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L772)
 
 <a id="Vercel_AI_AiClient_TranslateAsync_"></a>
 <a id="Vercel_AI_AiClient_TranslateAsync_Vercel_AI_TranslateOptions_System_Threading_CancellationToken_"></a>
@@ -471,7 +471,7 @@ Translates speech to text. Maps to `translate`.
 
 **Returns:** [Task&lt;TranscriptionResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L805)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L803)
 
 <a id="Vercel_AI_AiClient_UploadFileAsync_"></a>
 <a id="Vercel_AI_AiClient_UploadFileAsync_Vercel_AI_Provider_IFileStore_System_String_System_Byte___System_String_System_Threading_CancellationToken_"></a>
@@ -498,30 +498,28 @@ Uploads a file through `store`.
 
 **Returns:** [Task&lt;UploadedFile&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L911)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L909)
 
 <a id="Vercel_AI_AiClient_UploadSkillAsync_"></a>
-<a id="Vercel_AI_AiClient_UploadSkillAsync_Vercel_AI_Provider_ISkillStore_System_String_System_String_System_Threading_CancellationToken_"></a>
+<a id="Vercel_AI_AiClient_UploadSkillAsync_Vercel_AI_Operations_UploadSkillRequest_System_Threading_CancellationToken_"></a>
 
-### UploadSkillAsync(ISkillStore, string, string, CancellationToken)
+### UploadSkillAsync(UploadSkillRequest, CancellationToken)
 
 
 ```csharp
-public Task<UploadedSkill> UploadSkillAsync(ISkillStore store, string name, string instructions, CancellationToken cancellationToken = default)
+public Task<UploadSkillResult> UploadSkillAsync(UploadSkillRequest request, CancellationToken cancellationToken = default)
 ```
 
 
-Uploads a skill through `store`.
+Uploads a skill. Calls [UploadSkillAsync(UploadSkillRequest, CancellationToken)](/api/Vercel.AI.Operations/UploadSkill/#Vercel_AI_Operations_UploadSkill_UploadSkillAsync_Vercel_AI_Operations_UploadSkillRequest_System_Threading_CancellationToken_).
 
 **Parameters**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `store` | [ISkillStore](/api/Vercel.AI.Provider/ISkillStore/) |  |
-| `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `instructions` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `request` | [UploadSkillRequest](/api/Vercel.AI.Operations/UploadSkillRequest/) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 
-**Returns:** [Task&lt;UploadedSkill&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+**Returns:** [Task&lt;UploadSkillResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L928)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L926)
