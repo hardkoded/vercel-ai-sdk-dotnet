@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Net;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
@@ -45,5 +46,17 @@ public sealed class CreateBinaryStreamResponseHandlerTests
         );
 
         Assert.Equal("Empty response body", error.Message);
+
+        // The provider file downloads use their own request path, so also send a response without a body through it.
+        using var client = new HttpClient(new RequestCaptureHandler { NullBody = true });
+        var wrapped = await Assert.ThrowsAsync<ApiException>(() =>
+            new ProviderHttp(client).OpenBinaryStreamAsync(
+                HttpMethod.Get,
+                new Uri("https://example.test/test-url"),
+                null,
+                CancellationToken.None
+            )
+        );
+        Assert.IsType<EmptyResponseBodyError>(wrapped.InnerException);
     }
 }
