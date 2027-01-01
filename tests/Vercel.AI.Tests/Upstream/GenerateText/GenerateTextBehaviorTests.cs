@@ -1038,7 +1038,7 @@ public sealed class GenerateTextBehaviorTests
         "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.stopWhen > 2 steps: initial, tool-result::onFinishResult should expose deprecated AI SDK 6 final-step properties",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task On_finish_exposes_the_deprecated_final_step_properties()
+    public async Task OnFinishResult_should_expose_deprecated_AI_SDK_6_final_step_properties()
     {
         GenerateTextEndEvent? finished = null;
         var result = await ToolLoopAsync(
