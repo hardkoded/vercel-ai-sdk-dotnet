@@ -139,7 +139,7 @@ public sealed class TelemetryIntegrationsGenerateTests : IDisposable
                                 ),
                             OnStepEnd = (e, _) => Record(telemetryContexts, e.RuntimeContext),
                             OnEnd = (e, _) =>
-                                Record(telemetryContexts, ((GenerateTextResult)e).RuntimeContext),
+                                Record(telemetryContexts, ((GenerateTextEndEvent)e).RuntimeContext),
                         },
                     ],
                 },

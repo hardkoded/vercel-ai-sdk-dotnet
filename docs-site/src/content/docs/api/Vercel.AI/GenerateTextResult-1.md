@@ -15,7 +15,7 @@ Namespace: [Vercel.AI](/api/Vercel.AI/)
 
 
 ```csharp
-public sealed class GenerateTextResult<TOutput> : GenerateTextResult, IOperationEndEvent
+public sealed class GenerateTextResult<TOutput> : GenerateTextResult
 ```
 
 
@@ -30,9 +30,7 @@ Maps to `GenerateTextResult<TOOLS, OUTPUT>`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GenerateTextResult](/api/Vercel.AI/GenerateTextResult/)
 
-**Implements:** [IOperationEndEvent](/api/Vercel.AI/IOperationEndEvent/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2849)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2845)
 
 ## Properties
 
@@ -53,4 +51,4 @@ A mismatch with `TOutput` throws [JsonException](https://learn.microsoft.com/dot
 
 **Value:** `TOutput`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2868)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2864)

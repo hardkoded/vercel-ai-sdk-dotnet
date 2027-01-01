@@ -21,7 +21,7 @@ internal static class OptionsOutputSupport
     internal static StreamTextResult Stream(
         ILanguageModel model,
         OutputSpec? output = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
+        Func<GenerateTextEndEvent, CancellationToken, Task>? onEnd = null,
         Func<string>? generateCallId = null
     )
     {

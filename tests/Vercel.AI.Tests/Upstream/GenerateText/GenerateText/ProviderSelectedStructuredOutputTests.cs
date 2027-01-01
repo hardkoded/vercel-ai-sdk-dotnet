@@ -66,7 +66,7 @@ public sealed class ProviderSelectedStructuredOutputTests
         };
         LanguageModelCallEndEvent? callEnd = null;
         StepResult? stepEnd = null;
-        GenerateTextResult? end = null;
+        GenerateTextEndEvent? end = null;
 
         var result = await Client()
             .GenerateTextAsync(

@@ -421,7 +421,7 @@ public sealed class StreamTextTransformBaseTransformationTests
     )]
     public async Task Options_onFinish_should_receive_transformed_data()
     {
-        GenerateTextResult? received = null;
+        GenerateTextEndEvent? received = null;
         var result = SteeringTestSupport
             .Client()
             .StreamTextAsync(

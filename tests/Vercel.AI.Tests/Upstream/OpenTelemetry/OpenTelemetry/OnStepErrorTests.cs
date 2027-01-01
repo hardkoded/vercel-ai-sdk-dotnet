@@ -55,14 +55,16 @@ public sealed class OnStepErrorTests
             CallId = CallId,
         };
         await integration.OnEnd!(
-            new GenerateTextResult(
-                "Hello world",
-                null,
-                [step],
-                FinishReason.Stop,
-                LanguageModelUsage.Empty,
-                null,
-                []
+            new GenerateTextEndEvent(
+                new GenerateTextResult(
+                    "Hello world",
+                    null,
+                    [step],
+                    FinishReason.Stop,
+                    LanguageModelUsage.Empty,
+                    null,
+                    []
+                )
             ),
             default
         );

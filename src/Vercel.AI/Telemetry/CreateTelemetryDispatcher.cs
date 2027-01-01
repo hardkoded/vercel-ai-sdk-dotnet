@@ -404,7 +404,7 @@ internal sealed class TelemetryDispatcher
                 e switch
                 {
                     IAugmentableEndEvent augmentable => augmentable.AugmentEvent(telemetry),
-                    GenerateTextResult result => AugmentResult(result, telemetry),
+                    GenerateTextEndEvent textEnd => AugmentEndEvent(textEnd, telemetry),
                     EmbedEndEvent embed => FilterTelemetryEventHelper.FilterTelemetryEvent(
                         embed,
                         telemetry
@@ -779,32 +779,22 @@ internal sealed class TelemetryDispatcher
     }
 
     // Maps to augmentEvent: the settings and version, the context filter, the content filter, and the credential redaction.
-    private static GenerateTextResult AugmentResult(
-        GenerateTextResult result,
+    private static GenerateTextEndEvent AugmentEndEvent(
+        GenerateTextEndEvent e,
         TelemetryOptions? telemetry
     )
     {
-        var augmented = new GenerateTextResult(
-            result.Text,
-            result.ReasoningText,
-            result.Steps.Select(RedactStep).ToList(),
-            result.FinishReason,
-            result.Usage,
-            result.Output,
-            result.Sources,
-            result.ProviderMetadata
+        var augmented = new GenerateTextEndEvent(
+            e.Result.WithSteps(e.Steps.Select(RedactStep).ToList())
         )
         {
-            ResponseMessages = result.ResponseMessages,
             RecordInputs = telemetry?.RecordInputs,
             RecordOutputs = telemetry?.RecordOutputs,
             FunctionId = telemetry?.FunctionId,
             AiVersion = Operations.AiSdkVersion.Version,
+            Timestamp = e.Timestamp,
         };
-        return FilterTelemetryEventHelper.FilterTelemetryEvent(
-            RedactTelemetryCredentialsHelper.RedactTelemetryCredentials(augmented),
-            telemetry
-        );
+        return FilterTelemetryEventHelper.FilterTelemetryEvent(augmented, telemetry);
     }
 
     // Maps to augmentEvent for a step error: the error is redacted.

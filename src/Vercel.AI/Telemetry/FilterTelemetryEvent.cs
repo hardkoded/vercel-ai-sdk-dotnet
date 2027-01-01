@@ -94,8 +94,8 @@ internal static class FilterTelemetryEventHelper
     }
 
     /// <summary>Filters the result a call ends with, and each of its steps. Maps to <c>filterTelemetryEvent</c>.</summary>
-    internal static GenerateTextResult FilterTelemetryEvent(
-        GenerateTextResult value,
+    internal static GenerateTextEndEvent FilterTelemetryEvent(
+        GenerateTextEndEvent value,
         TelemetryOptions? telemetry
     )
     {
@@ -107,22 +107,27 @@ internal static class FilterTelemetryEventHelper
         }
 
         var steps = value.Steps.Select(step => FilterStep(step, hideInputs, hideOutputs)).ToList();
-        return new GenerateTextResult(
+        var result = new GenerateTextResult(
             hideOutputs ? string.Empty : value.Text,
             hideOutputs ? null : value.ReasoningText,
             steps,
             value.FinishReason,
             value.Usage,
-            hideOutputs ? null : value.Output,
+            hideOutputs ? null : value.Result.Output,
             hideOutputs ? [] : value.Sources,
             null
         )
         {
             ResponseMessages = hideOutputs ? [] : value.ResponseMessages,
+            StoppedBy = value.StoppedBy,
+        };
+        return new GenerateTextEndEvent(result)
+        {
             RecordInputs = value.RecordInputs,
             RecordOutputs = value.RecordOutputs,
             FunctionId = value.FunctionId,
             AiVersion = value.AiVersion,
+            Timestamp = value.Timestamp,
         };
     }
 

@@ -119,7 +119,7 @@ public sealed class ErrorsTests
     public async Task Should_call_onFinish_even_when_error_chunk_occurs_mid_stream()
     {
         var errors = new List<Exception>();
-        GenerateTextResult? finished = null;
+        GenerateTextEndEvent? finished = null;
         var result = Client()
             .StreamTextAsync(
                 new StreamTextOptions
@@ -2352,7 +2352,7 @@ public sealed class ErrorsTests
     {
         var calls = 0;
         var errors = new List<Exception>();
-        GenerateTextResult? finished = null;
+        GenerateTextEndEvent? finished = null;
         var model = new MockLanguageModel(
             (_, cancellationToken) =>
             {

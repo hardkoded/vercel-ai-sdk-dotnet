@@ -98,7 +98,7 @@ public sealed class OnEndStreamTests
     )]
     public async Task ShouldPassCorrectEventInformation()
     {
-        GenerateTextResult? captured = null;
+        GenerateTextEndEvent? captured = null;
         var agent = new Agent(
             new AgentOptions { Model = SteeringTestModel.Stream(() => HelloWorldStream(true)) },
             ToolLoopAgentInstructions.Client()

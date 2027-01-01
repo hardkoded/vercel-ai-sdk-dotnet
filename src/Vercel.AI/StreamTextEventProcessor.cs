@@ -691,21 +691,23 @@ internal sealed class StreamTextEventProcessor
         _stoppedByRecord.Value = _recordedStoppedBy;
         _finishSource.TrySetResult(_recordedFinishReason ?? FinishReason.Other);
         _usageSource.TrySetResult(totalUsage);
+        // Without a JSON output, the output is the text. Maps to `output ?? text()`.
+        var parsedOutput =
+            outputError != null
+                ? null
+                : result.Output
+                    ?? (
+                        _options.Output is { IsJson: true }
+                            ? null
+                            : JsonStrings.SerializeToElement(result.Text)
+                    );
         if (outputError != null)
         {
             _outputSource.TrySetException(outputError);
         }
         else
         {
-            // Without a JSON output, the output is the text. Maps to `output ?? text()`.
-            _outputSource.TrySetResult(
-                result.Output
-                    ?? (
-                        _options.Output is { IsJson: true }
-                            ? null
-                            : JsonStrings.SerializeToElement(result.Text)
-                    )
-            );
+            _outputSource.TrySetResult(parsedOutput);
         }
 
         _stepsSource.TrySetResult(result.Steps);
@@ -714,7 +716,14 @@ internal sealed class StreamTextEventProcessor
         {
             try
             {
-                await onEnd(result, cancellationToken).ConfigureAwait(false);
+                await onEnd(
+                        new GenerateTextEndEvent(result)
+                        {
+                            Output = _options.Output == null ? null : parsedOutput,
+                        },
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false);
             }
             catch (Exception) when (!cancellationToken.IsCancellationRequested)
             {
@@ -729,7 +738,8 @@ internal sealed class StreamTextEventProcessor
             { } telemetryOnEnd
         )
         {
-            await telemetryOnEnd(result, cancellationToken).ConfigureAwait(false);
+            await telemetryOnEnd(new GenerateTextEndEvent(result), cancellationToken)
+                .ConfigureAwait(false);
         }
 
         target.Complete();

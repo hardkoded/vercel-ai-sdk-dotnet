@@ -97,7 +97,7 @@ public sealed class OnEndGenerateTests
     )]
     public async Task ShouldPassCorrectEventInformation()
     {
-        GenerateTextResult? captured = null;
+        GenerateTextEndEvent? captured = null;
         var agent = new Agent(
             new AgentOptions
             {

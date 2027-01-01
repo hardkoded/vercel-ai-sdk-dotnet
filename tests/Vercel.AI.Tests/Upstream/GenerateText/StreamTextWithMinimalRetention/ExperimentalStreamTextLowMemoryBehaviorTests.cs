@@ -283,7 +283,7 @@ public sealed class ExperimentalStreamTextLowMemoryBehaviorTests
     [UpstreamTest(Prefix + "preserves per-call telemetry completion events and their content")]
     public async Task Preserves_per_call_telemetry_completion_events_and_their_content(string name)
     {
-        GenerateTextResult? end = null;
+        GenerateTextEndEvent? end = null;
         LanguageModelCallEndEvent? callEnd = null;
         var result = Generate(
             name,
@@ -299,7 +299,7 @@ public sealed class ExperimentalStreamTextLowMemoryBehaviorTests
                         {
                             OnEnd = (e, _) =>
                             {
-                                end = (GenerateTextResult)e;
+                                end = (GenerateTextEndEvent)e;
                                 return Task.CompletedTask;
                             },
                             OnLanguageModelCallEnd = (e, _) =>
@@ -327,7 +327,7 @@ public sealed class ExperimentalStreamTextLowMemoryBehaviorTests
     )]
     public async Task Supports_structured_partial_output_and_parsed_output_in_onEnd(string name)
     {
-        GenerateTextResult? end = null;
+        GenerateTextEndEvent? end = null;
         var result = Generate(
             name,
             new StreamTextOptions

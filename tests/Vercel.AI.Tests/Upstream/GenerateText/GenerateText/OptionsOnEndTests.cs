@@ -31,7 +31,7 @@ public sealed class OptionsOnEndTests
     [UpstreamTest(Prefix + "should send correct information", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_send_correct_information()
     {
-        GenerateTextResult? result = null;
+        GenerateTextEndEvent? result = null;
 
         await Client()
             .GenerateTextAsync(
@@ -81,7 +81,7 @@ public sealed class OptionsOnEndTests
         Assert.NotNull(result);
         Assert.Equal("test-telemetry-call-id", result!.CallId);
         Assert.Equal(0, result.StepNumber);
-        Assert.Equal("mock-model-id", result.ModelId);
+        Assert.Equal("mock-model-id", result.Model.ModelId);
         Assert.Equal(FinishReason.Stop, result.FinishReason);
         Assert.Equal("stop", result.RawFinishReason);
         Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.StopCondition, result.StoppedBy);

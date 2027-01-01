@@ -116,22 +116,24 @@ internal static class LegacyOpenTelemetrySupport
         };
 
     /// <summary>Port of <c>makeFinishEvent</c>.</summary>
-    public static GenerateTextResult MakeFinishEvent(
+    public static GenerateTextEndEvent MakeFinishEvent(
         string callId,
         LanguageModelUsage? usage = null,
         IReadOnlyList<GeneratedFile>? files = null
     )
     {
         var step = MakeStepFinishEvent(callId, files: files);
-        return new GenerateTextResult(
-            step.Text,
-            null,
-            [step],
-            step.FinishReason,
-            usage ?? new LanguageModelUsage(10, 20, 30),
-            null,
-            [],
-            null
+        return new GenerateTextEndEvent(
+            new GenerateTextResult(
+                step.Text,
+                null,
+                [step],
+                step.FinishReason,
+                usage ?? new LanguageModelUsage(10, 20, 30),
+                null,
+                [],
+                null
+            )
         );
     }
 

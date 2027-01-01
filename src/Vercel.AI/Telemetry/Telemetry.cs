@@ -55,7 +55,7 @@ public interface ITelemetry
     Func<GenerateTextStepErrorEvent, CancellationToken, Task>? OnStepError { get; }
 
     /// <summary>
-    /// Called when an operation completes. Maps to <c>onEnd</c>. Receives a <see cref="GenerateTextResult"/>, a <see cref="GenerateObjectEndEvent{T}"/>,
+    /// Called when an operation completes. Maps to <c>onEnd</c>. Receives a <see cref="GenerateTextEndEvent"/>, a <see cref="GenerateObjectEndEvent{T}"/>,
     /// an <see cref="EmbedEndEvent"/>, a <see cref="RerankEndEvent"/>, a <see cref="GenerateSpeechEndEvent"/> or a <see cref="TranscriptionEndEvent"/>.
     /// </summary>
     Func<IOperationEndEvent, CancellationToken, Task>? OnEnd { get; }
