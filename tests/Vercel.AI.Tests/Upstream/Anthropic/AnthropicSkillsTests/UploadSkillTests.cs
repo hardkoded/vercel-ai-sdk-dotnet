@@ -2,6 +2,10 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using Vercel.AI.Anthropic;
 
 namespace Vercel.AI.Tests.AnthropicSkillsTests;
@@ -10,104 +14,277 @@ namespace Vercel.AI.Tests.AnthropicSkillsTests;
 [Collection("AnthropicParity")]
 public sealed class UploadSkillTests
 {
-    [Fact]
+    private const string Suite =
+        "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::";
+
+    private static readonly byte[] s_testFileContent = Encoding.UTF8.GetBytes(
+        "console.log(\"hello\")"
+    );
+
+    [Theory]
+    [InlineData(
+        "skill/../../admin",
+        "v1/../../admin",
+        "skill%2F..%2F..%2Fadmin",
+        "v1%2F..%2F..%2Fadmin"
+    )]
+    [InlineData(".", "version-1", "%252E", "version-1")]
+    [InlineData("..", "version-1", "%252E%252E", "version-1")]
+    [InlineData("skill-1", ".", "skill-1", "%252E")]
+    [InlineData("skill-1", "..", "skill-1", "%252E%252E")]
     [UpstreamTest(
-        "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should preserve skill $skillId and version $version as URL path segments",
+        Suite + "should preserve skill $skillId and version $version as URL path segments",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task ShouldPreserveSkillSkillIdAndVersionVersionAsURLPathSegments()
+    public async Task ShouldPreserveSkillSkillIdAndVersionVersionAsURLPathSegments(
+        string skillId,
+        string version,
+        string expectedSkillId,
+        string expectedVersion
+    )
     {
-        await AnthropicCases
-            .Run(
-                "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should preserve skill $skillId and version $version as URL path segments"
+        var handler = new SkillsHandler(
+            JsonSerializer.Serialize(
+                new
+                {
+                    id = skillId,
+                    latest_version = version,
+                    source = "custom",
+                    created_at = "2026-08-24T00:00:00Z",
+                    updated_at = "2026-08-24T00:00:00Z",
+                }
+            ),
+            JsonSerializer.Serialize(
+                new
+                {
+                    type = "skill_version",
+                    skill_id = skillId,
+                    name = "test-skill",
+                    description = "test skill",
+                }
             )
-            .ConfigureAwait(false);
+        );
+
+        await UploadAsync(handler);
+
+        Assert.Equal(
+            $"https://api.anthropic.com/v1/skills/{expectedSkillId}/versions/{expectedVersion}",
+            handler.Urls[1]
+        );
     }
 
     [Fact]
     [UpstreamTest(
-        "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should send files as multipart form data",
+        Suite + "should send files as multipart form data",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task ShouldSendFilesAsMultipartFormData()
     {
-        await AnthropicCases
-            .Run(
-                "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should send files as multipart form data"
-            )
-            .ConfigureAwait(false);
+        var handler = SkillsHandler.FromFixtures();
+
+        await Provider(handler)
+            .Skills()
+            .UploadSkillAsync(
+                [
+                    new AnthropicSkillFile("index.ts", s_testFileContent),
+                    new AnthropicSkillFile("caf\u00e9.ts", []),
+                ],
+                null,
+                CancellationToken.None
+            );
+
+        Assert.Matches("name=\"?files\\[\\]\"?; filename=\"?index.ts", handler.Bodies[0]);
+        // the path is written as UTF-8, as FormData writes it
+        Assert.Contains("filename=\"caf\u00e9.ts\"", handler.Bodies[0]);
     }
 
     [Fact]
     [UpstreamTest(
-        "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should include anthropic-beta header",
+        Suite + "should include anthropic-beta header",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task ShouldIncludeAnthropicBetaHeader()
     {
-        await AnthropicCases
-            .Run(
-                "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should include anthropic-beta header"
-            )
-            .ConfigureAwait(false);
+        var handler = SkillsHandler.FromFixtures();
+
+        await UploadAsync(handler);
+
+        Assert.Equal("skills-2025-10-02", handler.Headers[0]["anthropic-beta"]);
+        Assert.Equal("test-api-key", handler.Headers[0]["x-api-key"]);
     }
 
     [Fact]
     [UpstreamTest(
-        "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should map response to providerReference",
+        Suite
+            + "resolves auth separately for upload and metadata without changing beta header precedence",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ResolvesAuthSeparatelyForUploadAndMetadataWithoutChangingBetaHeaderPrecedence()
+    {
+        var handler = SkillsHandler.FromFixtures();
+        var tokens = new Queue<string>(["upload-token", "metadata-token"]);
+        var calls = 0;
+        var options = new AnthropicOptions
+        {
+            AuthTokenProvider = _ =>
+            {
+                calls++;
+                return Task.FromResult(tokens.Dequeue());
+            },
+        };
+        options.Headers["anthropic-beta"] = "provider-beta";
+
+        await UploadAsync(handler, options: options);
+
+        Assert.Equal(2, calls);
+        Assert.Equal(
+            ["Bearer upload-token", "Bearer metadata-token"],
+            handler.Headers.Select(headers => headers["Authorization"])
+        );
+        foreach (var headers in handler.Headers)
+        {
+            Assert.False(headers.ContainsKey("x-api-key"));
+            Assert.Equal("skills-2025-10-02", headers["anthropic-beta"]);
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Suite + "should map response to providerReference",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task ShouldMapResponseToProviderReference()
     {
-        await AnthropicCases
-            .Run(
-                "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should map response to providerReference"
-            )
-            .ConfigureAwait(false);
+        var result = await UploadAsync(SkillsHandler.FromFixtures());
+
+        Assert.Equal(
+            new Dictionary<string, string> { ["anthropic"] = "skill_01Xud7kLMsjLfc7Aa6RvigZf" },
+            result.ProviderReference
+        );
+        Assert.Equal("Test Capture Skill", result.DisplayTitle);
+        Assert.Equal("test-capture-skill", result.Name);
+        Assert.Equal("An updated test skill for fixture capture", result.Description);
+        Assert.Equal("1772078378207930", result.LatestVersion);
+        Assert.Equal(
+            "{\"anthropic\":{\"source\":\"custom\",\"createdAt\":\"2026-02-26T03:59:39.314772Z\",\"updatedAt\":\"2026-02-26T03:59:39.314772Z\"}}",
+            result.ProviderMetadata!.Value.GetRawText()
+        );
     }
 
     [Fact]
     [UpstreamTest(
-        "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should send display_title in form data when displayTitle is provided",
+        Suite + "should send display_title in form data when displayTitle is provided",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task ShouldSendDisplayTitleInFormDataWhenDisplayTitleIsProvided()
     {
-        await AnthropicCases
-            .Run(
-                "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should send display_title in form data when displayTitle is provided"
-            )
-            .ConfigureAwait(false);
+        var handler = SkillsHandler.FromFixtures();
+
+        await UploadAsync(handler, "My Custom Title");
+
+        Assert.Matches(DisplayTitlePart("My Custom Title"), handler.Bodies[0]);
 
         // an empty title is provided, so it is sent
-        await AnthropicAssertions.SkillMultipart(string.Empty).ConfigureAwait(false);
+        var empty = SkillsHandler.FromFixtures();
+        await UploadAsync(empty, string.Empty);
+        Assert.Matches(DisplayTitlePart(string.Empty), empty.Bodies[0]);
     }
 
     [Fact]
     [UpstreamTest(
-        "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should not send display_title when displayTitle is not provided",
+        Suite + "should not send display_title when displayTitle is not provided",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task ShouldNotSendDisplayTitleWhenDisplayTitleIsNotProvided()
     {
-        await AnthropicCases
-            .Run(
-                "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should not send display_title when displayTitle is not provided"
-            )
-            .ConfigureAwait(false);
+        var handler = SkillsHandler.FromFixtures();
+
+        await UploadAsync(handler);
+
+        Assert.DoesNotContain("display_title", handler.Bodies[0]);
     }
 
     [Fact]
-    [UpstreamTest(
-        "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should return no warnings",
-        Coverage = UpstreamCoverage.Covered
-    )]
+    [UpstreamTest(Suite + "should return no warnings", Coverage = UpstreamCoverage.Covered)]
     public async Task ShouldReturnNoWarnings()
     {
-        await AnthropicCases
-            .Run(
-                "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should return no warnings"
-            )
-            .ConfigureAwait(false);
+        var result = await UploadAsync(SkillsHandler.FromFixtures());
+
+        Assert.Empty(result.Warnings);
+    }
+
+    // the whole value of the part, so an empty title differs from a default one
+    private static string DisplayTitlePart(string title) =>
+        "name=\"?display_title\"?\r\n\r\n" + Regex.Escape(title) + "\r\n--";
+
+    private static AnthropicProvider Provider(
+        SkillsHandler handler,
+        AnthropicOptions? options = null
+    ) =>
+        AnthropicProvider.Create(
+            options
+                ?? new AnthropicOptions
+                {
+                    ApiKey = "test-api-key",
+                    BaseUrl = "https://api.anthropic.com/v1",
+                },
+            handler
+        );
+
+    private static Task<AnthropicSkillUpload> UploadAsync(
+        SkillsHandler handler,
+        string? displayTitle = null,
+        AnthropicOptions? options = null
+    ) =>
+        Provider(handler, options)
+            .Skills()
+            .UploadSkillAsync(
+                [new AnthropicSkillFile("index.ts", s_testFileContent)],
+                displayTitle,
+                CancellationToken.None
+            );
+
+    /// <summary>Answers the upload with one body and the version request with another, and records both.</summary>
+    private sealed class SkillsHandler(string skill, string version) : HttpMessageHandler
+    {
+        public List<string> Urls { get; } = [];
+
+        public List<string> Bodies { get; } = [];
+
+        public List<Dictionary<string, string>> Headers { get; } = [];
+
+        public static SkillsHandler FromFixtures() =>
+            new(Fixture("anthropic-skill-create"), Fixture("anthropic-skill-version-create"));
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            Urls.Add(request.RequestUri!.AbsoluteUri);
+            Bodies.Add(
+                request.Content is null
+                    ? string.Empty
+                    : await request.Content.ReadAsStringAsync(cancellationToken)
+            );
+            Headers.Add(
+                request.Headers.ToDictionary(
+                    header => header.Key,
+                    header => string.Join(",", header.Value),
+                    StringComparer.OrdinalIgnoreCase
+                )
+            );
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    request.Method == HttpMethod.Post ? skill : version,
+                    Encoding.UTF8,
+                    "application/json"
+                ),
+            };
+        }
+
+        private static string Fixture(string name) =>
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name + ".json"));
     }
 }
