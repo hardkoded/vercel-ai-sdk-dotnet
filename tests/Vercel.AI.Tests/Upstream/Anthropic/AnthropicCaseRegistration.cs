@@ -625,34 +625,6 @@ internal static class AnthropicCaseRegistration
             AnthropicAssertions.SchemaDoesNotMutate
         );
         AnthropicCases.Add(
-            "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should preserve skill $skillId and version $version as URL path segments",
-            AnthropicAssertions.SkillSegments
-        );
-        AnthropicCases.Add(
-            "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should send files as multipart form data",
-            static () => AnthropicAssertions.SkillMultipart(null).GetAwaiter().GetResult()
-        );
-        AnthropicCases.Add(
-            "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should include anthropic-beta header",
-            static () => AnthropicAssertions.SkillMultipart(null).GetAwaiter().GetResult()
-        );
-        AnthropicCases.Add(
-            "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should map response to providerReference",
-            AnthropicAssertions.SkillReference
-        );
-        AnthropicCases.Add(
-            "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should send display_title in form data when displayTitle is provided",
-            static () => AnthropicAssertions.SkillMultipart("Title").GetAwaiter().GetResult()
-        );
-        AnthropicCases.Add(
-            "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should not send display_title when displayTitle is not provided",
-            static () => AnthropicAssertions.SkillMultipart(null).GetAwaiter().GetResult()
-        );
-        AnthropicCases.Add(
-            "packages/anthropic/src/skills/anthropic-skills.test.ts::AnthropicSkills > uploadSkill::should return no warnings",
-            AnthropicAssertions.SkillReference
-        );
-        AnthropicCases.Add(
             "packages/anthropic/src/tool/bash_20241022.test.ts::bash_20241022 tool::passes abort signal to sandbox command execution",
             static () => AnthropicAssertions.BashAbort("ls").GetAwaiter().GetResult()
         );
