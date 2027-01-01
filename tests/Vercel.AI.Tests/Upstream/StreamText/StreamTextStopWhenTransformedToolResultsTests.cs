@@ -53,13 +53,13 @@ public sealed class StreamTextStopWhenTransformedToolResultsTests
     private sealed record Run(
         StreamTextResult Result,
         List<StepResult> StepResults,
-        List<GenerateTextResult> Finishes
+        List<GenerateTextEndEvent> Finishes
     );
 
     private static Run Start()
     {
         var steps = new List<StepResult>();
-        var finishes = new List<GenerateTextResult>();
+        var finishes = new List<GenerateTextEndEvent>();
         var model = new CallsModel(
             (call, _) =>
                 call switch

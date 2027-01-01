@@ -20,12 +20,12 @@ public sealed class CredentialRedactionTests
 
     private static JsonElement Json(string json) => JsonDocument.Parse(json).RootElement.Clone();
 
-    private static async Task<GenerateTextResult> End(
+    private static async Task<GenerateTextEndEvent> End(
         Func<JsonElement, JsonElement> redact,
         JsonElement body
     )
     {
-        GenerateTextResult? delivered = null;
+        GenerateTextEndEvent? delivered = null;
         var usage = new LanguageModelUsage(1, 1, 2);
         var step = new StepResult(
             "text",
@@ -58,13 +58,15 @@ public sealed class CredentialRedactionTests
                 {
                     OnEnd = (r, _) =>
                     {
-                        delivered = (GenerateTextResult)r;
+                        delivered = (GenerateTextEndEvent)r;
                         return Task.CompletedTask;
                     },
                 },
             ],
         };
-        await Vercel.AI.TelemetryDispatcher.Create(options).OnEnd!(result, CancellationToken.None);
+        await Vercel
+            .AI.TelemetryDispatcher.Create(options)
+            .OnEnd!(new GenerateTextEndEvent(result), CancellationToken.None);
         Assert.Contains("test-secret", result.FinalStep.Request.Body!.Value.GetRawText());
         return delivered!;
     }

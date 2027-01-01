@@ -71,7 +71,7 @@ internal sealed class GenerateTextRestrictedTelemetryDispatcher
         _dispatcher.OnStepError == null ? null : OnStepErrorAsync;
 
     /// <summary>Maps to <c>onEnd</c>. Null when no integration has it.</summary>
-    internal Func<GenerateTextResult, CancellationToken, Task>? OnEnd =>
+    internal Func<GenerateTextEndEvent, CancellationToken, Task>? OnEnd =>
         _dispatcher.OnEnd == null ? null : OnEndAsync;
 
     /// <summary>Maps to <c>onAbort</c>. Null when no integration has it.</summary>
@@ -173,7 +173,7 @@ internal sealed class GenerateTextRestrictedTelemetryDispatcher
     }
 
     /// <summary>Maps to <c>onEnd</c>.</summary>
-    internal Task OnEndAsync(GenerateTextResult source, CancellationToken cancellationToken)
+    internal Task OnEndAsync(GenerateTextEndEvent source, CancellationToken cancellationToken)
     {
         return _dispatcher.OnEnd?.Invoke(
             source.WithSteps(source.Steps.Select(RestrictStepResult).ToList()),

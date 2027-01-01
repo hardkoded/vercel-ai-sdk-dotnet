@@ -54,7 +54,7 @@ public sealed class AbortSignalBasicAbortTests
                                 },
                                 OnEnd = (e, _) =>
                                 {
-                                    telemetryCalls.Add(("onEnd", ((GenerateTextResult)e).Steps));
+                                    telemetryCalls.Add(("onEnd", ((GenerateTextEndEvent)e).Steps));
                                     return Task.CompletedTask;
                                 },
                                 OnError = (_, _) =>

@@ -300,9 +300,9 @@ public sealed class OptionsOnEndTests
         Assert.Empty(result.Warnings);
     }
 
-    private static async Task<GenerateTextResult> RunAsync(ScriptedModel model, Tool? tool = null)
+    private static async Task<GenerateTextEndEvent> RunAsync(ScriptedModel model, Tool? tool = null)
     {
-        GenerateTextResult? result = null;
+        GenerateTextEndEvent? result = null;
 
         var resultObject = Client()
             .StreamTextAsync(
@@ -326,7 +326,7 @@ public sealed class OptionsOnEndTests
 
         await resultObject.ConsumeStreamAsync();
 
-        return Assert.IsAssignableFrom<GenerateTextResult>(result);
+        return Assert.IsType<GenerateTextEndEvent>(result);
     }
 
     private static void AssertToolCall(GeneratedToolCall call)

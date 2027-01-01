@@ -73,7 +73,7 @@ public sealed class RecordInputsRecordOutputsFilteringTests
     )]
     public async Task Strips_output_content_when_recordOutputs_is_false()
     {
-        GenerateTextResult? delivered = null;
+        GenerateTextEndEvent? delivered = null;
         var options = new TelemetryOptions
         {
             RecordOutputs = false,
@@ -83,7 +83,7 @@ public sealed class RecordInputsRecordOutputsFilteringTests
                 {
                     OnEnd = (r, _) =>
                     {
-                        delivered = (GenerateTextResult)r;
+                        delivered = (GenerateTextEndEvent)r;
                         return Task.CompletedTask;
                     },
                 },
@@ -113,7 +113,9 @@ public sealed class RecordInputsRecordOutputsFilteringTests
             ResponseMessages = [new AssistantModelMessage([new AssistantTextPart("secret reply")])],
         };
 
-        await Vercel.AI.TelemetryDispatcher.Create(options).OnEnd!(result, CancellationToken.None);
+        await Vercel
+            .AI.TelemetryDispatcher.Create(options)
+            .OnEnd!(new GenerateTextEndEvent(result), CancellationToken.None);
 
         Assert.Empty(delivered!.Content);
         Assert.Equal(string.Empty, delivered.Text);
@@ -318,7 +320,7 @@ public sealed class RecordInputsRecordOutputsFilteringTests
             );
         Assert.Equal(string.Empty, ((GenerateSpeechStartEvent)speechDelivered!).Text);
 
-        GenerateTextResult? textDelivered = null;
+        GenerateTextEndEvent? textDelivered = null;
         var usage = new LanguageModelUsage(1, 1, 2);
         var step = new StepResult(
             "generated reply",
@@ -341,7 +343,7 @@ public sealed class RecordInputsRecordOutputsFilteringTests
                         {
                             OnEnd = (e, _) =>
                             {
-                                textDelivered = (GenerateTextResult)e;
+                                textDelivered = (GenerateTextEndEvent)e;
                                 return Task.CompletedTask;
                             },
                         },
@@ -349,14 +351,16 @@ public sealed class RecordInputsRecordOutputsFilteringTests
                 }
             )
             .OnEnd!(
-                new GenerateTextResult(
-                    "generated reply",
-                    null,
-                    [step],
-                    FinishReason.Stop,
-                    usage,
-                    null,
-                    []
+                new GenerateTextEndEvent(
+                    new GenerateTextResult(
+                        "generated reply",
+                        null,
+                        [step],
+                        FinishReason.Stop,
+                        usage,
+                        null,
+                        []
+                    )
                 ),
                 CancellationToken.None
             );

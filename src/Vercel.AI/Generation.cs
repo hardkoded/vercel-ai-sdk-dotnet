@@ -927,12 +927,13 @@ internal static class Generation
                 }
             }
 
+            var endEvent = new GenerateTextEndEvent(result);
             var onEnd = options.OnEnd;
             if (onEnd != null)
             {
                 try
                 {
-                    await onEnd(result, cancellationToken).ConfigureAwait(false);
+                    await onEnd(endEvent, cancellationToken).ConfigureAwait(false);
                 }
                 catch (Exception) when (!cancellationToken.IsCancellationRequested)
                 {
@@ -947,7 +948,7 @@ internal static class Generation
                 { } telemetryOnEnd
             )
             {
-                await telemetryOnEnd(result, cancellationToken).ConfigureAwait(false);
+                await telemetryOnEnd(endEvent, cancellationToken).ConfigureAwait(false);
             }
 
             if (outputError != null)

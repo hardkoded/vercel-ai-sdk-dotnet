@@ -1974,7 +1974,7 @@ public class GenerateTextOptions
     public Func<StepResult, CancellationToken, Task>? OnStepEnd { get; set; }
 
     /// <summary>Called when all steps are finished and the response is complete. Maps to <c>onEnd</c>.</summary>
-    public Func<GenerateTextResult, CancellationToken, Task>? OnEnd { get; set; }
+    public Func<GenerateTextEndEvent, CancellationToken, Task>? OnEnd { get; set; }
 
     /// <summary>Called when generation fails. Maps to <c>onError</c>.</summary>
     public Func<Exception, CancellationToken, Task>? OnError { get; set; }
@@ -2641,7 +2641,7 @@ public sealed class StreamAbortContext
 }
 
 /// <summary>Result of <c>generateText</c>.</summary>
-public class GenerateTextResult : IOperationEndEvent
+public class GenerateTextResult
 {
     // Copies a result. GenerateTextResult<TOutput> uses it to give the same result a typed output.
     private protected GenerateTextResult(GenerateTextResult result)
@@ -2656,7 +2656,6 @@ public class GenerateTextResult : IOperationEndEvent
             result.ProviderMetadata
         )
     {
-        Timestamp = result.Timestamp;
         ResponseMessages = result.ResponseMessages;
         StoppedBy = result.StoppedBy;
     }
@@ -2726,7 +2725,7 @@ public class GenerateTextResult : IOperationEndEvent
     public StepModel Model => FinalStep.Model;
 
     /// <summary>
-    /// The <see cref="GeneratedReasoning"/> and <see cref="ReasoningFileOutput"/> parts of the final step, also on the <c>OnEnd</c> event.
+    /// The <see cref="GeneratedReasoning"/> and <see cref="ReasoningFileOutput"/> parts of the final step. <see cref="GenerateTextEndEvent.Reasoning"/> differs.
     /// Deprecated upstream: use <c>FinalStep.Reasoning</c>, which holds them as model message parts. Maps to <c>reasoning</c>.
     /// </summary>
     public IReadOnlyList<GeneratedContent> Reasoning =>
@@ -2777,11 +2776,6 @@ public class GenerateTextResult : IOperationEndEvent
         {
             StoppedBy = StoppedBy,
             ResponseMessages = ResponseMessages,
-            RecordInputs = RecordInputs,
-            RecordOutputs = RecordOutputs,
-            FunctionId = FunctionId,
-            AiVersion = AiVersion,
-            Timestamp = Timestamp,
         };
 
     /// <summary>Text from the last step.</summary>
@@ -2841,21 +2835,6 @@ public class GenerateTextResult : IOperationEndEvent
     /// </summary>
     public IReadOnlyList<ModelMessage> ResponseMessages { get; init; } =
         Array.Empty<ModelMessage>();
-
-    /// <summary>Whether input recording was enabled for the call, as <see cref="TelemetryOptions.RecordInputs"/> set it. Set only on events sent to telemetry integrations. Maps to <c>recordInputs</c>.</summary>
-    public bool? RecordInputs { get; init; }
-
-    /// <summary>Whether output recording was enabled for the call, as <see cref="TelemetryOptions.RecordOutputs"/> set it. Set only on events sent to telemetry integrations. Maps to <c>recordOutputs</c>.</summary>
-    public bool? RecordOutputs { get; init; }
-
-    /// <summary>The <see cref="TelemetryOptions.FunctionId"/> of the call. Set only on events sent to telemetry integrations. Maps to <c>functionId</c>.</summary>
-    public string? FunctionId { get; init; }
-
-    /// <summary>The version of the SDK that emitted the event. Set only on events sent to telemetry integrations. Maps to <c>aiVersion</c>.</summary>
-    public string? AiVersion { get; init; }
-
-    /// <summary>Time at which the event occurred, in milliseconds since the Unix epoch. Set when events are reported after they happened, for example when a durable workflow reports a run that spanned several processes. Integrations use it instead of the current time when present. Maps to <c>timestamp</c>.</summary>
-    public long? Timestamp { get; init; }
 }
 
 /// <summary>

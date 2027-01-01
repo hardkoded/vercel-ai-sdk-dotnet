@@ -409,26 +409,28 @@ public sealed class CreateRestrictedTelemetryDispatcherTests
     )]
     public async Task Includes_configured_runtimeContext_for_end_events_and_all_steps_without_mutating_source_steps()
     {
-        GenerateTextResult? received = null;
+        GenerateTextEndEvent? received = null;
         var telemetryDispatcher =
             GenerateTextRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
                 new TelemetryOptions
                 {
-                    Integrations = [OnEnd(e => received = (GenerateTextResult)e)],
+                    Integrations = [OnEnd(e => received = (GenerateTextEndEvent)e)],
                     IncludeRuntimeContext = IncludeRuntimeContext,
                 }
             );
         var step = CreateStepResult();
 
         await telemetryDispatcher.OnEndAsync(
-            new GenerateTextResult(
-                "Hello",
-                null,
-                [step],
-                FinishReason.Stop,
-                LanguageModelUsage.Null,
-                null,
-                []
+            new GenerateTextEndEvent(
+                new GenerateTextResult(
+                    "Hello",
+                    null,
+                    [step],
+                    FinishReason.Stop,
+                    LanguageModelUsage.Null,
+                    null,
+                    []
+                )
             ),
             CancellationToken.None
         );
@@ -446,26 +448,28 @@ public sealed class CreateRestrictedTelemetryDispatcherTests
     )]
     public async Task Filters_toolsContext_for_end_events_and_all_steps_without_mutating_source_steps()
     {
-        GenerateTextResult? received = null;
+        GenerateTextEndEvent? received = null;
         var telemetryDispatcher =
             GenerateTextRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
                 new TelemetryOptions
                 {
-                    Integrations = [OnEnd(e => received = (GenerateTextResult)e)],
+                    Integrations = [OnEnd(e => received = (GenerateTextEndEvent)e)],
                     IncludeToolsContext = IncludeToolsContext,
                 }
             );
         var step = CreateStepResult(ToolsContext);
 
         await telemetryDispatcher.OnEndAsync(
-            new GenerateTextResult(
-                "Hello",
-                null,
-                [step],
-                FinishReason.Stop,
-                LanguageModelUsage.Null,
-                null,
-                []
+            new GenerateTextEndEvent(
+                new GenerateTextResult(
+                    "Hello",
+                    null,
+                    [step],
+                    FinishReason.Stop,
+                    LanguageModelUsage.Null,
+                    null,
+                    []
+                )
             ),
             CancellationToken.None
         );

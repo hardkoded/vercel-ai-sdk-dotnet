@@ -155,22 +155,24 @@ internal static class OpenTelemetrySupport
         };
 
     /// <summary>Port of <c>makeFinishEvent</c>.</summary>
-    public static GenerateTextResult MakeFinishEvent(
+    public static GenerateTextEndEvent MakeFinishEvent(
         LanguageModelUsage? usage = null,
         JsonElement? providerMetadata = null,
         long? timestamp = null
     )
     {
         var step = MakeStepFinishEvent(providerMetadata: providerMetadata);
-        return new GenerateTextResult(
-            step.Text,
-            null,
-            [step],
-            step.FinishReason,
-            usage ?? new LanguageModelUsage(10, 20, 30),
-            null,
-            [],
-            providerMetadata
+        return new GenerateTextEndEvent(
+            new GenerateTextResult(
+                step.Text,
+                null,
+                [step],
+                step.FinishReason,
+                usage ?? new LanguageModelUsage(10, 20, 30),
+                null,
+                [],
+                providerMetadata
+            )
         )
         {
             Timestamp = timestamp,

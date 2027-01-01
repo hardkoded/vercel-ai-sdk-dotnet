@@ -204,7 +204,7 @@ public sealed class GenerateTextBehaviorTests
     )]
     public async Task On_finish_receives_warnings_from_every_step()
     {
-        GenerateTextResult? finished = null;
+        GenerateTextEndEvent? finished = null;
         var warning0 = new CallWarning("other", "step 0 warning");
         var warning1 = new CallWarning("other", "step 1 warning");
         await TwoStepAsync(new[] { warning0 }, new[] { warning1 }, (result, _) =>
@@ -366,7 +366,7 @@ public sealed class GenerateTextBehaviorTests
     )]
     public async Task On_finish_receives_files_from_every_step()
     {
-        GenerateTextResult? finished = null;
+        GenerateTextEndEvent? finished = null;
         await TwoStepAsync(
             files0: new[] { File("c3RlcC0w") },
             files1: new[] { File("c3RlcC0x") },
@@ -1008,7 +1008,7 @@ public sealed class GenerateTextBehaviorTests
     )]
     public async Task On_finish_usage_is_the_sum_and_final_step_is_last()
     {
-        GenerateTextResult? finished = null;
+        GenerateTextEndEvent? finished = null;
         var result = await ToolLoopAsync(
             (result, _) =>
             {
@@ -1017,7 +1017,7 @@ public sealed class GenerateTextBehaviorTests
             }
         );
         Assert.NotNull(finished);
-        Assert.Same(result, finished);
+        Assert.Same(result.Steps, finished.Steps);
         Assert.Equal(13, result.Usage.InputTokens);
         Assert.Equal(15, result.Usage.OutputTokens);
         Assert.Equal(28, result.Usage.TotalTokens);
@@ -1031,6 +1031,30 @@ public sealed class GenerateTextBehaviorTests
         Assert.Equal(result.FinalStep.Usage.InputTokens, finished.FinalStep.Usage.InputTokens);
         Assert.Equal(result.FinalStep.Usage.OutputTokens, finished.FinalStep.Usage.OutputTokens);
         Assert.Equal(result.FinalStep.Usage.TotalTokens, finished.FinalStep.Usage.TotalTokens);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/generate-text.test.ts::generateText > options.stopWhen > 2 steps: initial, tool-result::onFinishResult should expose deprecated AI SDK 6 final-step properties",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task OnFinishResult_should_expose_deprecated_AI_SDK_6_final_step_properties()
+    {
+        GenerateTextEndEvent? finished = null;
+        var result = await ToolLoopAsync(
+            (end, _) =>
+            {
+                finished = end;
+                return Task.CompletedTask;
+            }
+        );
+
+        Assert.NotNull(finished);
+        Assert.Equivalent(result.FinalStep.Reasoning, finished.Reasoning, strict: true);
+        Assert.Equal(result.FinalStep.ReasoningText, finished.ReasoningText);
+        Assert.Same(result.FinalStep.Request, finished.Request);
+        Assert.Same(result.FinalStep.Response, finished.Response);
+        Assert.Equal(result.FinalStep.ProviderMetadata, finished.ProviderMetadata);
     }
 
     [Fact]
@@ -1401,7 +1425,7 @@ public sealed class GenerateTextBehaviorTests
     private static Task<GenerateTextResult<string>> TwoStepAsync(
         IReadOnlyList<CallWarning>? warnings0 = null,
         IReadOnlyList<CallWarning>? warnings1 = null,
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null,
+        Func<GenerateTextEndEvent, CancellationToken, Task>? onFinish = null,
         IReadOnlyList<GeneratedFile>? files0 = null,
         IReadOnlyList<GeneratedFile>? files1 = null
     )
@@ -1461,7 +1485,7 @@ public sealed class GenerateTextBehaviorTests
     }
 
     private static Task<GenerateTextResult<string>> ToolLoopAsync(
-        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null
+        Func<GenerateTextEndEvent, CancellationToken, Task>? onFinish = null
     )
     {
         var model = new TestLanguageModel();

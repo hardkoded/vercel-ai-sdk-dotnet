@@ -324,7 +324,7 @@ public sealed class OptionsOutputObjectOutputTests
     [UpstreamTest(Prefix + "should call onFinish with the correct content")]
     public async Task Should_call_onFinish_with_the_correct_content()
     {
-        GenerateTextResult? finished = null;
+        GenerateTextEndEvent? finished = null;
         var result = OptionsOutputSupport.Stream(
             new Vercel.AI.Testing.TestLanguageModel
             {
@@ -362,8 +362,8 @@ public sealed class OptionsOutputObjectOutputTests
         Assert.Empty(finished.StaticToolResults);
         Assert.Equal(13, finished.Usage.TotalTokens);
         Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.Model, finished.StoppedBy);
-        Assert.Equal("test", finished.Provider);
-        Assert.Equal(finished.Response.ModelId, finished.ModelId);
+        Assert.Equal("test", finished.Model.Provider);
+        Assert.Equal(finished.Response.ModelId, finished.Model.ModelId);
         Assert.Equal("stop", finished.RawFinishReason);
         Assert.Null(finished.Request.Messages);
         Assert.Null(finished.Request.Body);
@@ -391,12 +391,12 @@ public sealed class OptionsOutputObjectOutputTests
             Assert.Single(finished.ResponseMessages)
         );
         Assert.Equal("{ \"value\": \"Hello, world!\" }", message.Text);
-        Assert.Equal(finished.Response.ModelId, finished.ModelId);
+        Assert.Equal(finished.Response.ModelId, finished.Model.ModelId);
     }
 
     private static StreamTextResult StreamWithOnEnd(
         OutputSpec output,
-        Func<GenerateTextResult, CancellationToken, Task> onEnd,
+        Func<GenerateTextEndEvent, CancellationToken, Task> onEnd,
         string json = "{ \"value\": \"Hello, world!\" }"
     )
     {

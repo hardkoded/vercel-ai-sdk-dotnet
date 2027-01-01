@@ -21,8 +21,18 @@ internal static class DispatcherEvents
     internal static StepResult Step() =>
         new("", null, [], [], FinishReason.Stop, LanguageModelUsage.Null, []);
 
-    internal static GenerateTextResult TextResult() =>
-        new("", null, [], FinishReason.Stop, LanguageModelUsage.Null, null, []);
+    internal static GenerateTextEndEvent TextResult() =>
+        new(
+            new GenerateTextResult(
+                "",
+                null,
+                [],
+                FinishReason.Stop,
+                LanguageModelUsage.Null,
+                null,
+                []
+            )
+        );
 
     internal static IReadOnlyDictionary<string, object?> Context() =>
         new Dictionary<string, object?>();

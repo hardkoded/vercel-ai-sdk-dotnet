@@ -74,6 +74,7 @@ Client, text generation, streaming, tools, and agents.
 | [FinishPart](/api/Vercel.AI/FinishPart/) | The full stream finished. |
 | [GenerateImageOptions](/api/Vercel.AI/GenerateImageOptions/) | Image generation options. |
 | [GenerateSpeechOptions](/api/Vercel.AI/GenerateSpeechOptions/) | Speech options. |
+| [GenerateTextEndEvent](/api/Vercel.AI/GenerateTextEndEvent/) | The event of a finished generateText or streamText call. Maps to GenerateTextEndEvent and StreamTextEndEvent. |
 | [GenerateTextInclude](/api/Vercel.AI/GenerateTextInclude/) | What generateText keeps of each step. Large payloads, such as base64-encoded images, can cause memory issues. Maps to GenerateTextInclude. |
 | [GenerateTextOptions](/api/Vercel.AI/GenerateTextOptions/) | Options for GenerateTextAsync(GenerateTextOptions, CancellationToken). Property names follow generateText. |
 | [GenerateTextResult](/api/Vercel.AI/GenerateTextResult/) | Result of generateText. |

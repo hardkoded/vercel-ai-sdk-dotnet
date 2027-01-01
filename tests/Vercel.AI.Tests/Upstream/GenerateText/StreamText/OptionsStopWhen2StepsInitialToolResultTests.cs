@@ -21,13 +21,13 @@ public sealed class OptionsStopWhen2StepsInitialToolResultTests
     private sealed record Run(
         StreamTextResult Result,
         List<StepResult> StepResults,
-        List<GenerateTextResult> Finishes
+        List<GenerateTextEndEvent> Finishes
     );
 
     private static Run Start()
     {
         var steps = new List<StepResult>();
-        var finishes = new List<GenerateTextResult>();
+        var finishes = new List<GenerateTextEndEvent>();
         var model = new CallsModel(
             (call, _) =>
                 call switch
@@ -353,6 +353,27 @@ public sealed class OptionsStopWhen2StepsInitialToolResultTests
             "Hello, world!",
             Assert.IsType<AssistantTextPart>(Assert.Single(final.Parts)).Text
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Suite
+            + " > value promises::onFinishResult should expose deprecated AI SDK 6 final-step properties",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task OnFinishResult_should_expose_deprecated_AI_SDK_6_final_step_properties()
+    {
+        var run = Start();
+        await run.Result.ConsumeStreamAsync();
+        var finalStep = await run.Result.FinalStep;
+
+        var finish = Assert.Single(run.Finishes);
+
+        Assert.Equivalent(finalStep.Reasoning, finish.Reasoning, strict: true);
+        Assert.Equal(finalStep.ReasoningText, finish.ReasoningText);
+        Assert.Same(finalStep.Request, finish.Request);
+        Assert.Same(finalStep.Response, finish.Response);
+        Assert.Equal(finalStep.ProviderMetadata, finish.ProviderMetadata);
     }
 
     [Fact]

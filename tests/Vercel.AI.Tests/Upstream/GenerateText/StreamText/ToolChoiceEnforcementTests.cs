@@ -331,7 +331,7 @@ public sealed class ToolChoiceEnforcementTests
     )
     {
         var errors = new List<Exception>();
-        var onEnd = new List<GenerateTextResult>();
+        var onEnd = new List<GenerateTextEndEvent>();
         var onStepEnd = new List<StepResult>();
         var onLanguageModelCallEnd = new List<LanguageModelCallEndEvent>();
         using var metadata = JsonDocument.Parse("{\"test\":{\"partial\":true}}");

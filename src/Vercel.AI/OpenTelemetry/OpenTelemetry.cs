@@ -243,7 +243,7 @@ public class OpenTelemetry : ITelemetry
                         transcription.ProviderMetadata
                     );
                     break;
-                case GenerateTextResult result:
+                case GenerateTextEndEvent result:
                     OnGenerateEnd(result);
                     break;
                 case IObjectEndEvent objectEnd:
@@ -545,7 +545,7 @@ public class OpenTelemetry : ITelemetry
     private static string? CallIdOf(IOperationEndEvent e) =>
         e switch
         {
-            GenerateTextResult result => result.CallId,
+            GenerateTextEndEvent result => result.CallId,
             EmbedEndEvent embed => embed.CallId,
             RerankEndEvent rerank => rerank.CallId,
             GenerateSpeechEndEvent speech => speech.CallId,
@@ -1419,7 +1419,7 @@ public class OpenTelemetry : ITelemetry
         state.StepSpan = null;
     }
 
-    private void OnGenerateEnd(GenerateTextResult e)
+    private void OnGenerateEnd(GenerateTextEndEvent e)
     {
         if (!TryGetCallState(e.CallId, out var state) || state.RootSpan is null)
         {

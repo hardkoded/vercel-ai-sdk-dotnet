@@ -304,14 +304,14 @@ public sealed class StreamingOnlyContractTests
     public async Task Retains_content_required_by_global_telemetry()
     {
         var previous = TelemetryRegistry.Integrations;
-        var ends = new System.Collections.Concurrent.ConcurrentBag<GenerateTextResult>();
+        var ends = new System.Collections.Concurrent.ConcurrentBag<GenerateTextEndEvent>();
         TelemetryRegistry.Integrations =
         [
             new TestTelemetry
             {
                 OnEnd = (e, _) =>
                 {
-                    ends.Add((GenerateTextResult)e);
+                    ends.Add((GenerateTextEndEvent)e);
                     return Task.CompletedTask;
                 },
             },

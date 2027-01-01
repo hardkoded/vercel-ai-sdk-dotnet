@@ -129,7 +129,7 @@ public sealed class StoppedByMethodTests
     public async Task Reports(string method, string name)
     {
         var (responses, tools, stopWhen, expected) = Case(name);
-        GenerateTextResult? onEndResult = null;
+        GenerateTextEndEvent? onEndResult = null;
         StreamTextResult? stream = null;
         Stopped? result;
         Stopped? onEnd;
