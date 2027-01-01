@@ -20,11 +20,16 @@ internal sealed class ProcessUIMessageStreamHarness
     public JsonArray WriteCalls { get; } = [];
 
     /// <summary>Maps to <c>createStreamingUIMessageState</c> in the test.</summary>
-    public void CreateState(string messageId, string? lastMessage)
+    public void CreateState(
+        string messageId,
+        string? lastMessage,
+        Func<JsonArray, IList<JsonNode?>>? viewParts = null
+    )
     {
         State = UIMessageStreamProcessing.CreateStreamingUIMessageState(
             lastMessage == null ? null : (JsonObject)JsonNode.Parse(lastMessage)!,
-            messageId
+            messageId,
+            viewParts
         );
     }
 

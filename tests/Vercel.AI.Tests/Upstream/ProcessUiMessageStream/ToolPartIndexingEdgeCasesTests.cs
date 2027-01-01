@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Collections;
 using System.Text.Json.Nodes;
 using Vercel.AI.Ui;
 
@@ -214,15 +215,14 @@ public sealed class ToolPartIndexingEdgeCasesTests
         );
     }
 
-    // Upstream also counts the element reads of the parts array. JsonArray is sealed, so no test can count them.
     [Fact]
     [UpstreamTest(
         Prefix
             + "reads message parts linearly when replaying thousands of refused tool calls and approval responses",
-        Coverage = UpstreamCoverage.Partial,
+        Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
-    public async Task Partial_reads_message_parts_linearly_when_replaying_thousands_of_refused_tool_calls_and_approval_responses()
+    public async Task Reads_message_parts_linearly_when_replaying_thousands_of_refused_tool_calls_and_approval_responses()
     {
         const int count = 4000;
         var parts = new JsonArray();
@@ -261,6 +261,7 @@ public sealed class ToolPartIndexingEdgeCasesTests
 
         chunks.Add((JsonNode)new JsonObject { ["type"] = "finish" });
 
+        CountingList? trackedParts = null;
         var harness = new ProcessUIMessageStreamHarness();
         harness.CreateState(
             "msg-many",
@@ -269,11 +270,15 @@ public sealed class ToolPartIndexingEdgeCasesTests
                 ["id"] = "msg-many",
                 ["role"] = "assistant",
                 ["parts"] = parts,
-            }.ToJsonString()
+            }.ToJsonString(),
+            array => trackedParts = new CountingList(array)
         );
 
         await harness.ProcessAsync(chunks.ToJsonString(), OnWrite(harness, () => { }));
 
+        // Linear in `count` (initial state scan + one index build + two lookups
+        // per call), rather than O(count^2) rescans.
+        Assert.InRange(trackedParts!.ElementReads, 1, count * 6);
         Assert.Equal(count, harness.Parts.Count);
         Assert.All(harness.Parts, part =>
         {
@@ -281,6 +286,69 @@ public sealed class ToolPartIndexingEdgeCasesTests
             Assert.Equal("output-denied", (string?)part["state"]);
             Assert.False((bool)part["approval"]!["approved"]!);
         });
+    }
+
+    // Upstream's Proxy on the parts array: every element read goes through the indexer.
+    private sealed class CountingList(IList<JsonNode?> target) : IList<JsonNode?>
+    {
+        public int ElementReads { get; private set; }
+
+        public JsonNode? this[int index]
+        {
+            get
+            {
+                ElementReads++;
+                return target[index];
+            }
+            set => target[index] = value;
+        }
+
+        public int Count => target.Count;
+
+        public bool IsReadOnly => target.IsReadOnly;
+
+        public void Add(JsonNode? item) => target.Add(item);
+
+        public void Clear() => target.Clear();
+
+        public bool Contains(JsonNode? item) => IndexOf(item) >= 0;
+
+        public void CopyTo(JsonNode?[] array, int arrayIndex)
+        {
+            for (var i = 0; i < Count; i++)
+            {
+                array[arrayIndex + i] = this[i];
+            }
+        }
+
+        public IEnumerator<JsonNode?> GetEnumerator()
+        {
+            for (var i = 0; i < Count; i++)
+            {
+                yield return this[i];
+            }
+        }
+
+        public int IndexOf(JsonNode? item)
+        {
+            for (var i = 0; i < Count; i++)
+            {
+                if (ReferenceEquals(this[i], item))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        public void Insert(int index, JsonNode? item) => target.Insert(index, item);
+
+        public bool Remove(JsonNode? item) => target.Remove(item);
+
+        public void RemoveAt(int index) => target.RemoveAt(index);
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     private static bool IsApprovalRequested(ProcessUIMessageStreamHarness harness) =>

@@ -37,13 +37,13 @@ internal sealed class ToolPartIndex
 {
     private int _stepPosition = -1;
 
-    public ToolPartIndex(JsonArray parts)
+    public ToolPartIndex(IList<JsonNode?> parts)
     {
         Parts = parts;
         IndexNewParts();
     }
 
-    public JsonArray Parts { get; }
+    public IList<JsonNode?> Parts { get; }
 
     /// <summary>First static and first dynamic part per tool call ID in the current step.</summary>
     public Dictionary<string, List<IndexedToolPart>> CurrentStep { get; } =
@@ -128,13 +128,46 @@ internal sealed class ToolPartIndex
 /// <summary>The state of a UI message while its chunks stream in. Maps to <c>StreamingUIMessageState</c>.</summary>
 internal sealed class StreamingUIMessageState
 {
-    public StreamingUIMessageState(JsonObject message)
+    private readonly Func<JsonArray, IList<JsonNode?>>? _viewParts;
+    private JsonArray? _viewedParts;
+    private IList<JsonNode?>? _partsView;
+
+    public StreamingUIMessageState(
+        JsonObject message,
+        Func<JsonArray, IList<JsonNode?>>? viewParts = null
+    )
     {
         Message = message;
+        _viewParts = viewParts;
     }
 
     /// <summary>The message in its JSON form.</summary>
     public JsonObject Message { get; set; }
+
+    /// <summary>
+    /// The parts of <see cref="Message"/>, which the stream processing reads and changes. Maps to <c>message.parts</c>.
+    /// <c>JsonArray</c> is sealed, so a test passes <c>viewParts</c> to observe the element reads, as upstream's test does with a <c>Proxy</c>.
+    /// </summary>
+    public IList<JsonNode?> Parts
+    {
+        get
+        {
+            var parts = (JsonArray)Message["parts"]!;
+            if (_viewParts == null)
+            {
+                return parts;
+            }
+
+            // one view per array: the tool part index is rebuilt when this instance changes
+            if (!ReferenceEquals(parts, _viewedParts))
+            {
+                _viewedParts = parts;
+                _partsView = _viewParts(parts);
+            }
+
+            return _partsView!;
+        }
+    }
 
     public Dictionary<string, JsonObject> ActiveTextParts { get; set; } =
         new(StringComparer.Ordinal);
@@ -212,7 +245,8 @@ internal static class UIMessageStreamProcessing
     /// <summary>Maps to <c>createStreamingUIMessageState</c>.</summary>
     public static StreamingUIMessageState CreateStreamingUIMessageState(
         JsonObject? lastMessage,
-        string messageId
+        string messageId,
+        Func<JsonArray, IList<JsonNode?>>? viewParts = null
     )
     {
         var message =
@@ -224,17 +258,10 @@ internal static class UIMessageStreamProcessing
                     ["role"] = "assistant",
                     ["parts"] = new JsonArray(),
                 };
-        var state = new StreamingUIMessageState(message);
-        var parts = (JsonArray)message["parts"]!;
+        var state = new StreamingUIMessageState(message, viewParts);
+        var parts = state.Parts;
 
-        var lastStepStartIndex = -1;
-        for (var i = 0; i < parts.Count; i++)
-        {
-            if (parts[i] is JsonObject part && (string?)part["type"] == "step-start")
-            {
-                lastStepStartIndex = i;
-            }
-        }
+        var lastStepStartIndex = FindLastStepStart(parts);
 
         for (var i = lastStepStartIndex + 1; i < parts.Count; i++)
         {
@@ -307,9 +334,6 @@ internal static class UIMessageStreamProcessing
         }
     }
 
-    private static JsonArray Parts(StreamingUIMessageState state) =>
-        (JsonArray)state.Message["parts"]!;
-
     // Maps to findToolPart. The index is rebuilt when the parts were replaced, moved, or changed since they were indexed.
     private static IndexedToolPart? FindToolPart(
         StreamingUIMessageState state,
@@ -318,7 +342,7 @@ internal static class UIMessageStreamProcessing
         Func<JsonObject, bool>? matches = null
     )
     {
-        var parts = Parts(state);
+        var parts = state.Parts;
         var index = toolPartIndex.Value!;
 
         if (!ReferenceEquals(index.Parts, parts) || index.IndexedLength > parts.Count)
@@ -345,7 +369,7 @@ internal static class UIMessageStreamProcessing
         return select(index);
     }
 
-    private static int FindLastStepStart(JsonArray parts)
+    private static int FindLastStepStart(IList<JsonNode?> parts)
     {
         var index = parts.Count - 1;
         while (index >= 0 && (string?)(parts[index] as JsonObject)?["type"] != "step-start")
@@ -364,7 +388,7 @@ internal static class UIMessageStreamProcessing
         JsonArray? lateToolCallIds
     )
     {
-        var parts = Parts(state);
+        var parts = state.Parts;
 
         static void Append(JsonObject step, string key, JsonNode? value)
         {
@@ -581,7 +605,7 @@ internal static class UIMessageStreamProcessing
                 metadata.DeepClone();
         }
 
-        Parts(state).Add(created);
+        state.Parts.Add(created);
         toolPartIndex.Value!.IndexNewParts();
     }
 
@@ -666,7 +690,7 @@ internal static class UIMessageStreamProcessing
     )
     {
         var type = (string?)chunk["type"] ?? string.Empty;
-        var parts = Parts(state);
+        var parts = state.Parts;
         var id = String(chunk, "id") ?? string.Empty;
         var toolCallId = String(chunk, "toolCallId") ?? string.Empty;
 
