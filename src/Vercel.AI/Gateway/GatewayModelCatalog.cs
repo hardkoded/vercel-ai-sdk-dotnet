@@ -1550,7 +1550,6 @@ internal static class GatewayModelCatalog
                 Reasoning = true,
                 AutoCache = AutoCacheKind.Anthropic,
             },
-            ["mistral/codestral"] = new() { Providers = ["mistral"], Reasoning = false },
             ["mistral/ministral-14b"] = new() { Providers = ["mistral"], Reasoning = false },
             ["mistral/ministral-3b"] = new() { Providers = ["mistral"], Reasoning = false },
             ["mistral/ministral-8b"] = new() { Providers = ["mistral"], Reasoning = false },
@@ -3037,6 +3036,7 @@ internal static class GatewayModelCatalog
                 Providers = ["reflection"],
                 Reasoning = true,
             },
+            ["river/river-1-base"] = new() { Providers = ["river"], Reasoning = false },
             ["sakana/fugu-max"] = new() { Providers = ["sakana"], Reasoning = true },
             ["sakana/fugu-ultra"] = new() { Providers = ["sakana"], Reasoning = true },
             ["sakana/fugu-ultra-v2"] = new() { Providers = ["sakana"], Reasoning = true },
@@ -4089,17 +4089,6 @@ internal static class GatewayModelCatalog
                 },
             },
             ["fish-audio/drama-3"] = new() { Providers = ["fish-audio"] },
-            ["fish-audio/s1"] = new()
-            {
-                Providers = ["fish-audio"],
-                Overrides = new Dictionary<string, IReadOnlyDictionary<string, ModelCapability>>
-                {
-                    ["fishAudio"] = new Dictionary<string, ModelCapability>
-                    {
-                        ["normalizeLoudness"] = ModelCapability.Unsupported,
-                    },
-                },
-            },
             ["fish-audio/s2-pro"] = new() { Providers = ["fish-audio"] },
             ["fish-audio/s2.1-pro"] = new() { Providers = ["fish-audio"] },
             ["fish-audio/s3-pro"] = new() { Providers = ["fish-audio"] },
@@ -4210,7 +4199,6 @@ internal static class GatewayModelCatalog
             },
             ["elevenlabs/scribe-v3"] = new() { Providers = ["elevenlabs"] },
             ["elevenlabs/scribe-v3-live"] = new() { Providers = ["elevenlabs"] },
-            ["fish-audio/transcribe-1"] = new() { Providers = ["fish-audio"] },
             ["fish-audio/transcribe-2-pro"] = new() { Providers = ["fish-audio"] },
             ["google/gemini-3.5-transcribe"] = new() { Providers = ["google"] },
             ["google/gemini-3.5-transcribe-live"] = new() { Providers = ["google"] },

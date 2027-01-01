@@ -463,9 +463,6 @@ public static class GatewayModelId
     /// <summary><c>minimax/minimax-m4</c>.</summary>
     public const string MinimaxMinimaxM4 = "minimax/minimax-m4";
 
-    /// <summary><c>mistral/codestral</c>.</summary>
-    public const string MistralCodestral = "mistral/codestral";
-
     /// <summary><c>mistral/ministral-14b</c>.</summary>
     public const string MistralMinistral14b = "mistral/ministral-14b";
 
@@ -807,6 +804,9 @@ public static class GatewayModelId
 
     /// <summary><c>reflection/beam-contributor</c>.</summary>
     public const string ReflectionBeamContributor = "reflection/beam-contributor";
+
+    /// <summary><c>river/river-1-base</c>.</summary>
+    public const string RiverRiver1Base = "river/river-1-base";
 
     /// <summary><c>sakana/fugu-max</c>.</summary>
     public const string SakanaFuguMax = "sakana/fugu-max";
