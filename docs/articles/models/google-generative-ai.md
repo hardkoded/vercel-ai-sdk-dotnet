@@ -42,6 +42,10 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 Runnable live transcription examples are in `examples/`: `StreamTranscriptionGoogleBasic` and `StreamTranscriptionGooglePushToTalk`. Both need `GOOGLE_GENERATIVE_AI_API_KEY` and, to generate the test audio, `XAI_API_KEY`.
 
+## Transcription options
+
+Set `GoogleTranscriptionModelOptions.Store` to say whether the server should persist the interaction. The server default is `true`, and the request has no `store` when it is not set. Live transcription models do not use it.
+
 ## Model capabilities
 
 Use `GoogleModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Google` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list. A `ModelCapability` property the catalog does not declare is `ModelCapability.Unknown`, which is different from unsupported. Boolean and numeric properties (such as `Tools.Mixed` or `Reasoning.MaxBudget`) cannot be unknown: read them only from a section the catalog declares, because a default `false` or `0` in an empty section does not establish support. A section the catalog does not declare for the model is `null`, and `DefaultDimensions` is `null` when undeclared.

@@ -102,22 +102,26 @@ public sealed class GoogleTranscriptionModelOptions : SharedProviderOptions
     /// <summary>Output formatting. The default is <see cref="GoogleTranscriptionMode.Verbatim"/>.</summary>
     public GoogleTranscriptionMode? Mode { get; set; }
 
+    /// <summary>Whether the server keeps the interaction. The server default is <see langword="true"/>. Live transcription models do not use it.</summary>
+    public bool? Store { get; set; }
+
     /// <summary>Options of live transcription models.</summary>
     public GoogleTranscriptionStreamingOptions? Streaming { get; set; }
 
     /// <summary>Builds the provider options entry. Options that are not set are omitted.</summary>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions() =>
-        ProviderOptionsJson.Wrap(
-            GoogleProvider.ProviderName,
-            GoogleTranscriptionOptionsJson.Build(
-                LanguageCodes,
-                CustomVocabulary,
-                WordTimestamp,
-                Diarization,
-                Mode,
-                Streaming
-            )
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = GoogleTranscriptionOptionsJson.Build(
+            LanguageCodes,
+            CustomVocabulary,
+            WordTimestamp,
+            Diarization,
+            Mode,
+            Streaming
         );
+        ProviderOptionsJson.Set(json, "store", Store);
+        return ProviderOptionsJson.Wrap(GoogleProvider.ProviderName, json);
+    }
 }
 
 /// <summary>
