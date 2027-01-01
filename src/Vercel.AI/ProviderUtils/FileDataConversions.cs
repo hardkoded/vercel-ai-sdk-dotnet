@@ -45,10 +45,24 @@ public static class FileDataConversions
         switch (data.Type)
         {
             case "data":
-                return data.Data as byte[]
-                    ?? ByteEncoding.FromBase64(data.Data as string ?? string.Empty);
+                return data.Data switch
+                {
+                    byte[] bytes => bytes,
+                    string base64 => ByteEncoding.FromBase64(base64),
+                    _ => throw new InvalidArgumentException(
+                        "data",
+                        data.Data,
+                        "data must be bytes or a base64 string"
+                    ),
+                };
             case "text":
-                return Encoding.UTF8.GetBytes(data.Data as string ?? string.Empty);
+                return data.Data is string text
+                    ? Encoding.UTF8.GetBytes(text)
+                    : throw new InvalidArgumentException(
+                        "data",
+                        data.Data,
+                        "text data must be a string"
+                    );
             default:
                 var error = new UnsupportedFunctionalityException(
                     "streaming file upload",
