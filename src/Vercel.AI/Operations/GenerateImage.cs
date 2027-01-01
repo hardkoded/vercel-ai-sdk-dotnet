@@ -70,7 +70,10 @@ public sealed class ImageModelFile
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? MediaType { get; }
 
-    /// <summary>File name used when a provider uploads the file as multipart form data.</summary>
+    /// <summary>
+    /// File name used when a provider uploads the file as multipart form data. The OpenAI image model does not send
+    /// it.
+    /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? FileName { get; set; }
 
