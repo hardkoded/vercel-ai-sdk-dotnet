@@ -197,8 +197,8 @@ public sealed class CreateSigV4FetchFunctionTests
         "packages/anthropic-aws/src/anthropic-aws-fetch.test.ts::createSigV4FetchFunction::should send non-ASCII header values without signing them",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void Should_send_non_ASCII_header_values_without_signing_them()
+    public async Task Should_send_non_ASCII_header_values_without_signing_them()
     {
-        AnthropicAssertions.FetchNonAsciiHeader();
+        await AnthropicAssertions.FetchNonAsciiHeader().ConfigureAwait(false);
     }
 }
