@@ -15,6 +15,10 @@ The same region signs the request. It wins over the `Region` of the credentials 
 
 Set `AnthropicOptions.WorkspaceId` or the `ANTHROPIC_AWS_WORKSPACE_ID` environment variable. It is sent as the `anthropic-workspace-id` header on every request, also with a custom `BaseUrl`. A request without it throws `LoadSettingError`. An `anthropic-workspace-id` entry in `AnthropicOptions.Headers` replaces the header value.
 
+## Request headers
+
+`AnthropicOptions.Headers` are added to every request. Unlike the [Anthropic provider](anthropic.md#request-headers), the API key or auth token replaces a configured `x-api-key` or `Authorization` header, and a configured `user-agent` is replaced.
+
 ## Model capabilities
 
 Use `AnthropicAwsModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Anthropic` to look up a model's declared capabilities and provider options, grouped by endpoint.

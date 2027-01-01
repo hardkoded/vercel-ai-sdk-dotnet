@@ -35,6 +35,10 @@ Console.WriteLine(result.Text);
 <sup><a href='/examples/ProviderDocs/MinimaxDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-minimax-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+## Request headers
+
+Chat models take `MiniMaxOptions.Headers` with the same rules as the [Anthropic request headers](anthropic.md#request-headers). A configured `x-api-key` replaces the one from the API key, and `ai-sdk-minimax/<version>` is appended to a configured `user-agent`.
+
 ## Typed provider options
 
 Build the `minimax` provider options with the typed classes in `Vercel.AI.MiniMax`. Each has `ToProviderOptions()`, which validates the values and returns a dictionary for `LanguageModelCallOptions.ProviderOptions`:
