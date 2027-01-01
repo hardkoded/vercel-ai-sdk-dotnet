@@ -378,7 +378,7 @@ public sealed class OpenAIMediaTests
             },
             CancellationToken.None
         );
-        Assert.Contains("/images/edits", capture.Uri, StringComparison.Ordinal);
+        Assert.Equal("https://api.openai.com/v1/images/edits", capture.Uri);
         Assert.Contains(capture.Parts, part => part.Name == "image" && part.FileName == "blob");
         Assert.Contains(capture.Parts, part =>
             part.Name == "prompt" && Encoding.UTF8.GetString(part.Data) == "edit"
