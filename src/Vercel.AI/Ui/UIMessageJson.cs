@@ -95,12 +95,6 @@ internal static class UIMessageJson
             && (type.StartsWith("tool-", StringComparison.Ordinal) || type == "dynamic-tool");
     }
 
-    public static bool IsStaticToolPart(JsonObject part)
-    {
-        var type = (string?)part["type"];
-        return type != null && type.StartsWith("tool-", StringComparison.Ordinal);
-    }
-
     private static JsonObject PartToJson(UIMessagePart part)
     {
         JsonObject json;

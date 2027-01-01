@@ -17,8 +17,6 @@ internal sealed class PartialToolCall
 
     public string? InputEncoding { get; set; }
 
-    public int Index { get; set; }
-
     public string ToolName { get; set; } = string.Empty;
 
     public bool Dynamic { get; set; }
@@ -26,6 +24,105 @@ internal sealed class PartialToolCall
     public string? Title { get; set; }
 
     public JsonNode? ToolMetadata { get; set; }
+}
+
+/// <summary>A tool part with its position and the position of its <c>step-start</c> part. Maps to <c>IndexedToolPart</c>.</summary>
+internal sealed record IndexedToolPart(JsonObject Part, int Position, int StepPosition);
+
+/// <summary>
+/// Index of the tool parts in a message, so that processing a chunk does not require scanning all message parts.
+/// Maps to <c>ToolPartIndex</c>.
+/// </summary>
+internal sealed class ToolPartIndex
+{
+    private int _stepPosition = -1;
+
+    public ToolPartIndex(JsonArray parts)
+    {
+        Parts = parts;
+        IndexNewParts();
+    }
+
+    public JsonArray Parts { get; }
+
+    /// <summary>First static and first dynamic part per tool call ID in the current step.</summary>
+    public Dictionary<string, List<IndexedToolPart>> CurrentStep { get; } =
+        new(StringComparer.Ordinal);
+
+    /// <summary>Last part per tool call ID across all steps.</summary>
+    public Dictionary<string, IndexedToolPart> Latest { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>First part per approval ID across all steps.</summary>
+    public Dictionary<string, IndexedToolPart> ByApprovalId { get; } = new(StringComparer.Ordinal);
+
+    public int IndexedLength { get; private set; }
+
+    public void IndexNewParts()
+    {
+        for (; IndexedLength < Parts.Count; IndexedLength++)
+        {
+            if (Parts[IndexedLength] is not JsonObject part)
+            {
+                continue;
+            }
+
+            if ((string?)part["type"] == "step-start")
+            {
+                CurrentStep.Clear();
+                _stepPosition = IndexedLength;
+            }
+            else if (UIMessageJson.IsToolPart(part))
+            {
+                var toolPart = new IndexedToolPart(part, IndexedLength, _stepPosition);
+
+                // a stored message can have a tool part without a toolCallId, which only an approval ID finds
+                if ((string?)part["toolCallId"] is { } toolCallId)
+                {
+                    if (!CurrentStep.TryGetValue(toolCallId, out var stepParts))
+                    {
+                        CurrentStep[toolCallId] = stepParts = [];
+                    }
+
+                    var isDynamic = (string?)part["type"] == "dynamic-tool";
+                    if (
+                        !stepParts.Exists(other =>
+                            (string?)other.Part["type"] == "dynamic-tool" == isDynamic
+                        )
+                    )
+                    {
+                        stepParts.Add(toolPart);
+                    }
+
+                    Latest[toolCallId] = toolPart;
+                }
+
+                IndexApproval(toolPart);
+            }
+        }
+    }
+
+    /// <summary>Call after removing the parts of the current step from the message.</summary>
+    public void DiscardCurrentStep()
+    {
+        CurrentStep.Clear();
+        IndexedLength = Math.Min(IndexedLength, Parts.Count);
+    }
+
+    public void IndexApproval(IndexedToolPart toolPart)
+    {
+        if ((string?)(toolPart.Part["approval"] as JsonObject)?["id"] is not { } approvalId)
+        {
+            return;
+        }
+
+        if (
+            !ByApprovalId.TryGetValue(approvalId, out var existing)
+            || toolPart.Position < existing.Position
+        )
+        {
+            ByApprovalId[approvalId] = toolPart;
+        }
+    }
 }
 
 /// <summary>The state of a UI message while its chunks stream in. Maps to <c>StreamingUIMessageState</c>.</summary>
@@ -139,21 +236,13 @@ internal static class UIMessageStreamProcessing
             }
         }
 
-        var staticToolIndex = 0;
         for (var i = lastStepStartIndex + 1; i < parts.Count; i++)
         {
-            if (parts[i] is not JsonObject part || !UIMessageJson.IsToolPart(part))
-            {
-                continue;
-            }
-
-            var index = staticToolIndex;
-            if (UIMessageJson.IsStaticToolPart(part))
-            {
-                staticToolIndex++;
-            }
-
-            if ((string?)part["state"] != "input-streaming")
+            if (
+                parts[i] is not JsonObject part
+                || !UIMessageJson.IsToolPart(part)
+                || (string?)part["state"] != "input-streaming"
+            )
             {
                 continue;
             }
@@ -166,7 +255,6 @@ internal static class UIMessageStreamProcessing
                         ? rawText
                         : string.Empty,
                 InputEncoding = (string?)part["inputEncoding"],
-                Index = index,
                 ToolName = isDynamic
                     ? (string?)part["toolName"] ?? string.Empty
                     : ((string?)part["type"] ?? string.Empty).Substring(5),
@@ -187,6 +275,7 @@ internal static class UIMessageStreamProcessing
     )
     {
         var isFirstMessageStart = true;
+        var toolPartIndex = new StrongBox<ToolPartIndex>(new ToolPartIndex([]));
 
         await foreach (
             var chunk in stream.WithCancellation(cancellationToken).ConfigureAwait(false)
@@ -207,6 +296,7 @@ internal static class UIMessageStreamProcessing
                             context.State,
                             context.Write,
                             options,
+                            toolPartIndex,
                             wasFirstMessageStart
                         )
                         .ConfigureAwait(false);
@@ -220,46 +310,61 @@ internal static class UIMessageStreamProcessing
     private static JsonArray Parts(StreamingUIMessageState state) =>
         (JsonArray)state.Message["parts"]!;
 
-    private static List<JsonObject> GetCurrentStepParts(StreamingUIMessageState state)
+    // Maps to findToolPart. The index is rebuilt when the parts were replaced, moved, or changed since they were indexed.
+    private static IndexedToolPart? FindToolPart(
+        StreamingUIMessageState state,
+        StrongBox<ToolPartIndex> toolPartIndex,
+        Func<ToolPartIndex, IndexedToolPart?> select,
+        Func<JsonObject, bool>? matches = null
+    )
     {
         var parts = Parts(state);
-        var start = parts.Count - 1;
-        while (start >= 0 && (string?)(parts[start] as JsonObject)?["type"] != "step-start")
+        var index = toolPartIndex.Value!;
+
+        if (!ReferenceEquals(index.Parts, parts) || index.IndexedLength > parts.Count)
         {
-            start--;
+            toolPartIndex.Value = index = new ToolPartIndex(parts);
         }
 
-        var result = new List<JsonObject>();
-        for (var i = start + 1; i < parts.Count; i++)
+        index.IndexNewParts();
+
+        var toolPart = select(index);
+        if (
+            toolPart == null
+            || (
+                toolPart.Position < parts.Count
+                && ReferenceEquals(parts[toolPart.Position], toolPart.Part)
+                && (matches == null || matches(toolPart.Part))
+            )
+        )
         {
-            if (parts[i] is JsonObject part)
-            {
-                result.Add(part);
-            }
+            return toolPart;
         }
 
-        return result;
+        toolPartIndex.Value = index = new ToolPartIndex(parts);
+        return select(index);
+    }
+
+    private static int FindLastStepStart(JsonArray parts)
+    {
+        var index = parts.Count - 1;
+        while (index >= 0 && (string?)(parts[index] as JsonObject)?["type"] != "step-start")
+        {
+            index--;
+        }
+
+        return index;
     }
 
     // Merged streams can start another step before this one finishes. Keep each acknowledgement with its own call.
     private static void AddAsyncToolStep(
-        JsonArray parts,
+        StreamingUIMessageState state,
+        StrongBox<ToolPartIndex> toolPartIndex,
         JsonArray? runningToolResults,
         JsonArray? lateToolCallIds
     )
     {
-        JsonObject? FindStep(int before)
-        {
-            for (var i = before - 1; i >= 0; i--)
-            {
-                if (parts[i] is JsonObject part && (string?)part["type"] == "step-start")
-                {
-                    return part;
-                }
-            }
-
-            return null;
-        }
+        var parts = Parts(state);
 
         static void Append(JsonObject step, string key, JsonNode? value)
         {
@@ -274,56 +379,45 @@ internal static class UIMessageStreamProcessing
 
         foreach (var result in runningToolResults ?? [])
         {
-            var toolCallId = (string?)result?["toolCallId"];
-            var index = parts.Count - 1;
-            while (
-                index >= 0
-                && !(
-                    parts[index] is JsonObject part
-                    && UIMessageJson.IsToolPart(part)
-                    && (string?)part["toolCallId"] == toolCallId
-                )
-            )
-            {
-                index--;
-            }
+            var toolCallId = (string?)result?["toolCallId"] ?? string.Empty;
+            var toolPart = FindToolPart(state, toolPartIndex, index =>
+                index.Latest.TryGetValue(toolCallId, out var latest) ? latest : null
+            );
 
-            if (FindStep(index) is { } step)
+            if (
+                toolPart is { StepPosition: >= 0 }
+                && parts[toolPart.StepPosition] is JsonObject step
+                && (string?)step["type"] == "step-start"
+            )
             {
                 Append(step, "runningToolResults", result);
             }
         }
 
-        if (lateToolCallIds != null && FindStep(parts.Count) is { } lastStep)
+        if (lateToolCallIds != null && FindLastStepStart(parts) is var last and >= 0)
         {
             foreach (var id in lateToolCallIds)
             {
-                Append(lastStep, "lateToolCallIds", id);
+                Append((JsonObject)parts[last]!, "lateToolCallIds", id);
             }
         }
     }
 
-    private static JsonObject GetToolInvocation(StreamingUIMessageState state, string toolCallId)
+    private static IndexedToolPart GetToolInvocation(
+        StreamingUIMessageState state,
+        StrongBox<ToolPartIndex> toolPartIndex,
+        string toolCallId
+    )
     {
-        var invocation = GetCurrentStepParts(state)
-            .Find(p => UIMessageJson.IsToolPart(p) && (string?)p["toolCallId"] == toolCallId);
-
-        if (invocation == null)
+        var invocation = FindToolPart(state, toolPartIndex, index =>
         {
-            var parts = Parts(state);
-            for (var i = parts.Count - 1; i >= 0; i--)
+            if (index.CurrentStep.TryGetValue(toolCallId, out var stepParts))
             {
-                if (
-                    parts[i] is JsonObject part
-                    && UIMessageJson.IsToolPart(part)
-                    && (string?)part["toolCallId"] == toolCallId
-                )
-                {
-                    invocation = part;
-                    break;
-                }
+                return stepParts[0];
             }
-        }
+
+            return index.Latest.TryGetValue(toolCallId, out var latest) ? latest : null;
+        });
 
         return invocation
             ?? throw new UIMessageStreamError(
@@ -335,27 +429,20 @@ internal static class UIMessageStreamProcessing
 
     private static JsonObject GetToolInvocationByApprovalId(
         StreamingUIMessageState state,
+        StrongBox<ToolPartIndex> toolPartIndex,
         string approvalId
-    )
-    {
-        foreach (var node in Parts(state))
-        {
-            if (
-                node is JsonObject part
-                && UIMessageJson.IsToolPart(part)
-                && (string?)(part["approval"] as JsonObject)?["id"] == approvalId
-            )
-            {
-                return part;
-            }
-        }
-
-        throw new UIMessageStreamError(
+    ) =>
+        FindToolPart(
+            state,
+            toolPartIndex,
+            index => index.ByApprovalId.TryGetValue(approvalId, out var found) ? found : null,
+            part => (string?)(part["approval"] as JsonObject)?["id"] == approvalId
+        )?.Part
+        ?? throw new UIMessageStreamError(
             "tool-approval-response",
             approvalId,
             $"No tool invocation found for approval ID \"{approvalId}\"."
         );
-    }
 
     // Copies the listed fields of a chunk that are defined (a JSON null counts as defined).
     private static JsonObject Pick(JsonObject chunk, params string[] keys)
@@ -385,6 +472,7 @@ internal static class UIMessageStreamProcessing
     // Maps to updateToolPart. The options carry the defined fields only.
     private static void UpdateToolPart(
         StreamingUIMessageState state,
+        StrongBox<ToolPartIndex> toolPartIndex,
         bool dynamic,
         JsonObject options,
         JsonObject? existingPart = null
@@ -394,15 +482,11 @@ internal static class UIMessageStreamProcessing
         var toolName = (string)options["toolName"]!;
         var toolState = (string)options["state"]!;
         var part = existingPart
-            ?? GetCurrentStepParts(state)
-                .Find(p =>
-                    (
-                        dynamic
-                            ? (string?)p["type"] == "dynamic-tool"
-                            : UIMessageJson.IsStaticToolPart(p)
-                    )
-                    && (string?)p["toolCallId"] == toolCallId
-                );
+            ?? FindToolPart(state, toolPartIndex, index =>
+                index.CurrentStep.TryGetValue(toolCallId, out var stepParts)
+                    ? stepParts.Find(p => (string?)p.Part["type"] == "dynamic-tool" == dynamic)
+                    : null
+            )?.Part;
 
         var isResultState = toolState is "output-available" or "output-error";
 
@@ -498,6 +582,7 @@ internal static class UIMessageStreamProcessing
         }
 
         Parts(state).Add(created);
+        toolPartIndex.Value!.IndexNewParts();
     }
 
     private static JsonNode? MergeObjects(JsonNode? target, JsonNode? source)
@@ -576,6 +661,7 @@ internal static class UIMessageStreamProcessing
         StreamingUIMessageState state,
         Action<UIMessageStreamWriteOptions?> write,
         ProcessUIMessageStreamOptions options,
+        StrongBox<ToolPartIndex> toolPartIndex,
         bool isFirstMessageStart
     )
     {
@@ -783,9 +869,6 @@ internal static class UIMessageStreamProcessing
                     Text = string.Empty,
                     InputEncoding = String(chunk, "inputEncoding"),
                     ToolName = toolName,
-                    Index = GetCurrentStepParts(state)
-                        .FindAll(UIMessageJson.IsStaticToolPart)
-                        .Count,
                     Dynamic = dynamic,
                     Title = String(chunk, "title"),
                     ToolMetadata = chunk["toolMetadata"]?.DeepClone(),
@@ -802,7 +885,7 @@ internal static class UIMessageStreamProcessing
                     "providerMetadata"
                 );
                 update["state"] = "input-streaming";
-                UpdateToolPart(state, dynamic, update);
+                UpdateToolPart(state, toolPartIndex, dynamic, update);
                 write(null);
                 break;
             }
@@ -851,7 +934,7 @@ internal static class UIMessageStreamProcessing
                     update["toolMetadata"] = partialToolCall.ToolMetadata.DeepClone();
                 }
 
-                UpdateToolPart(state, partialToolCall.Dynamic, update);
+                UpdateToolPart(state, toolPartIndex, partialToolCall.Dynamic, update);
                 write(null);
                 break;
             }
@@ -869,7 +952,7 @@ internal static class UIMessageStreamProcessing
                     "toolMetadata"
                 );
                 update["state"] = "input-available";
-                UpdateToolPart(state, IsTrue(chunk, "dynamic"), update);
+                UpdateToolPart(state, toolPartIndex, IsTrue(chunk, "dynamic"), update);
                 write(null);
 
                 // The callback is blocking. Tools that the provider executed are skipped because they already ran.
@@ -885,10 +968,11 @@ internal static class UIMessageStreamProcessing
             {
                 // When a part already exists for this toolCallId (for example from tool-input-start), honour its type
                 // so the part updates in place instead of creating a duplicate with a mismatched type.
-                var existingPart = GetCurrentStepParts(state)
-                    .Find(p =>
-                        UIMessageJson.IsToolPart(p) && (string?)p["toolCallId"] == toolCallId
-                    );
+                var existingPart = FindToolPart(state, toolPartIndex, index =>
+                    index.CurrentStep.TryGetValue(toolCallId, out var stepParts)
+                        ? stepParts[0]
+                        : null
+                )?.Part;
                 var isDynamic =
                     existingPart != null
                         ? (string?)existingPart["type"] == "dynamic-tool"
@@ -905,14 +989,15 @@ internal static class UIMessageStreamProcessing
                     "toolMetadata"
                 );
                 update["state"] = "output-error";
-                UpdateToolPart(state, isDynamic, update);
+                UpdateToolPart(state, toolPartIndex, isDynamic, update);
                 write(null);
                 break;
             }
 
             case "tool-approval-request":
             {
-                var toolInvocation = GetToolInvocation(state, toolCallId);
+                var indexed = GetToolInvocation(state, toolPartIndex, toolCallId);
+                var toolInvocation = indexed.Part;
                 toolInvocation["state"] = "approval-requested";
                 var approval = new JsonObject { ["id"] = chunk["approvalId"]?.DeepClone() };
                 if (chunk["approvalDescriptor"] != null)
@@ -941,6 +1026,7 @@ internal static class UIMessageStreamProcessing
                 }
 
                 toolInvocation["approval"] = approval;
+                toolPartIndex.Value!.IndexApproval(indexed);
                 write(null);
                 break;
             }
@@ -948,7 +1034,11 @@ internal static class UIMessageStreamProcessing
             case "tool-approval-response":
             {
                 var approvalId = String(chunk, "approvalId") ?? string.Empty;
-                var toolInvocation = GetToolInvocationByApprovalId(state, approvalId);
+                var toolInvocation = GetToolInvocationByApprovalId(
+                    state,
+                    toolPartIndex,
+                    approvalId
+                );
                 var approval = toolInvocation["approval"] is JsonObject existing
                     ? (JsonObject)existing.DeepClone()
                     : new JsonObject { ["id"] = approvalId };
@@ -978,7 +1068,7 @@ internal static class UIMessageStreamProcessing
 
             case "tool-output-denied":
             {
-                GetToolInvocation(state, toolCallId)["state"] = "output-denied";
+                GetToolInvocation(state, toolPartIndex, toolCallId).Part["state"] = "output-denied";
                 write(null);
                 break;
             }
@@ -986,7 +1076,7 @@ internal static class UIMessageStreamProcessing
             case "tool-output-available":
             case "tool-output-error":
             {
-                var toolInvocation = GetToolInvocation(state, toolCallId);
+                var toolInvocation = GetToolInvocation(state, toolPartIndex, toolCallId).Part;
                 var isDynamic = (string?)toolInvocation["type"] == "dynamic-tool";
                 var isOutput = type == "tool-output-available";
 
@@ -1046,7 +1136,7 @@ internal static class UIMessageStreamProcessing
                     update["toolMetadata"] = toolMetadata.DeepClone();
                 }
 
-                UpdateToolPart(state, isDynamic, update, toolInvocation);
+                UpdateToolPart(state, toolPartIndex, isDynamic, update, toolInvocation);
                 write(null);
                 break;
             }
@@ -1073,7 +1163,8 @@ internal static class UIMessageStreamProcessing
                 if (chunk["runningToolResults"] != null || chunk["lateToolCallIds"] != null)
                 {
                     AddAsyncToolStep(
-                        parts,
+                        state,
+                        toolPartIndex,
                         chunk["runningToolResults"] as JsonArray,
                         chunk["lateToolCallIds"] as JsonArray
                     );
@@ -1085,7 +1176,7 @@ internal static class UIMessageStreamProcessing
 
             case "reset-step":
             {
-                var currentStepParts = GetCurrentStepParts(state);
+                var currentStepStart = FindLastStepStart(parts) + 1;
 
                 state.ActiveTextParts = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
                 state.ActiveReasoningParts = new Dictionary<string, JsonObject>(
@@ -1095,12 +1186,14 @@ internal static class UIMessageStreamProcessing
                     StringComparer.Ordinal
                 );
 
-                if (currentStepParts.Count > 0)
+                if (currentStepStart < parts.Count)
                 {
-                    for (var i = 0; i < currentStepParts.Count; i++)
+                    while (parts.Count > currentStepStart)
                     {
                         parts.RemoveAt(parts.Count - 1);
                     }
+
+                    toolPartIndex.Value!.DiscardCurrentStep();
 
                     write(null);
                 }
