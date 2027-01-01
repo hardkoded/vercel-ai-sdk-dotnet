@@ -496,6 +496,8 @@ public sealed class ProviderHttp
                 );
             }
 
+            ThrowIfNullBody(response, RequestUrl(uri), () => RequestBodyValues(null));
+
             var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
             var responseHeaders = CopyHeaders(response);
             var body = ResponseHandlers.WrapResponseBodyStream(
@@ -627,6 +629,8 @@ public sealed class ProviderHttp
                 );
             }
 
+            ThrowIfNullBody(response, RequestUrl(uri), () => RequestBodyValues(jsonBody));
+
             var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
             var responseHeaders = CopyHeaders(response);
             var url = RequestUrl(uri);
@@ -653,6 +657,31 @@ public sealed class ProviderHttp
             response.Dispose();
             throw;
         }
+    }
+
+    // Upstream's stream response handlers throw on a null body, and postToApi and getFromApi wrap it like this.
+    internal static void ThrowIfNullBody(
+        HttpResponseMessage response,
+        string url,
+        Func<object?> requestBodyValues
+    )
+    {
+        if (!ResponseHandlers.HasNullBody(response))
+        {
+            return;
+        }
+
+        throw new ApiException(
+            "Failed to process successful response",
+            (int)response.StatusCode,
+            null,
+            new Util.EmptyResponseBodyError()
+        )
+        {
+            Url = url,
+            ResponseHeaders = CopyHeaders(response),
+            RequestBodyValues = requestBodyValues(),
+        };
     }
 
     private static async IAsyncEnumerable<string> ReadSseAsync(
@@ -755,21 +784,7 @@ public sealed class ProviderHttp
                 );
             }
 
-            if (ResponseHandlers.HasNullBody(response))
-            {
-                // Upstream's createJsonLinesResponseHandler, wrapped as its getFromApi wraps it.
-                throw new ApiException(
-                    "Failed to process successful response",
-                    (int)response.StatusCode,
-                    null,
-                    new Util.EmptyResponseBodyError()
-                )
-                {
-                    Url = RequestUrl(uri),
-                    ResponseHeaders = CopyHeaders(response),
-                    RequestBodyValues = RequestBodyValues(jsonBody),
-                };
-            }
+            ThrowIfNullBody(response, RequestUrl(uri), () => RequestBodyValues(jsonBody));
 
             var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
             // The iterator disposes the response when it ends. Cancelling one that was never read does it here.

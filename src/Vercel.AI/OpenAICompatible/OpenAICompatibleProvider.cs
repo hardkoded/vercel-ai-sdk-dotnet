@@ -363,6 +363,18 @@ public class OpenAICompatibleProvider : ProviderBase
             throw OpenAICompatibleChat.WithErrorData(error, body);
         }
 
+        try
+        {
+            ProviderHttp.ThrowIfNullBody(response, uri.ToString(), () =>
+                RequestBodies.FromJson(json)
+            );
+        }
+        catch
+        {
+            response.Dispose();
+            throw;
+        }
+
         return new OpenAICompatibleSseResponse(response);
     }
 
