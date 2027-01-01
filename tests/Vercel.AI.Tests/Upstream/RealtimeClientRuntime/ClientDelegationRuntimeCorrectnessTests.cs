@@ -120,7 +120,7 @@ public sealed class ClientDelegationRuntimeCorrectnessTests : IDisposable
     )
     {
         var errors = new Errors();
-        var session = Create(startupTimeoutMs: 50, errors: errors);
+        var session = Create(startupTimeoutMs: 1_000, errors: errors);
         Task? replacement = null;
         session.OnPublish = published =>
         {
@@ -143,6 +143,8 @@ public sealed class ClientDelegationRuntimeCorrectnessTests : IDisposable
         _browser.Socket.Open();
         await Emit("""{"type":"session-started","sessionId":"replacement","raw":{}}""");
         await Flush();
+        // Past the startup timeout, which the session must have cleared. Upstream uses 50 ms on fake timers.
+        await Task.Delay(1_100);
         Assert.Equal(RealtimeStatus.Connected, session.Snapshot.Status);
         Assert.Equal("replacement", session.Snapshot.Session?.SessionId);
         await session.SendEvent(

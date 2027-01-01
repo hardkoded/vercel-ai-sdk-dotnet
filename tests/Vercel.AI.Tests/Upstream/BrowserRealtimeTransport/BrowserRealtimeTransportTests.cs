@@ -159,7 +159,7 @@ public sealed class BrowserRealtimeTransportTests
 
     private static RealtimeModelV4ClientEvent ResponseCreate() => new("response-create");
 
-    private static Task Flush() => Task.Delay(200);
+    private static Task Flush() => FakeRealtime.FlushEvents();
 
     [Theory]
     [MemberData(nameof(InvalidUrls))]

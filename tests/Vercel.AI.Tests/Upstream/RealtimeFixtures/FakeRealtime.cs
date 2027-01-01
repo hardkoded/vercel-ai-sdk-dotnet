@@ -2,6 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
@@ -12,8 +14,14 @@ namespace Vercel.AI.Tests.Upstream.RealtimeFixtures;
 public sealed class FakeRealtimeModel
     : IClientRealtimeModel,
         ICapableRealtimeModel,
-        IWebSocketConfigRealtimeModel
+        IWebSocketConfigRealtimeModel,
+        IRealtimeEventChannelObserver
 {
+    public FakeRealtimeModel() => FakeRealtime.TrackChannels();
+
+    void IRealtimeEventChannelObserver.OnChannelCreated(Vercel.AI.RealtimeEventChannel channel) =>
+        FakeRealtime.Track(channel);
+
     /// <summary>The capabilities of <c>liveModel</c>: a continuous conversation over a WebSocket.</summary>
     public RealtimeModelV4Capabilities? Capabilities { get; set; } =
         new()
@@ -314,8 +322,72 @@ public static class FakeLiveSerializer
 /// <summary>Port of the <c>flushEvents</c> and <c>deferred</c> helpers of <c>__fixtures__/fake-realtime.ts</c>.</summary>
 public static class FakeRealtime
 {
-    public static Task FlushEvents() => Task.Delay(100);
+    // Each test has its own execution context, so each test has its own scope.
+    private static readonly AsyncLocal<Scope?> CurrentScope = new();
 
-    public static TaskCompletionSource<T> Deferred<T>() =>
-        new(TaskCreationOptions.RunContinuationsAsynchronously);
+    /// <summary>Call from a model's constructor, so that <see cref="FlushEvents"/> sees its channels.</summary>
+    public static void TrackChannels() => CurrentScope.Value ??= new();
+
+    public static void Track(Vercel.AI.RealtimeEventChannel channel) =>
+        CurrentScope.Value?.Channels.Enqueue(channel);
+
+    /// <summary>
+    /// Port of <c>flushEvents</c>. Upstream drains the microtask queue. Here the channel queues run on the thread pool, so this
+    /// also waits until they are empty. The delay covers the work that is not in a queue.
+    /// </summary>
+    public static async Task FlushEvents()
+    {
+        var scope = CurrentScope.Value;
+        var queued = scope?.QueuedWork ?? 0;
+        var stalled = Stopwatch.StartNew();
+        await Task.Delay(100);
+        if (scope is null || scope.QueuedWork == 0)
+        {
+            return;
+        }
+
+        while (scope.QueuedWork is var now && now > 0)
+        {
+            if (now != queued)
+            {
+                queued = now;
+                stalled.Restart();
+            }
+            else if (stalled.Elapsed >= scope.StallLimit)
+            {
+                return;
+            }
+
+            await Task.Delay(10);
+        }
+
+        // The work that the last message started.
+        await Task.Delay(100);
+    }
+
+    public static TaskCompletionSource<T> Deferred<T>()
+    {
+        var deferred = new TaskCompletionSource<T>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        TrackChannels();
+        CurrentScope.Value!.Deferred.Enqueue(deferred.Task);
+        return deferred;
+    }
+
+    private sealed class Scope
+    {
+        public ConcurrentQueue<Vercel.AI.RealtimeEventChannel> Channels { get; } = new();
+
+        public ConcurrentQueue<Task> Deferred { get; } = new();
+
+        public int QueuedWork => Channels.Sum(c => c.QueuedWork);
+
+        // An unresolved deferred means that the test holds a queue open on purpose. Then do not wait long: upstream's
+        // flushEvents does not advance time, and the session has timers (the drain timeout is 1 s).
+        public TimeSpan StallLimit =>
+            Deferred.All(t => t.IsCompleted)
+                ? TimeSpan.FromSeconds(5)
+                : TimeSpan.FromMilliseconds(200);
+    }
 }

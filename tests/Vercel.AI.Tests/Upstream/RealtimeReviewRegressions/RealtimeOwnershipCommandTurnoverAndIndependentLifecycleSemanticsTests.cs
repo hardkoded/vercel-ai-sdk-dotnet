@@ -1042,8 +1042,8 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
             model,
             new RealtimeSessionApi { Websocket = "wss://relay.test" },
             errors,
-            startupTimeoutMs: 300,
-            closeTimeoutMs: 300
+            startupTimeoutMs: 1_000,
+            closeTimeoutMs: 1_000
         );
         await StartWebSocket(session);
         var oldSocket = Socket;
@@ -1092,7 +1092,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
                 EventId = "first",
             }
         );
-        await Task.Delay(700);
+        await Task.Delay(1_500);
         Assert.Equal(RealtimeStatus.Connected, session.Snapshot.Status);
         Assert.Equal(0, replacement.CloseCount);
         oldInbound.SetResult(Closed(99));

@@ -50,6 +50,14 @@ public sealed class RealtimeEventChannelOptions
 }
 
 /// <summary>
+/// A model that is told about each channel that uses its codec. A .NET-only concern: the tests use it to wait for the queued work.
+/// </summary>
+internal interface IRealtimeEventChannelObserver
+{
+    void OnChannelCreated(RealtimeEventChannel channel);
+}
+
+/// <summary>
 /// One codec queue per connection; retired connections cannot deliver late work. Maps to <c>RealtimeEventChannel</c>.
 /// </summary>
 public sealed class RealtimeEventChannel
@@ -70,6 +78,22 @@ public sealed class RealtimeEventChannel
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _parse = options.Model.CreateServerEventParser() ?? options.Model.ParseServerEvent;
+        (options.Model as IRealtimeEventChannelObserver)?.OnChannelCreated(this);
+    }
+
+    /// <summary>
+    /// The messages queued in both directions that are not processed yet. A retired channel has none. A .NET-only concern for the
+    /// tests: the queues run on the thread pool, while upstream's tests drain the microtask queue with <c>flushEvents</c>.
+    /// </summary>
+    internal int QueuedWork
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _active ? _incomingCount + _outgoingCount : 0;
+            }
+        }
     }
 
     /// <summary>Whether incoming messages are still waiting. Maps to <c>hasPendingIncoming</c>.</summary>

@@ -335,14 +335,25 @@ public sealed class AbstractRealtimeSessionTests
         string Body
     );
 
-    private sealed class SessionModel(RealtimeModelV4Capabilities? capabilities)
+    private sealed class SessionModel
         : IClientRealtimeModel,
             ICapableRealtimeModel,
             IWebSocketConfigRealtimeModel,
-            IClientSecretRealtimeModel
+            IClientSecretRealtimeModel,
+            IRealtimeEventChannelObserver
     {
         private int _doCreateClientSecretCalls;
         private int _getWebSocketConfigCalls;
+
+        public SessionModel(RealtimeModelV4Capabilities? capabilities)
+        {
+            Capabilities = capabilities;
+            FakeRealtime.TrackChannels();
+        }
+
+        void IRealtimeEventChannelObserver.OnChannelCreated(
+            Vercel.AI.RealtimeEventChannel channel
+        ) => FakeRealtime.Track(channel);
 
         public int DoCreateClientSecretCalls => _doCreateClientSecretCalls;
 
@@ -363,7 +374,7 @@ public sealed class AbstractRealtimeSessionTests
 
         public string ModelId => "test";
 
-        public RealtimeModelV4Capabilities? Capabilities => capabilities;
+        public RealtimeModelV4Capabilities? Capabilities { get; }
 
         public Uri BuildUri() => new("wss://example.test");
 
