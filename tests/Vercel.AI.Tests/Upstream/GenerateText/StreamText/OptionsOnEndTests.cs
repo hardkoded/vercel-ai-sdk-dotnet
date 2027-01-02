@@ -423,6 +423,82 @@ public sealed class OptionsOnEndTests
         Assert.Empty(result.Warnings);
     }
 
+    [Fact]
+    [UpstreamTest(Prefix + "should send custom parts", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_send_custom_parts()
+    {
+        var result = await RunAsync(
+            new ScriptedModel(_ =>
+                new LanguageModelStreamPart[]
+                {
+                    new ResponseMetadataStreamPart(
+                        "id-0",
+                        "mock-model-id",
+                        DateTimeOffset.FromUnixTimeMilliseconds(0)
+                    ),
+                    new TextStartStreamPart("1"),
+                    new TextDeltaStreamPart("1", "Hello!"),
+                    new TextEndStreamPart("1"),
+                    new CustomStreamPart(
+                        "openai.compaction",
+                        JsonDocument
+                            .Parse("{\"openai\":{\"itemId\":\"cmp_123\"}}")
+                            .RootElement.Clone()
+                    ),
+                    new FinishStreamPart(
+                        FinishReason.Stop,
+                        ToolExecutionApprovalStreamSupport.Usage,
+                        "stop"
+                    ),
+                }
+            )
+        );
+
+        Assert.Equal(2, result.Content.Count);
+        var text = Assert.IsType<GeneratedText>(result.Content[0]);
+        Assert.Equal("Hello!", text.Text);
+        Assert.Null(text.ProviderMetadata);
+        var custom = Assert.IsType<GeneratedCustom>(result.Content[1]);
+        Assert.Equal("openai.compaction", custom.Kind);
+        Assert.Equal(
+            "{\"openai\":{\"itemId\":\"cmp_123\"}}",
+            custom.ProviderMetadata!.Value.GetRawText()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should not prevent error from being forwarded",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_not_prevent_error_from_being_forwarded()
+    {
+        var result = Client()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = new ScriptedModel(_ =>
+                        throw new InvalidOperationException("test error")
+                    ),
+                    Prompt = "test-input",
+                    OnEnd = (_, _) => Task.CompletedTask,
+                    OnError = (_, _) => Task.CompletedTask,
+                }
+            );
+
+        var parts = new List<TextStreamPart>();
+        await foreach (var part in result.Stream())
+        {
+            parts.Add(part);
+        }
+
+        Assert.Collection(
+            parts,
+            part => Assert.Equal("start", part.Type),
+            part => Assert.Equal("test error", Assert.IsType<ErrorPart>(part).Message)
+        );
+    }
+
     private static List<GenerateTextEndEvent> ObserveEndEvents()
     {
         var endEvents = new List<GenerateTextEndEvent>();
