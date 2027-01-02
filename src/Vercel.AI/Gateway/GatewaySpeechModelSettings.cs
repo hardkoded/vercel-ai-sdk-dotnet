@@ -53,9 +53,6 @@ public static class GatewaySpeechModelId
     /// <summary><c>fish-audio/drama-3</c>.</summary>
     public const string FishAudioDrama3 = "fish-audio/drama-3";
 
-    /// <summary><c>fish-audio/s1</c>.</summary>
-    public const string FishAudioS1 = "fish-audio/s1";
-
     /// <summary><c>fish-audio/s2-pro</c>.</summary>
     public const string FishAudioS2Pro = "fish-audio/s2-pro";
 
