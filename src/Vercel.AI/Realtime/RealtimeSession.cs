@@ -763,7 +763,11 @@ public abstract class AbstractRealtimeSession : IDisposable
     }
 
     /// <summary>Closes the session without waiting. Maps to <c>disconnect</c>.</summary>
-    public void Disconnect()
+    public void Disconnect() => Disconnect(beforeClosed: null);
+
+    // beforeClosed runs before the close task settles, as the code after disconnect() does upstream: a JavaScript
+    // promise continuation never runs before the settling function returns, but a .NET one may.
+    private void Disconnect(Action? beforeClosed)
     {
         var attempt = _attempt;
         Interlocked.Increment(ref _captureGeneration);
@@ -793,6 +797,7 @@ public abstract class AbstractRealtimeSession : IDisposable
         try
         {
             FinishDisconnect(attempt, transport, audio, pcm, rtc, providerTransport);
+            beforeClosed?.Invoke();
         }
         finally
         {
@@ -1621,18 +1626,23 @@ public abstract class AbstractRealtimeSession : IDisposable
             return;
         }
 
+        void Report()
+        {
+            if (report)
+            {
+                ReportError(attempt.Cause, attempt);
+            }
+        }
+
         if (drain == null)
         {
-            Disconnect();
+            Disconnect(Report);
         }
         else
         {
+            // A drain that already completed finishes the attempt synchronously, so report first.
+            Report();
             Observe(DrainAttempt(attempt, drain));
-        }
-
-        if (report)
-        {
-            ReportError(attempt.Cause, attempt);
         }
     }
 
@@ -1684,13 +1694,13 @@ public abstract class AbstractRealtimeSession : IDisposable
 
         attempt.ClearTimer("close");
         var drain = FinishTransport();
-        Observe(DrainAttempt(attempt, drain));
-        if (!attempt.ReportedTransportErrors.Add(error))
+        // A drain that already completed finishes the attempt synchronously, so report first.
+        if (attempt.ReportedTransportErrors.Add(error))
         {
-            return;
+            ReportError(error, attempt);
         }
 
-        ReportError(error, attempt);
+        Observe(DrainAttempt(attempt, drain));
     }
 
     private Task SendTransport(
@@ -1713,7 +1723,9 @@ public abstract class AbstractRealtimeSession : IDisposable
                         }
                     },
                     CancellationToken.None,
-                    TaskContinuationOptions.OnlyOnFaulted,
+                    // Registered before the caller awaits, so OnError runs before the caller sees the failure.
+                    TaskContinuationOptions.OnlyOnFaulted
+                        | TaskContinuationOptions.ExecuteSynchronously,
                     TaskScheduler.Default
                 )
             );
