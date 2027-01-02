@@ -1273,6 +1273,10 @@ internal static class AnthropicAssertions
         Assert.Equal("test-api-key", handler.Headers["x-api-key"]);
     }
 
+    // As upstream's expected value, with the runtime user agent that the test class replaces.
+    private static string AwsUserAgent =>
+        "ai-sdk-anthropic-aws/" + AiSdkVersion.Version + " testenv";
+
     public static async Task FetchBypassGet()
     {
         var call = AnthropicAwsFetch.Prepare(
@@ -1287,11 +1291,12 @@ internal static class AnthropicAssertions
         );
         Assert.False(call.Signed);
         Assert.Equal("GET", call.Method);
-        Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
         Assert.False(call.Headers.ContainsKey("authorization"));
 
         var sent = await SendSigV4("GET", null).ConfigureAwait(false);
         Assert.Equal("GET", sent.Method);
+        Assert.Equal(AwsUserAgent, sent.Headers["user-agent"]);
         Assert.False(sent.Headers.ContainsKey("authorization"));
     }
 
@@ -1310,9 +1315,11 @@ internal static class AnthropicAssertions
         Assert.False(call.Signed);
         Assert.Equal("POST", call.Method);
         Assert.False(call.Headers.ContainsKey("authorization"));
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
 
         var sent = await SendSigV4("POST", null).ConfigureAwait(false);
         Assert.Equal("POST", sent.Method);
+        Assert.Equal(AwsUserAgent, sent.Headers["user-agent"]);
         Assert.False(sent.Headers.ContainsKey("authorization"));
     }
 
@@ -1349,10 +1356,7 @@ internal static class AnthropicAssertions
             call.Headers["authorization"]
         );
         Assert.Equal("test-session-token", call.Headers["x-amz-security-token"]);
-        Assert.StartsWith(
-            "ai-sdk/anthropic-aws/" + AiSdkVersion.Version,
-            call.Headers["user-agent"]
-        );
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
         Assert.Equal("{\"test\": \"data\"}", call.Body);
 
         var sent = await SendSigV4(
@@ -1366,6 +1370,7 @@ internal static class AnthropicAssertions
         Assert.Equal("value", sent.Headers["custom-header"]);
         Assert.False(sent.Headers.ContainsKey("empty-header"));
         AssertSigned(sent);
+        Assert.Equal(AwsUserAgent, sent.Headers["user-agent"]);
         Assert.Equal("test-session-token", sent.Headers["x-amz-security-token"]);
         Assert.Equal("{\"test\": \"data\"}", sent.Body);
     }
@@ -1398,6 +1403,7 @@ internal static class AnthropicAssertions
         Assert.Equal("value", call.Headers["custom-header"]);
         Assert.Equal("from-request", call.Headers["x-from-request"]);
         Assert.True(call.Signed);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
 
         var sent = await SendSigV4(
                 "POST",
@@ -1415,6 +1421,7 @@ internal static class AnthropicAssertions
         Assert.Equal("value", sent.Headers["custom-header"]);
         Assert.Equal("from-request", sent.Headers["x-from-request"]);
         AssertSigned(sent);
+        Assert.Equal(AwsUserAgent, sent.Headers["user-agent"]);
     }
 
     public static async Task FetchRequestOnly()
@@ -1443,10 +1450,7 @@ internal static class AnthropicAssertions
             "Credential=test-access-key/20240315/us-west-2/aws-external-anthropic/aws4_request",
             call.Headers["authorization"]
         );
-        Assert.StartsWith(
-            "ai-sdk/anthropic-aws/" + AiSdkVersion.Version,
-            call.Headers["user-agent"]
-        );
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
         Assert.True(call.Signed);
 
         var sent = await SendSigV4(
@@ -1459,6 +1463,7 @@ internal static class AnthropicAssertions
         Assert.StartsWith("application/json", sent.Headers["content-type"]);
         Assert.Equal("from-request", sent.Headers["x-from-request"]);
         AssertSigned(sent);
+        Assert.Equal(AwsUserAgent, sent.Headers["user-agent"]);
     }
 
     public static async Task FetchObjectBody()
@@ -1617,6 +1622,7 @@ internal static class AnthropicAssertions
         Assert.Contains("SignedHeaders=host;x-amz-date;x-ascii,", sent.Headers["authorization"]);
         Assert.Equal("plain", sent.Headers["x-ascii"]);
         Assert.Equal("Example \u00B7 App", sent.Headers["x-title"]);
+        Assert.Equal(AwsUserAgent, sent.Headers["user-agent"]);
     }
 
     public static async Task FetchUndefinedInit()
@@ -1633,9 +1639,11 @@ internal static class AnthropicAssertions
         );
         Assert.Equal("GET", call.Method);
         Assert.False(call.Signed);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
 
         var sent = await SendSigV4("GET", null).ConfigureAwait(false);
         Assert.Equal("GET", sent.Method);
+        Assert.Equal(AwsUserAgent, sent.Headers["user-agent"]);
         Assert.False(sent.Headers.ContainsKey("authorization"));
     }
 
@@ -1714,7 +1722,7 @@ internal static class AnthropicAssertions
         Assert.Equal("{\"test\": \"data\"}", call.Body);
         Assert.Equal("application/json", call.Headers["content-type"]);
         Assert.Equal("test-api-key-123", call.Headers["x-api-key"]);
-        Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
     }
 
     public static void ApiKeyMerge()
@@ -1735,7 +1743,7 @@ internal static class AnthropicAssertions
         Assert.Equal("custom-value", call.Headers["custom-header"]);
         Assert.Equal("req-123", call.Headers["x-request-id"]);
         Assert.Equal("test-api-key-456", call.Headers["x-api-key"]);
-        Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
     }
 
     public static void ApiKeyHeadersInstance()
@@ -1754,7 +1762,7 @@ internal static class AnthropicAssertions
         Assert.Equal("application/json", call.Headers["content-type"]);
         Assert.Equal("value", call.Headers["x-custom"]);
         Assert.Equal("test-api-key-789", call.Headers["x-api-key"]);
-        Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
     }
 
     public static void ApiKeyHeaderArray()
@@ -1773,6 +1781,7 @@ internal static class AnthropicAssertions
         Assert.Equal("application/json", call.Headers["content-type"]);
         Assert.Equal("array-value", call.Headers["x-array-header"]);
         Assert.Equal("test-api-key-array", call.Headers["x-api-key"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
     }
 
     public static void ApiKeyGet()
@@ -1788,7 +1797,7 @@ internal static class AnthropicAssertions
         Assert.Equal("GET", call.Method);
         Assert.Equal("application/json", call.Headers["accept"]);
         Assert.Equal("test-api-key-get", call.Headers["x-api-key"]);
-        Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
     }
 
     public static void ApiKeyNoHeaders()
@@ -1803,7 +1812,7 @@ internal static class AnthropicAssertions
         Assert.Equal("POST", call.Method);
         Assert.Equal("{\"test\": \"data\"}", call.Body);
         Assert.Equal("test-api-key-no-headers", call.Headers["x-api-key"]);
-        Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
         Assert.False(call.Headers.ContainsKey("authorization"));
     }
 
@@ -1818,7 +1827,7 @@ internal static class AnthropicAssertions
         );
         Assert.Equal(string.Empty, call.Method);
         Assert.Equal("test-api-key-undefined", call.Headers["x-api-key"]);
-        Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
         Assert.False(call.Signed);
     }
 
@@ -1837,7 +1846,7 @@ internal static class AnthropicAssertions
         );
         Assert.Equal("application/json", call.Headers["content-type"]);
         Assert.Equal("test-api-key-override", call.Headers["x-api-key"]);
-        Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
     }
 
     public static void ApiKeyDefaultFetch()
@@ -1848,7 +1857,7 @@ internal static class AnthropicAssertions
         Assert.Equal("POST", call.Method);
         Assert.Equal("{\"test\": \"data\"}", call.Body);
         Assert.Equal("test-api-key-default", call.Headers["x-api-key"]);
-        Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
     }
 
     public static void ApiKeyLazyFetch()
@@ -1866,7 +1875,7 @@ internal static class AnthropicAssertions
         Assert.Equal("POST", call.Method);
         Assert.Equal("{\"test\": \"data\"}", call.Body);
         Assert.Equal("test-api-key-lazy", call.Headers["x-api-key"]);
-        Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
     }
 
     public static void ApiKeyEmpty()
@@ -1879,7 +1888,7 @@ internal static class AnthropicAssertions
             null
         );
         Assert.Equal(string.Empty, call.Headers["x-api-key"]);
-        Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
         Assert.Equal("{\"test\": \"data\"}", call.Body);
     }
 
@@ -1897,7 +1906,7 @@ internal static class AnthropicAssertions
         Assert.Equal(body, call.Body);
         Assert.Equal("application/json", call.Headers["content-type"]);
         Assert.Equal("test-api-key-preserve", call.Headers["x-api-key"]);
-        Assert.Equal(AnthropicAwsFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(AwsUserAgent, call.Headers["user-agent"]);
     }
 
     public static async Task BashAbort(string command)

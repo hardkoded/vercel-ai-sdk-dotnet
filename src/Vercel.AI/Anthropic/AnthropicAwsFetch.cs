@@ -84,9 +84,11 @@ public sealed class AnthropicAwsPreparedCall
 /// </summary>
 public static class AnthropicAwsFetch
 {
-    /// <summary>User agent sent on every AWS request. The runtime segment is dotnet.</summary>
-    public static readonly string UserAgent =
-        "ai-sdk/anthropic-aws/" + AiSdkVersion.Version + " runtime/dotnet";
+    /// <summary>
+    /// The suffix of this package in the user agent. Every AWS request appends it, and the runtime user agent, to a
+    /// configured <c>user-agent</c>.
+    /// </summary>
+    public static readonly string UserAgent = "ai-sdk-anthropic-aws/" + AiSdkVersion.Version;
 
     /// <summary>SigV4 service name.</summary>
     public const string Service = "aws-external-anthropic";
@@ -119,7 +121,11 @@ public static class AnthropicAwsFetch
             text = objectBody.StringifyJson();
         }
 
-        merged["user-agent"] = UserAgent;
+        merged = ProviderValues.WithUserAgentSuffix(
+            merged!,
+            UserAgent,
+            ApiCall.GetRuntimeEnvironmentUserAgent()
+        );
         if (verb != "POST" || string.IsNullOrEmpty(text))
         {
             return new AnthropicAwsPreparedCall(verb, url, text, merged, false);
@@ -188,7 +194,7 @@ public static class AnthropicAwsFetch
     }
 
     /// <summary>
-    /// Adds <c>x-api-key</c> and the AWS user-agent without signing.
+    /// Adds <c>x-api-key</c> and the AWS user-agent suffix without signing.
     /// The API key replaces any caller-supplied <c>x-api-key</c>.
     /// </summary>
     public static AnthropicAwsPreparedCall PrepareApiKey(
@@ -201,7 +207,11 @@ public static class AnthropicAwsFetch
     {
         var merged = new Dictionary<string, string>(StringComparer.Ordinal);
         Copy(merged, headers);
-        merged["user-agent"] = UserAgent;
+        merged = ProviderValues.WithUserAgentSuffix(
+            merged!,
+            UserAgent,
+            ApiCall.GetRuntimeEnvironmentUserAgent()
+        );
         merged["x-api-key"] = apiKey ?? string.Empty;
         return new AnthropicAwsPreparedCall(method ?? string.Empty, url, body, merged, false);
     }

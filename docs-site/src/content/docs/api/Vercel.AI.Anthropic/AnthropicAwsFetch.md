@@ -42,7 +42,7 @@ SigV4 service name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L94)
 
 <a id="Vercel_AI_Anthropic_AnthropicAwsFetch_UserAgent"></a>
 
@@ -54,11 +54,12 @@ public static readonly string UserAgent
 ```
 
 
-User agent sent on every AWS request. The runtime segment is dotnet.
+The suffix of this package in the user agent. Every AWS request appends it, and the runtime user agent, to a
+configured `user-agent`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L91)
 
 ## Methods
 
@@ -92,7 +93,7 @@ String bodies are left unchanged. Byte bodies are decoded as UTF-8. Other object
 
 **Returns:** [AnthropicAwsPreparedCall](/api/Vercel.AI.Anthropic/AnthropicAwsPreparedCall/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L100)
 
 <a id="Vercel_AI_Anthropic_AnthropicAwsFetch_PrepareApiKey_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicAwsFetch_PrepareApiKey_System_String_System_String_System_String_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
@@ -105,7 +106,7 @@ public static AnthropicAwsPreparedCall PrepareApiKey(string apiKey, string url, 
 ```
 
 
-Adds `x-api-key` and the AWS user-agent without signing.
+Adds `x-api-key` and the AWS user-agent suffix without signing.
 The API key replaces any caller-supplied `x-api-key`.
 
 **Parameters**
@@ -120,4 +121,4 @@ The API key replaces any caller-supplied `x-api-key`.
 
 **Returns:** [AnthropicAwsPreparedCall](/api/Vercel.AI.Anthropic/AnthropicAwsPreparedCall/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L136)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L200)

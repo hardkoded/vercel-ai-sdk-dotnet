@@ -198,7 +198,11 @@ internal sealed class CaptureHandler : HttpMessageHandler
         Headers.Clear();
         foreach (var header in request.Headers)
         {
-            Headers[header.Key] = string.Join(",", header.Value);
+            // HttpClient sends the products of a user agent with spaces between them.
+            var separator = header.Key.Equals("user-agent", StringComparison.OrdinalIgnoreCase)
+                ? " "
+                : ",";
+            Headers[header.Key] = string.Join(separator, header.Value);
         }
 
         if (request.Headers.Authorization != null)

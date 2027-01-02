@@ -3,13 +3,22 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.Anthropic;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tests.AnthropicAwsFetchTests;
 
 /// <summary>Port of <c>anthropic-aws-fetch.test.ts</c> &gt; <c>createSigV4FetchFunction</c>.</summary>
 [Collection("AnthropicParity")]
-public sealed class CreateSigV4FetchFunctionTests
+public sealed class CreateSigV4FetchFunctionTests : IDisposable
 {
+    private readonly Func<string> _runtime = ApiCall.GetRuntimeEnvironmentUserAgent;
+
+    // Upstream mocks getRuntimeEnvironmentUserAgent. The collection does not run in parallel with others.
+    public CreateSigV4FetchFunctionTests() =>
+        ApiCall.GetRuntimeEnvironmentUserAgent = () => "testenv";
+
+    public void Dispose() => ApiCall.GetRuntimeEnvironmentUserAgent = _runtime;
+
     [Fact]
     [UpstreamTest(
         "packages/anthropic-aws/src/anthropic-aws-fetch.test.ts::createSigV4FetchFunction::should bypass signing for non-POST requests",

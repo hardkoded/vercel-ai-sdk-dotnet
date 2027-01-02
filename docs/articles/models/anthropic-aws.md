@@ -17,7 +17,9 @@ Set `AnthropicOptions.WorkspaceId` or the `ANTHROPIC_AWS_WORKSPACE_ID` environme
 
 ## Request headers
 
-`AnthropicOptions.Headers` are added to every request. Unlike the [Anthropic provider](anthropic.md#request-headers), the API key or auth token replaces a configured `x-api-key` or `Authorization` header, and a configured `user-agent` is replaced.
+`AnthropicOptions.Headers` are added to every request. Unlike the [Anthropic provider](anthropic.md#request-headers), the API key or auth token replaces a configured `x-api-key` or `Authorization` header.
+
+A configured `user-agent`, from `AnthropicOptions.Headers` or from one call, keeps its value. `ai-sdk-anthropic-aws/<version>` and the runtime user agent are appended to it as each request is sent, so `CreateHeadersAsync` does not include them.
 
 ## Model capabilities
 
