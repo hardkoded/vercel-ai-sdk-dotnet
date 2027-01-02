@@ -15,15 +15,15 @@ Namespace: [Vercel.AI.Provider](/api/Vercel.AI.Provider/)
 
 
 ```csharp
-public sealed class GeneratedDocumentSource : GeneratedContent
+public sealed class GeneratedDocumentSource : Source
 ```
 
 
 A document source, such as a retrieved file or a cited document.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GeneratedContent](/api/Vercel.AI.Provider/GeneratedContent/)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GeneratedContent](/api/Vercel.AI.Provider/GeneratedContent/) → [Source](/api/Vercel.AI.Provider/Source/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L448)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L466)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ Creates a document source.
 | `filename` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L451)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L469)
 
 ## Properties
 
@@ -69,24 +69,7 @@ Optional file name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L477)
-
-<a id="Vercel_AI_Provider_GeneratedDocumentSource_Id_"></a>
-<a id="Vercel_AI_Provider_GeneratedDocumentSource_Id"></a>
-
-### Id
-
-
-```csharp
-public string Id { get; }
-```
-
-
-Source id.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L468)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L493)
 
 <a id="Vercel_AI_Provider_GeneratedDocumentSource_MediaType_"></a>
 <a id="Vercel_AI_Provider_GeneratedDocumentSource_MediaType"></a>
@@ -103,24 +86,7 @@ IANA media type of the document.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L471)
-
-<a id="Vercel_AI_Provider_GeneratedDocumentSource_ProviderMetadata_"></a>
-<a id="Vercel_AI_Provider_GeneratedDocumentSource_ProviderMetadata"></a>
-
-### ProviderMetadata
-
-
-```csharp
-public JsonElement? ProviderMetadata { get; }
-```
-
-
-Provider-specific source metadata, such as a file id or a page range.
-
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L480)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L487)
 
 <a id="Vercel_AI_Provider_GeneratedDocumentSource_Title_"></a>
 <a id="Vercel_AI_Provider_GeneratedDocumentSource_Title"></a>
@@ -137,4 +103,4 @@ Document title.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L474)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L490)

@@ -23,7 +23,7 @@ Options for [GenerateImageAsync(GenerateImageRequest, CancellationToken)](/api/V
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L349)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L360)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Aspect ratio such as `16:9`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L373)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L384)
 
 <a id="Vercel_AI_Operations_GenerateImageRequest_MaxImagesPerCall_"></a>
 <a id="Vercel_AI_Operations_GenerateImageRequest_MaxImagesPerCall"></a>
@@ -59,7 +59,7 @@ Overrides the model's maximum images per call.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L367)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L378)
 
 <a id="Vercel_AI_Operations_GenerateImageRequest_Model_"></a>
 <a id="Vercel_AI_Operations_GenerateImageRequest_Model"></a>
@@ -76,7 +76,7 @@ Image model. Takes precedence over [ModelId](#Vercel_AI_Operations_GenerateImage
 
 **Value:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L352)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L363)
 
 <a id="Vercel_AI_Operations_GenerateImageRequest_ModelId_"></a>
 <a id="Vercel_AI_Operations_GenerateImageRequest_ModelId"></a>
@@ -93,7 +93,7 @@ Model id resolved through the default provider, or Gateway when none is set. Use
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L355)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L366)
 
 <a id="Vercel_AI_Operations_GenerateImageRequest_N_"></a>
 <a id="Vercel_AI_Operations_GenerateImageRequest_N"></a>
@@ -110,7 +110,7 @@ Number of images. Default 1.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L364)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L375)
 
 <a id="Vercel_AI_Operations_GenerateImageRequest_Prompt_"></a>
 <a id="Vercel_AI_Operations_GenerateImageRequest_Prompt"></a>
@@ -127,7 +127,7 @@ Text or edit prompt.
 
 **Value:** [ImagePrompt](/api/Vercel.AI.Operations/ImagePrompt/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L361)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L372)
 
 <a id="Vercel_AI_Operations_GenerateImageRequest_Seed_"></a>
 <a id="Vercel_AI_Operations_GenerateImageRequest_Seed"></a>
@@ -144,7 +144,7 @@ Seed.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L376)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L387)
 
 <a id="Vercel_AI_Operations_GenerateImageRequest_Size_"></a>
 <a id="Vercel_AI_Operations_GenerateImageRequest_Size"></a>
@@ -161,7 +161,7 @@ Size such as `1024x1024`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L370)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L381)
 
 <a id="Vercel_AI_Operations_GenerateImageRequest_Text_"></a>
 <a id="Vercel_AI_Operations_GenerateImageRequest_Text"></a>
@@ -178,4 +178,4 @@ Text prompt. Ignored when [Prompt](#Vercel_AI_Operations_GenerateImageRequest_Pr
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L358)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L369)

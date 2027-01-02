@@ -23,7 +23,7 @@ Arguments for streaming transcription.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L191)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L193)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates a stream call.
 | `includeRawChunks` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L194)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L196)
 
 <a id="Vercel_AI_Operations_TranscriptionStreamCall__ctor_Vercel_AI_Operations_AudioChunkStream_Vercel_AI_Operations_AudioFormat_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Nullable_System_Boolean__System_Threading_CancellationToken_System_Exception_"></a>
 
@@ -77,7 +77,7 @@ Creates a stream call that fails with `abortReason` when cancelled.
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 | `abortReason` | [Exception](https://learn.microsoft.com/dotnet/api/system.exception) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L213)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L215)
 
 ## Properties
 
@@ -96,7 +96,7 @@ Error the stream fails with when [CancellationToken](#Vercel_AI_Operations_Trans
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L254)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L256)
 
 <a id="Vercel_AI_Operations_TranscriptionStreamCall_Audio_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStreamCall_Audio"></a>
@@ -113,7 +113,7 @@ Audio stream.
 
 **Value:** [AudioChunkStream](/api/Vercel.AI.Operations/AudioChunkStream/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L234)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L236)
 
 <a id="Vercel_AI_Operations_TranscriptionStreamCall_CancellationToken_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStreamCall_CancellationToken"></a>
@@ -130,7 +130,7 @@ Cancellation token shared with `fullStream` cancellation.
 
 **Value:** [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L251)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L253)
 
 <a id="Vercel_AI_Operations_TranscriptionStreamCall_Headers_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStreamCall_Headers"></a>
@@ -147,7 +147,7 @@ Headers including the user-agent suffix.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L245)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L247)
 
 <a id="Vercel_AI_Operations_TranscriptionStreamCall_IncludeRawChunks_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStreamCall_IncludeRawChunks"></a>
@@ -164,7 +164,7 @@ When true, raw parts are requested.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L248)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L250)
 
 <a id="Vercel_AI_Operations_TranscriptionStreamCall_InputAudioFormat_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStreamCall_InputAudioFormat"></a>
@@ -181,7 +181,7 @@ Input audio format.
 
 **Value:** [AudioFormat](/api/Vercel.AI.Operations/AudioFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L237)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L239)
 
 <a id="Vercel_AI_Operations_TranscriptionStreamCall_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStreamCall_ProviderOptions"></a>
@@ -198,4 +198,4 @@ Provider options.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L240)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L242)

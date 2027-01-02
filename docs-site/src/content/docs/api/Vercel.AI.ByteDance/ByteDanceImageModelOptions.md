@@ -25,7 +25,7 @@ ByteDance image options. Assign it to `ProviderOptions` as it is. Maps to `ByteD
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L46)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Options this class does not model, sent as they are. A typed property wins over 
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L90)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_Entries_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_Entries"></a>
@@ -61,7 +61,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L69)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_MaxImages_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_MaxImages"></a>
@@ -78,7 +78,7 @@ Maximum number of images of a sequential generation.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L84)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_OptimizePromptMode_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_OptimizePromptMode"></a>
@@ -95,7 +95,7 @@ Prompt optimization mode.
 
 **Value:** `ByteDanceOptimizePromptMode?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L87)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_OutputFormat_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_OutputFormat"></a>
@@ -112,7 +112,7 @@ Format of the generated image file.
 
 **Value:** `ByteDanceImageOutputFormat?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L75)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_SequentialImageGeneration_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_SequentialImageGeneration"></a>
@@ -129,7 +129,7 @@ Generates a batch of related images.
 
 **Value:** `ByteDanceSequentialImageGeneration?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L81)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_Size_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_Size"></a>
@@ -146,7 +146,7 @@ A resolution level such as `2K`. It overrides the top-level size.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L78)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_Watermark_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModelOptions_Watermark"></a>
@@ -163,7 +163,7 @@ Adds an "AI generated" watermark.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L72)
 
 ## Methods
 
@@ -182,4 +182,4 @@ Returns the options under `bytedance`. Options that are not set are omitted.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L93)

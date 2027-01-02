@@ -28,13 +28,13 @@ Voyage embedding result, including the raw response.
 ## Constructors
 
 <a id="Vercel_AI_Voyage_VoyageEmbeddingResult__ctor_"></a>
-<a id="Vercel_AI_Voyage_VoyageEmbeddingResult__ctor_System_Collections_Generic_IReadOnlyList_System_Single____System_Int32_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Text_Json_JsonElement_"></a>
+<a id="Vercel_AI_Voyage_VoyageEmbeddingResult__ctor_System_Collections_Generic_IReadOnlyList_System_Single____System_Double_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Text_Json_JsonElement_"></a>
 
-### `VoyageEmbeddingResult(IReadOnlyList<float[]>, int, IReadOnlyDictionary<string, string>, JsonElement)`
+### `VoyageEmbeddingResult(IReadOnlyList<float[]>, double, IReadOnlyDictionary<string, string>, JsonElement)`
 
 
 ```csharp
-public VoyageEmbeddingResult(IReadOnlyList<float[]> embeddings, int tokens, IReadOnlyDictionary<string, string> headers, JsonElement body)
+public VoyageEmbeddingResult(IReadOnlyList<float[]> embeddings, double tokens, IReadOnlyDictionary<string, string> headers, JsonElement body)
 ```
 
 
@@ -45,7 +45,7 @@ Creates an embedding result.
 | Name | Type | Description |
 | --- | --- | --- |
 | `embeddings` | [IReadOnlyList&lt;float\[\]&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
-| `tokens` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `tokens` | [double](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `body` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
@@ -111,12 +111,12 @@ Response headers.
 
 
 ```csharp
-public int Tokens { get; }
+public double Tokens { get; }
 ```
 
 
 Token count. Zero when the provider omits usage.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L64)

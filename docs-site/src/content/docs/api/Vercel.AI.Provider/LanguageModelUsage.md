@@ -23,18 +23,18 @@ Token counts for a model call.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L41)
 
 ## Constructors
 
 <a id="Vercel_AI_Provider_LanguageModelUsage__ctor_"></a>
-<a id="Vercel_AI_Provider_LanguageModelUsage__ctor_System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Text_Json_JsonElement__System_Nullable_System_Int32__System_Nullable_System_Int32__"></a>
+<a id="Vercel_AI_Provider_LanguageModelUsage__ctor_System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Text_Json_JsonElement__System_Nullable_System_Double__System_Nullable_System_Double__"></a>
 
-### LanguageModelUsage(int?, int?, int?, int?, int?, int?, JsonElement?, int?, int?)
+### LanguageModelUsage(double?, double?, double?, double?, double?, double?, JsonElement?, double?, double?)
 
 
 ```csharp
-public LanguageModelUsage(int? inputTokens, int? outputTokens, int? totalTokens, int? cacheReadTokens = null, int? cacheWriteTokens = null, int? reasoningTokens = null, JsonElement? raw = null, int? noCacheInputTokens = null, int? textTokens = null)
+public LanguageModelUsage(double? inputTokens, double? outputTokens, double? totalTokens, double? cacheReadTokens = null, double? cacheWriteTokens = null, double? reasoningTokens = null, JsonElement? raw = null, double? noCacheInputTokens = null, double? textTokens = null)
 ```
 
 
@@ -44,17 +44,17 @@ Creates usage counts.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `inputTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `outputTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `totalTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `cacheReadTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `cacheWriteTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `reasoningTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `inputTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `outputTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `totalTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `cacheReadTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `cacheWriteTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `reasoningTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `raw` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
-| `noCacheInputTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `textTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `noCacheInputTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `textTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L44)
 
 ## Properties
 
@@ -65,15 +65,15 @@ Creates usage counts.
 
 
 ```csharp
-public int? CacheReadTokens { get; }
+public double? CacheReadTokens { get; }
 ```
 
 
 Input tokens read from cache, when the provider reports them.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L79)
 
 <a id="Vercel_AI_Provider_LanguageModelUsage_CacheWriteTokens_"></a>
 <a id="Vercel_AI_Provider_LanguageModelUsage_CacheWriteTokens"></a>
@@ -82,15 +82,15 @@ Input tokens read from cache, when the provider reports them.
 
 
 ```csharp
-public int? CacheWriteTokens { get; }
+public double? CacheWriteTokens { get; }
 ```
 
 
 Input tokens written to cache, when the provider reports them.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L82)
 
 <a id="Vercel_AI_Provider_LanguageModelUsage_Empty_"></a>
 <a id="Vercel_AI_Provider_LanguageModelUsage_Empty"></a>
@@ -107,7 +107,7 @@ Zero usage.
 
 **Value:** [LanguageModelUsage](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L115)
 
 <a id="Vercel_AI_Provider_LanguageModelUsage_InputTokens_"></a>
 <a id="Vercel_AI_Provider_LanguageModelUsage_InputTokens"></a>
@@ -116,15 +116,15 @@ Zero usage.
 
 
 ```csharp
-public int? InputTokens { get; }
+public double? InputTokens { get; }
 ```
 
 
 Prompt tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L70)
 
 <a id="Vercel_AI_Provider_LanguageModelUsage_NoCacheInputTokens_"></a>
 <a id="Vercel_AI_Provider_LanguageModelUsage_NoCacheInputTokens"></a>
@@ -133,15 +133,15 @@ Prompt tokens.
 
 
 ```csharp
-public int? NoCacheInputTokens { get; }
+public double? NoCacheInputTokens { get; }
 ```
 
 
 Input tokens that were not served from cache, when the provider reports them.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L91)
 
 <a id="Vercel_AI_Provider_LanguageModelUsage_Null_"></a>
 <a id="Vercel_AI_Provider_LanguageModelUsage_Null"></a>
@@ -158,7 +158,7 @@ Usage with every count and [Raw](#Vercel_AI_Provider_LanguageModelUsage_Raw) uns
 
 **Value:** [LanguageModelUsage](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L118)
 
 <a id="Vercel_AI_Provider_LanguageModelUsage_OutputTokens_"></a>
 <a id="Vercel_AI_Provider_LanguageModelUsage_OutputTokens"></a>
@@ -167,15 +167,15 @@ Usage with every count and [Raw](#Vercel_AI_Provider_LanguageModelUsage_Raw) uns
 
 
 ```csharp
-public int? OutputTokens { get; }
+public double? OutputTokens { get; }
 ```
 
 
 Generated tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L73)
 
 <a id="Vercel_AI_Provider_LanguageModelUsage_Raw_"></a>
 <a id="Vercel_AI_Provider_LanguageModelUsage_Raw"></a>
@@ -192,7 +192,7 @@ Provider usage object, unchanged.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L88)
 
 <a id="Vercel_AI_Provider_LanguageModelUsage_ReasoningTokens_"></a>
 <a id="Vercel_AI_Provider_LanguageModelUsage_ReasoningTokens"></a>
@@ -201,15 +201,15 @@ Provider usage object, unchanged.
 
 
 ```csharp
-public int? ReasoningTokens { get; }
+public double? ReasoningTokens { get; }
 ```
 
 
 Output tokens spent on reasoning, when the provider reports them.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L85)
 
 <a id="Vercel_AI_Provider_LanguageModelUsage_TextTokens_"></a>
 <a id="Vercel_AI_Provider_LanguageModelUsage_TextTokens"></a>
@@ -218,15 +218,15 @@ Output tokens spent on reasoning, when the provider reports them.
 
 
 ```csharp
-public int? TextTokens { get; }
+public double? TextTokens { get; }
 ```
 
 
 Output tokens that were not reasoning tokens, when the provider reports them.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L94)
 
 <a id="Vercel_AI_Provider_LanguageModelUsage_TotalTokens_"></a>
 <a id="Vercel_AI_Provider_LanguageModelUsage_TotalTokens"></a>
@@ -235,15 +235,15 @@ Output tokens that were not reasoning tokens, when the provider reports them.
 
 
 ```csharp
-public int? TotalTokens { get; }
+public double? TotalTokens { get; }
 ```
 
 
 Input plus output tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L76)
 
 ## Methods
 
@@ -269,4 +269,4 @@ Adds two usage values. [Raw](#Vercel_AI_Provider_LanguageModelUsage_Raw) survive
 
 **Returns:** [LanguageModelUsage](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L97)

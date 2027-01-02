@@ -784,35 +784,6 @@ public interface IBatchModel
     Task<BatchJob> GetAsync(string id, CancellationToken cancellationToken);
 }
 
-/// <summary>An uploaded file.</summary>
-public sealed class UploadedFile
-{
-    /// <summary>Creates an uploaded file.</summary>
-    public UploadedFile(string id, string? fileName)
-    {
-        Id = id;
-        FileName = fileName;
-    }
-
-    /// <summary>Provider file id.</summary>
-    public string Id { get; }
-
-    /// <summary>File name.</summary>
-    public string? FileName { get; }
-}
-
-/// <summary>File store used by <c>uploadFile</c>.</summary>
-public interface IFileStore
-{
-    /// <summary>Uploads a file.</summary>
-    Task<UploadedFile> UploadFileAsync(
-        string fileName,
-        byte[] data,
-        string mediaType,
-        CancellationToken cancellationToken
-    );
-}
-
 /// <summary>A realtime session.</summary>
 public interface IRealtimeSession : IAsyncDisposable
 {
@@ -843,7 +814,7 @@ public interface IRealtimeModel
 /// Provider factory. Maps to <c>ProviderV4</c>. Modalities a provider does not implement throw
 /// <see cref="AiSdkException"/>.
 /// </summary>
-public abstract class ProviderBase : Operations.ISkillStoreProvider
+public abstract class ProviderBase : Operations.IFileStoreProvider, Operations.ISkillStoreProvider
 {
     /// <summary>Creates a provider.</summary>
     protected ProviderBase(string name)
@@ -915,7 +886,7 @@ public abstract class ProviderBase : Operations.ISkillStoreProvider
     }
 
     /// <summary>Returns a file store, or <see langword="null"/> when the provider has none (upstream's optional <c>files</c>).</summary>
-    public virtual IFileStore? FileStore()
+    public virtual Operations.IFileStore? FileStore()
     {
         return null;
     }
@@ -924,6 +895,12 @@ public abstract class ProviderBase : Operations.ISkillStoreProvider
     public virtual Operations.ISkillStore? SkillStore()
     {
         return null;
+    }
+
+    // uploadFile takes a provider: upstream calls its files()
+    Operations.IFileStore? Operations.IFileStoreProvider.Files()
+    {
+        return FileStore();
     }
 
     // uploadSkill takes a provider: upstream calls its skills()

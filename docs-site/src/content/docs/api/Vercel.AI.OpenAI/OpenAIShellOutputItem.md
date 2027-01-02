@@ -23,7 +23,7 @@ The output of one shell command.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L45)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The outcome of the shell execution.
 
 **Value:** [OpenAIShellOutcome](/api/Vercel.AI.OpenAI/OpenAIShellOutcome/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L54)
 
 <a id="Vercel_AI_OpenAI_OpenAIShellOutputItem_Stderr_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIShellOutputItem_Stderr"></a>
@@ -59,7 +59,7 @@ Standard error from the command.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L51)
 
 <a id="Vercel_AI_OpenAI_OpenAIShellOutputItem_Stdout_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIShellOutputItem_Stdout"></a>
@@ -76,4 +76,4 @@ Standard output from the command.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L48)

@@ -48,7 +48,7 @@ Encodes bytes as base64.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L555)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L581)
 
 <a id="Vercel_AI_ProviderUtils_ByteEncoding_ConvertToBase64_System_String_"></a>
 
@@ -70,7 +70,7 @@ Returns base64 text unchanged, or encodes bytes.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L549)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L575)
 
 <a id="Vercel_AI_ProviderUtils_ByteEncoding_FromBase64_"></a>
 <a id="Vercel_AI_ProviderUtils_ByteEncoding_FromBase64_System_String_"></a>
@@ -83,7 +83,8 @@ public static byte[] FromBase64(string text)
 ```
 
 
-Decodes standard or base64url text. An empty string decodes to an empty array.
+Decodes standard or base64url text, with complete or no padding, ignoring ASCII whitespace. An empty string
+decodes to an empty array. Maps to `convertBase64ToUint8Array`.
 
 **Parameters**
 
@@ -93,7 +94,7 @@ Decodes standard or base64url text. An empty string decodes to an empty array.
 
 **Returns:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L526)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L529)
 
 <a id="Vercel_AI_ProviderUtils_ByteEncoding_ToBase64_"></a>
 <a id="Vercel_AI_ProviderUtils_ByteEncoding_ToBase64_System_Byte___"></a>

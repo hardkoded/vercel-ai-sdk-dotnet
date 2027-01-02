@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.AssemblyAI](/api/Vercel.AI.AssemblyAI/)
 
 
 ```csharp
-public sealed class AssemblyAIProvider : OpenAICompatibleProvider, ISkillStoreProvider
+public sealed class AssemblyAIProvider : OpenAICompatibleProvider, IFileStoreProvider, ISkillStoreProvider
 ```
 
 
@@ -23,7 +23,7 @@ AssemblyAI provider.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAIProvider.cs#L432)
 

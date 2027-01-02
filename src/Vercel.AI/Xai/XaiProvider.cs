@@ -79,7 +79,7 @@ public sealed class XaiProvider : OpenAICompatibleProvider, Operations.IBatchPro
     }
 
     /// <inheritdoc />
-    public override IFileStore FileStore()
+    public override Operations.IFileStore FileStore()
     {
         return Files();
     }

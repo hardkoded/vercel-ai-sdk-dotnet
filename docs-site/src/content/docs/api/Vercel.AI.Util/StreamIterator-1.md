@@ -29,7 +29,7 @@ Async iterator over a [ReadableStream&lt;T&gt;](/api/Vercel.AI.Util/ReadableStre
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L769)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1184)
 
 ## Methods
 
@@ -48,7 +48,7 @@ Reads the next chunk.
 
 **Returns:** [Task&lt;IteratorResult&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L780)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1198)
 
 <a id="Vercel_AI_Util_StreamIterator_1_ReturnAsync_"></a>
 <a id="Vercel_AI_Util_StreamIterator_1_ReturnAsync_System_Object_"></a>
@@ -71,7 +71,7 @@ Stops iteration and cancels the stream.
 
 **Returns:** [Task&lt;IteratorResult&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L810)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1228)
 
 <a id="Vercel_AI_Util_StreamIterator_1_ThrowAsync_"></a>
 <a id="Vercel_AI_Util_StreamIterator_1_ThrowAsync_System_Exception_"></a>
@@ -84,7 +84,8 @@ public Task ThrowAsync(Exception error)
 ```
 
 
-Stops iteration, cancels the stream, and throws `error`.
+Stops iteration, cancels the stream, and throws `error`. When the cancel fails, its error is
+thrown instead, as upstream's `throw` does.
 
 **Parameters**
 
@@ -94,4 +95,4 @@ Stops iteration, cancels the stream, and throws `error`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L817)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1238)

@@ -795,22 +795,6 @@ public const string AnthropicClaudeOpus48Batch = "anthropic/claude-opus-4.8-batc
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L153)
 
-<a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeOpus48Fast"></a>
-
-### AnthropicClaudeOpus48Fast
-
-
-```csharp
-public const string AnthropicClaudeOpus48Fast = "anthropic/claude-opus-4.8-fast"
-```
-
-
-`anthropic/claude-opus-4.8-fast`.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L156)
-
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeOpus5"></a>
 
 ### AnthropicClaudeOpus5
@@ -825,7 +809,7 @@ public const string AnthropicClaudeOpus5 = "anthropic/claude-opus-5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L159)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L156)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeOpus55"></a>
 
@@ -841,7 +825,7 @@ public const string AnthropicClaudeOpus55 = "anthropic/claude-opus-5.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L165)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeOpus55Batch"></a>
 
@@ -857,7 +841,7 @@ public const string AnthropicClaudeOpus55Batch = "anthropic/claude-opus-5.5-batc
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L171)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L168)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeOpus55Fast"></a>
 
@@ -873,7 +857,7 @@ public const string AnthropicClaudeOpus55Fast = "anthropic/claude-opus-5.5-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L174)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L171)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeOpus56"></a>
 
@@ -889,7 +873,7 @@ public const string AnthropicClaudeOpus56 = "anthropic/claude-opus-5.6"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L177)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L174)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeOpus5Batch"></a>
 
@@ -905,7 +889,7 @@ public const string AnthropicClaudeOpus5Batch = "anthropic/claude-opus-5-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L162)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L159)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeOpus5Fast"></a>
 
@@ -921,7 +905,7 @@ public const string AnthropicClaudeOpus5Fast = "anthropic/claude-opus-5-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L165)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L162)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeSonnet45"></a>
 
@@ -937,7 +921,7 @@ public const string AnthropicClaudeSonnet45 = "anthropic/claude-sonnet-4.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L180)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L177)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeSonnet46"></a>
 
@@ -953,7 +937,7 @@ public const string AnthropicClaudeSonnet46 = "anthropic/claude-sonnet-4.6"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L183)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L180)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeSonnet46Batch"></a>
 
@@ -969,7 +953,7 @@ public const string AnthropicClaudeSonnet46Batch = "anthropic/claude-sonnet-4.6-
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L186)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L183)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeSonnet5"></a>
 
@@ -985,7 +969,7 @@ public const string AnthropicClaudeSonnet5 = "anthropic/claude-sonnet-5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L189)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L186)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeSonnet55"></a>
 
@@ -1001,7 +985,7 @@ public const string AnthropicClaudeSonnet55 = "anthropic/claude-sonnet-5.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L195)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L192)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeSonnet55Batch"></a>
 
@@ -1017,7 +1001,7 @@ public const string AnthropicClaudeSonnet55Batch = "anthropic/claude-sonnet-5.5-
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L198)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L195)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeSonnet56"></a>
 
@@ -1033,7 +1017,7 @@ public const string AnthropicClaudeSonnet56 = "anthropic/claude-sonnet-5.6"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L201)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L198)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_AnthropicClaudeSonnet5Batch"></a>
 
@@ -1049,7 +1033,7 @@ public const string AnthropicClaudeSonnet5Batch = "anthropic/claude-sonnet-5-bat
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L192)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L189)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_BytedanceSeed21Turbo"></a>
 
@@ -1065,7 +1049,7 @@ public const string BytedanceSeed21Turbo = "bytedance/seed-2.1-turbo"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L204)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L201)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_CallstackApex"></a>
 
@@ -1081,7 +1065,7 @@ public const string CallstackApex = "callstack/apex"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L207)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L204)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_CohereCommandA"></a>
 
@@ -1097,7 +1081,7 @@ public const string CohereCommandA = "cohere/command-a"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L210)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L207)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekR1"></a>
 
@@ -1113,7 +1097,7 @@ public const string DeepseekDeepseekR1 = "deepseek/deepseek-r1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L213)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L210)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV31"></a>
 
@@ -1129,7 +1113,7 @@ public const string DeepseekDeepseekV31 = "deepseek/deepseek-v3.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L216)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L213)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV32"></a>
 
@@ -1145,7 +1129,7 @@ public const string DeepseekDeepseekV32 = "deepseek/deepseek-v3.2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L219)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L216)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV32Thinking"></a>
 
@@ -1161,7 +1145,7 @@ public const string DeepseekDeepseekV32Thinking = "deepseek/deepseek-v3.2-thinki
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L222)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L219)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV41Flash"></a>
 
@@ -1177,7 +1161,7 @@ public const string DeepseekDeepseekV41Flash = "deepseek/deepseek-v4.1-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L240)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L237)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV41Flash1017"></a>
 
@@ -1193,7 +1177,7 @@ public const string DeepseekDeepseekV41Flash1017 = "deepseek/deepseek-v4.1-flash
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L243)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L240)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV41Flash1017Fast"></a>
 
@@ -1209,7 +1193,7 @@ public const string DeepseekDeepseekV41Flash1017Fast = "deepseek/deepseek-v4.1-f
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L243)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV41Flash1017Ultrafast"></a>
 
@@ -1225,7 +1209,7 @@ public const string DeepseekDeepseekV41Flash1017Ultrafast = "deepseek/deepseek-v
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L249)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L246)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV41Flash1214"></a>
 
@@ -1241,7 +1225,7 @@ public const string DeepseekDeepseekV41Flash1214 = "deepseek/deepseek-v4.1-flash
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L253)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L250)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV41Flash1214Fast"></a>
 
@@ -1257,7 +1241,7 @@ public const string DeepseekDeepseekV41Flash1214Fast = "deepseek/deepseek-v4.1-f
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L256)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L253)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV41Flash1214Ultrafast"></a>
 
@@ -1273,7 +1257,7 @@ public const string DeepseekDeepseekV41Flash1214Ultrafast = "deepseek/deepseek-v
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L259)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L256)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV41FlashFast"></a>
 
@@ -1289,7 +1273,7 @@ public const string DeepseekDeepseekV41FlashFast = "deepseek/deepseek-v4.1-flash
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L263)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L260)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV4Flash"></a>
 
@@ -1305,7 +1289,7 @@ public const string DeepseekDeepseekV4Flash = "deepseek/deepseek-v4-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L225)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L222)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV4Flash0731"></a>
 
@@ -1321,7 +1305,7 @@ public const string DeepseekDeepseekV4Flash0731 = "deepseek/deepseek-v4-flash-07
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L228)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L225)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV4FlashVisionExp"></a>
 
@@ -1337,7 +1321,7 @@ public const string DeepseekDeepseekV4FlashVisionExp = "deepseek/deepseek-v4-fla
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L231)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L228)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV4Pro"></a>
 
@@ -1353,7 +1337,7 @@ public const string DeepseekDeepseekV4Pro = "deepseek/deepseek-v4-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L234)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L231)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_DeepseekDeepseekV4Pro0813"></a>
 
@@ -1369,7 +1353,7 @@ public const string DeepseekDeepseekV4Pro0813 = "deepseek/deepseek-v4-pro-0813"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L237)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L234)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ElorianGlimpse"></a>
 
@@ -1385,7 +1369,7 @@ public const string ElorianGlimpse = "elorian/glimpse"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L266)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L263)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_FireworksEmber1"></a>
 
@@ -1401,7 +1385,7 @@ public const string FireworksEmber1 = "fireworks/ember-1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L269)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L266)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini25Flash"></a>
 
@@ -1417,7 +1401,7 @@ public const string GoogleGemini25Flash = "google/gemini-2.5-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L269)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini25FlashImage"></a>
 
@@ -1433,7 +1417,7 @@ public const string GoogleGemini25FlashImage = "google/gemini-2.5-flash-image"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L275)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L272)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini25FlashLite"></a>
 
@@ -1449,7 +1433,7 @@ public const string GoogleGemini25FlashLite = "google/gemini-2.5-flash-lite"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L278)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L275)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini25FlashLiteBatch"></a>
 
@@ -1465,7 +1449,7 @@ public const string GoogleGemini25FlashLiteBatch = "google/gemini-2.5-flash-lite
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L281)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L278)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini25Pro"></a>
 
@@ -1481,7 +1465,7 @@ public const string GoogleGemini25Pro = "google/gemini-2.5-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L284)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L281)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini31FlashImage"></a>
 
@@ -1497,7 +1481,7 @@ public const string GoogleGemini31FlashImage = "google/gemini-3.1-flash-image"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L296)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L293)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini31FlashLite"></a>
 
@@ -1513,7 +1497,7 @@ public const string GoogleGemini31FlashLite = "google/gemini-3.1-flash-lite"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L299)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L296)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini31FlashLiteBatch"></a>
 
@@ -1529,7 +1513,7 @@ public const string GoogleGemini31FlashLiteBatch = "google/gemini-3.1-flash-lite
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L302)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L299)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini31FlashLiteImage"></a>
 
@@ -1545,7 +1529,7 @@ public const string GoogleGemini31FlashLiteImage = "google/gemini-3.1-flash-lite
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L305)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L302)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini31ProPreview"></a>
 
@@ -1561,7 +1545,7 @@ public const string GoogleGemini31ProPreview = "google/gemini-3.1-pro-preview"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L308)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L305)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini31ProPreviewBatch"></a>
 
@@ -1577,7 +1561,7 @@ public const string GoogleGemini31ProPreviewBatch = "google/gemini-3.1-pro-previ
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L311)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L308)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini35Flash"></a>
 
@@ -1593,7 +1577,7 @@ public const string GoogleGemini35Flash = "google/gemini-3.5-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L314)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L311)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini35FlashLite"></a>
 
@@ -1609,7 +1593,7 @@ public const string GoogleGemini35FlashLite = "google/gemini-3.5-flash-lite"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L317)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L314)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini35FlashLiteBatch"></a>
 
@@ -1625,7 +1609,7 @@ public const string GoogleGemini35FlashLiteBatch = "google/gemini-3.5-flash-lite
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L320)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L317)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini36Flash"></a>
 
@@ -1641,7 +1625,7 @@ public const string GoogleGemini36Flash = "google/gemini-3.6-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L323)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L320)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini36FlashBatch"></a>
 
@@ -1657,7 +1641,7 @@ public const string GoogleGemini36FlashBatch = "google/gemini-3.6-flash-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L326)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L323)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini37Flash"></a>
 
@@ -1673,7 +1657,7 @@ public const string GoogleGemini37Flash = "google/gemini-3.7-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L329)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L326)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini38Flash"></a>
 
@@ -1689,7 +1673,7 @@ public const string GoogleGemini38Flash = "google/gemini-3.8-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L332)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L329)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini3Flash"></a>
 
@@ -1705,7 +1689,7 @@ public const string GoogleGemini3Flash = "google/gemini-3-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L287)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L284)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini3FlashBatch"></a>
 
@@ -1721,7 +1705,7 @@ public const string GoogleGemini3FlashBatch = "google/gemini-3-flash-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L290)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L287)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini3ProImage"></a>
 
@@ -1737,7 +1721,7 @@ public const string GoogleGemini3ProImage = "google/gemini-3-pro-image"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L293)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L290)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini4Argon"></a>
 
@@ -1753,7 +1737,7 @@ public const string GoogleGemini4Argon = "google/gemini-4-argon"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L335)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L332)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini4Carbon"></a>
 
@@ -1769,7 +1753,7 @@ public const string GoogleGemini4Carbon = "google/gemini-4-carbon"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L338)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L335)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini4Hydrogen"></a>
 
@@ -1785,7 +1769,7 @@ public const string GoogleGemini4Hydrogen = "google/gemini-4-hydrogen"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L341)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L338)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini4Neon"></a>
 
@@ -1801,7 +1785,7 @@ public const string GoogleGemini4Neon = "google/gemini-4-neon"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L344)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L341)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemini4NeonFast"></a>
 
@@ -1817,7 +1801,7 @@ public const string GoogleGemini4NeonFast = "google/gemini-4-neon-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L347)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L344)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGeminiHelium"></a>
 
@@ -1833,7 +1817,7 @@ public const string GoogleGeminiHelium = "google/gemini-helium"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L350)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L347)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGeminiNanoBanana21"></a>
 
@@ -1849,7 +1833,7 @@ public const string GoogleGeminiNanoBanana21 = "google/gemini-nano-banana-2.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L353)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L350)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGeminiNanoBanana3"></a>
 
@@ -1865,7 +1849,7 @@ public const string GoogleGeminiNanoBanana3 = "google/gemini-nano-banana-3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L356)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L353)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGeminiOmni12Flash"></a>
 
@@ -1881,7 +1865,7 @@ public const string GoogleGeminiOmni12Flash = "google/gemini-omni-1.2-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L359)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L356)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGeminiOmniFlashPreview"></a>
 
@@ -1897,7 +1881,7 @@ public const string GoogleGeminiOmniFlashPreview = "google/gemini-omni-flash-pre
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L362)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L359)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemma426bA4bIt"></a>
 
@@ -1913,7 +1897,7 @@ public const string GoogleGemma426bA4bIt = "google/gemma-4-26b-a4b-it"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L365)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L362)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_GoogleGemma431bIt"></a>
 
@@ -1929,7 +1913,7 @@ public const string GoogleGemma431bIt = "google/gemma-4-31b-it"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L368)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L365)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_HumansandAmpersandV01"></a>
 
@@ -1945,23 +1929,7 @@ public const string HumansandAmpersandV01 = "humansand/ampersand-v0.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L371)
-
-<a id="Vercel_AI_Gateway_GatewayModelId_InceptionMercury3"></a>
-
-### InceptionMercury3
-
-
-```csharp
-public const string InceptionMercury3 = "inception/mercury-3"
-```
-
-
-`inception/mercury-3`.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L374)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L368)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_InclusionaiLing30Flash"></a>
 
@@ -1977,7 +1945,7 @@ public const string InclusionaiLing30Flash = "inclusionai/ling-3.0-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L377)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L371)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_InclusionaiLing30FlashFin"></a>
 
@@ -1993,7 +1961,7 @@ public const string InclusionaiLing30FlashFin = "inclusionai/ling-3.0-flash-fin"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L380)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L374)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_InclusionaiLing30FlashSante"></a>
 
@@ -2009,7 +1977,7 @@ public const string InclusionaiLing30FlashSante = "inclusionai/ling-3.0-flash-sa
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L383)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L377)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_InclusionaiLing30FlashVl"></a>
 
@@ -2025,7 +1993,7 @@ public const string InclusionaiLing30FlashVl = "inclusionai/ling-3.0-flash-vl"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L386)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L380)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_InclusionaiLing31Flash"></a>
 
@@ -2041,7 +2009,7 @@ public const string InclusionaiLing31Flash = "inclusionai/ling-3.1-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L389)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L383)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_InclusionaiLing31Flash1019"></a>
 
@@ -2057,7 +2025,7 @@ public const string InclusionaiLing31Flash1019 = "inclusionai/ling-3.1-flash-101
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L392)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L386)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_InferenceNetSchematronV2Small"></a>
 
@@ -2073,7 +2041,7 @@ public const string InferenceNetSchematronV2Small = "inference-net/schematron-v2
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L395)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L389)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_InferenceNetSchematronV2Turbo"></a>
 
@@ -2089,7 +2057,7 @@ public const string InferenceNetSchematronV2Turbo = "inference-net/schematron-v2
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L398)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L392)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_InterfazeInterfazeBeta"></a>
 
@@ -2105,7 +2073,7 @@ public const string InterfazeInterfazeBeta = "interfaze/interfaze-beta"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L401)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L395)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_JuiceJuice1"></a>
 
@@ -2121,7 +2089,7 @@ public const string JuiceJuice1 = "juice/juice-1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L404)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L398)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_LiquidLfm2524bA2b"></a>
 
@@ -2137,7 +2105,7 @@ public const string LiquidLfm2524bA2b = "liquid/lfm2.5-24b-a2b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L407)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L401)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MeituanLongcat25"></a>
 
@@ -2153,7 +2121,7 @@ public const string MeituanLongcat25 = "meituan/longcat-2.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L410)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L404)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaLlama3170b"></a>
 
@@ -2169,7 +2137,7 @@ public const string MetaLlama3170b = "meta/llama-3.1-70b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L413)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L407)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaLlama318b"></a>
 
@@ -2185,7 +2153,7 @@ public const string MetaLlama318b = "meta/llama-3.1-8b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L416)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L410)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaLlama3370b"></a>
 
@@ -2201,7 +2169,7 @@ public const string MetaLlama3370b = "meta/llama-3.3-70b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L419)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L413)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaLlama4Maverick"></a>
 
@@ -2217,7 +2185,7 @@ public const string MetaLlama4Maverick = "meta/llama-4-maverick"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L422)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L416)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaLlama4Scout"></a>
 
@@ -2233,7 +2201,7 @@ public const string MetaLlama4Scout = "meta/llama-4-scout"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L425)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L419)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaLlamaGuard412b"></a>
 
@@ -2249,7 +2217,7 @@ public const string MetaLlamaGuard412b = "meta/llama-guard-4-12b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L428)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L422)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaMuseEmber"></a>
 
@@ -2265,7 +2233,7 @@ public const string MetaMuseEmber = "meta/muse-ember"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L431)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L425)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaMuseEmber11"></a>
 
@@ -2281,7 +2249,7 @@ public const string MetaMuseEmber11 = "meta/muse-ember-1.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L434)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L428)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaMuseGlimmer15"></a>
 
@@ -2297,7 +2265,7 @@ public const string MetaMuseGlimmer15 = "meta/muse-glimmer-1.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L437)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L431)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaMuseGlimmer30b"></a>
 
@@ -2313,7 +2281,7 @@ public const string MetaMuseGlimmer30b = "meta/muse-glimmer-30b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L440)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L434)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaMuseSpark11"></a>
 
@@ -2329,7 +2297,7 @@ public const string MetaMuseSpark11 = "meta/muse-spark-1.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L443)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L437)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaMuseSpark12"></a>
 
@@ -2345,7 +2313,7 @@ public const string MetaMuseSpark12 = "meta/muse-spark-1.2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L446)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L440)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaMuseSpark13"></a>
 
@@ -2361,7 +2329,7 @@ public const string MetaMuseSpark13 = "meta/muse-spark-1.3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L449)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L443)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaMuseSparkOpen"></a>
 
@@ -2377,7 +2345,7 @@ public const string MetaMuseSparkOpen = "meta/muse-spark-open"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L452)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L446)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MetaMuseWonder10"></a>
 
@@ -2393,7 +2361,7 @@ public const string MetaMuseWonder10 = "meta/muse-wonder-1.0"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L455)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L449)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MinimaxMinimaxM21"></a>
 
@@ -2409,7 +2377,7 @@ public const string MinimaxMinimaxM21 = "minimax/minimax-m2.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L458)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L452)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MinimaxMinimaxM25"></a>
 
@@ -2425,7 +2393,7 @@ public const string MinimaxMinimaxM25 = "minimax/minimax-m2.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L461)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L455)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MinimaxMinimaxM3"></a>
 
@@ -2441,7 +2409,7 @@ public const string MinimaxMinimaxM3 = "minimax/minimax-m3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L464)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L458)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MinimaxMinimaxM31Flash"></a>
 
@@ -2457,7 +2425,7 @@ public const string MinimaxMinimaxM31Flash = "minimax/minimax-m3.1-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L467)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L461)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MinimaxMinimaxM4"></a>
 
@@ -2473,7 +2441,7 @@ public const string MinimaxMinimaxM4 = "minimax/minimax-m4"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L470)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L464)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MistralCodestral"></a>
 
@@ -2489,7 +2457,7 @@ public const string MistralCodestral = "mistral/codestral"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L473)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L467)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MistralMinistral14b"></a>
 
@@ -2505,7 +2473,7 @@ public const string MistralMinistral14b = "mistral/ministral-14b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L476)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L470)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MistralMinistral3b"></a>
 
@@ -2521,7 +2489,7 @@ public const string MistralMinistral3b = "mistral/ministral-3b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L479)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L473)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MistralMinistral8b"></a>
 
@@ -2537,7 +2505,7 @@ public const string MistralMinistral8b = "mistral/ministral-8b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L482)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L476)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MistralMistral5Flash"></a>
 
@@ -2553,7 +2521,7 @@ public const string MistralMistral5Flash = "mistral/mistral-5-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L485)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L479)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MistralMistral5Nano"></a>
 
@@ -2569,7 +2537,7 @@ public const string MistralMistral5Nano = "mistral/mistral-5-nano"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L488)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L482)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MistralMistralLarge3"></a>
 
@@ -2585,7 +2553,7 @@ public const string MistralMistralLarge3 = "mistral/mistral-large-3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L491)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L485)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MistralMistralLarge4"></a>
 
@@ -2601,7 +2569,7 @@ public const string MistralMistralLarge4 = "mistral/mistral-large-4"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L494)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L488)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MistralMistralMedium35"></a>
 
@@ -2617,7 +2585,7 @@ public const string MistralMistralMedium35 = "mistral/mistral-medium-3.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L497)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L491)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MistralMistralNemo"></a>
 
@@ -2633,7 +2601,7 @@ public const string MistralMistralNemo = "mistral/mistral-nemo"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L500)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L494)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MistralMistralSmall"></a>
 
@@ -2649,7 +2617,7 @@ public const string MistralMistralSmall = "mistral/mistral-small"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L503)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L497)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MixedbreadToast1"></a>
 
@@ -2665,7 +2633,7 @@ public const string MixedbreadToast1 = "mixedbread/toast-1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L506)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L500)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MoonshotaiKimiK25"></a>
 
@@ -2681,7 +2649,7 @@ public const string MoonshotaiKimiK25 = "moonshotai/kimi-k2.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L509)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L503)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MoonshotaiKimiK26"></a>
 
@@ -2697,7 +2665,7 @@ public const string MoonshotaiKimiK26 = "moonshotai/kimi-k2.6"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L512)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L506)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MoonshotaiKimiK3"></a>
 
@@ -2713,7 +2681,7 @@ public const string MoonshotaiKimiK3 = "moonshotai/kimi-k3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L515)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L509)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MoonshotaiKimiK31Pro"></a>
 
@@ -2729,7 +2697,7 @@ public const string MoonshotaiKimiK31Pro = "moonshotai/kimi-k3.1-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L521)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L515)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MoonshotaiKimiK31ProHighspeed"></a>
 
@@ -2745,7 +2713,23 @@ public const string MoonshotaiKimiK31ProHighspeed = "moonshotai/kimi-k3.1-pro-hi
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L524)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L518)
+
+<a id="Vercel_AI_Gateway_GatewayModelId_MoonshotaiKimiK32Flash"></a>
+
+### MoonshotaiKimiK32Flash
+
+
+```csharp
+public const string MoonshotaiKimiK32Flash = "moonshotai/kimi-k3.2-flash"
+```
+
+
+`moonshotai/kimi-k3.2-flash`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L521)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MoonshotaiKimiK3Fast"></a>
 
@@ -2761,7 +2745,7 @@ public const string MoonshotaiKimiK3Fast = "moonshotai/kimi-k3-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L518)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L512)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MorphMorphV3Fast"></a>
 
@@ -2777,7 +2761,7 @@ public const string MorphMorphV3Fast = "morph/morph-v3-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L527)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L524)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_MorphMorphV3Large"></a>
 
@@ -2793,7 +2777,7 @@ public const string MorphMorphV3Large = "morph/morph-v3-large"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L530)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L527)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_NvidiaNemotron35Lightning"></a>
 
@@ -2809,7 +2793,7 @@ public const string NvidiaNemotron35Lightning = "nvidia/nemotron-3.5-lightning"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L539)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L536)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_NvidiaNemotron35LightningFree"></a>
 
@@ -2825,7 +2809,7 @@ public const string NvidiaNemotron35LightningFree = "nvidia/nemotron-3.5-lightni
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L542)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L539)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_NvidiaNemotron35SuperVl"></a>
 
@@ -2841,7 +2825,7 @@ public const string NvidiaNemotron35SuperVl = "nvidia/nemotron-3.5-super-vl"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L545)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L542)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_NvidiaNemotron3Super120bA12b"></a>
 
@@ -2857,7 +2841,7 @@ public const string NvidiaNemotron3Super120bA12b = "nvidia/nemotron-3-super-120b
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L533)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L530)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_NvidiaNemotron3Ultra550bA55b"></a>
 
@@ -2873,7 +2857,7 @@ public const string NvidiaNemotron3Ultra550bA55b = "nvidia/nemotron-3-ultra-550b
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L536)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L533)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_NvidiaNemotronNano12bV2Vl"></a>
 
@@ -2889,7 +2873,7 @@ public const string NvidiaNemotronNano12bV2Vl = "nvidia/nemotron-nano-12b-v2-vl"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L548)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L545)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_NvidiaNemotronNano9bV2"></a>
 
@@ -2905,7 +2889,7 @@ public const string NvidiaNemotronNano9bV2 = "nvidia/nemotron-nano-9b-v2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L551)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L548)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt41"></a>
 
@@ -2921,7 +2905,7 @@ public const string OpenaiGpt41 = "openai/gpt-4.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L554)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L551)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt41Batch"></a>
 
@@ -2937,7 +2921,7 @@ public const string OpenaiGpt41Batch = "openai/gpt-4.1-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L557)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L554)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt41Fast"></a>
 
@@ -2953,7 +2937,7 @@ public const string OpenaiGpt41Fast = "openai/gpt-4.1-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L560)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L557)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt41Mini"></a>
 
@@ -2969,7 +2953,7 @@ public const string OpenaiGpt41Mini = "openai/gpt-4.1-mini"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L563)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L560)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt41MiniBatch"></a>
 
@@ -2985,7 +2969,7 @@ public const string OpenaiGpt41MiniBatch = "openai/gpt-4.1-mini-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L566)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L563)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt41MiniFast"></a>
 
@@ -3001,7 +2985,7 @@ public const string OpenaiGpt41MiniFast = "openai/gpt-4.1-mini-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L569)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L566)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt41Nano"></a>
 
@@ -3017,7 +3001,7 @@ public const string OpenaiGpt41Nano = "openai/gpt-4.1-nano"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L572)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L569)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt4o"></a>
 
@@ -3033,7 +3017,7 @@ public const string OpenaiGpt4o = "openai/gpt-4o"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L575)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L572)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt4oBatch"></a>
 
@@ -3049,7 +3033,7 @@ public const string OpenaiGpt4oBatch = "openai/gpt-4o-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L578)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L575)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt4oFast"></a>
 
@@ -3065,7 +3049,7 @@ public const string OpenaiGpt4oFast = "openai/gpt-4o-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L581)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L578)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt4oMini"></a>
 
@@ -3081,7 +3065,7 @@ public const string OpenaiGpt4oMini = "openai/gpt-4o-mini"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L584)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L581)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt4oMiniBatch"></a>
 
@@ -3097,7 +3081,7 @@ public const string OpenaiGpt4oMiniBatch = "openai/gpt-4o-mini-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L587)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L584)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt4oMiniFast"></a>
 
@@ -3113,7 +3097,7 @@ public const string OpenaiGpt4oMiniFast = "openai/gpt-4o-mini-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L590)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L587)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt5"></a>
 
@@ -3129,7 +3113,7 @@ public const string OpenaiGpt5 = "openai/gpt-5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L593)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L590)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt51Codex"></a>
 
@@ -3145,7 +3129,7 @@ public const string OpenaiGpt51Codex = "openai/gpt-5.1-codex"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L605)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L602)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt51CodexMax"></a>
 
@@ -3161,7 +3145,7 @@ public const string OpenaiGpt51CodexMax = "openai/gpt-5.1-codex-max"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L608)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L605)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt51CodexMini"></a>
 
@@ -3177,7 +3161,7 @@ public const string OpenaiGpt51CodexMini = "openai/gpt-5.1-codex-mini"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L611)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L608)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt51Thinking"></a>
 
@@ -3193,7 +3177,7 @@ public const string OpenaiGpt51Thinking = "openai/gpt-5.1-thinking"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L614)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L611)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt51ThinkingFast"></a>
 
@@ -3209,7 +3193,7 @@ public const string OpenaiGpt51ThinkingFast = "openai/gpt-5.1-thinking-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L617)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L614)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt52"></a>
 
@@ -3225,7 +3209,7 @@ public const string OpenaiGpt52 = "openai/gpt-5.2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L620)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L617)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt52Batch"></a>
 
@@ -3241,7 +3225,7 @@ public const string OpenaiGpt52Batch = "openai/gpt-5.2-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L623)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L620)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt52Codex"></a>
 
@@ -3257,7 +3241,7 @@ public const string OpenaiGpt52Codex = "openai/gpt-5.2-codex"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L626)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L623)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt52Fast"></a>
 
@@ -3273,7 +3257,7 @@ public const string OpenaiGpt52Fast = "openai/gpt-5.2-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L629)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L626)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt52Pro"></a>
 
@@ -3289,7 +3273,7 @@ public const string OpenaiGpt52Pro = "openai/gpt-5.2-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L632)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L629)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt53Codex"></a>
 
@@ -3305,7 +3289,7 @@ public const string OpenaiGpt53Codex = "openai/gpt-5.3-codex"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L635)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L632)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt53CodexFast"></a>
 
@@ -3321,7 +3305,7 @@ public const string OpenaiGpt53CodexFast = "openai/gpt-5.3-codex-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L638)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L635)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt54"></a>
 
@@ -3337,7 +3321,7 @@ public const string OpenaiGpt54 = "openai/gpt-5.4"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L641)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L638)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt54Batch"></a>
 
@@ -3353,7 +3337,7 @@ public const string OpenaiGpt54Batch = "openai/gpt-5.4-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L644)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L641)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt54Fast"></a>
 
@@ -3369,7 +3353,7 @@ public const string OpenaiGpt54Fast = "openai/gpt-5.4-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L647)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L644)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt54Mini"></a>
 
@@ -3385,7 +3369,7 @@ public const string OpenaiGpt54Mini = "openai/gpt-5.4-mini"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L650)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L647)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt54MiniBatch"></a>
 
@@ -3401,7 +3385,7 @@ public const string OpenaiGpt54MiniBatch = "openai/gpt-5.4-mini-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L653)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L650)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt54MiniFast"></a>
 
@@ -3417,7 +3401,7 @@ public const string OpenaiGpt54MiniFast = "openai/gpt-5.4-mini-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L656)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L653)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt54Nano"></a>
 
@@ -3433,7 +3417,7 @@ public const string OpenaiGpt54Nano = "openai/gpt-5.4-nano"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L659)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L656)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt54NanoBatch"></a>
 
@@ -3449,7 +3433,7 @@ public const string OpenaiGpt54NanoBatch = "openai/gpt-5.4-nano-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L662)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L659)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt54Pro"></a>
 
@@ -3465,7 +3449,7 @@ public const string OpenaiGpt54Pro = "openai/gpt-5.4-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L665)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L662)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt55"></a>
 
@@ -3481,7 +3465,7 @@ public const string OpenaiGpt55 = "openai/gpt-5.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L668)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L665)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt55Batch"></a>
 
@@ -3497,7 +3481,7 @@ public const string OpenaiGpt55Batch = "openai/gpt-5.5-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L671)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L668)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt55Fast"></a>
 
@@ -3513,7 +3497,7 @@ public const string OpenaiGpt55Fast = "openai/gpt-5.5-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L674)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L671)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt55Pro"></a>
 
@@ -3529,7 +3513,7 @@ public const string OpenaiGpt55Pro = "openai/gpt-5.5-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L677)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L674)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt55ProBatch"></a>
 
@@ -3545,7 +3529,7 @@ public const string OpenaiGpt55ProBatch = "openai/gpt-5.5-pro-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L680)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L677)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt56Luna"></a>
 
@@ -3561,7 +3545,7 @@ public const string OpenaiGpt56Luna = "openai/gpt-5.6-luna"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L683)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L680)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt56LunaBatch"></a>
 
@@ -3577,7 +3561,7 @@ public const string OpenaiGpt56LunaBatch = "openai/gpt-5.6-luna-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L686)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L683)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt56LunaFast"></a>
 
@@ -3593,7 +3577,7 @@ public const string OpenaiGpt56LunaFast = "openai/gpt-5.6-luna-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L689)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L686)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt56Sol"></a>
 
@@ -3609,7 +3593,7 @@ public const string OpenaiGpt56Sol = "openai/gpt-5.6-sol"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L692)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L689)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt56SolBatch"></a>
 
@@ -3625,7 +3609,7 @@ public const string OpenaiGpt56SolBatch = "openai/gpt-5.6-sol-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L695)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L692)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt56SolFast"></a>
 
@@ -3641,7 +3625,7 @@ public const string OpenaiGpt56SolFast = "openai/gpt-5.6-sol-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L698)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L695)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt56Terra"></a>
 
@@ -3657,7 +3641,7 @@ public const string OpenaiGpt56Terra = "openai/gpt-5.6-terra"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L701)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L698)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt56TerraBatch"></a>
 
@@ -3673,7 +3657,7 @@ public const string OpenaiGpt56TerraBatch = "openai/gpt-5.6-terra-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L704)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L701)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt56TerraFast"></a>
 
@@ -3689,7 +3673,7 @@ public const string OpenaiGpt56TerraFast = "openai/gpt-5.6-terra-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L707)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L704)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt5Codex"></a>
 
@@ -3705,7 +3689,7 @@ public const string OpenaiGpt5Codex = "openai/gpt-5-codex"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L596)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L593)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt5Mini"></a>
 
@@ -3721,7 +3705,7 @@ public const string OpenaiGpt5Mini = "openai/gpt-5-mini"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L599)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L596)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt5Nano"></a>
 
@@ -3737,7 +3721,7 @@ public const string OpenaiGpt5Nano = "openai/gpt-5-nano"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L602)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L599)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt61Sol"></a>
 
@@ -3753,7 +3737,7 @@ public const string OpenaiGpt61Sol = "openai/gpt-6.1-sol"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L737)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L734)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt61SolBatch"></a>
 
@@ -3769,7 +3753,7 @@ public const string OpenaiGpt61SolBatch = "openai/gpt-6.1-sol-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L740)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L737)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt61SolFast"></a>
 
@@ -3785,7 +3769,7 @@ public const string OpenaiGpt61SolFast = "openai/gpt-6.1-sol-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L743)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L740)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt61Terra"></a>
 
@@ -3801,7 +3785,7 @@ public const string OpenaiGpt61Terra = "openai/gpt-6.1-terra"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L746)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L743)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt61TerraFast"></a>
 
@@ -3817,7 +3801,7 @@ public const string OpenaiGpt61TerraFast = "openai/gpt-6.1-terra-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L749)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L746)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt62Astra"></a>
 
@@ -3833,7 +3817,7 @@ public const string OpenaiGpt62Astra = "openai/gpt-6.2-astra"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L752)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L749)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt62AstraFast"></a>
 
@@ -3849,7 +3833,7 @@ public const string OpenaiGpt62AstraFast = "openai/gpt-6.2-astra-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L755)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L752)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt62Sol"></a>
 
@@ -3865,7 +3849,7 @@ public const string OpenaiGpt62Sol = "openai/gpt-6.2-sol"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L758)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L755)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt62SolFast"></a>
 
@@ -3881,7 +3865,7 @@ public const string OpenaiGpt62SolFast = "openai/gpt-6.2-sol-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L761)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L758)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt63Astra"></a>
 
@@ -3897,7 +3881,7 @@ public const string OpenaiGpt63Astra = "openai/gpt-6.3-astra"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L764)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L761)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt63AstraFast"></a>
 
@@ -3913,7 +3897,7 @@ public const string OpenaiGpt63AstraFast = "openai/gpt-6.3-astra-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L767)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L764)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt6Astra"></a>
 
@@ -3929,7 +3913,7 @@ public const string OpenaiGpt6Astra = "openai/gpt-6-astra"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L710)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L707)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt6AstraBatch"></a>
 
@@ -3945,7 +3929,7 @@ public const string OpenaiGpt6AstraBatch = "openai/gpt-6-astra-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L713)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L710)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt6AstraFast"></a>
 
@@ -3961,7 +3945,7 @@ public const string OpenaiGpt6AstraFast = "openai/gpt-6-astra-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L716)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L713)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt6Luna"></a>
 
@@ -3977,7 +3961,7 @@ public const string OpenaiGpt6Luna = "openai/gpt-6-luna"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L719)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L716)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt6LunaBatch"></a>
 
@@ -3993,7 +3977,7 @@ public const string OpenaiGpt6LunaBatch = "openai/gpt-6-luna-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L722)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L719)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt6LunaFast"></a>
 
@@ -4009,7 +3993,7 @@ public const string OpenaiGpt6LunaFast = "openai/gpt-6-luna-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L725)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L722)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt6Sol"></a>
 
@@ -4025,7 +4009,7 @@ public const string OpenaiGpt6Sol = "openai/gpt-6-sol"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L728)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L725)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt6SolBatch"></a>
 
@@ -4041,7 +4025,7 @@ public const string OpenaiGpt6SolBatch = "openai/gpt-6-sol-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L731)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L728)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGpt6SolFast"></a>
 
@@ -4057,7 +4041,7 @@ public const string OpenaiGpt6SolFast = "openai/gpt-6-sol-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L734)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L731)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGptOss120b"></a>
 
@@ -4073,7 +4057,7 @@ public const string OpenaiGptOss120b = "openai/gpt-oss-120b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L770)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L767)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGptOss20b"></a>
 
@@ -4089,7 +4073,7 @@ public const string OpenaiGptOss20b = "openai/gpt-oss-20b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L773)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L770)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGptOssSafeguard120b"></a>
 
@@ -4105,7 +4089,7 @@ public const string OpenaiGptOssSafeguard120b = "openai/gpt-oss-safeguard-120b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L776)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L773)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiGptOssSafeguard20b"></a>
 
@@ -4121,7 +4105,7 @@ public const string OpenaiGptOssSafeguard20b = "openai/gpt-oss-safeguard-20b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L779)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L776)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_OpenaiO3Mini"></a>
 
@@ -4137,7 +4121,7 @@ public const string OpenaiO3Mini = "openai/o3-mini"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L782)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L779)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_PaperinstrumentsUltramarine1Flash"></a>
 
@@ -4153,7 +4137,7 @@ public const string PaperinstrumentsUltramarine1Flash = "paperinstruments/ultram
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L785)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L782)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ParticleParticle1"></a>
 
@@ -4169,7 +4153,7 @@ public const string ParticleParticle1 = "particle/particle-1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L788)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L785)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_PerplexitySonar"></a>
 
@@ -4185,7 +4169,7 @@ public const string PerplexitySonar = "perplexity/sonar"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L791)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L788)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_QuiveraiArrow2"></a>
 
@@ -4201,7 +4185,7 @@ public const string QuiveraiArrow2 = "quiverai/arrow-2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L794)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L791)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_QuiveraiArrow25"></a>
 
@@ -4217,7 +4201,7 @@ public const string QuiveraiArrow25 = "quiverai/arrow-2.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L800)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L797)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_QuiveraiArrow25Telos"></a>
 
@@ -4233,7 +4217,7 @@ public const string QuiveraiArrow25Telos = "quiverai/arrow-2.5-telos"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L803)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L800)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_QuiveraiArrow2Telos"></a>
 
@@ -4249,7 +4233,7 @@ public const string QuiveraiArrow2Telos = "quiverai/arrow-2-telos"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L797)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L794)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_RecursiveFlintV11"></a>
 
@@ -4265,7 +4249,7 @@ public const string RecursiveFlintV11 = "recursive/flint-v1.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L806)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L803)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ReflectionBeam"></a>
 
@@ -4281,7 +4265,7 @@ public const string ReflectionBeam = "reflection/beam"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L809)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L806)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ReflectionBeamContributor"></a>
 
@@ -4297,7 +4281,7 @@ public const string ReflectionBeamContributor = "reflection/beam-contributor"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L812)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L809)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SakanaFuguMax"></a>
 
@@ -4313,7 +4297,7 @@ public const string SakanaFuguMax = "sakana/fugu-max"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L815)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L812)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SakanaFuguUltra"></a>
 
@@ -4329,7 +4313,7 @@ public const string SakanaFuguUltra = "sakana/fugu-ultra"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L818)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L815)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SakanaFuguUltraV2"></a>
 
@@ -4345,7 +4329,7 @@ public const string SakanaFuguUltraV2 = "sakana/fugu-ultra-v2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L821)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L818)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SakanaNamazu"></a>
 
@@ -4361,7 +4345,7 @@ public const string SakanaNamazu = "sakana/namazu"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L824)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L821)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ScaledownScaledownExtract1"></a>
 
@@ -4377,7 +4361,7 @@ public const string ScaledownScaledownExtract1 = "scaledown/scaledown-extract-1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L827)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L824)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ScaledownScaledownSummarize1"></a>
 
@@ -4393,7 +4377,7 @@ public const string ScaledownScaledownSummarize1 = "scaledown/scaledown-summariz
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L830)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L827)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ScaledownToolcall"></a>
 
@@ -4409,7 +4393,7 @@ public const string ScaledownToolcall = "scaledown/toolcall"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L833)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L830)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok420MultiAgent"></a>
 
@@ -4425,7 +4409,7 @@ public const string SpacexaiGrok420MultiAgent = "spacexai/grok-4.20-multi-agent"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L836)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L833)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok420MultiAgentBatch"></a>
 
@@ -4441,7 +4425,7 @@ public const string SpacexaiGrok420MultiAgentBatch = "spacexai/grok-4.20-multi-a
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L839)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L836)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok420MultiAgentBeta"></a>
 
@@ -4457,7 +4441,7 @@ public const string SpacexaiGrok420MultiAgentBeta = "spacexai/grok-4.20-multi-ag
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L842)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L839)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok420NonReasoning"></a>
 
@@ -4473,7 +4457,7 @@ public const string SpacexaiGrok420NonReasoning = "spacexai/grok-4.20-non-reason
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L845)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L842)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok420NonReasoningBatch"></a>
 
@@ -4489,7 +4473,7 @@ public const string SpacexaiGrok420NonReasoningBatch = "spacexai/grok-4.20-non-r
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L848)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L845)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok420NonReasoningBeta"></a>
 
@@ -4505,7 +4489,7 @@ public const string SpacexaiGrok420NonReasoningBeta = "spacexai/grok-4.20-non-re
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L851)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L848)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok420Reasoning"></a>
 
@@ -4521,7 +4505,7 @@ public const string SpacexaiGrok420Reasoning = "spacexai/grok-4.20-reasoning"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L854)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L851)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok420ReasoningBatch"></a>
 
@@ -4537,7 +4521,7 @@ public const string SpacexaiGrok420ReasoningBatch = "spacexai/grok-4.20-reasonin
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L857)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L854)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok420ReasoningBeta"></a>
 
@@ -4553,7 +4537,7 @@ public const string SpacexaiGrok420ReasoningBeta = "spacexai/grok-4.20-reasoning
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L860)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L857)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok43"></a>
 
@@ -4569,7 +4553,7 @@ public const string SpacexaiGrok43 = "spacexai/grok-4.3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L863)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L860)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok43Batch"></a>
 
@@ -4585,7 +4569,7 @@ public const string SpacexaiGrok43Batch = "spacexai/grok-4.3-batch"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L866)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L863)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok45"></a>
 
@@ -4601,7 +4585,7 @@ public const string SpacexaiGrok45 = "spacexai/grok-4.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L869)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L866)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok46"></a>
 
@@ -4617,7 +4601,7 @@ public const string SpacexaiGrok46 = "spacexai/grok-4.6"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L872)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L869)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SpacexaiGrok47"></a>
 
@@ -4633,7 +4617,7 @@ public const string SpacexaiGrok47 = "spacexai/grok-4.7"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L875)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L872)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_StealthGlyphCluster"></a>
 
@@ -4649,7 +4633,7 @@ public const string StealthGlyphCluster = "stealth/glyph-cluster"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L878)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L875)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_StepfunStep37Flash"></a>
 
@@ -4665,7 +4649,7 @@ public const string StepfunStep37Flash = "stepfun/step-3.7-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L881)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L878)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_StepfunStep5"></a>
 
@@ -4681,7 +4665,7 @@ public const string StepfunStep5 = "stepfun/step-5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L884)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L881)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_StepfunStep5Preview"></a>
 
@@ -4697,7 +4681,7 @@ public const string StepfunStep5Preview = "stepfun/step-5-preview"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L887)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L884)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SubquadraticSubqSavant14"></a>
 
@@ -4713,7 +4697,7 @@ public const string SubquadraticSubqSavant14 = "subquadratic/subq-savant-1.4"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L890)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L887)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_SubquadraticSubqSavant15"></a>
 
@@ -4729,7 +4713,7 @@ public const string SubquadraticSubqSavant15 = "subquadratic/subq-savant-1.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L893)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L890)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_TencentHy3"></a>
 
@@ -4745,7 +4729,7 @@ public const string TencentHy3 = "tencent/hy3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L905)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L902)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_TencentHy4"></a>
 
@@ -4761,7 +4745,7 @@ public const string TencentHy4 = "tencent/hy4"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L908)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L905)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_TencentHy41Flash"></a>
 
@@ -4777,7 +4761,7 @@ public const string TencentHy41Flash = "tencent/hy4.1-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L917)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L914)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_TencentHy4Flash"></a>
 
@@ -4793,7 +4777,7 @@ public const string TencentHy4Flash = "tencent/hy4-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L911)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L908)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_TencentHy4Preview"></a>
 
@@ -4809,7 +4793,7 @@ public const string TencentHy4Preview = "tencent/hy4-preview"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L914)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L911)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_TencentHyMt2Lite"></a>
 
@@ -4825,7 +4809,7 @@ public const string TencentHyMt2Lite = "tencent/hy-mt2-lite"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L896)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L893)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_TencentHyMt2Plus"></a>
 
@@ -4841,7 +4825,7 @@ public const string TencentHyMt2Plus = "tencent/hy-mt2-plus"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L899)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L896)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_TencentHyMt2Pro"></a>
 
@@ -4857,7 +4841,7 @@ public const string TencentHyMt2Pro = "tencent/hy-mt2-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L902)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L899)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ThinkingmachinesInkling2Mini"></a>
 
@@ -4873,7 +4857,7 @@ public const string ThinkingmachinesInkling2Mini = "thinkingmachines/inkling-2-m
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L920)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L917)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ThinkingmachinesInkling2Small"></a>
 
@@ -4889,7 +4873,7 @@ public const string ThinkingmachinesInkling2Small = "thinkingmachines/inkling-2-
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L923)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L920)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ThinkingmachinesInklingSmall"></a>
 
@@ -4905,7 +4889,7 @@ public const string ThinkingmachinesInklingSmall = "thinkingmachines/inkling-sma
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L926)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L923)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_UpstageSolarMini45"></a>
 
@@ -4921,7 +4905,7 @@ public const string UpstageSolarMini45 = "upstage/solar-mini-4.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L929)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L926)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_UpstageSolarPro4"></a>
 
@@ -4937,7 +4921,7 @@ public const string UpstageSolarPro4 = "upstage/solar-pro-4"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L932)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L929)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_VercelAuto"></a>
 
@@ -4953,7 +4937,7 @@ public const string VercelAuto = "vercel/auto"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L935)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L932)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_XiaomiMimoV26Flash"></a>
 
@@ -4969,7 +4953,7 @@ public const string XiaomiMimoV26Flash = "xiaomi/mimo-v2.6-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L938)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L935)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_XiaomiMimoV26Pro"></a>
 
@@ -4985,7 +4969,7 @@ public const string XiaomiMimoV26Pro = "xiaomi/mimo-v2.6-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L941)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L938)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_XiaomiMimoV26ProUltraspeed"></a>
 
@@ -5001,7 +4985,7 @@ public const string XiaomiMimoV26ProUltraspeed = "xiaomi/mimo-v2.6-pro-ultraspee
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L944)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L941)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm45"></a>
 
@@ -5017,7 +5001,7 @@ public const string ZaiGlm45 = "zai/glm-4.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L947)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L944)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm45Air"></a>
 
@@ -5033,7 +5017,7 @@ public const string ZaiGlm45Air = "zai/glm-4.5-air"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L950)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L947)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm45v"></a>
 
@@ -5049,7 +5033,7 @@ public const string ZaiGlm45v = "zai/glm-4.5v"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L953)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L950)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm46"></a>
 
@@ -5065,7 +5049,7 @@ public const string ZaiGlm46 = "zai/glm-4.6"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L956)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L953)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm47"></a>
 
@@ -5081,7 +5065,7 @@ public const string ZaiGlm47 = "zai/glm-4.7"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L959)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L956)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm47Flash"></a>
 
@@ -5097,7 +5081,7 @@ public const string ZaiGlm47Flash = "zai/glm-4.7-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L962)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L959)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm47Flashx"></a>
 
@@ -5113,7 +5097,7 @@ public const string ZaiGlm47Flashx = "zai/glm-4.7-flashx"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L965)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L962)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm5"></a>
 
@@ -5129,7 +5113,7 @@ public const string ZaiGlm5 = "zai/glm-5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L968)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L965)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm51"></a>
 
@@ -5145,7 +5129,7 @@ public const string ZaiGlm51 = "zai/glm-5.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L974)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L971)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm52"></a>
 
@@ -5161,7 +5145,7 @@ public const string ZaiGlm52 = "zai/glm-5.2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L977)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L974)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm52Fast"></a>
 
@@ -5177,7 +5161,7 @@ public const string ZaiGlm52Fast = "zai/glm-5.2-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L980)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L977)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm53"></a>
 
@@ -5193,7 +5177,7 @@ public const string ZaiGlm53 = "zai/glm-5.3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L983)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L980)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm53Fast"></a>
 
@@ -5209,7 +5193,7 @@ public const string ZaiGlm53Fast = "zai/glm-5.3-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L986)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L983)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm53Flash"></a>
 
@@ -5225,7 +5209,7 @@ public const string ZaiGlm53Flash = "zai/glm-5.3-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L989)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L986)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm53Flashx"></a>
 
@@ -5241,7 +5225,7 @@ public const string ZaiGlm53Flashx = "zai/glm-5.3-flashx"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L992)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L989)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm53FlashxLegal"></a>
 
@@ -5257,7 +5241,7 @@ public const string ZaiGlm53FlashxLegal = "zai/glm-5.3-flashx-legal"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L995)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L992)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm54"></a>
 
@@ -5273,7 +5257,7 @@ public const string ZaiGlm54 = "zai/glm-5.4"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L998)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L995)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm5Turbo"></a>
 
@@ -5289,7 +5273,7 @@ public const string ZaiGlm5Turbo = "zai/glm-5-turbo"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L971)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L968)
 
 <a id="Vercel_AI_Gateway_GatewayModelId_ZaiGlm5vTurbo"></a>
 
@@ -5305,4 +5289,4 @@ public const string ZaiGlm5vTurbo = "zai/glm-5v-turbo"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L1001)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L998)

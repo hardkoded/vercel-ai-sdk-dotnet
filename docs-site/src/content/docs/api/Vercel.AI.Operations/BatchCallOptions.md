@@ -25,7 +25,7 @@ Options every batch call takes. Maps to `BatchCallOptions`.
 
 **Derived:** [CancelBatchOptions](/api/Vercel.AI.Operations/CancelBatchOptions/), [GetBatchStatusOptions](/api/Vercel.AI.Operations/GetBatchStatusOptions/), [ListBatchesOptions](/api/Vercel.AI.Operations/ListBatchesOptions/), [StartBatchOptions](/api/Vercel.AI.Operations/StartBatchOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L965)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L973)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Exception thrown when [CancellationToken](#Vercel_AI_Operations_BatchCallOptions
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L976)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L984)
 
 <a id="Vercel_AI_Operations_BatchCallOptions_CancellationToken_"></a>
 <a id="Vercel_AI_Operations_BatchCallOptions_CancellationToken"></a>
@@ -61,7 +61,7 @@ Cancels the call.
 
 **Value:** [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L973)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L981)
 
 <a id="Vercel_AI_Operations_BatchCallOptions_Headers_"></a>
 <a id="Vercel_AI_Operations_BatchCallOptions_Headers"></a>
@@ -78,7 +78,7 @@ Extra HTTP headers.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L979)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L987)
 
 <a id="Vercel_AI_Operations_BatchCallOptions_TimeoutMs_"></a>
 <a id="Vercel_AI_Operations_BatchCallOptions_TimeoutMs"></a>
@@ -95,4 +95,4 @@ Total timeout in milliseconds.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L970)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L978)

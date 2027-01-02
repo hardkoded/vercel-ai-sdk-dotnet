@@ -31,7 +31,7 @@ A readable stream that can also be enumerated with `await foreach`.
 
 **Implements:** [IAsyncEnumerable&lt;T&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L846)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1268)
 
 ## Constructors
 
@@ -54,7 +54,7 @@ Creates an iterable view of `stream`.
 | --- | --- | --- |
 | `stream` | `ReadableStream&lt;T&gt;` |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L849)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1271)
 
 ## Properties
 
@@ -73,7 +73,7 @@ Whether a reader holds the lock.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L864)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1289)
 
 <a id="Vercel_AI_Util_AsyncIterableStream_1_Stream_"></a>
 <a id="Vercel_AI_Util_AsyncIterableStream_1_Stream"></a>
@@ -90,7 +90,7 @@ Underlying stream.
 
 **Value:** `ReadableStream&lt;T&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L855)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1277)
 
 ## Methods
 
@@ -115,7 +115,7 @@ Cancels the stream. `reason` is passed to the source's cancel callback.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L876)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1301)
 
 <a id="Vercel_AI_Util_AsyncIterableStream_1_GetAsyncEnumerator_"></a>
 <a id="Vercel_AI_Util_AsyncIterableStream_1_GetAsyncEnumerator_System_Threading_CancellationToken_"></a>
@@ -138,7 +138,7 @@ Returns an enumerator that iterates asynchronously through the collection.
 
 **Returns:** [IAsyncEnumerator&lt;T&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerator-1) — An enumerator that can be used to iterate asynchronously through the collection.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L897)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1329)
 
 <a id="Vercel_AI_Util_AsyncIterableStream_1_GetIterator_"></a>
 <a id="Vercel_AI_Util_AsyncIterableStream_1_GetIterator"></a>
@@ -155,7 +155,7 @@ Starts an iterator that cancels the stream when exited early.
 
 **Returns:** `StreamIterator&lt;T&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L891)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1323)
 
 <a id="Vercel_AI_Util_AsyncIterableStream_1_GetReader_"></a>
 <a id="Vercel_AI_Util_AsyncIterableStream_1_GetReader"></a>
@@ -172,7 +172,7 @@ Locks the stream.
 
 **Returns:** `ReadableStreamReader&lt;T&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L870)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1295)
 
 <a id="Vercel_AI_Util_AsyncIterableStream_1_ToArrayAsync_"></a>
 <a id="Vercel_AI_Util_AsyncIterableStream_1_ToArrayAsync"></a>
@@ -189,4 +189,4 @@ Reads every value.
 
 **Returns:** [Task&lt;List&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L903)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L1335)

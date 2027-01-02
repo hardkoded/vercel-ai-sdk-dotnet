@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Zai](/api/Vercel.AI.Zai/)
 
 
 ```csharp
-public sealed class ZaiProvider : OpenAICompatibleProvider, ISkillStoreProvider
+public sealed class ZaiProvider : OpenAICompatibleProvider, IFileStoreProvider, ISkillStoreProvider
 ```
 
 
@@ -23,7 +23,7 @@ Zai provider. OpenAI Chat Completions compatible at `https://api.z.ai/api/paas/v
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiProvider.cs#L11)
 

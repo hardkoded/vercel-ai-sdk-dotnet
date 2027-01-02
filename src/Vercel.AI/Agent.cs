@@ -951,11 +951,11 @@ public sealed class ProviderRegistry
     }
 
     /// <summary>Returns the file store of the provider registered under <paramref name="providerId"/>.</summary>
-    public IFileStore FileStore(string providerId)
+    public Operations.IFileStore FileStore(string providerId)
     {
         return Provider(providerId, "languageModel").FileStore()
             ?? throw new AiSdkException(
-                $"The provider \"{providerId}\" does not support file uploads. Make sure it exposes a FileStore() method."
+                $"The provider \"{providerId}\" does not support file uploads. Make sure it exposes a files() method."
             );
     }
 
@@ -1051,7 +1051,7 @@ public sealed class CustomProvider
     public ProviderBase? FallbackProvider { get; set; }
 
     /// <summary>File store. When null, the fallback provider's file store is used.</summary>
-    public IFileStore? Files { get; set; }
+    public Operations.IFileStore? Files { get; set; }
 
     /// <summary>Skill store. When null, the fallback provider's skill store is used.</summary>
     public Operations.ISkillStore? Skills { get; set; }
@@ -1438,7 +1438,7 @@ public sealed class CustomProvider
     }
 
     /// <inheritdoc />
-    public override IFileStore? FileStore()
+    public override Operations.IFileStore? FileStore()
     {
         return Files ?? FallbackProvider?.FileStore();
     }

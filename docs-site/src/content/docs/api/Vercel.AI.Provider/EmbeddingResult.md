@@ -28,13 +28,13 @@ Embedding vector result.
 ## Constructors
 
 <a id="Vercel_AI_Provider_EmbeddingResult__ctor_"></a>
-<a id="Vercel_AI_Provider_EmbeddingResult__ctor_System_Collections_Generic_IReadOnlyList_System_Single____System_Nullable_System_Int32__System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_CallWarning__Vercel_AI_Provider_EmbeddingResponseInfo_System_Nullable_System_Text_Json_JsonElement__"></a>
+<a id="Vercel_AI_Provider_EmbeddingResult__ctor_System_Collections_Generic_IReadOnlyList_System_Single____System_Nullable_System_Double__System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_CallWarning__Vercel_AI_Provider_EmbeddingResponseInfo_System_Nullable_System_Text_Json_JsonElement__"></a>
 
-### `EmbeddingResult(IReadOnlyList<float[]>, int?, IReadOnlyList<CallWarning>?, EmbeddingResponseInfo?, JsonElement?)`
+### `EmbeddingResult(IReadOnlyList<float[]>, double?, IReadOnlyList<CallWarning>?, EmbeddingResponseInfo?, JsonElement?)`
 
 
 ```csharp
-public EmbeddingResult(IReadOnlyList<float[]> embeddings, int? tokens, IReadOnlyList<CallWarning>? warnings = null, EmbeddingResponseInfo? response = null, JsonElement? providerMetadata = null)
+public EmbeddingResult(IReadOnlyList<float[]> embeddings, double? tokens, IReadOnlyList<CallWarning>? warnings = null, EmbeddingResponseInfo? response = null, JsonElement? providerMetadata = null)
 ```
 
 
@@ -45,7 +45,7 @@ Creates an embedding result.
 | Name | Type | Description |
 | --- | --- | --- |
 | `embeddings` | [IReadOnlyList&lt;float\[\]&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
-| `tokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `tokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `warnings` | [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `response` | [EmbeddingResponseInfo](/api/Vercel.AI.Provider/EmbeddingResponseInfo/) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
@@ -112,13 +112,13 @@ Raw HTTP response of this call, when the provider reports it.
 
 
 ```csharp
-public int? Tokens { get; }
+public double? Tokens { get; }
 ```
 
 
 Token usage, when the provider reports it.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L62)
 

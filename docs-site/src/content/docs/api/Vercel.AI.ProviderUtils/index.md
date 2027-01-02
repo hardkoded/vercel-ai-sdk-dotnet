@@ -31,7 +31,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [DelayedPromise&lt;T&gt;](/api/Vercel.AI.ProviderUtils/DelayedPromise-1/) | A task that is completed from outside. Maps to DelayedPromise. |
 | [DeleteFromApi](/api/Vercel.AI.ProviderUtils/DeleteFromApi/) | Sends a DELETE request. Maps to deleteFromApi. |
 | [EventSourceMessage](/api/Vercel.AI.ProviderUtils/EventSourceMessage/) | One Server-Sent Event. Field names are compared without case folding. |
-| [EventSourceParser](/api/Vercel.AI.ProviderUtils/EventSourceParser/) | Incremental Server-Sent Events parser. A UTF-8 BOM is ignored at the start of the stream. A trailing carriage return is held until the next chunk so it can form a \r\n line ending. [DONE] is ordinary data. |
+| [EventSourceParser](/api/Vercel.AI.ProviderUtils/EventSourceParser/) | Incremental Server-Sent Events parser. A UTF-8 BOM is ignored at the start of the stream. A line that ends in a trailing carriage return, which can be half of a \r\n line ending, is held until a later chunk has a line break. [DONE] is ordinary data. |
 | [ExponentialBackoff](/api/Vercel.AI.ProviderUtils/ExponentialBackoff/) | Retries a failed operation with exponential backoff. Abort errors are rethrown. The first non-retryable error is rethrown without wrapping. |
 | [FetchErrors](/api/Vercel.AI.ProviderUtils/FetchErrors/) | Turns transport failures into retryable ApiExceptions. Maps to handleFetchError. |
 | [FetchFunctions](/api/Vercel.AI.ProviderUtils/FetchFunctions/) | The fetch that a call uses when none is passed. Maps to getOriginalFetch (globalThis.fetch). |
@@ -70,7 +70,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [PostMultipartStreamToApi](/api/Vercel.AI.ProviderUtils/PostMultipartStreamToApi/) | Sends a streaming multipart/form-data request. Maps to postMultipartStreamToApi. |
 | [PostToApi](/api/Vercel.AI.ProviderUtils/PostToApi/) | Sends POST requests and handles the response. Maps to postJsonToApi, postFormDataToApi, and postToApi. |
 | [PostToApiBody](/api/Vercel.AI.ProviderUtils/PostToApiBody/) | The body of PostToApiAsync&lt;TResult&gt;(string, PostToApiBody, ResponseHandler&lt;TResult&gt;, ResponseHandler&lt;Exception&gt;, IReadOnlyDictionary&lt;string, string&gt;, CancellationToken, FetchFunction). Maps to the body option of postToApi. |
-| [ProviderHttp](/api/Vercel.AI.ProviderUtils/ProviderHttp/) | Sends JSON and SSE requests with the SDK retry policy. |
+| [ProviderHttp](/api/Vercel.AI.ProviderUtils/ProviderHttp/) | Sends JSON and SSE requests. Each request is sent once, as upstream's postJsonToApi does: the caller of the model retries (generateText, embed, and the other functions). Pass a RetryPolicy to retry here. |
 | [ProviderOptionsResolver](/api/Vercel.AI.ProviderUtils/ProviderOptionsResolver/) | Resolves options that a model accepts under more than one providerOptions namespace. |
 | [ProviderReferences](/api/Vercel.AI.ProviderUtils/ProviderReferences/) | Helpers for provider references: maps from provider name to a provider-specific id. |
 | [ProviderTextResponse](/api/Vercel.AI.ProviderUtils/ProviderTextResponse/) | A successful JSON response body and its headers. |
@@ -85,7 +85,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [ResponseHandlers](/api/Vercel.AI.ProviderUtils/ResponseHandlers/) | Response handlers for binary, event stream, and error responses. Maps to createBinaryResponseHandler, createBinaryStreamResponseHandler, createEventSourceResponseHandler, createJsonErrorResponseHandler, and createStatusCodeErrorResponseHandler. |
 | [RetryException](/api/Vercel.AI.ProviderUtils/RetryException/) | Failure of ExponentialBackoff after at least one retry. |
 | [RetryOptions](/api/Vercel.AI.ProviderUtils/RetryOptions/) | Options for ExponentialBackoff. |
-| [RetryPolicy](/api/Vercel.AI.ProviderUtils/RetryPolicy/) | Retry policy aligned with the AI SDK defaults: 2 retries, 500–5000ms backoff, 25% jitter. Retryable statuses are 408, 429, and 500–599. Retry-After is honored up to 60 seconds. |
+| [RetryPolicy](/api/Vercel.AI.ProviderUtils/RetryPolicy/) | Retry policy aligned with the AI SDK defaults: 2 retries, 500–5000ms backoff, 25% jitter. Retryable statuses are 408, 429, and 500–599. Retry-After is honored up to 60 seconds. ProviderHttp retries only when it is given a policy. |
 | [SandboxDeleteFileOptions](/api/Vercel.AI.ProviderUtils/SandboxDeleteFileOptions/) | Options of DeleteFileAsync(SandboxDeleteFileOptions). Maps to SandboxDeleteFileOptions. |
 | [SandboxDirectoryEntry](/api/Vercel.AI.ProviderUtils/SandboxDirectoryEntry/) | Entry in a directory listing. Maps to SandboxDirectoryEntry. |
 | [SandboxFileStat](/api/Vercel.AI.ProviderUtils/SandboxFileStat/) | Information about a file or directory in the sandbox. Symbolic links are followed. Maps to SandboxFileStat. |
@@ -108,7 +108,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [SpeechStreamClientFrame](/api/Vercel.AI.ProviderUtils/SpeechStreamClientFrame/) | Server-side classification of a client text frame. Maps to SpeechStreamClientFrame. |
 | [SpeechStreamEnvelope](/api/Vercel.AI.ProviderUtils/SpeechStreamEnvelope/) | Experimental speech-stream WebSocket envelope (v1): the standard serialization of the streaming speech model doStream over a WebSocket. Maps to speech-stream-envelope.ts. |
 | [SpeechStreamStartFrame](/api/Vercel.AI.ProviderUtils/SpeechStreamStartFrame/) | The client's session start frame. Maps to SpeechStreamStartFrame. Optional keys are omitted when null. |
-| [SseParser](/api/Vercel.AI.ProviderUtils/SseParser/) | Reads Server-Sent Events data: lines. |
+| [SseParser](/api/Vercel.AI.ProviderUtils/SseParser/) | Reads the data of Server-Sent Events with EventSourceParser. |
 | [StringifyWithBigIntAndCyclesUtil](/api/Vercel.AI.ProviderUtils/StringifyWithBigIntAndCyclesUtil/) | Maps to stringify-with-bigint-and-cycles.ts. |
 | [TelemetryRedactedValue](/api/Vercel.AI.ProviderUtils/TelemetryRedactedValue/) | A JSON value with the provider-owned telemetry view attached. The view is not part of the value, so the original is untouched. Maps to a value annotated by withTelemetryRedaction in @ai-sdk/provider-utils. |
 | [TelemetryRedaction](/api/Vercel.AI.ProviderUtils/TelemetryRedaction/) | Provider-owned telemetry redaction. Maps to telemetry-redaction.ts in @ai-sdk/provider-utils. |

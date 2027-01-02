@@ -23,7 +23,7 @@ Options of live transcription. Maps to `streaming`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L31)
 
 ## Properties
 
@@ -42,4 +42,4 @@ Voice activity detection, which splits the audio at pauses.
 
 **Value:** [GoogleAutomaticActivityDetection](/api/Vercel.AI.Google/GoogleAutomaticActivityDetection/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L34)

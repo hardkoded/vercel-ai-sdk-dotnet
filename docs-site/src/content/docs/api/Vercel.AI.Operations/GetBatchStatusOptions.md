@@ -25,7 +25,7 @@ Options for [GetBatchStatusAsync(GetBatchStatusOptions, CancellationToken)](/api
 
 **Derived:** [GetBatchResultsOptions](/api/Vercel.AI.Operations/GetBatchResultsOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1041)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1052)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Batch reference.
 
 **Value:** [BatchReference](/api/Vercel.AI.Operations/BatchReference/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1047)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1058)
 
 <a id="Vercel_AI_Operations_GetBatchStatusOptions_MaxRetries_"></a>
 <a id="Vercel_AI_Operations_GetBatchStatusOptions_MaxRetries"></a>
@@ -61,7 +61,7 @@ Maximum retries after the first attempt. Default is 2.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1053)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1064)
 
 <a id="Vercel_AI_Operations_GetBatchStatusOptions_Provider_"></a>
 <a id="Vercel_AI_Operations_GetBatchStatusOptions_Provider"></a>
@@ -78,7 +78,7 @@ Batch API or a provider that exposes one. Null uses [Default](/api/Vercel.AI.Ope
 
 **Value:** `ApiOrProvider&lt;IBatchApi, IBatchProvider&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1044)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1055)
 
 <a id="Vercel_AI_Operations_GetBatchStatusOptions_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_GetBatchStatusOptions_ProviderOptions"></a>
@@ -95,4 +95,4 @@ Provider-specific options.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1050)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1061)

@@ -63,7 +63,7 @@ public sealed class DeepSeekProvider : OpenAICompatibleProvider
     }
 
     /// <inheritdoc />
-    public override IFileStore FileStore()
+    public override Operations.IFileStore FileStore()
     {
         return new DeepSeekFileStore(this);
     }

@@ -291,8 +291,10 @@ public sealed class XaiParityTests
                 CancellationToken.None
             )
             .ConfigureAwait(false);
-        Assert.Equal("file-stream1", result.ProviderReference.Id);
-        Assert.Equal("xai", result.ProviderReference.Provider);
+        Assert.Equal(
+            new Dictionary<string, string> { ["xai"] = "file-stream1" },
+            result.ProviderReference
+        );
         Assert.Equal("https://api.x.ai/v1/files", handler.Calls[0].Uri.AbsoluteUri);
         Assert.Equal(HttpMethod.Post, handler.Calls[0].Method);
         // upstream's duplex: 'half': the body is a stream of unknown length, not a buffer

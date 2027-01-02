@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Cohere](/api/Vercel.AI.Cohere/)
 
 
 ```csharp
-public sealed class CohereProvider : ProviderBase, ISkillStoreProvider
+public sealed class CohereProvider : ProviderBase, IFileStoreProvider, ISkillStoreProvider
 ```
 
 
@@ -23,7 +23,7 @@ Cohere provider for chat, embeddings, and rerank.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L36)
 

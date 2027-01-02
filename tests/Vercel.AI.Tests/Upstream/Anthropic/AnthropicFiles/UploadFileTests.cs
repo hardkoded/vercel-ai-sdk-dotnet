@@ -357,8 +357,10 @@ public sealed class UploadFileTests
                 CancellationToken.None
             )
             .ConfigureAwait(false);
-        Assert.Equal("file-abc123", result.ProviderReference.Id);
-        Assert.Equal("anthropic", result.ProviderReference.Provider);
+        Assert.Equal(
+            new Dictionary<string, string> { ["anthropic"] = "file-abc123" },
+            result.ProviderReference
+        );
     }
 
     [Fact]

@@ -25,7 +25,7 @@ Continuous PCM16 audio-chunk media over a WebSocket relay or client-secret conne
 
 **Implements:** [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L107)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates the Live WebSocket.
 | --- | --- | --- |
 | `options` | [BrowserRealtimeLiveWebSocketOptions](/api/Vercel.AI/BrowserRealtimeLiveWebSocketOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L125)
 
 ## Methods
 
@@ -71,7 +71,7 @@ Opens the relay, after [Prepare(BrowserRealtimeLivePrepareOptions)](#Vercel_AI_B
 | --- | --- | --- |
 | `options` | [BrowserRealtimeLiveConnectOptions](/api/Vercel.AI/BrowserRealtimeLiveConnectOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L182)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L186)
 
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_Dispose_"></a>
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_Dispose"></a>
@@ -86,7 +86,7 @@ public void Dispose()
 
 Releases the connection and media. Maps to `dispose`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L413)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L417)
 
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_Finish_"></a>
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_Finish"></a>
@@ -103,7 +103,7 @@ Drains accepted incoming events. Maps to `finish`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L410)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L414)
 
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_Open_"></a>
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_Open_Vercel_AI_BrowserRealtimeConnectOptions_"></a>
@@ -124,7 +124,7 @@ Opens the socket through an application relay or with a client secret. Maps to `
 | --- | --- | --- |
 | `connection` | [BrowserRealtimeConnectOptions](/api/Vercel.AI/BrowserRealtimeConnectOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L251)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L255)
 
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_PlayAudio_"></a>
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_PlayAudio_System_String_"></a>
@@ -145,7 +145,7 @@ Plays a base64 encoded PCM16 chunk. Maps to `playAudio`.
 | --- | --- | --- |
 | `audio` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L381)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L385)
 
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_Prepare_"></a>
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_Prepare_Vercel_AI_BrowserRealtimeLivePrepareOptions_"></a>
@@ -168,7 +168,7 @@ Resets media and primes playback; call while still in the user gesture. Maps to 
 
 **Returns:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L206)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L210)
 
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_ResumeCapture_"></a>
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_ResumeCapture_Vercel_AI_IRealtimeMediaStream_"></a>
@@ -191,7 +191,7 @@ Starts or restarts the microphone. Maps to `resumeCapture`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L292)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L296)
 
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_ResumePlayback_"></a>
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_ResumePlayback"></a>
@@ -208,7 +208,7 @@ Resumes paused playback at the live edge. Maps to `resumePlayback`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L397)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L401)
 
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_SendEvent_"></a>
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_SendEvent_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Func_System_Boolean__"></a>
@@ -232,7 +232,7 @@ Sends a client event. Maps to `sendEvent`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L347)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L351)
 
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_StartCapture_"></a>
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_StartCapture"></a>
@@ -247,7 +247,7 @@ public void StartCapture()
 
 Starts the microphone once the provider is ready. Maps to `startCapture`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L280)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L284)
 
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_StopCapture_"></a>
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_StopCapture"></a>
@@ -262,7 +262,7 @@ public void StopCapture()
 
 Stops the microphone. Maps to `stopCapture`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L400)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L404)
 
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_StopPlayback_"></a>
 <a id="Vercel_AI_BrowserRealtimeLiveWebSocket_StopPlayback"></a>
@@ -277,4 +277,4 @@ public void StopPlayback()
 
 Stops playback. Maps to `stopPlayback`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L394)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L398)

@@ -78,7 +78,7 @@ How many times [SimulateDrain()](#Vercel_AI_Util_ServerResponse_SimulateDrain) r
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L68)
 
 <a id="Vercel_AI_Util_ServerResponse_EnableBackpressure_"></a>
 <a id="Vercel_AI_Util_ServerResponse_EnableBackpressure"></a>
@@ -95,7 +95,7 @@ When true, the first write succeeds and later writes return false until [Simulat
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L71)
 
 <a id="Vercel_AI_Util_ServerResponse_Ended_"></a>
 <a id="Vercel_AI_Util_ServerResponse_Ended"></a>
@@ -129,7 +129,7 @@ Called after each successful [Write(byte\[\])](#Vercel_AI_Util_ServerResponse_Wr
 
 **Value:** [Action&lt;ServerResponse&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L74)
 
 <a id="Vercel_AI_Util_ServerResponse_Headers_"></a>
 <a id="Vercel_AI_Util_ServerResponse_Headers"></a>
@@ -251,7 +251,7 @@ Marks the client connection as gone, for example from `HttpContext.RequestAborte
 [WaitForDrainAsync(CancellationToken)](#Vercel_AI_Util_ServerResponse_WaitForDrainAsync_System_Threading_CancellationToken_) completes, and [WriteAsync(ServerResponse, ReadableStream&lt;byte\[\]&gt;, int?, string, HeaderCollection, CancellationToken)](/api/Vercel.AI.Util/ServerResponseWriter/#Vercel_AI_Util_ServerResponseWriter_WriteAsync_Vercel_AI_Util_ServerResponse_Vercel_AI_Util_ReadableStream_System_Byte____System_Nullable_System_Int32__System_String_Vercel_AI_Util_HeaderCollection_System_Threading_CancellationToken_) cancels its stream
 and writes no more chunks. Maps to Node `destroy`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L225)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L236)
 
 <a id="Vercel_AI_Util_ServerResponse_End_"></a>
 <a id="Vercel_AI_Util_ServerResponse_End"></a>
@@ -266,7 +266,7 @@ public void End()
 
 Marks the response finished.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L214)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L225)
 
 <a id="Vercel_AI_Util_ServerResponse_GetDecodedChunks_"></a>
 <a id="Vercel_AI_Util_ServerResponse_GetDecodedChunks"></a>
@@ -283,7 +283,7 @@ Decodes each written chunk as UTF-8.
 
 **Returns:** [List&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L252)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L270)
 
 <a id="Vercel_AI_Util_ServerResponse_SetHeaders_"></a>
 <a id="Vercel_AI_Util_ServerResponse_SetHeaders_Vercel_AI_Util_HeaderCollection_"></a>
@@ -304,7 +304,7 @@ Stores headers, lowercasing names and grouping duplicates.
 | --- | --- | --- |
 | `headers` | [HeaderCollection](/api/Vercel.AI.Util/HeaderCollection/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L77)
 
 <a id="Vercel_AI_Util_ServerResponse_SimulateDrain_"></a>
 <a id="Vercel_AI_Util_ServerResponse_SimulateDrain"></a>
@@ -319,7 +319,7 @@ public void SimulateDrain()
 
 Releases a write that returned false.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L154)
 
 <a id="Vercel_AI_Util_ServerResponse_WaitForDrainAsync_"></a>
 <a id="Vercel_AI_Util_ServerResponse_WaitForDrainAsync_System_Threading_CancellationToken_"></a>
@@ -342,7 +342,7 @@ Completes when [SimulateDrain()](#Vercel_AI_Util_ServerResponse_SimulateDrain) r
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L161)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L172)
 
 <a id="Vercel_AI_Util_ServerResponse_WaitForEndAsync_"></a>
 <a id="Vercel_AI_Util_ServerResponse_WaitForEndAsync"></a>
@@ -359,7 +359,7 @@ Completes when [End()](#Vercel_AI_Util_ServerResponse_End) runs. A writer does n
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L264)
 
 <a id="Vercel_AI_Util_ServerResponse_Write_"></a>
 <a id="Vercel_AI_Util_ServerResponse_Write_System_Byte___"></a>
@@ -373,6 +373,7 @@ public bool Write(byte[] chunk)
 
 
 Appends `chunk`. Returns false when the caller should wait for drain.
+A [Destroyed](#Vercel_AI_Util_ServerResponse_Destroyed) response drops the chunk and returns false.
 
 **Parameters**
 
@@ -382,7 +383,7 @@ Appends `chunk`. Returns false when the caller should wait for drain.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L121)
 
 <a id="Vercel_AI_Util_ServerResponse_WriteHead_"></a>
 <a id="Vercel_AI_Util_ServerResponse_WriteHead_System_Int32_System_String_"></a>
@@ -404,4 +405,4 @@ Sets the status code and, when provided, the status text.
 | `statusCode` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 | `statusText` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ServerResponse.cs#L108)

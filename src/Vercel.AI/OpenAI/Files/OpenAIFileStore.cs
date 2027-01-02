@@ -157,7 +157,7 @@ public sealed class OpenAIFileDeleteResult
 }
 
 /// <summary>OpenAI file store.</summary>
-public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
+public sealed class OpenAIFileStore : Operations.IFileStore
 {
     private readonly OpenAIProvider _provider;
 
@@ -172,26 +172,6 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
 
     /// <summary>Specification version.</summary>
     public string SpecificationVersion => "v4";
-
-    /// <inheritdoc />
-    public async Task<UploadedFile> UploadFileAsync(
-        string fileName,
-        byte[] data,
-        string mediaType,
-        CancellationToken cancellationToken
-    )
-    {
-        var metadata = await UploadAsync(
-                fileName,
-                data,
-                mediaType,
-                "assistants",
-                null,
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return new UploadedFile(metadata.Id, metadata.Filename ?? fileName);
-    }
 
     /// <summary>
     /// Uploads tagged inline data with <c>providerOptions.openai</c> (<c>purpose</c>, <c>expiresAfter</c>).
@@ -286,7 +266,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
             .ConfigureAwait(false);
         var name = metadata.Filename ?? call.Filename;
         return new UploadFileModelResult(
-            new ProviderFileReference(metadata.Id, "openai"),
+            new Dictionary<string, string> { ["openai"] = metadata.Id },
             call.MediaType,
             string.IsNullOrEmpty(name) ? null : name,
             metadata.Bytes,

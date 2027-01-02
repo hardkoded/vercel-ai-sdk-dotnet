@@ -23,7 +23,7 @@ Freshness of the data of a [TakoCard](/api/Vercel.AI.Gateway/TakoCard/).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L946)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L950)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Coverage end.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L949)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L953)
 
 <a id="Vercel_AI_Gateway_TakoDataFreshness_DataAsOf_"></a>
 <a id="Vercel_AI_Gateway_TakoDataFreshness_DataAsOf"></a>
@@ -61,7 +61,7 @@ Data as of.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L953)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L957)
 
 <a id="Vercel_AI_Gateway_TakoDataFreshness_LastUpdated_"></a>
 <a id="Vercel_AI_Gateway_TakoDataFreshness_LastUpdated"></a>
@@ -79,4 +79,4 @@ Last updated.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L957)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L961)

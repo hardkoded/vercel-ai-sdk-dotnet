@@ -1,6 +1,6 @@
 ---
 title: "OperationUsage"
-description: "Token counts for an image or evaluation call."
+description: "Token counts for a decision, extraction, embedding, transcription or translation call."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class OperationUsage
 ```
 
 
-Token counts for an image or evaluation call.
+Token counts for a decision, extraction, embedding, transcription or translation call.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
@@ -28,13 +28,13 @@ Token counts for an image or evaluation call.
 ## Constructors
 
 <a id="Vercel_AI_Operations_OperationUsage__ctor_"></a>
-<a id="Vercel_AI_Operations_OperationUsage__ctor_System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__"></a>
+<a id="Vercel_AI_Operations_OperationUsage__ctor_System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__"></a>
 
-### OperationUsage(int?, int?, int?, double?, double?, double?, int?, int?, int?, int?)
+### OperationUsage(double?, double?, double?, double?, double?, double?, double?, double?, double?, double?)
 
 
 ```csharp
-public OperationUsage(int? inputTokens = null, int? outputTokens = null, int? totalTokens = null, double? tokens = null, double? seconds = null, double? inputAudioSeconds = null, int? inputAudioTokens = null, int? outputAudioTokens = null, int? inputTextTokens = null, int? outputTextTokens = null)
+public OperationUsage(double? inputTokens = null, double? outputTokens = null, double? totalTokens = null, double? tokens = null, double? seconds = null, double? inputAudioSeconds = null, double? inputAudioTokens = null, double? outputAudioTokens = null, double? inputTextTokens = null, double? outputTextTokens = null)
 ```
 
 
@@ -44,16 +44,16 @@ Creates usage. Unset counts stay null.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `inputTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `outputTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `totalTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `inputTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `outputTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `totalTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `tokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `seconds` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `inputAudioSeconds` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
-| `inputAudioTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `outputAudioTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `inputTextTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `outputTextTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `inputAudioTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `outputAudioTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `inputTextTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `outputTextTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L526)
 
@@ -83,13 +83,13 @@ Seconds of input audio processed by a speech translation model, if reported.
 
 
 ```csharp
-public int? InputAudioTokens { get; }
+public double? InputAudioTokens { get; }
 ```
 
 
 Input audio tokens of a speech translation model, if reported.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L570)
 
@@ -100,13 +100,13 @@ Input audio tokens of a speech translation model, if reported.
 
 
 ```csharp
-public int? InputTextTokens { get; }
+public double? InputTextTokens { get; }
 ```
 
 
 Input text tokens of a speech translation model, if reported.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L576)
 
@@ -117,13 +117,13 @@ Input text tokens of a speech translation model, if reported.
 
 
 ```csharp
-public int? InputTokens { get; }
+public double? InputTokens { get; }
 ```
 
 
 Prompt tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L552)
 
@@ -134,13 +134,13 @@ Prompt tokens.
 
 
 ```csharp
-public int? OutputAudioTokens { get; }
+public double? OutputAudioTokens { get; }
 ```
 
 
 Output audio tokens of a speech translation model, if reported.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L573)
 
@@ -151,13 +151,13 @@ Output audio tokens of a speech translation model, if reported.
 
 
 ```csharp
-public int? OutputTextTokens { get; }
+public double? OutputTextTokens { get; }
 ```
 
 
 Output text tokens of a speech translation model, if reported.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L579)
 
@@ -168,13 +168,13 @@ Output text tokens of a speech translation model, if reported.
 
 
 ```csharp
-public int? OutputTokens { get; }
+public double? OutputTokens { get; }
 ```
 
 
 Generated tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L555)
 
@@ -219,38 +219,12 @@ Embedding token count. [NaN](https://learn.microsoft.com/dotnet/api/system.doubl
 
 
 ```csharp
-public int? TotalTokens { get; }
+public double? TotalTokens { get; }
 ```
 
 
 Input plus output, when both are known.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L558)
-
-## Methods
-
-<a id="Vercel_AI_Operations_OperationUsage_AddImage_"></a>
-<a id="Vercel_AI_Operations_OperationUsage_AddImage_Vercel_AI_Operations_OperationUsage_Vercel_AI_Operations_OperationUsage_"></a>
-
-### AddImage(OperationUsage, OperationUsage)
-
-
-```csharp
-public static OperationUsage AddImage(OperationUsage left, OperationUsage right)
-```
-
-
-Adds two image usage values. A missing count stays missing until one side reports it.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `left` | [OperationUsage](./) |  |
-| `right` | [OperationUsage](./) |  |
-
-**Returns:** [OperationUsage](./)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L582)

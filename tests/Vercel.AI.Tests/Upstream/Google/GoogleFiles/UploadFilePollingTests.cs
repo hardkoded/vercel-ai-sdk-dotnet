@@ -100,7 +100,10 @@ public sealed class UploadFilePollingTests
                 CancellationToken.None
             );
 
-        Assert.Equal(DefaultFileResource["uri"]!.GetValue<string>(), result.ProviderReference.Id);
+        Assert.Equal(
+            DefaultFileResource["uri"]!.GetValue<string>(),
+            result.ProviderReference["google"]
+        );
 
         var pollCalls = mock
             .Calls.Where(call => call.Url.Contains(DefaultFileResource["name"]!.GetValue<string>()))

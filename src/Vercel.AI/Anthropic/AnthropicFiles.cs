@@ -13,7 +13,7 @@ using Vercel.AI.Util;
 namespace Vercel.AI.Anthropic;
 
 /// <summary>Anthropic Files API upload.</summary>
-public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
+public sealed class AnthropicFiles : IFileStore
 {
     private readonly ProviderHttp _http;
     private readonly Func<string> _baseUrl;
@@ -47,19 +47,6 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
 
     /// <summary>Provider id.</summary>
     public string Provider { get; }
-
-    /// <inheritdoc />
-    public async Task<UploadedFile> UploadFileAsync(
-        string fileName,
-        byte[] data,
-        string mediaType,
-        CancellationToken cancellationToken
-    )
-    {
-        var result = await UploadAsync(fileName, data, mediaType, null, cancellationToken)
-            .ConfigureAwait(false);
-        return new UploadedFile(result.Id, result.FileName);
-    }
 
     /// <summary>
     /// Uploads tagged inline data. Stream data is rejected with <see cref="UnsupportedFunctionalityException"/> and the stream is cancelled.
@@ -116,7 +103,7 @@ public sealed class AnthropicFiles : Provider.IFileStore, Operations.IFileStore
             )
             .ConfigureAwait(false);
         return new UploadFileModelResult(
-            new ProviderFileReference(result.Id, "anthropic"),
+            new Dictionary<string, string> { ["anthropic"] = result.Id },
             result.MediaType,
             result.FileName,
             result.ByteSize,

@@ -23,7 +23,7 @@ The input the model sends to the computer tool.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L193)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L194)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Ordered UI actions to execute.
 
 **Value:** [IReadOnlyList&lt;OpenAIComputerAction&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L196)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L197)
 
 <a id="Vercel_AI_OpenAI_OpenAIComputerInput_PendingSafetyChecks_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIComputerInput_PendingSafetyChecks"></a>
@@ -59,7 +59,7 @@ Safety checks that must be acknowledged before continuing.
 
 **Value:** [IReadOnlyList&lt;OpenAIComputerSafetyCheck&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L199)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L200)
 
 <a id="Vercel_AI_OpenAI_OpenAIComputerInput_Status_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIComputerInput_Status"></a>
@@ -76,4 +76,4 @@ Status of the computer call: `in_progress`, `completed`, or `incomplete`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L202)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L203)

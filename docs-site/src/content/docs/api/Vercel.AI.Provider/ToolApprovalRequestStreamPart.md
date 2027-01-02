@@ -23,7 +23,7 @@ A request to approve a tool call.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [LanguageModelStreamPart](/api/Vercel.AI.Provider/LanguageModelStreamPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3549)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3671)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a tool-approval-request part.
 | `approvalId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `toolCallId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3552)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3674)
 
 ## Properties
 
@@ -66,7 +66,24 @@ Approval id the response must carry.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3560)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3682)
+
+<a id="Vercel_AI_Provider_ToolApprovalRequestStreamPart_ProviderMetadata_"></a>
+<a id="Vercel_AI_Provider_ToolApprovalRequestStreamPart_ProviderMetadata"></a>
+
+### ProviderMetadata
+
+
+```csharp
+public JsonElement? ProviderMetadata { get; init; }
+```
+
+
+Provider metadata of the request, keyed by provider name.
+
+**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3688)
 
 <a id="Vercel_AI_Provider_ToolApprovalRequestStreamPart_ToolCallId_"></a>
 <a id="Vercel_AI_Provider_ToolApprovalRequestStreamPart_ToolCallId"></a>
@@ -83,4 +100,4 @@ Id of the tool call that needs approval.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3563)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3685)

@@ -23,7 +23,7 @@ Options for [ListBatchesAsync(ListBatchesOptions, CancellationToken)](/api/Verce
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [BatchCallOptions](/api/Vercel.AI.Operations/BatchCallOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1022)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1033)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Page cursor.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1034)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1045)
 
 <a id="Vercel_AI_Operations_ListBatchesOptions_Limit_"></a>
 <a id="Vercel_AI_Operations_ListBatchesOptions_Limit"></a>
@@ -59,7 +59,7 @@ Page size.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1031)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1042)
 
 <a id="Vercel_AI_Operations_ListBatchesOptions_MaxRetries_"></a>
 <a id="Vercel_AI_Operations_ListBatchesOptions_MaxRetries"></a>
@@ -76,7 +76,7 @@ Maximum retries after the first attempt. Default is 2.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1037)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1048)
 
 <a id="Vercel_AI_Operations_ListBatchesOptions_Provider_"></a>
 <a id="Vercel_AI_Operations_ListBatchesOptions_Provider"></a>
@@ -93,7 +93,7 @@ Batch API or a provider that exposes one. Null uses [Default](/api/Vercel.AI.Ope
 
 **Value:** `ApiOrProvider&lt;IBatchApi, IBatchProvider&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1025)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1036)
 
 <a id="Vercel_AI_Operations_ListBatchesOptions_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_ListBatchesOptions_ProviderOptions"></a>
@@ -110,4 +110,4 @@ Provider-specific options.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1028)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1039)

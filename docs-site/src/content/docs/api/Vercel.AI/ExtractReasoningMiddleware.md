@@ -25,7 +25,7 @@ Splits delimited reasoning, such as `<think>...</think>`, out of text. Maps to `
 
 **Implements:** [ILanguageModelMiddleware](/api/Vercel.AI/ILanguageModelMiddleware/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L167)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ Creates middleware for the XML tags `<tagName>` and `</tagName>`.
 | `separator` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Joins reasoning blocks, and the text around them. |
 | `startWithReasoning` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) | Prepends the opening tag when the model omits it. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L178)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L179)
 
 <a id="Vercel_AI_ExtractReasoningMiddleware__ctor_System_ValueTuple_System_String_System_String__System_String_System_Boolean_"></a>
 
@@ -72,7 +72,7 @@ Creates middleware for literal delimiters, such as Gemma's thought channel.
 | `separator` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Joins reasoning blocks, and the text around them. |
 | `startWithReasoning` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) | Prepends the opening delimiter when the model omits it. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L189)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L190)
 
 ## Methods
 
@@ -98,7 +98,7 @@ Wraps a generate call. Maps to `wrapGenerate`.
 
 **Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L232)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L233)
 
 <a id="Vercel_AI_ExtractReasoningMiddleware_WrapStreamAsync_"></a>
 <a id="Vercel_AI_ExtractReasoningMiddleware_WrapStreamAsync_Vercel_AI_LanguageModelWrapContext_System_Threading_CancellationToken_"></a>
@@ -122,4 +122,4 @@ Wraps a stream call. Maps to `wrapStream`.
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L292)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L293)

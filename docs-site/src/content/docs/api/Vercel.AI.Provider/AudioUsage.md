@@ -24,18 +24,18 @@ A count stays unset when the provider does not report that unit.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L340)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L384)
 
 ## Constructors
 
 <a id="Vercel_AI_Provider_AudioUsage__ctor_"></a>
-<a id="Vercel_AI_Provider_AudioUsage__ctor_System_Nullable_System_Int32__System_Nullable_System_Double__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__"></a>
+<a id="Vercel_AI_Provider_AudioUsage__ctor_System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__"></a>
 
-### AudioUsage(int?, double?, int?, int?, int?)
+### AudioUsage(double?, double?, double?, double?, double?)
 
 
 ```csharp
-public AudioUsage(int? characters = null, double? seconds = null, int? inputTokens = null, int? outputTokens = null, int? totalTokens = null)
+public AudioUsage(double? characters = null, double? seconds = null, double? inputTokens = null, double? outputTokens = null, double? totalTokens = null)
 ```
 
 
@@ -45,13 +45,13 @@ Creates usage. Counts that the provider did not report stay null.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `characters` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `characters` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `seconds` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
-| `inputTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `outputTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `totalTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `inputTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `outputTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `totalTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L343)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L387)
 
 ## Properties
 
@@ -62,15 +62,15 @@ Creates usage. Counts that the provider did not report stay null.
 
 
 ```csharp
-public int? Characters { get; }
+public double? Characters { get; }
 ```
 
 
 Character count, when the provider reports one.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L359)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L403)
 
 <a id="Vercel_AI_Provider_AudioUsage_InputTokens_"></a>
 <a id="Vercel_AI_Provider_AudioUsage_InputTokens"></a>
@@ -79,15 +79,15 @@ Character count, when the provider reports one.
 
 
 ```csharp
-public int? InputTokens { get; }
+public double? InputTokens { get; }
 ```
 
 
 Prompt tokens, when the provider reports them.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L365)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L409)
 
 <a id="Vercel_AI_Provider_AudioUsage_OutputTokens_"></a>
 <a id="Vercel_AI_Provider_AudioUsage_OutputTokens"></a>
@@ -96,15 +96,15 @@ Prompt tokens, when the provider reports them.
 
 
 ```csharp
-public int? OutputTokens { get; }
+public double? OutputTokens { get; }
 ```
 
 
 Generated tokens, when the provider reports them.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L368)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L412)
 
 <a id="Vercel_AI_Provider_AudioUsage_Seconds_"></a>
 <a id="Vercel_AI_Provider_AudioUsage_Seconds"></a>
@@ -121,7 +121,7 @@ Duration in seconds, when the provider reports one.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L362)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L406)
 
 <a id="Vercel_AI_Provider_AudioUsage_TotalTokens_"></a>
 <a id="Vercel_AI_Provider_AudioUsage_TotalTokens"></a>
@@ -130,12 +130,12 @@ Duration in seconds, when the provider reports one.
 
 
 ```csharp
-public int? TotalTokens { get; }
+public double? TotalTokens { get; }
 ```
 
 
 Input plus output tokens, when the provider reports them.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L371)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L415)

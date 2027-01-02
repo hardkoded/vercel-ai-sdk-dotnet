@@ -23,7 +23,7 @@ One model answer. Numbers are returned unchanged.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L64)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates an answer.
 | `probabilities` | [IReadOnlyDictionary&lt;string, double&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `box` | [DecisionBox](/api/Vercel.AI.Operations/DecisionBox/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L67)
 
 ## Properties
 
@@ -70,7 +70,7 @@ Normalized box for a box question.
 
 **Value:** [DecisionBox](/api/Vercel.AI.Operations/DecisionBox/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L100)
 
 <a id="Vercel_AI_Operations_DecisionAnswer_Choice_"></a>
 <a id="Vercel_AI_Operations_DecisionAnswer_Choice"></a>
@@ -87,7 +87,7 @@ Selected choice.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L88)
 
 <a id="Vercel_AI_Operations_DecisionAnswer_Probabilities_"></a>
 <a id="Vercel_AI_Operations_DecisionAnswer_Probabilities"></a>
@@ -104,7 +104,7 @@ Distribution. Keys are option ids or score indexes.
 
 **Value:** [IReadOnlyDictionary&lt;string, double&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L97)
 
 <a id="Vercel_AI_Operations_DecisionAnswer_Probability_"></a>
 <a id="Vercel_AI_Operations_DecisionAnswer_Probability"></a>
@@ -121,7 +121,7 @@ P(true) for a boolean question.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L94)
 
 <a id="Vercel_AI_Operations_DecisionAnswer_Score_"></a>
 <a id="Vercel_AI_Operations_DecisionAnswer_Score"></a>
@@ -138,7 +138,7 @@ Score.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L91)
 
 <a id="Vercel_AI_Operations_DecisionAnswer_Type_"></a>
 <a id="Vercel_AI_Operations_DecisionAnswer_Type"></a>
@@ -155,4 +155,4 @@ Answer type. It is the question type, or `refusal` when the model declined the q
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L85)

@@ -23,7 +23,7 @@ A started transcription stream.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L260)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a start payload.
 | `response` | [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/) |  |
 | `request` | [ProviderRequest](/api/Vercel.AI.Operations/ProviderRequest/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L261)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L263)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Request metadata. [Body](/api/Vercel.AI.Operations/ProviderRequest/#Vercel_AI_Op
 
 **Value:** [ProviderRequest](/api/Vercel.AI.Operations/ProviderRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L273)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L275)
 
 <a id="Vercel_AI_Operations_TranscriptionStreamStart_Response_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStreamStart_Response"></a>
@@ -84,7 +84,7 @@ Initial response metadata.
 
 **Value:** [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L279)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L281)
 
 <a id="Vercel_AI_Operations_TranscriptionStreamStart_Stream_"></a>
 <a id="Vercel_AI_Operations_TranscriptionStreamStart_Stream"></a>
@@ -101,4 +101,4 @@ Model parts.
 
 **Value:** [ModelPartStream](/api/Vercel.AI.Operations/ModelPartStream/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L276)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L278)

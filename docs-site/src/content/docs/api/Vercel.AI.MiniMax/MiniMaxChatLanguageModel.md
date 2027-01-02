@@ -30,13 +30,13 @@ MiniMax chat language model. Reuses the Anthropic Messages adapter and adds the 
 ## Constructors
 
 <a id="Vercel_AI_MiniMax_MiniMaxChatLanguageModel__ctor_"></a>
-<a id="Vercel_AI_MiniMax_MiniMaxChatLanguageModel__ctor_Vercel_AI_Anthropic_AnthropicProvider_System_String_"></a>
+<a id="Vercel_AI_MiniMax_MiniMaxChatLanguageModel__ctor_Vercel_AI_Anthropic_AnthropicMessagesProvider_System_String_"></a>
 
-### MiniMaxChatLanguageModel(AnthropicProvider, string)
+### MiniMaxChatLanguageModel(AnthropicMessagesProvider, string)
 
 
 ```csharp
-public MiniMaxChatLanguageModel(AnthropicProvider provider, string modelId)
+public MiniMaxChatLanguageModel(AnthropicMessagesProvider provider, string modelId)
 ```
 
 
@@ -46,7 +46,7 @@ Creates a model.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `provider` | [AnthropicProvider](/api/Vercel.AI.Anthropic/AnthropicProvider/) |  |
+| `provider` | [AnthropicMessagesProvider](/api/Vercel.AI.Anthropic/AnthropicMessagesProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxChatLanguageModel.cs#L40)

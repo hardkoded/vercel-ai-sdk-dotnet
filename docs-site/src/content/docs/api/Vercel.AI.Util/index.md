@@ -80,7 +80,7 @@ Errors, downloads, warnings, and helpers.
 | [RetryOptions](/api/Vercel.AI.Util/RetryOptions/) | Options for RetryWithExponentialBackoffRespectingRetryHeaders. |
 | [RetryWithExponentialBackoffRespectingRetryHeaders](/api/Vercel.AI.Util/RetryWithExponentialBackoffRespectingRetryHeaders/) | Retries a failed operation with exponential backoff, honoring retry-after-ms and retry-after when the delay is between 0 and 60 seconds, or shorter than the backoff delay. |
 | [SerialJobExecutor](/api/Vercel.AI.Util/SerialJobExecutor/) | Runs async jobs one at a time, in submission order. |
-| [ServerResponse](/api/Vercel.AI.Util/ServerResponse/) | Byte sink with status, headers, and optional write backpressure. Mirrors the subset of Node ServerResponse used by the text-stream helpers. |
+| [ServerResponse](/api/Vercel.AI.Util/ServerResponse/) | Byte sink with status, headers, and optional write backpressure. Mirrors the subset of Node ServerResponse used by the text-stream helpers. Call Destroy() when the client disconnects. |
 | [ServerResponseWriter](/api/Vercel.AI.Util/ServerResponseWriter/) | Writes a byte stream to a ServerResponse. |
 | [SetAbortTimeout](/api/Vercel.AI.Util/SetAbortTimeout/) | Schedules an abort when a timeout elapses. |
 | [SimulateReadableStream](/api/Vercel.AI.Util/SimulateReadableStream/) | Emits scripted chunks, optionally delaying each pull. |

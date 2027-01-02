@@ -45,7 +45,7 @@ True when cancellation is implemented.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L57)
 
 <a id="Vercel_AI_Xai_XaiBatch_CanList_"></a>
 <a id="Vercel_AI_Xai_XaiBatch_CanList"></a>
@@ -62,7 +62,7 @@ True when listing is implemented.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L60)
 
 <a id="Vercel_AI_Xai_XaiBatch_Provider_"></a>
 <a id="Vercel_AI_Xai_XaiBatch_Provider"></a>
@@ -79,7 +79,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L50)
 
 <a id="Vercel_AI_Xai_XaiBatch_SupportedUrls_"></a>
 <a id="Vercel_AI_Xai_XaiBatch_SupportedUrls"></a>
@@ -96,7 +96,7 @@ Supported URL patterns (regular expression text) by media type for requests in t
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L53)
 
 ## Methods
 
@@ -122,7 +122,7 @@ Cancels a batch.
 
 **Returns:** [Task&lt;BatchCancelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L181)
 
 <a id="Vercel_AI_Xai_XaiBatch_DoGetResultsAsync_"></a>
 <a id="Vercel_AI_Xai_XaiBatch_DoGetResultsAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -137,6 +137,9 @@ public override Task<IAsyncEnumerable<BatchItem>> DoGetResultsAsync(BatchOperati
 
 Opens the result stream. Errors found while opening, such as a batch that is not complete, throw from the task.
 Errors found while reading, such as a malformed row, throw from the stream.
+Results that are cancelled before the first read get one enumerator that is disposed without being moved. A
+sequence that already holds a resource, such as an HTTP response, releases it in that disposal. A C# iterator
+does not: disposing one that never started runs none of its code.
 
 **Parameters**
 
@@ -147,7 +150,7 @@ Errors found while reading, such as a malformed row, throw from the stream.
 
 **Returns:** [Task&lt;IAsyncEnumerable&lt;BatchItem&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L223)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L235)
 
 <a id="Vercel_AI_Xai_XaiBatch_DoGetStatusAsync_"></a>
 <a id="Vercel_AI_Xai_XaiBatch_DoGetStatusAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -171,7 +174,7 @@ Reads status.
 
 **Returns:** [Task&lt;BatchStatus&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L154)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L169)
 
 <a id="Vercel_AI_Xai_XaiBatch_DoListAsync_"></a>
 <a id="Vercel_AI_Xai_XaiBatch_DoListAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -195,7 +198,7 @@ Lists batches. The implementation is invoked on this instance.
 
 **Returns:** [Task&lt;BatchListResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L183)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L198)
 
 <a id="Vercel_AI_Xai_XaiBatch_DoStartAsync_"></a>
 <a id="Vercel_AI_Xai_XaiBatch_DoStartAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -220,4 +223,4 @@ Uploads the requests as `batch.jsonl`, then creates a batch from the uploaded fi
 
 **Returns:** [Task&lt;BatchStartResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiBatch.cs#L66)

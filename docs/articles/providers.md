@@ -2657,6 +2657,25 @@ var options = new JsonObject
 <sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L955-L969' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-45' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+## Uploading files
+
+`UploadFile.UploadFileAsync` (also `IAiClient.UploadFileAsync`) maps to `uploadFile`. `Api` takes a files API or a provider that has one: the OpenAI, Anthropic, Anthropic on AWS, DeepSeek, Google or xAI provider, or a `CustomProvider` with `Files`. The Google Vertex providers have none.
+
+```csharp
+var result = await UploadFile.UploadFileAsync(
+    new UploadFileRequest
+    {
+        Api = ApiOrProvider<IFileStore, IFileStoreProvider>.FromProvider(provider),
+        Data = bytes,
+        MediaType = "application/pdf",
+        Filename = "report.pdf",
+    }
+);
+var part = FileContentPart.FromProviderReference("application/pdf", result.ProviderReference);
+```
+
+`IFileStore` is `Vercel.AI.Operations.IFileStore`, the port of `FilesV4`. `FileStore()` returns it from any `ProviderBase` or registry. `result.ProviderReference` maps the provider name to the file id, such as `ProviderReference["openai"]`.
+
 ## Uploading skills
 
 `UploadSkill.UploadSkillAsync` (also `IAiClient.UploadSkillAsync`) maps to `uploadSkill`. `Api` takes a skills API or a provider that has one: the OpenAI provider, the Anthropic provider, the Anthropic on AWS provider, or a `CustomProvider` with `Skills`.

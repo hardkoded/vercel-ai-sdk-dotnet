@@ -24,6 +24,7 @@ Google Gemini and Vertex provider.
 | [GoogleAutomaticActivityDetection](/api/Vercel.AI.Google/GoogleAutomaticActivityDetection/) | Server-side voice activity detection. Maps to automaticActivityDetection. |
 | [GoogleBatchApi](/api/Vercel.AI.Google/GoogleBatchApi/) | Gemini Batch API. Starts, reads, cancels, and lists batches and downloads their results. |
 | [GoogleCacheControl](/api/Vercel.AI.Google/GoogleCacheControl/) | Request-level context caching control of Gemini GenerateContent. Maps to the cacheControl object of GoogleLanguageModelOptions. |
+| [GoogleCredentials](/api/Vercel.AI.Google/GoogleCredentials/) | A Google Cloud service account. Maps to GoogleCredentials. |
 | [GoogleDecisionFileOptions](/api/Vercel.AI.Google/GoogleDecisionFileOptions/) | Per-file options for Gemini decision model state. Maps to GoogleDecisionFileOptions. |
 | [GoogleDecisionModel](/api/Vercel.AI.Google/GoogleDecisionModel/) | Answers questions through the Gemini Decisions API (POST /decisions). Maps to DecisionGoogleModel. |
 | [GoogleDecisionModelOptions](/api/Vercel.AI.Google/GoogleDecisionModelOptions/) | Call-level options for Gemini decision models. Maps to GoogleDecisionModelOptions. |
@@ -172,7 +173,9 @@ Google Gemini and Vertex provider.
 | [GoogleVertexAnthropicOptions](/api/Vercel.AI.Google/GoogleVertexAnthropicOptions/) | Settings for Anthropic on Vertex. |
 | [GoogleVertexAnthropicProvider](/api/Vercel.AI.Google/GoogleVertexAnthropicProvider/) | Anthropic on Vertex. Sends the Anthropic Messages body to rawPredict with anthropic_version in the body. Vertex does not accept URL sources or strict tools. Native output is opt-in. |
 | [GoogleVertexAuth](/api/Vercel.AI.Google/GoogleVertexAuth/) | Header construction for Vertex. Live Application Default Credentials are not contacted. |
+| [GoogleVertexAuthEdge](/api/Vercel.AI.Google/GoogleVertexAuthEdge/) | Port of google-vertex-auth-edge.ts: signs a service account JWT and exchanges it for an access token, without Application Default Credentials. |
 | [GoogleVertexCloudSpeechModel](/api/Vercel.AI.Google/GoogleVertexCloudSpeechModel/) | Cloud Text-to-Speech text:synthesize for Chirp 3 HD voices. |
+| [GoogleVertexEdge](/api/Vercel.AI.Google/GoogleVertexEdge/) | Port of google-vertex-provider-edge.ts and the \*-provider-edge.ts files of the Anthropic, MaaS and xAI partner providers: the providers that sign in with a service account through GoogleVertexAuthEdge, without Application Default Credentials. A token generator that the options already hold is kept. |
 | [GoogleVertexEmbeddingModel](/api/Vercel.AI.Google/GoogleVertexEmbeddingModel/) | Vertex AI embedding model. Most models use :predict. gemini-embedding-2 and gemini-embedding-2-preview use :embedContent, one value per call. Maps to GoogleVertexEmbeddingModel. |
 | [GoogleVertexEmbeddingModelId](/api/Vercel.AI.Google/GoogleVertexEmbeddingModelId/) | Known embedding model ids on Vertex AI. Any other string is accepted too. Maps to GoogleVertexModelIds['embedding']. |
 | [GoogleVertexEmbeddingModelOptions](/api/Vercel.AI.Google/GoogleVertexEmbeddingModelOptions/) | Provider options of Google Vertex embedding models. Assign it to ProviderOptions as it is. Maps to GoogleVertexEmbeddingModelOptions of google-vertex-embedding-model-options.ts. |

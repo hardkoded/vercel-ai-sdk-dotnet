@@ -213,10 +213,12 @@ public sealed class UploadFileTests
                 CancellationToken.None
             );
 
-        Assert.Equal("google", result.ProviderReference.Provider);
         Assert.Equal(
-            "https://generativelanguage.googleapis.com/v1beta/files/abc123",
-            result.ProviderReference.Id
+            new Dictionary<string, string>
+            {
+                ["google"] = "https://generativelanguage.googleapis.com/v1beta/files/abc123",
+            },
+            result.ProviderReference
         );
     }
 

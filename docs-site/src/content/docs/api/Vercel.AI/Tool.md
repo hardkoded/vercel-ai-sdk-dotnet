@@ -369,7 +369,7 @@ public bool NeedsApproval { get; set; }
 
 When true, a call to this tool needs approval before it runs. The step then holds a [GeneratedToolApprovalRequest](/api/Vercel.AI.Provider/GeneratedToolApprovalRequest/)
 and the loop ends there, until the caller sends a response. [ToolApproval](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_GenerateTextOptions_ToolApproval) takes precedence.
-Maps to `needsApproval: true`.
+Deprecated upstream: set [ToolApproval](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_GenerateTextOptions_ToolApproval) instead. Maps to `needsApproval: true`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -387,7 +387,7 @@ public Func<JsonElement, ToolNeedsApprovalOptions, Task<bool>>? NeedsApprovalFun
 
 
 Decides for each call, from its input, whether it needs approval. When it is set, it is used instead of
-[NeedsApproval](#Vercel_AI_Tool_NeedsApproval). Maps to the function form of `needsApproval`.
+[NeedsApproval](#Vercel_AI_Tool_NeedsApproval). Deprecated upstream: set [ToolApproval](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_GenerateTextOptions_ToolApproval) instead. Maps to the function form of `needsApproval`.
 
 **Value:** [Func&lt;JsonElement, ToolNeedsApprovalOptions, Task&lt;bool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
@@ -580,7 +580,7 @@ public string? Title { get; set; }
 ```
 
 
-Display title of the tool. Parsed calls of the tool carry it.
+Display title of the tool. Parsed calls of the tool carry it. Deprecated upstream: use the provider metadata of the tool for source-specific display metadata.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 

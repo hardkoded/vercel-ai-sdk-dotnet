@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Topaz](/api/Vercel.AI.Topaz/)
 
 
 ```csharp
-public sealed class TopazProvider : OpenAICompatibleProvider, ISkillStoreProvider
+public sealed class TopazProvider : OpenAICompatibleProvider, IFileStoreProvider, ISkillStoreProvider
 ```
 
 
@@ -23,7 +23,7 @@ Topaz provider.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Topaz/TopazProvider.cs#L22)
 

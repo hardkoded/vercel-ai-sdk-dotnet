@@ -151,7 +151,6 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [PartQueue&lt;T&gt;](/api/Vercel.AI.Operations/PartQueue-1/) | Async queue used to hand stream parts to one consumer. |
 | [PendingPromise&lt;T&gt;](/api/Vercel.AI.Operations/PendingPromise-1/) | A promise that can be resolved once. |
 | [PrepareToolSearch](/api/Vercel.AI.Operations/PrepareToolSearch/) | Per-generation tool discovery. Maps to prepare-tool-search.ts. |
-| [ProviderFileReference](/api/Vercel.AI.Operations/ProviderFileReference/) | A provider file reference. |
 | [ProviderRequest](/api/Vercel.AI.Operations/ProviderRequest/) | Request metadata returned by a provider call. |
 | [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/) | Headers and body returned by one provider call. |
 | [RankedDocument](/api/Vercel.AI.Operations/RankedDocument/) | One document in the reranked order. |
@@ -257,7 +256,7 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [IEmbeddingCaller](/api/Vercel.AI.Operations/IEmbeddingCaller/) | Embedding model used by Embed and EmbedMany. |
 | [IExtractionCaller](/api/Vercel.AI.Operations/IExtractionCaller/) | Experimental extraction model used by ExtractAsync(ExtractRequest, CancellationToken). Maps to ExtractionModelV4. |
 | [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/) | A provider that returns extraction models. String model ids resolve through it. Maps to the optional extractionModel factory of a provider. |
-| [IFileStore](/api/Vercel.AI.Operations/IFileStore/) | Files API. |
+| [IFileStore](/api/Vercel.AI.Operations/IFileStore/) | Files API. Maps to FilesV4. |
 | [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/) | Provider that can expose a files API. |
 | [IRerankCaller](/api/Vercel.AI.Operations/IRerankCaller/) | Reranking model used by Rerank. |
 | [ISkillStore](/api/Vercel.AI.Operations/ISkillStore/) | Skills API. Maps to SkillsV4. |

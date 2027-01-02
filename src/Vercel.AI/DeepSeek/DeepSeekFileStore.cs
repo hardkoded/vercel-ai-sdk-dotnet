@@ -14,7 +14,7 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.DeepSeek;
 
 /// <summary>Uploads images to <c>POST /files</c> with purpose <c>user_data</c>.</summary>
-public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileStore
+public sealed class DeepSeekFileStore : IFileStore
 {
     /// <summary>Maximum upload size, 64 MiB.</summary>
     public const long MaxBytes = 64L * 1024L * 1024L;
@@ -44,26 +44,6 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
 
     /// <summary>Files specification version.</summary>
     public string SpecificationVersion => "v4";
-
-    /// <inheritdoc />
-    public async Task<UploadedFile> UploadFileAsync(
-        string fileName,
-        byte[] data,
-        string mediaType,
-        CancellationToken cancellationToken
-    )
-    {
-        var result = await UploadAsync(
-                data ?? Array.Empty<byte>(),
-                mediaType,
-                fileName,
-                ExpiresAfterSeconds,
-                null,
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return new UploadedFile(result.ProviderReference.Id, result.Filename ?? fileName);
-    }
 
     /// <summary>
     /// Uploads inline data. Streams are rejected. <c>deepseek.expiresAfter</c> overrides <see cref="ExpiresAfterSeconds"/>.
@@ -153,7 +133,7 @@ public sealed class DeepSeekFileStore : Provider.IFileStore, Operations.IFileSto
             // an empty response name still wins over the request name, and is then omitted
             var name = metadata["filename"]?.GetValue<string>() ?? fileName;
             return new UploadFileModelResult(
-                new ProviderFileReference(id.GetStringValue()!, "deepseek"),
+                new Dictionary<string, string> { ["deepseek"] = id.GetStringValue()! },
                 mediaType,
                 string.IsNullOrEmpty(name) ? null : name,
                 providerMetadata: JsonStrings.SerializeToElement(

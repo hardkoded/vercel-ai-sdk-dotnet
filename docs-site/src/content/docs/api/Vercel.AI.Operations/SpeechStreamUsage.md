@@ -23,7 +23,7 @@ Usage of a speech stream call. Every field is optional because providers bill sp
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L128)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L129)
 
 ## Properties
 
@@ -34,15 +34,15 @@ Usage of a speech stream call. Every field is optional because providers bill sp
 
 
 ```csharp
-public int? InputCharacters { get; set; }
+public double? InputCharacters { get; set; }
 ```
 
 
 Number of input text characters (Unicode code points) sent for synthesis, if known.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L131)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L132)
 
 <a id="Vercel_AI_Operations_SpeechStreamUsage_InputTokens_"></a>
 <a id="Vercel_AI_Operations_SpeechStreamUsage_InputTokens"></a>
@@ -51,15 +51,15 @@ Number of input text characters (Unicode code points) sent for synthesis, if kno
 
 
 ```csharp
-public int? InputTokens { get; set; }
+public double? InputTokens { get; set; }
 ```
 
 
 Number of input text tokens, if reported.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L134)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L135)
 
 <a id="Vercel_AI_Operations_SpeechStreamUsage_OutputTokens_"></a>
 <a id="Vercel_AI_Operations_SpeechStreamUsage_OutputTokens"></a>
@@ -68,15 +68,15 @@ Number of input text tokens, if reported.
 
 
 ```csharp
-public int? OutputTokens { get; set; }
+public double? OutputTokens { get; set; }
 ```
 
 
 Number of output audio tokens, if reported.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L137)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L138)
 
 <a id="Vercel_AI_Operations_SpeechStreamUsage_Raw_"></a>
 <a id="Vercel_AI_Operations_SpeechStreamUsage_Raw"></a>
@@ -93,4 +93,4 @@ Raw usage information from the provider, in the shape the provider returns it.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L141)

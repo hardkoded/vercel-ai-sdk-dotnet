@@ -99,8 +99,11 @@ public class AnthropicOptions
     }
 }
 
-/// <summary>Anthropic Messages provider.</summary>
-public class AnthropicProvider
+/// <summary>
+/// A provider that speaks the Anthropic Messages API, such as <see cref="AnthropicProvider"/> or a host that serves
+/// Anthropic models. It has no Files or Skills API of its own.
+/// </summary>
+public abstract class AnthropicMessagesProvider
     : ProviderBase,
         Operations.IBatchProvider,
         Operations.IDecisionProvider,
@@ -142,8 +145,7 @@ public class AnthropicProvider
     /// <summary>User agent suffix for the Messages API.</summary>
     public static readonly string UserAgent = "ai-sdk-anthropic/" + Operations.AiSdkVersion.Version;
 
-    /// <summary>Creates a provider.</summary>
-    public AnthropicProvider(HttpClient httpClient, AnthropicOptions? options = null)
+    private protected AnthropicMessagesProvider(HttpClient httpClient, AnthropicOptions? options)
         : base(ProviderName)
     {
         Options = options ?? new AnthropicOptions();
@@ -197,18 +199,6 @@ public class AnthropicProvider
 
             return Aws ? "anthropic-aws.messages" : "anthropic.messages";
         }
-    }
-
-    /// <summary>Creates a provider.</summary>
-    public static AnthropicProvider Create(
-        AnthropicOptions? options = null,
-        HttpMessageHandler? handler = null
-    )
-    {
-        var client = handler is null
-            ? new HttpClient()
-            : new HttpClient(handler, disposeHandler: false);
-        return new AnthropicProvider(client, options);
     }
 
     /// <inheritdoc />
@@ -288,29 +278,6 @@ public class AnthropicProvider
         return new AnthropicBatchApi(this);
     }
 
-    /// <summary>Files API client.</summary>
-    public AnthropicFiles Files()
-    {
-        return new AnthropicFiles(Http, NormalizedBase, ProviderHeadersAsync, ModelProvider);
-    }
-
-    /// <summary>Skills API client.</summary>
-    public AnthropicSkills Skills()
-    {
-        return new AnthropicSkills(
-            Http,
-            NormalizedBase,
-            ProviderHeadersAsync,
-            ModelProvider.Replace(".messages", string.Empty) + ".skills"
-        );
-    }
-
-    /// <inheritdoc />
-    public override Operations.ISkillStore? SkillStore()
-    {
-        return Skills();
-    }
-
     /// <summary>Messages URL for the resolved base.</summary>
     public Uri MessagesUri()
     {
@@ -384,7 +351,7 @@ public class AnthropicProvider
         return raw;
     }
 
-    private async Task<IReadOnlyDictionary<string, string?>> ProviderHeadersAsync(
+    private protected async Task<IReadOnlyDictionary<string, string?>> ProviderHeadersAsync(
         CancellationToken cancellationToken
     )
     {
@@ -685,16 +652,16 @@ public class AnthropicProvider
 /// <summary>Anthropic Messages language model.</summary>
 public class AnthropicLanguageModel : ILanguageModel
 {
-    private readonly AnthropicProvider _provider;
+    private readonly AnthropicMessagesProvider _provider;
     private readonly AnthropicModelSettings? _settings;
 
     /// <summary>Creates a model.</summary>
-    public AnthropicLanguageModel(AnthropicProvider provider, string modelId)
+    public AnthropicLanguageModel(AnthropicMessagesProvider provider, string modelId)
         : this(provider, modelId, null) { }
 
     /// <summary>Creates a model for a Messages-compatible provider that adjusts the adapter with <paramref name="settings"/>.</summary>
     public AnthropicLanguageModel(
-        AnthropicProvider provider,
+        AnthropicMessagesProvider provider,
         string modelId,
         AnthropicModelSettings? settings
     )
@@ -1115,6 +1082,55 @@ public class AnthropicLanguageModel : ILanguageModel
         }
 
         return warnings;
+    }
+}
+
+/// <summary>Anthropic provider: the Messages, Files and Skills APIs.</summary>
+public class AnthropicProvider : AnthropicMessagesProvider
+{
+    /// <summary>Creates a provider.</summary>
+    public AnthropicProvider(HttpClient httpClient, AnthropicOptions? options = null)
+        : base(httpClient, options) { }
+
+    /// <summary>Creates a provider.</summary>
+    public static AnthropicProvider Create(
+        AnthropicOptions? options = null,
+        HttpMessageHandler? handler = null
+    )
+    {
+        var client = handler is null
+            ? new HttpClient()
+            : new HttpClient(handler, disposeHandler: false);
+        return new AnthropicProvider(client, options);
+    }
+
+    /// <summary>Files API client.</summary>
+    public AnthropicFiles Files()
+    {
+        return new AnthropicFiles(Http, NormalizedBase, ProviderHeadersAsync, ModelProvider);
+    }
+
+    /// <summary>Skills API client.</summary>
+    public AnthropicSkills Skills()
+    {
+        return new AnthropicSkills(
+            Http,
+            NormalizedBase,
+            ProviderHeadersAsync,
+            ModelProvider.Replace(".messages", string.Empty) + ".skills"
+        );
+    }
+
+    /// <inheritdoc />
+    public override Operations.IFileStore? FileStore()
+    {
+        return Files();
+    }
+
+    /// <inheritdoc />
+    public override Operations.ISkillStore? SkillStore()
+    {
+        return Skills();
     }
 }
 

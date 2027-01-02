@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Alibaba](/api/Vercel.AI.Alibaba/)
 
 
 ```csharp
-public sealed class AlibabaProvider : ProviderBase, ISkillStoreProvider
+public sealed class AlibabaProvider : ProviderBase, IFileStoreProvider, ISkillStoreProvider
 ```
 
 
@@ -23,7 +23,7 @@ Alibaba provider. OpenAI Chat Completions compatible at `https://dashscope-intl.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L39)
 

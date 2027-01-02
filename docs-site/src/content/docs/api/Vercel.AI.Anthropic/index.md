@@ -63,6 +63,7 @@ Anthropic Messages provider.
 | [AnthropicLanguageModelOptions](/api/Vercel.AI.Anthropic/AnthropicLanguageModelOptions/) | Provider options of Anthropic messages. Assign it to ProviderOptions of a call, a message or a message part as it is. Maps to AnthropicLanguageModelOptions of anthropic-language-model-options.ts. |
 | [AnthropicMcpServer](/api/Vercel.AI.Anthropic/AnthropicMcpServer/) | An MCP server to use in a request. Maps to an entry of mcpServers. |
 | [AnthropicMcpToolConfiguration](/api/Vercel.AI.Anthropic/AnthropicMcpToolConfiguration/) | Tool settings of an MCP server. Maps to mcpServers[].toolConfiguration. |
+| [AnthropicMessagesProvider](/api/Vercel.AI.Anthropic/AnthropicMessagesProvider/) | A provider that speaks the Anthropic Messages API, such as AnthropicProvider or a host that serves Anthropic models. It has no Files or Skills API of its own. |
 | [AnthropicMessagesRequest](/api/Vercel.AI.Anthropic/AnthropicMessagesRequest/) | Builds an Anthropic Messages request from SDK call options. |
 | [AnthropicModelCapabilities](/api/Vercel.AI.Anthropic/AnthropicModelCapabilities/) | What a Claude model id accepts on the Messages API. |
 | [AnthropicModelCapabilitiesLookup](/api/Vercel.AI.Anthropic/AnthropicModelCapabilitiesLookup/) | Public model capability lookup. Upstream anthropicModelCapabilities. |
@@ -73,7 +74,7 @@ Anthropic Messages provider.
 | [AnthropicPreparedTools](/api/Vercel.AI.Anthropic/AnthropicPreparedTools/) | Tools and tool choice ready for a Messages request. |
 | [AnthropicPrompt](/api/Vercel.AI.Anthropic/AnthropicPrompt/) | Converts SDK prompt messages into Anthropic message blocks. |
 | [AnthropicPromptResult](/api/Vercel.AI.Anthropic/AnthropicPromptResult/) | Anthropic system and messages produced from an SDK prompt. |
-| [AnthropicProvider](/api/Vercel.AI.Anthropic/AnthropicProvider/) | Anthropic Messages provider. |
+| [AnthropicProvider](/api/Vercel.AI.Anthropic/AnthropicProvider/) | Anthropic provider: the Messages, Files and Skills APIs. |
 | [AnthropicReasoning](/api/Vercel.AI.Anthropic/AnthropicReasoning/) | Maps SDK reasoning levels onto Anthropic thinking and effort. |
 | [AnthropicReasoningCapabilities](/api/Vercel.AI.Anthropic/AnthropicReasoningCapabilities/) | Maps to the reasoning section of AnthropicLanguageCapabilities. |
 | [AnthropicReasoningConfig](/api/Vercel.AI.Anthropic/AnthropicReasoningConfig/) | Thinking and effort derived from a top-level reasoning level. |

@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Meta](/api/Vercel.AI.Meta/)
 
 
 ```csharp
-public sealed class MetaProvider : OpenAICompatibleProvider, ISkillStoreProvider
+public sealed class MetaProvider : OpenAICompatibleProvider, IFileStoreProvider, ISkillStoreProvider
 ```
 
 
@@ -24,7 +24,7 @@ API model and [ImageModel(string)](#Vercel_AI_Meta_MetaProvider_ImageModel_Syste
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaProvider.cs#L17)
 

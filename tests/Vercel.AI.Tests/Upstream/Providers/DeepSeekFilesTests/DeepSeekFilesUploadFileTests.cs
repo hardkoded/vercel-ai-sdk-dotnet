@@ -26,9 +26,9 @@ public sealed class DeepSeekFilesUploadFileTests
     {
         var capture = Ok("file_1", "photo.png");
         var file = await Store(capture)
-            .UploadFileAsync("photo.png", Png, "image/png", CancellationToken.None);
-        Assert.Equal("file_1", file.Id);
-        Assert.Equal("photo.png", file.FileName);
+            .UploadFileAsync(Call(Png, "image/png", "photo.png"), CancellationToken.None);
+        Assert.Equal("file_1", file.ProviderReference["deepseek"]);
+        Assert.Equal("photo.png", file.Filename);
         Assert.Equal("https://api.deepseek.com/files", capture.Requests[0].Uri!.AbsoluteUri);
         Assert.Contains("user_data", capture.Requests[0].Body);
         Assert.Contains("photo.png", capture.Requests[0].Body);
@@ -47,7 +47,8 @@ public sealed class DeepSeekFilesUploadFileTests
                 "{\"object\":\"file\",\"bytes\":1024,\"created_at\":1700000000,\"filename\":\"comic-cat.png\",\"purpose\":\"user_data\"}",
         };
         await AssertInvalidResponseField(
-            Store(capture).UploadFileAsync("photo.png", Png, "image/png", CancellationToken.None),
+            Store(capture)
+                .UploadFileAsync(Call(Png, "image/png", "photo.png"), CancellationToken.None),
             "id"
         );
     }
@@ -124,8 +125,10 @@ public sealed class DeepSeekFilesUploadFileTests
                 CancellationToken.None
             );
         Assert.Empty(result.Warnings);
-        Assert.Equal("file-api-xyz789", result.ProviderReference.Id);
-        Assert.Equal("deepseek", result.ProviderReference.Provider);
+        Assert.Equal(
+            new Dictionary<string, string> { ["deepseek"] = "file-api-xyz789" },
+            result.ProviderReference
+        );
         Assert.Equal("comic-cat.png", result.Filename);
         Assert.Equal("image/png", result.MediaType);
         JsonAssert.Equal(
@@ -152,7 +155,7 @@ public sealed class DeepSeekFilesUploadFileTests
                 CancellationToken.None
             );
         Assert.Empty(result.Warnings);
-        Assert.Equal("file-api-incomplete", result.ProviderReference.Id);
+        Assert.Equal("file-api-incomplete", result.ProviderReference["deepseek"]);
         Assert.Equal("request-filename.png", result.Filename);
         Assert.Equal("image/png", result.MediaType);
         JsonAssert.Equal(result.ProviderMetadata!.Value, "{\"deepseek\":{}}");
@@ -217,7 +220,7 @@ public sealed class DeepSeekFilesUploadFileTests
                 ),
                 CancellationToken.None
             );
-        Assert.Equal("file-api-abc123", result.ProviderReference.Id);
+        Assert.Equal("file-api-abc123", result.ProviderReference["deepseek"]);
         Assert.Contains("image bytes", capture.Requests[0].Body);
         Assert.Contains("filename=\"blob\"", capture.Requests[0].Body);
     }
@@ -286,7 +289,7 @@ public sealed class DeepSeekFilesUploadFileTests
         var capture = Ok("file_1", "photo.png");
         var store = Store(capture);
         store.ExpiresAfterSeconds = 3600;
-        await store.UploadFileAsync("photo.png", Png, "image/png", CancellationToken.None);
+        await store.UploadFileAsync(Call(Png, "image/png", "photo.png"), CancellationToken.None);
         Assert.Contains("created_at", capture.Requests[0].Body);
         Assert.Contains("3600", capture.Requests[0].Body);
         Assert.Contains("expires_after[anchor]", capture.Requests[0].Body);
@@ -301,7 +304,8 @@ public sealed class DeepSeekFilesUploadFileTests
     public async Task Expiry_fields_are_omitted_by_default()
     {
         var capture = Ok("file_1", "photo.png");
-        await Store(capture).UploadFileAsync("photo.png", Png, "image/png", CancellationToken.None);
+        await Store(capture)
+            .UploadFileAsync(Call(Png, "image/png", "photo.png"), CancellationToken.None);
         Assert.DoesNotContain("expires_after", capture.Requests[0].Body);
     }
 
@@ -316,7 +320,7 @@ public sealed class DeepSeekFilesUploadFileTests
         var store = Store(capture);
         store.ExpiresAfterSeconds = 10;
         var error = await Assert.ThrowsAsync<AiSdkException>(() =>
-            store.UploadFileAsync("photo.png", Png, "image/png", CancellationToken.None)
+            store.UploadFileAsync(Call(Png, "image/png", "photo.png"), CancellationToken.None)
         );
         Assert.Contains("3600", error.Message);
         Assert.Contains("2592000", error.Message);
@@ -390,9 +394,9 @@ public sealed class DeepSeekFilesUploadFileTests
         var name = new string('a', 508) + ".png";
         var capture = Ok("file_1", name);
         var file = await Store(capture)
-            .UploadFileAsync(name, Png, "image/png", CancellationToken.None);
+            .UploadFileAsync(Call(Png, "image/png", name), CancellationToken.None);
         Assert.Equal(512, name.Length);
-        Assert.Equal("file_1", file.Id);
+        Assert.Equal("file_1", file.ProviderReference["deepseek"]);
         Assert.Single(capture.Requests);
         // the limit counts code points, as Array.from(filename) does
         DeepSeekFileStore.Validate(
@@ -414,36 +418,28 @@ public sealed class DeepSeekFilesUploadFileTests
         var store = Store(capture);
         var plain = await Assert.ThrowsAsync<AiSdkException>(() =>
             store.UploadFileAsync(
-                "notes.txt",
-                new byte[] { 1, 2, 3 },
-                "text/plain",
+                Call(new byte[] { 1, 2, 3 }, "text/plain", "notes.txt"),
                 CancellationToken.None
             )
         );
         Assert.Contains("Received unsupported media type \"text/plain\".", plain.Message);
         var pdf = await Assert.ThrowsAsync<AiSdkException>(() =>
             store.UploadFileAsync(
-                "image.png",
-                new byte[] { 0x25, 0x50, 0x44, 0x46 },
-                "image/png",
+                Call(new byte[] { 0x25, 0x50, 0x44, 0x46 }, "image/png", "image.png"),
                 CancellationToken.None
             )
         );
         Assert.Contains("Detected unsupported file content type \"application/pdf\".", pdf.Message);
         var longName = await Assert.ThrowsAsync<AiSdkException>(() =>
             store.UploadFileAsync(
-                new string('a', 509) + ".png",
-                Png,
-                "image/png",
+                Call(Png, "image/png", new string('a', 509) + ".png"),
                 CancellationToken.None
             )
         );
         Assert.Contains("Received 513 characters.", longName.Message);
         var generic = await Assert.ThrowsAsync<AiSdkException>(() =>
             store.UploadFileAsync(
-                null!,
-                new byte[] { 1, 2, 3 },
-                "application/octet-stream",
+                Call(new byte[] { 1, 2, 3 }, "application/octet-stream", null!),
                 CancellationToken.None
             )
         );

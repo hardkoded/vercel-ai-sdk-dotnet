@@ -42,23 +42,6 @@ public sealed class UploadStream
     }
 }
 
-/// <summary>A provider file reference.</summary>
-public sealed class ProviderFileReference
-{
-    /// <summary>Creates a reference.</summary>
-    public ProviderFileReference(string id, string? provider = null)
-    {
-        Id = id ?? string.Empty;
-        Provider = provider;
-    }
-
-    /// <summary>Provider file id.</summary>
-    public string Id { get; }
-
-    /// <summary>Provider name.</summary>
-    public string? Provider { get; }
-}
-
 /// <summary>Arguments forwarded to a files API.</summary>
 public sealed class UploadFileCall
 {
@@ -107,7 +90,7 @@ public sealed class UploadFileModelResult
 {
     /// <summary>Creates a provider result.</summary>
     public UploadFileModelResult(
-        ProviderFileReference providerReference,
+        IReadOnlyDictionary<string, string> providerReference,
         string? mediaType = null,
         string? filename = null,
         double? byteSize = null,
@@ -127,8 +110,8 @@ public sealed class UploadFileModelResult
         Warnings = warnings ?? Array.Empty<OperationWarning>();
     }
 
-    /// <summary>Provider reference.</summary>
-    public ProviderFileReference ProviderReference { get; }
+    /// <summary>Maps a provider name, such as <c>openai</c>, to the file id at that provider.</summary>
+    public IReadOnlyDictionary<string, string> ProviderReference { get; }
 
     /// <summary>Media type reported by the provider.</summary>
     public string? MediaType { get; }
@@ -152,9 +135,15 @@ public sealed class UploadFileModelResult
     public IReadOnlyList<OperationWarning> Warnings { get; }
 }
 
-/// <summary>Files API.</summary>
+/// <summary>Files API. Maps to <c>FilesV4</c>.</summary>
 public interface IFileStore
 {
+    /// <summary>Specification version. <c>v4</c>.</summary>
+    string SpecificationVersion { get; }
+
+    /// <summary>Provider id.</summary>
+    string Provider { get; }
+
     /// <summary>Uploads a file.</summary>
     Task<UploadFileModelResult> UploadFileAsync(
         UploadFileCall call,
@@ -174,7 +163,7 @@ public sealed class UploadFileResult
 {
     /// <summary>Creates an upload result.</summary>
     public UploadFileResult(
-        ProviderFileReference providerReference,
+        IReadOnlyDictionary<string, string> providerReference,
         string? mediaType,
         string? filename,
         double? byteSize,
@@ -194,8 +183,8 @@ public sealed class UploadFileResult
         Warnings = warnings ?? Array.Empty<OperationWarning>();
     }
 
-    /// <summary>Provider reference.</summary>
-    public ProviderFileReference ProviderReference { get; }
+    /// <summary>Maps a provider name, such as <c>openai</c>, to the file id at that provider.</summary>
+    public IReadOnlyDictionary<string, string> ProviderReference { get; }
 
     /// <summary>Media type.</summary>
     public string? MediaType { get; }

@@ -212,7 +212,7 @@ public LanguageModelGenerateResult ConvertResponse(JsonElement body, IReadOnlyDi
 
 Converts a Chat Completions response body into a generate result, without a network call. The result has no
 warnings, raw response or response headers. Throws [TypeValidationException](/api/Vercel.AI.ProviderUtils/TypeValidationException/) when the body is not a
-response object and [InvalidResponseDataException](/api/Vercel.AI.Operations/InvalidResponseDataException/) when it has no choices.
+valid response and [InvalidResponseDataException](/api/Vercel.AI.Operations/InvalidResponseDataException/) when it has no choices.
 
 **Parameters**
 
@@ -249,7 +249,7 @@ Generates a complete result.
 
 **Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L117)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_DoStreamAsync_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_DoStreamAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
@@ -273,7 +273,7 @@ Streams partial results. The result carries the stream with the request and resp
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L299)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L308)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_PrepareRequest_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_PrepareRequest_Vercel_AI_Provider_LanguageModelCallOptions_"></a>

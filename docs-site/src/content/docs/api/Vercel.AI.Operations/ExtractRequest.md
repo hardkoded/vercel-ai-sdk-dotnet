@@ -23,7 +23,7 @@ Options for [ExtractAsync(ExtractRequest, CancellationToken)](/api/Vercel.AI.Ope
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L47)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Without it a URL file throws [DownloadError](/api/Vercel.AI.Util/DownloadError/)
 
 **Value:** [Func&lt;IReadOnlyList&lt;DownloadRequestItem&gt;, Task&lt;IReadOnlyList&lt;DownloadResult&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L81)
 
 <a id="Vercel_AI_Operations_ExtractRequest_Fields_"></a>
 <a id="Vercel_AI_Operations_ExtractRequest_Fields"></a>
@@ -61,7 +61,7 @@ Nonempty field map.
 
 **Value:** [IReadOnlyDictionary&lt;string, ExtractionField&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L62)
 
 <a id="Vercel_AI_Operations_ExtractRequest_MaxOutputTokens_"></a>
 <a id="Vercel_AI_Operations_ExtractRequest_MaxOutputTokens"></a>
@@ -78,7 +78,7 @@ Maximum output tokens for supported models. Must be an integer of at least 1 whe
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L68)
 
 <a id="Vercel_AI_Operations_ExtractRequest_Model_"></a>
 <a id="Vercel_AI_Operations_ExtractRequest_Model"></a>
@@ -95,7 +95,7 @@ An extraction model instance. Wins over [ModelId](#Vercel_AI_Operations_ExtractR
 
 **Value:** [IExtractionCaller](/api/Vercel.AI.Operations/IExtractionCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L50)
 
 <a id="Vercel_AI_Operations_ExtractRequest_ModelId_"></a>
 <a id="Vercel_AI_Operations_ExtractRequest_ModelId"></a>
@@ -112,7 +112,7 @@ A model id resolved through [DefaultProvider](/api/Vercel.AI.Operations/Decision
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L53)
 
 <a id="Vercel_AI_Operations_ExtractRequest_OnEnd_"></a>
 <a id="Vercel_AI_Operations_ExtractRequest_OnEnd"></a>
@@ -129,7 +129,7 @@ Called when the extraction completes. Receives the full runtime context, headers
 
 **Value:** [Func&lt;ExtractEndEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L90)
 
 <a id="Vercel_AI_Operations_ExtractRequest_OnStart_"></a>
 <a id="Vercel_AI_Operations_ExtractRequest_OnStart"></a>
@@ -146,7 +146,7 @@ Called when the extraction begins. Receives the full runtime context, headers, a
 
 **Value:** [Func&lt;ExtractStartEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L87)
 
 <a id="Vercel_AI_Operations_ExtractRequest_Reasoning_"></a>
 <a id="Vercel_AI_Operations_ExtractRequest_Reasoning"></a>
@@ -164,7 +164,7 @@ Reasoning effort for supported models: `provider-default`, `none`, `minimal`, `l
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L74)
 
 <a id="Vercel_AI_Operations_ExtractRequest_ReferenceDate_"></a>
 <a id="Vercel_AI_Operations_ExtractRequest_ReferenceDate"></a>
@@ -181,7 +181,7 @@ public string? ReferenceDate { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L65)
 
 <a id="Vercel_AI_Operations_ExtractRequest_State_"></a>
 <a id="Vercel_AI_Operations_ExtractRequest_State"></a>
@@ -199,7 +199,7 @@ Wrap it in an object or in a [DecisionJsonPart](/api/Vercel.AI.Operations/Decisi
 
 **Value:** [DecisionState](/api/Vercel.AI.Operations/DecisionState/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L59)
 
 <a id="Vercel_AI_Operations_ExtractRequest_Telemetry_"></a>
 <a id="Vercel_AI_Operations_ExtractRequest_Telemetry"></a>
@@ -216,4 +216,4 @@ Telemetry configuration. Request headers and provider options never reach integr
 
 **Value:** [TelemetryOptions](/api/Vercel.AI/TelemetryOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Extract.cs#L93)

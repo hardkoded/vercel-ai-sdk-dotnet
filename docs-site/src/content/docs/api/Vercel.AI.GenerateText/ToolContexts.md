@@ -58,7 +58,7 @@ A missing context is validated as a JSON `null`.
 | --- | --- |
 | [TypeValidationException](/api/Vercel.AI.GenerateText/TypeValidationException/) | The schema rejected the context. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolContext.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolContext.cs#L60)
 
 <a id="Vercel_AI_GenerateText_ToolContexts_ValidateToolContext__1_System_String___0_System_Func___0_System_Boolean__"></a>
 
@@ -89,4 +89,4 @@ Otherwise returns it when the schema accepts it, and throws [TypeValidationExcep
 
 **Returns:** `T`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolContext.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ValidateToolContext.cs#L85)

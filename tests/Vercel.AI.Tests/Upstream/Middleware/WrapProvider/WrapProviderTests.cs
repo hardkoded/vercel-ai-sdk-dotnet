@@ -154,12 +154,14 @@ public sealed class WrapProviderTests
             overrideModelId(model);
     }
 
-    private sealed class StubFileStore : IFileStore
+    private sealed class StubFileStore : Vercel.AI.Operations.IFileStore
     {
-        public Task<UploadedFile> UploadFileAsync(
-            string fileName,
-            byte[] data,
-            string mediaType,
+        public string SpecificationVersion => "v4";
+
+        public string Provider => "mock-provider";
+
+        public Task<Vercel.AI.Operations.UploadFileModelResult> UploadFileAsync(
+            Vercel.AI.Operations.UploadFileCall call,
             CancellationToken cancellationToken
         ) => throw new NotSupportedException();
     }
@@ -183,7 +185,7 @@ public sealed class WrapProviderTests
 
         public Dictionary<string, IImageModel> ImageModels { get; } = [];
 
-        public IFileStore? Files { get; init; }
+        public Vercel.AI.Operations.IFileStore? Files { get; init; }
 
         public Vercel.AI.Operations.ISkillStore? Skills { get; init; }
 
@@ -191,7 +193,7 @@ public sealed class WrapProviderTests
 
         public override IImageModel ImageModel(string modelId) => ImageModels[modelId];
 
-        public override IFileStore? FileStore() => Files ?? base.FileStore();
+        public override Vercel.AI.Operations.IFileStore? FileStore() => Files ?? base.FileStore();
 
         public override Vercel.AI.Operations.ISkillStore? SkillStore() =>
             Skills ?? base.SkillStore();

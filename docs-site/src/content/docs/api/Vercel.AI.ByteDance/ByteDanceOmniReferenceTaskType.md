@@ -21,7 +21,7 @@ public enum ByteDanceOmniReferenceTaskType
 
 How an omni reference task is interpreted.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L24)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Auto = 0
 
 **Value:** [ByteDanceOmniReferenceTaskType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L27)
 
 <a id="Vercel_AI_ByteDance_ByteDanceOmniReferenceTaskType_Edit"></a>
 
@@ -55,7 +55,7 @@ Edit = 2
 
 **Value:** [ByteDanceOmniReferenceTaskType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L33)
 
 <a id="Vercel_AI_ByteDance_ByteDanceOmniReferenceTaskType_Extend"></a>
 
@@ -71,7 +71,7 @@ Extend = 3
 
 **Value:** [ByteDanceOmniReferenceTaskType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L36)
 
 <a id="Vercel_AI_ByteDance_ByteDanceOmniReferenceTaskType_Reference"></a>
 
@@ -87,4 +87,4 @@ Reference = 1
 
 **Value:** [ByteDanceOmniReferenceTaskType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L30)

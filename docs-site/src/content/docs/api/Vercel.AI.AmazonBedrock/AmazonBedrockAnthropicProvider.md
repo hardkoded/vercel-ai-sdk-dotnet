@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.AmazonBedrock](/api/Vercel.AI.AmazonBedrock/)
 
 
 ```csharp
-public sealed class AmazonBedrockAnthropicProvider : ProviderBase, ISkillStoreProvider
+public sealed class AmazonBedrockAnthropicProvider : ProviderBase, IFileStoreProvider, ISkillStoreProvider
 ```
 
 
@@ -23,7 +23,7 @@ Anthropic Messages provider hosted on Amazon Bedrock.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L255)
 
@@ -116,7 +116,7 @@ public static IReadOnlyList<string> Tools { get; }
 ```
 
 
-The Anthropic provider tool ids. The same list as [Tools](/api/Vercel.AI.Anthropic/AnthropicProvider/#Vercel_AI_Anthropic_AnthropicProvider_Tools).
+The Anthropic provider tool ids. The same list as [Tools](/api/Vercel.AI.Anthropic/AnthropicMessagesProvider/#Vercel_AI_Anthropic_AnthropicMessagesProvider_Tools).
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 

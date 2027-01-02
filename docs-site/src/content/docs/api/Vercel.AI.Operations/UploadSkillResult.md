@@ -23,7 +23,7 @@ Skill upload result. Maps to `SkillsV4UploadSkillResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L481)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L462)
 
 ## Constructors
 
@@ -52,7 +52,7 @@ Creates a skill result.
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `warnings` | [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L484)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L465)
 
 ## Properties
 
@@ -71,7 +71,7 @@ Description of what the skill does.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L514)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L495)
 
 <a id="Vercel_AI_Operations_UploadSkillResult_DisplayTitle_"></a>
 <a id="Vercel_AI_Operations_UploadSkillResult_DisplayTitle"></a>
@@ -88,7 +88,7 @@ Human-readable title of the uploaded skill.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L508)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L489)
 
 <a id="Vercel_AI_Operations_UploadSkillResult_LatestVersion_"></a>
 <a id="Vercel_AI_Operations_UploadSkillResult_LatestVersion"></a>
@@ -105,7 +105,7 @@ Latest version identifier of the skill.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L517)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L498)
 
 <a id="Vercel_AI_Operations_UploadSkillResult_Name_"></a>
 <a id="Vercel_AI_Operations_UploadSkillResult_Name"></a>
@@ -122,7 +122,7 @@ Name of the uploaded skill.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L511)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L492)
 
 <a id="Vercel_AI_Operations_UploadSkillResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_UploadSkillResult_ProviderMetadata"></a>
@@ -139,7 +139,7 @@ Provider-specific metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L520)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L501)
 
 <a id="Vercel_AI_Operations_UploadSkillResult_ProviderReference_"></a>
 <a id="Vercel_AI_Operations_UploadSkillResult_ProviderReference"></a>
@@ -156,7 +156,7 @@ Map from provider name to that provider's skill id.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L505)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L486)
 
 <a id="Vercel_AI_Operations_UploadSkillResult_Warnings_"></a>
 <a id="Vercel_AI_Operations_UploadSkillResult_Warnings"></a>
@@ -173,4 +173,4 @@ Warnings of the call, such as unsupported settings.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L523)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L504)

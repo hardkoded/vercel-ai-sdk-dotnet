@@ -18,7 +18,7 @@ namespace Vercel.AI.Google;
 /// Gemini Files API. Uploads a file with the resumable protocol and waits until it is <c>ACTIVE</c>.
 /// Maps to <c>GoogleFiles</c> in <c>google-files.ts</c>.
 /// </summary>
-public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
+public sealed class GoogleFiles : IFileStore
 {
     private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(1);
 
@@ -34,29 +34,6 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
 
     /// <summary>Provider id.</summary>
     public string Provider => _provider.ModelProvider;
-
-    /// <inheritdoc />
-    public async Task<UploadedFile> UploadFileAsync(
-        string fileName,
-        byte[] data,
-        string mediaType,
-        CancellationToken cancellationToken
-    )
-    {
-        var result = await UploadFileAsync(
-                new UploadFileCall(
-                    new UploadData("data", data),
-                    mediaType,
-                    fileName,
-                    cancellationToken,
-                    null,
-                    null
-                ),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        return new UploadedFile(result.ProviderReference.Id, fileName);
-    }
 
     /// <summary>
     /// Uploads a file. Stream data is rejected with <see cref="UnsupportedFunctionalityException"/> and the stream is cancelled.
@@ -285,7 +262,7 @@ public sealed class GoogleFiles : Operations.IFileStore, Provider.IFileStore
         }
 
         return new UploadFileModelResult(
-            new ProviderFileReference(current.Uri, "google"),
+            new Dictionary<string, string> { ["google"] = current.Uri },
             current.MimeType ?? call.MediaType,
             providerMetadata: JsonStrings.SerializeToElement(
                 new JsonObject { ["google"] = google }

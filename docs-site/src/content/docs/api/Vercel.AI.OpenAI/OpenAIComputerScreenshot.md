@@ -23,7 +23,7 @@ A screenshot of the computer tool. It needs [ImageUrl](#Vercel_AI_OpenAI_OpenAIC
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L206)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L207)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Image detail: `auto`, `low`, `high`, or `original`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L218)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L219)
 
 <a id="Vercel_AI_OpenAI_OpenAIComputerScreenshot_FileId_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIComputerScreenshot_FileId"></a>
@@ -59,7 +59,7 @@ Id of an uploaded screenshot file.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L215)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L216)
 
 <a id="Vercel_AI_OpenAI_OpenAIComputerScreenshot_ImageUrl_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIComputerScreenshot_ImageUrl"></a>
@@ -76,7 +76,7 @@ URL of the screenshot, such as a data URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L212)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L213)
 
 <a id="Vercel_AI_OpenAI_OpenAIComputerScreenshot_Type_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIComputerScreenshot_Type"></a>
@@ -93,4 +93,4 @@ The output type: `computer_screenshot`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L209)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L210)

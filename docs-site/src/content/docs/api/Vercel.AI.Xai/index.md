@@ -17,7 +17,7 @@ xAI provider.
 | [XaiBatch](/api/Vercel.AI.Xai/XaiBatch/) | xAI Batch API. Uploads the requests as a JSONL file, creates a file-backed batch, and pages through its results. Maps to XaiBatch. |
 | [XaiClientSecret](/api/Vercel.AI.Xai/XaiClientSecret/) | Client secret returned by /realtime/client_secrets. |
 | [XaiFileDeleteResult](/api/Vercel.AI.Xai/XaiFileDeleteResult/) | Result of deleting an xAI file. |
-| [XaiFileDownload](/api/Vercel.AI.Xai/XaiFileDownload/) | Downloaded xAI file bytes. |
+| [XaiFileDownload](/api/Vercel.AI.Xai/XaiFileDownload/) | A downloaded xAI file. |
 | [XaiFileMetadata](/api/Vercel.AI.Xai/XaiFileMetadata/) | Metadata stored under providerMetadata.xai. A field is null when the response did not return it. |
 | [XaiFilePartProviderOptions](/api/Vercel.AI.Xai/XaiFilePartProviderOptions/) | xAI options of an image file part. Assign it to ProviderOptions as it is. Maps to XaiFilePartProviderOptions of xai-file-part-options.ts. |
 | [XaiFileResult](/api/Vercel.AI.Xai/XaiFileResult/) | Result of an xAI file upload or metadata read. |

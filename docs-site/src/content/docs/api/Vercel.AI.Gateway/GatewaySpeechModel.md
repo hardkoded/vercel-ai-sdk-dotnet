@@ -159,7 +159,7 @@ Streams speech audio for streamed text input.
 
 **Returns:** [Task&lt;SpeechModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModel.cs#L231)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModel.cs#L226)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModel_SplitTextDelta_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpeechModel_SplitTextDelta_System_String_"></a>
@@ -183,7 +183,7 @@ Maps to `splitTextDelta`.
 
 **Returns:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModel.cs#L310)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModel.cs#L307)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModel_ToGatewaySpeechUrl_"></a>
 <a id="Vercel_AI_Gateway_GatewaySpeechModel_ToGatewaySpeechUrl_System_String_System_String_"></a>
@@ -208,4 +208,4 @@ Gateway streaming speech WebSocket URL: the HTTP(S) base upgraded to WS(S), with
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModel.cs#L335)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModel.cs#L332)

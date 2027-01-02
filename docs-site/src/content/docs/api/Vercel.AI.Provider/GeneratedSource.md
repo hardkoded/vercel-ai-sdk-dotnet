@@ -15,15 +15,15 @@ Namespace: [Vercel.AI.Provider](/api/Vercel.AI.Provider/)
 
 
 ```csharp
-public sealed class GeneratedSource : GeneratedContent
+public sealed class GeneratedSource : Source
 ```
 
 
 A URL source cited by the model.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GeneratedContent](/api/Vercel.AI.Provider/GeneratedContent/)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GeneratedContent](/api/Vercel.AI.Provider/GeneratedContent/) → [Source](/api/Vercel.AI.Provider/Source/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L417)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L447)
 
 ## Constructors
 
@@ -49,60 +49,9 @@ Creates a source.
 | `title` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L420)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L450)
 
 ## Properties
-
-<a id="Vercel_AI_Provider_GeneratedSource_Id_"></a>
-<a id="Vercel_AI_Provider_GeneratedSource_Id"></a>
-
-### Id
-
-
-```csharp
-public string Id { get; }
-```
-
-
-Source id. Search results keep the provider result id so citations can be correlated.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L435)
-
-<a id="Vercel_AI_Provider_GeneratedSource_ProviderMetadata_"></a>
-<a id="Vercel_AI_Provider_GeneratedSource_ProviderMetadata"></a>
-
-### ProviderMetadata
-
-
-```csharp
-public JsonElement? ProviderMetadata { get; }
-```
-
-
-Provider-specific source metadata, such as a snippet or search-result id.
-
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L444)
-
-<a id="Vercel_AI_Provider_GeneratedSource_Title_"></a>
-<a id="Vercel_AI_Provider_GeneratedSource_Title"></a>
-
-### Title
-
-
-```csharp
-public string? Title { get; }
-```
-
-
-Optional title.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L441)
 
 <a id="Vercel_AI_Provider_GeneratedSource_Url_"></a>
 <a id="Vercel_AI_Provider_GeneratedSource_Url"></a>
@@ -119,4 +68,4 @@ Source URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L438)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L462)

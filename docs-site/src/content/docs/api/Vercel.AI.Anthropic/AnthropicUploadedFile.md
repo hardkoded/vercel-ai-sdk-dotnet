@@ -23,7 +23,7 @@ Files API upload or metadata result.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L323)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L332)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a result.
 | `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `raw` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L328)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L337)
 
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile__ctor_System_String_System_String_System_Text_Json_JsonElement_System_String_"></a>
 
@@ -71,7 +71,7 @@ Creates a result. The uploaded media type is the fallback for an upload response
 | `raw` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `uploadedMediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L332)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L341)
 
 ## Properties
 
@@ -82,15 +82,15 @@ Creates a result. The uploaded media type is the fallback for an upload response
 
 
 ```csharp
-public long? ByteSize { get; }
+public double? ByteSize { get; }
 ```
 
 
 `size_bytes`.
 
-**Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L362)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L371)
 
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_CreatedAt_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_CreatedAt"></a>
@@ -107,7 +107,7 @@ public DateTimeOffset? CreatedAt { get; }
 
 **Value:** [DateTimeOffset?](https://learn.microsoft.com/dotnet/api/system.datetimeoffset)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L370)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L379)
 
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_ExpiresAt_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_ExpiresAt"></a>
@@ -124,7 +124,7 @@ public DateTimeOffset? ExpiresAt { get; }
 
 **Value:** [DateTimeOffset?](https://learn.microsoft.com/dotnet/api/system.datetimeoffset)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L373)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L382)
 
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_FileName_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_FileName"></a>
@@ -141,7 +141,7 @@ File name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L349)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L358)
 
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_Id_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_Id"></a>
@@ -158,7 +158,7 @@ File id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L346)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L355)
 
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_MediaType_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_MediaType"></a>
@@ -175,7 +175,7 @@ public string? MediaType { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L359)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L368)
 
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_ProviderMetadata_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_ProviderMetadata"></a>
@@ -192,7 +192,7 @@ Metadata stored under `providerMetadata.anthropic`. Fields the response left out
 
 **Value:** [IReadOnlyDictionary&lt;string, IReadOnlyDictionary&lt;string, object&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L379)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L388)
 
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_ProviderReference_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_ProviderReference"></a>
@@ -209,7 +209,7 @@ Reference containing the `anthropic` file id.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L355)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L364)
 
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_Raw_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_Raw"></a>
@@ -226,7 +226,7 @@ Raw response.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L352)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L361)
 
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_Warnings_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicUploadedFile_Warnings"></a>
@@ -243,4 +243,4 @@ Always empty.
 
 **Value:** [IReadOnlyList&lt;ModelWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L376)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L385)

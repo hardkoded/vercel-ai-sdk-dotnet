@@ -25,18 +25,18 @@ Image generation result.
 
 **Derived:** [LumaImageGeneration](/api/Vercel.AI.Luma/LumaImageGeneration/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L159)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L197)
 
 ## Constructors
 
 <a id="Vercel_AI_Provider_ImageGenerationResult__ctor_"></a>
-<a id="Vercel_AI_Provider_ImageGenerationResult__ctor_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_GeneratedImage__System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_CallWarning__Vercel_AI_Provider_ImageResponseInfo_Vercel_AI_Provider_LanguageModelUsage_System_Nullable_System_Text_Json_JsonElement__System_Nullable_System_Boolean__"></a>
+<a id="Vercel_AI_Provider_ImageGenerationResult__ctor_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_GeneratedImage__System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_CallWarning__Vercel_AI_Provider_ImageResponseInfo_Vercel_AI_Provider_ImageModelUsage_System_Nullable_System_Text_Json_JsonElement__System_Nullable_System_Boolean__"></a>
 
-### `ImageGenerationResult(IReadOnlyList<GeneratedImage>, IReadOnlyList<CallWarning>?, ImageResponseInfo?, LanguageModelUsage?, JsonElement?, bool?)`
+### `ImageGenerationResult(IReadOnlyList<GeneratedImage>, IReadOnlyList<CallWarning>?, ImageResponseInfo?, ImageModelUsage?, JsonElement?, bool?)`
 
 
 ```csharp
-public ImageGenerationResult(IReadOnlyList<GeneratedImage> images, IReadOnlyList<CallWarning>? warnings = null, ImageResponseInfo? response = null, LanguageModelUsage? usage = null, JsonElement? providerMetadata = null, bool? isRetryable = null)
+public ImageGenerationResult(IReadOnlyList<GeneratedImage> images, IReadOnlyList<CallWarning>? warnings = null, ImageResponseInfo? response = null, ImageModelUsage? usage = null, JsonElement? providerMetadata = null, bool? isRetryable = null)
 ```
 
 
@@ -49,11 +49,11 @@ Creates an image result.
 | `images` | [IReadOnlyList&lt;GeneratedImage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `warnings` | [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `response` | [ImageResponseInfo](/api/Vercel.AI.Provider/ImageResponseInfo/) |  |
-| `usage` | [LanguageModelUsage](/api/Vercel.AI.Provider/LanguageModelUsage/) |  |
+| `usage` | [ImageModelUsage](/api/Vercel.AI.Provider/ImageModelUsage/) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `isRetryable` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L162)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L200)
 
 ## Properties
 
@@ -72,7 +72,7 @@ Warnings of this call. Maps to `warnings`.
 
 **Value:** [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L183)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L221)
 
 <a id="Vercel_AI_Provider_ImageGenerationResult_Images_"></a>
 <a id="Vercel_AI_Provider_ImageGenerationResult_Images"></a>
@@ -89,7 +89,7 @@ Generated images.
 
 **Value:** [IReadOnlyList&lt;GeneratedImage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L180)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L218)
 
 <a id="Vercel_AI_Provider_ImageGenerationResult_IsRetryable_"></a>
 <a id="Vercel_AI_Provider_ImageGenerationResult_IsRetryable"></a>
@@ -106,7 +106,7 @@ public bool? IsRetryable { get; }
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L195)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L233)
 
 <a id="Vercel_AI_Provider_ImageGenerationResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_Provider_ImageGenerationResult_ProviderMetadata"></a>
@@ -123,7 +123,7 @@ Provider metadata of this call, keyed by provider name. Maps to `providerMetadat
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L192)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L230)
 
 <a id="Vercel_AI_Provider_ImageGenerationResult_Response_"></a>
 <a id="Vercel_AI_Provider_ImageGenerationResult_Response"></a>
@@ -140,7 +140,7 @@ Response metadata of this call, when the model reports it.
 
 **Value:** [ImageResponseInfo](/api/Vercel.AI.Provider/ImageResponseInfo/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L186)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L224)
 
 <a id="Vercel_AI_Provider_ImageGenerationResult_Usage_"></a>
 <a id="Vercel_AI_Provider_ImageGenerationResult_Usage"></a>
@@ -149,12 +149,12 @@ Response metadata of this call, when the model reports it.
 
 
 ```csharp
-public LanguageModelUsage? Usage { get; }
+public ImageModelUsage? Usage { get; }
 ```
 
 
 Token usage, when the response included it.
 
-**Value:** [LanguageModelUsage](/api/Vercel.AI.Provider/LanguageModelUsage/)
+**Value:** [ImageModelUsage](/api/Vercel.AI.Provider/ImageModelUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L189)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L227)

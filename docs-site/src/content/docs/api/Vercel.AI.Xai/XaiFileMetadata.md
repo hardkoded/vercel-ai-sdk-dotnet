@@ -28,13 +28,13 @@ Metadata stored under `providerMetadata.xai`. A field is null when the response 
 ## Constructors
 
 <a id="Vercel_AI_Xai_XaiFileMetadata__ctor_"></a>
-<a id="Vercel_AI_Xai_XaiFileMetadata__ctor_System_String_System_String_System_Nullable_System_Int64__System_Nullable_System_Int64__System_String_System_Nullable_System_Int64__"></a>
+<a id="Vercel_AI_Xai_XaiFileMetadata__ctor_System_String_System_String_System_Nullable_System_Double__System_Nullable_System_Double__System_String_System_Nullable_System_Double__"></a>
 
-### XaiFileMetadata(string?, string?, long?, long?, string?, long?)
+### XaiFileMetadata(string?, string?, double?, double?, string?, double?)
 
 
 ```csharp
-public XaiFileMetadata(string? fileName, string? purpose, long? bytes, long? createdAt, string? status, long? expiresAt)
+public XaiFileMetadata(string? fileName, string? purpose, double? bytes, double? createdAt, string? status, double? expiresAt)
 ```
 
 
@@ -46,10 +46,10 @@ Creates metadata from the fields the response returned.
 | --- | --- | --- |
 | `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `purpose` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `bytes` | [long?](https://learn.microsoft.com/dotnet/api/system.int64) |  |
-| `createdAt` | [long?](https://learn.microsoft.com/dotnet/api/system.int64) |  |
+| `bytes` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `createdAt` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `status` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `expiresAt` | [long?](https://learn.microsoft.com/dotnet/api/system.int64) |  |
+| `expiresAt` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L54)
 
@@ -62,13 +62,13 @@ Creates metadata from the fields the response returned.
 
 
 ```csharp
-public long? Bytes { get; }
+public double? Bytes { get; }
 ```
 
 
 `bytes` from the response.
 
-**Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L78)
 
@@ -79,13 +79,13 @@ public long? Bytes { get; }
 
 
 ```csharp
-public long? CreatedAt { get; }
+public double? CreatedAt { get; }
 ```
 
 
 `created_at` from the response, in unix seconds.
 
-**Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L81)
 
@@ -96,13 +96,13 @@ public long? CreatedAt { get; }
 
 
 ```csharp
-public long? ExpiresAt { get; }
+public double? ExpiresAt { get; }
 ```
 
 
 `expires_at` from the response, in unix seconds.
 
-**Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L87)
 

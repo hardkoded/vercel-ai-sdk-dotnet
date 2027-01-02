@@ -25,7 +25,7 @@ Options of Gemini transcription models on Vertex, sent under `googleVertex`. Ass
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L200)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Phrases that bias recognition toward specific terms.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L209)
 
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelGeminiOptions_Diarization_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelGeminiOptions_Diarization"></a>
@@ -61,7 +61,7 @@ Enables speaker diarization.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L215)
 
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelGeminiOptions_Entries_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelGeminiOptions_Entries"></a>
@@ -78,7 +78,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L203)
 
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelGeminiOptions_LanguageCodes_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelGeminiOptions_LanguageCodes"></a>
@@ -95,7 +95,7 @@ BCP-47 hints about the languages in the audio. Detected when omitted.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L206)
 
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelGeminiOptions_Mode_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelGeminiOptions_Mode"></a>
@@ -112,7 +112,7 @@ Output formatting. The default is [Verbatim](/api/Vercel.AI.Google/GoogleTranscr
 
 **Value:** `GoogleTranscriptionMode?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L218)
 
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelGeminiOptions_Streaming_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelGeminiOptions_Streaming"></a>
@@ -129,7 +129,7 @@ Options of live transcription models.
 
 **Value:** [GoogleTranscriptionStreamingOptions](/api/Vercel.AI.Google/GoogleTranscriptionStreamingOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L221)
 
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelGeminiOptions_WordTimestamp_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelGeminiOptions_WordTimestamp"></a>
@@ -146,7 +146,7 @@ Enables word-level timestamps.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L212)
 
 ## Methods
 
@@ -165,4 +165,4 @@ Builds the provider options entry. Options that are not set are omitted.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L224)

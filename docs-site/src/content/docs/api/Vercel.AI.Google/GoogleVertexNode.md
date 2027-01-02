@@ -79,7 +79,7 @@ from [GoogleAuthOptions](/api/Vercel.AI.Google/GoogleVertexAnthropicOptions/#Ver
 
 **Returns:** [GoogleVertexAnthropicProvider](/api/Vercel.AI.Google/GoogleVertexAnthropicProvider/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexNode.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexNode.cs#L71)
 
 <a id="Vercel_AI_Google_GoogleVertexNode_CreateGoogleVertexMaas_"></a>
 <a id="Vercel_AI_Google_GoogleVertexNode_CreateGoogleVertexMaas_Vercel_AI_Google_GoogleVertexPartnerOptions_System_Net_Http_HttpMessageHandler_"></a>
@@ -104,7 +104,7 @@ One token generator is created for the provider from [GoogleAuthOptions](/api/Ve
 
 **Returns:** [GoogleVertexMaasProvider](/api/Vercel.AI.Google/GoogleVertexMaasProvider/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexNode.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexNode.cs#L98)
 
 <a id="Vercel_AI_Google_GoogleVertexNode_CreateGoogleVertexXai_"></a>
 <a id="Vercel_AI_Google_GoogleVertexNode_CreateGoogleVertexXai_Vercel_AI_Google_GoogleVertexPartnerOptions_System_Net_Http_HttpMessageHandler_"></a>
@@ -129,4 +129,4 @@ One token generator is created for the provider from [GoogleAuthOptions](/api/Ve
 
 **Returns:** [GoogleVertexXaiProvider](/api/Vercel.AI.Google/GoogleVertexXaiProvider/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexNode.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexNode.cs#L113)

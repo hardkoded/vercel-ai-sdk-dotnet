@@ -25,7 +25,7 @@ Vertex Speech-to-Text (Chirp) transcription options, sent under `googleVertex`. 
 
 **Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L15)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Adds punctuation. The default is true.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L36)
 
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelOptions_EnableWordTimeOffsets_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelOptions_EnableWordTimeOffsets"></a>
@@ -61,7 +61,7 @@ Includes word-level timestamps. The default is true.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L39)
 
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelOptions_Entries_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelOptions_Entries"></a>
@@ -78,7 +78,7 @@ The entries. A typed options class overrides it to build them from its propertie
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L30)
 
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelOptions_LanguageCodes_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelOptions_LanguageCodes"></a>
@@ -95,7 +95,7 @@ BCP-47 codes to recognize, or `auto`. The default is `auto`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L33)
 
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelOptions_Region_"></a>
 <a id="Vercel_AI_Google_GoogleVertexTranscriptionModelOptions_Region"></a>
@@ -112,7 +112,7 @@ The Speech-to-Text region. The default is the provider location.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L42)
 
 ## Methods
 
@@ -131,4 +131,4 @@ Builds the provider options entry. Options that are not set are omitted.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexTranscriptionModelOptions.cs#L45)

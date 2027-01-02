@@ -22,7 +22,7 @@ public readonly struct TakoDatasetCell
 
 A dataset cell: a boolean, number, string or null. Maps to `TakoDatasetCell`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L610)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L614)
 
 ## Properties
 
@@ -41,7 +41,7 @@ The value when the cell is a boolean.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L621)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L625)
 
 <a id="Vercel_AI_Gateway_TakoDatasetCell_IsNull_"></a>
 <a id="Vercel_AI_Gateway_TakoDatasetCell_IsNull"></a>
@@ -58,7 +58,7 @@ True when the cell is null.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L630)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L634)
 
 <a id="Vercel_AI_Gateway_TakoDatasetCell_Number_"></a>
 <a id="Vercel_AI_Gateway_TakoDatasetCell_Number"></a>
@@ -75,7 +75,7 @@ The value when the cell is a number.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L624)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L628)
 
 <a id="Vercel_AI_Gateway_TakoDatasetCell_String_"></a>
 <a id="Vercel_AI_Gateway_TakoDatasetCell_String"></a>
@@ -92,4 +92,4 @@ The value when the cell is a string.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L627)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L631)

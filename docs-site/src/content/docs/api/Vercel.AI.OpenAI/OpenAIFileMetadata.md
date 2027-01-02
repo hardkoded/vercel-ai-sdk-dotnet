@@ -34,13 +34,13 @@ Metadata returned by the OpenAI Files API.
 
 
 ```csharp
-public int? Bytes { get; }
+public double? Bytes { get; }
 ```
 
 
 Size in bytes.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L64)
 

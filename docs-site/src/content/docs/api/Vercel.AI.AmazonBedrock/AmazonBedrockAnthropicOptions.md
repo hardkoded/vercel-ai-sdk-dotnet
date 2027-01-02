@@ -42,7 +42,7 @@ Access key. Falls back to `AWS_ACCESS_KEY_ID`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L27)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_ApiKey_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_ApiKey"></a>
@@ -59,7 +59,7 @@ Bearer token. When set, SigV4 is not used. Falls back to `AWS_BEARER_TOKEN_BEDRO
 
 **Value:** `Resolvable&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L24)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_BaseUrl_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_BaseUrl"></a>
@@ -77,7 +77,7 @@ then the regional Bedrock Runtime host is used.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L39)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_CredentialProvider_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_CredentialProvider"></a>
@@ -96,7 +96,7 @@ The region always comes from [Region](#Vercel_AI_AmazonBedrock_AmazonBedrockAnth
 
 **Value:** [Func&lt;CancellationToken, Task&lt;AmazonBedrockCredentials&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L46)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_Headers_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_Headers"></a>
@@ -113,7 +113,7 @@ Extra headers sent on every call. The SDK user-agent suffix is appended.
 
 **Value:** [Dictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L52)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_HeadersProvider_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_HeadersProvider"></a>
@@ -130,7 +130,7 @@ Resolves extra headers on every call, after [Headers](#Vercel_AI_AmazonBedrock_A
 
 **Value:** [Func&lt;CancellationToken, Task&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L57)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_Region_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_Region"></a>
@@ -139,15 +139,16 @@ Resolves extra headers on every call, after [Headers](#Vercel_AI_AmazonBedrock_A
 
 
 ```csharp
-public string Region { get; set; }
+public string? Region { get; set; }
 ```
 
 
-AWS region. Falls back to `AWS_REGION`, then `us-east-1`.
+AWS region. Falls back to `AWS_REGION`. A call that needs a region throws [LoadSettingError](/api/Vercel.AI.Util/LoadSettingError/)
+when neither is set.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L21)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_SecretAccessKey_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_SecretAccessKey"></a>
@@ -164,7 +165,7 @@ Secret key. Falls back to `AWS_SECRET_ACCESS_KEY`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L30)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_SessionToken_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_SessionToken"></a>
@@ -181,7 +182,7 @@ Session token. Falls back to `AWS_SESSION_TOKEN`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L33)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_UtcNow_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockAnthropicOptions_UtcNow"></a>
@@ -198,4 +199,4 @@ Clock used for signing.
 
 **Value:** [Func&lt;DateTimeOffset&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockAnthropicProvider.cs#L49)

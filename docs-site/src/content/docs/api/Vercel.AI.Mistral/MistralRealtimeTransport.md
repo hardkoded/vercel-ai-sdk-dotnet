@@ -72,7 +72,7 @@ Releases local media and awaits remote session cleanup. Must be idempotent. Maps
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L341)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L346)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_ConnectAsync_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_ConnectAsync_Vercel_AI_Provider_RealtimeModelV4TransportConnectOptions_"></a>
@@ -95,7 +95,7 @@ Opens the connection. Maps to `connect`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L77)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_Dispose_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_Dispose"></a>
@@ -110,7 +110,7 @@ public void Dispose()
 
 Closes the transport without waiting. Errors go to `OnError`. Maps to `dispose`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L424)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L431)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_FinishAsync_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_FinishAsync"></a>
@@ -127,7 +127,7 @@ Drains already accepted incoming events. Maps to `finish`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L321)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L326)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_ResumePlaybackAsync_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_ResumePlaybackAsync"></a>
@@ -144,7 +144,7 @@ Resumes remote playback. Maps to `resumePlayback`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L303)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L308)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_SendEventAsync_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_SendEventAsync_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Func_System_Boolean__"></a>
@@ -168,7 +168,7 @@ Sends an event. `shouldSend` is checked right before sending. Maps to `sendEvent
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L121)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_StartCaptureAsync_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_StartCaptureAsync_Vercel_AI_Provider_RealtimeModelV4MediaStream_"></a>
@@ -191,7 +191,7 @@ Starts capturing local media. Maps to `startCapture`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L177)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L180)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_StopCaptureAsync_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_StopCaptureAsync"></a>
@@ -208,7 +208,7 @@ Stops capturing local media. Maps to `stopCapture`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L279)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L283)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_StopPlayback_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeTransport_StopPlayback"></a>
@@ -223,4 +223,4 @@ public void StopPlayback()
 
 Stops remote playback. Maps to `stopPlayback`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L291)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeTransport.cs#L296)

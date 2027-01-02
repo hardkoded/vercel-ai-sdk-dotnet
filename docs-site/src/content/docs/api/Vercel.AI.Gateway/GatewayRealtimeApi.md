@@ -21,7 +21,7 @@ public enum GatewayRealtimeApi
 
 The Gateway API a realtime model id is routed to. Maps to `GatewayRealtimeOptions.api`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L75)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Live = 0
 
 **Value:** [GatewayRealtimeApi](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L78)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeApi_Realtime"></a>
 
@@ -55,4 +55,4 @@ Realtime = 1
 
 **Value:** [GatewayRealtimeApi](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L81)

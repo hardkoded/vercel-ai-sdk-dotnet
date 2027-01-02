@@ -23,7 +23,7 @@ Arguments of [Connect(BrowserRealtimeLiveConnectOptions)](/api/Vercel.AI/Browser
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [BrowserRealtimeLivePrepareOptions](/api/Vercel.AI/BrowserRealtimeLivePrepareOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L97)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The subprotocols of the relay. Maps to `protocols`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L103)
 
 <a id="Vercel_AI_BrowserRealtimeLiveConnectOptions_Url_"></a>
 <a id="Vercel_AI_BrowserRealtimeLiveConnectOptions_Url"></a>
@@ -59,4 +59,4 @@ The relay URL. Maps to `url`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L100)

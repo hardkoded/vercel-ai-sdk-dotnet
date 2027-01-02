@@ -73,7 +73,7 @@ public static class WrapProvider
 
         public override IBatchModel BatchModel() => inner.BatchModel();
 
-        public override Provider.IFileStore? FileStore() => inner.FileStore();
+        public override Operations.IFileStore? FileStore() => inner.FileStore();
 
         public override Operations.ISkillStore? SkillStore() => inner.SkillStore();
 

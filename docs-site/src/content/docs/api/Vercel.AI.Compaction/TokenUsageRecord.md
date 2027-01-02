@@ -36,13 +36,13 @@ Actual provider-reported token consumption for a single model request. Maps to `
 
 
 ```csharp
-public int? CacheWriteTokens { get; init; }
+public double? CacheWriteTokens { get; init; }
 ```
 
 
 Cache write input tokens, when reported by the provider.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/TokenUsage.cs#L25)
 
@@ -53,13 +53,13 @@ Cache write input tokens, when reported by the provider.
 
 
 ```csharp
-public int? CachedInputTokens { get; init; }
+public double? CachedInputTokens { get; init; }
 ```
 
 
 Cached input tokens read, when reported by the provider.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/TokenUsage.cs#L22)
 
@@ -70,13 +70,13 @@ Cached input tokens read, when reported by the provider.
 
 
 ```csharp
-public int InputTokens { get; init; }
+public double InputTokens { get; init; }
 ```
 
 
 Provider-reported input tokens for this request.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/TokenUsage.cs#L13)
 
@@ -104,13 +104,13 @@ Optional caller-supplied label (for example `compaction` or `step`).
 
 
 ```csharp
-public int OutputTokens { get; init; }
+public double OutputTokens { get; init; }
 ```
 
 
 Provider-reported output tokens for this request.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/TokenUsage.cs#L16)
 
@@ -121,13 +121,13 @@ Provider-reported output tokens for this request.
 
 
 ```csharp
-public int? ReasoningTokens { get; init; }
+public double? ReasoningTokens { get; init; }
 ```
 
 
 Reasoning output tokens, when reported by the provider.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/TokenUsage.cs#L28)
 
@@ -155,12 +155,12 @@ Step number when recorded from `OnStepEnd`, or caller-supplied step index.
 
 
 ```csharp
-public int TotalTokens { get; init; }
+public double TotalTokens { get; init; }
 ```
 
 
 Provider-reported total tokens (`InputTokens + OutputTokens`).
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/TokenUsage.cs#L19)

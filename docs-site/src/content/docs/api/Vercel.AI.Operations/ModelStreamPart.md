@@ -23,7 +23,7 @@ A part emitted by a transcription or translation model stream.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L55)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Translated audio bytes.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L106)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Body_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Body"></a>
@@ -59,7 +59,7 @@ Response body carried by `response-metadata`.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L91)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_ChannelIndex_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_ChannelIndex"></a>
@@ -76,7 +76,7 @@ Audio channel of a `transcript-partial` or `transcript-final` part.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L127)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Delta_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Delta"></a>
@@ -93,7 +93,7 @@ Text delta.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L67)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_DurationInSeconds_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_DurationInSeconds"></a>
@@ -110,7 +110,7 @@ Duration in seconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L76)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_EndSecond_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_EndSecond"></a>
@@ -127,7 +127,7 @@ End of a `transcript-final` part, in seconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L124)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Error_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Error"></a>
@@ -144,7 +144,7 @@ Error carried by an `error` part.
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L100)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_ErrorValue_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_ErrorValue"></a>
@@ -161,7 +161,7 @@ The raw `error` payload of an `error` part decoded from a transcription-stream e
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L103)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Headers_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Headers"></a>
@@ -178,7 +178,7 @@ Response headers.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L88)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Id_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Id"></a>
@@ -195,7 +195,7 @@ Part id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L61)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Language_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Language"></a>
@@ -212,7 +212,7 @@ Detected language.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L73)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_ModelId_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_ModelId"></a>
@@ -229,7 +229,7 @@ Response model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L85)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_OutputText_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_OutputText"></a>
@@ -246,7 +246,7 @@ Translated text on `finish`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L112)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_ProviderMetadata"></a>
@@ -263,7 +263,7 @@ Provider metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L94)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Raw_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Raw"></a>
@@ -280,7 +280,7 @@ Raw provider chunk.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L97)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Segments_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Segments"></a>
@@ -297,7 +297,7 @@ Transcript segments.
 
 **Value:** [IReadOnlyList&lt;TranscriptSegment&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L70)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_SourceText_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_SourceText"></a>
@@ -314,7 +314,7 @@ Source transcript on `finish`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L109)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_StartSecond_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_StartSecond"></a>
@@ -331,7 +331,7 @@ Start of a `transcript-partial` or `transcript-final` part, in seconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L121)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Text_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Text"></a>
@@ -348,7 +348,7 @@ Final text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L64)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Timestamp_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Timestamp"></a>
@@ -365,7 +365,7 @@ Response timestamp.
 
 **Value:** [DateTime?](https://learn.microsoft.com/dotnet/api/system.datetime)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L82)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Type_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Type"></a>
@@ -382,7 +382,7 @@ Part type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L58)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Usage_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Usage"></a>
@@ -399,7 +399,7 @@ Usage on `finish`.
 
 **Value:** [OperationUsage](/api/Vercel.AI.Operations/OperationUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L115)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_UsageValue_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_UsageValue"></a>
@@ -416,7 +416,7 @@ The raw provider usage object of a transcription `finish` part. Maps to `usage` 
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L118)
 
 <a id="Vercel_AI_Operations_ModelStreamPart_Warnings_"></a>
 <a id="Vercel_AI_Operations_ModelStreamPart_Warnings"></a>
@@ -433,4 +433,4 @@ Warnings carried by `stream-start`.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/MediaStream.cs#L79)

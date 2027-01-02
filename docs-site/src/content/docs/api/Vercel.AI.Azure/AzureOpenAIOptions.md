@@ -56,7 +56,7 @@ public string ApiVersion { get; set; }
 ```
 
 
-API version query parameter. Defaults to `v1`, also when set to null or empty.
+API version query parameter. Defaults to `v1`, also when set to null. An empty value is sent as is.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 

@@ -23,7 +23,7 @@ Options for [EmbedManyAsync(EmbedManyRequest, CancellationToken)](/api/Vercel.AI
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L461)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L462)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Requested output dimensions. Must be a positive integer. Support depends on the 
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L470)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L471)
 
 <a id="Vercel_AI_Operations_EmbedManyRequest_MaxParallelCalls_"></a>
 <a id="Vercel_AI_Operations_EmbedManyRequest_MaxParallelCalls"></a>
@@ -59,7 +59,7 @@ Concurrent chunks when the model supports parallel calls. Null means unlimited.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L473)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L474)
 
 <a id="Vercel_AI_Operations_EmbedManyRequest_Model_"></a>
 <a id="Vercel_AI_Operations_EmbedManyRequest_Model"></a>
@@ -76,7 +76,7 @@ Embedding model.
 
 **Value:** [IEmbeddingCaller](/api/Vercel.AI.Operations/IEmbeddingCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L464)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L465)
 
 <a id="Vercel_AI_Operations_EmbedManyRequest_OnEnd_"></a>
 <a id="Vercel_AI_Operations_EmbedManyRequest_OnEnd"></a>
@@ -93,7 +93,7 @@ Called after every chunk returns.
 
 **Value:** [Func&lt;EmbedEndEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L479)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L480)
 
 <a id="Vercel_AI_Operations_EmbedManyRequest_OnStart_"></a>
 <a id="Vercel_AI_Operations_EmbedManyRequest_OnStart"></a>
@@ -110,7 +110,7 @@ Called before the model.
 
 **Value:** [Func&lt;EmbedStartEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L476)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L477)
 
 <a id="Vercel_AI_Operations_EmbedManyRequest_Telemetry_"></a>
 <a id="Vercel_AI_Operations_EmbedManyRequest_Telemetry"></a>
@@ -127,7 +127,7 @@ Telemetry integration callbacks.
 
 **Value:** [TelemetryOptions](/api/Vercel.AI/TelemetryOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L482)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L483)
 
 <a id="Vercel_AI_Operations_EmbedManyRequest_Values_"></a>
 <a id="Vercel_AI_Operations_EmbedManyRequest_Values"></a>
@@ -144,4 +144,4 @@ Values to embed.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L467)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Embedding.cs#L468)

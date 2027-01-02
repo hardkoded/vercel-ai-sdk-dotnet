@@ -194,7 +194,7 @@ Streams partial results. The result carries the stream with the request and resp
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Chat/OpenAIChatLanguageModel.cs#L472)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Chat/OpenAIChatLanguageModel.cs#L590)
 
 <a id="Vercel_AI_OpenAI_OpenAIChatLanguageModel_Prepare_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIChatLanguageModel_Prepare_System_String_Vercel_AI_Provider_LanguageModelCallOptions_"></a>

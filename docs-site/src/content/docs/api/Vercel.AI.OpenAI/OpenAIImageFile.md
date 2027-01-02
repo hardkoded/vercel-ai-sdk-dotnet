@@ -80,11 +80,12 @@ public string? FileName { get; }
 ```
 
 
-File name used in the multipart body.
+File name given by the caller. It is not sent: upstream passes blobs, so the multipart part is named
+`blob`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L91)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageFile_MediaType_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageFile_MediaType"></a>

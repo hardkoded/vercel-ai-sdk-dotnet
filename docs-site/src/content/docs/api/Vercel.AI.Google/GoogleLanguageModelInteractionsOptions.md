@@ -126,7 +126,7 @@ public GoogleInteractionsImageConfig? ImageConfig { get; set; }
 ```
 
 
-Image settings. Prefer [ResponseFormat](#Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ResponseFormat) with a [GoogleInteractionsImageResponseFormat](/api/Vercel.AI.Google/GoogleInteractionsImageResponseFormat/).
+Image settings. Deprecated upstream: use [ResponseFormat](#Vercel_AI_Google_GoogleLanguageModelInteractionsOptions_ResponseFormat) with a [GoogleInteractionsImageResponseFormat](/api/Vercel.AI.Google/GoogleInteractionsImageResponseFormat/).
 
 **Value:** [GoogleInteractionsImageConfig](/api/Vercel.AI.Google/GoogleInteractionsImageConfig/)
 

@@ -23,7 +23,7 @@ What `wrapGenerate` and `wrapStream` receive: the call options, the model, and b
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L26)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a context.
 | `doGenerate` | [Func&lt;CancellationToken, Task&lt;LanguageModelGenerateResult&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 | `doStream` | [Func&lt;CancellationToken, Task&lt;LanguageModelStreamResult&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L32)
 
 ## Properties
 
@@ -68,7 +68,7 @@ The wrapped model.
 
 **Value:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L49)
 
 <a id="Vercel_AI_LanguageModelWrapContext_Options_"></a>
 <a id="Vercel_AI_LanguageModelWrapContext_Options"></a>
@@ -85,7 +85,7 @@ The call options after `transformParams`. Maps to `params`.
 
 **Value:** [LanguageModelCallOptions](/api/Vercel.AI.Provider/LanguageModelCallOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L46)
 
 ## Methods
 
@@ -110,7 +110,7 @@ Calls `doGenerate` of the wrapped model with [Options](#Vercel_AI_LanguageModelW
 
 **Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L52)
 
 <a id="Vercel_AI_LanguageModelWrapContext_DoStreamAsync_"></a>
 <a id="Vercel_AI_LanguageModelWrapContext_DoStreamAsync_System_Threading_CancellationToken_"></a>
@@ -133,4 +133,4 @@ Calls `doStream` of the wrapped model with [Options](#Vercel_AI_LanguageModelWra
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L56)

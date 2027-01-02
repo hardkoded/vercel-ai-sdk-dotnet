@@ -46,7 +46,7 @@ public StitchableStream()
 
 Creates an empty stitchable stream.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/StitchableStream.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/StitchableStream.cs#L22)
 
 ## Properties
 
@@ -61,11 +61,11 @@ public ReadableStream<T> Stream { get; }
 ```
 
 
-Outer stream.
+Outer stream. It reads one chunk ahead of its reader. [Terminate()](#Vercel_AI_Util_StitchableStream_1_Terminate) drops that chunk.
 
 **Value:** `ReadableStream&lt;T&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/StitchableStream.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/StitchableStream.cs#L39)
 
 ## Methods
 
@@ -90,7 +90,7 @@ Queues `inner` to be read after the streams already added.
 | `onError` | [Action&lt;object&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
 | `onCancel` | [Action](https://learn.microsoft.com/dotnet/api/system.action) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/StitchableStream.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/StitchableStream.cs#L45)
 
 <a id="Vercel_AI_Util_StitchableStream_1_Close_"></a>
 <a id="Vercel_AI_Util_StitchableStream_1_Close"></a>
@@ -105,7 +105,7 @@ public void Close()
 
 Lets current inner streams finish, then closes the outer stream.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/StitchableStream.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/StitchableStream.cs#L83)
 
 <a id="Vercel_AI_Util_StitchableStream_1_Terminate_"></a>
 <a id="Vercel_AI_Util_StitchableStream_1_Terminate"></a>
@@ -120,4 +120,4 @@ public void Terminate()
 
 Cancels every inner stream and closes the outer stream.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/StitchableStream.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/StitchableStream.cs#L102)

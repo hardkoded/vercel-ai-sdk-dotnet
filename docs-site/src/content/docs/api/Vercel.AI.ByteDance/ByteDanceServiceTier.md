@@ -21,7 +21,7 @@ public enum ByteDanceServiceTier
 
 Service tier of a video task.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Default = 0
 
 **Value:** [ByteDanceServiceTier](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L17)
 
 <a id="Vercel_AI_ByteDance_ByteDanceServiceTier_Flex"></a>
 
@@ -55,4 +55,4 @@ Flex = 1
 
 **Value:** [ByteDanceServiceTier](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L20)

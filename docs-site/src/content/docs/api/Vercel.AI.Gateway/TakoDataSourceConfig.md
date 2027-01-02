@@ -23,7 +23,7 @@ Options of the curated data source. Maps to `TakoDataSourceConfig`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L498)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L502)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Serialization for inlined card data: `card_json`, `csv`, `json_compact` or `json
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L514)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L518)
 
 <a id="Vercel_AI_Gateway_TakoDataSourceConfig_Count_"></a>
 <a id="Vercel_AI_Gateway_TakoDataSourceConfig_Count"></a>
@@ -59,7 +59,7 @@ Maximum number of data results to return (1-20). When [IncludeContents](#Vercel_
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L501)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L505)
 
 <a id="Vercel_AI_Gateway_TakoDataSourceConfig_IncludeContents_"></a>
 <a id="Vercel_AI_Gateway_TakoDataSourceConfig_IncludeContents"></a>
@@ -78,7 +78,7 @@ search with this disabled and inspect `cards.content.export_pricing`. This appli
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L508)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L512)
 
 <a id="Vercel_AI_Gateway_TakoDataSourceConfig_MaxRows_"></a>
 <a id="Vercel_AI_Gateway_TakoDataSourceConfig_MaxRows"></a>
@@ -95,7 +95,7 @@ Maximum rows to inline per result. Omit to use the allowance in `cards.content.e
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L517)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L521)
 
 <a id="Vercel_AI_Gateway_TakoDataSourceConfig_Mode_"></a>
 <a id="Vercel_AI_Gateway_TakoDataSourceConfig_Mode"></a>
@@ -112,7 +112,7 @@ Requested delivery mode for card data, `inline` or `url`. Search cards are alway
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L511)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L515)
 
 <a id="Vercel_AI_Gateway_TakoDataSourceConfig_NodeIds_"></a>
 <a id="Vercel_AI_Gateway_TakoDataSourceConfig_NodeIds"></a>
@@ -129,7 +129,7 @@ Data Graph node IDs to prioritize. Maps to `nodeIds`.
 
 **Value:** [IList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L520)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L524)
 
 <a id="Vercel_AI_Gateway_TakoDataSourceConfig_Strict_"></a>
 <a id="Vercel_AI_Gateway_TakoDataSourceConfig_Strict"></a>
@@ -146,4 +146,4 @@ Return only cards matching [NodeIds](#Vercel_AI_Gateway_TakoDataSourceConfig_Nod
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L523)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L527)
