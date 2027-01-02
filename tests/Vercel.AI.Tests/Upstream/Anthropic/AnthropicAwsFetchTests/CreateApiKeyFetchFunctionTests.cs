@@ -3,13 +3,22 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.Anthropic;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tests.AnthropicAwsFetchTests;
 
 /// <summary>Port of <c>anthropic-aws-fetch.test.ts</c> &gt; <c>createApiKeyFetchFunction</c>.</summary>
 [Collection("AnthropicParity")]
-public sealed class CreateApiKeyFetchFunctionTests
+public sealed class CreateApiKeyFetchFunctionTests : IDisposable
 {
+    private readonly Func<string> _runtime = ApiCall.GetRuntimeEnvironmentUserAgent;
+
+    // Upstream mocks getRuntimeEnvironmentUserAgent. The collection does not run in parallel with others.
+    public CreateApiKeyFetchFunctionTests() =>
+        ApiCall.GetRuntimeEnvironmentUserAgent = () => "testenv";
+
+    public void Dispose() => ApiCall.GetRuntimeEnvironmentUserAgent = _runtime;
+
     [Fact]
     [UpstreamTest(
         "packages/anthropic-aws/src/anthropic-aws-fetch.test.ts::createApiKeyFetchFunction::should add x-api-key header with user-agent",

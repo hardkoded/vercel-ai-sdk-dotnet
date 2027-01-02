@@ -47,7 +47,8 @@ public class AnthropicOptions
     /// <summary>
     /// Headers merged into every request. They replace the <c>anthropic-version</c>, <c>x-api-key</c> and <c>Authorization</c>
     /// headers the provider sets, and <c>user-agent</c> keeps its value with the SDK suffix appended.
-    /// Claude Platform on AWS differs: its API key or auth token wins, and it replaces <c>user-agent</c>.
+    /// Claude Platform on AWS differs: its API key or auth token wins. It appends its own suffix and the runtime user
+    /// agent to <c>user-agent</c> as each request is sent.
     /// </summary>
     public Dictionary<string, string?> Headers { get; private set; } =
         new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
@@ -456,11 +457,8 @@ public class AnthropicProvider
             }
         }
 
-        if (Aws)
-        {
-            headers["user-agent"] = AnthropicAwsFetch.UserAgent;
-        }
-        else
+        // On AWS the fetch function adds the user-agent suffix, so it also follows the call headers.
+        if (!Aws)
         {
             AddConfiguredHeaders(headers);
             headers = ProviderValues
@@ -535,17 +533,23 @@ public class AnthropicProvider
     }
 
     /// <summary>
-    /// Signs a POST that has a body with SigV4. Any other request is sent as it is, and loads no credentials.
-    /// Maps to <c>createSigV4FetchFunction</c>.
+    /// On AWS, appends the user-agent suffix to every request and signs a POST that has a body with SigV4. Any other
+    /// request is not signed, and loads no credentials.
+    /// Maps to <c>createSigV4FetchFunction</c>, and to the user agent of <c>createApiKeyFetchFunction</c>.
     /// </summary>
     private async Task SignRequestAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken
     )
     {
+        if (!Aws)
+        {
+            return;
+        }
+
+        AppendUserAgentSuffix(request);
         if (
-            !Aws
-            || request.Method != HttpMethod.Post
+            request.Method != HttpMethod.Post
             || request.Content is null
             || Options.AuthTokenProvider != null
             || !string.IsNullOrEmpty(Options.AuthToken)
@@ -590,6 +594,27 @@ public class AnthropicProvider
                 resolved.SessionToken
             ),
             Options.UtcNow?.Invoke() ?? DateTimeOffset.UtcNow
+        );
+    }
+
+    // Maps withUserAgentSuffix, on the headers of the request instead of a header map.
+    private static void AppendUserAgentSuffix(HttpRequestMessage request)
+    {
+        var headers = new Dictionary<string, string?>();
+        if (request.Headers.TryGetValues("user-agent", out var configured))
+        {
+            // HttpHeaders splits a user agent into its products.
+            headers["user-agent"] = string.Join(" ", configured);
+        }
+
+        request.Headers.Remove("user-agent");
+        request.Headers.TryAddWithoutValidation(
+            "user-agent",
+            ProviderValues.WithUserAgentSuffix(
+                headers,
+                AnthropicAwsFetch.UserAgent,
+                ApiCall.GetRuntimeEnvironmentUserAgent()
+            )["user-agent"]
         );
     }
 
