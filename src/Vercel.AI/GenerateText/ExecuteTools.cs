@@ -115,29 +115,37 @@ internal static class ToolsExecution
 
                     // A synthetic wait answer doesn't execute user work and must not queue
                     // behind the very calls it is waiting for.
-                    var execution =
+                    Task<(ExecutedTool Output, double ToolExecutionMs)?> Run(
+                        Func<Task<(ExecutedTool Output, double ToolExecutionMs)?>> call
+                    ) =>
                         asyncTools != null
                         && toolCallConcurrency != null
                         && toolCall.ToolName != step?.WaitName
                             ? asyncTools.RunWithSlotAsync(
                                 toolCallConcurrency.Value,
-                                Execute,
+                                call,
                                 background ? backgroundSignal : abortSignal
                             )
-                            : Execute();
+                            : call();
+
                     if (background)
                     {
-                        _ = asyncTools!.StartAsync(execution);
+                        _ = asyncTools!.StartAsync(Execute, Run);
                         return null;
                     }
 
-                    var result = await execution.ConfigureAwait(false);
-                    if (result != null)
-                    {
-                        onResult?.Invoke(result.Value);
-                    }
+                    // The result is reported while the call holds its slot, so the next call cannot report first.
+                    return await Run(async () =>
+                        {
+                            var result = await Execute().ConfigureAwait(false);
+                            if (result != null)
+                            {
+                                onResult?.Invoke(result.Value);
+                            }
 
-                    return result;
+                            return result;
+                        })
+                        .ConfigureAwait(false);
                 },
                 abortSignal
             )
